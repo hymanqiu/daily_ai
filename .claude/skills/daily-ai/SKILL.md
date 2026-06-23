@@ -38,6 +38,10 @@ python scripts/fetch_newsletters.py --max 2 > data/news_<DATE>.json
 读每个源的 `content` 提炼它今天讲的几件事 + **各自的原始链接**（优先用正文里指向的原始 url）。
 某个源 `items` 为空或进了 `errors`，就跳过并在汇报里说明，**不要编内容**。
 
+> **新鲜度过滤（防隔夜内容）**：脚本默认按 `config/sources.json` 的 `lookbackHours`（约 30h）过滤掉过旧条目。
+> 所以某源返回空 + `errors` 里标「近 N h 内无更新」≠ 源坏了，而是它今天确实没发新内容——直接跳过即可，别去翻旧文硬凑。
+> **若你隔了几天没出刊、想补抓**：加大窗口 `python scripts/fetch_newsletters.py --max 2 --lookback-hours 168`（放宽到 7 天）。
+
 > **Every**（`hello@every.to`）是付费墙、无公开 feed，脚本抓不到正文——它的旗舰 AI 内容「AI & I」播客已由
 > source 1 覆盖。若用户想要 Every 简报全文：用 **Gmail 连接器**补这一个源
 > （`search_threads from:hello@every.to newer_than:2d` → `get_thread` FULL_CONTENT）。

@@ -21,10 +21,17 @@ AI 每日观察 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
 
 只用标准库，无第三方依赖。
 
+新鲜度过滤（防「隔夜内容」）：
+  默认按 config/sources.json 的 lookbackHours（当前 30h）过滤掉过旧的条目——某源今天没更新时
+  不会把几天前的旧文当「最新一期」塞进当天日报，而是返回空 items 并在 errors 里标「近 N h 内无更新」。
+  解析不出发布时间的条目一律保留（宁可多收不可误删）；beehiiv_web 源无可靠时间，不参与过滤。
+
 用法：
   python scripts/fetch_newsletters.py                 # 读 config，输出 JSON 到 stdout
   python scripts/fetch_newsletters.py > data/news_$(date +%F).json
-  python scripts/fetch_newsletters.py --max 2         # 每源取最近 2 期
+  python scripts/fetch_newsletters.py --max 2         # 每源取最近 2 期（仍受 lookbackHours 约束）
+  python scripts/fetch_newsletters.py --lookback-hours 168   # 补抓：放宽到 7 天（隔几天没跑时用）
+  python scripts/fetch_newsletters.py --lookback-hours 0     # 完全不按时间过滤
 """
 
 import os
@@ -36,6 +43,7 @@ import argparse
 import datetime
 import urllib.request
 import urllib.error
+from email.utils import parsedate_to_datetime
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 daily_ai/1.0"
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "..", "config", "sources.json")
@@ -79,11 +87,44 @@ def _unwrap_cdata(s):
     return m.group(1) if m else s
 
 
-def parse_feed(xml, max_items):
-    """正则提取 RSS <item> 或 Atom <entry>，对各源（含命名空间）足够稳。"""
+def parse_pub_date(s):
+    """把 RSS(RFC822) / Atom(ISO8601) 的发布时间解析成带时区的 datetime；失败返回 None。
+
+    RSS 是 "Mon, 23 Jun 2026 10:00:00 GMT"，Atom 是 "2026-06-23T10:00:00Z"。
+    解析不出来就返回 None —— 调用方据此选择「保留」而非误删（宁可多收不可漏）。
+    """
+    s = (s or "").strip()
+    if not s:
+        return None
+    try:                                   # RFC822（RSS pubDate）
+        dt = parsedate_to_datetime(s)
+        if dt is not None:
+            return dt if dt.tzinfo else dt.replace(tzinfo=datetime.timezone.utc)
+    except (TypeError, ValueError):
+        pass
+    try:                                   # ISO8601（Atom published/updated）
+        dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
+def parse_feed(xml, max_items, max_age_hours=None, now=None):
+    """正则提取 RSS <item> 或 Atom <entry>，对各源（含命名空间）足够稳。
+
+    max_age_hours 给定时，按发布时间过滤掉「超过该时长」的旧条目——避免某源今天没更新时
+    把几天前的旧文当「最新一期」塞进当天日报。解析不出发布时间的条目一律保留（宁可多收）。
+    """
     blocks = re.findall(r"(?is)<item\b.*?</item>", xml) or re.findall(r"(?is)<entry\b.*?</entry>", xml)
+    cutoff = None
+    if max_age_hours:
+        now = now or datetime.datetime.now(datetime.timezone.utc)
+        cutoff = now - datetime.timedelta(hours=max_age_hours)
     items = []
-    for b in blocks[:max_items]:
+    for b in blocks:
+        if len(items) >= max_items:
+            break
+
         def tag(name):
             m = re.search(rf"(?is)<{name}\b[^>]*>(.*?)</{name}>", b)
             return _unwrap_cdata(m.group(1)).strip() if m else ""
@@ -94,6 +135,10 @@ def parse_feed(xml, max_items):
             m = re.search(r'(?is)<link\b[^>]*\bhref="([^"]+)"', b)
             link = m.group(1) if m else link
         published = tag("pubDate") or tag("published") or tag("updated")
+        if cutoff is not None:
+            dt = parse_pub_date(published)
+            if dt is not None and dt < cutoff:
+                continue                   # 太旧，跳过；解析失败(dt is None)则保留
         content_raw = tag("content:encoded") or tag("content") or tag("description") or tag("summary")
         content = strip_html(content_raw)
         if len(content) > 9000:
@@ -102,13 +147,16 @@ def parse_feed(xml, max_items):
     return items
 
 
-def fetch_rss(src, max_items):
+def fetch_rss(src, max_items, max_age_hours=None):
     xml = fetch(src["url"])
-    return parse_feed(xml, max_items)
+    return parse_feed(xml, max_items, max_age_hours)
 
 
-def fetch_beehiiv_web(src, max_items):
-    """beehiiv 自建站（无 RSS）：首页内嵌的文章按最新在前，取最新 slug 抓正文。"""
+def fetch_beehiiv_web(src, max_items, max_age_hours=None):
+    """beehiiv 自建站（无 RSS）：首页内嵌的文章按最新在前，取最新 slug 抓正文。
+
+    无可靠发布时间，无法按 max_age_hours 过滤；依赖「首页最新在前」语义只取最新 max_items 篇。
+    """
     home = fetch(src["url"])
     slugs = []
     for m in re.finditer(r'"slug":"([a-z0-9][a-z0-9-]+)"', home):
@@ -142,14 +190,20 @@ METHODS = {"rss": fetch_rss, "beehiiv_web": fetch_beehiiv_web}
 def main():
     ap = argparse.ArgumentParser(description="直取订阅简报（RSS / beehiiv 网页），无需 Gmail")
     ap.add_argument("--max", type=int, default=1, help="每个源取最近几期（默认 1）")
+    ap.add_argument("--lookback-hours", type=float, default=None,
+                    help="只保留发布时间在 N 小时内的条目（默认读 config 的 lookbackHours；0/负数=不过滤）")
     args = ap.parse_args()
 
     with open(CONFIG_PATH, encoding="utf-8") as f:
         cfg = json.load(f)
     feeds = cfg.get("web_newsletters", [])
 
+    # 优先用命令行 --lookback-hours，否则取 config 的 lookbackHours；<=0 视为不过滤。
+    lookback = args.lookback_hours if args.lookback_hours is not None else cfg.get("lookbackHours")
+    max_age = lookback if (lookback and lookback > 0) else None
+
     out = {"generatedAt": datetime.datetime.now().isoformat(timespec="seconds"),
-           "newsletters": [], "errors": []}
+           "lookbackHours": max_age, "newsletters": [], "errors": []}
     for src in feeds:
         if not src.get("enabled", True):
             continue
@@ -159,7 +213,10 @@ def main():
             out["errors"].append(f"{src.get('name')}: 未知 method {method}")
             continue
         try:
-            items = fn(src, args.max)
+            items = fn(src, args.max, max_age)
+            if not items:
+                out["errors"].append(f"{src.get('name')}: 近 {max_age}h 内无更新（已跳过）"
+                                     if max_age else f"{src.get('name')}: 无内容")
             out["newsletters"].append({"name": src.get("name"), "method": method,
                                        "url": src.get("url"), "items": items})
         except Exception as e:  # 单源失败不影响其它源

@@ -76,6 +76,7 @@ open site/index.html
 - **口播多口语 / 多长 / 换音色** → 改 `prompts/narrate-podcast.md` 或 `config/sources.json` 的 `podcast.*`
 - **版式 / 配色** → 改 `scripts/build_site.py` 的 `PAGE_CSS`（唯一真源）
 - **加一个订阅源** → 往 `config/sources.json` 的 `gmail_newsletters.senders` 加一条
+- **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
 - **每天自动 / 推送 / 上线** → 见 `部署指南.md`
 
 ## 设计原则（与 daily-stock 一致）

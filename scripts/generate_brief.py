@@ -28,6 +28,7 @@ import os
 import re
 import sys
 import json
+import time
 import subprocess
 import datetime
 import urllib.request
@@ -40,6 +41,8 @@ DATA = os.path.join(ROOT, "data")
 TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ", "Europe/Amsterdam"))
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.4-mini")
 MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "16000"))
+OPENAI_TIMEOUT = float(os.environ.get("OPENAI_TIMEOUT", "90"))
+OPENAI_RETRIES = int(os.environ.get("OPENAI_RETRIES", "3"))
 
 FB_RAW = "https://raw.githubusercontent.com/zarazhangrui/follow-builders/main"
 FEEDS = {"x": f"{FB_RAW}/feed-x.json", "podcasts": f"{FB_RAW}/feed-podcasts.json",
@@ -49,10 +52,19 @@ FEEDS = {"x": f"{FB_RAW}/feed-x.json", "podcasts": f"{FB_RAW}/feed-podcasts.json
 # ─────────────────────────────────────────────────────────
 # 取素材
 # ─────────────────────────────────────────────────────────
-def _get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "daily_ai/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+def _get_json(url, retries=3):
+    """拉取 JSON feed，带指数退避重试——CI 里网络抖动不至于让整期断更。"""
+    last = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "daily_ai/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as e:  # URLError / HTTPError / JSONDecodeError 等都重试
+            last = e
+            if attempt < retries - 1:
+                time.sleep(2 ** attempt)   # 1s, 2s, 4s…
+    raise last
 
 
 def fetch_source1_text():
@@ -139,7 +151,8 @@ def narration_prompt(digest):
 # ─────────────────────────────────────────────────────────
 def call_openai(prompt):
     from openai import OpenAI
-    client = OpenAI()
+    # 显式超时 + SDK 内置重试：避免 CI 网络抖动 / 限流 502 让整期空更。
+    client = OpenAI(timeout=OPENAI_TIMEOUT, max_retries=OPENAI_RETRIES)
     resp = client.responses.create(model=MODEL, input=prompt, max_output_tokens=MAX_TOKENS)
     return (resp.output_text or "").strip()
 
@@ -201,6 +214,11 @@ def main():
         # 丢弃缺 url 的条目，保证下游诚实
         for t in digest.get("themes", []):
             t["items"] = [it for it in t.get("items", []) if it.get("url")]
+    # 条目被清空后，剔除「只剩标题、没有内容」的空专题，避免渲染出空壳专题卡
+    before = len(digest.get("themes", []))
+    digest["themes"] = [t for t in digest.get("themes", []) if t.get("items")]
+    if len(digest["themes"]) < before:
+        print(f"已剔除 {before - len(digest['themes'])} 个空专题（条目全部缺 url 被清空）", file=sys.stderr)
 
     print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人口播稿…")
     digest["podcast"]["script"] = call_openai(narration_prompt(digest)).strip()

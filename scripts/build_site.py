@@ -217,6 +217,26 @@ def esc(s):
     return html.escape(str(s or ""), quote=True)
 
 
+# 允许在 summary / analysis / tldr 里保留的少量行内排版标签（其余一律转义）。
+# 设计：内容来自 LLM 改写的第三方简报正文，若直接原样注入 HTML，混入 <script> 在公网
+# 部署后会执行（XSS）。做法是先整体转义，再「解封」白名单里的精确标签字符串。
+_ALLOWED_SPAN = {"hl", "hl-d", "term"}
+_ALLOWED_BARE = ("b", "i", "strong", "em")
+
+
+def safe_inline(s):
+    """转义所有 HTML，仅放行白名单内的行内标签（<span class="hl|hl-d|term">、<b>、<i> 等）。"""
+    out = esc(str(s or ""))
+    # 还原 <span class="hl">（单/双引号都接受），class 必须在白名单内
+    out = re.sub(
+        r"&lt;span class=(?:&quot;|&#x27;)(hl-d|hl|term)(?:&quot;|&#x27;)&gt;",
+        lambda m: f'<span class="{m.group(1)}">', out)
+    out = out.replace("&lt;/span&gt;", "</span>")
+    for t in _ALLOWED_BARE:                       # <b></b> 等无属性标签
+        out = out.replace(f"&lt;{t}&gt;", f"<{t}>").replace(f"&lt;/{t}&gt;", f"</{t}>")
+    return out
+
+
 def src_class(source):
     """把来源标签映射成徽标配色 class。"""
     s = (source or "").lower()
@@ -245,7 +265,7 @@ def digest_path_for(date_iso, edition=""):
 # ════════════════════════════════════════════════════════════════════════
 def render_item(it):
     title = esc(it.get("title", ""))
-    summary = it.get("summary", "")  # 允许内含 <span class="term"> 等安全标记
+    summary = safe_inline(it.get("summary", ""))  # 仅放行白名单行内标签，其余转义
     url = it.get("url", "")
     source = it.get("source", "")
     tag = it.get("tag", "")
@@ -267,7 +287,7 @@ def render_theme(t):
     items = "".join(render_item(it) for it in t.get("items", []) if it.get("title"))
     lead_html = f'<p class="sec-lead">{lead}</p>' if lead else ""
     analysis = t.get("analysis", "")
-    analysis_html = f'<div class="analysis"><p>{analysis}</p></div>' if analysis else ""
+    analysis_html = f'<div class="analysis"><p>{safe_inline(analysis)}</p></div>' if analysis else ""
     return (
         '<section class="theme">'
         f'<h2 class="sec"><span class="emo">{emo}</span>{title}</h2>'
@@ -277,7 +297,7 @@ def render_theme(t):
     )
 
 
-def render_player(digest, slug, site_base):
+def render_player(digest):
     pod = digest.get("podcast") or {}
     audio = pod.get("audio")
     if not audio:
@@ -353,7 +373,7 @@ def render_page(digest, slug, site_base=None):
     sources_note = esc(digest.get("sources_note", "follow-builders · 订阅简报"))
 
     themes_html = "".join(render_theme(t) for t in digest.get("themes", []) if t.get("title"))
-    player_html = render_player(digest, slug, site_base)
+    player_html = render_player(digest)
     transcript_html = render_transcript(digest)
     keywords_html = render_keywords(digest)
     watch_html = render_watchlist(digest)
@@ -397,7 +417,7 @@ def render_page(digest, slug, site_base=None):
     </div>
   </header>
   <div class="disclaimer">{DISCLAIMER_HTML}</div>
-  <div class="tldr"><h2>今日一句话</h2><p>{tldr}</p></div>
+  <div class="tldr"><h2>今日一句话</h2><p>{safe_inline(tldr)}</p></div>
   {player_html}
   {transcript_html}
   {themes_html}

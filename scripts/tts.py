@@ -120,7 +120,18 @@ def _synth_macos(text, out_path, voice):
     # 用干净的 .aiff 路径（不要叠成 .mp3.aiff，否则 say 推断不出格式报 "fmt?"）；
     # 用默认 aiff 格式（--data-format 在部分音色/系统上会触发 "Opening output file failed"）。
     aiff = re.sub(r"\.mp3$", "", out_path) + ".aiff"
-    subprocess.run(["say", "-v", voice, "-o", aiff, text], check=True)
+    # 用 `say -f <文件>` 从文件读取文本，而非作为命令行参数传入：
+    # 长稿（多字节中文）直接当 argv 传有撞 ARG_MAX(~256KB) 的风险，且能避开特殊字符问题。
+    txtf = aiff + ".txt"
+    with open(txtf, "w", encoding="utf-8") as f:
+        f.write(text)
+    try:
+        subprocess.run(["say", "-v", voice, "-f", txtf, "-o", aiff], check=True)
+    finally:
+        try:
+            os.remove(txtf)
+        except OSError:
+            pass
     # 静音检测：某些 Sonoma 新音色未下载中文数据时，say 不报错却只产出 ~0.01s 静音。
     # 一旦发现合成时长远低于文本应有时长，直接报错并指路稳定音色，避免静默产出哑音频。
     dur = _probe_duration(aiff)
