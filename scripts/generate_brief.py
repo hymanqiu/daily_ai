@@ -38,9 +38,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PROMPTS = os.path.join(ROOT, "prompts")
 DATA = os.path.join(ROOT, "data")
-TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ", "Europe/Amsterdam"))
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.4-mini")
-MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "16000"))
+TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
+# 注意：用 `or` 而非 .get(key, default)——CI 里 `OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}`
+# 在仓库变量未设置时会注入空字符串，.get 的默认值只在 key 不存在时生效，空串会漏过去。
+MODEL = os.environ.get("OPENAI_MODEL") or "gpt-5.4-mini"
+MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
 OPENAI_TIMEOUT = float(os.environ.get("OPENAI_TIMEOUT", "90"))
 OPENAI_RETRIES = int(os.environ.get("OPENAI_RETRIES", "3"))
 
