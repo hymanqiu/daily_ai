@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+  templates/template_digest.html · 「标杆样例 / 视觉标准」
+  ──────────────────────────────────────────────────────────────
+  · 这是用真实渲染器(scripts/build_site.py 的 render_page)产出的样例页，
+    直接双击即可在浏览器查看「一份合格的 AI 每日观察长什么样」。
+  · 设计的唯一真源是 build_site.py 的 PAGE_CSS；本文件是它的产物，不要手改 CSS。
+  · 想改版式 → 改 build_site.py；想看数据结构 → 见 build_site.py 顶部 DIGEST_SCHEMA
+    或 prompts/remix-digest.md。
+-->
+
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>AI 每日观察 · 2026年6月20日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:"今日速读"; position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div style="max-width:1080px;margin:0 auto;padding:16px 26px 0;font-family:monospace;font-size:12.5px;">
+  <a href="../index.html" style="color:#b8862f;text-decoration:none;">&larr; 返回历史归档</a>
+</div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">AI Daily · 每日 AI 观察</div>
+    <h1 class="title">开源模型追上闭源<span class="sub">一份「标杆样例」——展示 AI 每日观察的视觉与结构规范</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年6月20日</b> 周六</span>
+      <span>来源 · follow-builders · AINews · Latent Space · AI Valley</span>
+      <span>形式 · <b>专题归类 + 单人口播</b></span>
+    </div>
+  </header>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客与订阅简报）自动梳理、归类、改写，<b>不构成任何投资或决策建议</b>。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>今天的主线是<span class='hl'>开源追赶</span>：一个新的开源模型在多项评测上逼近第一梯队闭源模型，把「开源只能当备胎」的旧叙事撕开了口子。同时<span class='hl-d'>算力与成本</span>的争论再起，有人质疑前沿训练的经济账还能不能算得过来。</p></div>
+  
+  <details class="transcript"><summary>展开口播文字稿</summary><div class="body">（这是标杆样例，口播稿略。真实每期会在这里放约 600-1000 字的单人讲述稿。）</div></details>
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>模型与发布</h2><div class="sec-rule"></div><p class="sec-lead">开源阵营今天交了一份让人意外的答卷。</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">新开源模型多项评测逼近闭源第一梯队</span><span class="tagchip">发布</span></div><p>某实验室放出的新开源权重在多个公开 benchmark 上<span class='term'>逼近顶级闭源模型</span>，且可本地部署。意义不在分数本身，而在于「开源=能力打折」这个默认假设第一次被认真挑战。</p><a class="more" href="https://example.com/ainews" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">swyx：开源的故事终于变成「前沿」的故事</span><span class="tagchip">观点</span></div><p>Latent Space 认为，当开源模型通过了大家的「体感测试」，开源就从成本叙事升级成了前沿叙事——这是过去两年没出现过的局面。</p><a class="more" href="https://example.com/latent" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：开源逼近闭源，真正动摇的是「护城河在模型本身」这个假设。如果能力可以被开源平替，那竞争就会从「谁的模型强」转向「谁的产品、数据飞轮和分发强」。对开发者是好事——选择更多、成本更低；对只靠模型领先收费的公司则是压力。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>融资与商业</h2><div class="sec-rule"></div><p class="sec-lead">钱还在涌入，但有人开始算账。</p><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">前沿训练的经济账被重新质疑</span><span class="tagchip">争论</span></div><p>有投资人公开盘点了前沿模型训练的投入产出，质疑当下的<span class='term'>烧钱速度</span>是否可持续。核心矛盾：能力提升的边际成本在涨，而开源在拉低可收费的下限。</p><a class="more" href="https://example.com/valley" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：这条和上面的开源新闻是一体两面——开源把「模型」这件商品的价格往下压，自然就有人开始问最贵的那部分（前沿训练）还值不值。短期不影响投入，但会加速「从卖模型到卖产品」的转向。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agent 与工具</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">编码 Agent 的「长任务」能力成新焦点</span></div><p>多位 builder 在讨论：让 Agent 稳定跑完一个<span class='term'>跨越数小时的长任务</span>，比单步聪明更难，关键在「框架」而非「模型」。</p><a class="more" href="https://x.com/example/status/1" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">开源逼近</div><div class="d">开源模型首次在能力上认真挑战闭源第一梯队</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">护城河转移</div><div class="d">竞争从「模型多强」转向「产品/数据/分发多强」</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">长任务 Agent</div><div class="d">让 Agent 稳定跑完数小时任务，难点在框架不在模型</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>开源模型的真实落地（部署成本、许可证）是否跟得上评测分数</li><li>更多实验室是否跟进公开「训练经济账」</li></ul></div>
+  <footer>AI 每日观察 · 2026年6月20日 · 公开信息梳理，不构成任何投资或决策建议 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AI 每日观察 · 无人值守生成脚本（Option B：headless，给 GitHub Actions / cron 用）
+══════════════════════════════════════════════════════════════════════════
+作用：把「编排者(Claude)手动做的事」自动化——取两路素材 → 调 OpenAI 按既定 prompt
+      归类改写成 digest JSON + 写单人口播稿 → 落地 data/digest_<date>.json。
+      之后由 build_audio.py(用 OpenAI TTS) + build_site.py + send_email.py 接力。
+
+与交互版(/daily-ai skill)的关系：
+  - 交互版：由 Claude 现场读素材、归类、改写（质量最高，适合随时手动出一期）。
+  - 本脚本：把这步换成「OpenAI API 按 prompts/ 里的同一套规则」自动做，适合每天定时无人值守。
+  两者产出同一个 data/digest_<date>.json 格式，下游脚本完全复用。
+
+诚实边界（沿用 daily-stock）：
+  - 密钥从环境变量读取，不硬编码；只用素材里出现的内容（prompt 内置数据诚实铁律）。
+  - 失败时 GitHub Actions 会触发失败告警，避免静默断更。
+
+依赖：openai（pip install openai）；source 1 直接拉取 follow-builders 公开 feed（无需 node/skill），
+      source 2 复用同目录 fetch_newsletters.py。
+
+用法：
+  OPENAI_API_KEY=sk-... python scripts/generate_brief.py
+  python scripts/generate_brief.py --dry-run     # 只取素材 + 拼 prompt，不调用 OpenAI（本地自测）
+"""
+
+import os
+import re
+import sys
+import json
+import subprocess
+import datetime
+import urllib.request
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PROMPTS = os.path.join(ROOT, "prompts")
+DATA = os.path.join(ROOT, "data")
+TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ", "Europe/Amsterdam"))
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.4-mini")
+MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "16000"))
+
+FB_RAW = "https://raw.githubusercontent.com/zarazhangrui/follow-builders/main"
+FEEDS = {"x": f"{FB_RAW}/feed-x.json", "podcasts": f"{FB_RAW}/feed-podcasts.json",
+         "blogs": f"{FB_RAW}/feed-blogs.json"}
+
+
+# ─────────────────────────────────────────────────────────
+# 取素材
+# ─────────────────────────────────────────────────────────
+def _get_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "daily_ai/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def fetch_source1_text():
+    """直接拉 follow-builders 公开 feed（X 动态 + 播客 + 博客），拼成喂给 LLM 的文本。"""
+    parts = []
+    try:
+        fx = _get_json(FEEDS["x"]) or {}
+        for a in fx.get("x", []):
+            tw = a.get("tweets", [])
+            if not tw:
+                continue
+            parts.append(f"## {a.get('name')} ({a.get('bio','')})")
+            for t in tw:
+                parts.append(f"- {t.get('text','').strip()[:400]}\n  URL: {t.get('url','')}")
+    except Exception as e:
+        parts.append(f"[source1 x feed 拉取失败: {e}]")
+    try:
+        fp = _get_json(FEEDS["podcasts"]) or {}
+        for p in (fp.get("podcasts") or [])[:1]:
+            parts.append(f"\n### PODCAST: {p.get('name')} — {p.get('title')}\nURL: {p.get('url')}\n"
+                         f"TRANSCRIPT(excerpt):\n{(p.get('transcript') or '')[:8000]}")
+    except Exception as e:
+        parts.append(f"[source1 podcast feed 拉取失败: {e}]")
+    try:
+        fb = _get_json(FEEDS["blogs"]) or {}
+        for b in (fb.get("blogs") or [])[:4]:
+            parts.append(f"\n### BLOG: {b.get('name')} — {b.get('title')}\nURL: {b.get('url')}\n"
+                         f"{(b.get('content') or '')[:1500]}")
+    except Exception as e:
+        parts.append(f"[source1 blog feed 拉取失败: {e}]")
+    return "\n".join(parts)
+
+
+def fetch_source2_text():
+    """复用 fetch_newsletters.py 直取订阅简报，拼成喂给 LLM 的文本。"""
+    try:
+        out = subprocess.run([sys.executable, os.path.join(HERE, "fetch_newsletters.py"), "--max", "2"],
+                             capture_output=True, text=True, timeout=120, check=True)
+        data = json.loads(out.stdout)
+    except Exception as e:
+        return f"[source2 订阅简报拉取失败: {e}]"
+    parts = []
+    for n in data.get("newsletters", []):
+        parts.append(f"\n## NEWSLETTER: {n.get('name')}")
+        for it in n.get("items", []):
+            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:4000]}")
+    if data.get("errors"):
+        parts.append(f"[source2 部分源失败(忽略): {data['errors']}]")
+    return "\n".join(parts)
+
+
+def load_prompt(name):
+    with open(os.path.join(PROMPTS, name), encoding="utf-8") as f:
+        return f.read()
+
+
+# ─────────────────────────────────────────────────────────
+# 拼 prompt
+# ─────────────────────────────────────────────────────────
+def remix_prompt(date_iso, src1, src2):
+    rules = load_prompt("remix-digest.md")
+    return (
+        f"{rules}\n\n"
+        f"========\n今天日期：{date_iso}\n"
+        f"下面是两路原始素材。请严格按上面的规则，归类成专题、通俗改写，"
+        f"**只输出一个 JSON 对象**（schema 见规则第五节），不要任何 JSON 以外的文字或 markdown 围栏。\n\n"
+        f"【源1 · follow-builders（X/播客/博客）】\n{src1}\n\n"
+        f"【源2 · 订阅简报】\n{src2}\n"
+    )
+
+
+def narration_prompt(digest):
+    rules = load_prompt("narrate-podcast.md")
+    slim = {k: digest[k] for k in ("headline", "subhead", "tldr", "themes", "keywords", "watchlist")
+            if k in digest}
+    return (
+        f"{rules}\n\n========\n下面是今天的 digest JSON。请按上面的规则写一段【单人讲述】口播稿，"
+        f"**只输出口播稿纯文本**（不要 JSON、不要标题符号）：\n\n{json.dumps(slim, ensure_ascii=False)}"
+    )
+
+
+# ─────────────────────────────────────────────────────────
+# OpenAI 调用 + JSON 提取
+# ─────────────────────────────────────────────────────────
+def call_openai(prompt):
+    from openai import OpenAI
+    client = OpenAI()
+    resp = client.responses.create(model=MODEL, input=prompt, max_output_tokens=MAX_TOKENS)
+    return (resp.output_text or "").strip()
+
+
+def extract_json(text):
+    t = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
+    m = re.search(r"\{.*\}", t, re.S)
+    if not m:
+        raise ValueError("模型输出里找不到 JSON 对象")
+    return json.loads(m.group(0))
+
+
+def quality_gate(d):
+    issues = []
+    if not d.get("themes"):
+        issues.append("没有 themes")
+    for t in d.get("themes", []):
+        for it in t.get("items", []):
+            if not it.get("url"):
+                issues.append(f"条目缺 url：{it.get('title','?')[:30]}")
+    if not d.get("tldr"):
+        issues.append("没有 tldr")
+    return issues
+
+
+# ─────────────────────────────────────────────────────────
+# 主流程
+# ─────────────────────────────────────────────────────────
+def main():
+    dry = "--dry-run" in sys.argv
+    today = datetime.datetime.now(TZ).date().isoformat()
+    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 取素材… date={today} tz={TZ}")
+    src1 = fetch_source1_text()
+    src2 = fetch_source2_text()
+    print(f"  源1 {len(src1)} 字 · 源2 {len(src2)} 字")
+
+    rp = remix_prompt(today, src1, src2)
+    if dry:
+        os.makedirs("/tmp", exist_ok=True)
+        with open("/tmp/daily_ai_remix_prompt.txt", "w", encoding="utf-8") as f:
+            f.write(rp)
+        print(f"[dry-run] 已写出拼好的 remix prompt（{len(rp)} 字）→ /tmp/daily_ai_remix_prompt.txt")
+        print("[dry-run] 跳过 OpenAI 调用。配好 OPENAI_API_KEY 后去掉 --dry-run 即可真跑。")
+        return
+
+    if not os.environ.get("OPENAI_API_KEY"):
+        print("错误：未设置 OPENAI_API_KEY", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
+    digest = extract_json(call_openai(rp))
+    digest["date"] = today
+    digest.setdefault("edition", "")
+    digest.setdefault("podcast", {"script": "", "audio": "", "duration_hms": ""})
+
+    issues = quality_gate(digest)
+    if issues:
+        print("质检提示：\n  - " + "\n  - ".join(issues), file=sys.stderr)
+        # 丢弃缺 url 的条目，保证下游诚实
+        for t in digest.get("themes", []):
+            t["items"] = [it for it in t.get("items", []) if it.get("url")]
+
+    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人口播稿…")
+    digest["podcast"]["script"] = call_openai(narration_prompt(digest)).strip()
+
+    os.makedirs(DATA, exist_ok=True)
+    out = os.path.join(DATA, f"digest_{today}.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(digest, f, ensure_ascii=False, indent=2)
+    n_items = sum(len(t.get("items", [])) for t in digest.get("themes", []))
+    print(f"✓ 生成完成：{out} · {len(digest.get('themes',[]))} 专题 · {n_items} 条 · "
+          f"口播 {len(digest['podcast']['script'])} 字")
+
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            f.write(f"digest_path={out}\ndate={today}\n")
+
+
+if __name__ == "__main__":
+    main()

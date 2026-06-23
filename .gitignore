@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.aiff
+.env
+
+# 原始抓取产物（可重新拉取的中间件）；如需留存可注释掉
+data/fb_*.json
+data/news_*.json
+
+# 生成的音频较大，按需决定是否纳入版本库（部署站点需要它，默认保留）
+# site/audio/*.mp3
+
+# 订阅邮件原文（隐私，勿提交）
+data/raw/

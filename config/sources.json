@@ -1,0 +1,74 @@
+{
+  "project": "AI 每日观察 (daily_ai)",
+  "language": "zh",
+  "timezone": "Europe/Amsterdam",
+  "deliveryTime": "17:30",
+  "_delivery_timing_note": "17:30 CEST：AI Valley 约 17:09 发，留 20min 缓冲稳收当天；Peter Yang ~16:00、AINews/Latent/源1 上午即齐。想绝不漏 AI Valley 可挪到 18:00。",
+  "lookbackHours": 30,
+
+  "_comment": "两路信息源：source 1 = follow-builders 中央 feed（无需密钥）；source 2 = Gmail 订阅简报（经 Gmail 连接器读取）。编排者(Claude)按 prompts/remix-digest.md 把两路合并、按专题归类、改写成 data/digest_<date>.json。",
+
+  "sources": {
+    "follow_builders": {
+      "enabled": true,
+      "how": "运行 `bash scripts/fetch_followbuilders.sh`（封装 follow-builders skill 的 prepare-digest.js）",
+      "yields": ["x (顶尖 builder 的近期推文)", "podcasts (AI 播客整集转写)", "blogs (Anthropic/Claude 等工程博客)"]
+    },
+    "web_newsletters": {
+      "enabled": true,
+      "how": "首选：运行 `python scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓最新一期（无需 Gmail，可退订邮件）。配置见下方 web_newsletters[]。",
+      "note": "AINews/Latent Space/Peter Yang 有公开 RSS；AI Valley 无 RSS 但网页可抓；Every 是付费墙、抓不到正文（其 AI&I 播客已由 source 1 覆盖）。"
+    },
+    "gmail_newsletters": {
+      "enabled": true,
+      "how": "备选/补充：用 Gmail 连接器按发件人取最近一期（仅用于无法直取的源，如 Every；或你暂时没退订时）",
+      "senders": [
+        { "name": "Every", "match": "from:hello@every.to", "note": "Every（Dan Shipper）；多为付费内容，网页抓不到，需走邮件。其 AI & I 播客已在 source 1。" },
+        { "name": "AI Valley", "match": "from:aivalley@mail.beehiiv.com", "note": "备选：若 beehiiv 网页结构变动导致直取失败，可回退邮件。" }
+      ]
+    }
+  },
+
+  "web_newsletters": [
+    { "name": "AINews", "enabled": true, "method": "rss", "url": "https://news.smol.ai/rss.xml",
+      "note": "Smol AI 每日 AI 要闻汇总，信息密度最高（标题/导语常带 PLUS:）。发件人原为 swyx+ainews@substack.com。" },
+    { "name": "Latent Space", "enabled": true, "method": "rss", "url": "https://www.latent.space/feed",
+      "note": "swyx 的 Latent Space，深度访谈/播客 + 评论。source 1 也有其播客转写。" },
+    { "name": "Peter Yang", "enabled": true, "method": "rss", "url": "https://peteryang.substack.com/feed",
+      "note": "Peter Yang 的 Behind the Craft（peteryang+podcast@substack.com）。petergyang 也在 source 1 的 X 列表里。" },
+    { "name": "AI Valley", "enabled": true, "method": "beehiiv_web", "url": "https://www.theaivalley.com/",
+      "post_base": "https://www.theaivalley.com/p/",
+      "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。" },
+    { "name": "Every", "enabled": false, "method": "rss", "url": "https://every.to/feed.xml",
+      "note": "禁用：every.to 付费墙、无公开 feed（feed.xml 404），脚本抓不到正文。其 AI & I 播客由 source 1 覆盖；要全文请保留 Every 邮件、走 gmail_newsletters。" }
+  ],
+
+  "themes_taxonomy": {
+    "_comment": "专题不是固定的——每天按当日实际内容动态归类。下面是常用专题与判定线索，供归类时参考，可增删合并。每天通常产出 3~6 个专题。",
+    "candidates": [
+      { "emoji": "🚀", "title": "模型与发布", "hint": "新模型/新版本/权重开源/能力评测/价格变动（GPT、Claude、Gemini、Llama、GLM、DeepSeek 等）" },
+      { "emoji": "🤖", "title": "Agent 与工具", "hint": "Agent 框架、编码 Agent、浏览器/电脑操控、MCP、开发者工具、IDE" },
+      { "emoji": "🔬", "title": "研究前沿", "hint": "论文、训练方法、强化学习、可解释性、安全对齐、benchmark" },
+      { "emoji": "💰", "title": "融资与商业", "hint": "融资、估值、营收、收购、组织变动、芯片/算力、数据中心" },
+      { "emoji": "🛠️", "title": "产品与应用", "hint": "面向用户的新产品/功能、落地案例、设计、用户增长" },
+      { "emoji": "💬", "title": "观点与争论", "hint": "builder 的犀利观点、行业争论、预测、对某事件的不同解读" }
+    ]
+  },
+
+  "delivery": {
+    "_comment": "默认：本地生成 + 归档网站（site/）。可选：复用 follow-builders 已配好的 Telegram bot 推送速读+链接。部署到 Vercel/Pages 后音频与永久链接才对外可用。",
+    "method": "web_archive",
+    "optional_telegram": {
+      "enabled": false,
+      "reuse": "~/.follow-builders/.env 的 TELEGRAM_BOT_TOKEN 与 config.json 的 delivery.chatId"
+    }
+  },
+
+  "podcast": {
+    "format": "single_narrator",
+    "_comment": "单人讲述（非双人对话），通俗易懂。稿子由 prompts/narrate-podcast.md 生成，build_audio.py 合成单一音色。",
+    "tts_provider": "macos",
+    "tts_voice": "Tingting",
+    "target_words": [600, 1000]
+  }
+}

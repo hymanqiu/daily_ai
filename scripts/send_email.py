@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AI 每日观察 · 邮件发送（速读 + 专题清单 + 链接 + 音频）
+══════════════════════════════════════════════════════════════════════════
+作用：当天 digest 已生成、网站已构建后，发一封【邮件安全】的日报到你邮箱——
+      精致排版留在网页端，邮件只放：今日速读 + 各专题标题/要点 + 「阅读全文」链接 +
+      「收听单人口播」链接。避免 Gmail/Outlook 破坏复杂 CSS。
+
+诚实边界：密钥与地址全部从环境变量读取，不硬编码。
+
+环境变量：
+  RESEND_API_KEY  必填
+  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "AI 每日观察 <ai@yourdomain.com>"）
+  TO_EMAIL        必填（你的收件邮箱；逗号分隔可多个）
+  SITE_BASE_URL   必填（部署后的站点根，如 https://ai.example.com；用于拼永久链接/音频链接）
+
+用法：
+  python scripts/send_email.py data/digest_2026-06-23.json
+"""
+
+import os
+import re
+import sys
+import html
+import json
+
+try:
+    import resend
+except ImportError:
+    print("缺少 resend 库，请先运行: pip install resend", file=sys.stderr)
+    sys.exit(1)
+
+WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+
+def plain(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def esc(s):
+    return html.escape(str(s or ""))
+
+
+def render_email(d, base):
+    import datetime
+    base = base.rstrip("/")
+    date_iso = d["date"]
+    edition = d.get("edition", "")
+    slug = date_iso + (f"_{edition}" if edition else "")
+    y, m, dd = map(int, date_iso.split("-"))
+    wd = WEEKDAYS[datetime.date(y, m, dd).weekday()]
+    date_disp = f"{y}年{m}月{dd}日 {wd}"
+    permalink = f"{base}/digests/digest_{slug}.html"
+    pod = d.get("podcast") or {}
+    audio_url = f"{base}/audio/{pod['audio']}" if pod.get("audio") else ""
+    dur = pod.get("duration_hms", "")
+
+    # 专题清单：标题 + 每个专题第一条要点（纯文本）
+    theme_rows = []
+    for t in d.get("themes", []):
+        items = t.get("items", [])
+        first = plain(items[0]["summary"])[:90] + "…" if items else ""
+        theme_rows.append(
+            f'<tr><td style="padding:9px 0;border-bottom:1px solid #efe9df;">'
+            f'<div style="font-family:Georgia,serif;font-size:15px;font-weight:bold;color:#14110f;">'
+            f'{esc(t.get("emoji",""))} {esc(t.get("title",""))} '
+            f'<span style="font-family:Arial,sans-serif;font-size:11px;color:#6f675c;font-weight:normal;">'
+            f'· {len(items)} 条</span></div>'
+            f'<div style="font-family:Arial,sans-serif;font-size:12.5px;color:#55504a;line-height:1.5;margin-top:2px;">{esc(first)}</div>'
+            f'</td></tr>'
+        )
+    themes_html = "".join(theme_rows)
+
+    audio_btn = ""
+    if audio_url:
+        audio_btn = (
+            f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 0;"><tr>'
+            f'<td style="border-radius:8px;border:1.5px solid #3b5bdb;">'
+            f'<a href="{esc(audio_url)}" style="display:inline-block;padding:11px 22px;font-family:Arial,sans-serif;'
+            f'font-size:14px;font-weight:bold;color:#3b5bdb;text-decoration:none;">🎧 收听单人口播'
+            f'{(" · " + esc(dur)) if dur else ""}</a></td></tr></table>'
+        )
+
+    return f"""\
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
+    <tr><td style="padding:28px 30px;">
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">AI 每日观察</div>
+      <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
+
+      <div style="background:#1c2b3a;border-radius:10px;padding:18px 20px;margin:0 0 20px;">
+        <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">今日速读</div>
+        <p style="font-size:14.5px;line-height:1.8;color:#e6ddca;margin:0;">{esc(plain(d.get("tldr","")))}</p>
+      </div>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{themes_html}</table>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;"><tr>
+        <td style="border-radius:8px;background:#1c2b3a;">
+          <a href="{esc(permalink)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">阅读完整日报 &rarr;</a>
+        </td>
+      </tr></table>
+      {audio_btn}
+
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
+        本日报由公开信息源（X / 播客 / 博客 + 订阅简报）自动梳理、归类、改写，<b>不构成任何投资或决策建议</b>；每条均附原始链接，请以原文为准。
+      </p>
+    </td></tr>
+  </table>
+</body>
+</html>"""
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("用法：python scripts/send_email.py data/digest_<date>.json", file=sys.stderr)
+        sys.exit(1)
+    digest_path = sys.argv[1]
+    with open(digest_path, encoding="utf-8") as f:
+        d = json.load(f)
+
+    api_key = os.environ.get("RESEND_API_KEY")
+    from_email = os.environ.get("FROM_EMAIL")
+    to_email = os.environ.get("TO_EMAIL")
+    base = os.environ.get("SITE_BASE_URL")
+    missing = [k for k, v in [("RESEND_API_KEY", api_key), ("FROM_EMAIL", from_email),
+                              ("TO_EMAIL", to_email), ("SITE_BASE_URL", base)] if not v]
+    if missing:
+        print(f"错误：缺少环境变量 {missing}", file=sys.stderr)
+        sys.exit(1)
+
+    resend.api_key = api_key
+    y, m, dd = d["date"].split("-")
+    subject = f"AI 每日观察 · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
+    params = {
+        "from": from_email,
+        "to": [e.strip() for e in to_email.split(",") if e.strip()],
+        "subject": subject,
+        "html": render_email(d, base),
+    }
+    sent = resend.Emails.send(params)
+    print(f"✓ 已发送：{subject} → {to_email}（id={sent.get('id') if isinstance(sent, dict) else sent}）")
+
+
+if __name__ == "__main__":
+    main()

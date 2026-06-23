@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>AI 每日观察 · 2026年6月23日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:"今日速读"; position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div style="max-width:1080px;margin:0 auto;padding:16px 26px 0;font-family:monospace;font-size:12.5px;">
+  <a href="../index.html" style="color:#b8862f;text-decoration:none;">&larr; 返回历史归档</a>
+</div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">AI Daily · 每日 AI 观察</div>
+    <h1 class="title">开源追平前沿，安全成了主战场<span class="sub">GLM-5.2 挤进第一梯队 · OpenAI 与 Gray Swan 把红队推向规模化 · SpaceX 成 280 亿美元算力中间商</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年6月23日</b> 周二</span>
+      <span>来源 · follow-builders · AINews · Latent Space · Peter Yang · AI Valley</span>
+      <span>形式 · <b>专题归类 + 单人口播</b></span>
+    </div>
+  </header>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客与订阅简报）自动梳理、归类、改写，<b>不构成任何投资或决策建议</b>。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>今天两条主线：一是<span class='hl'>开源追赶</span>——Z.ai 的开源模型 GLM-5.2 被第三方评测排到总榜第三，只输给 Claude Fable 5 与 Opus 4.8，「开源只能当备胎」的旧叙事被撕开口子；二是<span class='hl-d'>AI 安全</span>突然成了主战场，OpenAI 与 Gray Swan 不约而同把红队和「打补丁」推向规模化。底下还有一条暗线：当模型越来越像通用商品，护城河正从「模型多强」挪向「谁更会做 evals」。</p></div>
+  <div class="player"><span class="pico">🎧</span><span class="pmeta"><span class="pt">听今天这一期</span><br><span class="pd">单人口播 · 00:03:30</span></span><audio controls preload="none" src="../audio/digest_2026-06-23.mp3"></audio></div>
+  <details class="transcript"><summary>展开口播文字稿</summary><div class="body">今天的 AI 圈，有两条主线值得你花几分钟听一下：一条是开源模型真的追上来了，另一条是安全突然成了所有人抢着站的主战场。
+
+先说模型。Z.ai 放出的开源模型 GLM-5.2，被第三方评测机构排到了总榜第三，只落后于 Claude 的 Fable 5 和 Opus 4.8——这是开源模型第一次被当成第一梯队来认真对待，而且它便宜得多。说白了，开源只能当备胎这个老观念，今天被撕开了一个口子。同一天，日本的 Sakana 发了个叫 Fugu 的东西，思路是用一个接口在背后自动调度好几个模型干活；不过马上有人质疑：它在编程评测上其实还落后十分，而且没公布用了多少 token、花了多少钱。这就引出了今天的一条暗线——大家开始较真，评测到底该怎么算。
+
+再说安全，这块今天信息特别密。OpenAI 一口气放出了 GPT-5.5-Cyber，还搞了个给全世界打补丁的计划，说要从找漏洞升级到自动修漏洞，据说已经扫了三千万次代码提交。而在 Latent Space 的播客里，OpenAI 董事 Zico Kolter 和 Gray Swan 的 CEO 讲了几个很反直觉的点：第一，模型越大不代表越安全，安全得靠专门训练；第二，他们的自动红队系统，现在在限定任务上已经能比人类红队找出更多破绽；第三，他们几乎断定，第一起大型的提示注入安全事故迟早会发生，而且真发生时没人会觉得意外。
+
+钱这边，最有意思的是 SpaceX——它一边自己训模型，一边把算力租出去。有人算了笔账，它的算力生意年化差不多到了两百八十亿美元，是 CoreWeave 的两倍。另一家叫 Baseten 的公司也融了一大笔，赌的是企业以后想拥有自己的模型，而不是只调别人的 API。
+
+最后两件和开发者有关的事：谷歌把它的 Agent 接口正式开放了，还配了个隔离的云端沙箱；Anthropic 的 Mike Krieger 在播客里说，他现在把 Fable 5 当成一个能托付的队友，晚上布置个复杂任务让它自己跑，第二天再来收尾。还有个挺好玩的——Peter Yang 的播客里聊到一个开源小工具叫 HyperFrames，能把一个网页一键变成产品发布视频，配合 Codex 或 Claude Code 用，而过去做这种视频得花大几千块。
+
+把今天串起来其实是一个故事：模型本身越来越像通用商品，于是真正的护城河，正在从谁的模型强，挪到谁更会做评测、谁更会用 Agent、谁的算力和安全更稳。Box 的 CEO 今天一句话很到位——说到底，全都是 evals。
+
+以上就是今天的 AI 观察。所有内容都来自公开信息源，仅供参考，不构成任何投资或决策建议。</div></details>
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>模型与发布</h2><div class="sec-rule"></div><p class="sec-lead">开源阵营今天交了一份让人意外的答卷，顺带把「评测怎么算」也吵上了台面。</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">GLM-5.2 开源模型挤进第一梯队</span><span class="tagchip">开源</span></div><p>Z.ai 放出的开源权重模型 <span class='term'>GLM-5.2</span> 被评测机构 Artificial Analysis 排到总榜第三（1524 Elo），仅次于 Claude Fable 5 和 Opus 4.8，是当前最强开源模型，且支持最高 100 万 token 上下文。在真实编码任务里它比 Opus 4.8 慢、调用工具更多，但<span class='term'>更便宜</span>（约 $0.41 vs $0.81），还顺手清理了死代码。AINews 与 AI Valley 都重点报道，有人称这是 Agent 领域的「DeepSeek 时刻」。</p><a class="more" href="https://z.ai/blog/glm-5.2" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">Sakana 发布 Fugu 多模型编排，评测口径遭质疑</span><span class="tagchip">争论</span></div><p>日本 Sakana 推出 <span class='term'>Fugu</span>：一个接口在背后学习「选模型、分派、校验、综合」，Vercel 很快把 Fugu Ultra 接进了 AI Gateway。但批评者指出，它本质是「路由器+预设多步流程」，在 SWE-Bench Pro 上比 Opus 落后约 10 分，还拿匿名的「模型 A/B/C」对比、不报 token 与成本。争论从「编排有没有用」转向了「这种系统到底该怎么评测、怎么披露」。</p><a class="more" href="https://x.com/SakanaAILabs/status/2068861630327443966" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">传闻：Claude Sonnet 5 或下周发布</span><span class="tagchip">传闻</span></div><p>AI Valley 援引泄露消息称，Anthropic 的 <span class='term'>Claude Sonnet 5</span> 最快下周发布，带 100 万 token 上下文，编码、视觉与复杂工作流处理都有提升。属未证实传闻，仅作观察。</p><a class="more" href="https://x.com/i/trending/2068716608168587450" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：开源逼近闭源，真正动摇的是「护城河在模型本身」这个假设。如果顶尖能力可以被开源平替、还更便宜，竞争就会从「谁的模型强」转向「谁的产品、数据飞轮、分发和工程更强」。而 Fugu 的争议是同一枚硬币的另一面——当大家都说自己「逼近前沿」，评测的可信度本身就成了战场（这条线在后面「评测即护城河」会再出现）。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>AI 安全成了主战场</h2><div class="sec-rule"></div><p class="sec-lead">今天安全的信息密度最高：一边把「打补丁」做成规模化，一边把红队做成专门的模型。</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">OpenAI 放出 GPT-5.5-Cyber，要「给全世界打补丁」</span><span class="tagchip">安全</span></div><p>OpenAI 扩展了 Daybreak 安全计划：开放完整版 <span class='term'>GPT-5.5-Cyber</span>（号称在 CyberGym 上达到 SOTA）、Codex Security 插件，以及面向关键开源软件的「Patch the Planet」。据称已扫描 3000 万+ 次提交、覆盖 3 万+ 代码库，cURL、Go、Python 等都在范围内。重点是思路转变——从「找漏洞」走向<span class='term'>闭环自动修复</span>（再由人工复核）。</p><a class="more" href="https://x.com/sama/status/2069121360744550796" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Gray Swan：模型越大不等于越安全</span><span class="tagchip">红队</span></div><p>在 Latent Space 播客里，OpenAI 董事 Zico Kolter 与 Gray Swan CEO Matt Fredrikson 指出：抗越狱的<span class='term'>鲁棒性不会随规模自然变好</span>，只能靠专门的安全训练——他们的基准显示模型能力（如 GPQA 分数）与被攻破率几乎不相关。为此 Gray Swan 训了一个小模型 Cygnal 夹在用户、大模型和工具调用之间做策略过滤。他们的自动红队系统在限定任务上，已能比熟练的人类红队找出更多破绽。</p><a class="more" href="https://www.latent.space/p/gray-swan" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">「致命三要素」与那场注定会来的事故</span><span class="tagchip">风险</span></div><p>嘉宾沿用 Simon Willison 的框架：当「读了不可信外部数据 + 能接触私密信息 + 有外发能力」<span class='term'>三者同时成立</span>，提示注入就变得危险，而带电脑操控的 Agent 恰好把三条全占了。他们几乎断定：第一起大型公开的提示注入事故迟早发生、且发生时没人会意外（这正是「灰天鹅」的含义），并会催生 AI 保险与合规需求。</p><a class="more" href="https://www.latent.space/p/gray-swan" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：安全这件事今天有个共同信号——从「人找漏洞」升级到「机器规模化地修与攻」。OpenAI 把修补做成流水线，Gray Swan 把红队做成专门训练的模型，两边都在说同一句话：Agent 普及后攻击面爆炸，靠提示和「更大的模型」兜不住，得有独立的过滤层、红队层和事故预案。对要落地 Agent 的团队，这是从「能不能用」转向「敢不敢上生产」的关键一跳。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>算力与钱</h2><div class="sec-rule"></div><p class="sec-lead">钱还在涌入，但开始算账：算力中间商和「自有模型」成了两个新故事。</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">SpaceX 算力生意年化约 280 亿美元</span><span class="tagchip">算力</span></div><p>Reflection AI 据报与 SpaceX 签了 <span class='term'>63 亿美元</span>的 GB300 算力大单，这是继 Anthropic、Google 之后 SpaceX 的第三笔 GPU 出租。分析师 Jamin Ball 把 SpaceX 的算力合约加总到约 23.2 亿美元/月，年化<span class='term'>约 280 亿美元</span>，差不多是 CoreWeave 当前营收的两倍——「neocloud」算力中间商，正成为夹在模型公司与硬件供给之间的一层关键生意。</p><a class="more" href="https://substack.com/redirect/311be399-b970-4bfd-abd9-7cd5353fbe66?j=eyJ1IjoiNDloNjZvIn0.Eh2WeL6EKsf9W_lqt1ZXfFBk7s8GSL4-YPV64M_bVhA" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">swyx：没人算对 SpaceX「自研 + 卖算力」这盘棋</span><span class="tagchip">观点</span></div><p>Latent Space 的 swyx 认为，大家都没把 SpaceX「既是 neocloud 又是 neolab」的账算对：他称 SpaceX 已通过算力合约大致收回了对 Cursor 投资的一半，若 Composer 3 给力则全部覆盖，「一边领跑模型、一边卖算力」是个独特而有效的组合。</p><a class="more" href="https://x.com/swyx/status/2069301071965741388" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">Baseten 融资 15 亿美元，押注「企业拥有自己的模型」</span><span class="tagchip">融资</span></div><p>Baseten 官宣 Series F（正文称 15 亿美元），CEO 称企业越来越想<span class='term'>拥有自己的智能层</span>——跑开源或专用模型、用自有数据做后训练、掌控持续学习，而不只是调别人的 API。客户包括 Cursor、Notion、Harvey、Abridge 等。这反映出：更强的开源模型 + 更好的基础设施，正把「后训练」从前沿实验室的专长，变成应用公司的基本功。</p><a class="more" href="https://substack.com/redirect/5b2dcb18-7593-4e59-881b-26ef7864f0bc?j=eyJ1IjoiNDloNjZvIn0.Eh2WeL6EKsf9W_lqt1ZXfFBk7s8GSL4-YPV64M_bVhA" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：这两条和开头的开源新闻是连着的。开源把「模型」这件商品的价格往下压，钱就会往上下游两端跑——上游是算力（SpaceX 把 GPU 出租做成中间商生意），下游是「拥有并调校自己的模型」（Baseten）。短期不影响前沿继续烧钱，但会加速「从卖模型，到卖算力 / 卖产品 / 卖后训练能力」的转向。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agent 与开发者日常</h2><div class="sec-rule"></div><p class="sec-lead">从平台到个人用法，Agent 正在从「能力演示」变成「每天怎么干活」。</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">谷歌 Gemini Interactions API 正式 GA</span><span class="tagchip">平台</span></div><p>谷歌宣布 <span class='term'>Interactions API</span> 正式可用，成为 Gemini 模型与 Agent 的新默认接口：一套 API 同时管模型和 Agent，支持后台异步执行、托管 Agent，还带一个隔离的远程 Linux 沙箱 Antigravity，并配了可安装的「技能」教编码 Agent 用新 SDK。等于谷歌给「Agent 运行框架」这个难题，交了一份一方答卷。</p><a class="more" href="https://substack.com/redirect/f884861f-ba81-4443-bf6d-dc12ed241ed1?j=eyJ1IjoiNDloNjZvIn0.Eh2WeL6EKsf9W_lqt1ZXfFBk7s8GSL4-YPV64M_bVhA" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src podcast">Podcast</span><span class="it">Mike Krieger：把 Fable 5 当「能托付的队友」</span><span class="tagchip">播客</span></div><p>在 Every 的 AI & I 播客里，Anthropic Labs 负责人、Instagram 联创 Mike Krieger 说他把 <span class='term'>Claude Fable 5</span> 当成一个可委派的队友：复杂任务常常晚上布置下去让它自己跑、第二天再收，连远程服务挂掉这种意外它也会先搭脚手架绕过、回头再修。这逼他重做了提示与任务拆解——更多前期架构规划、并行开很多个会话，并第一次用上 Fable 宽幅的「努力档位」。</p><a class="more" href="https://www.youtube.com/playlist?list=PLuMcoKK9mKgHtW_o9h5sGO2vXrffKHwJL" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Vercel：Claude Design 一键导出到 Vercel</span><span class="tagchip">工具</span></div><p>Vercel CEO Guillermo Rauch 宣布，<span class='term'>Claude Design</span> 的产出现在可以一键导出到 Vercel，把 Claude 的设计生成直接接进部署流程。</p><a class="more" href="https://x.com/rauchg/status/2069219190834127276" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">Peter Yang</span><span class="it">HyperFrames：把网页一键变成产品发布视频（开源）</span><span class="tagchip">工具</span></div><p>在 Peter Yang 的播客里，Bin 与 Jake 展示了开源工具 <span class='term'>HyperFrames</span>：把 HTML 一键变成过去要花大几千美元才能做出的产品发布视频，可以从任意网址 one-shot 生成；Jake 还给出了配合 Codex 或 Claude Code 的五步出片流程。</p><a class="more" href="https://creatoreconomy.so/p/full-tutorial-make-professional-launch-videos-for-free-hyperframes-ai" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：一个平台信号 + 一个真实用法，拼出了 Agent 的当下。平台层（谷歌）在把「harness/运行框架」做成一方能力；个人层（Krieger）则示范了高水平开发者怎么用——重心从「写提示」前移到「设计任务、并行托付、事后验收」。换句话说，会用 Agent 正在变成一种新的工程手艺；连「把网页变成发布视频」这种过去外包的活，现在也被开源工具 + 编码 Agent 一口气接管了。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📊</span>评测（evals）成了真护城河</h2><div class="sec-rule"></div><p class="sec-lead">当模型趋同，「谁更会评测」反而成了分水岭——但裁判本身也未必可靠。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Aaron Levie：说到底，全都是 evals</span><span class="tagchip">观点</span></div><p>Box CEO Aaron Levie 认为，几乎所有模型与 Agent 的进展都是 <span class='term'>evals 的下游</span>——从开源后训练、应用层到企业级 Agent 部署皆然，他预测「做评测的能力」会成为未来每家企业的核心能力，把用好 AI 的公司和用不好的分开。</p><a class="more" href="https://x.com/levie/status/2069228335255949775" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">大规模审计：用「裁判模型」打分，可靠性被高估了</span><span class="tagchip">研究</span></div><p>一项覆盖 21 个裁判、9 家厂商、约 54 万次判定的审计发现：常用的<span class='term'>精确匹配一致率</span>会明显高估裁判的可靠性。换成 Cohen's kappa 后，MT-Bench 上的一致性掉了 33–41 分，裁判排名也大变。对把「裁判模型」当内部评测基建的团队，这是一记方法论警钟。</p><a class="more" href="https://substack.com/redirect/8641d877-792b-427a-82f0-5c861e7535c0?j=eyJ1IjoiNDloNjZvIn0.Eh2WeL6EKsf9W_lqt1ZXfFBk7s8GSL4-YPV64M_bVhA" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：把今天串成一句话——模型在变成通用商品（开源追平），于是护城河上移到「评测」。Levie 说全都是 evals，但同一天的审计又提醒：连裁判模型本身都不够可靠。所以真正稀缺的，不是再多一个榜单，而是「可信、可复现、贴合自己业务」的评测能力。这也呼应了上面 Fugu 的争议：谁能把 evals 做扎实，谁才有资格说自己「逼近前沿」。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">开源逼近 (GLM-5.2)</div><div class="d">开源模型首次被排进总榜前三，且更便宜，挑战「闭源才是前沿」</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">致命三要素 (lethal trifecta)</div><div class="d">不可信数据 + 私密信息 + 外发能力，三者同时成立时提示注入最危险</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">evals 即护城河</div><div class="d">当模型趋于通用商品，做评测的能力成为企业的核心区隔</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>GLM-5.2 等开源模型的真实落地成本与许可证，能否跟得上它们的评测分数</li><li>业界几乎断定的「首个大型提示注入事故」会不会真的发生、谁先中招</li><li>Claude Sonnet 5 等下一批模型是否如传闻临近发布</li></ul></div>
+  <footer>AI 每日观察 · 2026年6月23日 · 公开信息梳理，不构成任何投资或决策建议 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

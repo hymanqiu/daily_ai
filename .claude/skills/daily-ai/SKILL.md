@@ -1,0 +1,87 @@
+---
+name: daily-ai
+description: AI 每日观察 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）与订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）合并，按专题归类、通俗改写成一份杂志风日报，并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
+---
+
+# AI 每日观察 · 编排手册（/daily-ai）
+
+你是这个项目的编排者。每次触发时，按下面六步把**两路素材**做成**一份专题日报 + 一段单人口播**，
+收进归档网站。设计理念沿用 daily-stock：**锁死设计与规则，只换当日内容**；脚本负责确定性的渲染/合成，
+你负责「读素材 → 归类 → 通俗改写」这件只有 LLM 能做好的事。
+
+项目根目录：本 skill 所在仓库（含 `scripts/`、`prompts/`、`data/`、`site/`）。下面命令都在项目根运行。
+
+---
+
+## Step 0 · 定位与日期
+- 确认项目根（含 `scripts/build_site.py`）。今天日期用环境里的当前日期，记作 `<DATE>`（如 `2026-06-23`）。
+- 产物文件：`data/digest_<DATE>.json`。
+
+## Step 1 · 取「源 1」：follow-builders feed
+```bash
+bash scripts/fetch_followbuilders.sh > data/fb_<DATE>.json
+```
+- 输出 JSON 含 `x[]`（builder 推文）、`podcasts[]`（最多 1 集整集转写）、`blogs[]`、`stats`。
+- 若 `stats.totalTweets` 与 `podcastEpisodes` 都为 0，源 1 今天没货，**继续走源 2**别中断。
+
+## Step 2 · 取「源 2」：订阅简报（首选直取，不靠 Gmail）
+**首选**：直接从公开 RSS/网页抓最新一期——这样用户可以退订邮件、邮箱不爆。
+```bash
+python scripts/fetch_newsletters.py --max 2 > data/news_<DATE>.json
+```
+输出 `newsletters[]`，每个源含 `items[{title, url, published, content}]`。已配置可直取的源（见 `config/sources.json` 的 `web_newsletters`）：
+- **AINews**（`news.smol.ai/rss.xml`，信息密度最高，优先挖）— 现已是 Latent Space 的一个栏目
+- **Latent Space**（`latent.space/feed`，深度访谈/评论）
+- **Peter Yang**（`peteryang.substack.com/feed`，Behind the Craft）— 最新一篇可能是付费预览，所以 `--max 2` 多取一篇免费的
+- **AI Valley**（`theaivalley.com` 网页直抓，无 RSS）— content 开头有少量导航文字，忽略即可
+
+读每个源的 `content` 提炼它今天讲的几件事 + **各自的原始链接**（优先用正文里指向的原始 url）。
+某个源 `items` 为空或进了 `errors`，就跳过并在汇报里说明，**不要编内容**。
+
+> **Every**（`hello@every.to`）是付费墙、无公开 feed，脚本抓不到正文——它的旗舰 AI 内容「AI & I」播客已由
+> source 1 覆盖。若用户想要 Every 简报全文：用 **Gmail 连接器**补这一个源
+> （`search_threads from:hello@every.to newer_than:2d` → `get_thread` FULL_CONTENT）。
+> 同理，若某个直取源临时失败，也可用 Gmail 按 `config/sources.json` 的 `gmail_newsletters` 回退。
+
+## Step 3 · 归类 + 改写 → 写 `data/digest_<DATE>.json`
+严格按 **`prompts/remix-digest.md`** 执行：
+- 通读两路素材，**去重、按专题动态归类**成 3~6 个专题；
+- 每条 `item` 必须有真实 `url`（无链接不收）；只用素材里的事实，不臆造；
+- 最重要的 2 个专题各写一段 `analysis`（🔍 深度解读）；
+- 填 `tldr`、`keywords`(3)、`watchlist`；`podcast.script` 先留 `""`。
+- 用 Write 工具把 JSON 写到 `data/digest_<DATE>.json`（schema 见 `build_site.py` 顶部 DIGEST_SCHEMA）。
+
+## Step 4 · 写单人口播稿
+严格按 **`prompts/narrate-podcast.md`**：把 digest 改写成 **600~1000 字的单人讲述**（不是对话），
+通俗、口语、结尾带免责声明。把成稿填进 `data/digest_<DATE>.json` 的 `podcast.script`（用 Edit/Write）。
+
+## Step 5 · 合成音频 + 渲染网页
+```bash
+python scripts/build_audio.py data/digest_<DATE>.json     # 单人 TTS → site/audio/，回填时长
+python scripts/build_site.py  data/digest_<DATE>.json     # 渲染单日页 + 重建归档索引
+```
+- 默认 TTS 是本机 `macos`（音色 `Tingting`，零成本）。想换：`TTS_PROVIDER=openai TTS_VOICE=onyx …`。
+- 若 `build_audio` 报「静音」→ 按提示换 `TTS_VOICE=Tingting/Meijia/Sinji`。
+- 若本机非 macOS 且无云密钥：跳过音频，仍 `build_site`（页面无播放器），并在汇报里说明。
+
+## Step 6 · 自检 + 汇报（+ 可选推送）
+- 对照 **`prompts/quality-checklist.md`** 逐项核对。
+- 给用户汇报：今日 `headline` + `tldr` + 各专题标题 + 音频时长 + 本地页面路径
+  `site/digests/digest_<DATE>.html`（可 `open` 打开）。
+- **可选推送**（用户要的话）：复用 follow-builders 已配置的 Telegram bot（`~/.follow-builders/.env` 的
+  `TELEGRAM_BOT_TOKEN` + `config.json` 的 `delivery.chatId`）发「速读 + 链接」。注意：永久链接与音频要在
+  站点部署到 Vercel/Pages 后对外才可用（见 `部署指南.md`）。
+
+---
+
+## 配置变更（对话即可，无需用户改文件）
+- 「换个口播音色 / 用 OpenAI 配音」→ 改 `config/sources.json` 的 `podcast.tts_*`，跑时带对应环境变量。
+- 「专题分得细一点 / 多讲讲融资」→ 调 `prompts/remix-digest.md` 的归类与侧重。
+- 「口播再口语一点 / 短一点」→ 调 `prompts/narrate-podcast.md`。
+- 「加个发件人源」→ 往 `config/sources.json` 的 `gmail_newsletters.senders` 加一条。
+- 「每天自动跑」→ 见 `部署指南.md` 的定时方案（本机 crontab 触发 Claude，或迁到能持续在线的 agent）。
+
+## 绝对规则
+- 只用两路素材里真实出现的内容；每条都带可点的原始链接；没有就不收。
+- 口播**单人讲述**，不是双人对话；结尾必带免责声明。
+- 不给投资/决策建议，只做客观陈述 + 通俗解读。

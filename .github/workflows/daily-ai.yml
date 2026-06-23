@@ -1,0 +1,83 @@
+name: AI 每日观察 · 每日自动出刊
+
+# 目标：每天 17:30（荷兰时间 Europe/Amsterdam）自动出一期日报并发邮件。
+# GitHub 的 cron 只认 UTC、不处理夏令时，所以挂两个触发点 + 一个「闸门」步骤：
+#   - 夏令时(CEST=UTC+2)：15:30 UTC = 17:30 当地
+#   - 冬令时(CET =UTC+1)：16:30 UTC = 17:30 当地
+# 闸门步骤检查「当地此刻是不是 17 点」，只让对的那次往下跑，另一次直接跳过。
+on:
+  schedule:
+    - cron: "30 15 * * *"   # CEST 时为 17:30 当地
+    - cron: "30 16 * * *"   # CET  时为 17:30 当地
+  workflow_dispatch:          # 手动随时触发（绕过时间闸门）
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 时间闸门（只在荷兰 17 点这次继续）
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"; echo "手动触发，继续。"; exit 0
+          fi
+          HOUR=$(TZ=Europe/Amsterdam date +%H)
+          echo "荷兰当前小时：$HOUR"
+          if [ "$HOUR" = "17" ]; then echo "proceed=true" >> "$GITHUB_OUTPUT";
+          else echo "proceed=false" >> "$GITHUB_OUTPUT"; echo "非 17 点，本次跳过（另一个 cron 会跑）。"; fi
+
+      - name: Setup Python
+        if: steps.gate.outputs.proceed == 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 安装依赖
+        if: steps.gate.outputs.proceed == 'true'
+        run: pip install --quiet openai resend
+
+      - name: 生成日报（取两路素材 → OpenAI 归类改写 + 写口播稿）
+        id: gen
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}      # 可选，默认 gpt-5.4-mini
+          DAILY_AI_TZ: Europe/Amsterdam
+        run: python scripts/generate_brief.py
+
+      - name: 合成单人口播（OpenAI TTS）
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TTS_PROVIDER: openai
+          TTS_VOICE: ${{ vars.TTS_VOICE }}            # 可选，默认 onyx
+        run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 构建网站（注入永久链接/分享卡）
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 部署到 Vercel（静态站，含当天音频）
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+
+      - name: 发邮件（速读 + 专题 + 全文链接 + 音频）
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/send_email.py "${{ steps.gen.outputs.digest_path }}"

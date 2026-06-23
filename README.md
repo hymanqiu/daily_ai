@@ -1,0 +1,88 @@
+# AI 每日观察 · daily_ai
+
+把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）与 **订阅简报**
+（AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）这两路信息，
+每天合并、**按专题归类、通俗改写**成一份杂志风日报，并配一段 **单人讲述** 的口播音频，收进可永久回看的归档网站。
+
+> 仿照 `startup_idea/daily-stock`（每日美股简报）的产品形态与「锁死设计、只换数据」哲学，
+> 把题材从「美股」换成「AI 圈每日要闻」，把双人对话播客换成 **单人讲述**。
+
+## 这是什么
+
+```
+两路素材                              编排者(Claude)                 产物
+─────────                            ─────────────                 ─────
+follow-builders feed  ┐                                       ┌→ 杂志风日报网页(site/)
+ (X / 播客 / 博客)     ├─→ 归类 + 通俗改写 → digest JSON ──────┤
+订阅简报(RSS/网页直取)  ┘     (prompts/remix-digest.md)         └→ 单人口播 mp3(site/audio/)
+ (AINews/Latent/PeterYang/Valley)  + 单人口播稿
+                                   (prompts/narrate-podcast.md)
+```
+
+**关于信息源（可退订邮件）**：源 2 默认由 `scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓取
+（AINews、Latent Space、Peter Yang 走 RSS；AI Valley 走网页），所以你可以**退订这些邮件、邮箱只留我这一份**。
+唯一例外是 **Every**（every.to 付费墙、无公开 feed）——它的旗舰 AI 内容「AI & I」播客已由 source 1 覆盖；
+若想要 Every 简报全文，保留它的邮件、由 Gmail 连接器补这一个源即可。
+
+**两种运行方式**：
+- **交互版（默认，零密钥）**：像 follow-builders skill 那样由 Claude 驱动，你说一句「来一期 AI 日报」或
+  `/daily-ai` 即可，音频本机用 macOS `say` 零成本合成。适合随时手动出一期、质量最高。
+- **Option B · 无人值守（像 daily-stock）**：GitHub Actions 每天荷兰 **17:30** 自动跑——`generate_brief.py`
+  用 OpenAI 按同一套 `prompts/` 规则归类改写、OpenAI TTS 配音、部署 Vercel、Resend 发邮件。关机也跑。
+  需要 OpenAI / Resend / Vercel 密钥（复用你 daily-stock 的即可）。详见 `部署指南.md` 的 **2C**。
+
+## 文件说明
+
+| 路径 | 作用 |
+|------|------|
+| `.claude/skills/daily-ai/SKILL.md` | **从这里开始** —— `/daily-ai` 编排手册（Claude 按它跑六步） |
+| `prompts/remix-digest.md` | 核心提示：两路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
+| `prompts/narrate-podcast.md` | **单人讲述**口播稿提示（非双人对话，通俗易懂） |
+| `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
+| `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
+| `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
+| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页 + 历史归档索引（视觉规范唯一真源） |
+| `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3，回填时长 |
+| `scripts/tts.py` | 可插拔单人 TTS（`macos` 本机零成本 / `openai` / `doubao` 占位） |
+| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材 → OpenAI 按 prompts 归类改写 + 写口播稿（替代「Claude 现场做」）。`--dry-run` 可不花钱自测 |
+| `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
+| `.github/workflows/daily-ai.yml` | **Option B**：每天荷兰 17:30 自动出刊 + 发邮件（含夏/冬令时闸门）|
+| `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
+| `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
+| `config/sources.json` | 两路源定义 + 专题候选 + 口播配置 |
+| `site/` | 归档网站（`index.html` 历史索引 + `digests/` 永久页 + `audio/` 口播） |
+| `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed） |
+| `部署指南.md` | 定时自动化、换 TTS 引擎、推送 Telegram、部署 Vercel/Pages |
+
+## 快速开始
+
+```bash
+# 0) 依赖：node（取 feed）、python3、macOS 的 say + ffmpeg（本机配音）。装 follow-builders skill。
+#    可选：pip install -r requirements.txt（仅当你要用 openai 等云 TTS）
+
+# 1) 在本项目目录里对 Claude Code 说：
+#    「来一期今天的 AI 日报」  或  /daily-ai
+#    —— Claude 会自动跑完取数→归类→写稿→配音→出网页六步。
+
+# 2) 也可手动跑脚本（数据自己准备好 data/digest_<date>.json 后）：
+python scripts/build_audio.py data/digest_2026-06-23.json
+python scripts/build_site.py  data/digest_2026-06-23.json
+open site/index.html
+```
+
+## 想调整？
+
+- **专题怎么分 / 侧重哪类** → 改 `prompts/remix-digest.md`
+- **口播多口语 / 多长 / 换音色** → 改 `prompts/narrate-podcast.md` 或 `config/sources.json` 的 `podcast.*`
+- **版式 / 配色** → 改 `scripts/build_site.py` 的 `PAGE_CSS`（唯一真源）
+- **加一个订阅源** → 往 `config/sources.json` 的 `gmail_newsletters.senders` 加一条
+- **每天自动 / 推送 / 上线** → 见 `部署指南.md`
+
+## 设计原则（与 daily-stock 一致）
+
+1. **锁死设计，只换数据**：视觉写死在 `build_site.py`，每天产出一致，杜绝风格漂移。
+2. **数据诚实 > 数据完整**：每条必带原始链接，没链接宁可不收；承认「素材没提」就是专业。
+3. **解读 > 罗列**：区隔点在每个专题的 🔍 深度解读，把因果讲清，而非堆数字。
+
+---
+*仅供学习参考 · 公开信息梳理 · 不构成任何投资或决策建议 · 每条均附原始链接*
