@@ -55,6 +55,10 @@ def render_email(d, base):
     pod = d.get("podcast") or {}
     audio_url = f"{base}/audio/{pod['audio']}" if pod.get("audio") else ""
     dur = pod.get("duration_hms", "")
+    # 微信版（由 build_wechat.py 回填进 digest 的 wechat 块；站点相对路径 → 拼绝对 URL）
+    wx = d.get("wechat") or {}
+    wx_page = f"{base}/{wx['html']}" if wx.get("html") else ""
+    wx_cover = f"{base}/{wx['cover_wide']}" if wx.get("cover_wide") else ""
 
     # 专题清单：标题 + 每个专题第一条要点（纯文本）
     theme_rows = []
@@ -82,6 +86,20 @@ def render_email(d, base):
             f'{(" · " + esc(dur)) if dur else ""}</a></td></tr></table>'
         )
 
+    # 封面图（邮件顶部 banner）：有微信宽封面就放，给邮件一个视觉头图
+    cover_img = (
+        f'<a href="{esc(wx_page or permalink)}"><img src="{esc(wx_cover)}" width="540" '
+        f'style="width:100%;max-width:540px;height:auto;border-radius:10px;margin:0 0 18px;display:block;" '
+        f'alt="封面"></a>' if wx_cover else "")
+
+    # 微信公众号版按钮：跳到可直接复制排版的图文页
+    wechat_btn = (
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 0;"><tr>'
+        f'<td style="border-radius:8px;border:1.5px solid #07c160;">'
+        f'<a href="{esc(wx_page)}" style="display:inline-block;padding:11px 22px;font-family:Arial,sans-serif;'
+        f'font-size:14px;font-weight:bold;color:#07c160;text-decoration:none;">📰 公众号版（可复制排版 + 封面图）'
+        f'</a></td></tr></table>' if wx_page else "")
+
     return f"""\
 <!DOCTYPE html>
 <html lang="zh">
@@ -93,6 +111,7 @@ def render_email(d, base):
       <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
 
+      {cover_img}
       <div style="background:#1c2b3a;border-radius:10px;padding:18px 20px;margin:0 0 20px;">
         <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">今日速读</div>
         <p style="font-size:14.5px;line-height:1.8;color:#e6ddca;margin:0;">{esc(plain(d.get("tldr","")))}</p>
@@ -106,6 +125,7 @@ def render_email(d, base):
         </td>
       </tr></table>
       {audio_btn}
+      {wechat_btn}
 
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
         本日报由公开信息源（X / 播客 / 博客 + 订阅简报）自动梳理、归类、改写，<b>不构成任何投资或决策建议</b>；每条均附原始链接，请以原文为准。

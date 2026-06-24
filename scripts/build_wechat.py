@@ -399,6 +399,17 @@ def main():
     with open(os.path.join(out_dir, "pack.json"), "w", encoding="utf-8") as f:
         json.dump(pack, f, ensure_ascii=False, indent=2)
 
+    # 回填进 digest JSON（像 build_audio 回填音频那样）：站点相对路径，供 send_email 拼绝对 URL
+    # 渲染「封面图 + 微信版」入口。封面缺失时留空，下游据此优雅省略。
+    rel = f"{WECHAT_SUBDIR}/{slug}"
+    digest["wechat"] = {
+        "html": f"{rel}/{wechat_html_name}",
+        "cover_wide": f"{rel}/{covers['wide']}" if covers.get("wide") else "",
+        "cover_square": f"{rel}/{covers['square']}" if covers.get("square") else "",
+    }
+    with open(args.digest_path, "w", encoding="utf-8") as f:
+        json.dump(digest, f, ensure_ascii=False, indent=2)
+
     print(f"\n微信分发素材包已生成：{out_dir}/")
     print(f"  · 图文：{wechat_html_name}（全内联样式，可直接粘进秀米/135/公众号编辑器）")
     print(f"  · 封面：{', '.join(covers.values()) or '（已跳过，见 cover_*.html）'}")

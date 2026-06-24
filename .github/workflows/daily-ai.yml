@@ -12,7 +12,7 @@ on:
   workflow_dispatch:          # 手动随时触发（绕过时间闸门）
 
 permissions:
-  contents: read
+  contents: write   # 需要把当天产物 commit 回仓库，让归档站天天累积
 
 jobs:
   publish:
@@ -73,6 +73,20 @@ jobs:
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_wechat.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
+        if: steps.gate.outputs.proceed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/digest_*.json site/
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "日报：${{ steps.gen.outputs.date }}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
 
       - name: 部署到 Vercel（静态站，含当天音频）
         if: steps.gate.outputs.proceed == 'true'
