@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 微信公众号分发素材包（图文版 + 封面图）
+AI内参日报 · 微信公众号分发素材包（图文版 + 封面图）
 ══════════════════════════════════════════════════════════════════════════
 仿照 daily-stock 的 build_syndication.py，但更简单更稳：daily-stock 要用 Playwright
 去「爬自己生成的 HTML」抽正文，而本项目有干净的结构化 data/digest_<date>.json，
@@ -43,7 +43,7 @@ SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR", os.path.join(ROOT, "site")
 WECHAT_SUBDIR = "wechat"
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
-KICKER = "AI DAILY · 每日 AI 观察"
+KICKER = "AI内参日报 · NeuronX"
 DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客与订阅简报）自动梳理、归类、改写，"
               "不构成任何投资或决策建议；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。")
 
@@ -402,7 +402,7 @@ def main():
         f.write(intro_full)
 
     # 3) 封面图
-    site_disp = re.sub(r"^https?://", "", site_base) if site_base else "每日 AI 观察"
+    site_disp = re.sub(r"^https?://", "", site_base) if site_base else "AI内参日报"
     ctx = {"headline": plain(digest.get("headline", "今日 AI 要闻")), "date": date_disp,
            "tldr": intro, "themes_html": _theme_chips(digest.get("themes", [])), "site": site_disp}
     covers = {}

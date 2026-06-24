@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 微信公众号分发（审核后触发）
+AI内参日报 · 微信公众号分发（审核后触发）
 ══════════════════════════════════════════════════════════════════════════
 读 build_wechat.py 生成的 site/wechat/<slug>/pack.json，二选一：
   · 认证号（已配 WECHAT_APPID/APPSECRET）：调 API 把当天图文「建成草稿」，
@@ -154,8 +154,8 @@ def main():
         token = get_token(client, appid, secret)
         thumb_id = add_thumb_material(client, token, cover_path)
         article = {
-            "title": (pack.get("headline") or "AI 每日观察")[:64],
-            "author": os.environ.get("WECHAT_AUTHOR", "AI 每日观察"),
+            "title": (pack.get("headline") or "AI内参日报")[:64],
+            "author": os.environ.get("WECHAT_AUTHOR", "AI内参日报"),
             "digest": (pack.get("intro", "").split("\n")[0])[:120],
             "thumb_media_id": thumb_id,
             "content": inner_body(body_html),

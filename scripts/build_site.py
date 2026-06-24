@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 归档站构建脚本（结构化 JSON → 杂志风 HTML + 历史索引）
+AI内参日报 · 归档站构建脚本（结构化 JSON → 杂志风 HTML + 历史索引）
 ══════════════════════════════════════════════════════════════════════════
 设计哲学（沿用 daily-stock：「锁死设计，只换数据」）：
   - 设计是常量，写死在本脚本的 PAGE_CSS / render_page 里，每天不变；
@@ -163,7 +163,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 每日观察 · 历史归档</title>
+<title>AI内参日报 · 历史归档</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
   :root{--ink:#14110f;--paper:#f7f4ee;--paper-deep:#efe9df;--accent:#3b5bdb;--gold:#b8862f;--rule:#d8d0c2;--muted:#6f675c;--navy:#1c2b3a;}
@@ -192,13 +192,13 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 <body>
 <div class="wrap">
   <header class="mast">
-    <div class="kicker">AI Daily · 每日 AI 观察</div>
-    <h1>AI 每日观察 · 历史归档</h1>
+    <div class="kicker">AI内参日报 · NeuronX</div>
+    <h1>AI内参日报 · 历史归档</h1>
     <p class="intro">每天一份 AI 圈要闻：来自顶尖 builder 的 X 动态、AI 播客，以及 AINews / Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写，并配一段单人口播。下方按日期收录全部历史，点击任意一天查看当日完整内容。</p>
     <div class="meta">共 {{COUNT}} 期 · 最近更新 {{UPDATED}}</div>
   </header>
   {{BODY}}
-  <footer>AI 每日观察 · 公开信息梳理 · 不构成任何投资或决策建议 · 每条均附原始链接</footer>
+  <footer>AI内参日报 · 公开信息梳理 · 不构成任何投资或决策建议 · 每条均附原始链接</footer>
 </div>
 </body>
 </html>
@@ -378,8 +378,8 @@ def render_page(digest, slug, site_base=None):
     keywords_html = render_keywords(digest)
     watch_html = render_watchlist(digest)
 
-    kicker = "AI Daily · 每日 AI 观察" + (f" · {ed_label}" if ed_label else "")
-    title_attr = esc(re.sub("<[^>]+>", "", digest.get("headline", "AI 每日观察")))
+    kicker = "AI内参日报 · NeuronX" + (f" · {ed_label}" if ed_label else "")
+    title_attr = esc(re.sub("<[^>]+>", "", digest.get("headline", "AI内参日报")))
 
     # 社媒分享卡（可选，部署后有 SITE_BASE_URL 才注入）
     og = ""
@@ -399,7 +399,7 @@ def render_page(digest, slug, site_base=None):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-{og}<title>AI 每日观察 · {date_disp}{(' · ' + ed_label) if ed_label else ''}</title>
+{og}<title>AI内参日报 · {date_disp}{(' · ' + ed_label) if ed_label else ''}</title>
 <style>{PAGE_CSS}</style>
 </head>
 <body>
@@ -423,7 +423,7 @@ def render_page(digest, slug, site_base=None):
   {themes_html}
   {keywords_html}
   {watch_html}
-  <footer>AI 每日观察 · {date_disp} · 公开信息梳理，不构成任何投资或决策建议 · 每条均附原始链接，请以原文为准</footer>
+  <footer>AI内参日报 · {date_disp} · 公开信息梳理，不构成任何投资或决策建议 · 每条均附原始链接，请以原文为准</footer>
 </div>
 </body>
 </html>

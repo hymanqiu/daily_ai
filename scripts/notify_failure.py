@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 失败告警（由 workflow 的 `if: failure()` 步骤调用）
+AI内参日报 · 失败告警（由 workflow 的 `if: failure()` 步骤调用）
 ══════════════════════════════════════════════════════════════════════════
 作用：每日流水线任一步骤失败时（取素材/OpenAI 报错、产出为空、部署或发信出错等），
       发一封提醒邮件到你邮箱，避免日报「静默断更」——你不点开 Actions 也能知道。
@@ -36,7 +36,7 @@ def main():
     run_url = f"{server}/{repo}/actions/runs/{run_id}" if (repo and run_id) else server
 
     today = datetime.date.today().strftime("%Y年%m月%d日")
-    subject = f"[失败] AI 每日观察 · {today} 未出刊"
+    subject = f"[失败] AI内参日报 · {today} 未出刊"
 
     body = f"""\
 <!DOCTYPE html>
@@ -45,7 +45,7 @@ def main():
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #c0392b;border-radius:12px;">
     <tr><td style="padding:26px 30px;">
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0392b;font-weight:bold;">AI 每日观察 &middot; 运行失败</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0392b;font-weight:bold;">AI内参日报 &middot; 运行失败</div>
       <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;color:#14110f;">{today} 的日报没能出刊</h1>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
         今天的自动流水线有一步失败了（可能是取素材/OpenAI 报错、产出为空，或部署/发信出错），所以<b>没有出刊、也没有发出当天日报</b>。请点下方按钮看运行日志定位原因，通常重跑一次即可。
@@ -56,7 +56,7 @@ def main():
         </td>
       </tr></table>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f675c;margin:22px 0 0;border-top:1px solid #efe9df;padding-top:14px;">
-        手动重跑：仓库 Actions → AI 每日观察 · 每日自动出刊 → Run workflow。
+        手动重跑：仓库 Actions → AI内参日报 · 每日自动出刊 → Run workflow。
       </p>
     </td></tr>
   </table>

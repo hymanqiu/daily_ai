@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 无人值守生成脚本（Option B：headless，给 GitHub Actions / cron 用）
+AI内参日报 · 无人值守生成脚本（Option B：headless，给 GitHub Actions / cron 用）
 ══════════════════════════════════════════════════════════════════════════
 作用：把「编排者(Claude)手动做的事」自动化——取两路素材 → 调 OpenAI 按既定 prompt
       归类改写成 digest JSON + 写单人口播稿 → 落地 data/digest_<date>.json。

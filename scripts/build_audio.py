@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 单人口播音频合成
+AI内参日报 · 单人口播音频合成
 ══════════════════════════════════════════════════════════════════════════
 作用：吃下当天的 digest JSON，取其中 podcast.script（编排者已写好的【单人讲述】口播稿），
       用单一音色合成一段 mp3，写入 site/audio/，并把音频文件名/时长回填进同一个 JSON
@@ -34,7 +34,7 @@ SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR",
 AUDIO_DIR = os.path.join(SITE_DIR, "audio")
 
 # 口播稿结尾如果还没有免责声明，补一句（与页面/索引口径一致）。
-SPOKEN_DISCLAIMER = "以上就是今天的 AI 观察。所有内容均来自公开信息源，仅供参考，不构成任何投资或决策建议。"
+SPOKEN_DISCLAIMER = "以上就是今天这期《AI内参日报》。所有内容均来自公开信息源，仅供参考，不构成任何投资或决策建议。"
 
 
 def hms(sec):

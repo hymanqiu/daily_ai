@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI 每日观察 · 邮件发送（速读 + 专题清单 + 链接 + 音频）
+AI内参日报 · 邮件发送（速读 + 专题清单 + 链接 + 音频）
 ══════════════════════════════════════════════════════════════════════════
 作用：当天 digest 已生成、网站已构建后，发一封【邮件安全】的日报到你邮箱——
       精致排版留在网页端，邮件只放：今日速读 + 各专题标题/要点 + 「阅读全文」链接 +
@@ -11,7 +11,7 @@ AI 每日观察 · 邮件发送（速读 + 专题清单 + 链接 + 音频）
 
 环境变量：
   RESEND_API_KEY  必填
-  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "AI 每日观察 <ai@yourdomain.com>"）
+  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "AI内参日报 <ai@yourdomain.com>"）
   TO_EMAIL        必填（你的收件邮箱；逗号分隔可多个）
   SITE_BASE_URL   必填（部署后的站点根，如 https://ai.example.com；用于拼永久链接/音频链接）
 
@@ -107,7 +107,7 @@ def render_email(d, base):
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
     <tr><td style="padding:28px 30px;">
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">AI 每日观察</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">AI内参日报</div>
       <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
 
@@ -156,7 +156,7 @@ def main():
 
     resend.api_key = api_key
     y, m, dd = d["date"].split("-")
-    subject = f"AI 每日观察 · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
+    subject = f"AI内参日报 · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
     params = {
         "from": from_email,
         "to": [e.strip() for e in to_email.split(",") if e.strip()],

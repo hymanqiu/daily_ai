@@ -1,4 +1,4 @@
-# AI 每日观察 · daily_ai
+# AI内参日报 · daily_ai
 
 把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）与 **订阅简报**
 （AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）这两路信息，
