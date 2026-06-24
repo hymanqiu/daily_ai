@@ -82,14 +82,16 @@ def main():
     provider = (os.environ.get("TTS_PROVIDER") or tts.DEFAULT_PROVIDER)
     print(f"开始合成单人口播（provider={provider}）… 约 {len(script)} 字")
     try:
-        meta = tts.synthesize(script, out_path)
+        # 分段合成：返回每段时序 segments（供视频字幕严格对齐音频）
+        meta = tts.synthesize_segments(script, out_path)
     except Exception as e:
         pod["audio"] = ""
         pod["audio_error"] = str(e)
+        pod.pop("segments", None)   # 清掉上一期残留的 segments，避免视频拿旧时序配错音频
         with open(digest_path, "w", encoding="utf-8") as f:
             json.dump(digest, f, ensure_ascii=False, indent=2)
         print(f"警告：音频合成失败（{e}）。已在 JSON 记录 audio_error，本期将无音频。\n"
-              f"      本机零成本方案：TTS_PROVIDER=macos（需 macОS 的 say + ffmpeg）。", file=sys.stderr)
+              f"      本机零成本方案：TTS_PROVIDER=macos（需 macOS 的 say + ffmpeg）。", file=sys.stderr)
         sys.exit(3)
 
     pod["audio"] = out_name
@@ -97,14 +99,16 @@ def main():
     pod["duration_hms"] = hms(meta["duration_sec"])
     pod["voice"] = meta["voice"]
     pod["provider"] = meta["provider"]
+    pod["segments"] = meta["segments"]      # [{text,start,dur,speaker}]，build_podcast_video.py 消费
     pod.pop("audio_error", None)
 
     with open(digest_path, "w", encoding="utf-8") as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
 
-    print(f"单人口播合成完成 ✓ {pod['duration_hms']} · {meta['bytes']} bytes · "
+    print(f"单人口播合成完成 ✓ {pod['duration_hms']} · {meta['bytes']} bytes · {len(meta['segments'])} 段 · "
           f"{meta['provider']}/{meta['voice']} → {out_path}")
-    print(f"已回填 {digest_path} 的 podcast 字段。下一步：python scripts/build_site.py {digest_path}")
+    print(f"已回填 {digest_path} 的 podcast 字段（含 segments）。"
+          f"下一步：build_site.py 出网页 / build_podcast_video.py 出视频")
 
 
 if __name__ == "__main__":

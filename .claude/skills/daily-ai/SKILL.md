@@ -55,23 +55,23 @@ python scripts/fetch_newsletters.py --max 2 > data/news_<DATE>.json
 - 填 `tldr`、`keywords`(3)、`watchlist`；`podcast.script` 先留 `""`。
 - 用 Write 工具把 JSON 写到 `data/digest_<DATE>.json`（schema 见 `build_site.py` 顶部 DIGEST_SCHEMA）。
 
-## Step 4 · 写单人口播稿
-严格按 **`prompts/narrate-podcast.md`**：把 digest 改写成 **600~1000 字的单人讲述**（不是对话），
-通俗、口语、结尾带免责声明。把成稿填进 `data/digest_<DATE>.json` 的 `podcast.script`（用 Edit/Write）。
+## Step 4 · 写单人深度口播稿（15–30 分钟）
+严格按 **`prompts/narrate-podcast.md`**：把 digest 改写成 **4500~7000 字的单人深度讲述**（不是对话、不是六分钟速览），
+专业、深入浅出、**段落分明**（按空行分段——下游分段合成 + 出字幕），结尾带免责声明。
+把成稿填进 `data/digest_<DATE>.json` 的 `podcast.script`（用 Edit/Write）。
 
-## Step 5 · 合成音频 + 渲染网页（+ 可选微信版）
+## Step 5 · 合成音频 + 渲染网页（+ 可选微信版 / 视频）
 ```bash
-python scripts/build_audio.py data/digest_<DATE>.json     # 单人 TTS → site/audio/，回填时长
-python scripts/build_site.py  data/digest_<DATE>.json     # 渲染单日页 + 重建归档索引
-python scripts/build_wechat.py data/digest_<DATE>.json     # 可选：微信图文 + 两张封面图 → site/wechat/<DATE>/
+python scripts/build_audio.py data/digest_<DATE>.json          # 分段单人 TTS → site/audio/，回填时长 + segments
+python scripts/build_wechat.py data/digest_<DATE>.json          # 可选：微信图文 + 两张封面（先于建站，供 og:image）
+python scripts/build_site.py  data/digest_<DATE>.json          # 渲染单日页 + 重建归档索引
+python scripts/build_podcast_video.py data/digest_<DATE>.json  # 可选：NeuronX 单人视频（需 ffmpeg）→ output/
 ```
 - 默认 TTS 是本机 `macos`（音色 `Tingting`，零成本）。想换：`TTS_PROVIDER=openai TTS_VOICE=onyx …`。
 - 若 `build_audio` 报「静音」→ 按提示换 `TTS_VOICE=Tingting/Meijia/Sinji`。
 - 若本机非 macOS 且无云密钥：跳过音频，仍 `build_site`（页面无播放器），并在汇报里说明。
-- **微信版**（用户说「出个微信版 / 公众号版」时）：`build_wechat.py` 产出全内联样式的图文（可直接粘进
-  公众号编辑器/秀米/135）+ 宽图(2.35:1)/方图(1:1) 两张封面 + 导语 + `pack.json`。需 Playwright 截封面
-  （`pip install playwright && python -m playwright install chromium`；本机有 Chrome 也行）；没有就加 `--no-cover`
-  只出图文、封面留 `cover_*.html` 供手动截图。发布看 `python scripts/publish_wechat.py data/digest_<DATE>.json`。
+- **微信版**（用户说「出个微信版 / 公众号版」时）：`build_wechat.py` 产出全内联样式图文 + NeuronX 黑白封面（宽/方两张）+ 导语 + `pack.json`。需 Playwright 截封面；没有就加 `--no-cover`。发布看 `publish_wechat.py`。
+- **视频版**（用户说「出个视频」时）：`build_podcast_video.py` 读 `podcast.segments`（build_audio 已回填）出 1920×1080 单人讲述视频（NeuronX 黑底 + 标题 + 波形 + 烧录字幕），写到 `output/<DATE>.mp4`，作为成片供 YouTube/B站。需 **ffmpeg**（无 libass 时自动不烧字幕、仍出 `.srt`）。视频不进 `site/`（体积大）。
 
 ## Step 6 · 自检 + 汇报（+ 可选推送）
 - 对照 **`prompts/quality-checklist.md`** 逐项核对。

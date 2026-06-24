@@ -360,7 +360,9 @@ def render_watchlist(digest):
 
 
 def render_page(digest, slug, site_base=None):
-    date_iso = digest["date"]
+    date_iso = digest.get("date") or ""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso):
+        raise ValueError(f"digest 的 date 非法或缺失：{date_iso!r}（应为 YYYY-MM-DD）")
     edition = digest.get("edition", "")
     ed_label = EDITION_LABEL.get(edition, edition)
     wd = weekday_cn(date_iso)
@@ -385,13 +387,21 @@ def render_page(digest, slug, site_base=None):
     # 社媒分享卡（可选，部署后有 SITE_BASE_URL 才注入）
     og = ""
     if site_base:
-        permalink = f"{site_base.rstrip('/')}/{DIGESTS_SUBDIR}/digest_{slug}.html"
+        base = site_base.rstrip('/')
+        permalink = f"{base}/{DIGESTS_SUBDIR}/digest_{slug}.html"
+        # og:image 用当天 NeuronX 封面（build_wechat 已回填 digest.wechat.cover_wide，且工作流里先于建站跑）
+        cover_rel = (digest.get("wechat") or {}).get("cover_wide") or ""
+        img = (f'<meta property="og:image" content="{esc(base + "/" + cover_rel)}">\n'
+               if cover_rel else "")
         og = (
             f'<meta property="og:type" content="article">\n'
+            f'<meta property="og:site_name" content="AI内参日报 · NeuronX">\n'
+            f'<meta property="og:locale" content="zh_CN">\n'
             f'<meta property="og:title" content="{title_attr}">\n'
             f'<meta property="og:description" content="{esc(plain(tldr)[:180])}">\n'
             f'<meta property="og:url" content="{esc(permalink)}">\n'
-            f'<meta name="twitter:card" content="summary">\n'
+            f'{img}'
+            f'<meta name="twitter:card" content="{"summary_large_image" if cover_rel else "summary"}">\n'
         )
 
     return f"""<!DOCTYPE html>

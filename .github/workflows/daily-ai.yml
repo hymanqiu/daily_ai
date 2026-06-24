@@ -40,9 +40,16 @@ jobs:
         if: steps.gate.outputs.proceed == 'true'
         run: pip install --quiet openai resend playwright
 
-      - name: 安装 Chromium（给微信封面图截图用）
+      - name: 安装 Chromium（给微信封面图 / 视频背景截图用）
         if: steps.gate.outputs.proceed == 'true'
         run: python -m playwright install --with-deps chromium
+
+      - name: 安装 ffmpeg + 中文字体（给播客视频合成/烧字幕用）
+        if: steps.gate.outputs.proceed == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          fc-cache -f >/dev/null 2>&1 || true
 
       - name: 生成日报（取两路素材 → OpenAI 归类改写 + 写口播稿）
         id: gen
@@ -61,18 +68,34 @@ jobs:
           TTS_VOICE: ${{ vars.TTS_VOICE }}            # 可选，默认 onyx
         run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
 
-      - name: 构建网站（注入永久链接/分享卡）
-        if: steps.gate.outputs.proceed == 'true'
-        env:
-          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
-        run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
-
-      - name: 生成微信图文 + 封面（非阻断：失败不影响日报/邮件）
+      - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）
         if: steps.gate.outputs.proceed == 'true'
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_wechat.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 构建网站（注入永久链接 / 分享卡 og:image / favicon）
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 生成单人播客视频（NeuronX 背景 + 波形 + 字幕；非阻断）
+        id: video
+        if: steps.gate.outputs.proceed == 'true'
+        continue-on-error: true
+        run: python scripts/build_podcast_video.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 上传视频成片（Actions 产物，下载后手动传 YouTube/B站）
+        if: steps.gate.outputs.proceed == 'true' && steps.video.outputs.video_ok == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: podcast-video-${{ steps.gen.outputs.date }}
+          path: |
+            output/*.mp4
+            output/*.srt
+          retention-days: 30
 
       - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
         if: steps.gate.outputs.proceed == 'true'

@@ -206,6 +206,96 @@ def synthesize(text, out_path, voice=None, provider=None):
     }
 
 
+# ─────────────────────────────────────────────────────────
+# 分段合成（带时序）—— 供视频字幕用
+# ─────────────────────────────────────────────────────────
+def _split_narration(text, max_chars=380):
+    """把长口播稿切成「段」：先按空行分段，过长的段再按句末标点贪心打包到 max_chars 内。
+
+    段是合成 + 字幕时序的最小单位（每段实测一个时长）。粒度取「段/数句」而非「逐句」：
+    一篇 15–30 分钟稿子只需十几~几十段、十几~几十次 TTS 调用，省时省钱；视频端再把每段
+    按字数比例细分成更短的字幕条（见 build_podcast_video.cues_from_segments）。
+    """
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
+    out = []
+    for p in paras:
+        p = re.sub(r"\s+", " ", p).strip()
+        if len(p) <= max_chars:
+            out.append(p)
+            continue
+        cur = ""
+        for s in re.split(r"(?<=[。！？!?…])", p):
+            if not s:
+                continue
+            if len(cur) + len(s) > max_chars and cur:
+                out.append(cur.strip())
+                cur = s
+            else:
+                cur += s
+        if cur.strip():
+            out.append(cur.strip())
+    # 兜底：极少数「整段无句末标点」的超长句仍可能 > max_chars，按字数硬切，保证每段有界
+    bounded = []
+    for s in out:
+        if len(s) <= max_chars * 1.2:
+            bounded.append(s)
+        else:
+            bounded += [s[i:i + max_chars] for i in range(0, len(s), max_chars)]
+    return bounded or ([text.strip()] if (text or "").strip() else [])
+
+
+def synthesize_segments(text, out_path, voice=None, provider=None):
+    """单人长稿分段合成：逐段合成→实测时长→拼接成整条 mp3，并返回每段时序（供视频字幕）。
+
+    返回除 synthesize() 的字段外，多一个 segments: [{text, start, dur, speaker:"narrator"}]，
+    start/dur 为实测（ffprobe）秒；与音频严格对齐。某段合成失败则整体抛出（由调用方降级）。
+    """
+    provider = (provider or DEFAULT_PROVIDER).lower()
+    if provider not in _ENGINES:
+        raise ValueError(f"未知 TTS_PROVIDER：{provider}（可选 {list(_ENGINES)}）")
+    voice = voice or os.environ.get("TTS_VOICE") or _DEFAULT_VOICE.get(provider)
+    segs = _split_narration(text)
+    if not segs:
+        raise ValueError("待合成文本为空")
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    tmpdir = tempfile.mkdtemp(prefix="tts_seg_")
+    clips, segments, cursor = [], [], 0.0
+    try:
+        for i, seg in enumerate(segs):
+            clip = os.path.join(tmpdir, f"seg_{i:03d}.mp3")
+            meta = synthesize(seg, clip, voice=voice, provider=provider)
+            dur = _probe_duration(clip) or meta["duration_sec"] or _estimate_duration(seg)
+            segments.append({"text": seg, "start": round(cursor, 3),
+                             "dur": round(dur, 3), "speaker": "narrator"})
+            cursor += dur
+            clips.append(clip)
+        _concat_mp3(clips, out_path)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    total = _probe_duration(out_path) or round(cursor, 1)
+    # 拼接后的整条时长可能与各段实测之和有微小出入（编码边界/帧对齐）。按比例重标定每段 start/dur，
+    # 让最后一段恰好结束在总时长——否则视频字幕会比音频早结束几百毫秒（末句没字幕）。
+    if total and cursor > 0 and abs(total - cursor) > 0.05:
+        scale = total / cursor
+        acc = 0.0
+        for seg in segments:
+            seg["start"] = round(acc, 3)
+            seg["dur"] = round(seg["dur"] * scale, 3)
+            acc += seg["dur"]
+        if segments:
+            segments[-1]["dur"] = round(max(total - segments[-1]["start"], 0.1), 3)
+    return {
+        "duration_sec": total,
+        "bytes": os.path.getsize(out_path),
+        "mime": "audio/mpeg",
+        "voice": voice,
+        "provider": provider,
+        "segments": segments,
+    }
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("用法：python scripts/tts.py '要合成的文本' 输出路径.mp3", file=sys.stderr)

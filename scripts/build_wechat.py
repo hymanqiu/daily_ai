@@ -323,8 +323,8 @@ def render_covers(out_dir, ctx):
                                                    ctx["headline"], ctx["date"]), ".stage", fname)
                     else:
                         _shoot(page, _fill_card(card_tpl, fmt, ctx), ".card", fname)
+                    covers[fmt] = fname   # 截图已落盘，先记账再 close（close 万一抛错不影响登记）
                     page.close()
-                    covers[fmt] = fname
             finally:
                 browser.close()
 

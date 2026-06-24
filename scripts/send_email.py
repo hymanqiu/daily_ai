@@ -45,7 +45,9 @@ def esc(s):
 def render_email(d, base):
     import datetime
     base = base.rstrip("/")
-    date_iso = d["date"]
+    date_iso = d.get("date") or ""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso):
+        raise ValueError(f"digest 的 date 非法或缺失：{date_iso!r}（应为 YYYY-MM-DD）")
     edition = d.get("edition", "")
     slug = date_iso + (f"_{edition}" if edition else "")
     y, m, dd = map(int, date_iso.split("-"))
