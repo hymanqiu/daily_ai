@@ -1,52 +1,74 @@
 <!DOCTYPE html>
 <!--
-  品牌封面模板：固定底图 templates/cover_bg.png（1376×768，含「AI内参日报 / NeuronX」品牌字 +
-  发光框 + 人物），被 build_wechat.py 用 Playwright 截图。每期把当天【标题 + 日期】叠进发光框内。
-  占位符（Python 注入）：{{BG}} 底图 data URI、{{TITLE}} 当天标题、{{DATE}} 日期文案。
-  发光框实测内边界：x 85→800、y 185→545（画布 1376×768）；下面 .framebox 在其内再留安全内边距。
+  NeuronX 品牌封面模板（黑白极简，对齐用户的 NeuronX 横幅/icon 风格）。
+  被 build_wechat.py 用 Playwright 截图。每期把当天【标题(主角)+日期】放在左侧，
+  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是 NeuronX · AI内参日报 报头，
+  底部是 THINK · BUILD · EVOLVE 标语。
+  占位符（Python 注入）：{{FORMAT}} wide|square、{{NEURON}} 神经元配图 data URI、
+                         {{TITLE}} 标题、{{DATE}} 日期、{{TITLE_CLASS}} 长标题缩档。
 -->
-<html lang="zh-CN">
+<html lang="zh-CN" data-format="{{FORMAT}}">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Spline+Sans+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Noto+Sans+SC:wght@700;900&family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:1376px;height:768px;overflow:hidden}
-  .stage{
-    position:relative;width:1376px;height:768px;
-    background:url("{{BG}}") no-repeat center/cover;
-    font-family:"Noto Sans SC",system-ui,sans-serif;
-  }
-  /* 文字层：精确盖在发光框内（留安全内边距，避免压到框的光边）*/
-  .framebox{
-    position:absolute;left:122px;top:205px;width:625px;height:315px;
-    display:flex;flex-direction:column;justify-content:center;gap:18px;
-    padding:6px 10px;
-  }
-  .date{
-    font-family:"Spline Sans Mono",monospace;font-weight:700;font-size:27px;
-    letter-spacing:.06em;color:#8fd4ff;
-    text-shadow:0 0 14px rgba(60,150,255,.55),0 2px 6px rgba(0,0,0,.6);
-  }
-  .title{
-    font-weight:900;font-size:62px;line-height:1.16;color:#ffffff;letter-spacing:-.5px;
-    /* 与发光框同色系的辉光 + 黑色描影，保证压在玻璃框上也清晰醒目 */
-    text-shadow:0 0 22px rgba(90,180,255,.55),0 3px 12px rgba(0,0,0,.78);
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-  }
-  /* 标题很长时自动缩一档，避免超出框 */
-  .title.long{font-size:50px;-webkit-line-clamp:4;}
-  .accent{height:5px;width:84px;border-radius:3px;background:linear-gradient(90deg,#5ab0ff,#8fd4ff);
-    box-shadow:0 0 14px rgba(90,180,255,.7);}
+  html,body{background:#000}
+  html[data-format="wide"]   .stage{width:1376px;height:768px;padding:60px 64px}
+  html[data-format="square"] .stage{width:1080px;height:1080px;padding:80px 80px}
+  .stage{position:relative;background:#000;color:#fff;overflow:hidden;
+    font-family:"Inter","Noto Sans SC",system-ui,sans-serif;display:flex;flex-direction:column;}
+  /* 右侧神经元配图（黑底，边缘与黑封面无缝融合）*/
+  .neuron{position:absolute;pointer-events:none;
+    -webkit-mask-image:radial-gradient(circle at 58% 60%, #000 52%, transparent 78%);
+            mask-image:radial-gradient(circle at 58% 60%, #000 52%, transparent 78%);}
+  html[data-format="wide"]   .neuron{right:-70px;top:40px;width:660px;opacity:.92}
+  html[data-format="square"] .neuron{right:-90px;top:30px;width:720px;opacity:.85}
+  /* 报头 */
+  .mast{position:relative;z-index:2;}
+  .brand{font-weight:900;letter-spacing:-.02em;line-height:1;}
+  html[data-format="wide"]   .brand{font-size:40px}
+  html[data-format="square"] .brand{font-size:54px}
+  .brand .x{color:#fff}
+  .sub{font-family:"Noto Sans SC",sans-serif;font-weight:700;color:#8c8c8c;letter-spacing:.34em;margin-top:8px;}
+  html[data-format="wide"]   .sub{font-size:20px}
+  html[data-format="square"] .sub{font-size:27px}
+  /* 标题区（主角）*/
+  .body{position:relative;z-index:2;margin-top:auto;margin-bottom:auto;}
+  html[data-format="wide"]   .body{max-width:64%}
+  html[data-format="square"] .body{max-width:90%}
+  .date{font-family:"Spline Sans Mono",monospace;font-weight:700;color:#c9c9c9;letter-spacing:.04em;}
+  html[data-format="wide"]   .date{font-size:25px}
+  html[data-format="square"] .date{font-size:31px}
+  .bar{height:4px;background:#fff;margin:16px 0;border-radius:2px;}
+  html[data-format="wide"]   .bar{width:70px}
+  html[data-format="square"] .bar{width:88px}
+  .title{font-family:"Noto Sans SC",sans-serif;font-weight:900;color:#fff;line-height:1.16;letter-spacing:-.01em;
+    text-shadow:0 2px 24px rgba(0,0,0,.85);
+    display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;}
+  html[data-format="wide"]   .title{font-size:66px;-webkit-line-clamp:3}
+  html[data-format="square"] .title{font-size:82px;-webkit-line-clamp:3}
+  html[data-format="wide"]   .title.long{font-size:52px;-webkit-line-clamp:4}
+  html[data-format="square"] .title.long{font-size:66px;-webkit-line-clamp:4}
+  /* 标语 */
+  .tagline{position:relative;z-index:2;font-weight:600;color:#6f6f6f;letter-spacing:.32em;}
+  html[data-format="wide"]   .tagline{font-size:17px}
+  html[data-format="square"] .tagline{font-size:22px}
 </style>
 </head>
 <body>
   <div class="stage">
-    <div class="framebox">
+    <img class="neuron" src="{{NEURON}}" alt="">
+    <div class="mast">
+      <div class="brand">Neuron<span class="x">X</span></div>
+      <div class="sub">AI内参日报</div>
+    </div>
+    <div class="body">
       <div class="date">{{DATE}}</div>
-      <div class="accent"></div>
+      <div class="bar"></div>
       <div class="title {{TITLE_CLASS}}">{{TITLE}}</div>
     </div>
+    <div class="tagline">THINK · BUILD · EVOLVE</div>
   </div>
 </body>
 </html>

@@ -163,6 +163,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>AI内参日报 · 历史归档</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
@@ -399,6 +400,7 @@ def render_page(digest, slug, site_base=None):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="../favicon.png">
 {og}<title>AI内参日报 · {date_disp}{(' · ' + ed_label) if ed_label else ''}</title>
 <style>{PAGE_CSS}</style>
 </head>
@@ -522,6 +524,11 @@ def render_index(entries):
 
 def main():
     os.makedirs(SITE_DIR, exist_ok=True)
+    # 站点 favicon：用 NeuronX icon（assets/）拷到 site/favicon.png，页面 <link rel=icon> 引用它
+    icon_src = os.path.join(os.path.dirname(__file__), "..", "assets", "neuronx_icon_180.png")
+    if os.path.exists(icon_src):
+        import shutil
+        shutil.copyfile(icon_src, os.path.join(SITE_DIR, "favicon.png"))
     manifest_path = os.path.join(SITE_DIR, MANIFEST_NAME)
     entries = load_manifest(manifest_path)
 

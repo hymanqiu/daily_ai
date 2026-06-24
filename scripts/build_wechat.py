@@ -259,22 +259,23 @@ def _fill_card(tpl, fmt, ctx):
                .replace("{{SITE}}", esc(ctx["site"])))
 
 
-BG_PATH = os.path.join(TEMPLATE_DIR, "cover_bg.png")
+NEURON_PATH = os.path.join(ROOT, "assets", "neuron_accent.png")   # 从 NeuronX 横幅裁出的神经元配图
 
 
-def _bg_data_uri():
-    """把品牌底图编成 data URI 内联进模板——set_content 下 file:// 外链图会被同源策略挡掉，
-    内联最稳。底图不存在则返回 None（调用方回退到生成式卡片封面）。"""
-    if not os.path.exists(BG_PATH):
+def _neuron_data_uri():
+    """把神经元配图编成 data URI 内联进模板——set_content 下 file:// 外链图会被同源策略挡掉，
+    内联最稳。配图不存在则返回 None（调用方回退到生成式卡片封面）。"""
+    if not os.path.exists(NEURON_PATH):
         return None
     import base64
-    with open(BG_PATH, "rb") as f:
+    with open(NEURON_PATH, "rb") as f:
         return "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
 
 
-def _fill_branded(tpl, bg_uri, title, date_disp):
-    long_cls = "long" if len(title) > 24 else ""   # 标题过长自动缩一档，避免溢出发光框
-    return (tpl.replace("{{BG}}", bg_uri)
+def _fill_branded(tpl, neuron_uri, fmt, title, date_disp):
+    long_cls = "long" if len(title) > 22 else ""   # 标题过长自动缩一档，避免溢出
+    return (tpl.replace("{{FORMAT}}", fmt)
+               .replace("{{NEURON}}", neuron_uri)
                .replace("{{TITLE_CLASS}}", long_cls)
                .replace("{{TITLE}}", esc(title))
                .replace("{{DATE}}", esc(date_disp)))
@@ -283,17 +284,17 @@ def _fill_branded(tpl, bg_uri, title, date_disp):
 def render_covers(out_dir, ctx):
     """用 Playwright 截封面 PNG。返回 {wide, square} 文件名。
 
-    wide：有品牌底图 templates/cover_bg.png 时 → 把当天标题+日期叠进底图发光框（1376×768）；
-          否则回退生成式卡片（1200×510）。square：始终用生成式卡片（1080×1080）。
+    有 NeuronX 神经元配图 assets/neuron_accent.png 时 → 黑白 NeuronX 风格封面（标题为主角，
+    wide 1376×768 / square 1080×1080）；否则回退生成式卡片。
     优先 playwright 自带 chromium；没装则回退本机 Google Chrome(channel=chrome)。两者都不行抛异常，
     由 main 优雅降级（落盘卡片 HTML 便于手动截图）。
     """
     from playwright.sync_api import sync_playwright
 
     card_tpl = open(os.path.join(TEMPLATE_DIR, "card_wechat.html"), encoding="utf-8").read()
-    bg_uri = _bg_data_uri()
+    neuron_uri = _neuron_data_uri()
     branded_tpl = (open(os.path.join(TEMPLATE_DIR, "cover_branded.html"), encoding="utf-8").read()
-                   if bg_uri else None)
+                   if neuron_uri else None)
     covers = {}
 
     def _shoot(page, html, selector, fname):
@@ -305,29 +306,25 @@ def render_covers(out_dir, ctx):
             print(f"提示：封面 {fname} 等字体/网络超时，按现状截图（{e}）", file=sys.stderr)
         page.locator(selector).screenshot(path=os.path.join(out_dir, fname))
 
+    # (fmt, 宽, 高, 文件名)；品牌风用 NeuronX 黑白模板，否则回退生成式卡片
+    specs = ([("wide", 1376, 768, "cover_wide.png"), ("square", 1080, 1080, "cover_square.png")]
+             if branded_tpl else
+             [("wide", 1200, 510, "cover_wide.png"), ("square", 1080, 1080, "cover_square.png")])
+
     def _run(launch):
         with sync_playwright() as p:
             browser = launch(p)
             try:
-                # wide
-                if branded_tpl:
-                    page = browser.new_page(viewport={"width": 1376, "height": 768},
+                for fmt, w, h, fname in specs:
+                    page = browser.new_page(viewport={"width": w, "height": h},
                                             device_scale_factor=2)
-                    _shoot(page, _fill_branded(branded_tpl, bg_uri, ctx["headline"], ctx["date"]),
-                           ".stage", "cover_wide.png")
+                    if branded_tpl:
+                        _shoot(page, _fill_branded(branded_tpl, neuron_uri, fmt,
+                                                   ctx["headline"], ctx["date"]), ".stage", fname)
+                    else:
+                        _shoot(page, _fill_card(card_tpl, fmt, ctx), ".card", fname)
                     page.close()
-                else:
-                    page = browser.new_page(viewport={"width": 1200, "height": 510},
-                                            device_scale_factor=2)
-                    _shoot(page, _fill_card(card_tpl, "wide", ctx), ".card", "cover_wide.png")
-                    page.close()
-                covers["wide"] = "cover_wide.png"
-                # square（始终生成式卡片）
-                page = browser.new_page(viewport={"width": 1080, "height": 1080},
-                                        device_scale_factor=2)
-                _shoot(page, _fill_card(card_tpl, "square", ctx), ".card", "cover_square.png")
-                page.close()
-                covers["square"] = "cover_square.png"
+                    covers[fmt] = fname
             finally:
                 browser.close()
 
