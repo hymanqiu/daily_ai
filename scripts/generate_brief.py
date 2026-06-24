@@ -38,7 +38,39 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PROMPTS = os.path.join(ROOT, "prompts")
 DATA = os.path.join(ROOT, "data")
+CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
 TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
+
+# 复用源 2 直取脚本里已测过的发布时间解析（RFC822 / ISO8601 → 带时区 datetime）
+sys.path.insert(0, HERE)
+from fetch_newsletters import parse_pub_date  # noqa: E402
+
+
+def _lookback_cutoff():
+    """读 config 的 lookbackHours（默认 30h），返回 (cutoff_datetime, hours)；<=0 则 (None, None) 不过滤。"""
+    hours = 30
+    try:
+        with open(CONFIG_PATH, encoding="utf-8") as f:
+            hours = json.load(f).get("lookbackHours", 30)
+    except (OSError, json.JSONDecodeError):
+        pass
+    env = os.environ.get("DAILY_AI_LOOKBACK_HOURS")
+    if env:
+        try:
+            hours = float(env)
+        except ValueError:
+            pass
+    if not hours or hours <= 0:
+        return None, None
+    return datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=hours), hours
+
+
+def _fresh(ts, cutoff):
+    """发布时间在 cutoff 之后为新；解析不出时间(None)一律保留（宁可多收不误删）。"""
+    if cutoff is None:
+        return True
+    dt = parse_pub_date(ts)
+    return dt is None or dt >= cutoff
 # 注意：用 `or` 而非 .get(key, default)——CI 里 `OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}`
 # 在仓库变量未设置时会注入空字符串，.get 的默认值只在 key 不存在时生效，空串会漏过去。
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-5.4-mini"
@@ -69,13 +101,20 @@ def _get_json(url, retries=3):
     raise last
 
 
-def fetch_source1_text():
-    """直接拉 follow-builders 公开 feed（X 动态 + 播客 + 博客），拼成喂给 LLM 的文本。"""
+def fetch_source1_text(cutoff=None):
+    """直接拉 follow-builders 公开 feed（X 动态 + 播客 + 博客），拼成喂给 LLM 的文本。
+
+    cutoff 给定时，按各条目的发布时间（tweet.createdAt / podcast.publishedAt / blog.publishedAt）
+    过滤掉超出新鲜度窗口的旧内容——和源 2 同一套逻辑，彻底杜绝隔夜内容混进当天日报。
+    解析不出时间的条目保留（宁可多收不误删）。
+    """
     parts = []
+    dropped = 0
     try:
         fx = _get_json(FEEDS["x"]) or {}
         for a in fx.get("x", []):
-            tw = a.get("tweets", [])
+            tw = [t for t in a.get("tweets", []) if _fresh(t.get("createdAt"), cutoff)]
+            dropped += len(a.get("tweets", [])) - len(tw)
             if not tw:
                 continue
             parts.append(f"## {a.get('name')} ({a.get('bio','')})")
@@ -86,6 +125,9 @@ def fetch_source1_text():
     try:
         fp = _get_json(FEEDS["podcasts"]) or {}
         for p in (fp.get("podcasts") or [])[:1]:
+            if not _fresh(p.get("publishedAt"), cutoff):
+                dropped += 1
+                continue
             parts.append(f"\n### PODCAST: {p.get('name')} — {p.get('title')}\nURL: {p.get('url')}\n"
                          f"TRANSCRIPT(excerpt):\n{(p.get('transcript') or '')[:8000]}")
     except Exception as e:
@@ -93,10 +135,15 @@ def fetch_source1_text():
     try:
         fb = _get_json(FEEDS["blogs"]) or {}
         for b in (fb.get("blogs") or [])[:4]:
+            if not _fresh(b.get("publishedAt"), cutoff):
+                dropped += 1
+                continue
             parts.append(f"\n### BLOG: {b.get('name')} — {b.get('title')}\nURL: {b.get('url')}\n"
                          f"{(b.get('content') or '')[:1500]}")
     except Exception as e:
         parts.append(f"[source1 blog feed 拉取失败: {e}]")
+    if dropped:
+        print(f"  源1 新鲜度过滤：剔除 {dropped} 条超窗旧内容", file=sys.stderr)
     return "\n".join(parts)
 
 
@@ -186,8 +233,10 @@ def quality_gate(d):
 def main():
     dry = "--dry-run" in sys.argv
     today = datetime.datetime.now(TZ).date().isoformat()
-    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 取素材… date={today} tz={TZ}")
-    src1 = fetch_source1_text()
+    cutoff, hours = _lookback_cutoff()
+    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 取素材… date={today} tz={TZ} "
+          f"新鲜度窗口={f'{hours}h' if hours else '不过滤'}")
+    src1 = fetch_source1_text(cutoff)
     src2 = fetch_source2_text()
     print(f"  源1 {len(src1)} 字 · 源2 {len(src2)} 字")
 

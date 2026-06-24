@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AI 每日观察 · 失败告警（由 workflow 的 `if: failure()` 步骤调用）
+══════════════════════════════════════════════════════════════════════════
+作用：每日流水线任一步骤失败时（取素材/OpenAI 报错、产出为空、部署或发信出错等），
+      发一封提醒邮件到你邮箱，避免日报「静默断更」——你不点开 Actions 也能知道。
+
+设计：本脚本是「尽力而为」——即使自己发不出去，也以 0 退出，绝不再叠加一个失败、
+      也不掩盖最初那步的真正报错（GitHub 的红叉仍在）。复用与正刊同一套 Resend 密钥。
+"""
+
+import os
+import sys
+import datetime
+
+try:
+    import resend
+except ImportError:
+    print("失败告警：缺少 resend 库，无法发送告警。", file=sys.stderr)
+    sys.exit(0)
+
+
+def main():
+    api_key = os.environ.get("RESEND_API_KEY")
+    from_email = os.environ.get("FROM_EMAIL")
+    to_email = os.environ.get("TO_EMAIL")
+    if not (api_key and from_email and to_email):
+        print("失败告警：缺少邮件环境变量（RESEND_API_KEY/FROM_EMAIL/TO_EMAIL），无法发送。", file=sys.stderr)
+        sys.exit(0)
+
+    # GitHub Actions 注入的标准环境变量，用于拼出本次运行的日志链接
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    run_url = f"{server}/{repo}/actions/runs/{run_id}" if (repo and run_id) else server
+
+    today = datetime.date.today().strftime("%Y年%m月%d日")
+    subject = f"[失败] AI 每日观察 · {today} 未出刊"
+
+    body = f"""\
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #c0392b;border-radius:12px;">
+    <tr><td style="padding:26px 30px;">
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0392b;font-weight:bold;">AI 每日观察 &middot; 运行失败</div>
+      <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;color:#14110f;">{today} 的日报没能出刊</h1>
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
+        今天的自动流水线有一步失败了（可能是取素材/OpenAI 报错、产出为空，或部署/发信出错），所以<b>没有出刊、也没有发出当天日报</b>。请点下方按钮看运行日志定位原因，通常重跑一次即可。
+      </p>
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="border-radius:8px;background:#1c2b3a;">
+          <a href="{run_url}" style="display:inline-block;padding:12px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">查看 Actions 运行日志 &rarr;</a>
+        </td>
+      </tr></table>
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6f675c;margin:22px 0 0;border-top:1px solid #efe9df;padding-top:14px;">
+        手动重跑：仓库 Actions → AI 每日观察 · 每日自动出刊 → Run workflow。
+      </p>
+    </td></tr>
+  </table>
+</body>
+</html>"""
+
+    resend.api_key = api_key
+    print(f"[{datetime.datetime.now():%H:%M:%S}] 正在发送失败告警到 {to_email} …")
+    try:
+        result = resend.Emails.send({
+            "from": from_email,
+            "to": [e.strip() for e in to_email.split(",") if e.strip()],
+            "subject": subject,
+            "html": body,
+        })
+        rid = result.get("id", "unknown") if isinstance(result, dict) else result
+        print(f"失败告警已发送 ✓  邮件 ID: {rid}")
+    except Exception as e:
+        print(f"失败告警也发送失败（不影响原始失败状态）：{e}", file=sys.stderr)
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

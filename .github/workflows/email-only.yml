@@ -1,0 +1,48 @@
+name: AI 每日观察 · 仅发邮件（不动网站）
+
+# 手动触发：只把某一期已生成的日报再发一封邮件，**不重新生成内容、不构建、不部署**——
+# 所以网站一个字都不会变（不会新增/覆盖任何归档页）。用于补发或测试邮件链路。
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'digest 日期 YYYY-MM-DD（留空 = 取 data/ 里最新一期）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 安装依赖
+        run: pip install --quiet resend
+
+      - name: 选定要发的 digest
+        id: pick
+        run: |
+          if [ -n "${{ inputs.date }}" ]; then
+            f="data/digest_${{ inputs.date }}.json"
+          else
+            f=$(ls -1 data/digest_*.json 2>/dev/null | sort | tail -1)
+          fi
+          if [ -z "$f" ] || [ ! -f "$f" ]; then
+            echo "错误：找不到 digest（$f）。data/ 里需有已生成的 digest_*.json。" >&2; exit 1
+          fi
+          echo "digest=$f" >> "$GITHUB_OUTPUT"
+          echo "将发送：$f"
+
+      - name: 发邮件（只发，不构建/不部署，网站不变）
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/send_email.py "${{ steps.pick.outputs.digest }}"

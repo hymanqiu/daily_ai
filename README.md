@@ -44,9 +44,13 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页 + 历史归档索引（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3，回填时长 |
 | `scripts/tts.py` | 可插拔单人 TTS（`macos` 本机零成本 / `openai` / `doubao` 占位） |
-| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材 → OpenAI 按 prompts 归类改写 + 写口播稿（替代「Claude 现场做」）。`--dry-run` 可不花钱自测 |
+| `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
+| `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
+| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材（**两路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿。`--dry-run` 可不花钱自测 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
-| `.github/workflows/daily-ai.yml` | **Option B**：每天荷兰 17:30 自动出刊 + 发邮件（含夏/冬令时闸门）|
+| `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
+| `templates/card_wechat.html` | 微信封面卡片模板（被 `build_wechat.py` 截图成 PNG；勿手改配色，与 `build_site.py` 视觉一致）|
+| `.github/workflows/daily-ai.yml` | **Option B**：每天荷兰 17:30 自动出刊（日报+音频+微信素材+部署+邮件，含夏/冬令时闸门 + 失败告警）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 两路源定义 + 专题候选 + 口播配置 |
@@ -68,6 +72,11 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 python scripts/build_audio.py data/digest_2026-06-23.json
 python scripts/build_site.py  data/digest_2026-06-23.json
 open site/index.html
+
+# 3) 出一份微信公众号版（图文 + 两张封面图）：
+python scripts/build_wechat.py   data/digest_2026-06-23.json   # → site/wechat/<date>/
+python scripts/publish_wechat.py data/digest_2026-06-23.json   # 看手动排版指引（或配认证号建草稿）
+open site/wechat/2026-06-23/cover_wide.png
 ```
 
 ## 想调整？

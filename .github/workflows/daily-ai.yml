@@ -38,7 +38,11 @@ jobs:
 
       - name: 安装依赖
         if: steps.gate.outputs.proceed == 'true'
-        run: pip install --quiet openai resend
+        run: pip install --quiet openai resend playwright
+
+      - name: 安装 Chromium（给微信封面图截图用）
+        if: steps.gate.outputs.proceed == 'true'
+        run: python -m playwright install --with-deps chromium
 
       - name: 生成日报（取两路素材 → OpenAI 归类改写 + 写口播稿）
         id: gen
@@ -63,6 +67,13 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
 
+      - name: 生成微信图文 + 封面（非阻断：失败不影响日报/邮件）
+        if: steps.gate.outputs.proceed == 'true'
+        continue-on-error: true
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/build_wechat.py "${{ steps.gen.outputs.digest_path }}"
+
       - name: 部署到 Vercel（静态站，含当天音频）
         if: steps.gate.outputs.proceed == 'true'
         env:
@@ -81,3 +92,11 @@ jobs:
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/send_email.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 失败告警（任一步骤失败时才跑，避免静默断更）
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: python scripts/notify_failure.py
