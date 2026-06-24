@@ -259,36 +259,75 @@ def _fill_card(tpl, fmt, ctx):
                .replace("{{SITE}}", esc(ctx["site"])))
 
 
-def render_covers(out_dir, ctx):
-    """用 Playwright 截 wide + square 两张封面 PNG。返回 {wide, square} 文件名。
+BG_PATH = os.path.join(TEMPLATE_DIR, "cover_bg.png")
 
-    优先用 playwright 自带 chromium；没装 chromium 时回退本机 Google Chrome(channel=chrome)。
-    两者都不行则抛异常，由 main 优雅降级（仍把填好的卡片 HTML 落盘，便于手动截图）。
+
+def _bg_data_uri():
+    """把品牌底图编成 data URI 内联进模板——set_content 下 file:// 外链图会被同源策略挡掉，
+    内联最稳。底图不存在则返回 None（调用方回退到生成式卡片封面）。"""
+    if not os.path.exists(BG_PATH):
+        return None
+    import base64
+    with open(BG_PATH, "rb") as f:
+        return "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+
+
+def _fill_branded(tpl, bg_uri, title, date_disp):
+    long_cls = "long" if len(title) > 24 else ""   # 标题过长自动缩一档，避免溢出发光框
+    return (tpl.replace("{{BG}}", bg_uri)
+               .replace("{{TITLE_CLASS}}", long_cls)
+               .replace("{{TITLE}}", esc(title))
+               .replace("{{DATE}}", esc(date_disp)))
+
+
+def render_covers(out_dir, ctx):
+    """用 Playwright 截封面 PNG。返回 {wide, square} 文件名。
+
+    wide：有品牌底图 templates/cover_bg.png 时 → 把当天标题+日期叠进底图发光框（1376×768）；
+          否则回退生成式卡片（1200×510）。square：始终用生成式卡片（1080×1080）。
+    优先 playwright 自带 chromium；没装则回退本机 Google Chrome(channel=chrome)。两者都不行抛异常，
+    由 main 优雅降级（落盘卡片 HTML 便于手动截图）。
     """
     from playwright.sync_api import sync_playwright
 
-    tpl = open(os.path.join(TEMPLATE_DIR, "card_wechat.html"), encoding="utf-8").read()
+    card_tpl = open(os.path.join(TEMPLATE_DIR, "card_wechat.html"), encoding="utf-8").read()
+    bg_uri = _bg_data_uri()
+    branded_tpl = (open(os.path.join(TEMPLATE_DIR, "cover_branded.html"), encoding="utf-8").read()
+                   if bg_uri else None)
     covers = {}
+
+    def _shoot(page, html, selector, fname):
+        # 内容已进 DOM；networkidle/字体只是「等好看」。CI 里 Google Fonts 被墙/变慢就超时照常截图。
+        try:
+            page.set_content(html, wait_until="networkidle", timeout=20000)
+            page.evaluate("() => document.fonts.ready")
+        except Exception as e:
+            print(f"提示：封面 {fname} 等字体/网络超时，按现状截图（{e}）", file=sys.stderr)
+        page.locator(selector).screenshot(path=os.path.join(out_dir, fname))
 
     def _run(launch):
         with sync_playwright() as p:
             browser = launch(p)
             try:
-                for fmt, w, h, fname in (("wide", 1200, 510, "cover_wide.png"),
-                                         ("square", 1080, 1080, "cover_square.png")):
-                    page = browser.new_page(viewport={"width": w, "height": h},
+                # wide
+                if branded_tpl:
+                    page = browser.new_page(viewport={"width": 1376, "height": 768},
                                             device_scale_factor=2)
-                    # 内容已写进 DOM；networkidle/字体只是「等好看」。CI 里万一 Google Fonts 被墙/变慢，
-                    # 超时就照常截图（字体回退系统衬线），不让一次字体抖动毁掉整张封面。
-                    try:
-                        page.set_content(_fill_card(tpl, fmt, ctx),
-                                         wait_until="networkidle", timeout=20000)
-                        page.evaluate("() => document.fonts.ready")   # 等 CJK 字体，避免豆腐块
-                    except Exception as e:
-                        print(f"提示：封面 {fmt} 等字体/网络超时，按现状截图（{e}）", file=sys.stderr)
-                    page.locator(".card").screenshot(path=os.path.join(out_dir, fname))
+                    _shoot(page, _fill_branded(branded_tpl, bg_uri, ctx["headline"], ctx["date"]),
+                           ".stage", "cover_wide.png")
                     page.close()
-                    covers[fmt] = fname
+                else:
+                    page = browser.new_page(viewport={"width": 1200, "height": 510},
+                                            device_scale_factor=2)
+                    _shoot(page, _fill_card(card_tpl, "wide", ctx), ".card", "cover_wide.png")
+                    page.close()
+                covers["wide"] = "cover_wide.png"
+                # square（始终生成式卡片）
+                page = browser.new_page(viewport={"width": 1080, "height": 1080},
+                                        device_scale_factor=2)
+                _shoot(page, _fill_card(card_tpl, "square", ctx), ".card", "cover_square.png")
+                page.close()
+                covers["square"] = "cover_square.png"
             finally:
                 browser.close()
 

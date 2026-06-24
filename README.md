@@ -49,7 +49,9 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材（**两路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿。`--dry-run` 可不花钱自测 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
-| `templates/card_wechat.html` | 微信封面卡片模板（被 `build_wechat.py` 截图成 PNG；勿手改配色，与 `build_site.py` 视觉一致）|
+| `templates/cover_bg.png` | **品牌封面底图**（1376×768，含「AI内参日报 / NeuronX」品牌字 + 发光框）。每期把当天**标题+日期**叠进框内。**换这张图即换整套封面风格**（保持同尺寸、左侧留发光框即可）|
+| `templates/cover_branded.html` | 封面文字层模板：把标题+日期定位进底图发光框（被 `build_wechat.py` 截图）。改字号/位置在这里 |
+| `templates/card_wechat.html` | 备用封面卡片（无 `cover_bg.png` 时回退用，纯生成式，与 `build_site.py` 视觉一致）|
 | `.github/workflows/daily-ai.yml` | **Option B**：每天荷兰 17:30 自动出刊（日报+音频+微信素材+部署+邮件，含夏/冬令时闸门 + 失败告警）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
@@ -86,6 +88,7 @@ open site/wechat/2026-06-23/cover_wide.png
 - **版式 / 配色** → 改 `scripts/build_site.py` 的 `PAGE_CSS`（唯一真源）
 - **加一个订阅源** → 往 `config/sources.json` 的 `gmail_newsletters.senders` 加一条
 - **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
+- **换封面风格 / 底图** → 替换 `templates/cover_bg.png`（保持 1376×768、左侧留出发光框给标题）；调标题字号/位置改 `templates/cover_branded.html`
 - **每天自动 / 推送 / 上线** → 见 `部署指南.md`
 
 ## 设计原则（与 daily-stock 一致）

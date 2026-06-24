@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  品牌封面模板：固定底图 templates/cover_bg.png（1376×768，含「AI内参日报 / NeuronX」品牌字 +
+  发光框 + 人物），被 build_wechat.py 用 Playwright 截图。每期把当天【标题 + 日期】叠进发光框内。
+  占位符（Python 注入）：{{BG}} 底图 data URI、{{TITLE}} 当天标题、{{DATE}} 日期文案。
+  发光框实测内边界：x 85→800、y 185→545（画布 1376×768）；下面 .framebox 在其内再留安全内边距。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Spline+Sans+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1376px;height:768px;overflow:hidden}
+  .stage{
+    position:relative;width:1376px;height:768px;
+    background:url("{{BG}}") no-repeat center/cover;
+    font-family:"Noto Sans SC",system-ui,sans-serif;
+  }
+  /* 文字层：精确盖在发光框内（留安全内边距，避免压到框的光边）*/
+  .framebox{
+    position:absolute;left:122px;top:205px;width:625px;height:315px;
+    display:flex;flex-direction:column;justify-content:center;gap:18px;
+    padding:6px 10px;
+  }
+  .date{
+    font-family:"Spline Sans Mono",monospace;font-weight:700;font-size:27px;
+    letter-spacing:.06em;color:#8fd4ff;
+    text-shadow:0 0 14px rgba(60,150,255,.55),0 2px 6px rgba(0,0,0,.6);
+  }
+  .title{
+    font-weight:900;font-size:62px;line-height:1.16;color:#ffffff;letter-spacing:-.5px;
+    /* 与发光框同色系的辉光 + 黑色描影，保证压在玻璃框上也清晰醒目 */
+    text-shadow:0 0 22px rgba(90,180,255,.55),0 3px 12px rgba(0,0,0,.78);
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  /* 标题很长时自动缩一档，避免超出框 */
+  .title.long{font-size:50px;-webkit-line-clamp:4;}
+  .accent{height:5px;width:84px;border-radius:3px;background:linear-gradient(90deg,#5ab0ff,#8fd4ff);
+    box-shadow:0 0 14px rgba(90,180,255,.7);}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="framebox">
+      <div class="date">{{DATE}}</div>
+      <div class="accent"></div>
+      <div class="title {{TITLE_CLASS}}">{{TITLE}}</div>
+    </div>
+  </div>
+</body>
+</html>
