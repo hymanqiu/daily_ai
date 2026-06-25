@@ -38,7 +38,7 @@ jobs:
 
       - name: 安装依赖
         if: steps.gate.outputs.proceed == 'true'
-        run: pip install --quiet openai resend playwright
+        run: pip install --quiet openai resend playwright google-api-python-client google-auth google-auth-oauthlib
 
       - name: 安装 Chromium（给微信封面图 / 视频背景截图用）
         if: steps.gate.outputs.proceed == 'true'
@@ -91,7 +91,7 @@ jobs:
         continue-on-error: true
         run: python scripts/build_podcast_video.py "${{ steps.gen.outputs.digest_path }}"
 
-      - name: 上传视频成片（Actions 产物，下载后手动传 YouTube/B站）
+      - name: 上传视频成片（Actions 产物备份，B站等手动平台用）
         if: steps.gate.outputs.proceed == 'true' && steps.video.outputs.video_ok == '1'
         uses: actions/upload-artifact@v4
         with:
@@ -100,6 +100,17 @@ jobs:
             output/*.mp4
             output/*.srt
           retention-days: 30
+
+      - name: 自动上传 YouTube（配了凭证才传；非阻断）
+        if: steps.gate.outputs.proceed == 'true' && steps.video.outputs.video_ok == '1'
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}     # 可选，默认 public；先审再发设 unlisted
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}      # 简介里放全文链接
+        run: python scripts/publish_youtube.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
         if: steps.gate.outputs.proceed == 'true'

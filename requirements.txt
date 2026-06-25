@@ -6,4 +6,10 @@
 openai>=1.40      # generate_brief.py 归类改写 + build_audio.py 的 OpenAI TTS
 resend>=2.0       # send_email.py 发邮件
 #
+# 仅在要「自动上传 YouTube」（publish_youtube.py）时需要：
+google-api-python-client>=2.0
+google-auth>=2.0
+google-auth-oauthlib>=1.0
+#
+# 注：豆包(火山引擎)TTS 只用标准库 urllib，无需额外包；视频合成需系统 ffmpeg（非 pip）。
 # 装：pip install -r requirements.txt
