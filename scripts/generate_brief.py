@@ -75,8 +75,9 @@ def _fresh(ts, cutoff):
 # 在仓库变量未设置时会注入空字符串，.get 的默认值只在 key 不存在时生效，空串会漏过去。
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-5.4-mini"
 MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
-# 口播稿是 15–30 分钟长稿（4500~7000 中文字），需要更大的输出预算
-PODCAST_MAX_TOKENS = int(os.environ.get("PODCAST_MAX_TOKENS") or "22000")
+# 口播稿是 15–30 分钟长稿（4500~7000 中文字）。16000 是该模型已验证可用的输出上限；
+# 设太高（如 22000）可能超过模型 max_output_tokens 触发 400。7000 字 ≈ 1.4 万 token，够用。
+PODCAST_MAX_TOKENS = int(os.environ.get("PODCAST_MAX_TOKENS") or "16000")
 OPENAI_TIMEOUT = float(os.environ.get("OPENAI_TIMEOUT", "90"))
 OPENAI_RETRIES = int(os.environ.get("OPENAI_RETRIES", "3"))
 
@@ -262,7 +263,17 @@ def main():
         sys.exit(1)
 
     print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
-    digest = extract_json(call_openai(rp))
+    # LLM 偶尔吐出轻微不合法的 JSON（漏逗号等）。解析失败就重新生成，最多 3 次——
+    # 别让一次偶发的格式抖动毁掉整期（这正是 06-25 那次失败的原因）。
+    digest = None
+    for attempt in range(3):
+        try:
+            digest = extract_json(call_openai(rp))
+            break
+        except (ValueError, json.JSONDecodeError) as e:
+            print(f"  第 {attempt + 1} 次解析归类 JSON 失败：{e}", file=sys.stderr)
+            if attempt == 2:
+                raise
     digest["date"] = today
     digest.setdefault("edition", "")
     digest.setdefault("podcast", {"script": "", "audio": "", "duration_hms": ""})
