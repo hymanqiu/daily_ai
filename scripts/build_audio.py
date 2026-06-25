@@ -84,7 +84,13 @@ def main():
     try:
         if provider in ("doubao_podcast", "podcast"):
             # 豆包·播客语音大模型：一次性自然生成，最像真人、无拼接空白，模型回传精确时序
-            meta = tts.synthesize_podcast(script, out_path)
+            try:
+                meta = tts.synthesize_podcast(script, out_path)
+            except Exception as e:
+                # 播客大模型失败（如服务未开通/403）→ 回退普通豆包分段合成，别让整期挂掉。
+                fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
+                print(f"⚠️ 播客大模型失败（{e}）→ 回退 {fb} 分段合成。", file=sys.stderr)
+                meta = tts.synthesize_segments(script, out_path, provider=fb)
         else:
             # 分段合成：返回每段时序 segments（供视频字幕严格对齐音频）
             meta = tts.synthesize_segments(script, out_path)

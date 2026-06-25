@@ -397,9 +397,13 @@ async def _podcast_ws(appid, token, nlp, fmt):
     import websockets
     from volc_podcast_protocol import (MsgType, EventType, start_connection, finish_connection,
                                        finish_session, start_session, receive_message, wait_for_event)
+    # Resource-Id / App-Key 可被环境变量覆盖：不同火山账号/服务套餐的值可能不同（403 多半是这里或权限）
     headers = {
-        "X-Api-App-Id": appid, "X-Api-App-Key": "aGjiRDfUWi", "X-Api-Access-Key": token,
-        "X-Api-Resource-Id": "volc.service_type.10050", "X-Api-Connect-Id": str(_uuid.uuid4()),
+        "X-Api-App-Id": appid,
+        "X-Api-App-Key": os.environ.get("VOLC_PODCAST_APP_KEY") or "aGjiRDfUWi",
+        "X-Api-Access-Key": token,
+        "X-Api-Resource-Id": os.environ.get("VOLC_PODCAST_RESOURCE_ID") or "volc.service_type.10050",
+        "X-Api-Connect-Id": str(_uuid.uuid4()),
     }
     req = {
         "input_id": "daily_ai", "action": 3, "nlp_texts": nlp,
