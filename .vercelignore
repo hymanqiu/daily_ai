@@ -1,0 +1,14 @@
+# Vercel 只需静态站 site/。其余一律不上传——尤其 output/（几百 MB 的视频成片，
+# 会撞 Vercel 单文件 100MB 限制导致部署失败）。Vercel 不读 .gitignore，必须单列。
+output/
+data/
+scripts/
+prompts/
+templates/
+assets/
+config/
+.github/
+.claude/
+__pycache__/
+*.md
+requirements.txt

@@ -126,8 +126,9 @@ jobs:
           done
           echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
 
-      - name: 部署到 Vercel（静态站，含当天音频）
+      - name: 部署到 Vercel（静态站，含当天音频；非阻断——git 推送也会触发自动部署）
         if: steps.gate.outputs.proceed == 'true'
+        continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
