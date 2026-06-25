@@ -4,7 +4,7 @@
 AI内参日报 · YouTube 自动上传（视频版上线，免手动下载/上传）
 ══════════════════════════════════════════════════════════════════════════
 吃下当天生成的视频 output/<slug>.mp4，用 YouTube Data API v3 自动上传到你的频道：
-  - 标题 / 简介 / 标签自动取自当期 digest（含「不构成投资建议」声明 + 站点全文链接）
+  - 标题 / 简介 / 标签自动取自当期 digest（含来源说明 + 站点全文链接）
   - 可见性由 YOUTUBE_PRIVACY 决定（public / unlisted / private，默认 public）
   - 上传成功把视频 URL 写回 digest.youtube，供归档站 / 邮件引用
 
@@ -34,7 +34,7 @@ OUTPUT_DIR = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 
-DISCLAIMER = "本视频由公开信息源自动梳理、改写，不构成任何投资或决策建议。"
+DISCLAIMER = "本视频由公开信息源自动梳理、改写，仅作资讯分享；详情以各条目原文为准。"
 PRIVACY = (os.environ.get("YOUTUBE_PRIVACY") or "public").strip().lower()
 CATEGORY_ID = os.environ.get("YOUTUBE_CATEGORY_ID") or "28"   # 28 = Science & Technology
 DEFAULT_TAGS = ["AI", "人工智能", "大模型", "AI日报", "AI内参", "科技", "OpenAI", "Claude", "NeuronX"]

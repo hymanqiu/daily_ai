@@ -155,8 +155,8 @@ PAGE_CSS = """
   details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
 """
 
-DISCLAIMER_HTML = ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客与订阅简报）自动梳理、归类、改写，'
-                   '<b>不构成任何投资或决策建议</b>。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。')
+DISCLAIMER_HTML = ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客与订阅简报）自动梳理、归类、改写。'
+                   '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。')
 
 INDEX_TEMPLATE = """<!DOCTYPE html>
 <html lang="zh">
@@ -199,7 +199,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <div class="meta">共 {{COUNT}} 期 · 最近更新 {{UPDATED}}</div>
   </header>
   {{BODY}}
-  <footer>AI内参日报 · 公开信息梳理 · 不构成任何投资或决策建议 · 每条均附原始链接</footer>
+  <footer>AI内参日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
 </div>
 </body>
 </html>
@@ -435,7 +435,7 @@ def render_page(digest, slug, site_base=None):
   {themes_html}
   {keywords_html}
   {watch_html}
-  <footer>AI内参日报 · {date_disp} · 公开信息梳理，不构成任何投资或决策建议 · 每条均附原始链接，请以原文为准</footer>
+  <footer>AI内参日报 · {date_disp} · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
 </div>
 </body>
 </html>

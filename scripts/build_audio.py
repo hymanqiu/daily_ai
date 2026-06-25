@@ -33,20 +33,8 @@ SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR",
                           os.path.join(os.path.dirname(__file__), "..", "site")))
 AUDIO_DIR = os.path.join(SITE_DIR, "audio")
 
-# 口播稿结尾如果还没有免责声明，补一句（与页面/索引口径一致）。
-SPOKEN_DISCLAIMER = "以上就是今天这期《AI内参日报》。所有内容均来自公开信息源，仅供参考，不构成任何投资或决策建议。"
-
-
 def hms(sec):
     return time.strftime("%H:%M:%S", time.gmtime(int(round(sec or 0))))
-
-
-def ensure_disclaimer(script):
-    """口播稿没有免责声明就在结尾补一句（容错，正常情况下 narrate-podcast.md 已含）。"""
-    tail = script[-120:]
-    if "不构成" in script or "仅供参考" in tail:
-        return script
-    return script.rstrip() + "\n\n" + SPOKEN_DISCLAIMER
 
 
 def main():
@@ -72,8 +60,6 @@ def main():
               "请先按 prompts/narrate-podcast.md 写好单人口播稿填进 JSON。", file=sys.stderr)
         sys.exit(2)
 
-    script = ensure_disclaimer(script)
-    pod["script"] = script  # 回写补过免责声明的版本
 
     os.makedirs(AUDIO_DIR, exist_ok=True)
     out_name = f"digest_{slug}.mp3"

@@ -130,7 +130,7 @@ def render_email(d, base):
       {wechat_btn}
 
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
-        本日报由公开信息源（X / 播客 / 博客 + 订阅简报）自动梳理、归类、改写，<b>不构成任何投资或决策建议</b>；每条均附原始链接，请以原文为准。
+        本日报由公开信息源（X / 播客 / 博客 + 订阅简报）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。
       </p>
     </td></tr>
   </table>

@@ -44,8 +44,8 @@ WECHAT_SUBDIR = "wechat"
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 KICKER = "AI内参日报 · NeuronX"
-DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客与订阅简报）自动梳理、归类、改写，"
-              "不构成任何投资或决策建议；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。")
+DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客与订阅简报）自动梳理、归类、改写；"
+              "每条均附原始链接，请以原文为准，AI 改写可能有疏漏。")
 
 esc = html.escape
 
@@ -394,7 +394,7 @@ def main():
 
     # 2) 导语（公众号摘要用）
     intro = plain(digest.get("tldr", ""))
-    intro_full = f"{intro}\n\n（本文为公开信息整理与通俗解读，不构成任何投资或决策建议。）"
+    intro_full = f"{intro}\n\n（本文为公开信息整理与通俗解读，每条均附原始链接，以原文为准。）"
     with open(os.path.join(out_dir, "wechat_intro.txt"), "w", encoding="utf-8") as f:
         f.write(intro_full)
 

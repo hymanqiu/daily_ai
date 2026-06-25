@@ -238,7 +238,7 @@ BG_TEMPLATE = """<!DOCTYPE html>
     <div class="title">{{TITLE}}</div>
     <div class="date">{{DATE}}</div>
     <div class="host">{{AVATAR}}<div class="nm">{{NAME}}</div><div class="ro">{{ROLE}}</div></div>
-    <div class="foot">公开信息梳理 · 不构成投资建议　·　<b>NeuronX · AI内参日报</b></div>
+    <div class="foot">公开信息梳理 · 每条均附原始链接　·　<b>NeuronX · AI内参日报</b></div>
   </div>
 </body></html>"""
 
