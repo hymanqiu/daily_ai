@@ -11,5 +11,8 @@ google-api-python-client>=2.0
 google-auth>=2.0
 google-auth-oauthlib>=1.0
 #
-# 注：豆包(火山引擎)TTS 只用标准库 urllib，无需额外包；视频合成需系统 ffmpeg（非 pip）。
+# 仅在用「豆包·播客语音大模型」（TTS_PROVIDER=doubao_podcast，最像真人）时需要：
+websockets>=12.0
+#
+# 注：豆包基础 TTS（doubao）只用标准库 urllib；视频合成需系统 ffmpeg（非 pip）。
 # 装：pip install -r requirements.txt

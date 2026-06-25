@@ -364,6 +364,126 @@ def synthesize_segments(text, out_path, voice=None, provider=None):
     }
 
 
+# ─────────────────────────────────────────────────────────
+# 豆包·播客语音大模型（WebSocket V3）—— 单人讲述，最像真人、无拼接空白
+# ─────────────────────────────────────────────────────────
+_PODCAST_ENDPOINT = "wss://openspeech.bytedance.com/api/v3/sami/podcasttts"
+# 播客大模型的「saturn_bigtts」系自然口播音色（比 HTTP 的解说腔更像真人）。可用 TTS_VOICE 覆盖。
+_PODCAST_DEFAULT_VOICE = os.environ.get("PODCAST_DM_VOICE") or "zh_male_dayixiansheng_v2_saturn_bigtts"
+
+
+def _split_rounds(text, max_chars=120):
+    """把口播稿切成「轮」（每轮 1~数句、≤max_chars）。播客大模型按轮生成、逐轮回传精确时间戳。"""
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
+    rounds = []
+    for p in paras:
+        p = re.sub(r"\s+", " ", p).strip()
+        cur = ""
+        for s in re.split(r"(?<=[。！？!?…])", p):
+            if not s:
+                continue
+            if len(cur) + len(s) > max_chars and cur:
+                rounds.append(cur.strip())
+                cur = s
+            else:
+                cur += s
+        if cur.strip():
+            rounds.append(cur.strip())
+    return [r for r in rounds if r]
+
+
+async def _podcast_ws(appid, token, nlp, fmt):
+    import uuid as _uuid
+    import websockets
+    from volc_podcast_protocol import (MsgType, EventType, start_connection, finish_connection,
+                                       finish_session, start_session, receive_message, wait_for_event)
+    headers = {
+        "X-Api-App-Id": appid, "X-Api-App-Key": "aGjiRDfUWi", "X-Api-Access-Key": token,
+        "X-Api-Resource-Id": "volc.service_type.10050", "X-Api-Connect-Id": str(_uuid.uuid4()),
+    }
+    req = {
+        "input_id": "daily_ai", "action": 3, "nlp_texts": nlp,
+        "use_head_music": False, "use_tail_music": False,
+        "speaker_info": {"random_order": False},
+        "audio_config": {"format": fmt, "sample_rate": 24000,
+                         "speech_rate": int(os.environ.get("PODCAST_SPEECH_RATE") or 0)},
+    }
+    audio, segments, cur = bytearray(), [], None
+    ws = await websockets.connect(_PODCAST_ENDPOINT, additional_headers=headers, max_size=None)
+    try:
+        await start_connection(ws)
+        await wait_for_event(ws, MsgType.FullServerResponse, EventType.ConnectionStarted)
+        sid = str(_uuid.uuid4())
+        await start_session(ws, json.dumps(req, ensure_ascii=False).encode(), sid)
+        await wait_for_event(ws, MsgType.FullServerResponse, EventType.SessionStarted)
+        await finish_session(ws, sid)
+        while True:
+            msg = await receive_message(ws)
+            if msg.type == MsgType.AudioOnlyServer and msg.event == EventType.PodcastRoundResponse:
+                audio.extend(msg.payload)
+            elif msg.type == MsgType.Error:
+                raise RuntimeError(f"播客服务错误: {msg.payload.decode('utf-8', 'ignore')}")
+            elif msg.type == MsgType.FullServerResponse:
+                if msg.event == EventType.PodcastRoundStart:
+                    d = json.loads(msg.payload.decode("utf-8") or "{}")
+                    rid = d.get("round_id")
+                    cur = None if rid in (-1, 9999) else {"text": (d.get("text") or "").strip()}
+                elif msg.event == EventType.PodcastRoundEnd:
+                    d = json.loads(msg.payload.decode("utf-8") or "{}")
+                    if cur and not d.get("is_error") and cur["text"]:
+                        segments.append({"speaker": "narrator", "text": cur["text"],
+                                         "start": round(float(d.get("start_time", 0.0)), 3),
+                                         "dur": round(float(d.get("audio_duration", 0.0)), 3)})
+                    cur = None
+            if msg.event == EventType.SessionFinished:
+                break
+        await finish_connection(ws)
+    finally:
+        await ws.close()
+    return bytes(audio), segments
+
+
+def synthesize_podcast(text, out_path, voice=None):
+    """豆包·播客语音大模型：单人讲述一次性自然生成（最像真人、无拼接空白；segments 用模型回传的
+    逐句精确时间戳，字幕完美对齐）。需开通「大模型语音合成-播客」服务（Resource-Id volc.service_type.10050）+
+    VOLC_PODCAST_APPID(默认取 VOLC_TTS_APPID) / VOLC_PODCAST_TOKEN(默认取 VOLC_TTS_TOKEN)。"""
+    import asyncio
+    appid = os.environ.get("VOLC_PODCAST_APPID") or os.environ.get("VOLC_TTS_APPID")
+    token = os.environ.get("VOLC_PODCAST_TOKEN") or os.environ.get("VOLC_TTS_TOKEN")
+    if not (appid and token):
+        raise RuntimeError("doubao_podcast 需要 VOLC_PODCAST_APPID(或 VOLC_TTS_APPID) / "
+                           "VOLC_PODCAST_TOKEN(或 VOLC_TTS_TOKEN)。")
+    voice = voice or os.environ.get("TTS_VOICE") or _PODCAST_DEFAULT_VOICE
+    rounds = _split_rounds(text)
+    if not rounds:
+        raise ValueError("待合成文本为空")
+    nlp = [{"speaker": voice, "text": r} for r in rounds]
+
+    audio, segments, last = b"", [], None
+    for _ in range(3):          # 握手偶发失败 → 重试
+        try:
+            audio, segments = asyncio.run(_podcast_ws(appid, token, nlp, "mp3"))
+            if audio:
+                break
+            last = RuntimeError("播客大模型未返回音频")
+        except Exception as e:
+            last = e
+    if not audio:
+        raise last or RuntimeError("播客大模型合成失败")
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    with open(out_path, "wb") as f:
+        f.write(audio)
+    return {
+        "duration_sec": _probe_duration(out_path) or round(sum(s["dur"] for s in segments), 1),
+        "bytes": os.path.getsize(out_path),
+        "mime": "audio/mpeg",
+        "voice": voice,
+        "provider": "doubao_podcast",
+        "segments": segments,
+    }
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("用法：python scripts/tts.py '要合成的文本' 输出路径.mp3", file=sys.stderr)

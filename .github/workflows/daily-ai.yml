@@ -38,7 +38,7 @@ jobs:
 
       - name: 安装依赖
         if: steps.gate.outputs.proceed == 'true'
-        run: pip install --quiet openai resend playwright google-api-python-client google-auth google-auth-oauthlib
+        run: pip install --quiet openai resend playwright google-api-python-client google-auth google-auth-oauthlib websockets
 
       - name: 安装 Chromium（给微信封面图 / 视频背景截图用）
         if: steps.gate.outputs.proceed == 'true'
@@ -69,7 +69,11 @@ jobs:
           VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}        # 豆包(火山引擎)，复用 daily-stock 的密钥
           VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
           VOLC_TTS_CLUSTER: ${{ vars.VOLC_TTS_CLUSTER }}       # 可选，默认 volcano_tts
-          VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}           # 可选，默认 1.0；想慢点更清晰可设 0.95
+          VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}           # 可选，基础 doubao 语速比，默认 1.0
+          # 播客大模型（TTS_PROVIDER=doubao_podcast）：若与基础 TTS 不同密钥则单设，否则自动复用上面的
+          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+          PODCAST_SPEECH_RATE: ${{ vars.PODCAST_SPEECH_RATE }} # 可选，播客大模型语速(整数,0=正常,正数更快)
         run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）

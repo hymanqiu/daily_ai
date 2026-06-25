@@ -79,11 +79,15 @@ def main():
     out_name = f"digest_{slug}.mp3"
     out_path = os.path.join(AUDIO_DIR, out_name)
 
-    provider = (os.environ.get("TTS_PROVIDER") or tts.DEFAULT_PROVIDER)
+    provider = (os.environ.get("TTS_PROVIDER") or tts.DEFAULT_PROVIDER).lower()
     print(f"开始合成单人口播（provider={provider}）… 约 {len(script)} 字")
     try:
-        # 分段合成：返回每段时序 segments（供视频字幕严格对齐音频）
-        meta = tts.synthesize_segments(script, out_path)
+        if provider in ("doubao_podcast", "podcast"):
+            # 豆包·播客语音大模型：一次性自然生成，最像真人、无拼接空白，模型回传精确时序
+            meta = tts.synthesize_podcast(script, out_path)
+        else:
+            # 分段合成：返回每段时序 segments（供视频字幕严格对齐音频）
+            meta = tts.synthesize_segments(script, out_path)
     except Exception as e:
         pod["audio"] = ""
         pod["audio_error"] = str(e)
