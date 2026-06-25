@@ -71,6 +71,31 @@ def _probe_duration(path):
         return None
 
 
+# 去首尾静音：截首段静音 → 反转 → 再截（原尾段）→ 反转回。保留 0.05s，自然但不留长空白。
+_TRIM_AF = ("silenceremove=start_periods=1:start_silence=0.05:start_threshold=-40dB:detection=peak,"
+            "areverse,"
+            "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-40dB:detection=peak,"
+            "areverse")
+
+
+def _trim_silence(path):
+    """去掉单个音频片段的首尾静音。豆包 V1 偶发给某些分块返回几十秒~几分钟的尾部静音，
+    不去掉会让最终音频中段出现大段空白（实测一期 34 分里有 23 分是静音）。成功则原地覆盖。"""
+    if not shutil.which("ffmpeg"):
+        return None
+    tmp = path + ".trim.mp3"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-i", path, "-af", _TRIM_AF, tmp],
+                       capture_output=True, timeout=120, check=True)
+        if os.path.exists(tmp) and os.path.getsize(tmp) > 0:
+            os.replace(tmp, path)
+            return _probe_duration(path)
+    except (subprocess.SubprocessError, OSError):
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return None
+
+
 def _split_chunks(text, limit):
     """按中文/英文句末标点切句，再贪心打包到 limit 以内。"""
     sentences = re.split(r"(?<=[。！？!?\.\n])", text)
@@ -202,6 +227,7 @@ def _synth_doubao(text, out_path, voice):
                 raise RuntimeError(f"火山引擎合成失败：code={data.get('code')} msg={data.get('message')}")
             with open(out_path, "wb") as f:
                 f.write(base64.b64decode(data["data"]))
+            _trim_silence(out_path)   # 去掉豆包偶发的超长尾部静音（否则成片中段大段空白）
             return out_path
         except Exception as e:
             last = e
