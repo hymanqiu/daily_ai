@@ -66,9 +66,11 @@
 
   "podcast": {
     "format": "single_narrator",
-    "_comment": "单人讲述（非双人对话），通俗易懂。稿子由 prompts/narrate-podcast.md 生成，build_audio.py 合成单一音色。",
+    "_comment": "单人深度讲述（15–30 分钟，非双人对话），专业、深入浅出。稿子由 prompts/narrate-podcast.md 生成；build_audio.py 分段合成单一音色并产出 segments 供视频字幕。无人值守推荐 doubao(豆包·火山引擎，中文最自然)；本地默认 macos(免费)。",
     "tts_provider": "macos",
     "tts_voice": "Tingting",
-    "target_words": [600, 1000]
+    "tts_provider_recommended": "doubao",
+    "tts_voice_doubao": "zh_male_jieshuonansheng_mars_bigtts",
+    "target_words": [4500, 7000]
   }
 }

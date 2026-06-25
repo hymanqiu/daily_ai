@@ -60,12 +60,16 @@ jobs:
           DAILY_AI_TZ: Europe/Amsterdam
         run: python scripts/generate_brief.py
 
-      - name: 合成单人口播（OpenAI TTS）
+      - name: 合成单人口播（豆包 / OpenAI TTS）
         if: steps.gate.outputs.proceed == 'true'
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          TTS_PROVIDER: openai
-          TTS_VOICE: ${{ vars.TTS_VOICE }}            # 可选，默认 onyx
+          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'openai' }}   # 设 doubao 用豆包(中文最自然，需 VOLC 密钥)；否则 openai
+          TTS_VOICE: ${{ vars.TTS_VOICE }}                      # doubao 默认磁性解说男声 / openai 默认 onyx
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}        # openai 引擎兜底
+          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}        # 豆包(火山引擎)，复用 daily-stock 的密钥
+          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+          VOLC_TTS_CLUSTER: ${{ vars.VOLC_TTS_CLUSTER }}       # 可选，默认 volcano_tts
+          VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}           # 可选，默认 1.0；想慢点更清晰可设 0.95
         run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）

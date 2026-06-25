@@ -13,8 +13,8 @@
     macos   本地 `say`（macOS 自带）→ ffmpeg 转 mp3。无需任何密钥，今天就能跑。
             中文音色推荐：Sandy / Reed / Shelley（zh_CN）。用 TTS_VOICE 覆盖。
     openai  gpt-4o-mini-tts，复用 OPENAI_API_KEY；单人音色 onyx（沉稳）/alloy/nova。
-    doubao  字节·豆包语音合成大模型（火山引擎），中文最自然；需 VOLC_TTS_APPID/VOLC_TTS_TOKEN。
-            （此处给出占位实现路径，密钥就绪后照注释补齐即可。）
+    doubao  字节·豆包语音合成大模型（火山引擎），**中文最自然**，单人长篇解说首选；
+            需 VOLC_TTS_APPID/VOLC_TTS_TOKEN（复用 daily-stock 的即可），音色默认「磁性解说男声」。
 
 设计原则（与 daily-stock 一致）：
   - build_audio.py 绝不直接 import 厂商 SDK，只调 synthesize()，换引擎只改环境变量。
@@ -41,7 +41,9 @@ _DEFAULT_VOICE = {
     # 管理声音」里下载中文数据，否则对中文只产出 ~0.01s 静音。脚本已加静音检测兜底。
     "macos": "Tingting",     # 备选：Meijia(zh_TW) / Sinji(zh_HK)
     "openai": "onyx",        # 沉稳男声；可用 TTS_VOICE 切 alloy / nova / shimmer
-    "doubao": "zh_male_M392_conversation_wvae_bigtts",
+    # 单人深度讲述用「磁性解说男声」，中文最自然、像一档科技播客主讲；
+    # 备选 zh_female_zhixingnvsheng_mars_bigtts(知性女声) 等，用 TTS_VOICE 覆盖。
+    "doubao": "zh_male_jieshuonansheng_mars_bigtts",
 }
 # 各引擎单次请求安全文本上限（字符）。openai 硬上限 4096；say 基本不限，给个大值。
 _CHUNK_LIMIT = {"macos": 100000, "openai": 3500, "doubao": 300}
@@ -162,10 +164,50 @@ def _synth_openai(text, out_path, voice):
 
 
 def _synth_doubao(text, out_path, voice):
-    """豆包·火山引擎占位：密钥就绪后照火山 HTTP V1 协议补齐（见 daily-stock/synd_tts.py）。"""
-    raise NotImplementedError(
-        "doubao 引擎需补齐火山引擎 HTTP 调用并配置 VOLC_TTS_APPID / VOLC_TTS_TOKEN；"
-        "可直接移植 daily-stock 项目的 synd_tts.py。当前请用 TTS_PROVIDER=macos 或 openai。")
+    """字节·豆包语音合成大模型（火山引擎 openspeech）—— 中文最自然，适合单人长篇解说。
+
+    只用标准库（urllib），不引入 httpx。鉴权头是火山特有的 `Bearer;<token>`；音频在响应 data
+    字段里是 base64 mp3。单次文本 ≤300 字（由 _CHUNK_LIMIT 控制，≈900 字节 < 火山 1024 上限）。
+    需要 VOLC_TTS_APPID / VOLC_TTS_TOKEN（复用 daily-stock 的即可）；语速 VOLC_TTS_SPEED（默认 1.0）。
+    带轻量退避重试：单个分块偶发抖动不至于让整条 30 分钟长音频前功尽弃。
+    """
+    import base64
+    import uuid
+    import time as _time
+    import urllib.request
+    import urllib.error
+    appid = os.environ.get("VOLC_TTS_APPID")
+    token = os.environ.get("VOLC_TTS_TOKEN")
+    if not (appid and token):
+        raise RuntimeError("doubao 引擎需要 VOLC_TTS_APPID / VOLC_TTS_TOKEN 环境变量"
+                           "（复用 daily-stock 的火山引擎密钥即可）。")
+    cluster = os.environ.get("VOLC_TTS_CLUSTER") or "volcano_tts"
+    payload = {
+        "app": {"appid": appid, "token": token, "cluster": cluster},
+        "user": {"uid": "daily_ai"},
+        "audio": {"voice_type": voice, "encoding": "mp3",
+                  "speed_ratio": float(os.environ.get("VOLC_TTS_SPEED") or 1.0)},
+        "request": {"reqid": str(uuid.uuid4()), "text": text, "operation": "query"},
+    }
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    headers = {"Authorization": f"Bearer;{token}", "Content-Type": "application/json"}
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request("https://openspeech.bytedance.com/api/v1/tts",
+                                         data=body, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.loads(r.read().decode("utf-8", "replace"))
+            if data.get("code") != 3000 or not data.get("data"):
+                raise RuntimeError(f"火山引擎合成失败：code={data.get('code')} msg={data.get('message')}")
+            with open(out_path, "wb") as f:
+                f.write(base64.b64decode(data["data"]))
+            return out_path
+        except Exception as e:
+            last = e
+            if attempt < 2:
+                _time.sleep(2 ** attempt)   # 1s, 2s
+    raise last
 
 
 _ENGINES = {"macos": _synth_macos, "openai": _synth_openai, "doubao": _synth_doubao}
