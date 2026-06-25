@@ -291,7 +291,25 @@ def main():
         print(f"已剔除 {before - len(digest['themes'])} 个空专题（条目全部缺 url 被清空）", file=sys.stderr)
 
     print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人深度口播稿（15–30 分钟长稿）…")
-    digest["podcast"]["script"] = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS).strip()
+    script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS).strip()
+    # LLM 常写不够长（导致视频只有 10 分钟）。不足目标字数就「扩写一次」顶上去——
+    # 只扩展深度，不新增 digest 之外的事实。约 6500 字 ≈ 17 分钟（豆包播客大模型 ~6.4 字/秒）。
+    def _zh_len(s):
+        return len(re.sub(r"\s+", "", s or ""))
+    target = int(os.environ.get("PODCAST_MIN_CHARS") or "6500")
+    if _zh_len(script) < target:
+        print(f"  口播稿偏短（{_zh_len(script)} 字 < {target}）→ 扩写一次…", file=sys.stderr)
+        expand = (
+            f"下面是一篇【单人 AI 资讯播客】口播稿，但偏短（约 {_zh_len(script)} 字）。请把它扩写到"
+            f"**至少 {target} 个中文字**，做法：每个专题讲得更透——补背景与来龙去脉、多打通俗类比、"
+            f"把「为什么重要 / 对开发者和行业有什么影响」展开说，必要时加一两句承上启下。"
+            f"【硬约束】不得新增原稿之外的任何事实、数字、公司名；保持单人第一人称讲述口吻与段落结构；"
+            f"自然收尾，不要念任何投资免责声明。只输出扩写后的【完整口播稿纯文本】。\n\n原稿：\n{script}")
+        expanded = call_openai(expand, PODCAST_MAX_TOKENS).strip()
+        if _zh_len(expanded) > _zh_len(script):
+            print(f"  扩写后 {_zh_len(expanded)} 字。", file=sys.stderr)
+            script = expanded
+    digest["podcast"]["script"] = script
 
     os.makedirs(DATA, exist_ok=True)
     out = os.path.join(DATA, f"digest_{today}.json")
