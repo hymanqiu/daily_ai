@@ -206,13 +206,33 @@ def narration_prompt(digest):
 # ─────────────────────────────────────────────────────────
 # OpenAI 调用 + JSON 提取
 # ─────────────────────────────────────────────────────────
-def call_openai(prompt, max_tokens=None):
+_USAGE_LOG = []  # [{label, input, output, total}]，跑完打印汇总，方便估算每期实际花费
+
+
+def call_openai(prompt, max_tokens=None, label="?"):
     from openai import OpenAI
     # 显式超时 + SDK 内置重试：避免 CI 网络抖动 / 限流 502 让整期空更。
     client = OpenAI(timeout=OPENAI_TIMEOUT, max_retries=OPENAI_RETRIES)
     resp = client.responses.create(model=MODEL, input=prompt,
                                    max_output_tokens=max_tokens or MAX_TOKENS)
+    usage = getattr(resp, "usage", None)
+    if usage:
+        in_tok, out_tok, tot_tok = usage.input_tokens, usage.output_tokens, usage.total_tokens
+        _USAGE_LOG.append({"label": label, "input": in_tok, "output": out_tok, "total": tot_tok})
+        print(f"  [token] {label}: 输入 {in_tok} + 输出 {out_tok} = {tot_tok}", file=sys.stderr)
+    else:
+        print(f"  [token] {label}: 本次响应没带 usage 字段，无法统计", file=sys.stderr)
     return (resp.output_text or "").strip()
+
+
+def print_usage_summary():
+    if not _USAGE_LOG:
+        return
+    tot_in = sum(u["input"] for u in _USAGE_LOG)
+    tot_out = sum(u["output"] for u in _USAGE_LOG)
+    tot = sum(u["total"] for u in _USAGE_LOG)
+    print(f"[token 汇总] {len(_USAGE_LOG)} 次调用 · 输入 {tot_in} + 输出 {tot_out} = {tot} tokens "
+          f"（不含口播音频/视频，那两步当前暂停且 TTS 按字符/时长计费、不是 token）", file=sys.stderr)
 
 
 def extract_json(text):
@@ -268,7 +288,7 @@ def main():
     digest = None
     for attempt in range(3):
         try:
-            digest = extract_json(call_openai(rp))
+            digest = extract_json(call_openai(rp, label=f"remix(第{attempt + 1}次)"))
             break
         except (ValueError, json.JSONDecodeError) as e:
             print(f"  第 {attempt + 1} 次解析归类 JSON 失败：{e}", file=sys.stderr)
@@ -291,7 +311,7 @@ def main():
         print(f"已剔除 {before - len(digest['themes'])} 个空专题（条目全部缺 url 被清空）", file=sys.stderr)
 
     print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人深度口播稿（15–30 分钟长稿）…")
-    script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS).strip()
+    script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS, label="narration").strip()
     # LLM 常写不够长（导致视频只有 10 分钟）。不足目标字数就「扩写一次」顶上去——
     # 只扩展深度，不新增 digest 之外的事实。约 6500 字 ≈ 17 分钟（豆包播客大模型 ~6.4 字/秒）。
     def _zh_len(s):
@@ -305,7 +325,7 @@ def main():
             f"把「为什么重要 / 对开发者和行业有什么影响」展开说，必要时加一两句承上启下。"
             f"【硬约束】不得新增原稿之外的任何事实、数字、公司名；保持单人第一人称讲述口吻与段落结构；"
             f"自然收尾，不要念任何投资免责声明。只输出扩写后的【完整口播稿纯文本】。\n\n原稿：\n{script}")
-        expanded = call_openai(expand, PODCAST_MAX_TOKENS).strip()
+        expanded = call_openai(expand, PODCAST_MAX_TOKENS, label="narration-expand").strip()
         if _zh_len(expanded) > _zh_len(script):
             print(f"  扩写后 {_zh_len(expanded)} 字。", file=sys.stderr)
             script = expanded
@@ -318,6 +338,7 @@ def main():
     n_items = sum(len(t.get("items", [])) for t in digest.get("themes", []))
     print(f"✓ 生成完成：{out} · {len(digest.get('themes',[]))} 专题 · {n_items} 条 · "
           f"口播 {len(digest['podcast']['script'])} 字")
+    print_usage_summary()
 
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
