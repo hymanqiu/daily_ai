@@ -113,7 +113,7 @@ jobs:
           done
           echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
 
-      - name: 部署到 Vercel（静态站，含当天音频；非阻断——git 推送也会触发自动部署）
+      - name: 部署到 Vercel（静态站；非阻断——git 推送也会触发自动部署）
         continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -123,7 +123,7 @@ jobs:
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
-      - name: 发邮件（速读 + 专题 + 全文链接 + 音频）
+      - name: 发邮件（速读 + 专题 + 全文链接；音频暂停中，恢复后自动带上）
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}

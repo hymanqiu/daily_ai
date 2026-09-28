@@ -27,8 +27,9 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 **两种运行方式**：
 - **交互版（默认，零密钥）**：像 follow-builders skill 那样由 Claude 驱动，你说一句「来一期 AI 日报」或
   `/daily-ai` 即可，音频本机用 macOS `say` 零成本合成。适合随时手动出一期、质量最高。
-- **Option B · 无人值守（像 daily-stock）**：GitHub Actions 每天荷兰 **17:30** 自动跑——`generate_brief.py`
-  用 OpenAI 按同一套 `prompts/` 规则归类改写、OpenAI TTS 配音、部署 Vercel、Resend 发邮件。关机也跑。
+- **Option B · 无人值守（像 daily-stock）**：GitHub Actions 每天定时自动跑（不依赖精确触发时刻，触发即跑）——
+  `generate_brief.py` 用 OpenAI 按同一套 `prompts/` 规则归类改写、部署 Vercel、Resend 发邮件。关机也跑。
+  口播音频/视频暂停中（评估质量后再开），当前只出文字版日报。
   需要 OpenAI / Resend / Vercel 密钥（复用你 daily-stock 的即可）。详见 `部署指南.md` 的 **2C**。
 
 ## 文件说明
