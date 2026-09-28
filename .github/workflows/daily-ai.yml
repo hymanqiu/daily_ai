@@ -1,15 +1,15 @@
 name: AI内参日报 · 每日自动出刊
 
-# 目标：每天 17:30（荷兰时间 Europe/Amsterdam）自动出一期日报并发邮件。
-# GitHub 的 cron 只认 UTC、不处理夏令时，所以挂两个触发点 + 一个「闸门」步骤：
-#   - 夏令时(CEST=UTC+2)：15:30 UTC = 17:30 当地
-#   - 冬令时(CET =UTC+1)：16:30 UTC = 17:30 当地
-# 闸门步骤检查「当地此刻是不是 17 点」，只让对的那次往下跑，另一次直接跳过。
+# 目标：每天大致在荷兰时间(Europe/Amsterdam) 17:30 前后自动出一期日报并发邮件。
+# 之前的实现挂了两个 cron(分别对应夏/冬令时) + 一个「时间闸门」步骤，闸门检查触发那一刻
+# 本地是不是恰好 17 点，不是就整期跳过。但 GitHub 的 schedule 触发经常被排队延后几小时，
+# 一旦错过那个整点窗口，当天就会被闸门拦掉、什么都不生成——且 job 仍显示 success，不易发现。
+# 实测发现这套逻辑导致过去几个月里定时任务从未真正跑起来过（只有手动 workflow_dispatch 跑通）。
+# 现在改为：只挂一个 cron，触发即跑，不再依赖精确的触发时刻。
 on:
   schedule:
-    - cron: "30 15 * * *"   # CEST 时为 17:30 当地
-    - cron: "30 16 * * *"   # CET  时为 17:30 当地
-  workflow_dispatch:          # 手动随时触发（绕过时间闸门）
+    - cron: "30 16 * * *"   # 大致对应荷兰下午/傍晚，具体几点不敏感——触发就跑，不再判断本地几点
+  workflow_dispatch:          # 手动随时触发
 
 permissions:
   contents: write   # 需要把当天产物 commit 回仓库，让归档站天天累积
@@ -20,104 +20,87 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 时间闸门（只在荷兰 17 点这次继续）
-        id: gate
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "proceed=true" >> "$GITHUB_OUTPUT"; echo "手动触发，继续。"; exit 0
-          fi
-          HOUR=$(TZ=Europe/Amsterdam date +%H)
-          echo "荷兰当前小时：$HOUR"
-          if [ "$HOUR" = "17" ]; then echo "proceed=true" >> "$GITHUB_OUTPUT";
-          else echo "proceed=false" >> "$GITHUB_OUTPUT"; echo "非 17 点，本次跳过（另一个 cron 会跑）。"; fi
-
       - name: Setup Python
-        if: steps.gate.outputs.proceed == 'true'
         uses: actions/setup-python@v5
         with: { python-version: "3.12" }
 
       - name: 安装依赖
-        if: steps.gate.outputs.proceed == 'true'
         run: pip install --quiet openai resend playwright google-api-python-client google-auth google-auth-oauthlib websockets
 
-      - name: 安装 Chromium（给微信封面图 / 视频背景截图用）
-        if: steps.gate.outputs.proceed == 'true'
+      - name: 安装 Chromium（给微信封面图截图用）
         run: python -m playwright install --with-deps chromium
-
-      - name: 安装 ffmpeg + 中文字体（给播客视频合成/烧字幕用）
-        if: steps.gate.outputs.proceed == 'true'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
-          fc-cache -f >/dev/null 2>&1 || true
 
       - name: 生成日报（取两路素材 → OpenAI 归类改写 + 写口播稿）
         id: gen
-        if: steps.gate.outputs.proceed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}      # 可选，默认 gpt-5.4-mini
           DAILY_AI_TZ: Europe/Amsterdam
         run: python scripts/generate_brief.py
 
-      - name: 合成单人口播（豆包 / OpenAI TTS）
-        if: steps.gate.outputs.proceed == 'true'
-        env:
-          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'openai' }}   # 设 doubao 用豆包(中文最自然，需 VOLC 密钥)；否则 openai
-          TTS_VOICE: ${{ vars.TTS_VOICE }}                      # doubao 默认磁性解说男声 / openai 默认 onyx
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}        # openai 引擎兜底
-          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}        # 豆包(火山引擎)，复用 daily-stock 的密钥
-          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
-          VOLC_TTS_CLUSTER: ${{ vars.VOLC_TTS_CLUSTER }}       # 可选，默认 volcano_tts
-          VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}           # 可选，基础 doubao 语速比，默认 1.0
-          # 播客大模型（TTS_PROVIDER=doubao_podcast）：若与基础 TTS 不同密钥则单设，否则自动复用上面的
-          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
-          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
-          PODCAST_SPEECH_RATE: ${{ vars.PODCAST_SPEECH_RATE }} # 可选，播客大模型语速(整数,0=正常,正数更快)
-        run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
+      # 口播暂停：先看文字版日报质量，音频/视频质量待评估后再打开。
+      # 重新启用时：取消下面「安装 ffmpeg...」「合成单人口播」「生成单人播客视频」
+      # 「上传视频成片」「自动上传 YouTube」这几步的注释即可，其余步骤已能优雅处理无音频的 digest。
+      #
+      # - name: 安装 ffmpeg + 中文字体（给播客视频合成/烧字幕用）
+      #   run: |
+      #     sudo apt-get update -qq
+      #     sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      #     fc-cache -f >/dev/null 2>&1 || true
+      #
+      # - name: 合成单人口播（豆包 / OpenAI TTS）
+      #   env:
+      #     TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'openai' }}   # 设 doubao 用豆包(中文最自然，需 VOLC 密钥)；否则 openai
+      #     TTS_VOICE: ${{ vars.TTS_VOICE }}                      # doubao 默认磁性解说男声 / openai 默认 onyx
+      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}        # openai 引擎兜底
+      #     VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}        # 豆包(火山引擎)，复用 daily-stock 的密钥
+      #     VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+      #     VOLC_TTS_CLUSTER: ${{ vars.VOLC_TTS_CLUSTER }}       # 可选，默认 volcano_tts
+      #     VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}           # 可选，基础 doubao 语速比，默认 1.0
+      #     # 播客大模型（TTS_PROVIDER=doubao_podcast）：若与基础 TTS 不同密钥则单设，否则自动复用上面的
+      #     VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+      #     VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+      #     PODCAST_SPEECH_RATE: ${{ vars.PODCAST_SPEECH_RATE }} # 可选，播客大模型语速(整数,0=正常,正数更快)
+      #   run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）
-        if: steps.gate.outputs.proceed == 'true'
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_wechat.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 构建网站（注入永久链接 / 分享卡 og:image / favicon）
-        if: steps.gate.outputs.proceed == 'true'
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
 
-      - name: 生成单人播客视频（NeuronX 背景 + 波形 + 字幕；非阻断）
-        id: video
-        if: steps.gate.outputs.proceed == 'true'
-        continue-on-error: true
-        run: python scripts/build_podcast_video.py "${{ steps.gen.outputs.digest_path }}"
-
-      - name: 上传视频成片（Actions 产物备份，B站等手动平台用）
-        if: steps.gate.outputs.proceed == 'true' && steps.video.outputs.video_ok == '1'
-        uses: actions/upload-artifact@v4
-        with:
-          name: podcast-video-${{ steps.gen.outputs.date }}
-          path: |
-            output/*.mp4
-            output/*.srt
-          retention-days: 30
-
-      - name: 自动上传 YouTube（配了凭证才传；非阻断）
-        if: steps.gate.outputs.proceed == 'true' && steps.video.outputs.video_ok == '1'
-        continue-on-error: true
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}     # 可选，默认 public；先审再发设 unlisted
-          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}      # 简介里放全文链接
-        run: python scripts/publish_youtube.py "${{ steps.gen.outputs.digest_path }}"
+      # - name: 生成单人播客视频（NeuronX 背景 + 波形 + 字幕；非阻断）
+      #   id: video
+      #   continue-on-error: true
+      #   run: python scripts/build_podcast_video.py "${{ steps.gen.outputs.digest_path }}"
+      #
+      # - name: 上传视频成片（Actions 产物备份，B站等手动平台用）
+      #   if: steps.video.outputs.video_ok == '1'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: podcast-video-${{ steps.gen.outputs.date }}
+      #     path: |
+      #       output/*.mp4
+      #       output/*.srt
+      #     retention-days: 30
+      #
+      # - name: 自动上传 YouTube（配了凭证才传；非阻断）
+      #   if: steps.video.outputs.video_ok == '1'
+      #   continue-on-error: true
+      #   env:
+      #     YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      #     YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      #     YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      #     YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}     # 可选，默认 public；先审再发设 unlisted
+      #     SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}      # 简介里放全文链接
+      #   run: python scripts/publish_youtube.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
-        if: steps.gate.outputs.proceed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -131,7 +114,6 @@ jobs:
           echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
 
       - name: 部署到 Vercel（静态站，含当天音频；非阻断——git 推送也会触发自动部署）
-        if: steps.gate.outputs.proceed == 'true'
         continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -142,7 +124,6 @@ jobs:
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
       - name: 发邮件（速读 + 专题 + 全文链接 + 音频）
-        if: steps.gate.outputs.proceed == 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}

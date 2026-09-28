@@ -55,7 +55,7 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `assets/neuron_accent.png` | 从横幅裁出的神经元配图，黑白封面右侧点缀（黑底无缝融合）|
 | `templates/cover_branded.html` | **NeuronX 黑白封面模板**：标题为主角 + 日期 + NeuronX 报头 + 神经元配图 + THINK·BUILD·EVOLVE（`build_wechat.py` 截成 wide/square）|
 | `templates/card_wechat.html` | 备用封面卡片（无 `assets/neuron_accent.png` 时回退用）|
-| `.github/workflows/daily-ai.yml` | **Option B**：每天荷兰 17:30 自动出刊（日报+音频+微信素材+部署+邮件，含夏/冬令时闸门 + 失败告警）|
+| `.github/workflows/daily-ai.yml` | **Option B**：每天定时自动出刊（日报+微信素材+部署+邮件 + 失败告警；口播音频/视频暂停，评估质量中，步骤已注释、随时可恢复）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 两路源定义 + 专题候选 + 口播配置 |
