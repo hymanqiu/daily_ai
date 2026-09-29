@@ -164,17 +164,19 @@ def _validate_and_normalize(payload, full):
             continue  # 整行空，跳过
         if handle and not handle.startswith("@"):
             handle = "@" + handle  # 规范化：补上 @
-        if not (handle or url):
-            raise ValueError(f"第 {i + 1} 个 YouTube 频道缺少 handle 或 url（抓取需要标识）")
+        if not (handle or url or channel_id):
+            raise ValueError(f"第 {i + 1} 个 YouTube 频道缺少标识（handle / url / channel_id 至少填一个）")
+        if channel_id and not channel_id.startswith("UC"):
+            raise ValueError(f"「{name or handle or channel_id}」的 channel_id 应以 UC 开头（是不是把 @handle 或链接填进来了？）")
         if url:
             if not (url.startswith("http://") or url.startswith("https://")):
                 raise ValueError(f"「{name or handle}」的 url 需以 http(s):// 开头")
         elif handle:
-            url = "https://www.youtube.com/" + handle  # 只有 handle 时自动补 url
-        if channel_id and not channel_id.startswith("UC"):
-            raise ValueError(f"「{name or handle}」的 channel_id 应以 UC 开头（是不是把 @handle 填进来了？）")
+            url = "https://www.youtube.com/" + handle              # 只有 handle → 补 @handle 地址
+        elif channel_id:
+            url = "https://www.youtube.com/channel/" + channel_id  # 只有 channel_id → 补 /channel/UC… 地址
         if not name:
-            name = handle.lstrip("@") or url  # 名称留空则用 handle 兜底
+            name = handle.lstrip("@") or channel_id or url  # 名称留空的兜底
         key = channel_id or (handle or url).lower()
         if key in seen_yt:
             raise ValueError(f"YouTube 频道重复：{name}")
