@@ -138,6 +138,9 @@ python scripts/fetch_youtube.py --no-transcript  # 只要标题+简介，最快
 gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ```
 
+代理密码不会外泄：脚本输出里只以布尔值 `"proxy": true` 表示配没配，且所有报错在离开脚本前
+都会把 URL 里的 `user:pass` 擦成 `***`——因为这些报错会被原样拼进 prompt 发给 OpenAI。
+
 ### 成本与时间的两道闸
 
 源 3 增加的几乎全是 **input** token（口播稿长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
@@ -146,14 +149,16 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 
 | 环境变量 | 默认 | 作用 |
 |---|---|---|
+| `YOUTUBE_PROXY` | 不设（直连）| 取字幕走的住宅代理 `http://user:pass@host:port`。不设就直连，取不到字幕自动降级。密码不会外泄（见上）|
 | `YOUTUBE_TOTAL_TRANSCRIPT_BUDGET` | `24000` 字符 | 一期日报**所有**字幕加起来的上限（≈6000 token）。超出的视频退化成标题+简介，元数据照样进「今日频道更新」清单，不会丢 |
 | `YOUTUBE_TRANSCRIPT_IN_PROMPT` | `4000` 字符 | 单集字幕喂进 prompt 的上限 |
-| `YOUTUBE_DEADLINE_SECONDS` | `360` 秒 | `fetch_youtube.py` 的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢 |
+| `YOUTUBE_DEADLINE_SECONDS` | `360` 秒 | 每日出刊路径的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢。**`--resolve` 不受它约束**（那是人工核对命令，不在出刊路径上）|
 | `YOUTUBE_LANG_PREF` | `zh,zh-Hans,zh-CN,en,en-US` | 字幕语言优先级。同一语言下**人工字幕优先于自动生成**。想只要英文字幕就设成 `en,en-US` |
 | `YOUTUBE_MIN_USEFUL_TRANSCRIPT` | `500` 字符 | 一段字幕至少多长才值得喂给模型。预算余额低于它时该条直接退化成标题+简介，避免塞进一段截断到没意义的「字幕」却宣称取到了 |
 | `YOUTUBE_MAX_TRANSCRIPT_CHARS` | `8000` 字符 | 抓取阶段单集字幕的保存上限（`YOUTUBE_TRANSCRIPT_IN_PROMPT` 是再往下喂给模型时的上限）|
 | `YOUTUBE_DESC_IN_PROMPT` | `600` 字符 | 视频简介喂进 prompt 的上限 |
 | `YOUTUBE_MAX_DESC_CHARS` | `1500` 字符 | 抓取阶段视频简介的保存上限（同理，`YOUTUBE_DESC_IN_PROMPT` 是再往下喂给模型时的上限）|
+| `YOUTUBE_CACHE_PATH` | `data/youtube_channel_ids.json` | handle→频道 ID 缓存的位置。**给测试用的**：默认那个文件被 git 跟踪、且由 CI 提交回仓库，测试若直接往它写，`git add -A` 可能把测试造的假 ID 一并提交 |
 
 > **预算按 `youtube_channels[]` 的顺序消耗**：忙日里排在前面的频道先拿字幕，排最后的可能一直
 > 拿不到。想让某个频道优先，把它在配置里往上挪。被跳过的视频元数据不受影响，照样进

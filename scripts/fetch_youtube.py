@@ -50,7 +50,10 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
-CACHE_PATH = os.path.join(ROOT, "data", "youtube_channel_ids.json")
+# 缓存路径可用环境变量覆盖。默认那个是**被 git 跟踪的**文件，CI 会把它提交回仓库；
+# 测试若直接往它里面写，`git add -A` 就可能把测试造的假 channel_id 一并提交，之后 CI
+# 天天拿着一个编造的 ID 去抓（或抓错频道）。所以测试一律设 YOUTUBE_CACHE_PATH 指到别处。
+CACHE_PATH = os.environ.get("YOUTUBE_CACHE_PATH") or os.path.join(ROOT, "data", "youtube_channel_ids.json")
 
 # 用桌面浏览器 UA：YouTube 对无 UA / 脚本类 UA 的请求返回的页面里常常没有播放器数据。
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -71,6 +74,17 @@ _STARTED = time.monotonic()
 
 def _past_deadline():
     return (time.monotonic() - _STARTED) > DEADLINE_SECONDS
+
+
+# YOUTUBE_PROXY 的推荐写法就是 http://user:pass@host:port，而网络异常的字符串有可能把整个
+# 代理 URL 带出来。errors 会被 generate_brief 原样拼进 prompt 发给 OpenAI —— 那就等于把
+# 代理密码发给第三方了。所以在 errors 离开本脚本前统一擦一遍凭据。
+_CRED_RE = re.compile(r"//[^/\s:@]+:[^/\s@]+@")
+
+
+def _scrub(text):
+    """把 URL 里的 user:pass 换成 ***，其余信息原样保留（排查还得靠它们）。"""
+    return _CRED_RE.sub("//***:***@", str(text))
 
 
 MAX_TRANSCRIPT_CHARS = int(os.environ.get("YOUTUBE_MAX_TRANSCRIPT_CHARS") or "8000")
@@ -303,6 +317,19 @@ def _pick_track(tracks):
     return sorted(tracks, key=score)[0] if tracks else None
 
 
+def _is_youtube_url(url):
+    """baseUrl 是从 watch 页 HTML 里读出来的，属于「内容里给的 URL」。
+
+    请求它时我们会带上自己的 Cookie 头、并走 YOUTUBE_PROXY，所以先卡一道 host 白名单：
+    页面一旦被污染（或 YouTube 自己出问题），不至于把请求引到内网或云元数据端点去。
+    """
+    try:
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return host == "youtube.com" or host.endswith(".youtube.com")
+
+
 def _transcript_from_json3(payload):
     try:
         data = json.loads(payload)
@@ -351,6 +378,8 @@ def fetch_transcript(video_id):
         return "", "none"                       # 字幕轨数组是空的 ⇒ 这个视频真没字幕
 
     base = html.unescape(track["baseUrl"].replace("\\u0026", "&"))
+    if not _is_youtube_url(base):
+        return "", "parse_error"                # 字幕地址不指向 youtube.com ⇒ 页面不对劲，不请求
     for fmt in ("json3", ""):                               # json3 干净；个别轨道只吐旧版 XML
         url = base + (f"&fmt={fmt}" if fmt else "")
         try:
@@ -412,8 +441,15 @@ def main():
         name = ch["name"]
         # 预算检查必须在 resolve 之前：resolve 自己就是一次最长 25s 的网络请求，
         # 放在它后面的话，6 个频道全卡在 resolve 上时这道闸完全不起作用。
-        if _past_deadline():
-            out["errors"].append(f"{name}: 超出 {DEADLINE_SECONDS:.0f}s 时间预算，未抓取（今天这个频道会缺）")
+        #
+        # 但 --resolve 不套这道闸：它是人工核对配置用的命令，不在每日出刊的关键路径上，
+        # 那个预算是为「别被 generate_brief 的 subprocess 超时杀掉」设的，与它无关。
+        # 而且 --resolve 每个频道要两次真实请求（频道页 + feed），最容易撞闸 —— 一撞闸就会
+        # 输出「未抓取」，用户很可能误读成「这个频道没配对」，恰好毁掉它唯一的用途。
+        if not args.resolve and _past_deadline():
+            out["errors"].append(
+                f"{name}: 已超出 {DEADLINE_SECONDS:.0f}s 时间预算，本次**未抓取**（这是超时，"
+                f"不是频道配置有问题）。今天这个频道会缺；想单独核对它请跑 --resolve。")
             continue
         cid, err = resolve_channel_id(ch, cache, refresh=args.resolve)
         if not cid:
@@ -467,6 +503,8 @@ def main():
             "videos": videos,
         })
 
+    # 单一收口：所有 errors 在离开脚本前擦掉凭据（见 _scrub 的注释）
+    out["errors"] = [_scrub(e) for e in out["errors"]]
     out["elapsedSeconds"] = round(time.monotonic() - _STARTED, 1)
     out["hitDeadline"] = _past_deadline()
     _save_cache(cache)
