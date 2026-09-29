@@ -30,12 +30,15 @@ jobs:
       - name: 安装 Chromium（给微信封面图截图用）
         run: python -m playwright install --with-deps chromium
 
-      - name: 生成日报（取两路素材 → OpenAI 归类改写 + 写口播稿）
+      - name: 生成日报（取三路素材 → OpenAI 归类改写 + 写口播稿）
         id: gen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6-sol   # 固定写死，不再读仓库 Variable（旧的 vars.OPENAI_MODEL 即使还设着也不会生效）
           DAILY_AI_TZ: Europe/Amsterdam
+          # 源3 YouTube 字幕用的住宅代理（可选）。YouTube 会限流 GitHub Actions 的机房 IP，
+          # 不配就是直连——取不到字幕时自动降级成「标题+简介」，不会让当天断更。
+          YOUTUBE_PROXY: ${{ secrets.YOUTUBE_PROXY }}
         run: python scripts/generate_brief.py
 
       # 口播暂停：先看文字版日报质量，音频/视频质量待评估后再打开。
@@ -105,6 +108,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/digest_*.json site/
+          # 带上 channel_id 缓存：否则每次 CI 都要重新联网把 handle 解析一遍（慢且可能失败）。
+          # 单独一行 + || true：首次运行前这个文件还不存在，git add 一个不存在的路径会整条报错，
+          # 不能让它把当天的日报提交一起拖垮。
+          git add data/youtube_channel_ids.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
           git commit -m "日报：${{ steps.gen.outputs.date }}"
           for i in 1 2 3; do

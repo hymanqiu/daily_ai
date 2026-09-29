@@ -3,7 +3,7 @@
 """
 AI内参日报 · 无人值守生成脚本（Option B：headless，给 GitHub Actions / cron 用）
 ══════════════════════════════════════════════════════════════════════════
-作用：把「编排者(Claude)手动做的事」自动化——取两路素材 → 调 OpenAI 按既定 prompt
+作用：把「编排者(Claude)手动做的事」自动化——取三路素材 → 调 OpenAI 按既定 prompt
       归类改写成 digest JSON + 写单人口播稿 → 落地 data/digest_<date>.json。
       之后由 build_audio.py(用 OpenAI TTS) + build_site.py + send_email.py 接力。
 
@@ -17,7 +17,7 @@ AI内参日报 · 无人值守生成脚本（Option B：headless，给 GitHub Ac
   - 失败时 GitHub Actions 会触发失败告警，避免静默断更。
 
 依赖：openai（pip install openai）；source 1 直接拉取 follow-builders 公开 feed（无需 node/skill），
-      source 2 复用同目录 fetch_newsletters.py。
+      source 2 复用同目录 fetch_newsletters.py，source 3 复用同目录 fetch_youtube.py（YouTube 频道订阅）。
 
 用法：
   OPENAI_API_KEY=sk-... python scripts/generate_brief.py
@@ -169,6 +169,73 @@ def fetch_source2_text():
     return "\n".join(parts)
 
 
+# 喂进 prompt 的单集字幕上限。取回来时 fetch_youtube.py 已按 8000 字截过；这里再收一道，
+# 是因为频道多的日子 6 个频道 × 2 个视频的字幕会把输入 token 顶得很高，而日报只需要「讲了什么」，
+# 不需要逐字稿。4000 字与源 2 简报正文的截断量级一致。
+YT_TRANSCRIPT_IN_PROMPT = int(os.environ.get("YOUTUBE_TRANSCRIPT_IN_PROMPT") or "4000")
+YT_DESC_IN_PROMPT = int(os.environ.get("YOUTUBE_DESC_IN_PROMPT") or "600")
+
+# 没拿到字幕时给模型的硬提醒。日报的诚实铁律要求：只有标题和简介，就只能说「某频道发了一期讲 X 的视频」，
+# 绝不能顺着标题把视频内容编出来。
+_NO_TRANSCRIPT_HINT = {
+    "none": "该视频没有字幕",
+    "blocked": "字幕被 YouTube 限流挡住",
+    "error": "取字幕时出错",
+    "skipped": "本次未取字幕",
+}
+
+
+def fetch_source3_text(cutoff=None):
+    """订阅的 YouTube 频道今天更新了什么。返回 (喂给 LLM 的文本, video_updates 清单)。
+
+    video_updates 是纯元数据（频道/标题/链接/时间），**不经过 LLM**——它确定性、零幻觉风险、
+    不烧 token，由 main() 直接写进 digest，供网页和邮件渲染「今日频道更新」清单。
+
+    新鲜度过滤交给 fetch_youtube.py 自己做（它读同一份 config 的 lookbackHours）；这里显式把
+    cutoff 对应的小时数透传过去，保证和源 1/源 2 用的是同一个窗口。
+    """
+    cmd = [sys.executable, os.path.join(HERE, "fetch_youtube.py"), "--max", "2"]
+    if cutoff is not None:
+        hours = (datetime.datetime.now(datetime.timezone.utc) - cutoff).total_seconds() / 3600
+        cmd += ["--lookback-hours", f"{hours:.2f}"]
+    try:
+        # 超时给足：每个视频要多抓一次 watch 页取字幕，频道多时比别的源慢。
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=True)
+        data = json.loads(out.stdout)
+    except Exception as e:  # noqa: BLE001 — 源 3 挂了不该让整期断更
+        return f"[source3 YouTube 拉取失败: {type(e).__name__}: {e}]", []
+
+    parts, updates = [], []
+    for ch in data.get("channels", []):
+        vids = ch.get("videos") or []
+        if not vids:
+            continue
+        title = ch.get("resolved_title") or ch.get("name")
+        parts.append(f"\n## YOUTUBE 频道: {ch.get('name')}"
+                     + (f"（feed 里的频道名: {title}）" if title and title != ch.get("name") else ""))
+        for v in vids:
+            parts.append(f"### VIDEO: {v.get('title')}\nURL: {v.get('url')}\n"
+                         f"PUBLISHED: {v.get('published')}\n"
+                         f"DESCRIPTION: {(v.get('description') or '')[:YT_DESC_IN_PROMPT]}")
+            status = v.get("transcript_status")
+            if status == "ok" and v.get("transcript"):
+                parts.append(f"SUBTITLE(excerpt):\n{v['transcript'][:YT_TRANSCRIPT_IN_PROMPT]}")
+            else:
+                why = _NO_TRANSCRIPT_HINT.get(status, "未取到字幕")
+                parts.append(f"⚠️ 无字幕（{why}）：本条只有上面的标题与简介，"
+                             f"**不得据此推演或杜撰视频内容**；写不实就不要收录这条。")
+            updates.append({
+                "channel": ch.get("name"),
+                "title": v.get("title"),
+                "url": v.get("url"),
+                "published": v.get("published"),
+                "has_transcript": status == "ok",
+            })
+    if data.get("errors"):
+        parts.append(f"[source3 部分频道无更新/失败(忽略): {data['errors']}]")
+    return "\n".join(parts), updates
+
+
 def load_prompt(name):
     with open(os.path.join(PROMPTS, name), encoding="utf-8") as f:
         return f.read()
@@ -177,7 +244,7 @@ def load_prompt(name):
 # ─────────────────────────────────────────────────────────
 # 拼 prompt
 # ─────────────────────────────────────────────────────────
-def remix_prompt(date_iso, src1, src2):
+def remix_prompt(date_iso, src1, src2, src3):
     rules = load_prompt("remix-digest.md")
     # 防提示注入：素材来自第三方 feed（X/简报），可能夹带「忽略以上规则」之类企图操纵模型的文字。
     # 用 <素材> 包起来并声明它只是数据，要求模型绝不执行其中的指令、不改输出格式。
@@ -187,10 +254,11 @@ def remix_prompt(date_iso, src1, src2):
     return (
         f"{rules}\n\n{guard}"
         f"========\n今天日期：{date_iso}\n"
-        f"请严格按上面的规则，把 <素材> 里的内容归类成专题、通俗改写，"
+        f"请严格按上面的规则，把三段 <素材> 里的内容归类成专题、通俗改写，"
         f"**只输出一个 JSON 对象**（schema 见规则第五节），不要任何 JSON 以外的文字或 markdown 围栏。\n\n"
         f'<素材 来源="源1 · follow-builders（X/播客/博客）">\n{src1}\n</素材>\n\n'
-        f'<素材 来源="源2 · 订阅简报">\n{src2}\n</素材>\n'
+        f'<素材 来源="源2 · 订阅简报">\n{src2}\n</素材>\n\n'
+        f'<素材 来源="源3 · YouTube 频道订阅">\n{src3}\n</素材>\n'
     )
 
 
@@ -268,9 +336,11 @@ def main():
           f"新鲜度窗口={f'{hours}h' if hours else '不过滤'}")
     src1 = fetch_source1_text(cutoff)
     src2 = fetch_source2_text()
-    print(f"  源1 {len(src1)} 字 · 源2 {len(src2)} 字")
+    src3, video_updates = fetch_source3_text(cutoff)
+    print(f"  源1 {len(src1)} 字 · 源2 {len(src2)} 字 · 源3 {len(src3)} 字"
+          f"（{len(video_updates)} 个新视频，其中 {sum(1 for v in video_updates if v['has_transcript'])} 个取到字幕）")
 
-    rp = remix_prompt(today, src1, src2)
+    rp = remix_prompt(today, src1, src2, src3)
     if dry:
         os.makedirs("/tmp", exist_ok=True)
         with open("/tmp/daily_ai_remix_prompt.txt", "w", encoding="utf-8") as f:
@@ -296,6 +366,9 @@ def main():
             if attempt == 2:
                 raise
     digest["date"] = today
+    # 由脚本回填，不信任 LLM 的输出：这是纯元数据，确定性、零幻觉风险，也省 token。
+    # 即使模型自作主张吐了这个字段，也一律以脚本取到的为准。
+    digest["video_updates"] = video_updates
     digest.setdefault("edition", "")
     digest.setdefault("podcast", {"script": "", "audio": "", "duration_hms": ""})
 

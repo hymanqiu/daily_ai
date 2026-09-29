@@ -1,10 +1,10 @@
-# 提示词 · 把两路素材改写成「专题式 AI 日报」JSON
+# 提示词 · 把三路素材改写成「专题式 AI 日报」JSON
 
-> 这是编排者（Claude）每天执行的核心任务。目标：把 follow-builders feed + Gmail 订阅简报
-> 这两路原始素材，**归类成专题、通俗改写**，产出一个结构化 `data/digest_<date>.json`。
+> 这是编排者（Claude）每天执行的核心任务。目标：把 follow-builders feed + 订阅简报 +
+> YouTube 频道订阅这三路原始素材，**归类成专题、通俗改写**，产出一个结构化 `data/digest_<date>.json`。
 > 下游 `build_site.py`（出网页）和 `build_audio.py`（出口播）都消费这个 JSON。
 
-## 一、输入（两路素材，你已在编排步骤里取好）
+## 一、输入（三路素材，你已在编排步骤里取好）
 
 1. **follow-builders feed** —— `bash scripts/fetch_followbuilders.sh` 的 JSON 输出：
    - `x[]`：每个 builder 的 `name` / `bio` / `tweets[]`（每条含 `text`、`url`）
@@ -15,6 +15,12 @@
    - AINews（信息密度最高，优先挖）、Latent Space、Peter Yang（Behind the Craft）、AI Valley
    - 读每条的 `content`，提炼当天讲的几件事 + 各自的**原始链接**（优先用正文里指向的原始 url）
    - Every（付费墙）默认不在内；若用户要，单独用 Gmail 连接器补这一个源
+3. **YouTube 频道订阅** —— `python scripts/fetch_youtube.py` 的 JSON 输出（官方 Atom feed，无需 key）：
+   - `channels[]`，每个频道含 `name`、`resolved_title`、`videos[{title, url, published, description, transcript, transcript_status}]`
+   - 只含**新鲜度窗口内**的新视频；频道清单见 `config/sources.json` 的 `youtube_channels[]`
+   - `transcript_status == "ok"` 时 `transcript` 才是真字幕，可据此做真正的内容总结；
+     其余取值（`none` 没字幕 / `blocked` 被限流 / `error` / `skipped`）意味着**你手上只有标题和简介**，
+     此时务必遵守下面的铁律 F
 
 ## 二、铁律（数据诚实 —— 最重要，违反即作废）
 
@@ -25,6 +31,10 @@
 - **C. 去重 + 交叉印证。** 同一件事多个源都提到 → 合并成一条，`summary` 里点明「AINews 与 Latent Space 都提到」，更可信。
 - **D. 区分事实与观点。** builder 的「看法/预测/吐槽」归到「观点与争论」专题，并写明「X 认为……」，不要把观点当成既成事实。
 - **E. 不给投资/决策建议。** 客观陈述 + 通俗解读，绝不出现「建议买入/应该用/值得押注某公司」这类措辞。
+- **F. 没字幕的视频不许脑补。** 素材里标了「⚠️ 无字幕」的视频，你只有标题和简介。
+  这种条目**只能**写成「<频道> 发了一期讲 X 的视频」这种可从标题/简介直接读出的事实，
+  **绝不能**顺着标题推演视频里讲了什么、给了什么数据、得出了什么结论。
+  一个标题党标题 + 你的想象 = 假新闻。拿不准就不收录这条——反正它还会出现在末尾的「今日频道更新」清单里。
 
 ## 三、归类（专题）
 
@@ -73,6 +83,13 @@
 }
 ```
 
-- `source` 用这些标签之一，页面会给对应颜色徽标：`AINews` / `Latent Space` / `AI Valley` / `X` / `Podcast` / `Blog`。
+- `source` 用这些标签之一，页面会给对应颜色徽标：`AINews` / `Latent Space` / `AI Valley` / `X` / `Podcast` / `Blog` / `YouTube`。
+- `video_updates`（末尾那份「📺 今日频道更新」清单）分两种情况，**取决于谁在执行这份提示**：
+  - **无人值守版**（`generate_brief.py` 调 API）：**不要输出这个字段**——脚本会用抓到的元数据直接回填，
+    即使你输出了也会被覆盖。你只管把视频内容并进上面的专题。
+  - **交互版**（Claude 跑 `/daily-ai`，自己写 JSON）：由你填上，格式
+    `[{"channel","title","url","published","has_transcript"}]`，**逐字照抄 `fetch_youtube.py` 的元数据，
+    不要改写标题、不要补链接**。
+  两种情况下都一样：视频内容要**并进上面的专题**参与归类，这份清单只是末尾的备查索引。
 - `podcast.script` 这一步先留空字符串；下一步按 `prompts/narrate-podcast.md` 写好口播稿再填进去。
 - 写完先自检（对照 `prompts/quality-checklist.md`）：有没有无链接的条目？有没有把观点当事实？有没有 JSON 以外的多余文字？

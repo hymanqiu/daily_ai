@@ -37,11 +37,12 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | 路径 | 作用 |
 |------|------|
 | `.claude/skills/daily-ai/SKILL.md` | **从这里开始** —— `/daily-ai` 编排手册（Claude 按它跑六步） |
-| `prompts/remix-digest.md` | 核心提示：两路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
+| `prompts/remix-digest.md` | 核心提示：三路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
 | `prompts/narrate-podcast.md` | **单人讲述**口播稿提示（非双人对话，通俗易懂） |
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
+| `scripts/fetch_youtube.py` | 取「源 3」：**订阅 YouTube 频道**，官方 Atom feed 抓当天新视频（免费无 key）+ best-effort 取字幕。频道清单见 `config/sources.json` 的 `youtube_channels[]` |
 | `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页 + 历史归档索引（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|
 | `scripts/build_podcast_video.py` | digest（音频 + `segments`）→ **单人讲述视频**（NeuronX 黑底 + 标题 + 波形 + 烧录字幕，1920×1080）→ `output/<date>.mp4`，供 YouTube/B站 |
@@ -49,7 +50,7 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `scripts/tts.py` | 可插拔单人 TTS（`macos` 本机零成本 / `openai` / `doubao` 占位）；`synthesize_segments` 分段合成带时序 |
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
-| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材（**两路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿。`--dry-run` 可不花钱自测 |
+| `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿。`--dry-run` 可不花钱自测 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |
@@ -59,7 +60,7 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `.github/workflows/daily-ai.yml` | **Option B**：每天定时自动出刊（日报+微信素材+部署+邮件 + 失败告警；口播音频/视频暂停，评估质量中，步骤已注释、随时可恢复）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
-| `config/sources.json` | 两路源定义 + 专题候选 + 口播配置 |
+| `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |
 | `site/` | 归档网站（`index.html` 历史索引 + `digests/` 永久页 + `audio/` 口播） |
 | `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed） |
 | `部署指南.md` | 定时自动化、换 TTS 引擎、推送 Telegram、部署 Vercel/Pages |
@@ -94,6 +95,42 @@ open site/wechat/2026-06-23/cover_wide.png
 - **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
 - **换封面风格 / 品牌** → 换 `assets/neuronx_banner.png`+`neuronx_icon.png`（并重裁 `neuron_accent.png`）；调封面排版/字号改 `templates/cover_branded.html`
 - **每天自动 / 推送 / 上线** → 见 `部署指南.md`
+
+## 订阅 YouTube 频道（源 3）
+
+想每天跟踪某些 YouTube 频道的更新并总结进日报，编辑 `config/sources.json` 的 `youtube_channels[]`：
+
+```jsonc
+{ "name": "Anthropic", "handle": "@anthropic-ai", "enabled": true, "note": "Claude 官方" }
+```
+
+写 `handle` 就行（也可直接写 `channel_id` 跳过解析）。脚本会把 handle 解析成频道 ID 并缓存到
+`data/youtube_channel_ids.json`，之后不再重复联网解析。
+
+```bash
+python scripts/fetch_youtube.py --resolve        # 只解析 handle，核对配对没配错
+python scripts/fetch_youtube.py --max 2          # 抓当天新视频（+ 字幕）
+python scripts/fetch_youtube.py --no-transcript  # 只要标题+简介，最快
+```
+
+**先核对一次**：`--resolve` 后看输出里每个频道的 `resolved_title` 是不是你要的那个频道。
+handle 写错只会在 `errors` 里报「没找到 channel_id」，不会悄悄抓错频道的内容。
+
+### 字幕取不到是正常的
+
+频道更新（标题/链接/发布时间/简介）走 YouTube 官方 Atom feed，**几乎不会失败**。
+字幕则是 best-effort：YouTube 会限流机房 IP，**GitHub Actions 上大概率取不到**。取不到时：
+
+- 条目自动降级成「标题 + 简介」，并带 `transcript_status`（`blocked` / `none` / `error`）；
+- `prompts/remix-digest.md` 的**铁律 F** 会要求模型**只能**依据标题和简介写「某频道发了一期讲 X 的视频」，
+  **绝不允许**顺着标题编造视频内容——一个标题党标题 + 模型的想象 = 假新闻；
+- 这类视频仍会出现在日报末尾的「📺 今日频道更新」清单里（标题 + 原链接），不会丢。
+
+想要接近 100% 的字幕命中率，配一个住宅代理即可，代码无需改动：
+
+```bash
+gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
+```
 
 ## 设计原则（与 daily-stock 一致）
 

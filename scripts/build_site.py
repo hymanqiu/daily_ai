@@ -40,7 +40,7 @@ DIGEST_SCHEMA（编排者必须按此产出；build_audio.py 也消费同一文�
         {
           "title": "条目标题",
           "summary": "一段通俗易懂的总结，讲清是什么 + 为什么有意思。",
-          "source": "AINews",          # 来源标签：AINews / Latent Space / AI Valley / X / Podcast / Blog
+          "source": "AINews",          # 来源标签：AINews / Latent Space / AI Valley / X / Podcast / Blog / YouTube
           "url": "https://...",         # 必填，溯源链接（无链接的条目不要收录）
           "tag": "发布"                 # 可选，小标签
         }
@@ -52,6 +52,11 @@ DIGEST_SCHEMA（编排者必须按此产出；build_audio.py 也消费同一文�
     {"term": "关键词", "desc": "一句话解释"}
   ],
   "watchlist": ["值得继续观察的点1", "点2"],   # 可空；是「观察坐标」非「预测」
+  "video_updates": [                    # 可空；订阅的 YouTube 频道当天更新，由 generate_brief.py
+    {"channel": "Anthropic",            # 从 feed 元数据直接回填，不经过 LLM
+     "title": "视频标题", "url": "https://www.youtube.com/watch?v=...",
+     "published": "2026-09-29T10:00:00+00:00", "has_transcript": true}
+  ],
   "podcast": {                          # build_audio.py 负责回填 audio/duration
     "script": "单人口播稿全文（纯文本，TTS 用）",
     "audio": "digest_2026-06-23.mp3",
@@ -131,6 +136,7 @@ PAGE_CSS = """
   .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
   .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
   .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
   .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
   .item p{ margin:0; font-size:15px; color:#33302b; }
   .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
@@ -147,6 +153,15 @@ PAGE_CSS = """
   .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
   .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
   .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
   .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
 
   footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
@@ -253,6 +268,8 @@ def src_class(source):
         return "podcast"
     if "blog" in s or "博客" in s:
         return "blog"
+    if "youtube" in s or "油管" in s or s == "yt":
+        return "youtube"
     return ""
 
 
@@ -359,6 +376,32 @@ def render_watchlist(digest):
     return f'<div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul>{lis}</ul></div>'
 
 
+def render_video_updates(digest):
+    """末尾的「今日频道更新」清单：订阅频道当天发了什么，标题 + 原链接。
+
+    数据由 generate_brief.py 从 YouTube feed 直接回填（不经过 LLM），所以这里只做转义和排版。
+    没订阅频道、或当天没有频道更新时返回空串——不留空壳区块。
+    旧的 digest（本字段出现之前生成的）自然走这条空分支，向后兼容。
+    """
+    vids = digest.get("video_updates") or []
+    if not vids:
+        return ""
+    lis = []
+    for v in vids:
+        url, title = v.get("url", ""), v.get("title", "")
+        if not url or not title:
+            continue                       # 铁律 B：没链接不展示
+        # 没取到字幕的视频，日报正文里可能没怎么展开（甚至没收录），这里标一下，
+        # 免得读者以为「上面没提 = 不重要」。
+        note = "" if v.get("has_transcript") else '<span class="no-sub">（未取到字幕，正文未展开）</span>'
+        lis.append(f'<li><span class="ch">{esc(v.get("channel", ""))}</span>'
+                   f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(title)}</a>{note}</li>')
+    if not lis:
+        return ""
+    return (f'<div class="vids"><b>📺 今日频道更新 · {len(lis)} 条</b>'
+            f'<ul>{"".join(lis)}</ul></div>')
+
+
 def render_page(digest, slug, site_base=None):
     date_iso = digest.get("date") or ""
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso):
@@ -380,6 +423,7 @@ def render_page(digest, slug, site_base=None):
     transcript_html = render_transcript(digest)
     keywords_html = render_keywords(digest)
     watch_html = render_watchlist(digest)
+    vids_html = render_video_updates(digest)
 
     kicker = "AI内参日报 · NeuronX" + (f" · {ed_label}" if ed_label else "")
     title_attr = esc(re.sub("<[^>]+>", "", digest.get("headline", "AI内参日报")))
@@ -435,6 +479,7 @@ def render_page(digest, slug, site_base=None):
   {themes_html}
   {keywords_html}
   {watch_html}
+  {vids_html}
   <footer>AI内参日报 · {date_disp} · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
 </div>
 </body>

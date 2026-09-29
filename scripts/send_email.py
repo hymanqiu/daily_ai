@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI内参日报 · 邮件发送（速读 + 专题清单 + 链接 + 音频）
+AI内参日报 · 邮件发送（速读 + 专题清单 + 频道更新 + 链接 + 音频）
 ══════════════════════════════════════════════════════════════════════════
 作用：当天 digest 已生成、网站已构建后，发一封【邮件安全】的日报到你邮箱——
       精致排版留在网页端，邮件只放：今日速读 + 各专题标题/要点 + 「阅读全文」链接 +
@@ -78,6 +78,26 @@ def render_email(d, base):
         )
     themes_html = "".join(theme_rows)
 
+    # 「今日频道更新」：订阅的 YouTube 频道当天发了什么。数据由 generate_brief.py 从 feed 直接回填，
+    # 不经过 LLM。没订阅频道 / 当天没更新 / 旧版 digest 没这个字段 → 整块省略，不留空壳。
+    vid_rows = []
+    for v in (d.get("video_updates") or []):
+        url, title = v.get("url", ""), v.get("title", "")
+        if not url or not title:
+            continue                       # 铁律 B：没链接不展示
+        note = "" if v.get("has_transcript") else (
+            '<span style="color:#8a8378;font-size:11px;">（未取到字幕，正文未展开）</span>')
+        vid_rows.append(
+            f'<tr><td style="padding:7px 0;border-bottom:1px solid #efe9df;'
+            f'font-family:Arial,sans-serif;font-size:12.5px;line-height:1.5;">'
+            f'<span style="color:#ff0000;font-weight:bold;">{esc(v.get("channel", ""))}</span> · '
+            f'<a href="{esc(url)}" style="color:#14110f;">{esc(title)}</a> {note}</td></tr>')
+    videos_html = (
+        f'<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;'
+        f'color:#6f675c;margin:26px 0 6px;">📺 今日频道更新 · {len(vid_rows)} 条</div>'
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{"".join(vid_rows)}</table>'
+    ) if vid_rows else ""
+
     audio_btn = ""
     if audio_url:
         audio_btn = (
@@ -121,6 +141,8 @@ def render_email(d, base):
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{themes_html}</table>
 
+      {videos_html}
+
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;"><tr>
         <td style="border-radius:8px;background:#1c2b3a;">
           <a href="{esc(permalink)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">阅读完整日报 &rarr;</a>
@@ -130,7 +152,7 @@ def render_email(d, base):
       {wechat_btn}
 
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
-        本日报由公开信息源（X / 播客 / 博客 + 订阅简报）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。
+        本日报由公开信息源（X / 播客 / 博客 + 订阅简报 + YouTube 频道）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。
       </p>
     </td></tr>
   </table>

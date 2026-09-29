@@ -47,12 +47,29 @@ python scripts/fetch_newsletters.py --max 2 > data/news_<DATE>.json
 > （`search_threads from:hello@every.to newer_than:2d` → `get_thread` FULL_CONTENT）。
 > 同理，若某个直取源临时失败，也可用 Gmail 按 `config/sources.json` 的 `gmail_newsletters` 回退。
 
+## Step 2.5 · 取「源 3」：订阅的 YouTube 频道
+```bash
+python scripts/fetch_youtube.py --max 2
+```
+输出 `channels[]`，每个频道含 `name`、`resolved_title`、`videos[{title, url, published, description, transcript, transcript_status}]`。
+频道清单见 `config/sources.json` 的 `youtube_channels[]`（写 handle 即可，脚本自动解析 channel_id 并缓存）。
+
+**只有 `transcript_status == "ok"` 时 `transcript` 才是真字幕**，这时才能做真正的内容总结。
+其余取值（`none` 没字幕 / `blocked` 被 YouTube 限流 / `error`）意味着你手上**只有标题和简介**：
+这时只能写「<频道> 发了一期讲 X 的视频」这种能从标题/简介直接读出的事实，
+**绝不能顺着标题推演视频里讲了什么**（见 `prompts/remix-digest.md` 铁律 F）。拿不准就不收录。
+
+> 同样受 `lookbackHours` 新鲜度窗口约束；某频道今天没更新会进 `errors` 标「近 N h 内无更新」，跳过即可。
+> 补抓加 `--lookback-hours 168`；只要标题+简介不要字幕加 `--no-transcript`（快很多）。
+
 ## Step 3 · 归类 + 改写 → 写 `data/digest_<DATE>.json`
 严格按 **`prompts/remix-digest.md`** 执行：
-- 通读两路素材，**去重、按专题动态归类**成 3~6 个专题；
+- 通读三路素材，**去重、按专题动态归类**成 3~6 个专题（视频内容并进专题，不单列）；
 - 每条 `item` 必须有真实 `url`（无链接不收）；只用素材里的事实，不臆造；
 - 最重要的 2 个专题各写一段 `analysis`（🔍 深度解读）；
-- 填 `tldr`、`keywords`(3)、`watchlist`；`podcast.script` 先留 `""`。
+- 填 `tldr`、`keywords`(3)、`watchlist`；`podcast.script` 先留 `""`；
+- 若源 3 有更新，填 `video_updates`（`{channel, title, url, published, has_transcript}` 列表，
+  直接抄 `fetch_youtube.py` 的元数据，**别改写标题**）——它渲染成日报末尾的「📺 今日频道更新」清单。
 - 用 Write 工具把 JSON 写到 `data/digest_<DATE>.json`（schema 见 `build_site.py` 顶部 DIGEST_SCHEMA）。
 
 ## Step 4 · 写单人深度口播稿（15–30 分钟）
