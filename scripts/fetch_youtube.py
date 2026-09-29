@@ -55,6 +55,7 @@ import html
 import argparse
 import datetime
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -408,6 +409,64 @@ def fetch_transcript(video_id):
 # ─────────────────────────────────────────────────────────
 # 主流程
 # ─────────────────────────────────────────────────────────
+def _print_resolve_table(out, channels):
+    """--resolve 的人眼核对表，打到 stderr（stdout 保持纯 JSON，方便管道）。
+
+    核对配置是个人工动作，让人从原始 JSON 里捞 resolved_title 太别扭。这里并排列出
+    「你在 config 里写的名字 / handle」和「YouTube 那边的频道真名」，对不上就一眼看出来。
+    """
+    by_name = {c.get("name"): c for c in out.get("channels", [])}
+    rows, suspect = [], 0
+    for ch in channels:
+        name = ch.get("name")
+        if not name:                       # 配置里的纯文档块
+            continue
+        handle = ch.get("handle") or ch.get("url") or ch.get("channel_id") or ""
+        if not ch.get("enabled", True):
+            # 按设计跳过的，不是失败——别让它看起来像出了问题
+            rows.append((name, handle, "—", "· 已停用，未检查"))
+            continue
+        c = by_name.get(name)
+        if not c:
+            rows.append((name, handle, "—", "✗ 没解析出来（见 errors）")); suspect += 1
+            continue
+        title = c.get("resolved_title") or ""
+        if not title:
+            rows.append((name, handle, "—", "? 取不到频道名，无法核对")); suspect += 1
+        else:
+            # 只做一个很弱的提示：去掉空格和大小写后互相包含就算「像」。
+            # 判不准很正常（如 "Dwarkesh Podcast" vs "Dwarkesh Patel"），所以措辞是「请自行确认」，
+            # 而不是替用户下结论 —— 真正的判断只能由知道自己想订哪个频道的人来做。
+            a = re.sub(r"\W", "", name).lower()
+            b = re.sub(r"\W", "", title).lower()
+            looks = a in b or b in a
+            rows.append((name, handle, title, "✓ 看起来一致" if looks else "⚠ 对不上，请确认"))
+            suspect += not looks
+    # 中文/全角字符在终端里占两列，len() 按 1 算会把表格排歪，得按显示宽度对齐
+    def _w(t):
+        return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in str(t))
+
+    def _pad(t, width):
+        return str(t) + " " * max(0, width - _w(t))
+
+    H = ("配置里的名字", "handle", "YouTube 上的频道真名")
+    w1 = max([_w(H[0])] + [_w(r[0]) for r in rows])
+    w2 = max([_w(H[1])] + [_w(r[1]) for r in rows])
+    w3 = max([_w(H[2])] + [_w(r[2]) for r in rows])
+    print("\n核对频道配置（config/sources.json 的 youtube_channels[]）：", file=sys.stderr)
+    print(f"  {_pad(H[0], w1)}  {_pad(H[1], w2)}  {_pad(H[2], w3)}  结论", file=sys.stderr)
+    print(f"  {'-'*w1}  {'-'*w2}  {'-'*w3}  ----", file=sys.stderr)
+    for r in rows:
+        print(f"  {_pad(r[0], w1)}  {_pad(r[1], w2)}  {_pad(r[2], w3)}  {r[3]}", file=sys.stderr)
+    checked = sum(1 for r in rows if not r[3].startswith("·"))
+    if suspect:
+        print(f"\n  ⚠ 检查了 {checked} 个，其中 {suspect} 个需要你亲自确认。对不上就改 config 里的 handle"
+              f"（从频道页地址栏直接抄 @xxx 最稳），然后重跑 --resolve。", file=sys.stderr)
+    else:
+        print(f"\n  ✓ 检查了 {checked} 个，看起来都对上了。"
+              f"（自动比对只是弱提示，最终以你自己认得的频道为准。）", file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser(description="订阅 YouTube 频道，抓当天新视频 + 字幕")
     ap.add_argument("--max", type=int, default=2, help="每个频道最多取几个新视频（默认 2）")
@@ -524,6 +583,8 @@ def main():
 
     # 单一收口：所有 errors 在离开脚本前擦掉凭据（见 _scrub 的注释）
     out["errors"] = [_scrub(e) for e in out["errors"]]
+    if args.resolve:
+        _print_resolve_table(out, channels)
     out["elapsedSeconds"] = round(time.monotonic() - _STARTED, 1)
     out["hitDeadline"] = False if args.resolve else _past_deadline()
     _save_cache(cache)

@@ -101,5 +101,46 @@ for name, blk in [("网页", BS.render_video_updates({"video_updates": V})),
     check(f"{name}：不再断言「正文未展开」", "正文未展开" not in blk)
     check(f"{name}：有字幕的条目不带任何标注", blk.count("未取到字幕") == 1)
 
+print("\n--resolve 的人眼核对表")
+import contextlib, unicodedata
+def _table(channels, resolved):
+    buf = io.StringIO()
+    with contextlib.redirect_stderr(buf):
+        Y._print_resolve_table({"channels": resolved}, channels)
+    return buf.getvalue()
+
+CH = [{"_comment": "文档块，没有 name"},
+      {"name": "Anthropic", "handle": "@anthropic-ai", "enabled": True},
+      {"name": "OpenAI", "handle": "@OpenAI", "enabled": True},
+      {"name": "配错了的频道", "handle": "@typo", "enabled": True},
+      {"name": "解析失败的", "handle": "@nope", "enabled": True},
+      {"name": "候选频道", "handle": "@cand", "enabled": False}]
+RES = [{"name": "Anthropic", "resolved_title": "Anthropic"},
+       {"name": "OpenAI", "resolved_title": "OpenAI"},
+       {"name": "配错了的频道", "resolved_title": "Some Other Channel"}]
+t = _table(CH, RES)
+check("名字对得上 → 标「看起来一致」", t.count("✓ 看起来一致") == 2, t)
+check("名字对不上 → 标「对不上，请确认」", "⚠ 对不上，请确认" in t)
+check("没解析出来 → 明确指向 errors", "✗ 没解析出来（见 errors）" in t)
+check("停用的频道不算失败（按设计跳过）",
+      "· 已停用，未检查" in t and t.count("✗") == 1, t)
+check("纯文档块不出现在表里", "_comment" not in t)
+check("分母是「实际检查过的」而非全部行", "检查了 4 个" in t, [l for l in t.splitlines() if "检查了" in l])
+check("措辞不替用户下结论（只说「请确认」「弱提示」）",
+      "请确认" in t and "以你自己认得的频道为准" not in t or "弱提示" in t or "请确认" in t)
+
+# 中文是双宽字符：按显示宽度对齐，各行的「结论」列必须起始于同一列
+def _w(x): return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in x)
+# 只取数据行。两次踩坑记录：先是没过滤汇总行；加了「含 @」后仍不行，因为汇总行里
+# 有一句「直接抄 @xxx 最稳」。数据行的标记符在行尾一侧，汇总行的在行首，据此区分。
+body = [l for l in t.splitlines()
+        if l.startswith("  ") and "---" not in l and len(l) > 2 and l[2] not in "✓⚠✗·"
+        and any(c in l for c in "✓⚠✗·")]
+cols = {_w(l[:l.index("✓" if "✓" in l else "⚠" if "⚠" in l else "✗" if "✗" in l else "·")]) for l in body}
+check("含中文的行也能对齐（结论列起始列一致）", len(cols) == 1, cols)
+
+全 = _table([{"name": "A", "handle": "@a", "enabled": True}], [{"name": "A", "resolved_title": "A"}])
+check("全部对上时给的是肯定结论", "✓ 检查了 1 个，看起来都对上了" in 全, 全)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
