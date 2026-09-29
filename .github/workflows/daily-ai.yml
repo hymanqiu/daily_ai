@@ -34,7 +34,7 @@ jobs:
         id: gen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}      # 可选，默认 gpt-5.4-mini
+          OPENAI_MODEL: gpt-6-sol   # 固定写死，不再读仓库 Variable（旧的 vars.OPENAI_MODEL 即使还设着也不会生效）
           DAILY_AI_TZ: Europe/Amsterdam
         run: python scripts/generate_brief.py
 

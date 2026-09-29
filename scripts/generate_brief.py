@@ -71,9 +71,10 @@ def _fresh(ts, cutoff):
         return True
     dt = parse_pub_date(ts)
     return dt is None or dt >= cutoff
-# 注意：用 `or` 而非 .get(key, default)——CI 里 `OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}`
-# 在仓库变量未设置时会注入空字符串，.get 的默认值只在 key 不存在时生效，空串会漏过去。
-MODEL = os.environ.get("OPENAI_MODEL") or "gpt-5.4-mini"
+# 注意：用 `or` 而非 .get(key, default)——环境变量若被注入成空字符串，.get 的默认值
+# 只在 key 不存在时生效，空串会漏过去。CI 里 daily-ai.yml 直接写死 OPENAI_MODEL=gpt-6-sol；
+# 这里的默认值只在本地手动跑、没设 OPENAI_MODEL 时才会用到。
+MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6-sol"
 MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
 # 口播稿是 15–30 分钟长稿（4500~7000 中文字）。16000 是该模型已验证可用的输出上限；
 # 设太高（如 22000）可能超过模型 max_output_tokens 触发 400。7000 字 ≈ 1.4 万 token，够用。
