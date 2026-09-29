@@ -21,10 +21,12 @@
 """
 
 import argparse
+import glob
 import json
 import os
 import shutil
 import subprocess
+import threading
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -39,6 +41,13 @@ VALID_METHODS = ["rss", "beehiiv_web"]
 # 受保护分支：后台的「保存并 push」拒绝直接推到这些分支（防止误推 main）。
 # 由 main() 从 --protected-branches 覆盖；元素统一小写比较。
 PROTECTED_BRANCHES = {"main", "master"}
+
+# 只保留最近这么多份自动备份（config/.backups/），避免无限增长。
+MAX_BACKUPS = 30
+
+# 全局写锁：server 是多线程的，用它把所有「写文件 / 跑 git」的操作串起来，
+# 避免并发保存互相覆盖、或并发 git 撞 index.lock。
+_WRITE_LOCK = threading.Lock()
 
 
 # ────────────────────────────── 读 / 校验 / 写 ──────────────────────────────
@@ -140,18 +149,25 @@ def _validate_and_normalize(payload, full):
             "hint": _clean_str(item.get("hint")),
         }
         new_themes.append(theme)
-    if new_themes:
-        cfg.setdefault("themes_taxonomy", {})["candidates"] = new_themes
+    # 与 channels/senders 一致：无条件覆盖（删光专题也能生效），保留 themes_taxonomy 下的 _comment
+    cfg.setdefault("themes_taxonomy", {})["candidates"] = new_themes
 
     return cfg
 
 
 def save_config(cfg):
-    """先备份、再原子写回。"""
+    """先备份、再原子写回；只保留最近 MAX_BACKUPS 份备份。"""
     os.makedirs(BACKUP_DIR, exist_ok=True)
     if os.path.exists(CONFIG_PATH):
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")  # 含微秒，避免同秒多次保存互相覆盖
         shutil.copy2(CONFIG_PATH, os.path.join(BACKUP_DIR, f"sources.{stamp}.json"))
+        # 修剪旧备份（按文件名时间戳排序，删掉最旧的）
+        backups = sorted(glob.glob(os.path.join(BACKUP_DIR, "sources.*.json")))
+        for old in backups[:-MAX_BACKUPS]:
+            try:
+                os.remove(old)
+            except OSError:
+                pass
     tmp = CONFIG_PATH + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)
@@ -260,12 +276,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/api/save":
                 payload = self._read_json_body()
-                full = load_config()
-                cfg = _validate_and_normalize(payload, full)
-                save_config(cfg)
+                with _WRITE_LOCK:  # 串行化写文件，避免并发保存互相覆盖
+                    full = load_config()
+                    cfg = _validate_and_normalize(payload, full)
+                    save_config(cfg)
                 self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
             elif self.path in ("/api/commit", "/api/push"):
-                ok, out = git_sync(push=(self.path == "/api/push"))
+                with _WRITE_LOCK:  # 串行化 git 操作，避免并发撞 index.lock
+                    ok, out = git_sync(push=(self.path == "/api/push"))
                 self._send_json(200 if ok else 500, {"ok": ok, "message": out})
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
@@ -396,7 +414,12 @@ PAGE_HTML = r"""<!doctype html>
 const $ = (id) => document.getElementById(id);
 let CFG = null;
 
-function esc(s){ return (s==null?'':String(s)); }
+// HTML 转义：值要塞进 value="..." 属性里，含 " < & 等字符必须转义，否则属性截断、数据丢失
+function esc(s){
+  return (s==null?'':String(s))
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 
 function channelCard(c){
   c = c || {name:'', enabled:true, method:'rss', url:'', post_base:'', note:''};
@@ -513,7 +536,10 @@ function setStatus(msg, kind){
 }
 
 // mode: 'save' 仅写文件 | 'commit' 写文件+git 提交 | 'push' 写文件+提交+推送
+let BUSY = false;  // 防重复提交：一次请求在途时忽略再次点击
 async function save(mode){
+  if (BUSY) return;
+  BUSY = true;
   setStatus('保存中…');
   try {
     const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collect())});
@@ -528,6 +554,7 @@ async function save(mode){
     const j2 = await r2.json();
     setStatus((j.message||'已保存') + ' ｜ ' + (j2.message||''), j2.ok ? 'ok' : 'err');
   } catch (e) { setStatus('请求出错：' + e, 'err'); }
+  finally { BUSY = false; }
 }
 
 async function boot(){
@@ -577,7 +604,10 @@ def main():
         except Exception:  # noqa: BLE001
             pass
 
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    try:
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
+    except OSError as e:
+        raise SystemExit(f"❌ 无法在 {args.host}:{args.port} 起服务：{e}\n   换个端口试试：python scripts/admin.py --port <其它端口>")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
