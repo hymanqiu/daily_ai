@@ -359,6 +359,16 @@ def index_filename(lang):
     return "index.en.html" if is_en(lang) else "index.html"
 
 
+def _remove_if_exists(path, label="旧文件"):
+    """best-effort 删除一个残留产物（如降级后不再产出的英文页/英文索引）；失败仅提示不中断。"""
+    if os.path.exists(path):
+        try:
+            os.remove(path)
+            print(f"  已删除{label}：{os.path.basename(path)}", file=sys.stderr)
+        except OSError as e:
+            print(f"  提示：删除{label}失败（忽略）：{e}", file=sys.stderr)
+
+
 # ════════════════════════════════════════════════════════════════════════
 # 渲染单日页面
 # ════════════════════════════════════════════════════════════════════════
@@ -604,13 +614,16 @@ def ingest(digest):
     with open(os.path.join(SITE_DIR, DIGESTS_SUBDIR, zh_fname), "w", encoding="utf-8") as f:
         f.write(zh_page)
 
-    # 英文页（仅当带 _en 内容）
+    # 英文页（仅当带 _en 内容）；本期无英文内容时，清掉上一次可能残留的英文页，避免孤儿文件
     en_fname = ""
     if en:
         en_page = render_page(digest, slug, "en", site_base, has_other=True)
         en_fname = digest_filename(slug, "en")
         with open(os.path.join(SITE_DIR, DIGESTS_SUBDIR, en_fname), "w", encoding="utf-8") as f:
             f.write(en_page)
+    else:
+        _remove_if_exists(os.path.join(SITE_DIR, DIGESTS_SUBDIR, digest_filename(slug, "en")),
+                          label="旧英文页")
 
     pod = digest.get("podcast") or {}
     entry = {
@@ -781,6 +794,9 @@ def main():
     if any_en:
         with open(os.path.join(SITE_DIR, index_filename("en")), "w", encoding="utf-8") as f:
             f.write(render_index(entries, "en", other_exists=True))
+    else:
+        # 没有任何英文版期次：清掉可能残留的英文索引，避免它指向已删除的英文页
+        _remove_if_exists(os.path.join(SITE_DIR, index_filename("en")), label="旧英文索引")
 
     n_en = sum(1 for e in entries if e.get("path_en"))
     print(f"索引已重建：{len(entries)} 期（英文版 {n_en} 期）→ {os.path.join(SITE_DIR, 'index.html')}"
