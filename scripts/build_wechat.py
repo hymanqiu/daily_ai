@@ -190,12 +190,40 @@ def render_watchlist(wl):
     )
 
 
+def render_video_updates(vids):
+    """「📺 今日频道更新」：订阅的 YouTube 频道当天发了什么。
+
+    公众号图文里链接点不了（微信只允许「阅读原文」一个外链），所以这里只列频道 + 标题，
+    不做成 <a>——读者要看原视频走文末「阅读原文」到网页版。
+    数据由 generate_brief.py 从 feed 直接回填；没有这个字段的旧 digest 走空分支，向后兼容。
+    """
+    rows = []
+    for v in vids or []:
+        if not v.get("title") or not v.get("url"):
+            continue                       # 和网页/邮件一致：没链接的不展示
+        note = "" if v.get("has_transcript") else (
+            '<span style="color:#8a8378;font-size:12px;">（未取到字幕，正文未展开）</span>')
+        rows.append(
+            f'<p style="margin:5px 0;font-size:14px;line-height:1.6;">'
+            f'<span style="color:#ff0000;font-weight:700;">{esc(v.get("channel",""))}</span> · '
+            f'{esc(v["title"])} {note}</p>')
+    if not rows:
+        return ""
+    return (
+        '<section style="background:#fff5f5;border-left:4px solid #ff0000;border-radius:8px;'
+        'padding:14px 16px;margin:22px 0 0;color:#33302b;">'
+        f'<p style="margin:0 0 6px;font-weight:700;color:#c92a2a;">📺 今日频道更新 · {len(rows)} 条</p>'
+        f'{"".join(rows)}</section>'
+    )
+
+
 def build_wechat_html(digest, date_disp, sources_note, permalink, audio_line):
     headline = esc(digest.get("headline", "今日 AI 要闻"))
     tldr = wx_inline(digest.get("tldr", ""))
     themes = "".join(render_theme(t) for t in digest.get("themes", []) if t.get("title"))
     keywords = render_keywords(digest.get("keywords") or [])
     watch = render_watchlist(digest.get("watchlist") or [])
+    videos = render_video_updates(digest.get("video_updates") or [])
 
     read_more = (
         f'<p style="text-align:center;margin:22px 0 0;">'
@@ -213,7 +241,7 @@ def build_wechat_html(digest, date_disp, sources_note, permalink, audio_line):
         f'<p style="margin:0;font-size:15px;line-height:1.85;color:#e6ddca;">{tldr}</p>'
         '</section>'
         f'{audio_line}'
-        f'{themes}{keywords}{watch}{read_more}'
+        f'{themes}{keywords}{watch}{videos}{read_more}'
         # 免责声明
         '<p style="color:#8a8378;font-size:12px;border-top:1px solid #eee;padding-top:12px;'
         f'margin-top:22px;line-height:1.75;">{esc(DISCLAIMER)}</p>'

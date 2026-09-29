@@ -42,6 +42,7 @@ import json
 import html
 import argparse
 import datetime
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -56,6 +57,18 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 FEED_URL = "https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
 WATCH_URL = "https://www.youtube.com/watch?v={vid}&hl=en"
+
+# 整体时间预算（秒）。单次请求最长 30s，最坏情况 6 频道 × (解析+feed+2 视频×3 次请求) 能跑到
+# 20 分钟以上，会被 generate_brief 的 subprocess 超时直接 kill —— 那样当天频道更新会全丢。
+# 所以自己先设一道闸：超预算就不再取字幕（标成 skipped），保住已经拿到的频道更新元数据。
+# 必须明显小于 generate_brief 里的 subprocess timeout，留出收尾时间。
+DEADLINE_SECONDS = float(os.environ.get("YOUTUBE_DEADLINE_SECONDS") or "420")
+_STARTED = time.monotonic()
+
+
+def _past_deadline():
+    return (time.monotonic() - _STARTED) > DEADLINE_SECONDS
+
 
 MAX_TRANSCRIPT_CHARS = int(os.environ.get("YOUTUBE_MAX_TRANSCRIPT_CHARS") or "8000")
 MAX_DESC_CHARS = int(os.environ.get("YOUTUBE_MAX_DESC_CHARS") or "1500")
@@ -206,7 +219,8 @@ def parse_channel_feed(xml, max_items, cutoff=None):
             if dt is not None and dt < cutoff:
                 continue
         vid = _tag(b, "yt:videoId")
-        lm = re.search(r'(?is)<link\b[^>]*\bhref="([^"]+)"', b)
+        lm = (re.search(r'(?is)<link\b[^>]*\brel="alternate"[^>]*\bhref="([^"]+)"', b)
+              or re.search(r'(?is)<link\b[^>]*\bhref="([^"]+)"', b))
         url = html.unescape(lm.group(1)) if lm else (f"https://www.youtube.com/watch?v={vid}" if vid else "")
         if not url:
             continue                                        # 铁律 B：没链接不收录
@@ -339,14 +353,6 @@ def fetch_transcript(video_id):
 # ─────────────────────────────────────────────────────────
 # 主流程
 # ─────────────────────────────────────────────────────────
-STATUS_NOTE = {
-    "ok": "",
-    "none": "（该视频没有字幕，仅有标题与简介）",
-    "blocked": "（字幕被 YouTube 限流挡住，仅有标题与简介）",
-    "error": "（取字幕出错，仅有标题与简介）",
-}
-
-
 def main():
     ap = argparse.ArgumentParser(description="订阅 YouTube 频道，抓当天新视频 + 字幕")
     ap.add_argument("--max", type=int, default=2, help="每个频道最多取几个新视频（默认 2）")
@@ -354,7 +360,11 @@ def main():
                     help="只保留发布时间在 N 小时内的视频（默认读 config 的 lookbackHours；0/负数=不过滤）")
     ap.add_argument("--no-transcript", action="store_true", help="跳过字幕，只取标题+简介")
     ap.add_argument("--resolve", action="store_true", help="只刷新 handle→channel_id 缓存后退出")
+    ap.add_argument("--deadline-seconds", type=float, default=None,
+                    help=f"整体时间预算，超了就不再取字幕（默认 {DEADLINE_SECONDS:.0f}s）")
     args = ap.parse_args()
+    if args.deadline_seconds is not None:
+        globals()["DEADLINE_SECONDS"] = args.deadline_seconds
 
     try:
         with open(CONFIG_PATH, encoding="utf-8") as f:
@@ -374,6 +384,7 @@ def main():
         "lookbackHours": max_age,
         "transcripts": not args.no_transcript,
         "proxy": bool(os.environ.get("YOUTUBE_PROXY")),
+        "deadlineSeconds": DEADLINE_SECONDS,
         "channels": [],
         "errors": [],
     }
@@ -386,6 +397,11 @@ def main():
         if not ch.get("enabled", True):
             continue
         name = ch["name"]
+        # 预算检查必须在 resolve 之前：resolve 自己就是一次最长 25s 的网络请求，
+        # 放在它后面的话，6 个频道全卡在 resolve 上时这道闸完全不起作用。
+        if _past_deadline():
+            out["errors"].append(f"{name}: 超出 {DEADLINE_SECONDS:.0f}s 时间预算，未抓取（今天这个频道会缺）")
+            continue
         cid, err = resolve_channel_id(ch, cache, refresh=args.resolve)
         if not cid:
             out["errors"].append(f"{name}: {err}")
@@ -405,7 +421,7 @@ def main():
             out["errors"].append(f"{name}: 近 {max_age}h 内无更新（已跳过）" if max_age else f"{name}: 无内容")
 
         for v in videos:
-            if args.no_transcript or not v.get("video_id"):
+            if args.no_transcript or not v.get("video_id") or _past_deadline():
                 v["transcript"], v["transcript_status"] = "", "skipped"
                 continue
             v["transcript"], v["transcript_status"] = fetch_transcript(v["video_id"])
@@ -424,6 +440,8 @@ def main():
             "videos": videos,
         })
 
+    out["elapsedSeconds"] = round(time.monotonic() - _STARTED, 1)
+    out["hitDeadline"] = _past_deadline()
     _save_cache(cache)
     json.dump(out, sys.stdout, ensure_ascii=False, indent=2)
     print()

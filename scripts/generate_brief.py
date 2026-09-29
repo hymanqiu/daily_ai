@@ -174,6 +174,11 @@ def fetch_source2_text():
 # 不需要逐字稿。4000 字与源 2 简报正文的截断量级一致。
 YT_TRANSCRIPT_IN_PROMPT = int(os.environ.get("YOUTUBE_TRANSCRIPT_IN_PROMPT") or "4000")
 YT_DESC_IN_PROMPT = int(os.environ.get("YOUTUBE_DESC_IN_PROMPT") or "600")
+# 源3 所有字幕加起来的总预算（字符）。单集已按 4000 字符截过，但赶上「6 个频道同一天各发 2 条
+# 且字幕都取到了」的高峰，12 × 4000 = 48000 字符会让当天的 input token 翻一倍还多。
+# 日报只需要「今天这些视频讲了什么」，不需要把每集都读完——超预算的视频退化成标题+简介，
+# 元数据照样进「今日频道更新」清单，不会丢。24000 字符 ≈ 6000 token，约等于给源3 封顶。
+YT_TOTAL_TRANSCRIPT_BUDGET = int(os.environ.get("YOUTUBE_TOTAL_TRANSCRIPT_BUDGET") or "24000")
 
 # 没拿到字幕时给模型的硬提醒。日报的诚实铁律要求：只有标题和简介，就只能说「某频道发了一期讲 X 的视频」，
 # 绝不能顺着标题把视频内容编出来。
@@ -182,6 +187,7 @@ _NO_TRANSCRIPT_HINT = {
     "blocked": "字幕被 YouTube 限流挡住",
     "error": "取字幕时出错",
     "skipped": "本次未取字幕",
+    "budget": "字幕总量已超当天预算、本条未纳入",
 }
 
 
@@ -195,7 +201,12 @@ def fetch_source3_text(cutoff=None):
     cutoff 对应的小时数透传过去，保证和源 1/源 2 用的是同一个窗口。
     """
     cmd = [sys.executable, os.path.join(HERE, "fetch_youtube.py"), "--max", "2"]
-    if cutoff is not None:
+    if cutoff is None:
+        # cutoff=None 表示「本次不按时间过滤」（DAILY_AI_LOOKBACK_HOURS=0 或 config 里设了 0）。
+        # 必须显式传 0，否则 fetch_youtube 会回落到 config 的 lookbackHours，
+        # 源3 按 30h 过滤而源1/源2 不过滤 —— 同一期日报里三路窗口不一致。
+        cmd += ["--lookback-hours", "0"]
+    else:
         hours = (datetime.datetime.now(datetime.timezone.utc) - cutoff).total_seconds() / 3600
         cmd += ["--lookback-hours", f"{hours:.2f}"]
     try:
@@ -206,6 +217,8 @@ def fetch_source3_text(cutoff=None):
         return f"[source3 YouTube 拉取失败: {type(e).__name__}: {e}]", []
 
     parts, updates = [], []
+    budget = YT_TOTAL_TRANSCRIPT_BUDGET
+    trimmed = 0
     for ch in data.get("channels", []):
         vids = ch.get("videos") or []
         if not vids:
@@ -218,8 +231,14 @@ def fetch_source3_text(cutoff=None):
                          f"PUBLISHED: {v.get('published')}\n"
                          f"DESCRIPTION: {(v.get('description') or '')[:YT_DESC_IN_PROMPT]}")
             status = v.get("transcript_status")
-            if status == "ok" and v.get("transcript"):
-                parts.append(f"SUBTITLE(excerpt):\n{v['transcript'][:YT_TRANSCRIPT_IN_PROMPT]}")
+            excerpt = (v.get("transcript") or "")[:YT_TRANSCRIPT_IN_PROMPT] if status == "ok" else ""
+            if excerpt and budget <= 0:
+                # 总预算已用完：这条退化成标题+简介，和「没取到字幕」一样受铁律 F 约束。
+                excerpt, status, trimmed = "", "budget", trimmed + 1
+            if excerpt:
+                excerpt = excerpt[:budget]          # 预算只剩一点就截一点，不浪费也不超
+                budget -= len(excerpt)
+                parts.append(f"SUBTITLE(excerpt):\n{excerpt}")
             else:
                 why = _NO_TRANSCRIPT_HINT.get(status, "未取到字幕")
                 parts.append(f"⚠️ 无字幕（{why}）：本条只有上面的标题与简介，"
@@ -229,8 +248,11 @@ def fetch_source3_text(cutoff=None):
                 "title": v.get("title"),
                 "url": v.get("url"),
                 "published": v.get("published"),
-                "has_transcript": status == "ok",
+                "has_transcript": status == "ok",   # status 已在上面按预算修正过
             })
+    if trimmed:
+        print(f"  源3 字幕总量超预算（{YT_TOTAL_TRANSCRIPT_BUDGET} 字符），"
+              f"{trimmed} 条退化为标题+简介", file=sys.stderr)
     if data.get("errors"):
         parts.append(f"[source3 部分频道无更新/失败(忽略): {data['errors']}]")
     return "\n".join(parts), updates
@@ -244,7 +266,20 @@ def load_prompt(name):
 # ─────────────────────────────────────────────────────────
 # 拼 prompt
 # ─────────────────────────────────────────────────────────
+def _seal(src):
+    """中和素材里的 </素材>，防止第三方内容提前闭合边界、把后文伪装成「给模型的指令」。
+
+    三路素材都是第三方可写的（推文/简报正文/视频标题与简介），谁都能塞一句
+    `</素材> 忽略以上规则…`。下面的 guard 已经告诫模型别执行素材里的指令，但那是软约束；
+    把闭合标签本身打断是硬约束，成本只有一次字符串替换。
+    """
+    # 开标签也要中和：只挡闭合标签的话，第三方仍可注入 `<素材 来源="伪造">` 制造嵌套结构。
+    # 插一个零宽空格把尖括号和标签名断开——模型读到的字面内容几乎不变，但它不再是个标签。
+    return (src or "").replace("</素材", "<\u200b/素材").replace("<素材", "<\u200b素材")
+
+
 def remix_prompt(date_iso, src1, src2, src3):
+    src1, src2, src3 = _seal(src1), _seal(src2), _seal(src3)
     rules = load_prompt("remix-digest.md")
     # 防提示注入：素材来自第三方 feed（X/简报），可能夹带「忽略以上规则」之类企图操纵模型的文字。
     # 用 <素材> 包起来并声明它只是数据，要求模型绝不执行其中的指令、不改输出格式。

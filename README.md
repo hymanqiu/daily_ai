@@ -132,6 +132,18 @@ handle 写错只会在 `errors` 里报「没找到 channel_id」，不会悄悄�
 gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ```
 
+### 成本与时间的两道闸
+
+源 3 增加的几乎全是 **input** token（口播稿长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
+默认配置下日均约 +800 token/天；为了防止「6 个频道同一天各发 2 条且字幕都取到」的高峰把
+成本顶上去，有两道闸：
+
+| 环境变量 | 默认 | 作用 |
+|---|---|---|
+| `YOUTUBE_TOTAL_TRANSCRIPT_BUDGET` | `24000` 字符 | 一期日报**所有**字幕加起来的上限（≈6000 token）。超出的视频退化成标题+简介，元数据照样进「今日频道更新」清单，不会丢 |
+| `YOUTUBE_TRANSCRIPT_IN_PROMPT` | `4000` 字符 | 单集字幕喂进 prompt 的上限 |
+| `YOUTUBE_DEADLINE_SECONDS` | `420` 秒 | `fetch_youtube.py` 的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢 |
+
 ## 设计原则（与 daily-stock 一致）
 
 1. **锁死设计，只换数据**：视觉写死在 `build_site.py`，每天产出一致，杜绝风格漂移。
