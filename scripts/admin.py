@@ -36,6 +36,10 @@ BACKUP_DIR = os.path.join(ROOT, "config", ".backups")
 # web_newsletters[] 里 method 的合法取值（与 fetch_newsletters.py 支持的取法一致）
 VALID_METHODS = ["rss", "beehiiv_web"]
 
+# 受保护分支：后台的「保存并 push」拒绝直接推到这些分支（防止误推 main）。
+# 由 main() 从 --protected-branches 覆盖；元素统一小写比较。
+PROTECTED_BRANCHES = {"main", "master"}
+
 
 # ────────────────────────────── 读 / 校验 / 写 ──────────────────────────────
 
@@ -173,6 +177,16 @@ def git_sync(push=False):
     远端已最新则 push 显示 up-to-date；任何一步失败都把 git 原文回给前端。
     """
     try:
+        # push 前先卡受保护分支：在 add/commit 之前拦下，连本地提交都不落到 main。
+        branch = ""
+        if push:
+            branch = _current_branch()
+            if not branch or branch == "HEAD":
+                return False, "当前处于游离 HEAD，无法确定要推送的分支；请先切到功能分支再 push。"
+            if branch.lower() in PROTECTED_BRANCHES:
+                return False, (f"已保存到文件，但拒绝直接 push 到受保护分支「{branch}」。"
+                               f"请先切到功能分支再推：git checkout -b my-config-change（或走 PR）。")
+
         add = _run_git("add", "config/sources.json")
         if add.returncode != 0:
             return False, (add.stderr or "git add 失败")
@@ -193,10 +207,7 @@ def git_sync(push=False):
             return True, ("已本地提交，如需让每日自动出刊生效请 push（或用「保存并 push」）。"
                           if committed else "没有改动可提交（sources.json 未变化）。")
 
-        # ── push ──（单次尝试；失败把 git 原文回给前端，可再点一次）
-        branch = _current_branch()
-        if not branch or branch == "HEAD":
-            return False, "当前处于游离 HEAD，无法确定要推送的分支，已提交但未推送。"
+        # ── push ──（分支已在开头校验过；单次尝试，失败把 git 原文回给前端，可再点一次）
         try:
             p = _run_git("push", "origin", branch, timeout=60)
         except subprocess.TimeoutExpired:
@@ -377,7 +388,7 @@ PAGE_HTML = r"""<!doctype html>
 <div class="bar">
   <button class="btn primary" onclick="save('save')">保存到文件</button>
   <button class="btn ghost" onclick="save('commit')">保存并 git 提交</button>
-  <button class="btn ghost" onclick="save('push')">保存并 push</button>
+  <button class="btn ghost" onclick="save('push')" title="推到当前分支的 origin；main/master 等受保护分支会被拒绝">保存并 push</button>
   <div id="status" class="status"></div>
 </div>
 
@@ -540,7 +551,12 @@ def main():
                     help="监听地址，默认 127.0.0.1（仅本机可访问 = admin-only）。改成 0.0.0.0 会暴露到局域网，不建议。")
     ap.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
     ap.add_argument("--open", action="store_true", help="起好后自动打开浏览器")
+    ap.add_argument("--protected-branches", default="main,master",
+                    help="逗号分隔的受保护分支，「保存并 push」拒绝直接推到这些分支（默认 main,master）；传空串可关闭该保护。")
     args = ap.parse_args()
+
+    global PROTECTED_BRANCHES
+    PROTECTED_BRANCHES = {b.strip().lower() for b in args.protected_branches.split(",") if b.strip()}
 
     if not os.path.exists(CONFIG_PATH):
         raise SystemExit(f"找不到配置文件：{CONFIG_PATH}")
@@ -550,6 +566,10 @@ def main():
         print(f"⚠️  正监听 {args.host} —— 非本机地址，局域网内他人可访问！确认无误再用。")
     print(f"✅ 订阅频道后台已启动（仅本机可访问）：{url}")
     print("   管理的是 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
+    if PROTECTED_BRANCHES:
+        print(f"   「保存并 push」拒绝直接推到受保护分支：{', '.join(sorted(PROTECTED_BRANCHES))}")
+    else:
+        print("   ⚠️  受保护分支保护已关闭（--protected-branches 为空），push 会直接推到当前分支。")
     print("   Ctrl+C 结束。")
     if args.open:
         try:
