@@ -113,12 +113,33 @@ from fetch_newsletters import parse_pub_date, strip_html  # noqa: E402
 # ─────────────────────────────────────────────────────────
 # HTTP（可选走代理）
 # ─────────────────────────────────────────────────────────
+class _OffsiteRedirect(Exception):
+    """请求被重定向到 youtube.com 之外。
+
+    实测：机房 IP 抓 /watch 会 302 到 https://www.google.com/sorry/index —— 那是 Google 的
+    「异常流量」拦截页。旧实现会跟着跳过去，于是（a）白白向 google.com 发一次请求，
+    （b）因为 google.com 不在网络白名单里而抛 URLError，最后被归类成 error。
+    但这明明就是 blocked 的定义。这里在跳转发生时就截住，分类才对得上事实。
+    """
+
+    def __init__(self, url):
+        super().__init__(url)
+        self.url = url
+
+
+class _NoOffsiteRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _is_youtube_url(newurl):
+            raise _OffsiteRedirect(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _build_opener():
     """所有 YouTube 请求共用一个 opener；设了 YOUTUBE_PROXY 就整体走该代理。
 
     只影响本脚本对 YouTube 的请求，不动全局环境变量（别的源照旧直连）。
     """
-    handlers = []
+    handlers = [_NoOffsiteRedirect()]
     proxy = os.environ.get("YOUTUBE_PROXY")
     if proxy:
         handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
@@ -200,13 +221,30 @@ def resolve_channel_id(entry, cache, refresh=False):
         return None, "既没配 channel_id 也没配 handle/url"
     try:
         page = fetch(page_url)
+    except _OffsiteRedirect as e:
+        if cached:
+            return cached, None
+        return None, f"解析 handle 时被重定向到 {e.url[:60]}（多半是出口 IP 被限流）"
     except Exception as e:                                  # noqa: BLE001 — 网络层什么都可能抛
         if cached:
             return cached, None                             # 回退缓存，静默续命
         return None, f"解析 handle 失败：{type(e).__name__}: {e}"
 
-    m = (re.search(r'"(?:channelId|externalId)"\s*:\s*"(UC[\w-]{22})"', page)
-         or re.search(r'/channel/(UC[\w-]{22})', page))
+    # 按「权威程度」依次尝试。**顺序很重要**：频道页里会出现关联频道/推荐频道的 id，
+    # 之前直接取第一个 "channelId" 就踩了坑 —— @DwarkeshPatel 被解析成了它的关联频道
+    # "Dwarkesh Clips"，而且毫无报错。下面前四个来源描述的都是「这个页面自己」。
+    m = None
+    for pat in (r'<link\s+rel="canonical"\s+href="https://www\.youtube\.com/channel/(UC[\w-]{22})"',
+                r'<meta\s+itemprop="identifier"\s+content="(UC[\w-]{22})"',
+                r'<meta\s+property="og:url"\s+content="https://www\.youtube\.com/channel/(UC[\w-]{22})"',
+                r'"channelMetadataRenderer":\{.*?"externalId":"(UC[\w-]{22})"',
+                # 兜底：页面结构变了才会走到这里，此时取第一个 id 仍有取错的风险，
+                # 所以 --resolve 的 resolved_title 核对依然是必须的一步。
+                r'"(?:channelId|externalId)"\s*:\s*"(UC[\w-]{22})"',
+                r'/channel/(UC[\w-]{22})'):
+        m = re.search(pat, page, re.S)
+        if m:
+            break
     if not m:
         if cached:
             return cached, None
@@ -373,6 +411,9 @@ def fetch_transcript(video_id):
     """
     try:
         page = fetch(WATCH_URL.format(vid=video_id), timeout=30)
+    except _OffsiteRedirect:
+        # 被踢到 google.com/sorry 之类的拦截页 ⇒ 这个出口 IP 被限流了
+        return "", "blocked"
     except urllib.error.HTTPError as e:
         return "", ("blocked" if e.code in (401, 403, 429) else "error")
     except Exception:                                       # noqa: BLE001
@@ -398,6 +439,8 @@ def fetch_transcript(video_id):
         url = base + (f"&fmt={fmt}" if fmt else "")
         try:
             payload = fetch(url, timeout=30)
+        except _OffsiteRedirect:
+            return "", "blocked"
         except Exception:                                   # noqa: BLE001
             continue
         text = _transcript_from_json3(payload) if fmt == "json3" else _transcript_from_xml(payload)

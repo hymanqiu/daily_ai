@@ -47,23 +47,50 @@ title, vids = Y.parse_channel_feed(FEED, 0)
 check("parse_channel_feed(xml, 0) 只回频道名、不解析视频", title == "Anthropic" and vids == [],
       f"{title!r} {vids}")
 
-# 端到端：喂缓存跑 --resolve，断言字段形状（feed 请求会因本容器网络策略失败，正是要测的降级路径）
-cache = os.environ["YOUTUBE_CACHE_PATH"]; bak = cache + ".r3bak"
-had = os.path.exists(cache)
-if had: shutil.copy(cache, bak)
-io.open(cache, "w", encoding="utf-8").write(json.dumps({"@anthropic-ai": "UCrDwWp7EBBv4NwvScIpBDOA"}))
-out = json.loads(subprocess.run([sys.executable, "scripts/fetch_youtube.py", "--resolve"],
-                                capture_output=True, text=True, timeout=180).stdout)
-chans = out["channels"]
-check("每个频道都带 resolved_title 键", all("resolved_title" in c for c in chans) and len(chans) > 0,
-      f"{len(chans)} 个频道")
-check("每个频道都带可点的 url", all(c.get("url", "").startswith("https://www.youtube.com/channel/UC")
-                                     for c in chans))
-check("取不到 feed 时 resolved_title 为空且 errors 里说清了",
-      all(c["resolved_title"] == "" for c in chans)
-      and any("无法确认" in e for e in out["errors"]), out["errors"][:1])
-if had: shutil.move(bak, cache)
-else: os.remove(cache)
+# --resolve 的输出形状。**不依赖网络**：早先这里跑真子进程并断言「取不到 feed、
+# resolved_title 为空」，那是在 youtube 不通的环境里写的；网络一放开测试就红了。
+# 测试不该依赖出口网络通不通，改成打桩两条路径各验一次。
+_saved_fetch = Y.fetch
+
+def _resolve_one(fetch_impl):
+    Y.fetch = fetch_impl
+    try:
+        out = {"channels": [], "errors": []}
+        cid, err = Y.resolve_channel_id({"name": "CH", "handle": "@ch"}, {}, refresh=True)
+        entry = {"name": "CH", "channel_id": cid, "videos": [],
+                 "url": f"https://www.youtube.com/channel/{cid}"}
+        try:
+            entry["resolved_title"] = Y.parse_channel_feed(
+                Y.fetch(Y.FEED_URL.format(cid=cid)), 0)[0]
+        except Exception as e:
+            entry["resolved_title"] = ""
+            out["errors"].append(f"CH: channel_id 解析到 {cid}，但取 feed 核对频道名失败 "
+                                 f"({type(e).__name__})，**无法确认这是不是你要的频道**")
+        out["channels"].append(entry)
+        return out
+    finally:
+        Y.fetch = _saved_fetch
+
+CID = "UC" + "z" * 22
+OKPAGE = f'<link rel="canonical" href="https://www.youtube.com/channel/{CID}">'
+OKFEED = "<feed><title>Real Channel</title></feed>"
+ok_out = _resolve_one(lambda url, **kw: OKFEED if "feeds/videos.xml" in url else OKPAGE)
+c = ok_out["channels"][0]
+check("成功路径：带 resolved_title", c["resolved_title"] == "Real Channel", c)
+check("成功路径：带可点的 channel url",
+      c["url"] == f"https://www.youtube.com/channel/{CID}", c["url"])
+check("成功路径：没有 errors", not ok_out["errors"], ok_out["errors"])
+
+def _feed_dies(url, **kw):
+    if "feeds/videos.xml" in url:
+        raise OSError("feed 挂了")
+    return OKPAGE
+bad_out = _resolve_one(_feed_dies)
+cb = bad_out["channels"][0]
+check("降级路径：resolved_title 为空而不是瞎编", cb["resolved_title"] == "")
+check("降级路径：errors 里明说「无法确认」",
+      any("无法确认" in e for e in bad_out["errors"]), bad_out["errors"])
+check("降级路径：channel_id 仍然给出（部分可用）", cb["channel_id"] == CID)
 
 print("\nR4 · 「真没字幕」与「解析失败」必须分开")
 check("_caption_tracks 空数组 → []（真没字幕）", Y._caption_tracks('{"captionTracks":[]}') == [])

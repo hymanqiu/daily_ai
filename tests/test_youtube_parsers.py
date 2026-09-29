@@ -124,6 +124,35 @@ tx = Y._transcript_from_xml(XML)
 check("xml 双重反转义", "Hello & welcome" in tx and "line's two" in tx, repr(tx))
 
 # ── 4. handle → URL 归一 ──────────────────────────────────
+print("3.5 频道页 → channel_id：必须取「这个页面自己的」而不是关联频道的")
+# 真实踩过的坑：@DwarkeshPatel 的页面里，关联频道 "Dwarkesh Clips" 的 id 出现在
+# 自己的 id 之前。旧实现取第一个 "channelId" 就解析成了 Clips 频道，而且毫无报错
+# ——日报会天天抓错频道。修法是优先认 canonical / itemprop / og:url /
+# channelMetadataRenderer 这几个「描述页面自身」的来源。
+OWN, LINKED = "UC" + "a"*22, "UC" + "b"*22
+PAGE = (
+    '{"gridChannelRenderer":{"channelId":"' + LINKED + '","title":"Linked Channel"}}'
+    '<link rel="canonical" href="https://www.youtube.com/channel/' + OWN + '">'
+    '<meta itemprop="identifier" content="' + OWN + '">'
+    '{"channelMetadataRenderer":{"title":"Real","externalId":"' + OWN + '"}}')
+import types
+_saved = Y.fetch
+Y.fetch = lambda url, **kw: PAGE
+try:
+    cid, err = Y.resolve_channel_id({"name": "x", "handle": "@x"}, {}, refresh=True)
+finally:
+    Y.fetch = _saved
+check("关联频道的 id 排在前面时，仍取页面自己的", cid == OWN, f"{cid} (期望 {OWN})")
+check("没报错（说明不是靠失败兜住的）", err is None, err)
+
+# 兜底路径：权威来源都不在时才退回「第一个 channelId」
+Y.fetch = lambda url, **kw: '{"channelId":"' + LINKED + '"}'
+try:
+    cid2, _ = Y.resolve_channel_id({"name": "y", "handle": "@y"}, {}, refresh=True)
+finally:
+    Y.fetch = _saved
+check("权威来源缺失时回退到旧启发式（有胜于无）", cid2 == LINKED, cid2)
+
 print("4. _channel_page_url")
 check("@handle", Y._channel_page_url({"handle": "@AnthropicAI"}) == "https://www.youtube.com/@AnthropicAI")
 check("裸名加 @", Y._channel_page_url({"handle": "AnthropicAI"}) == "https://www.youtube.com/@AnthropicAI")

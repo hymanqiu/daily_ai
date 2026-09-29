@@ -97,5 +97,46 @@ check("预算=0 时 非resolve 模式照旧跳过", all("未抓取" in e for e i
 if had and os.path.exists(bak): shutil.move(bak, cache)
 elif not had and os.path.exists(cache): os.remove(cache)
 
+print("\nS5 · 跨站跳转必须在发生时截住（真实踩到：/watch 302 到 google.com/sorry）")
+import urllib.request, urllib.error
+check("_NoOffsiteRedirect 装进了 opener",
+      any(isinstance(h, Y._NoOffsiteRedirect) for h in Y._OPENER.handlers))
+
+h = Y._NoOffsiteRedirect()
+class _Req:  # 够用的假 Request
+    def get_full_url(self): return "https://www.youtube.com/watch?v=x"
+    def __getattr__(self, n): raise AttributeError(n)
+try:
+    h.redirect_request(_Req(), None, 302, "Found", {},
+                       "https://www.google.com/sorry/index?continue=x")
+    check("跳到 google.com/sorry 会抛 _OffsiteRedirect", False, "没抛异常")
+except Y._OffsiteRedirect as e:
+    check("跳到 google.com/sorry 会抛 _OffsiteRedirect", True)
+    check("异常带上了目标 URL 便于排查", "google.com/sorry" in e.url, e.url)
+except Exception as e:
+    check("跳到 google.com/sorry 会抛 _OffsiteRedirect", False, f"{type(e).__name__}: {e}")
+
+# 站内跳转不该被拦（youtube 自己的重定向很常见）
+try:
+    h.redirect_request(_Req(), None, 302, "Found", {}, "https://www.youtube.com/watch?v=y")
+    check("站内跳转不拦（交给父类处理）", True)
+except Y._OffsiteRedirect:
+    check("站内跳转不拦（交给父类处理）", False, "误拦了 youtube 自己的跳转")
+except Exception:
+    check("站内跳转不拦（交给父类处理）", True)   # 父类因假 Request 而抛，说明没被我们拦下
+
+# fetch_transcript 遇到跨站跳转要判 blocked，而不是 error
+_saved = Y.fetch
+def _boom(url, **kw):
+    raise Y._OffsiteRedirect("https://www.google.com/sorry/index")
+Y.fetch = _boom
+try:
+    txt, st = Y.fetch_transcript("VIDEOID1234")
+finally:
+    Y.fetch = _saved
+check("被拦截页踢走 → 判 blocked（不是 error）", st == "blocked", st)
+check("blocked 的下游文案指向限流而非「没字幕」",
+      "限流" in G._NO_TRANSCRIPT_HINT["blocked"], G._NO_TRANSCRIPT_HINT["blocked"])
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
