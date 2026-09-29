@@ -155,21 +155,59 @@ def save_config(cfg):
     os.replace(tmp, CONFIG_PATH)
 
 
-def git_commit():
-    """把 config/sources.json 提交到当前分支（不 push）。返回 (ok, 输出文本)。"""
+def _run_git(*args, timeout=30):
+    """跑一条 git 子命令，返回 CompletedProcess（不抛非零码）。"""
+    return subprocess.run(["git", "-C", ROOT, *args],
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def _current_branch():
+    r = _run_git("rev-parse", "--abbrev-ref", "HEAD")
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def git_sync(push=False):
+    """git add + commit config/sources.json；push=True 时再推到当前分支的 origin。
+
+    返回 (ok, 输出文本)。commit 与 push 都做到「幂等且安全」：没改动就不提交，
+    远端已最新则 push 显示 up-to-date；任何一步失败都把 git 原文回给前端。
+    """
     try:
-        subprocess.run(["git", "-C", ROOT, "add", "config/sources.json"],
-                       check=True, capture_output=True, text=True)
-        diff = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--quiet"],
-                              capture_output=True, text=True)
-        if diff.returncode == 0:
-            return True, "没有改动可提交（sources.json 未变化）。"
-        msg = f"后台：更新订阅频道配置 {datetime.now():%Y-%m-%d %H:%M}"
-        out = subprocess.run(["git", "-C", ROOT, "commit", "-m", msg],
-                             check=True, capture_output=True, text=True)
-        return True, (out.stdout or "") + "\n已本地提交，如需让每日自动出刊生效请手动 git push。"
-    except subprocess.CalledProcessError as e:
-        return False, (e.stdout or "") + (e.stderr or "") or "git 提交失败"
+        add = _run_git("add", "config/sources.json")
+        if add.returncode != 0:
+            return False, (add.stderr or "git add 失败")
+
+        # diff --cached --quiet：0=无暂存改动，1=有改动，其它=出错
+        staged = _run_git("diff", "--cached", "--quiet")
+        committed = False
+        if staged.returncode == 1:
+            msg = f"后台：更新订阅频道配置 {datetime.now():%Y-%m-%d %H:%M}"
+            c = _run_git("commit", "-m", msg)
+            if c.returncode != 0:
+                return False, (c.stdout or "") + (c.stderr or "") or "git commit 失败"
+            committed = True
+        elif staged.returncode not in (0, 1):
+            return False, (staged.stderr or "git diff 检查失败")
+
+        if not push:
+            return True, ("已本地提交，如需让每日自动出刊生效请 push（或用「保存并 push」）。"
+                          if committed else "没有改动可提交（sources.json 未变化）。")
+
+        # ── push ──（单次尝试；失败把 git 原文回给前端，可再点一次）
+        branch = _current_branch()
+        if not branch or branch == "HEAD":
+            return False, "当前处于游离 HEAD，无法确定要推送的分支，已提交但未推送。"
+        try:
+            p = _run_git("push", "origin", branch, timeout=60)
+        except subprocess.TimeoutExpired:
+            return False, f"push 超时（>60s，网络问题？）。已{'提交' if committed else '暂存'}，可稍后再点 push。"
+        if p.returncode != 0:
+            return False, (p.stdout or "") + (p.stderr or "") or "git push 失败"
+        detail = (p.stderr or p.stdout or "").strip()  # git push 进度写在 stderr
+        head = f"已提交并推送到 origin/{branch}。" if committed else f"无新提交，已同步 origin/{branch}。"
+        return True, head + ("\n" + detail if detail else "")
+    except subprocess.TimeoutExpired:
+        return False, "git 命令超时。"
     except FileNotFoundError:
         return False, "找不到 git 命令。"
 
@@ -215,8 +253,8 @@ class Handler(BaseHTTPRequestHandler):
                 cfg = _validate_and_normalize(payload, full)
                 save_config(cfg)
                 self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
-            elif self.path == "/api/commit":
-                ok, out = git_commit()
+            elif self.path in ("/api/commit", "/api/push"):
+                ok, out = git_sync(push=(self.path == "/api/push"))
                 self._send_json(200 if ok else 500, {"ok": ok, "message": out})
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
@@ -337,8 +375,9 @@ PAGE_HTML = r"""<!doctype html>
 </div>
 
 <div class="bar">
-  <button class="btn primary" onclick="save()">保存到文件</button>
-  <button class="btn ghost" onclick="save(true)">保存并 git 提交</button>
+  <button class="btn primary" onclick="save('save')">保存到文件</button>
+  <button class="btn ghost" onclick="save('commit')">保存并 git 提交</button>
+  <button class="btn ghost" onclick="save('push')">保存并 push</button>
   <div id="status" class="status"></div>
 </div>
 
@@ -462,21 +501,21 @@ function setStatus(msg, kind){
   const el = $('status'); el.textContent = msg; el.className = 'status ' + (kind||'');
 }
 
-async function save(commit){
+// mode: 'save' 仅写文件 | 'commit' 写文件+git 提交 | 'push' 写文件+提交+推送
+async function save(mode){
   setStatus('保存中…');
   try {
     const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collect())});
     const j = await r.json();
     if (!j.ok) { setStatus('保存失败：' + j.error, 'err'); return; }
     render(j.config);
-    if (commit) {
-      setStatus('已保存，提交中…');
-      const r2 = await fetch('/api/commit', {method:'POST'});
-      const j2 = await r2.json();
-      setStatus((j.message||'已保存') + ' ｜ ' + (j2.message||''), j2.ok ? 'ok' : 'err');
-    } else {
-      setStatus(j.message || '已保存', 'ok');
-    }
+    if (mode === 'save') { setStatus(j.message || '已保存', 'ok'); return; }
+
+    setStatus(mode === 'push' ? '已保存，提交并推送中…' : '已保存，提交中…');
+    const ep = mode === 'push' ? '/api/push' : '/api/commit';
+    const r2 = await fetch(ep, {method:'POST'});
+    const j2 = await r2.json();
+    setStatus((j.message||'已保存') + ' ｜ ' + (j2.message||''), j2.ok ? 'ok' : 'err');
   } catch (e) { setStatus('请求出错：' + e, 'err'); }
 }
 
