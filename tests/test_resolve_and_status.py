@@ -43,7 +43,7 @@ FEED = ('<feed xmlns:yt="u" xmlns:media="m"><title>Anthropic</title>'
         '<entry><yt:videoId>A</yt:videoId><title>t</title>'
         '<link rel="alternate" href="https://youtu.be/A"/><published>2026-09-29T08:00:00Z</published>'
         '</entry></feed>')
-title, vids = Y.parse_channel_feed(FEED, 0)
+title, vids, _ = Y.parse_channel_feed(FEED, 0)
 check("parse_channel_feed(xml, 0) 只回频道名、不解析视频", title == "Anthropic" and vids == [],
       f"{title!r} {vids}")
 

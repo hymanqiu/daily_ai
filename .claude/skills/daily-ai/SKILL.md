@@ -53,6 +53,8 @@ python scripts/fetch_youtube.py --max 2
 ```
 输出 `channels[]`，每个频道含 `name`、`resolved_title`、`videos[{title, url, published, description, transcript, transcript_status}]`。
 频道清单见 `config/sources.json` 的 `youtube_channels[]`（写 handle 即可，脚本自动解析 channel_id 并缓存）。
+**Shorts 默认丢弃**（多数没简介也没字幕，只会占满清单）；输出的 `skippedShorts` 是本次滤掉的条数。
+要连 Shorts 一起收就加 `--include-shorts`。
 
 **只有 `transcript_status == "ok"` 时 `transcript` 才是真字幕**，这时才能做真正的内容总结。
 其余取值（`none` 没字幕 / `blocked` 被 YouTube 限流 / `error`）意味着你手上**只有标题和简介**：

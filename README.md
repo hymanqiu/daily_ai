@@ -169,6 +169,7 @@ docstring 对不上就会红（这套代码前后改了五轮，注释脱节是�
 | `YOUTUBE_TOTAL_TRANSCRIPT_BUDGET` | `24000` 字符 | 一期日报**所有**字幕加起来的上限（≈6000 token）。超出的视频退化成标题+简介，元数据照样进「今日频道更新」清单，不会丢 |
 | `YOUTUBE_TRANSCRIPT_IN_PROMPT` | `4000` 字符 | 单集字幕喂进 prompt 的上限 |
 | `YOUTUBE_DEADLINE_SECONDS` | `360` 秒 | 每日出刊路径的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢。**`--resolve` 不受它约束**（那是人工核对命令，不在出刊路径上）|
+| `YOUTUBE_INCLUDE_SHORTS` | 不设（**丢弃 Shorts**）| 设任意非空值就连 Shorts 一起收（也可用 `--include-shorts`）。默认丢弃的依据：实测 6 个频道近 15 条共 90 个条目里 20 条是 Shorts，其中 16 条简介为空（Dwarkesh Patel 独占 13 条）；没字幕又没简介，铁律 F 下模型什么都写不了，只会把「今日频道更新」占满。**代价**：像 Anthropic「Meet Claude Fable 5.1」那种带 695 字符简介的发布通告也会被滤掉 |
 | `YOUTUBE_LANG_PREF` | `zh,zh-Hans,zh-CN,en,en-US` | 字幕语言优先级。同一语言下**人工字幕优先于自动生成**。想只要英文字幕就设成 `en,en-US` |
 | `YOUTUBE_MIN_USEFUL_TRANSCRIPT` | `500` 字符 | 一段字幕至少多长才值得喂给模型。预算余额低于它时该条直接退化成标题+简介，避免塞进一段截断到没意义的「字幕」却宣称取到了 |
 | `YOUTUBE_MAX_TRANSCRIPT_CHARS` | `8000` 字符 | 抓取阶段单集字幕的保存上限（`YOUTUBE_TRANSCRIPT_IN_PROMPT` 是再往下喂给模型时的上限）|

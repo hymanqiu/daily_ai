@@ -10,6 +10,7 @@ AI内参日报 · 「源 3」YouTube 频道订阅：每天跟踪指定频道的�
   {
     "generatedAt", "lookbackHours", "mode", "transcripts", "proxy",
     "deadlineSeconds", "elapsedSeconds", "hitDeadline",
+    "includeShorts", "skippedShorts",        # Shorts 默认丢弃，见 INCLUDE_SHORTS
     "channels": [
       {"name", "channel_id", "resolved_title", "url",
        "videos": [{"video_id", "title", "url", "published", "description",
@@ -45,6 +46,7 @@ AI内参日报 · 「源 3」YouTube 频道订阅：每天跟踪指定频道的�
   python scripts/fetch_youtube.py --no-transcript      # 只要标题+简介，跳过字幕（最快）
   python scripts/fetch_youtube.py --resolve            # 核对频道：解析 handle + 取频道真名，不抓视频
   python scripts/fetch_youtube.py --deadline-seconds 600  # 调整整体时间预算（不影响 --resolve）
+  python scripts/fetch_youtube.py --include-shorts     # 连 Shorts 一起收（默认丢弃）
 """
 
 import os
@@ -99,6 +101,13 @@ def _scrub(text):
     """把 URL 里的 user:pass 换成 ***，其余信息原样保留（排查还得靠它们）。"""
     return _CRED_RE.sub("//***:***@", str(text))
 
+
+# Shorts（60 秒竖屏短视频）默认不收。实测 6 个订阅频道近 15 条共 90 个条目里，20 条是
+# Shorts，其中 16 条简介为空 —— 尤其 Dwarkesh Patel 是 13/15。没字幕（机房 IP 取不到）
+# 又没简介，铁律 F 下模型什么都写不了，却会把「今日频道更新」清单占满。
+# 代价是像 Anthropic「Meet Claude Fable 5.1」那种带 695 字符简介的发布通告也会被滤掉，
+# 这是明确权衡后的选择；要它们回来就设 YOUTUBE_INCLUDE_SHORTS=1 或加 --include-shorts。
+INCLUDE_SHORTS = bool(os.environ.get("YOUTUBE_INCLUDE_SHORTS"))
 
 MAX_TRANSCRIPT_CHARS = int(os.environ.get("YOUTUBE_MAX_TRANSCRIPT_CHARS") or "8000")
 MAX_DESC_CHARS = int(os.environ.get("YOUTUBE_MAX_DESC_CHARS") or "1500")
@@ -268,16 +277,20 @@ def _tag(block, name):
 
 
 def parse_channel_feed(xml, max_items, cutoff=None):
-    """解析 YouTube 频道 Atom feed，返回 (channel_title, videos[])。
+    """解析 YouTube 频道 Atom feed，返回 (channel_title, videos[], skipped_shorts)。
 
     cutoff 给定时按 <published> 过滤掉窗口外的旧视频——和源 1/源 2 同一套新鲜度逻辑，
     避免某频道今天没更新时把上周的视频当「今天的更新」塞进日报。
     解析不出时间的条目保留（宁可多收不误删）。
+
+    Shorts 默认丢弃（见 INCLUDE_SHORTS）。判据是 feed 里 <link rel="alternate"> 给的路径：
+    Shorts 是 /shorts/<id>，常规视频是 /watch?v=<id>。实测 6 频道 90 个条目只有这两种
+    形式，不需要额外请求就能分辨。
     """
     head = xml.split("<entry", 1)[0]
     channel_title = strip_html(_tag(head, "title"))
 
-    videos = []
+    videos, skipped_shorts = [], 0
     for b in re.findall(r"(?is)<entry\b.*?</entry>", xml):
         if len(videos) >= max_items:
             break
@@ -292,6 +305,11 @@ def parse_channel_feed(xml, max_items, cutoff=None):
         url = html.unescape(lm.group(1)) if lm else (f"https://www.youtube.com/watch?v={vid}" if vid else "")
         if not url:
             continue                                        # 铁律 B：没链接不收录
+        if not INCLUDE_SHORTS and "/shorts/" in url:
+            # 必须在 max_items 计数之前丢弃（用 continue 而非 break）：Dwarkesh 那种
+            # 15 条里 13 条是 Shorts 的频道，否则「取 2 条」会一条正片都取不到。
+            skipped_shorts += 1
+            continue
         desc = strip_html(_tag(b, "media:description"))
         videos.append({
             "video_id": vid,
@@ -300,7 +318,7 @@ def parse_channel_feed(xml, max_items, cutoff=None):
             "published": published,
             "description": desc[:MAX_DESC_CHARS],
         })
-    return channel_title, videos
+    return channel_title, videos, skipped_shorts
 
 
 # ─────────────────────────────────────────────────────────
@@ -519,12 +537,16 @@ def main():
     ap.add_argument("--resolve", action="store_true",
                     help="核对频道配置：解析 handle→channel_id 并取回频道真名(resolved_title)，"
                          "不抓视频、不取字幕、不受时间预算约束")
+    ap.add_argument("--include-shorts", action="store_true",
+                    help="连 Shorts 一起收（默认丢弃：多数没简介也没字幕，只会占满清单）")
     ap.add_argument("--deadline-seconds", type=float, default=None,
                     help=f"每日出刊路径的整体时间预算，超了就不再取字幕"
                          f"（默认 {DEADLINE_SECONDS:.0f}s；--resolve 不受它约束）")
     args = ap.parse_args()
     if args.deadline_seconds is not None:
         globals()["DEADLINE_SECONDS"] = args.deadline_seconds
+    if args.include_shorts:
+        globals()["INCLUDE_SHORTS"] = True
 
     try:
         with open(CONFIG_PATH, encoding="utf-8") as f:
@@ -548,6 +570,8 @@ def main():
         "transcripts": (not args.no_transcript) and not args.resolve,
         "proxy": bool(os.environ.get("YOUTUBE_PROXY")),
         "deadlineSeconds": None if args.resolve else DEADLINE_SECONDS,
+        "includeShorts": INCLUDE_SHORTS,
+        "skippedShorts": 0,
         "channels": [],
         "errors": [],
     }
@@ -600,9 +624,16 @@ def main():
             out["errors"].append(f"{name}: 取 feed 失败 {type(e).__name__}: {e}")
             continue
 
-        resolved_title, videos = parse_channel_feed(xml, args.max, cutoff)
+        resolved_title, videos, n_shorts = parse_channel_feed(xml, args.max, cutoff)
+        out["skippedShorts"] += n_shorts
         if not videos:
-            out["errors"].append(f"{name}: 近 {max_age}h 内无更新（已跳过）" if max_age else f"{name}: 无内容")
+            # 把「全是 Shorts 被滤掉了」和「真没更新」分开说，否则这个频道为什么空着无从排查
+            if n_shorts:
+                out["errors"].append(f"{name}: 窗口内只有 {n_shorts} 条 Shorts，已按默认设置滤掉"
+                                     f"（要收 Shorts 加 --include-shorts）")
+            else:
+                out["errors"].append(f"{name}: 近 {max_age}h 内无更新（已跳过）" if max_age
+                                     else f"{name}: 无内容")
 
         for v in videos:
             if args.no_transcript or not v.get("video_id") or _past_deadline():

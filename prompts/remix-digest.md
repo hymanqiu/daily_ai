@@ -17,7 +17,8 @@
    - Every（付费墙）默认不在内；若用户要，单独用 Gmail 连接器补这一个源
 3. **YouTube 频道订阅** —— `python scripts/fetch_youtube.py` 的 JSON 输出（官方 Atom feed，无需 key）：
    - `channels[]`，每个频道含 `name`、`resolved_title`、`videos[{title, url, published, description, transcript, transcript_status}]`
-   - 只含**新鲜度窗口内**的新视频；频道清单见 `config/sources.json` 的 `youtube_channels[]`
+   - 只含**新鲜度窗口内**的新视频，且**不含 Shorts**（默认丢弃，多数没简介也没字幕）；
+     频道清单见 `config/sources.json` 的 `youtube_channels[]`
    - `transcript_status == "ok"` 时 `transcript` 才是真字幕，可据此做真正的内容总结；
      其余取值（`none` 没字幕 / `blocked` 被限流 / `error` / `skipped`）意味着**你手上只有标题和简介**，
      此时务必遵守下面的铁律 F
