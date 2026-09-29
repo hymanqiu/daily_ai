@@ -30,7 +30,7 @@ DIGEST_SCHEMA（编排者必须按此产出；build_audio.py 也消费同一文�
   "subhead": "副标题（补充一层，可空）",
   "tldr": "今日一句话：3-4 句话讲清今天 AI 圈最值得知道的事。"
           "可用 <span class='hl'>高亮</span> 标重点。",
-  "sources_note": "follow-builders feed · AINews · Latent Space · AI Valley",
+  "sources_note": "follow-builders feed · AINews · Latent Space · AI Valley · YouTube",
   "themes": [                           # 1~6 个专题，按重要性排序
     {
       "emoji": "🚀",
@@ -170,7 +170,7 @@ PAGE_CSS = """
   details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
 """
 
-DISCLAIMER_HTML = ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客与订阅简报）自动梳理、归类、改写。'
+DISCLAIMER_HTML = ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。'
                    '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。')
 
 INDEX_TEMPLATE = """<!DOCTYPE html>
@@ -416,7 +416,7 @@ def render_page(digest, slug, site_base=None):
     subhead = digest.get("subhead", "")
     sub_html = f'<span class="sub">{esc(subhead)}</span>' if subhead else ""
     tldr = digest.get("tldr", "")
-    sources_note = esc(digest.get("sources_note", "follow-builders · 订阅简报"))
+    sources_note = esc(digest.get("sources_note", "follow-builders · 订阅简报 · YouTube"))
 
     themes_html = "".join(render_theme(t) for t in digest.get("themes", []) if t.get("title"))
     player_html = render_player(digest)

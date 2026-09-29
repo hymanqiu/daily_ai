@@ -61,8 +61,11 @@ WATCH_URL = "https://www.youtube.com/watch?v={vid}&hl=en"
 # 整体时间预算（秒）。单次请求最长 30s，最坏情况 6 频道 × (解析+feed+2 视频×3 次请求) 能跑到
 # 20 分钟以上，会被 generate_brief 的 subprocess 超时直接 kill —— 那样当天频道更新会全丢。
 # 所以自己先设一道闸：超预算就不再取字幕（标成 skipped），保住已经拿到的频道更新元数据。
-# 必须明显小于 generate_brief 里的 subprocess timeout，留出收尾时间。
-DEADLINE_SECONDS = float(os.environ.get("YOUTUBE_DEADLINE_SECONDS") or "420")
+# 必须明显小于 generate_brief 里的 subprocess timeout（600s），留出收尾时间。
+# 余量怎么算：预算检查点通过的最晚时刻是 DEADLINE_SECONDS，之后到下一次检查之前，最坏还会发生
+#   resolve 25s + feed 25s + 第一个视频的字幕 3 次请求 × 30s = 140s
+# 所以最坏总时长 ≈ DEADLINE_SECONDS + 140s。取 360 → 约 500s，对 600s 留 100s 余量。
+DEADLINE_SECONDS = float(os.environ.get("YOUTUBE_DEADLINE_SECONDS") or "360")
 _STARTED = time.monotonic()
 
 

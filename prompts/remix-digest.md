@@ -38,7 +38,9 @@
 
 ## 三、归类（专题）
 
-- 通读两路素材，按 `config/sources.json` 的 `themes_taxonomy` **动态归类**成 3~6 个专题，按重要性排序。
+- 通读三路素材，按 `config/sources.json` 的 `themes_taxonomy` **动态归类**成 3~6 个专题，按重要性排序。
+- **视频不单列专题**：YouTube 的内容按它讲的是什么并进对应专题（发布会→模型与发布、论文解读→研究前沿…），
+  和推文/简报里的同一件事去重合并。末尾的「📺 今日频道更新」清单只是备查索引，不代替归类。
 - 专题不是固定的：当天没有「融资」相关内容就不要硬凑这个专题；多个零散点可并入「观点与争论」。
 - 每个专题 1~4 条 `items`；每条是一件具体的事，不是流水账。
 - 每个专题尽量配一段 `analysis`（🔍 深度解读）：把这一专题的几条串成一条逻辑，讲清「这意味着什么 / 为什么现在发生 / 对开发者或行业有什么影响」。**这是与普通新闻汇总拉开差距的关键**，至少保证最重要的 2 个专题有 analysis。
@@ -61,7 +63,7 @@
   "headline": "<一行抓住今天主线的主标题>",
   "subhead": "<补一层的副标题，可空>",
   "tldr": "<3-4 句今日速读，可含 hl / hl-d 高亮>",
-  "sources_note": "follow-builders · AINews · Latent Space · AI Valley",
+  "sources_note": "follow-builders · AINews · Latent Space · AI Valley · YouTube",
   "themes": [
     {
       "emoji": "🚀",

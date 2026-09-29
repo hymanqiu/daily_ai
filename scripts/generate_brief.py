@@ -179,6 +179,9 @@ YT_DESC_IN_PROMPT = int(os.environ.get("YOUTUBE_DESC_IN_PROMPT") or "600")
 # 日报只需要「今天这些视频讲了什么」，不需要把每集都读完——超预算的视频退化成标题+简介，
 # 元数据照样进「今日频道更新」清单，不会丢。24000 字符 ≈ 6000 token，约等于给源3 封顶。
 YT_TOTAL_TRANSCRIPT_BUDGET = int(os.environ.get("YOUTUBE_TOTAL_TRANSCRIPT_BUDGET") or "24000")
+# 一段字幕至少要这么长才值得喂给模型。没有这道下限的话，预算余额只剩几十字符时会塞进去
+# 一段截断到毫无意义的「字幕」，却仍把 has_transcript 标成 true —— 对下游是撒谎。
+YT_MIN_USEFUL_TRANSCRIPT = int(os.environ.get("YOUTUBE_MIN_USEFUL_TRANSCRIPT") or "500")
 
 # 没拿到字幕时给模型的硬提醒。日报的诚实铁律要求：只有标题和简介，就只能说「某频道发了一期讲 X 的视频」，
 # 绝不能顺着标题把视频内容编出来。
@@ -232,8 +235,9 @@ def fetch_source3_text(cutoff=None):
                          f"DESCRIPTION: {(v.get('description') or '')[:YT_DESC_IN_PROMPT]}")
             status = v.get("transcript_status")
             excerpt = (v.get("transcript") or "")[:YT_TRANSCRIPT_IN_PROMPT] if status == "ok" else ""
-            if excerpt and budget <= 0:
-                # 总预算已用完：这条退化成标题+简介，和「没取到字幕」一样受铁律 F 约束。
+            if excerpt and budget < min(YT_MIN_USEFUL_TRANSCRIPT, len(excerpt)):
+                # 预算不够放下一段有意义的字幕：这条退化成标题+简介，和「没取到字幕」一样受铁律 F 约束。
+                # 用 min(...) 是为了让「本来就很短的字幕」也能在余额够放下它整段时正常通过。
                 excerpt, status, trimmed = "", "budget", trimmed + 1
             if excerpt:
                 excerpt = excerpt[:budget]          # 预算只剩一点就截一点，不浪费也不超

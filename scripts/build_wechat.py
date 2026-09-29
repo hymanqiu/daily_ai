@@ -44,7 +44,7 @@ WECHAT_SUBDIR = "wechat"
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 KICKER = "AI内参日报 · NeuronX"
-DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客与订阅简报）自动梳理、归类、改写；"
+DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客、订阅简报与 YouTube 频道）自动梳理、归类、改写；"
               "每条均附原始链接，请以原文为准，AI 改写可能有疏漏。")
 
 esc = html.escape
@@ -396,7 +396,7 @@ def main():
     y, m, d = date_iso.split("-")
     wd = WEEKDAYS[datetime.date(int(y), int(m), int(d)).weekday()]
     date_disp = f"{int(y)}年{int(m)}月{int(d)}日 {wd}"
-    sources_note = digest.get("sources_note", "follow-builders · 订阅简报")
+    sources_note = digest.get("sources_note", "follow-builders · 订阅简报 · YouTube")
 
     site_base = (os.environ.get("SITE_BASE_URL") or "").rstrip("/")
     permalink = f"{site_base}/digests/digest_{slug}.html" if site_base else ""

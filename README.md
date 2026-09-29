@@ -1,7 +1,8 @@
 # AI内参日报 · daily_ai
 
-把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）与 **订阅简报**
-（AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）这两路信息，
+把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）、**订阅简报**
+（AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）与
+**YouTube 频道订阅**（官方 Atom feed，免 key）这三路信息，
 每天合并、**按专题归类、通俗改写**成一份杂志风日报，并配一段 **单人讲述** 的口播音频，收进可永久回看的归档网站。
 
 > 仿照 `startup_idea/daily-stock`（每日美股简报）的产品形态与「锁死设计、只换数据」哲学，
@@ -10,13 +11,14 @@
 ## 这是什么
 
 ```
-两路素材                              编排者(Claude)                 产物
+三路素材                              编排者(Claude)                 产物
 ─────────                            ─────────────                 ─────
 follow-builders feed  ┐                                       ┌→ 杂志风日报网页(site/)
- (X / 播客 / 博客)     ├─→ 归类 + 通俗改写 → digest JSON ──────┤
-订阅简报(RSS/网页直取)  ┘     (prompts/remix-digest.md)         └→ 单人口播 mp3(site/audio/)
- (AINews/Latent/PeterYang/Valley)  + 单人口播稿
-                                   (prompts/narrate-podcast.md)
+ (X / 播客 / 博客)     │                                       │  (含「📺 今日频道更新」清单)
+订阅简报(RSS/网页直取)  ├─→ 归类 + 通俗改写 → digest JSON ──────┤
+ (AINews/Latent/PeterYang/Valley)  (prompts/remix-digest.md)   └→ 单人口播 mp3(site/audio/)
+YouTube 频道订阅       ┘     + 单人口播稿
+ (Atom feed + best-effort 字幕)    (prompts/narrate-podcast.md)
 ```
 
 **关于信息源（可退订邮件）**：源 2 默认由 `scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓取
@@ -62,7 +64,7 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |
 | `site/` | 归档网站（`index.html` 历史索引 + `digests/` 永久页 + `audio/` 口播） |
-| `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed） |
+| `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed）、`youtube_channel_ids.json`（handle→频道 ID 缓存，随 CI 提交，避免每天重复联网解析） |
 | `部署指南.md` | 定时自动化、换 TTS 引擎、推送 Telegram、部署 Vercel/Pages |
 
 ## 快速开始
