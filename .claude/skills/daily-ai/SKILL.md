@@ -1,6 +1,6 @@
 ---
 name: daily-ai
-description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）与订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）合并，按专题归类、通俗改写成一份杂志风日报，并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
+description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）、订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）与 YouTube 频道订阅（官方 Atom feed + best-effort 字幕）三路素材合并，按专题归类、通俗改写成一份杂志风日报，并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
 ---
 
 # AI内参日报 · 编排手册（/daily-ai）
