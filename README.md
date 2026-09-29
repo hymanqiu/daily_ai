@@ -12,12 +12,16 @@
 ```
 两路素材                              编排者(Claude)                 产物
 ─────────                            ─────────────                 ─────
-follow-builders feed  ┐                                       ┌→ 杂志风日报网页(site/)
- (X / 播客 / 博客)     ├─→ 归类 + 通俗改写 → digest JSON ──────┤
+follow-builders feed  ┐                                       ┌→ 杂志风日报网页 中/英双语(site/)
+ (X / 播客 / 博客)     ├─→ 归类 + 通俗改写 → digest JSON ──────┤   digest_<日期>.html / .en.html
 订阅简报(RSS/网页直取)  ┘     (prompts/remix-digest.md)         └→ 单人口播 mp3(site/audio/)
- (AINews/Latent/PeterYang/Valley)  + 单人口播稿
-                                   (prompts/narrate-podcast.md)
+ (AINews/Latent/PeterYang/Valley)  + 英文翻译(prompts/translate-digest.md)
+                                   + 单人口播稿(prompts/narrate-podcast.md)
 ```
+
+> **中英双语网页**：每期日报网页同时出中文版 `digest_<日期>.html` 和英文版 `digest_<日期>.en.html`
+> （两页顶部可一键互切），并各有一份归档索引 `index.html` / `index.en.html`。英文版由「翻译步骤」
+> 为网页可见字段补内联 `_en` 字段而来；口播/微信仍是中文（口播是中文单人音频，英文页不展示播放器）。
 
 **关于信息源（可退订邮件）**：源 2 默认由 `scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓取
 （AINews、Latent Space、Peter Yang 走 RSS；AI Valley 走网页），所以你可以**退订这些邮件、邮箱只留我这一份**。
@@ -39,17 +43,18 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `.claude/skills/daily-ai/SKILL.md` | **从这里开始** —— `/daily-ai` 编排手册（Claude 按它跑六步） |
 | `prompts/remix-digest.md` | 核心提示：两路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
 | `prompts/narrate-podcast.md` | **单人讲述**口播稿提示（非双人对话，通俗易懂） |
+| `prompts/translate-digest.md` | **英文翻译提示**：把 digest 网页可见字段译成地道英文，补内联 `_en` 字段（网页中英双语用） |
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
-| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页 + 历史归档索引（视觉规范唯一真源） |
+| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|
 | `scripts/build_podcast_video.py` | digest（音频 + `segments`）→ **单人讲述视频**（NeuronX 黑底 + 标题 + 波形 + 烧录字幕，1920×1080）→ `output/<date>.mp4`，供 YouTube/B站 |
 | `scripts/publish_youtube.py` | **自动上传 YouTube**（Data API v3，OAuth refresh token）：标题/简介/标签取自 digest；`--auth` 一次性拿 token。没配凭证则跳过 |
 | `scripts/tts.py` | 可插拔单人 TTS（`macos` 本机零成本 / `openai` / `doubao` 占位）；`synthesize_segments` 分段合成带时序 |
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
-| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材（**两路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿。`--dry-run` 可不花钱自测 |
+| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材（**两路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿 + 翻译网页英文版（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |

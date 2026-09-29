@@ -74,5 +74,6 @@
 ```
 
 - `source` 用这些标签之一，页面会给对应颜色徽标：`AINews` / `Latent Space` / `AI Valley` / `X` / `Podcast` / `Blog`。
+- **英文版**：这一步只写中文。网页的中英双语由**下一步翻译**（`prompts/translate-digest.md`）为网页可见字段补内联 `_en` 字段——本步不用管。
 - `podcast.script` 这一步先留空字符串；下一步按 `prompts/narrate-podcast.md` 写好口播稿再填进去。
 - 写完先自检（对照 `prompts/quality-checklist.md`）：有没有无链接的条目？有没有把观点当事实？有没有 JSON 以外的多余文字？
