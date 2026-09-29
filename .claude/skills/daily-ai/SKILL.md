@@ -1,13 +1,13 @@
 ---
 name: daily-ai
-description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）与订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）合并，按专题归类、通俗改写成一份杂志风日报，并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
+description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）与订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版），并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
 ---
 
 # AI内参日报 · 编排手册（/daily-ai）
 
-你是这个项目的编排者。每次触发时，按下面六步把**两路素材**做成**一份专题日报 + 一段单人口播**，
+你是这个项目的编排者。每次触发时，按下面的步骤把**两路素材**做成**一份专题日报（中英双语网页）+ 一段单人口播**，
 收进归档网站。设计理念沿用 daily-stock：**锁死设计与规则，只换当日内容**；脚本负责确定性的渲染/合成，
-你负责「读素材 → 归类 → 通俗改写」这件只有 LLM 能做好的事。
+你负责「读素材 → 归类 → 通俗改写 → 译成英文」这件只有 LLM 能做好的事。
 
 项目根目录：本 skill 所在仓库（含 `scripts/`、`prompts/`、`data/`、`site/`）。下面命令都在项目根运行。
 
