@@ -1,0 +1,531 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+订阅频道后台（本地版）—— 图形化管理 config/sources.json，只在本机跑。
+
+为什么这样设计：
+- 本项目是纯静态站（Vercel 只读托管），没有服务器/登录/数据库。订阅频道就是
+  config/sources.json 里的几路源，原本靠手改 JSON。这个后台给你一个表单去改它。
+- 「只有 admin 能用」靠【只监听 127.0.0.1（本机回环）】实现：外网、同一局域网的
+  别人都访问不到，天然只有坐在这台机器前的你能开，无需再做登录/口令那套。
+- 零新增依赖：只用 Python 标准库。保存时先备份、再原子写回，只改订阅相关字段，
+  其余键（project / podcast / delivery / 各种 _comment）原样保留。
+
+用法：
+    python scripts/admin.py                # 起后台，浏览器开 http://127.0.0.1:8787
+    python scripts/admin.py --port 9000    # 换端口
+    python scripts/admin.py --open         # 起好后自动打开浏览器
+
+改完点「保存」写回 config/sources.json；想让每天自动出刊（Option B）用上新配置，
+再 git 提交并 push（后台也提供一个「保存并 git 提交」按钮，push 仍由你手动做）。
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import webbrowser
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
+BACKUP_DIR = os.path.join(ROOT, "config", ".backups")
+
+# web_newsletters[] 里 method 的合法取值（与 fetch_newsletters.py 支持的取法一致）
+VALID_METHODS = ["rss", "beehiiv_web"]
+
+
+# ────────────────────────────── 读 / 校验 / 写 ──────────────────────────────
+
+def load_config():
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _clean_str(v):
+    return v.strip() if isinstance(v, str) else ""
+
+
+def _validate_and_normalize(payload, full):
+    """把前端提交的「订阅相关」字段合并进整份 config，做校验。
+
+    只触碰订阅频道相关的键，其余（project/podcast/delivery/_comment…）保持不动。
+    校验不通过时抛 ValueError（错误信息回给前端）。
+    """
+    cfg = json.loads(json.dumps(full))  # 深拷贝，校验通过后才替换
+
+    # 1) 全局：deliveryTime / lookbackHours
+    delivery_time = _clean_str(payload.get("deliveryTime"))
+    if delivery_time:
+        cfg["deliveryTime"] = delivery_time
+    try:
+        lookback = int(payload.get("lookbackHours"))
+    except (TypeError, ValueError):
+        raise ValueError("lookbackHours 必须是整数（小时）")
+    if not (1 <= lookback <= 24 * 30):
+        raise ValueError("lookbackHours 需在 1~720 小时之间")
+    cfg["lookbackHours"] = lookback
+
+    # 2) 源组总开关
+    groups = payload.get("groupEnabled") or {}
+    cfg.setdefault("sources", {})
+    for key in ("follow_builders", "web_newsletters", "gmail_newsletters"):
+        if key in cfg["sources"] and isinstance(cfg["sources"][key], dict):
+            cfg["sources"][key]["enabled"] = bool(groups.get(key, cfg["sources"][key].get("enabled", True)))
+
+    # 3) RSS/网页订阅频道（核心）：顶层 web_newsletters[]
+    new_channels = []
+    seen_names = set()
+    for i, item in enumerate(payload.get("web_newsletters") or []):
+        name = _clean_str(item.get("name"))
+        method = _clean_str(item.get("method"))
+        url = _clean_str(item.get("url"))
+        if not name:
+            raise ValueError(f"第 {i + 1} 个订阅频道缺少名称")
+        if name in seen_names:
+            raise ValueError(f"订阅频道名称重复：{name}")
+        seen_names.add(name)
+        if method not in VALID_METHODS:
+            raise ValueError(f"「{name}」的抓取方式必须是 {VALID_METHODS} 之一")
+        if not (url.startswith("http://") or url.startswith("https://")):
+            raise ValueError(f"「{name}」的 url 需以 http(s):// 开头")
+        chan = {
+            "name": name,
+            "enabled": bool(item.get("enabled", True)),
+            "method": method,
+            "url": url,
+        }
+        post_base = _clean_str(item.get("post_base"))
+        if post_base:
+            chan["post_base"] = post_base
+        note = _clean_str(item.get("note"))
+        if note:
+            chan["note"] = note
+        new_channels.append(chan)
+    cfg["web_newsletters"] = new_channels
+
+    # 4) Gmail 订阅源：sources.gmail_newsletters.senders[]
+    new_senders = []
+    for i, item in enumerate(payload.get("gmail_senders") or []):
+        name = _clean_str(item.get("name"))
+        match = _clean_str(item.get("match"))
+        if not name and not match:
+            continue  # 整行空，跳过
+        if not name:
+            raise ValueError(f"第 {i + 1} 个 Gmail 源缺少名称")
+        if not match:
+            raise ValueError(f"「{name}」缺少匹配规则（如 from:hello@every.to）")
+        sender = {"name": name, "match": match}
+        note = _clean_str(item.get("note"))
+        if note:
+            sender["note"] = note
+        new_senders.append(sender)
+    cfg.setdefault("sources", {}).setdefault("gmail_newsletters", {})["senders"] = new_senders
+
+    # 5) 专题分类：themes_taxonomy.candidates[]
+    new_themes = []
+    for i, item in enumerate(payload.get("themes") or []):
+        title = _clean_str(item.get("title"))
+        if not title:
+            continue  # 空行跳过
+        theme = {
+            "emoji": _clean_str(item.get("emoji")) or "🔹",
+            "title": title,
+            "hint": _clean_str(item.get("hint")),
+        }
+        new_themes.append(theme)
+    if new_themes:
+        cfg.setdefault("themes_taxonomy", {})["candidates"] = new_themes
+
+    return cfg
+
+
+def save_config(cfg):
+    """先备份、再原子写回。"""
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    if os.path.exists(CONFIG_PATH):
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        shutil.copy2(CONFIG_PATH, os.path.join(BACKUP_DIR, f"sources.{stamp}.json"))
+    tmp = CONFIG_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, CONFIG_PATH)
+
+
+def git_commit():
+    """把 config/sources.json 提交到当前分支（不 push）。返回 (ok, 输出文本)。"""
+    try:
+        subprocess.run(["git", "-C", ROOT, "add", "config/sources.json"],
+                       check=True, capture_output=True, text=True)
+        diff = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--quiet"],
+                              capture_output=True, text=True)
+        if diff.returncode == 0:
+            return True, "没有改动可提交（sources.json 未变化）。"
+        msg = f"后台：更新订阅频道配置 {datetime.now():%Y-%m-%d %H:%M}"
+        out = subprocess.run(["git", "-C", ROOT, "commit", "-m", msg],
+                             check=True, capture_output=True, text=True)
+        return True, (out.stdout or "") + "\n已本地提交，如需让每日自动出刊生效请手动 git push。"
+    except subprocess.CalledProcessError as e:
+        return False, (e.stdout or "") + (e.stderr or "") or "git 提交失败"
+    except FileNotFoundError:
+        return False, "找不到 git 命令。"
+
+
+# ────────────────────────────── HTTP 处理 ──────────────────────────────
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):  # 静音默认访问日志
+        pass
+
+    def _send(self, code, body, content_type="application/json; charset=utf-8"):
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_json(self, code, obj):
+        self._send(code, json.dumps(obj, ensure_ascii=False))
+
+    def do_GET(self):
+        if self.path in ("/", "/index.html"):
+            self._send(200, PAGE_HTML, "text/html; charset=utf-8")
+        elif self.path == "/api/config":
+            try:
+                self._send_json(200, {"ok": True, "config": load_config()})
+            except Exception as e:  # noqa: BLE001
+                self._send_json(500, {"ok": False, "error": str(e)})
+        else:
+            self._send_json(404, {"ok": False, "error": "not found"})
+
+    def _read_json_body(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b"{}"
+        return json.loads(raw.decode("utf-8") or "{}")
+
+    def do_POST(self):
+        try:
+            if self.path == "/api/save":
+                payload = self._read_json_body()
+                full = load_config()
+                cfg = _validate_and_normalize(payload, full)
+                save_config(cfg)
+                self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
+            elif self.path == "/api/commit":
+                ok, out = git_commit()
+                self._send_json(200 if ok else 500, {"ok": ok, "message": out})
+            else:
+                self._send_json(404, {"ok": False, "error": "not found"})
+        except ValueError as e:  # 校验错误：明确回给前端
+            self._send_json(400, {"ok": False, "error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            self._send_json(500, {"ok": False, "error": str(e)})
+
+
+# ────────────────────────────── 前端页面（内联，无外部依赖） ──────────────────────────────
+
+PAGE_HTML = r"""<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>订阅频道后台 · daily_ai</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --fg: #e6e8ee; --muted: #98a0b0; --accent: #6ea8fe;
+    --ok: #46b57f; --warn: #e0a34a; --err: #e5605f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
+  header { padding: 20px 24px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: rgba(15,17,21,.92); backdrop-filter: blur(8px); z-index: 5; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 120px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 18px 8px; margin-bottom: 20px; }
+  section > h2 { margin: 0 0 4px; font-size: 15px; }
+  section > .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+  .row { display: grid; gap: 10px; margin-bottom: 12px; }
+  label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--fg);
+    border-radius: 8px; padding: 8px 10px; font: inherit; }
+  textarea { resize: vertical; min-height: 38px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px; margin-bottom: 12px; }
+  .card .grid { display: grid; grid-template-columns: 1fr 150px 2fr; gap: 10px; }
+  .card .grid2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 10px; }
+  .card .grid3 { display: grid; grid-template-columns: 70px 1fr 3fr; gap: 10px; }
+  .card .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); font-size: 13px; }
+  .btn { background: var(--panel2); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.small { padding: 5px 10px; font-size: 12.5px; }
+  .btn.danger { color: var(--err); }
+  .btn.primary { background: var(--accent); color: #08111f; border-color: var(--accent); font-weight: 600; }
+  .btn.ghost { background: transparent; }
+  .addbtn { margin: 2px 0 14px; }
+  .grouprow { display: flex; gap: 22px; flex-wrap: wrap; }
+  .globals { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23,26,33,.96);
+    border-top: 1px solid var(--line); padding: 12px 16px; display: flex; gap: 12px;
+    align-items: center; justify-content: center; backdrop-filter: blur(8px); z-index: 10; }
+  .status { min-height: 20px; font-size: 13px; text-align: center; padding: 0 16px; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  code { background: var(--panel2); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+  @media (max-width: 720px) {
+    .card .grid, .card .grid2, .card .grid3, .globals { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>订阅频道后台 <span class="pill">仅本机 · 127.0.0.1</span></h1>
+  <div class="sub">管理 <code>config/sources.json</code>：增删/启停订阅源、改专题与新鲜度窗口。改完点底部「保存」。</div>
+</header>
+
+<div class="wrap">
+  <section>
+    <h2>全局设置</h2>
+    <p class="hint">出刊时间只是标注（当前不依赖精确触发时刻）；lookbackHours = 多旧的条目还算「今天」的新鲜度窗口。</p>
+    <div class="globals">
+      <div><label>出刊时间标注 deliveryTime</label><input id="deliveryTime" type="text" placeholder="17:30"></div>
+      <div><label>新鲜度窗口 lookbackHours（小时，1~720）</label><input id="lookbackHours" type="number" min="1" max="720"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>源组总开关</h2>
+    <p class="hint">三路信息源的总闸。关掉某一路，则整组在生成时被跳过（不影响下面各频道的单独启停）。</p>
+    <div class="grouprow">
+      <label class="toggle"><input id="grp_follow_builders" type="checkbox"> follow-builders feed（X / 播客 / 博客）</label>
+      <label class="toggle"><input id="grp_web_newsletters" type="checkbox"> RSS/网页订阅简报</label>
+      <label class="toggle"><input id="grp_gmail_newsletters" type="checkbox"> Gmail 订阅源</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>RSS / 网页订阅频道</h2>
+    <p class="hint">核心订阅频道。<code>rss</code> 直接抓 feed；<code>beehiiv_web</code> 抓 beehiiv 自建站首页最新文章正文（需填 post_base）。</p>
+    <div id="channels"></div>
+    <button class="btn small addbtn" onclick="addChannel()">＋ 新增订阅频道</button>
+  </section>
+
+  <section>
+    <h2>Gmail 订阅源</h2>
+    <p class="hint">无法直接从 RSS/网页抓、只能走邮箱的源（如 Every）。匹配规则形如 <code>from:hello@every.to</code>。</p>
+    <div id="senders"></div>
+    <button class="btn small addbtn" onclick="addSender()">＋ 新增 Gmail 源</button>
+  </section>
+
+  <section>
+    <h2>专题分类</h2>
+    <p class="hint">归类日报内容的候选专题（每天动态选用 3~6 个）。emoji 空则默认 🔹。</p>
+    <div id="themes"></div>
+    <button class="btn small addbtn" onclick="addTheme()">＋ 新增专题</button>
+  </section>
+</div>
+
+<div class="bar">
+  <button class="btn primary" onclick="save()">保存到文件</button>
+  <button class="btn ghost" onclick="save(true)">保存并 git 提交</button>
+  <div id="status" class="status"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let CFG = null;
+
+function esc(s){ return (s==null?'':String(s)); }
+
+function channelCard(c){
+  c = c || {name:'', enabled:true, method:'rss', url:'', post_base:'', note:''};
+  const el = document.createElement('div'); el.className = 'card channel';
+  el.innerHTML = `
+    <div class="top">
+      <label class="toggle"><input type="checkbox" class="c_enabled" ${c.enabled!==false?'checked':''}> 启用</label>
+      <button class="btn small danger" onclick="this.closest('.card').remove()">删除</button>
+    </div>
+    <div class="grid">
+      <div><label>名称</label><input type="text" class="c_name" value="${esc(c.name)}"></div>
+      <div><label>抓取方式</label>
+        <select class="c_method">
+          <option value="rss" ${c.method==='rss'?'selected':''}>rss</option>
+          <option value="beehiiv_web" ${c.method==='beehiiv_web'?'selected':''}>beehiiv_web</option>
+        </select>
+      </div>
+      <div><label>url（feed 或首页）</label><input type="text" class="c_url" value="${esc(c.url)}"></div>
+    </div>
+    <div class="grid2">
+      <div><label>post_base（beehiiv_web 才需要）</label><input type="text" class="c_post_base" value="${esc(c.post_base)}"></div>
+      <div><label>备注 note（可空）</label><input type="text" class="c_note" value="${esc(c.note)}"></div>
+    </div>`;
+  return el;
+}
+function addChannel(){ $('channels').appendChild(channelCard()); }
+
+function senderCard(s){
+  s = s || {name:'', match:'', note:''};
+  const el = document.createElement('div'); el.className = 'card sender';
+  el.innerHTML = `
+    <div class="top">
+      <span class="pill">Gmail</span>
+      <button class="btn small danger" onclick="this.closest('.card').remove()">删除</button>
+    </div>
+    <div class="grid2">
+      <div><label>名称</label><input type="text" class="s_name" value="${esc(s.name)}"></div>
+      <div><label>匹配规则 match</label><input type="text" class="s_match" value="${esc(s.match)}" placeholder="from:hello@every.to"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><div><label>备注 note（可空）</label><input type="text" class="s_note" value="${esc(s.note)}"></div></div>`;
+  return el;
+}
+function addSender(){ $('senders').appendChild(senderCard()); }
+
+function themeCard(t){
+  t = t || {emoji:'', title:'', hint:''};
+  const el = document.createElement('div'); el.className = 'card theme';
+  el.innerHTML = `
+    <div class="top"><span class="pill">专题</span>
+      <button class="btn small danger" onclick="this.closest('.card').remove()">删除</button></div>
+    <div class="grid3">
+      <div><label>emoji</label><input type="text" class="t_emoji" value="${esc(t.emoji)}"></div>
+      <div><label>标题</label><input type="text" class="t_title" value="${esc(t.title)}"></div>
+      <div><label>判定线索 hint</label><input type="text" class="t_hint" value="${esc(t.hint)}"></div>
+    </div>`;
+  return el;
+}
+function addTheme(){ $('themes').appendChild(themeCard()); }
+
+function render(cfg){
+  CFG = cfg;
+  $('deliveryTime').value = cfg.deliveryTime || '';
+  $('lookbackHours').value = cfg.lookbackHours ?? 30;
+  const src = cfg.sources || {};
+  $('grp_follow_builders').checked = (src.follow_builders||{}).enabled !== false;
+  $('grp_web_newsletters').checked = (src.web_newsletters||{}).enabled !== false;
+  $('grp_gmail_newsletters').checked = (src.gmail_newsletters||{}).enabled !== false;
+
+  const ch = $('channels'); ch.innerHTML = '';
+  (cfg.web_newsletters||[]).forEach(c => ch.appendChild(channelCard(c)));
+
+  const se = $('senders'); se.innerHTML = '';
+  ((src.gmail_newsletters||{}).senders||[]).forEach(s => se.appendChild(senderCard(s)));
+
+  const th = $('themes'); th.innerHTML = '';
+  ((cfg.themes_taxonomy||{}).candidates||[]).forEach(t => th.appendChild(themeCard(t)));
+}
+
+function collect(){
+  const channels = [...document.querySelectorAll('#channels .channel')].map(el => ({
+    enabled: el.querySelector('.c_enabled').checked,
+    name: el.querySelector('.c_name').value,
+    method: el.querySelector('.c_method').value,
+    url: el.querySelector('.c_url').value,
+    post_base: el.querySelector('.c_post_base').value,
+    note: el.querySelector('.c_note').value,
+  }));
+  const senders = [...document.querySelectorAll('#senders .sender')].map(el => ({
+    name: el.querySelector('.s_name').value,
+    match: el.querySelector('.s_match').value,
+    note: el.querySelector('.s_note').value,
+  }));
+  const themes = [...document.querySelectorAll('#themes .theme')].map(el => ({
+    emoji: el.querySelector('.t_emoji').value,
+    title: el.querySelector('.t_title').value,
+    hint: el.querySelector('.t_hint').value,
+  }));
+  return {
+    deliveryTime: $('deliveryTime').value,
+    lookbackHours: $('lookbackHours').value,
+    groupEnabled: {
+      follow_builders: $('grp_follow_builders').checked,
+      web_newsletters: $('grp_web_newsletters').checked,
+      gmail_newsletters: $('grp_gmail_newsletters').checked,
+    },
+    web_newsletters: channels,
+    gmail_senders: senders,
+    themes: themes,
+  };
+}
+
+function setStatus(msg, kind){
+  const el = $('status'); el.textContent = msg; el.className = 'status ' + (kind||'');
+}
+
+async function save(commit){
+  setStatus('保存中…');
+  try {
+    const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collect())});
+    const j = await r.json();
+    if (!j.ok) { setStatus('保存失败：' + j.error, 'err'); return; }
+    render(j.config);
+    if (commit) {
+      setStatus('已保存，提交中…');
+      const r2 = await fetch('/api/commit', {method:'POST'});
+      const j2 = await r2.json();
+      setStatus((j.message||'已保存') + ' ｜ ' + (j2.message||''), j2.ok ? 'ok' : 'err');
+    } else {
+      setStatus(j.message || '已保存', 'ok');
+    }
+  } catch (e) { setStatus('请求出错：' + e, 'err'); }
+}
+
+async function boot(){
+  try {
+    const r = await fetch('/api/config'); const j = await r.json();
+    if (j.ok) render(j.config); else setStatus('读取配置失败：' + j.error, 'err');
+  } catch (e) { setStatus('读取配置失败：' + e, 'err'); }
+}
+boot();
+</script>
+</body>
+</html>
+"""
+
+
+# ────────────────────────────── 入口 ──────────────────────────────
+
+def main():
+    ap = argparse.ArgumentParser(description="订阅频道后台（本地版，管理 config/sources.json）")
+    ap.add_argument("--host", default="127.0.0.1",
+                    help="监听地址，默认 127.0.0.1（仅本机可访问 = admin-only）。改成 0.0.0.0 会暴露到局域网，不建议。")
+    ap.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
+    ap.add_argument("--open", action="store_true", help="起好后自动打开浏览器")
+    args = ap.parse_args()
+
+    if not os.path.exists(CONFIG_PATH):
+        raise SystemExit(f"找不到配置文件：{CONFIG_PATH}")
+
+    url = f"http://{args.host}:{args.port}"
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print(f"⚠️  正监听 {args.host} —— 非本机地址，局域网内他人可访问！确认无误再用。")
+    print(f"✅ 订阅频道后台已启动（仅本机可访问）：{url}")
+    print("   管理的是 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
+    print("   Ctrl+C 结束。")
+    if args.open:
+        try:
+            webbrowser.open(url)
+        except Exception:  # noqa: BLE001
+            pass
+
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n已停止。")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
