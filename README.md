@@ -97,6 +97,7 @@ open site/wechat/2026-06-23/cover_wide.png
 - **口播多口语 / 多长 / 换音色** → 改 `prompts/narrate-podcast.md` 或 `config/sources.json` 的 `podcast.*`
 - **版式 / 配色** → 改 `scripts/build_site.py` 的 `PAGE_CSS`（唯一真源）
 - **加一个订阅源 / 管订阅频道** → 图形化：`python scripts/admin.py` 起本地后台（仅本机可访问），表单增删/启停订阅频道、改专题与新鲜度窗口；或直接手改 `config/sources.json`（RSS/网页源在顶层 `web_newsletters[]`，Gmail 源在 `sources.gmail_newsletters.senders`）
+- **管要深度抓取的 YouTube 频道** → 后台「YouTube 频道（深度抓取）」分区，或改 `config/sources.json` 顶层 `youtube_channels[]`（`name/handle/url/channel_id/enabled/note`）。**这是「决定抓哪些」的唯一真源**；整集转写/深度提取由另一条 pipeline 读本数组、只处理 `enabled:true` 的频道完成（本仓库不含该抓取逻辑）
 - **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
 - **换封面风格 / 品牌** → 换 `assets/neuronx_banner.png`+`neuronx_icon.png`（并重裁 `neuron_accent.png`）；调封面排版/字号改 `templates/cover_branded.html`
 - **每天自动 / 推送 / 上线** → 见 `部署指南.md`

@@ -84,7 +84,7 @@ def _validate_and_normalize(payload, full):
     # 2) 源组总开关
     groups = payload.get("groupEnabled") or {}
     cfg.setdefault("sources", {})
-    for key in ("follow_builders", "web_newsletters", "gmail_newsletters"):
+    for key in ("follow_builders", "web_newsletters", "gmail_newsletters", "youtube_channels"):
         if key in cfg["sources"] and isinstance(cfg["sources"][key], dict):
             cfg["sources"][key]["enabled"] = bool(groups.get(key, cfg["sources"][key].get("enabled", True)))
 
@@ -151,6 +151,47 @@ def _validate_and_normalize(payload, full):
         new_themes.append(theme)
     # 与 channels/senders 一致：无条件覆盖（删光专题也能生效），保留 themes_taxonomy 下的 _comment
     cfg.setdefault("themes_taxonomy", {})["candidates"] = new_themes
+
+    # 6) YouTube 频道（深度抓取清单）：顶层 youtube_channels[]
+    new_yt = []
+    seen_yt = set()
+    for i, item in enumerate(payload.get("youtube_channels") or []):
+        name = _clean_str(item.get("name"))
+        handle = _clean_str(item.get("handle"))
+        url = _clean_str(item.get("url"))
+        channel_id = _clean_str(item.get("channel_id"))
+        if not (name or handle or url or channel_id):
+            continue  # 整行空，跳过
+        if handle and not handle.startswith("@"):
+            handle = "@" + handle  # 规范化：补上 @
+        if not (handle or url):
+            raise ValueError(f"第 {i + 1} 个 YouTube 频道缺少 handle 或 url（抓取需要标识）")
+        if url:
+            if not (url.startswith("http://") or url.startswith("https://")):
+                raise ValueError(f"「{name or handle}」的 url 需以 http(s):// 开头")
+        elif handle:
+            url = "https://www.youtube.com/" + handle  # 只有 handle 时自动补 url
+        if channel_id and not channel_id.startswith("UC"):
+            raise ValueError(f"「{name or handle}」的 channel_id 应以 UC 开头（是不是把 @handle 填进来了？）")
+        if not name:
+            name = handle.lstrip("@") or url  # 名称留空则用 handle 兜底
+        key = channel_id or (handle or url).lower()
+        if key in seen_yt:
+            raise ValueError(f"YouTube 频道重复：{name}")
+        seen_yt.add(key)
+        note = _clean_str(item.get("note"))
+        entry = {"name": name}
+        if handle:
+            entry["handle"] = handle
+        if url:
+            entry["url"] = url
+        if channel_id:
+            entry["channel_id"] = channel_id
+        entry["enabled"] = bool(item.get("enabled", True))
+        if note:
+            entry["note"] = note
+        new_yt.append(entry)
+    cfg["youtube_channels"] = new_yt
 
     return cfg
 
@@ -378,6 +419,7 @@ PAGE_HTML = r"""<!doctype html>
       <label class="toggle"><input id="grp_follow_builders" type="checkbox"> follow-builders feed（X / 播客 / 博客）</label>
       <label class="toggle"><input id="grp_web_newsletters" type="checkbox"> RSS/网页订阅简报</label>
       <label class="toggle"><input id="grp_gmail_newsletters" type="checkbox"> Gmail 订阅源</label>
+      <label class="toggle"><input id="grp_youtube_channels" type="checkbox"> YouTube 频道（深度抓取）</label>
     </div>
   </section>
 
@@ -393,6 +435,13 @@ PAGE_HTML = r"""<!doctype html>
     <p class="hint">无法直接从 RSS/网页抓、只能走邮箱的源（如 Every）。匹配规则形如 <code>from:hello@every.to</code>。</p>
     <div id="senders"></div>
     <button class="btn small addbtn" onclick="addSender()">＋ 新增 Gmail 源</button>
+  </section>
+
+  <section>
+    <h2>YouTube 频道（深度抓取）</h2>
+    <p class="hint">这里决定<b>抓哪些 YouTube 频道</b>；整集转写/深度提取由另一条 pipeline 读本清单完成（只处理已启用的）。用 <code>handle（@xxx）</code>或频道 <code>url</code> 标识，<code>channel_id（UC…）</code>可选、更稳。深度内容不走 RSS。</p>
+    <div id="youtube"></div>
+    <button class="btn small addbtn" onclick="addYt()">＋ 新增 YouTube 频道</button>
   </section>
 
   <section>
@@ -479,6 +528,27 @@ function themeCard(t){
 }
 function addTheme(){ $('themes').appendChild(themeCard()); }
 
+function ytCard(y){
+  y = y || {name:'', handle:'', url:'', channel_id:'', enabled:true, note:''};
+  const el = document.createElement('div'); el.className = 'card yt';
+  el.innerHTML = `
+    <div class="top">
+      <label class="toggle"><input type="checkbox" class="y_enabled" ${y.enabled!==false?'checked':''}> 启用</label>
+      <button class="btn small danger" onclick="this.closest('.card').remove()">删除</button>
+    </div>
+    <div class="grid">
+      <div><label>名称</label><input type="text" class="y_name" value="${esc(y.name)}"></div>
+      <div><label>handle（@xxx）</label><input type="text" class="y_handle" value="${esc(y.handle)}" placeholder="@AndrejKarpathy"></div>
+      <div><label>url（频道地址，可留空自动补）</label><input type="text" class="y_url" value="${esc(y.url)}" placeholder="https://www.youtube.com/@..."></div>
+    </div>
+    <div class="grid2">
+      <div><label>channel_id（UC…，可选、更稳）</label><input type="text" class="y_cid" value="${esc(y.channel_id)}" placeholder="UC..."></div>
+      <div><label>备注 note（可空）</label><input type="text" class="y_note" value="${esc(y.note)}"></div>
+    </div>`;
+  return el;
+}
+function addYt(){ $('youtube').appendChild(ytCard()); }
+
 function render(cfg){
   CFG = cfg;
   $('deliveryTime').value = cfg.deliveryTime || '';
@@ -487,6 +557,7 @@ function render(cfg){
   $('grp_follow_builders').checked = (src.follow_builders||{}).enabled !== false;
   $('grp_web_newsletters').checked = (src.web_newsletters||{}).enabled !== false;
   $('grp_gmail_newsletters').checked = (src.gmail_newsletters||{}).enabled !== false;
+  $('grp_youtube_channels').checked = (src.youtube_channels||{}).enabled !== false;
 
   const ch = $('channels'); ch.innerHTML = '';
   (cfg.web_newsletters||[]).forEach(c => ch.appendChild(channelCard(c)));
@@ -496,6 +567,9 @@ function render(cfg){
 
   const th = $('themes'); th.innerHTML = '';
   ((cfg.themes_taxonomy||{}).candidates||[]).forEach(t => th.appendChild(themeCard(t)));
+
+  const yt = $('youtube'); yt.innerHTML = '';
+  (cfg.youtube_channels||[]).forEach(y => yt.appendChild(ytCard(y)));
 }
 
 function collect(){
@@ -517,6 +591,14 @@ function collect(){
     title: el.querySelector('.t_title').value,
     hint: el.querySelector('.t_hint').value,
   }));
+  const youtube = [...document.querySelectorAll('#youtube .yt')].map(el => ({
+    enabled: el.querySelector('.y_enabled').checked,
+    name: el.querySelector('.y_name').value,
+    handle: el.querySelector('.y_handle').value,
+    url: el.querySelector('.y_url').value,
+    channel_id: el.querySelector('.y_cid').value,
+    note: el.querySelector('.y_note').value,
+  }));
   return {
     deliveryTime: $('deliveryTime').value,
     lookbackHours: $('lookbackHours').value,
@@ -524,10 +606,12 @@ function collect(){
       follow_builders: $('grp_follow_builders').checked,
       web_newsletters: $('grp_web_newsletters').checked,
       gmail_newsletters: $('grp_gmail_newsletters').checked,
+      youtube_channels: $('grp_youtube_channels').checked,
     },
     web_newsletters: channels,
     gmail_senders: senders,
     themes: themes,
+    youtube_channels: youtube,
   };
 }
 

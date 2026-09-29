@@ -26,6 +26,11 @@
         { "name": "Every", "match": "from:hello@every.to", "note": "Every（Dan Shipper）；多为付费内容，网页抓不到，需走邮件。其 AI & I 播客已在 source 1。" },
         { "name": "AI Valley", "match": "from:aivalley@mail.beehiiv.com", "note": "备选：若 beehiiv 网页结构变动导致直取失败，可回退邮件。" }
       ]
+    },
+    "youtube_channels": {
+      "enabled": true,
+      "how": "深度抓取控制面：要抓哪些 YouTube 频道的清单在下方顶层 youtube_channels[]（由后台 scripts/admin.py 管理）；真正的整集转写/深度提取由另一条 pipeline 消费该清单完成。",
+      "note": "频道用 handle（@xxx）或频道 URL 标识，channel_id（UC… 开头）可选、更稳；深度内容不走 RSS。enabled:false 的频道 pipeline 应跳过。"
     }
   },
 
@@ -41,6 +46,14 @@
       "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。" },
     { "name": "Every", "enabled": false, "method": "rss", "url": "https://every.to/feed.xml",
       "note": "禁用：every.to 付费墙、无公开 feed（feed.xml 404），脚本抓不到正文。其 AI & I 播客由 source 1 覆盖；要全文请保留 Every 邮件、走 gmail_newsletters。" }
+  ],
+
+  "_youtube_channels_comment": "【深度抓取契约·唯一真源】要抓哪些 YouTube 频道就在这里增删/启停（后台 scripts/admin.py 图形化管理）。另一条深度 pipeline 读本数组、只处理 enabled:true 的频道。每条：name / handle(@xxx) / url / channel_id(UC…,可选) / enabled / note；标识 handle 或 url 至少有一个。",
+  "youtube_channels": [
+    { "name": "Andrej Karpathy", "handle": "@AndrejKarpathy", "url": "https://www.youtube.com/@AndrejKarpathy", "channel_id": "", "enabled": true,
+      "note": "示例：LLM 深度讲解。channel_id 留空也行；需要时到频道页源码搜 channelId 补上 UC… 那串。" },
+    { "name": "Lex Fridman", "handle": "@lexfridman", "url": "https://www.youtube.com/@lexfridman", "channel_id": "", "enabled": false,
+      "note": "示例（默认停用）：长访谈，含大量 AI 话题；按需在后台启用。" }
   ],
 
   "themes_taxonomy": {
