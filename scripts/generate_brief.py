@@ -79,6 +79,9 @@ MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
 # 口播稿是 15–30 分钟长稿（4500~7000 中文字）。16000 是该模型已验证可用的输出上限；
 # 设太高（如 22000）可能超过模型 max_output_tokens 触发 400。7000 字 ≈ 1.4 万 token，够用。
 PODCAST_MAX_TOKENS = int(os.environ.get("PODCAST_MAX_TOKENS") or "16000")
+# 英文翻译输出体量与中文 digest 网页字段相当，16000 够用。DAILY_AI_TRANSLATE=0 可关掉双语。
+TRANSLATE_MAX_TOKENS = int(os.environ.get("TRANSLATE_MAX_TOKENS") or "16000")
+TRANSLATE_ENABLED = (os.environ.get("DAILY_AI_TRANSLATE") or "1").strip() not in ("0", "false", "no", "")
 OPENAI_TIMEOUT = float(os.environ.get("OPENAI_TIMEOUT", "90"))
 OPENAI_RETRIES = int(os.environ.get("OPENAI_RETRIES", "3"))
 
@@ -317,6 +320,78 @@ def narration_prompt(digest):
 
 
 # ─────────────────────────────────────────────────────────
+# 英文翻译（网页双语版）：把中文 digest 的「网页可见字段」译成英文，回填内联 _en 字段
+# ─────────────────────────────────────────────────────────
+def _slim_for_translation(digest):
+    """只挑出要翻译的字段喂给模型（其余如 podcast/wechat/url/source 不翻，减小 prompt）。"""
+    themes = []
+    for t in digest.get("themes", []):
+        themes.append({
+            "title": t.get("title", ""),
+            "lead": t.get("lead", ""),
+            "analysis": t.get("analysis", ""),
+            "items": [{"title": it.get("title", ""), "summary": it.get("summary", ""),
+                       "tag": it.get("tag", "")} for it in t.get("items", [])],
+        })
+    return {
+        "headline": digest.get("headline", ""),
+        "subhead": digest.get("subhead", ""),
+        "tldr": digest.get("tldr", ""),
+        "sources_note": digest.get("sources_note", ""),
+        "themes": themes,
+        "keywords": [{"term": k.get("term", ""), "desc": k.get("desc", "")}
+                     for k in digest.get("keywords", [])],
+        "watchlist": list(digest.get("watchlist", []) or []),
+    }
+
+
+def translate_prompt(digest):
+    rules = load_prompt("translate-digest.md")
+    slim = _slim_for_translation(digest)
+    return (
+        f"{rules}\n\n========\n下面是今天的中文 digest（只含要翻译的网页字段）。请按上面第一节铁律翻译，"
+        f"**只返回第四节「机器返回契约」里的那个镜像 JSON 对象**（数组顺序与数量必须与输入完全一致，"
+        f"不要任何 JSON 以外的文字或 markdown 围栏）：\n\n{json.dumps(slim, ensure_ascii=False)}"
+    )
+
+
+def merge_translation(digest, tr):
+    """把模型返回的镜像 JSON 按下标对齐合并成内联 _en 字段（缺失/越界安全跳过）。"""
+    for k in ("headline_en", "subhead_en", "tldr_en", "sources_note_en"):
+        v = tr.get(k)
+        if v:
+            digest[k] = v
+    themes_en = tr.get("themes_en") or []
+    for i, t in enumerate(digest.get("themes", [])):
+        if i >= len(themes_en):
+            break
+        te = themes_en[i] or {}
+        for k in ("title_en", "lead_en", "analysis_en"):
+            if te.get(k):
+                t[k] = te[k]
+        items_en = te.get("items_en") or []
+        for j, it in enumerate(t.get("items", [])):
+            if j >= len(items_en):
+                break
+            ie = items_en[j] or {}
+            for k in ("title_en", "summary_en", "tag_en"):
+                if ie.get(k):
+                    it[k] = ie[k]
+    kws_en = tr.get("keywords_en") or []
+    for i, kw in enumerate(digest.get("keywords", [])):
+        if i >= len(kws_en):
+            break
+        ke = kws_en[i] or {}
+        for k in ("term_en", "desc_en"):
+            if ke.get(k):
+                kw[k] = ke[k]
+    wl_en = tr.get("watchlist_en")
+    if isinstance(wl_en, list) and any((x or "").strip() for x in wl_en):
+        digest["watchlist_en"] = wl_en
+    return digest
+
+
+# ─────────────────────────────────────────────────────────
 # OpenAI 调用 + JSON 提取
 # ─────────────────────────────────────────────────────────
 _USAGE_LOG = []  # [{label, input, output, total}]，跑完打印汇总，方便估算每期实际花费
@@ -449,13 +524,29 @@ def main():
             script = expanded
     digest["podcast"]["script"] = script
 
+    # 英文翻译（网页双语版）：失败/关闭时降级为仅中文版，绝不因此中断出刊。
+    if TRANSLATE_ENABLED:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 翻译网页英文版…")
+        try:
+            tr = extract_json(call_openai(translate_prompt(digest), TRANSLATE_MAX_TOKENS, label="translate"))
+            merge_translation(digest, tr)
+            if (digest.get("headline_en") or "").strip():
+                print("  ✓ 英文版字段已合并（build_site 会另出 .en.html）")
+            else:
+                print("  英文翻译未产出 headline_en → 本期仅出中文版", file=sys.stderr)
+        except Exception as e:  # 翻译是增值步骤，任何失败都不该毁掉整期
+            print(f"  英文翻译失败，降级为仅中文版（不影响出刊）：{e}", file=sys.stderr)
+    else:
+        print("  已关闭英文翻译（DAILY_AI_TRANSLATE=0）→ 仅出中文版", file=sys.stderr)
+
     os.makedirs(DATA, exist_ok=True)
     out = os.path.join(DATA, f"digest_{today}.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
     n_items = sum(len(t.get("items", [])) for t in digest.get("themes", []))
+    en_flag = " · 含英文版" if (digest.get("headline_en") or "").strip() else ""
     print(f"✓ 生成完成：{out} · {len(digest.get('themes',[]))} 专题 · {n_items} 条 · "
-          f"口播 {len(digest['podcast']['script'])} 字")
+          f"口播 {len(digest['podcast']['script'])} 字{en_flag}")
     print_usage_summary()
 
     gh = os.environ.get("GITHUB_OUTPUT")

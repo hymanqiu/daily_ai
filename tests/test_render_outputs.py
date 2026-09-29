@@ -30,7 +30,7 @@ OLD = json.load(io.open(_ROOT + "/data/digest_2026-09-29.json", encoding="utf-8"
 
 # ── 1. 向后兼容：旧 digest（没有 video_updates）────────────────
 print("1. 旧 digest 向后兼容")
-check("build_site: 空串不留空壳", BS.render_video_updates(OLD) == "")
+check("build_site: 空串不留空壳", BS.render_video_updates(OLD, "zh") == "")
 html_old = BS.render_page(OLD, OLD["date"])
 check("build_site: 整页照常渲染", "<html" in html_old and len(html_old) > 5000, len(html_old))
 mail_old = SE.render_email(OLD, "https://ai.example.com")
@@ -48,8 +48,9 @@ NEW["video_updates"] = [
      "published": "2026-09-29T09:00:00+00:00", "has_transcript": False},
     {"channel": "坏数据", "title": "没有链接", "url": "", "has_transcript": True},
 ]
-blk = BS.render_video_updates(NEW)
-check("统计只算有链接的（3 条里 2 条）", "📺 今日频道更新 · 2 条" in blk, blk[:80])
+blk = BS.render_video_updates(NEW, "zh")
+# 网页版双语化后去掉了量词「条」（英文页不通），邮件/微信仍是中文单语、保留「条」
+check("统计只算有链接的（3 条里 2 条）", "📺 今日频道更新 · 2" in blk, blk[:80])
 check("无链接条目被丢弃", "没有链接" not in blk)
 check("频道名徽标在", 'class="ch">Anthropic<' in blk)
 check("链接可点", 'href="https://www.youtube.com/watch?v=AAAAAAAAAAA"' in blk)
@@ -66,6 +67,18 @@ check("邮件里也有", "📺 今日频道更新 · 2 条" in mail_new)
 check("邮件里 XSS 也被转义", "<script>alert" not in mail_new)
 
 # ── 3. YouTube 来源徽标 ───────────────────────────────────────
+print("2.5 双语：视频标题不翻译，只本地化标题栏与标注")
+zh = BS.render_video_updates(NEW, "zh")
+en = BS.render_video_updates(NEW, "en")
+check("中文页用中文标题栏", "📺 今日频道更新" in zh)
+check("英文页用英文标题栏", "📺 Channel updates today" in en, en[:90])
+check("中文页的无字幕标注是中文", "仅据标题/简介" in zh)
+check("英文页的无字幕标注是英文", "no transcript" in en and "仅据标题/简介" not in en)
+check("视频标题两版一致（是 YouTube 原始标题，不该翻译）",
+      "Claude & agents" in zh and "Claude & agents" in en or
+      ("&lt;script&gt;" in zh and "&lt;script&gt;" in en))
+check("英文页同样只算有链接的 2 条", "· 2" in en, en[:90])
+
 print("3. 来源徽标")
 check("src_class('YouTube')", BS.src_class("YouTube") == "youtube")
 check("src_class 大小写无关", BS.src_class("youtube") == "youtube")

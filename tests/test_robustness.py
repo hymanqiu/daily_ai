@@ -39,8 +39,11 @@ check("刚启动时未超预算", Y._past_deadline() is False)
 out = json.loads(subprocess.run([sys.executable, "scripts/fetch_youtube.py", "--deadline-seconds", "0"],
                                 capture_output=True, text=True, timeout=120).stdout)
 check("--deadline-seconds 0 时立刻收手", out["hitDeadline"] is True, out.get("hitDeadline"))
+_n_enabled = sum(1 for c in json.load(io.open("config/sources.json", encoding="utf-8"))
+                 ["youtube_channels"] if c.get("name") and c.get("enabled", True))
 check("超预算的频道进 errors 而非静默消失（且早于 resolve 的网络请求）",
-      all("时间预算" in e for e in out["errors"]) and len(out["errors"]) == 6, out["errors"][:2])
+      all("时间预算" in e for e in out["errors"]) and len(out["errors"]) == _n_enabled,
+      f'{len(out["errors"])} 条 errors，配置里启用 {_n_enabled} 个频道')
 check("输出带 elapsedSeconds 便于看日志", "elapsedSeconds" in out)
 
 print("C2 · lookback 语义：三路窗口必须一致")

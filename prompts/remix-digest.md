@@ -87,6 +87,7 @@
 ```
 
 - `source` 用这些标签之一，页面会给对应颜色徽标：`AINews` / `Latent Space` / `AI Valley` / `X` / `Podcast` / `Blog` / `YouTube`。
+- **英文版**：这一步只写中文。网页的中英双语由**下一步翻译**（`prompts/translate-digest.md`）为网页可见字段补内联 `_en` 字段——本步不用管。
 - `video_updates`（末尾那份「📺 今日频道更新」清单）分两种情况，**取决于谁在执行这份提示**：
   - **无人值守版**（`generate_brief.py` 调 API）：**不要输出这个字段**——脚本会用抓到的元数据直接回填，
     即使你输出了也会被覆盖。你只管把视频内容并进上面的专题。

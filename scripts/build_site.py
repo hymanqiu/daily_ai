@@ -8,11 +8,22 @@ AI内参日报 · 归档站构建脚本（结构化 JSON → 杂志风 HTML + �
   - 当日内容是变量，由编排者（Claude）产出一个结构化 digest JSON 喂进来；
   - 脚本把 JSON 渲染成与昨天一模一样视觉规范的页面，杜绝「风格漂移」。
 
+中英双语（长期功能）：
+  - 同一套锁死 CSS，只切换文案。digest JSON 里为「网页可见字段」新增内联 `_en`
+    兄弟字段（headline_en / subhead_en / tldr_en / themes[].{title_en,lead_en,
+    analysis_en} / items[].{title_en,summary_en,tag_en} / keywords[].{term_en,
+    desc_en} / watchlist_en / sources_note_en），由编排者/翻译步骤回填。
+  - 每期渲染两页：中文 `digest_<slug>.html`（路径不变，老链接照常）+ 英文
+    `digest_<slug>.en.html`；两页顶部互相切换。英文页不含口播播放器/文字稿
+    （那是中文单人口播音频）。
+  - 缺 `_en` 字段（老 digest）→ 只出中文页，完全向后兼容。
+
 输入：data/digest_YYYY-MM-DD.json（schema 见下方 DIGEST_SCHEMA 注释）
 产出：
-  1. site/digests/digest_YYYY-MM-DD.html   单日永久页（含专题、音频播放器、口播稿）
-  2. site/manifest.json                    归档清单（标题/摘要/路径/音频）
-  3. site/index.html                       按月分组的历史索引
+  1. site/digests/digest_YYYY-MM-DD.html      中文单日永久页（专题、音频播放器、口播稿）
+  1b.site/digests/digest_YYYY-MM-DD.en.html   英文单日永久页（有 _en 字段时才出）
+  2. site/manifest.json                        归档清单（标题/摘要/路径/音频，含英文版路径）
+  3. site/index.html / site/index.en.html      按月分组的中/英历史索引
 
 纯静态、零后端；Vercel / GitHub Pages / 本地 file:// 均可直接打开。
 
@@ -27,37 +38,49 @@ DIGEST_SCHEMA（编排者必须按此产出；build_audio.py 也消费同一文�
   "date": "2026-06-23",                 # 必填，ISO 日期
   "edition": "",                        # 可选："" / "morning" / "weekly"
   "headline": "主标题（一行抓住今天的主线）",
+  "headline_en": "English headline",    # 可选：网页英文版；缺省则不出英文页
   "subhead": "副标题（补充一层，可空）",
+  "subhead_en": "English subhead",      # 可选
   "tldr": "今日一句话：3-4 句话讲清今天 AI 圈最值得知道的事。"
           "可用 <span class='hl'>高亮</span> 标重点。",
+  "tldr_en": "English TL;DR（同样可用 hl / hl-d 高亮）",   # 可选
   "sources_note": "follow-builders feed · AINews · Latent Space · AI Valley · YouTube",
+  "sources_note_en": "follow-builders feed · AINews · Latent Space · AI Valley",  # 可选
   "themes": [                           # 1~6 个专题，按重要性排序
     {
-      "emoji": "🚀",
+      "emoji": "🚀",                    # 中英共用，不翻译
       "title": "模型与发布",
+      "title_en": "Models & Releases",  # 可选
       "lead": "一句话点出本专题今天的看点（可空）",
+      "lead_en": "English lead（可空）",  # 可选
       "items": [
         {
           "title": "条目标题",
+          "title_en": "English item title",   # 可选
           "summary": "一段通俗易懂的总结，讲清是什么 + 为什么有意思。",
-          "source": "AINews",          # 来源标签：AINews / Latent Space / AI Valley / X / Podcast / Blog / YouTube
+          "summary_en": "English summary",     # 可选
+          "source": "AINews",          # 来源标签：AINews / Latent Space / AI Valley / X / Podcast / Blog / YouTube（不翻译）
           "url": "https://...",         # 必填，溯源链接（无链接的条目不要收录）
-          "tag": "发布"                 # 可选，小标签
+          "tag": "发布",                # 可选，小标签
+          "tag_en": "Launch"            # 可选
         }
       ],
-      "analysis": "🔍 深度解读：把这个专题串成一条逻辑，讲清它意味着什么（可空但强烈建议保留）"
+      "analysis": "🔍 深度解读：把这个专题串成一条逻辑，讲清它意味着什么（可空但强烈建议保留）",
+      "analysis_en": "🔍 Analysis: English deep-dive"   # 可选
     }
   ],
   "keywords": [                         # 3 个本期关键词
-    {"term": "关键词", "desc": "一句话解释"}
+    {"term": "关键词", "desc": "一句话解释",
+     "term_en": "keyword", "desc_en": "one-line English explanation"}  # _en 可选
   ],
   "watchlist": ["值得继续观察的点1", "点2"],   # 可空；是「观察坐标」非「预测」
+  "watchlist_en": ["Worth watching 1", "2"],  # 可选，与 watchlist 一一对应
   "video_updates": [                    # 可空；订阅的 YouTube 频道当天更新，由 generate_brief.py
-    {"channel": "Anthropic",            # 从 feed 元数据直接回填，不经过 LLM
+    {"channel": "Anthropic",            # 从 feed 元数据直接回填，不经过 LLM。标题不翻译（是原始标题）
      "title": "视频标题", "url": "https://www.youtube.com/watch?v=...",
      "published": "2026-09-29T10:00:00+00:00", "has_transcript": true}
   ],
-  "podcast": {                          # build_audio.py 负责回填 audio/duration
+  "podcast": {                          # build_audio.py 负责回填 audio/duration（中文口播，英文页不展示）
     "script": "单人口播稿全文（纯文本，TTS 用）",
     "audio": "digest_2026-06-23.mp3",
     "duration_hms": "00:06:12"
@@ -79,12 +102,25 @@ DIGESTS_SUBDIR = "digests"
 AUDIO_SUBDIR = "audio"
 MANIFEST_NAME = "manifest.json"
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+WEEKDAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+WEEKDAYS_EN_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June",
+             "July", "August", "September", "October", "November", "December"]
 EDITION_LABEL = {"": "", "morning": "早报", "weekly": "周报", "evening": "晚报"}
+EDITION_LABEL_EN = {"": "", "morning": "Morning", "weekly": "Weekly", "evening": "Evening"}
+
+# 语言：中文页文件名不变（老链接照常），英文页加 .en 后缀
+LANGS = ("zh", "en")
+
+
+def is_en(lang):
+    return lang == "en"
 
 # ════════════════════════════════════════════════════════════════════════
 # 视觉规范（锁死，勿改）—— 在 daily-stock 杂志风基础上为「专题式 AI 日报」调整：
 #   保留：报头双线 / 衬线大标题 / 今日速读深色卡 / 🔍 金色虚线解读框 / 关键词条 / 脚注配色
 #   新增：专题卡（.theme）、条目卡（.item）含来源徽标、音频播放器（.player）
+#   双语：`今日速读` 角标改用 CSS 变量 --tldr-label，英文页覆盖成 "TODAY IN BRIEF"
 # ════════════════════════════════════════════════════════════════════════
 PAGE_CSS = """
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
@@ -93,6 +129,7 @@ PAGE_CSS = """
     --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
     --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
     --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
   }
   *{box-sizing:border-box;}
   body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
@@ -108,7 +145,7 @@ PAGE_CSS = """
   .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
 
   .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
-  .tldr::before{ content:"今日速读"; position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
   .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
   .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
   .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
@@ -164,73 +201,129 @@ PAGE_CSS = """
   .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
   .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
 
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
   footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
   details.transcript{ margin:18px 0; }
   details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
   details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
 """
 
-DISCLAIMER_HTML = ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。'
-                   '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。')
-
-INDEX_TEMPLATE = """<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="favicon.png">
-<title>AI内参日报 · 历史归档</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
-  :root{--ink:#14110f;--paper:#f7f4ee;--paper-deep:#efe9df;--accent:#3b5bdb;--gold:#b8862f;--rule:#d8d0c2;--muted:#6f675c;--navy:#1c2b3a;}
-  *{box-sizing:border-box;}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 26px 90px;}
-  header.mast{border-bottom:3px double var(--ink);padding:40px 0 20px;margin-bottom:10px;}
-  .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);font-weight:700;}
-  h1{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(30px,5vw,46px);margin:8px 0 12px;letter-spacing:-.5px;}
-  .intro{color:var(--muted);font-size:14.5px;max-width:60ch;margin:0;}
-  .meta{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--rule);padding-top:12px;}
-  section.month{margin:34px 0 0;}
-  section.month>h2{font-family:'Spline Sans Mono',monospace;font-size:22px;color:var(--ink);margin:0 0 12px;border-bottom:1px solid var(--rule);padding-bottom:6px;}
-  ul.list{list-style:none;margin:0;padding:0;}
-  ul.list li{margin:0 0 10px;}
-  ul.list a{display:block;text-decoration:none;color:inherit;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--navy);border-radius:10px;padding:14px 18px;transition:border-color .15s,transform .15s;}
-  ul.list a:hover{border-left-color:var(--gold);transform:translateX(2px);}
-  .d{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:700;color:var(--gold);}
-  .au{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--accent);margin-left:8px;}
-  .t{display:block;font-family:'Noto Serif SC',serif;font-size:18px;font-weight:700;margin:3px 0 5px;line-height:1.35;}
-  .s{display:block;font-size:13.5px;color:#55504a;line-height:1.6;}
-  .empty{color:var(--muted);margin:40px 0;font-size:15px;}
-  footer{margin-top:54px;padding-top:18px;border-top:3px double var(--ink);font-size:12px;color:var(--muted);font-family:'Spline Sans Mono',monospace;line-height:1.7;}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="mast">
-    <div class="kicker">AI内参日报 · NeuronX</div>
-    <h1>AI内参日报 · 历史归档</h1>
-    <p class="intro">每天一份 AI 圈要闻：来自顶尖 builder 的 X 动态、AI 播客，以及 AINews / Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写，并配一段单人口播。下方按日期收录全部历史，点击任意一天查看当日完整内容。</p>
-    <div class="meta">共 {{COUNT}} 期 · 最近更新 {{UPDATED}}</div>
-  </header>
-  {{BODY}}
-  <footer>AI内参日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
-</div>
-</body>
-</html>
-"""
+# ════════════════════════════════════════════════════════════════════════
+# i18n 文案表（只切文字，不动设计）
+# ════════════════════════════════════════════════════════════════════════
+UI = {
+    "zh": {
+        "html_lang": "zh",
+        "og_locale": "zh_CN",
+        "brand_kicker": "AI内参日报 · NeuronX",
+        "tldr_css_label": "今日速读",
+        "tldr_h2": "今日一句话",
+        "sources_prefix": "来源 · ",
+        "format_meta": "形式 · <b>专题归类 + 单人口播</b>",
+        "back": "← 返回历史归档",
+        "lang_switch": "English",           # 指向另一语言的链接文字
+        "read_more": "读原文 →",
+        "keywords_title": "本期三关键词",
+        "watch_title": "值得继续观察（观察坐标，非预测、非建议）",
+        "videos_title": "📺 今日频道更新",
+        "videos_nosub": "（未取到字幕，仅据标题/简介）",
+        "audio_title": "听今天这一期",
+        "audio_meta": "单人口播",
+        "transcript_summary": "展开口播文字稿",
+        "disclaimer": ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。'
+                       '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。'),
+        "footer_suffix": "公开信息梳理 · 每条均附原始链接，请以原文为准",
+        "page_title": "AI内参日报",
+        # 索引页
+        "index_title": "AI内参日报 · 历史归档",
+        "index_h1": "AI内参日报 · 历史归档",
+        "index_intro": ("每天一份 AI 圈要闻：来自顶尖 builder 的 X 动态、AI 播客，以及 AINews / "
+                        "Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写，并配一段单人口播。"
+                        "下方按日期收录全部历史，点击任意一天查看当日完整内容。"),
+        "index_meta": "共 {count} 期 · 最近更新 {updated}",
+        "index_footer": "AI内参日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准",
+        "index_empty": "暂无归档，第一期生成后这里会自动出现。",
+        "index_audio_chip": "🎧 有音频",
+    },
+    "en": {
+        "html_lang": "en",
+        "og_locale": "en_US",
+        "brand_kicker": "NeuronX · AI Daily",
+        "tldr_css_label": "TODAY IN BRIEF",
+        "tldr_h2": "In one paragraph",
+        "sources_prefix": "Sources · ",
+        "format_meta": "Format · <b>Themed digest</b>",
+        "back": "← Back to archive",
+        "lang_switch": "中文",
+        "read_more": "Read original →",
+        "keywords_title": "Key terms this issue",
+        "watch_title": "Worth watching (reference points, not predictions or advice)",
+        "videos_title": "📺 Channel updates today",
+        "videos_nosub": "(no transcript; title and description only)",
+        "audio_title": "",
+        "audio_meta": "",
+        "transcript_summary": "",
+        "disclaimer": ('<b>About this issue:</b> This brief is automatically compiled, grouped and rewritten '
+                       'from public sources (X / podcasts / blogs and newsletters). Every item links to its '
+                       'original source — please defer to the original; AI rewriting may contain errors, and '
+                       'corrections against the source are welcome.'),
+        "footer_suffix": "Compiled from public sources · every item links to its original — please defer to the source",
+        "page_title": "NeuronX AI Daily",
+        # 索引页
+        "index_title": "NeuronX AI Daily · Archive",
+        "index_h1": "NeuronX AI Daily · Archive",
+        "index_intro": ("A daily brief on AI: posts from top builders on X, AI podcasts, and newsletters such as "
+                        "AINews / Latent Space / AI Valley — automatically grouped by theme and rewritten in plain "
+                        "language. All past issues are listed below by date; click any day for the full issue."),
+        "index_meta": "{count} {issue_word} · last updated {updated}",
+        "index_footer": "NeuronX AI Daily · compiled from public sources · every item links to its original",
+        "index_empty": "No issues archived yet. The first English issue will appear here once generated.",
+        "index_audio_chip": "🎧 audio",
+    },
+}
 
 
 # ════════════════════════════════════════════════════════════════════════
 # 小工具
 # ════════════════════════════════════════════════════════════════════════
-def weekday_cn(date_iso):
+def weekday_idx(date_iso):
     y, m, d = map(int, date_iso.split("-"))
-    return WEEKDAYS[datetime.date(y, m, d).weekday()]
+    return datetime.date(y, m, d).weekday()
+
+
+def weekday_cn(date_iso):
+    return WEEKDAYS[weekday_idx(date_iso)]
+
+
+def date_display(date_iso, lang):
+    """当日日期的显示串：中文 2026年9月29日，英文 September 29, 2026。"""
+    y, m, d = map(int, date_iso.split("-"))
+    if is_en(lang):
+        return f"{MONTHS_EN[m - 1]} {d}, {y}"
+    return f"{y}年{m}月{d}日"
 
 
 def esc(s):
     return html.escape(str(s or ""), quote=True)
+
+
+def pick(obj, key, lang):
+    """取字段：英文页优先取 <key>_en，缺省（None/""/[]）回退中文 <key>。"""
+    if is_en(lang):
+        v = obj.get(f"{key}_en")
+        if v not in (None, "", []):
+            return v
+    return obj.get(key)
+
+
+def has_english(digest):
+    """digest 是否带英文网页内容（以 headline_en 为锚，两条生成路径都会回填它）。"""
+    return bool((digest.get("headline_en") or "").strip())
 
 
 # 允许在 summary / analysis / tldr 里保留的少量行内排版标签（其余一律转义）。
@@ -278,18 +371,38 @@ def digest_path_for(date_iso, edition=""):
     return slug
 
 
+def digest_filename(slug, lang):
+    """中文页 digest_<slug>.html（路径不变），英文页 digest_<slug>.en.html。"""
+    return f"digest_{slug}.en.html" if is_en(lang) else f"digest_{slug}.html"
+
+
+def index_filename(lang):
+    return "index.en.html" if is_en(lang) else "index.html"
+
+
+def _remove_if_exists(path, label="旧文件"):
+    """best-effort 删除一个残留产物（如降级后不再产出的英文页/英文索引）；失败仅提示不中断。"""
+    if os.path.exists(path):
+        try:
+            os.remove(path)
+            print(f"  已删除{label}：{os.path.basename(path)}", file=sys.stderr)
+        except OSError as e:
+            print(f"  提示：删除{label}失败（忽略）：{e}", file=sys.stderr)
+
+
 # ════════════════════════════════════════════════════════════════════════
 # 渲染单日页面
 # ════════════════════════════════════════════════════════════════════════
-def render_item(it):
-    title = esc(it.get("title", ""))
-    summary = safe_inline(it.get("summary", ""))  # 仅放行白名单行内标签，其余转义
-    url = it.get("url", "")
-    source = it.get("source", "")
-    tag = it.get("tag", "")
+def render_item(it, lang):
+    title = esc(pick(it, "title", lang))
+    summary = safe_inline(pick(it, "summary", lang))  # 仅放行白名单行内标签，其余转义
+    url = it.get("url", "")                            # 溯源链接，中英共用
+    source = it.get("source", "")                      # 来源标签，不翻译
+    tag = pick(it, "tag", lang)
     src_html = f'<span class="src {src_class(source)}">{esc(source)}</span>' if source else ""
     tag_html = f'<span class="tagchip">{esc(tag)}</span>' if tag else ""
-    more = f'<a class="more" href="{esc(url)}" target="_blank" rel="noopener">读原文 →</a>' if url else ""
+    more = (f'<a class="more" href="{esc(url)}" target="_blank" rel="noopener">{esc(UI[lang]["read_more"])}</a>'
+            if url else "")
     return (
         '<div class="item">'
         f'<div class="ihead">{src_html}<span class="it">{title}</span>{tag_html}</div>'
@@ -298,13 +411,13 @@ def render_item(it):
     )
 
 
-def render_theme(t):
-    emo = esc(t.get("emoji", "•"))
-    title = esc(t.get("title", "专题"))
-    lead = t.get("lead", "")
-    items = "".join(render_item(it) for it in t.get("items", []) if it.get("title"))
-    lead_html = f'<p class="sec-lead">{lead}</p>' if lead else ""
-    analysis = t.get("analysis", "")
+def render_theme(t, lang):
+    emo = esc(t.get("emoji", "•"))                     # emoji 中英共用
+    title = esc(pick(t, "title", lang) or "专题")
+    lead = pick(t, "lead", lang)
+    items = "".join(render_item(it, lang) for it in t.get("items", []) if it.get("title"))
+    lead_html = f'<p class="sec-lead">{esc(lead)}</p>' if lead else ""
+    analysis = pick(t, "analysis", lang)
     analysis_html = f'<div class="analysis"><p>{safe_inline(analysis)}</p></div>' if analysis else ""
     return (
         '<section class="theme">'
@@ -315,7 +428,10 @@ def render_theme(t):
     )
 
 
-def render_player(digest):
+def render_player(digest, lang):
+    # 口播是中文单人音频，英文页不展示
+    if is_en(lang):
+        return ""
     pod = digest.get("podcast") or {}
     audio = pod.get("audio")
     if not audio:
@@ -323,30 +439,34 @@ def render_player(digest):
     # 页面在 site/digests/ 下，音频在 site/audio/ 下 → 相对路径 ../audio/
     audio_rel = f"../{AUDIO_SUBDIR}/{audio}"
     dur = pod.get("duration_hms", "")
-    dur_html = f'<span class="pd">单人口播 · {esc(dur)}</span>' if dur else '<span class="pd">单人口播</span>'
+    meta = UI[lang]["audio_meta"]
+    dur_html = f'<span class="pd">{esc(meta)} · {esc(dur)}</span>' if dur else f'<span class="pd">{esc(meta)}</span>'
     return (
         '<div class="player">'
         '<span class="pico">🎧</span>'
-        f'<span class="pmeta"><span class="pt">听今天这一期</span><br>{dur_html}</span>'
+        f'<span class="pmeta"><span class="pt">{esc(UI[lang]["audio_title"])}</span><br>{dur_html}</span>'
         f'<audio controls preload="none" src="{esc(audio_rel)}"></audio>'
         '</div>'
     )
 
 
-def render_transcript(digest):
+def render_transcript(digest, lang):
+    # 口播文字稿是中文，英文页不展示
+    if is_en(lang):
+        return ""
     pod = digest.get("podcast") or {}
     script = pod.get("script", "")
     if not script:
         return ""
     return (
         '<details class="transcript">'
-        '<summary>展开口播文字稿</summary>'
+        f'<summary>{esc(UI[lang]["transcript_summary"])}</summary>'
         f'<div class="body">{esc(script)}</div>'
         '</details>'
     )
 
 
-def render_keywords(digest):
+def render_keywords(digest, lang):
     kws = digest.get("keywords") or []
     if not kws:
         return ""
@@ -355,92 +475,107 @@ def render_keywords(digest):
         cards.append(
             '<div class="kw">'
             f'<div class="n">KEYWORD {i:02d}</div>'
-            f'<div class="t">{esc(kw.get("term",""))}</div>'
-            f'<div class="d">{esc(kw.get("desc",""))}</div>'
+            f'<div class="t">{esc(pick(kw, "term", lang))}</div>'
+            f'<div class="d">{esc(pick(kw, "desc", lang))}</div>'
             '</div>'
         )
     return (
         '<section class="theme">'
-        '<h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2>'
+        f'<h2 class="sec"><span class="emo">🔑</span>{esc(UI[lang]["keywords_title"])}</h2>'
         '<div class="sec-rule"></div>'
         f'<div class="keyword-strip">{"".join(cards)}</div>'
         '</section>'
     )
 
 
-def render_watchlist(digest):
-    wl = digest.get("watchlist") or []
+def render_watchlist(digest, lang):
+    wl = pick(digest, "watchlist", lang) or []
     if not wl:
         return ""
     lis = "".join(f"<li>{esc(x)}</li>" for x in wl)
-    return f'<div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul>{lis}</ul></div>'
+    return f'<div class="watch"><b>{esc(UI[lang]["watch_title"])}</b><ul>{lis}</ul></div>'
 
 
-def render_video_updates(digest):
-    """末尾的「今日频道更新」清单：订阅频道当天发了什么，标题 + 原链接。
+def render_video_updates(digest, lang):
+    """末尾的「📺 今日频道更新」：订阅频道当天发了什么，标题 + 原链接。
 
-    数据由 generate_brief.py 从 YouTube feed 直接回填（不经过 LLM），所以这里只做转义和排版。
-    没订阅频道、或当天没有频道更新时返回空串——不留空壳区块。
-    旧的 digest（本字段出现之前生成的）自然走这条空分支，向后兼容。
+    数据由 generate_brief.py 从 YouTube feed 直接回填（不经过 LLM），所以这里只做转义排版。
+    **视频标题不翻译**——那是 YouTube 上的原始标题，改写它等于伪造出处；英文页只本地化
+    标题栏和「没取到字幕」那句标注。所以这里不走 pick()。
+    没订阅频道、当天没更新、或旧 digest 没这个字段时返回空串，不留空壳区块。
     """
     vids = digest.get("video_updates") or []
-    if not vids:
-        return ""
     lis = []
     for v in vids:
         url, title = v.get("url", ""), v.get("title", "")
         if not url or not title:
             continue                       # 铁律 B：没链接不展示
-        # 没取到字幕的视频，日报正文里可能没怎么展开（甚至没收录），这里标一下，
-        # 免得读者以为「上面没提 = 不重要」。
-        note = "" if v.get("has_transcript") else '<span class="no-sub">（未取到字幕，仅据标题/简介）</span>'
+        note = "" if v.get("has_transcript") else (
+            f'<span class="no-sub">{esc(UI[lang]["videos_nosub"])}</span>')
         lis.append(f'<li><span class="ch">{esc(v.get("channel", ""))}</span>'
                    f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(title)}</a>{note}</li>')
     if not lis:
         return ""
-    return (f'<div class="vids"><b>📺 今日频道更新 · {len(lis)} 条</b>'
+    return (f'<div class="vids"><b>{esc(UI[lang]["videos_title"])} · {len(lis)}</b>'
             f'<ul>{"".join(lis)}</ul></div>')
 
 
-def render_page(digest, slug, site_base=None):
+def render_topbar(slug, lang, has_other):
+    """顶部导航：返回归档 + （另一语言存在时）语言切换。"""
+    ui = UI[lang]
+    back = f'<a href="../{index_filename(lang)}">{esc(ui["back"])}</a>'
+    lang_html = ""
+    if has_other:
+        other = "en" if lang == "zh" else "zh"
+        other_file = digest_filename(slug, other)
+        lang_html = f'<span class="langswitch"><a href="{esc(other_file)}">{esc(ui["lang_switch"])}</a></span>'
+    return f'<div class="topbar">{back}{lang_html}</div>'
+
+
+def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
+    ui = UI[lang]
     date_iso = digest.get("date") or ""
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso):
         raise ValueError(f"digest 的 date 非法或缺失：{date_iso!r}（应为 YYYY-MM-DD）")
     edition = digest.get("edition", "")
-    ed_label = EDITION_LABEL.get(edition, edition)
-    wd = weekday_cn(date_iso)
-    y, m, d = date_iso.split("-")
-    date_disp = f"{int(y)}年{int(m)}月{int(d)}日"
+    ed_label = (EDITION_LABEL_EN if is_en(lang) else EDITION_LABEL).get(edition, edition)
+    wd = WEEKDAYS_EN[weekday_idx(date_iso)] if is_en(lang) else weekday_cn(date_iso)
+    date_disp = date_display(date_iso, lang)
 
-    headline = esc(digest.get("headline", "今日 AI 要闻"))
-    subhead = digest.get("subhead", "")
+    headline = esc(pick(digest, "headline", lang) or ("Today in AI" if is_en(lang) else "今日 AI 要闻"))
+    subhead = pick(digest, "subhead", lang)
     sub_html = f'<span class="sub">{esc(subhead)}</span>' if subhead else ""
-    tldr = digest.get("tldr", "")
-    sources_note = esc(digest.get("sources_note", "follow-builders · 订阅简报 · YouTube"))
+    tldr = pick(digest, "tldr", lang)
+    sources_note = esc(pick(digest, "sources_note", lang) or "follow-builders · 订阅简报")
 
-    themes_html = "".join(render_theme(t) for t in digest.get("themes", []) if t.get("title"))
-    player_html = render_player(digest)
-    transcript_html = render_transcript(digest)
-    keywords_html = render_keywords(digest)
-    watch_html = render_watchlist(digest)
-    vids_html = render_video_updates(digest)
+    themes_html = "".join(render_theme(t, lang) for t in digest.get("themes", []) if t.get("title"))
+    player_html = render_player(digest, lang)
+    transcript_html = render_transcript(digest, lang)
+    keywords_html = render_keywords(digest, lang)
+    watch_html = render_watchlist(digest, lang)
+    vids_html = render_video_updates(digest, lang)
 
-    kicker = "AI内参日报 · NeuronX" + (f" · {ed_label}" if ed_label else "")
-    title_attr = esc(re.sub("<[^>]+>", "", digest.get("headline", "AI内参日报")))
+    kicker = ui["brand_kicker"] + (f" · {ed_label}" if ed_label else "")
+    title_attr = esc(re.sub("<[^>]+>", "", pick(digest, "headline", lang) or ui["page_title"]))
+
+    # 英文页覆盖 --tldr-label（角标文案）
+    css_override = ""
+    if is_en(lang):
+        css_override = f'\n<style>:root{{--tldr-label:"{ui["tldr_css_label"]}";}}</style>'
 
     # 社媒分享卡（可选，部署后有 SITE_BASE_URL 才注入）
     og = ""
     if site_base:
         base = site_base.rstrip('/')
-        permalink = f"{base}/{DIGESTS_SUBDIR}/digest_{slug}.html"
+        permalink = f"{base}/{DIGESTS_SUBDIR}/{digest_filename(slug, lang)}"
         # og:image 用当天 NeuronX 封面（build_wechat 已回填 digest.wechat.cover_wide，且工作流里先于建站跑）
         cover_rel = (digest.get("wechat") or {}).get("cover_wide") or ""
         img = (f'<meta property="og:image" content="{esc(base + "/" + cover_rel)}">\n'
                if cover_rel else "")
         og = (
             f'<meta property="og:type" content="article">\n'
-            f'<meta property="og:site_name" content="AI内参日报 · NeuronX">\n'
-            f'<meta property="og:locale" content="zh_CN">\n'
+            f'<meta property="og:site_name" content="{esc(ui["brand_kicker"])}">\n'
+            f'<meta property="og:locale" content="{ui["og_locale"]}">\n'
             f'<meta property="og:title" content="{title_attr}">\n'
             f'<meta property="og:description" content="{esc(plain(tldr)[:180])}">\n'
             f'<meta property="og:url" content="{esc(permalink)}">\n'
@@ -448,39 +583,39 @@ def render_page(digest, slug, site_base=None):
             f'<meta name="twitter:card" content="{"summary_large_image" if cover_rel else "summary"}">\n'
         )
 
+    page_title = f'{ui["page_title"]} · {date_disp}' + (f' · {ed_label}' if ed_label else '')
+
     return f"""<!DOCTYPE html>
-<html lang="zh">
+<html lang="{ui['html_lang']}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="../favicon.png">
-{og}<title>AI内参日报 · {date_disp}{(' · ' + ed_label) if ed_label else ''}</title>
-<style>{PAGE_CSS}</style>
+{og}<title>{esc(page_title)}</title>
+<style>{PAGE_CSS}</style>{css_override}
 </head>
 <body>
-<div style="max-width:1080px;margin:0 auto;padding:16px 26px 0;font-family:monospace;font-size:12.5px;">
-  <a href="../index.html" style="color:#b8862f;text-decoration:none;">&larr; 返回历史归档</a>
-</div>
+{render_topbar(slug, lang, has_other)}
 <div class="wrap">
   <header class="mast">
     <div class="kicker">{esc(kicker)}</div>
     <h1 class="title">{headline}{sub_html}</h1>
     <div class="mast-meta">
-      <span><b>{date_disp}</b> {wd}</span>
-      <span>来源 · {sources_note}</span>
-      <span>形式 · <b>专题归类 + 单人口播</b></span>
+      <span><b>{esc(date_disp)}</b> {esc(wd)}</span>
+      <span>{esc(ui["sources_prefix"])}{sources_note}</span>
+      <span>{ui["format_meta"]}</span>
     </div>
   </header>
-  <div class="disclaimer">{DISCLAIMER_HTML}</div>
-  <div class="tldr"><h2>今日一句话</h2><p>{safe_inline(tldr)}</p></div>
+  <div class="disclaimer">{ui["disclaimer"]}</div>
+  <div class="tldr"><h2>{esc(ui["tldr_h2"])}</h2><p>{safe_inline(tldr)}</p></div>
   {player_html}
   {transcript_html}
   {themes_html}
   {keywords_html}
   {watch_html}
   {vids_html}
-  <footer>AI内参日报 · {date_disp} · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+  <footer>{esc(ui["page_title"])} · {esc(date_disp)} · {esc(ui["footer_suffix"])}</footer>
 </div>
 </body>
 </html>
@@ -511,28 +646,47 @@ def plain(text):
 
 
 def ingest(digest):
-    """渲染单日页面，写入 site/digests/，返回 manifest 条目。"""
+    """渲染单日页面（中文必出、有 _en 时英文也出），写入 site/digests/，返回 manifest 条目。"""
     date_iso = digest["date"]
     edition = digest.get("edition", "")
     slug = digest_path_for(date_iso, edition)
     site_base = os.environ.get("SITE_BASE_URL")
+    en = has_english(digest)
 
     os.makedirs(os.path.join(SITE_DIR, DIGESTS_SUBDIR), exist_ok=True)
-    page = render_page(digest, slug, site_base)
-    fname = f"digest_{slug}.html"
-    with open(os.path.join(SITE_DIR, DIGESTS_SUBDIR, fname), "w", encoding="utf-8") as f:
-        f.write(page)
+
+    # 中文页（路径不变）
+    zh_page = render_page(digest, slug, "zh", site_base, has_other=en)
+    zh_fname = digest_filename(slug, "zh")
+    with open(os.path.join(SITE_DIR, DIGESTS_SUBDIR, zh_fname), "w", encoding="utf-8") as f:
+        f.write(zh_page)
+
+    # 英文页（仅当带 _en 内容）；本期无英文内容时，清掉上一次可能残留的英文页，避免孤儿文件
+    en_fname = ""
+    if en:
+        en_page = render_page(digest, slug, "en", site_base, has_other=True)
+        en_fname = digest_filename(slug, "en")
+        with open(os.path.join(SITE_DIR, DIGESTS_SUBDIR, en_fname), "w", encoding="utf-8") as f:
+            f.write(en_page)
+    else:
+        _remove_if_exists(os.path.join(SITE_DIR, DIGESTS_SUBDIR, digest_filename(slug, "en")),
+                          label="旧英文页")
 
     pod = digest.get("podcast") or {}
-    return {
+    entry = {
         "date": date_iso,
         "edition": edition,
         "title": plain(digest.get("headline", "")),
         "summary": plain(digest.get("tldr", ""))[:200],
-        "path": f"{DIGESTS_SUBDIR}/{fname}",
+        "path": f"{DIGESTS_SUBDIR}/{zh_fname}",
         "audio": (f"{AUDIO_SUBDIR}/{pod['audio']}" if pod.get("audio") else ""),
         "themes": [t.get("title", "") for t in digest.get("themes", [])],
     }
+    if en:
+        entry["path_en"] = f"{DIGESTS_SUBDIR}/{en_fname}"
+        entry["title_en"] = plain(digest.get("headline_en", ""))
+        entry["summary_en"] = plain(digest.get("tldr_en", ""))[:200]
+    return entry
 
 
 def upsert(entries, entry):
@@ -542,39 +696,118 @@ def upsert(entries, entry):
     return entries
 
 
-def render_index(entries):
+INDEX_CSS = """
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{--ink:#14110f;--paper:#f7f4ee;--paper-deep:#efe9df;--accent:#3b5bdb;--gold:#b8862f;--rule:#d8d0c2;--muted:#6f675c;--navy:#1c2b3a;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 26px 90px;}
+  .topbar{max-width:1080px;margin:0 auto;padding:16px 26px 0;font-family:'Spline Sans Mono',monospace;font-size:12.5px;text-align:right;}
+  .topbar a{color:var(--accent);text-decoration:none;} .topbar a:hover{text-decoration:underline;}
+  header.mast{border-bottom:3px double var(--ink);padding:40px 0 20px;margin-bottom:10px;}
+  .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  h1{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(30px,5vw,46px);margin:8px 0 12px;letter-spacing:-.5px;}
+  .intro{color:var(--muted);font-size:14.5px;max-width:60ch;margin:0;}
+  .meta{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--rule);padding-top:12px;}
+  section.month{margin:34px 0 0;}
+  section.month>h2{font-family:'Spline Sans Mono',monospace;font-size:22px;color:var(--ink);margin:0 0 12px;border-bottom:1px solid var(--rule);padding-bottom:6px;}
+  ul.list{list-style:none;margin:0;padding:0;}
+  ul.list li{margin:0 0 10px;}
+  ul.list a{display:block;text-decoration:none;color:inherit;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--navy);border-radius:10px;padding:14px 18px;transition:border-color .15s,transform .15s;}
+  ul.list a:hover{border-left-color:var(--gold);transform:translateX(2px);}
+  .d{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:700;color:var(--gold);}
+  .au{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--accent);margin-left:8px;}
+  .t{display:block;font-family:'Noto Serif SC',serif;font-size:18px;font-weight:700;margin:3px 0 5px;line-height:1.35;}
+  .s{display:block;font-size:13.5px;color:#55504a;line-height:1.6;}
+  .empty{color:var(--muted);margin:40px 0;font-size:15px;}
+  footer{margin-top:54px;padding-top:18px;border-top:3px double var(--ink);font-size:12px;color:var(--muted);font-family:'Spline Sans Mono',monospace;line-height:1.7;}
+"""
+
+
+def render_index(entries, lang="zh", other_exists=False):
+    """按月分组的历史索引。中文列全部；英文只列有英文版的期次。"""
+    ui = UI[lang]
+    if is_en(lang):
+        listed = [e for e in entries if e.get("path_en")]
+    else:
+        listed = list(entries)
+
     groups = OrderedDict()
-    for e in entries:  # 已倒序
+    for e in listed:  # 已倒序
         year, month, _ = e["date"].split("-")
         groups.setdefault(f"{year}-{month}", []).append(e)
 
     parts = []
     for ym, items in groups.items():
         year, month = ym.split("-")
-        parts.append(f'<section class="month"><h2>{year} 年 {int(month)} 月</h2><ul class="list">')
+        if is_en(lang):
+            head = f"{MONTHS_EN[int(month) - 1]} {year}"
+        else:
+            head = f"{year} 年 {int(month)} 月"
+        parts.append(f'<section class="month"><h2>{esc(head)}</h2><ul class="list">')
         for e in items:
-            ed = EDITION_LABEL.get(e.get("edition", ""), "")
+            ed_map = EDITION_LABEL_EN if is_en(lang) else EDITION_LABEL
+            ed = ed_map.get(e.get("edition", ""), "")
             edtag = (" · " + ed) if ed else ""
-            au = '<span class="au">🎧 有音频</span>' if e.get("audio") else ""
+            au = f'<span class="au">{esc(ui["index_audio_chip"])}</span>' if e.get("audio") else ""
+            wd = WEEKDAYS_EN_SHORT[weekday_idx(e["date"])] if is_en(lang) else weekday_cn(e["date"])
+            if is_en(lang):
+                href = e["path_en"]
+                title = e.get("title_en", "") or e.get("title", "")
+                summary = e.get("summary_en", "") or e.get("summary", "")
+            else:
+                href = e["path"]
+                title = e.get("title", "")
+                summary = e.get("summary", "")
             parts.append(
                 '<li><a href="%s">'
                 '<span class="d">%s %s%s</span>%s'
                 '<span class="t">%s</span>'
                 '<span class="s">%s</span>'
                 "</a></li>" % (
-                    esc(e["path"]),
-                    e["date"][5:], weekday_cn(e["date"]), esc(edtag), au,
-                    esc(e["title"]), esc(e["summary"]),
+                    esc(href),
+                    e["date"][5:], esc(wd), esc(edtag), au,
+                    esc(title), esc(summary),
                 )
             )
         parts.append("</ul></section>")
 
-    body = "\n".join(parts) if entries else (
-        '<p class="empty">暂无归档，第一期生成后这里会自动出现。</p>')
-    return (INDEX_TEMPLATE
-            .replace("{{COUNT}}", str(len(entries)))
-            .replace("{{UPDATED}}", entries[0]["date"] if entries else "—")
-            .replace("{{BODY}}", body))
+    body = "\n".join(parts) if listed else (f'<p class="empty">{esc(ui["index_empty"])}</p>')
+
+    lang_html = ""
+    if other_exists:
+        lang_html = f'<div class="topbar"><a href="{index_filename("en" if lang == "zh" else "zh")}">{esc(ui["lang_switch"])}</a></div>'
+
+    meta = ui["index_meta"].format(
+        count=len(listed),
+        updated=(listed[0]["date"] if listed else "—"),
+        issue_word=("issue" if len(listed) == 1 else "issues"),
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="{ui['html_lang']}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>{esc(ui['index_title'])}</title>
+<style>{INDEX_CSS}</style>
+</head>
+<body>
+{lang_html}
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">{esc(ui['brand_kicker'])}</div>
+    <h1>{esc(ui['index_h1'])}</h1>
+    <p class="intro">{esc(ui['index_intro'])}</p>
+    <div class="meta">{esc(meta)}</div>
+  </header>
+  {body}
+  <footer>{esc(ui['index_footer'])}</footer>
+</div>
+</body>
+</html>
+"""
 
 
 def main():
@@ -594,16 +827,27 @@ def main():
         entry = ingest(digest)
         entries = upsert(entries, entry)
         save_manifest(manifest_path, entries)
-        print(f"已归档：{entry['date']} — {entry['title']}")
+        extra = " (+EN)" if entry.get("path_en") else ""
+        print(f"已归档：{entry['date']} — {entry['title']}{extra}")
     elif digest_path:
         print(f"提示：未找到 {digest_path}，仅重建索引。", file=sys.stderr)
     else:
         print("提示：未提供 digest JSON，仅重建索引。", file=sys.stderr)
 
-    index_path = os.path.join(SITE_DIR, "index.html")
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(render_index(entries))
-    print(f"索引已重建：{len(entries)} 期 → {index_path}")
+    # 中英两个索引：英文索引仅在存在英文版期次时才写出并互链
+    any_en = any(e.get("path_en") for e in entries)
+    with open(os.path.join(SITE_DIR, index_filename("zh")), "w", encoding="utf-8") as f:
+        f.write(render_index(entries, "zh", other_exists=any_en))
+    if any_en:
+        with open(os.path.join(SITE_DIR, index_filename("en")), "w", encoding="utf-8") as f:
+            f.write(render_index(entries, "en", other_exists=True))
+    else:
+        # 没有任何英文版期次：清掉可能残留的英文索引，避免它指向已删除的英文页
+        _remove_if_exists(os.path.join(SITE_DIR, index_filename("en")), label="旧英文索引")
+
+    n_en = sum(1 for e in entries if e.get("path_en"))
+    print(f"索引已重建：{len(entries)} 期（英文版 {n_en} 期）→ {os.path.join(SITE_DIR, 'index.html')}"
+          + (f" + index.en.html" if any_en else ""))
 
 
 if __name__ == "__main__":

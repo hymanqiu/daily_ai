@@ -119,7 +119,7 @@ check("parse_error 的 has_transcript=False", ups[0]["has_transcript"] is False)
 print("\nR6 · 标注只陈述依据，不对正文是否收录下断言")
 V = [{"channel": "AI Explained", "title": "t", "url": "https://youtu.be/B", "has_transcript": False},
      {"channel": "Anthropic", "title": "t2", "url": "https://youtu.be/A", "has_transcript": True}]
-for name, blk in [("网页", BS.render_video_updates({"video_updates": V})),
+for name, blk in [("网页", BS.render_video_updates({"video_updates": V}, "zh")),
                   ("微信", BW.render_video_updates(V)),
                   ("邮件", SE.render_email({**json.load(io.open("data/digest_2026-09-29.json",
                                             encoding="utf-8")), "video_updates": V},
