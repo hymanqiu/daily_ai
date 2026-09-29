@@ -202,7 +202,7 @@ def render_video_updates(vids):
         if not v.get("title") or not v.get("url"):
             continue                       # 和网页/邮件一致：没链接的不展示
         note = "" if v.get("has_transcript") else (
-            '<span style="color:#8a8378;font-size:12px;">（未取到字幕，正文未展开）</span>')
+            '<span style="color:#8a8378;font-size:12px;">（未取到字幕，仅据标题/简介）</span>')
         rows.append(
             f'<p style="margin:5px 0;font-size:14px;line-height:1.6;">'
             f'<span style="color:#ff0000;font-weight:700;">{esc(v.get("channel",""))}</span> · '

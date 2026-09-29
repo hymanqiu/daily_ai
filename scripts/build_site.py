@@ -393,7 +393,7 @@ def render_video_updates(digest):
             continue                       # 铁律 B：没链接不展示
         # 没取到字幕的视频，日报正文里可能没怎么展开（甚至没收录），这里标一下，
         # 免得读者以为「上面没提 = 不重要」。
-        note = "" if v.get("has_transcript") else '<span class="no-sub">（未取到字幕，正文未展开）</span>'
+        note = "" if v.get("has_transcript") else '<span class="no-sub">（未取到字幕，仅据标题/简介）</span>'
         lis.append(f'<li><span class="ch">{esc(v.get("channel", ""))}</span>'
                    f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(title)}</a>{note}</li>')
     if not lis:

@@ -188,6 +188,7 @@ YT_MIN_USEFUL_TRANSCRIPT = int(os.environ.get("YOUTUBE_MIN_USEFUL_TRANSCRIPT") o
 _NO_TRANSCRIPT_HINT = {
     "none": "该视频没有字幕",
     "blocked": "字幕被 YouTube 限流挡住",
+    "parse_error": "视频有字幕轨但没解析出来（YouTube 可能改了页面结构）",
     "error": "取字幕时出错",
     "skipped": "本次未取字幕",
     "budget": "字幕总量已超当天预算、本条未纳入",

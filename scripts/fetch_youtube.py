@@ -271,17 +271,23 @@ def _slice_json_array(s, start):
 
 
 def _caption_tracks(watch_html):
+    """解析出字幕轨列表。
+
+    返回 None 表示**解析失败**（页面里有 captionTracks 字样却读不出来——多半是 YouTube 改了
+    结构，或页面被截断），返回 [] 表示**确实没有字幕轨**。两者必须分开：都降级成「标题+简介」，
+    但前者是「解析器该修了」，后者是「这个频道不配字幕」，混为一谈会把排查引向错误方向。
+    """
     m = re.search(r'"captionTracks"\s*:\s*', watch_html)
     if not m:
-        return []
+        return None
     arr = _slice_json_array(watch_html, m.end())
     if not arr:
-        return []
+        return None
     try:
         tracks = json.loads(arr)
     except json.JSONDecodeError:
-        return []
-    return tracks if isinstance(tracks, list) else []
+        return None
+    return tracks if isinstance(tracks, list) else None
 
 
 def _pick_track(tracks):
@@ -319,9 +325,10 @@ def fetch_transcript(video_id):
 
     status 取值（下游据此决定「能不能总结内容」，是诚实性的关键）：
       ok       —— 拿到字幕正文
-      none     —— 这个视频压根没有字幕轨（作者没传、也没自动生成）
-      blocked  —— 被 YouTube 挡住（机房 IP 限流/要求登录）；设 YOUTUBE_PROXY 可解
-      error    —— 其它异常
+      none        —— 这个视频压根没有字幕轨（作者没传、也没自动生成）
+      blocked     —— 被 YouTube 挡住（机房 IP 限流/要求登录）；设 YOUTUBE_PROXY 可解
+      parse_error —— 页面里有字幕轨、但解析不出来（YouTube 改结构了，该修解析器）
+      error       —— 其它异常
     """
     try:
         page = fetch(WATCH_URL.format(vid=video_id), timeout=30)
@@ -336,9 +343,12 @@ def fetch_transcript(video_id):
             return "", "blocked"
         return "", ("none" if "ytInitialPlayerResponse" in page else "blocked")
 
-    track = _pick_track(_caption_tracks(page))
+    tracks = _caption_tracks(page)
+    if tracks is None:
+        return "", "parse_error"                # 有 captionTracks 字样却读不出来 ⇒ 解析器的问题
+    track = _pick_track(tracks)
     if not track or not track.get("baseUrl"):
-        return "", "none"
+        return "", "none"                       # 字幕轨数组是空的 ⇒ 这个视频真没字幕
 
     base = html.unescape(track["baseUrl"].replace("\\u0026", "&"))
     for fmt in ("json3", ""):                               # json3 干净；个别轨道只吐旧版 XML
@@ -410,7 +420,21 @@ def main():
             out["errors"].append(f"{name}: {err}")
             continue
         if args.resolve:
-            out["channels"].append({"name": name, "channel_id": cid, "videos": []})
+            # 只解析 channel_id 是不够的：handle 打错但恰好是另一个真实频道时，解析会静默成功。
+            # 所以这里多花一次 feed 请求把频道真名取回来 —— `resolved_title` 正是用户用来
+            # 核对「我配的是不是这个频道」的唯一依据（README / 部署指南 / sources.json 都这么教）。
+            # 只在手动跑 --resolve 时发生，日常出刊路径不受影响。
+            entry = {"name": name, "channel_id": cid, "videos": [],
+                     "url": f"https://www.youtube.com/channel/{cid}"}
+            try:
+                # max_items=0：只要 feed 头部的频道名，不解析任何视频
+                entry["resolved_title"] = parse_channel_feed(fetch(FEED_URL.format(cid=cid)), 0)[0]
+            except Exception as e:                          # noqa: BLE001
+                entry["resolved_title"] = ""
+                out["errors"].append(
+                    f"{name}: channel_id 解析到 {cid}，但取 feed 核对频道名失败 "
+                    f"({type(e).__name__})，**无法确认这是不是你要的频道**")
+            out["channels"].append(entry)
             continue
 
         try:

@@ -52,7 +52,7 @@
   "youtube_channels": [
     { "_comment": "源 3：订阅 YouTube 频道，每天跟踪更新。脚本 `python scripts/fetch_youtube.py`。",
       "_how": "写 handle（如 \"@OpenAI\"）即可，脚本自动解析成 channel_id 并缓存到 data/youtube_channel_ids.json；也可直接写 channel_id 跳过解析。",
-      "_verify": "⚠️ 下面这批 handle 是起步建议、未逐个联网核实。首次跑 `python scripts/fetch_youtube.py --resolve` 后，核对输出里每个频道的 resolved_title 是不是你要的那个频道；对不上就改 handle（或从频道页地址栏直接抄 @xxx）。handle 写错只会在 errors 里报「没找到 channel_id」，不会悄悄抓错内容。",
+      "_verify": "⚠️ 下面这批 handle 是起步建议、未逐个联网核实。首次务必跑 `python scripts/fetch_youtube.py --resolve`，核对输出里每个频道的 resolved_title 是不是你要的那个频道；对不上就改 handle（或从频道页地址栏直接抄 @xxx）。这步不能省：handle 不存在会在 errors 里报「没找到 channel_id」一眼可见，但打错却恰好是另一个真实频道时（如 @OpenAl 之于 @OpenAI）会静默解析成功、之后每天抓错频道，resolved_title 是唯一能发现它的地方。",
       "_transcript": "字幕是 best-effort：YouTube 会限流机房 IP，GitHub Actions 上大概率取不到，此时条目只带标题+简介并标注 transcript_status，prompt 里会明确要求模型不得据此杜撰内容。想要高命中率：设 secret YOUTUBE_PROXY=http://user:pass@host:port 指向住宅代理。"
     },
 

@@ -86,7 +86,7 @@ def render_email(d, base):
         if not url or not title:
             continue                       # 铁律 B：没链接不展示
         note = "" if v.get("has_transcript") else (
-            '<span style="color:#8a8378;font-size:11px;">（未取到字幕，正文未展开）</span>')
+            '<span style="color:#8a8378;font-size:11px;">（未取到字幕，仅据标题/简介）</span>')
         vid_rows.append(
             f'<tr><td style="padding:7px 0;border-bottom:1px solid #efe9df;'
             f'font-family:Arial,sans-serif;font-size:12.5px;line-height:1.5;">'

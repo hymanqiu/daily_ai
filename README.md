@@ -115,8 +115,12 @@ python scripts/fetch_youtube.py --max 2          # 抓当天新视频（+ 字幕
 python scripts/fetch_youtube.py --no-transcript  # 只要标题+简介，最快
 ```
 
-**先核对一次**：`--resolve` 后看输出里每个频道的 `resolved_title` 是不是你要的那个频道。
-handle 写错只会在 `errors` 里报「没找到 channel_id」，不会悄悄抓错频道的内容。
+**先核对一次**：`--resolve` 会额外取一次 feed 把频道真名取回来，看输出里每个频道的
+`resolved_title` 是不是你要的那个频道。
+
+这一步不能省。handle **不存在**时会在 `errors` 里报「没找到 channel_id」，一眼可见；
+但 handle **打错却恰好是另一个真实频道**时（如 `@OpenAl` 之于 `@OpenAI`），解析会静默成功，
+之后每天都抓错频道——`resolved_title` 是唯一能发现这种情况的地方。
 
 ### 字幕取不到是正常的
 
@@ -144,7 +148,16 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 |---|---|---|
 | `YOUTUBE_TOTAL_TRANSCRIPT_BUDGET` | `24000` 字符 | 一期日报**所有**字幕加起来的上限（≈6000 token）。超出的视频退化成标题+简介，元数据照样进「今日频道更新」清单，不会丢 |
 | `YOUTUBE_TRANSCRIPT_IN_PROMPT` | `4000` 字符 | 单集字幕喂进 prompt 的上限 |
-| `YOUTUBE_DEADLINE_SECONDS` | `420` 秒 | `fetch_youtube.py` 的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢 |
+| `YOUTUBE_DEADLINE_SECONDS` | `360` 秒 | `fetch_youtube.py` 的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢 |
+| `YOUTUBE_LANG_PREF` | `zh,zh-Hans,zh-CN,en,en-US` | 字幕语言优先级。同一语言下**人工字幕优先于自动生成**。想只要英文字幕就设成 `en,en-US` |
+| `YOUTUBE_MIN_USEFUL_TRANSCRIPT` | `500` 字符 | 一段字幕至少多长才值得喂给模型。预算余额低于它时该条直接退化成标题+简介，避免塞进一段截断到没意义的「字幕」却宣称取到了 |
+| `YOUTUBE_MAX_TRANSCRIPT_CHARS` | `8000` 字符 | 抓取阶段单集字幕的保存上限（`YOUTUBE_TRANSCRIPT_IN_PROMPT` 是再往下喂给模型时的上限）|
+| `YOUTUBE_DESC_IN_PROMPT` | `600` 字符 | 视频简介喂进 prompt 的上限 |
+| `YOUTUBE_MAX_DESC_CHARS` | `1500` 字符 | 抓取阶段视频简介的保存上限（同理，`YOUTUBE_DESC_IN_PROMPT` 是再往下喂给模型时的上限）|
+
+> **预算按 `youtube_channels[]` 的顺序消耗**：忙日里排在前面的频道先拿字幕，排最后的可能一直
+> 拿不到。想让某个频道优先，把它在配置里往上挪。被跳过的视频元数据不受影响，照样进
+> 「今日频道更新」清单。
 
 ## 设计原则（与 daily-stock 一致）
 
