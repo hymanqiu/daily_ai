@@ -4,8 +4,19 @@
 AI内参日报 · 「源 3」YouTube 频道订阅：每天跟踪指定频道的新视频并取回可总结的内容。
 ══════════════════════════════════════════════════════════════════════════
 定位：和「源 2」订阅简报同一个位置——不靠邮件、不靠登录，直接从公开端点取当天更新，
-      产出结构和 fetch_newsletters.py 一致（{name, items[{title, url, published, content}]}），
       交给 generate_brief.py 拼进同一份 prompt，由模型统一归类改写。
+
+输出结构（**与 fetch_newsletters.py 的 newsletters[].items[] 不同**，别照搬）：
+  {
+    "generatedAt", "lookbackHours", "mode", "transcripts", "proxy",
+    "deadlineSeconds", "elapsedSeconds", "hitDeadline",
+    "channels": [
+      {"name", "channel_id", "resolved_title", "url",
+       "videos": [{"video_id", "title", "url", "published", "description",
+                   "transcript", "transcript_status"}]}
+    ],
+    "errors": [...]          # 已擦掉代理凭据，见 _scrub
+  }
 
 两步走：
   1. 频道更新 —— YouTube 官方 Atom feed（`/feeds/videos.xml?channel_id=UC…`）。
@@ -32,7 +43,8 @@ AI内参日报 · 「源 3」YouTube 频道订阅：每天跟踪指定频道的�
   python scripts/fetch_youtube.py --max 3              # 每个频道最多取 3 个新视频
   python scripts/fetch_youtube.py --lookback-hours 168 # 补抓：放宽到 7 天
   python scripts/fetch_youtube.py --no-transcript      # 只要标题+简介，跳过字幕（最快）
-  python scripts/fetch_youtube.py --resolve            # 只解析并刷新 handle→channel_id 缓存
+  python scripts/fetch_youtube.py --resolve            # 核对频道：解析 handle + 取频道真名，不抓视频
+  python scripts/fetch_youtube.py --deadline-seconds 600  # 调整整体时间预算（不影响 --resolve）
 """
 
 import os
@@ -351,10 +363,11 @@ def fetch_transcript(video_id):
     """取一集视频的字幕文本，返回 (text, status)。
 
     status 取值（下游据此决定「能不能总结内容」，是诚实性的关键）：
-      ok       —— 拿到字幕正文
+      ok          —— 拿到字幕正文
       none        —— 这个视频压根没有字幕轨（作者没传、也没自动生成）
       blocked     —— 被 YouTube 挡住（机房 IP 限流/要求登录）；设 YOUTUBE_PROXY 可解
-      parse_error —— 页面里有字幕轨、但解析不出来（YouTube 改结构了，该修解析器）
+      parse_error —— 两种情况：页面里有字幕轨却解析不出来（YouTube 改结构了，该修解析器），
+                     或字幕地址不指向 youtube.com（页面不对劲，直接不请求，见 _is_youtube_url）
       error       —— 其它异常
     """
     try:
@@ -401,9 +414,12 @@ def main():
     ap.add_argument("--lookback-hours", type=float, default=None,
                     help="只保留发布时间在 N 小时内的视频（默认读 config 的 lookbackHours；0/负数=不过滤）")
     ap.add_argument("--no-transcript", action="store_true", help="跳过字幕，只取标题+简介")
-    ap.add_argument("--resolve", action="store_true", help="只刷新 handle→channel_id 缓存后退出")
+    ap.add_argument("--resolve", action="store_true",
+                    help="核对频道配置：解析 handle→channel_id 并取回频道真名(resolved_title)，"
+                         "不抓视频、不取字幕、不受时间预算约束")
     ap.add_argument("--deadline-seconds", type=float, default=None,
-                    help=f"整体时间预算，超了就不再取字幕（默认 {DEADLINE_SECONDS:.0f}s）")
+                    help=f"每日出刊路径的整体时间预算，超了就不再取字幕"
+                         f"（默认 {DEADLINE_SECONDS:.0f}s；--resolve 不受它约束）")
     args = ap.parse_args()
     if args.deadline_seconds is not None:
         globals()["DEADLINE_SECONDS"] = args.deadline_seconds
@@ -424,9 +440,12 @@ def main():
     out = {
         "generatedAt": datetime.datetime.now().isoformat(timespec="seconds"),
         "lookbackHours": max_age,
-        "transcripts": not args.no_transcript,
+        # 这几个字段要如实反映本次运行：--resolve 既不取字幕、也不受时间预算约束，
+        # 照抄 DEADLINE_SECONDS / not no_transcript 会让读日志的人以为它受了约束。
+        "mode": "resolve" if args.resolve else "fetch",
+        "transcripts": (not args.no_transcript) and not args.resolve,
         "proxy": bool(os.environ.get("YOUTUBE_PROXY")),
-        "deadlineSeconds": DEADLINE_SECONDS,
+        "deadlineSeconds": None if args.resolve else DEADLINE_SECONDS,
         "channels": [],
         "errors": [],
     }
@@ -506,7 +525,7 @@ def main():
     # 单一收口：所有 errors 在离开脚本前擦掉凭据（见 _scrub 的注释）
     out["errors"] = [_scrub(e) for e in out["errors"]]
     out["elapsedSeconds"] = round(time.monotonic() - _STARTED, 1)
-    out["hitDeadline"] = _past_deadline()
+    out["hitDeadline"] = False if args.resolve else _past_deadline()
     _save_cache(cache)
     json.dump(out, sys.stdout, ensure_ascii=False, indent=2)
     print()

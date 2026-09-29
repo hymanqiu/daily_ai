@@ -203,6 +203,10 @@ def fetch_source3_text(cutoff=None):
 
     新鲜度过滤交给 fetch_youtube.py 自己做（它读同一份 config 的 lookbackHours）；这里显式把
     cutoff 对应的小时数透传过去，保证和源 1/源 2 用的是同一个窗口。
+
+    字幕受两道上限：单集 YT_TRANSCRIPT_IN_PROMPT(4000 字符)，全天合计
+    YT_TOTAL_TRANSCRIPT_BUDGET(24000 字符)。超预算的视频退化成标题+简介、状态标成
+    "budget"，照样受铁律 F 约束；它们的元数据仍进 video_updates，一条不丢。
     """
     cmd = [sys.executable, os.path.join(HERE, "fetch_youtube.py"), "--max", "2"]
     if cutoff is None:

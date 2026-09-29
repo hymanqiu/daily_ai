@@ -64,6 +64,7 @@ YouTube 频道订阅       ┘     + 单人口播稿
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |
 | `site/` | 归档网站（`index.html` 历史索引 + `digests/` 永久页 + `audio/` 口播） |
+| `tests/` | **源 3 的离线测试**（154 项，不联网、不需要密钥）。`python tests/run_all.py` 一键跑完 |
 | `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed）、`youtube_channel_ids.json`（handle→频道 ID 缓存，随 CI 提交，避免每天重复联网解析） |
 | `部署指南.md` | 定时自动化、换 TTS 引擎、推送 Telegram、部署 Vercel/Pages |
 
@@ -140,6 +141,21 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 
 代理密码不会外泄：脚本输出里只以布尔值 `"proxy": true` 表示配没配，且所有报错在离开脚本前
 都会把 URL 里的 `user:pass` 擦成 `***`——因为这些报错会被原样拼进 prompt 发给 OpenAI。
+
+### 改完怎么自测
+
+```bash
+python tests/run_all.py          # 154 项，全离线，约十几秒
+```
+
+覆盖：Atom feed 解析、字幕轨选择（中文优先、人工字幕优先于自动生成）、新鲜度过滤、
+字幕预算封顶、`has_transcript` 与实际喂入内容一致、无字幕条目必带铁律 F 警告、
+HTML 转义、代理凭据擦洗、`baseUrl` host 白名单、旧 digest 向后兼容，
+以及一组**文档漂移哨兵**——CLI 参数、输出字段、`transcript_status` 取值若与
+docstring 对不上就会红（这套代码前后改了五轮，注释脱节是最常见的问题）。
+
+测试不联网、不需要任何密钥，也不会碰 `data/youtube_channel_ids.json`
+（缓存统一指向临时目录）。
 
 ### 成本与时间的两道闸
 
