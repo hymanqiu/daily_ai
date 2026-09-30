@@ -1,0 +1,46 @@
+name: 测试
+
+# 跑 tests/ 下的全部离线测试（当前 191 项）。
+#
+# 为什么值得单独挂一个 workflow：这些测试此前只能手动跑，谁改了 scripts/ 里的东西
+# 如果不记得跑一遍，回归就会一路滑到每日出刊里——而出刊失败是「明天早上才发现」的那种失败。
+#
+# 跑得起来的前提（已验证）：测试全程不联网、不需要任何密钥，且**零第三方依赖**。
+# resend / openai / playwright 都没装也能跑（send_email 顶层那个 `import resend` 由测试用
+# sys.modules 打桩绕过）。所以这里没有 pip install 步骤——真要加依赖，先想清楚是不是
+# 把某个本该打桩的东西漏了。
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    # 每日出刊会把当天产物 commit 回 main，那种提交只动产物、不动代码，
+    # 没必要为它跑一遍测试（也免得 Actions 列表被无意义的绿勾刷屏）。
+    paths-ignore:
+      - 'site/**'
+      - 'data/digest_*.json'
+      - 'data/youtube_channel_ids.json'
+  workflow_dispatch:
+
+# 最小权限：这个 job 只 checkout + 跑测试，不写仓库、不发评论
+permissions:
+  contents: read
+
+# 同一分支上新 push 时取消尚未跑完的旧任务，省额度
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 跑全部离线测试
+        run: python tests/run_all.py

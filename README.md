@@ -152,8 +152,11 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 154 项，全离线，约十几秒
+python tests/run_all.py          # 191 项，全离线，约十几秒
 ```
+
+每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。
+它**不装任何依赖**——测试全程不联网、不需要密钥，`resend`/`openai`/`playwright` 没装也能过。
 
 覆盖：Atom feed 解析、字幕轨选择（中文优先、人工字幕优先于自动生成）、新鲜度过滤、
 字幕预算封顶、`has_transcript` 与实际喂入内容一致、无字幕条目必带铁律 F 警告、
