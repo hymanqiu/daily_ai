@@ -1,7 +1,8 @@
 # AI内参日报 · daily_ai
 
-把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）与 **订阅简报**
-（AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）这两路信息，
+把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）、**订阅简报**
+（AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）与
+**YouTube 频道订阅**（官方 Atom feed，免 key）这三路信息，
 每天合并、**按专题归类、通俗改写**成一份杂志风日报，并配一段 **单人讲述** 的口播音频，收进可永久回看的归档网站。
 
 > 仿照 `startup_idea/daily-stock`（每日美股简报）的产品形态与「锁死设计、只换数据」哲学，
@@ -10,13 +11,14 @@
 ## 这是什么
 
 ```
-两路素材                              编排者(Claude)                 产物
+三路素材                              编排者(Claude)                 产物
 ─────────                            ─────────────                 ─────
 follow-builders feed  ┐                                       ┌→ 杂志风日报网页 中/英双语(site/)
- (X / 播客 / 博客)     ├─→ 归类 + 通俗改写 → digest JSON ──────┤   digest_<日期>.html / .en.html
-订阅简报(RSS/网页直取)  ┘     (prompts/remix-digest.md)         └→ 单人口播 mp3(site/audio/)
- (AINews/Latent/PeterYang/Valley)  + 英文翻译(prompts/translate-digest.md)
-                                   + 单人口播稿(prompts/narrate-podcast.md)
+ (X / 播客 / 博客)     │                                       │   digest_<日期>.html / .en.html
+订阅简报(RSS/网页直取)  ├─→ 归类 + 通俗改写 → digest JSON ──────┤   (含「📺 今日频道更新」清单)
+ (AINews/Latent/PeterYang/Valley)  (prompts/remix-digest.md)   └→ 单人口播 mp3(site/audio/)
+YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
+ (Atom feed + best-effort 字幕)    + 单人口播稿(prompts/narrate-podcast.md)
 ```
 
 > **中英双语网页**：每期日报网页同时出中文版 `digest_<日期>.html` 和英文版 `digest_<日期>.en.html`
@@ -41,12 +43,13 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | 路径 | 作用 |
 |------|------|
 | `.claude/skills/daily-ai/SKILL.md` | **从这里开始** —— `/daily-ai` 编排手册（Claude 按它跑六步） |
-| `prompts/remix-digest.md` | 核心提示：两路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
+| `prompts/remix-digest.md` | 核心提示：三路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
 | `prompts/narrate-podcast.md` | **单人讲述**口播稿提示（非双人对话，通俗易懂） |
 | `prompts/translate-digest.md` | **英文翻译提示**：把 digest 网页可见字段译成地道英文，补内联 `_en` 字段（网页中英双语用） |
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
+| `scripts/fetch_youtube.py` | 取「源 3」：**订阅 YouTube 频道**，官方 Atom feed 抓当天新视频（免费无 key）+ best-effort 取字幕。频道清单见 `config/sources.json` 的 `youtube_channels[]` |
 | `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|
 | `scripts/build_podcast_video.py` | digest（音频 + `segments`）→ **单人讲述视频**（NeuronX 黑底 + 标题 + 波形 + 烧录字幕，1920×1080）→ `output/<date>.mp4`，供 YouTube/B站 |
@@ -54,7 +57,7 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `scripts/tts.py` | 可插拔单人 TTS（`macos` 本机零成本 / `openai` / `doubao` 占位）；`synthesize_segments` 分段合成带时序 |
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
-| `scripts/generate_brief.py` | **Option B 无人值守**：取两路素材（**两路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿 + 翻译网页英文版（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
+| `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿 + 翻译网页英文版（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
 | `scripts/admin.py` | **订阅频道后台（本地版）**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页，图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠仅本机可访问天然满足，无需登录 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
@@ -65,9 +68,10 @@ follow-builders feed  ┐                                       ┌→ 杂志风
 | `.github/workflows/daily-ai.yml` | **Option B**：每天定时自动出刊（日报+微信素材+部署+邮件 + 失败告警；口播音频/视频暂停，评估质量中，步骤已注释、随时可恢复）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
-| `config/sources.json` | 两路源定义 + 专题候选 + 口播配置 |
+| `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |
 | `site/` | 归档网站（`index.html` 历史索引 + `digests/` 永久页 + `audio/` 口播） |
-| `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed） |
+| `tests/` | **源 3 的离线测试**（154 项，不联网、不需要密钥）。`python tests/run_all.py` 一键跑完 |
+| `data/` | 每日产物：`digest_<date>.json`、`fb_<date>.json`（原始 feed）、`youtube_channel_ids.json`（handle→频道 ID 缓存，随 CI 提交，避免每天重复联网解析） |
 | `部署指南.md` | 定时自动化、换 TTS 引擎、推送 Telegram、部署 Vercel/Pages |
 
 ## 快速开始
@@ -101,6 +105,91 @@ open site/wechat/2026-06-23/cover_wide.png
 - **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
 - **换封面风格 / 品牌** → 换 `assets/neuronx_banner.png`+`neuronx_icon.png`（并重裁 `neuron_accent.png`）；调封面排版/字号改 `templates/cover_branded.html`
 - **每天自动 / 推送 / 上线** → 见 `部署指南.md`
+
+## 订阅 YouTube 频道（源 3）
+
+想每天跟踪某些 YouTube 频道的更新并总结进日报，编辑 `config/sources.json` 的 `youtube_channels[]`：
+
+```jsonc
+{ "name": "Anthropic", "handle": "@anthropic-ai", "enabled": true, "note": "Claude 官方" }
+```
+
+写 `handle` 就行（也可直接写 `channel_id` 跳过解析）。脚本会把 handle 解析成频道 ID 并缓存到
+`data/youtube_channel_ids.json`，之后不再重复联网解析。
+
+```bash
+python scripts/fetch_youtube.py --resolve        # 只解析 handle，核对配对没配错
+python scripts/fetch_youtube.py --max 2          # 抓当天新视频（+ 字幕）
+python scripts/fetch_youtube.py --no-transcript  # 只要标题+简介，最快
+```
+
+**先核对一次**：`--resolve` 会额外取一次 feed 把频道真名取回来，看输出里每个频道的
+`resolved_title` 是不是你要的那个频道。
+
+这一步不能省。handle **不存在**时会在 `errors` 里报「没找到 channel_id」，一眼可见；
+但 handle **打错却恰好是另一个真实频道**时（如 `@OpenAl` 之于 `@OpenAI`），解析会静默成功，
+之后每天都抓错频道——`resolved_title` 是唯一能发现这种情况的地方。
+
+### 字幕取不到是正常的
+
+频道更新（标题/链接/发布时间/简介）走 YouTube 官方 Atom feed，**几乎不会失败**。
+字幕则是 best-effort：YouTube 会限流机房 IP，**GitHub Actions 上大概率取不到**。取不到时：
+
+- 条目自动降级成「标题 + 简介」，并带 `transcript_status`（`blocked` / `none` / `error`）；
+- `prompts/remix-digest.md` 的**铁律 F** 会要求模型**只能**依据标题和简介写「某频道发了一期讲 X 的视频」，
+  **绝不允许**顺着标题编造视频内容——一个标题党标题 + 模型的想象 = 假新闻；
+- 这类视频仍会出现在日报末尾的「📺 今日频道更新」清单里（标题 + 原链接），不会丢。
+
+想要接近 100% 的字幕命中率，配一个住宅代理即可，代码无需改动：
+
+```bash
+gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
+```
+
+代理密码不会外泄：脚本输出里只以布尔值 `"proxy": true` 表示配没配，且所有报错在离开脚本前
+都会把 URL 里的 `user:pass` 擦成 `***`——因为这些报错会被原样拼进 prompt 发给 OpenAI。
+
+### 改完怎么自测
+
+```bash
+python tests/run_all.py          # 191 项，全离线，约十几秒
+```
+
+每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。
+它**不装任何依赖**——测试全程不联网、不需要密钥，`resend`/`openai`/`playwright` 没装也能过。
+
+覆盖：Atom feed 解析、字幕轨选择（中文优先、人工字幕优先于自动生成）、新鲜度过滤、
+字幕预算封顶、`has_transcript` 与实际喂入内容一致、无字幕条目必带铁律 F 警告、
+HTML 转义、代理凭据擦洗、`baseUrl` host 白名单、旧 digest 向后兼容，
+以及一组**文档漂移哨兵**——CLI 参数、输出字段、`transcript_status` 取值若与
+docstring 对不上就会红（这套代码前后改了五轮，注释脱节是最常见的问题）。
+
+测试不联网、不需要任何密钥，也不会碰 `data/youtube_channel_ids.json`
+（缓存统一指向临时目录）。
+
+### 成本与时间的两道闸
+
+源 3 增加的几乎全是 **input** token（口播稿长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
+默认配置下日均约 +800 token/天；为了防止「6 个频道同一天各发 2 条且字幕都取到」的高峰把
+成本顶上去，有两道闸：
+
+| 环境变量 | 默认 | 作用 |
+|---|---|---|
+| `YOUTUBE_PROXY` | 不设（直连）| 取字幕走的住宅代理 `http://user:pass@host:port`。不设就直连，取不到字幕自动降级。密码不会外泄（见上）|
+| `YOUTUBE_TOTAL_TRANSCRIPT_BUDGET` | `24000` 字符 | 一期日报**所有**字幕加起来的上限（≈6000 token）。超出的视频退化成标题+简介，元数据照样进「今日频道更新」清单，不会丢 |
+| `YOUTUBE_TRANSCRIPT_IN_PROMPT` | `4000` 字符 | 单集字幕喂进 prompt 的上限 |
+| `YOUTUBE_DEADLINE_SECONDS` | `360` 秒 | 每日出刊路径的整体时间预算。超了就不再取字幕，保住已拿到的频道更新——否则最坏情况能跑 20 分钟以上，被上游 subprocess 超时 kill，当天频道更新会全丢。**`--resolve` 不受它约束**（那是人工核对命令，不在出刊路径上）|
+| `YOUTUBE_INCLUDE_SHORTS` | 不设（**丢弃 Shorts**）| 设任意非空值就连 Shorts 一起收（也可用 `--include-shorts`）。默认丢弃的依据：实测 6 个频道近 15 条共 90 个条目里 20 条是 Shorts，其中 16 条简介为空（Dwarkesh Patel 独占 13 条）；没字幕又没简介，铁律 F 下模型什么都写不了，只会把「今日频道更新」占满。**代价**：像 Anthropic「Meet Claude Fable 5.1」那种带 695 字符简介的发布通告也会被滤掉 |
+| `YOUTUBE_LANG_PREF` | `zh,zh-Hans,zh-CN,en,en-US` | 字幕语言优先级。同一语言下**人工字幕优先于自动生成**。想只要英文字幕就设成 `en,en-US` |
+| `YOUTUBE_MIN_USEFUL_TRANSCRIPT` | `500` 字符 | 一段字幕至少多长才值得喂给模型。预算余额低于它时该条直接退化成标题+简介，避免塞进一段截断到没意义的「字幕」却宣称取到了 |
+| `YOUTUBE_MAX_TRANSCRIPT_CHARS` | `8000` 字符 | 抓取阶段单集字幕的保存上限（`YOUTUBE_TRANSCRIPT_IN_PROMPT` 是再往下喂给模型时的上限）|
+| `YOUTUBE_DESC_IN_PROMPT` | `600` 字符 | 视频简介喂进 prompt 的上限 |
+| `YOUTUBE_MAX_DESC_CHARS` | `1500` 字符 | 抓取阶段视频简介的保存上限（同理，`YOUTUBE_DESC_IN_PROMPT` 是再往下喂给模型时的上限）|
+| `YOUTUBE_CACHE_PATH` | `data/youtube_channel_ids.json` | handle→频道 ID 缓存的位置。**给测试用的**：默认那个文件被 git 跟踪、且由 CI 提交回仓库，测试若直接往它写，`git add -A` 可能把测试造的假 ID 一并提交 |
+
+> **预算按 `youtube_channels[]` 的顺序消耗**：忙日里排在前面的频道先拿字幕，排最后的可能一直
+> 拿不到。想让某个频道优先，把它在配置里往上挪。被跳过的视频元数据不受影响，照样进
+> 「今日频道更新」清单。
 
 ## 设计原则（与 daily-stock 一致）
 

@@ -1,11 +1,11 @@
 ---
 name: daily-ai
-description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）与订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版），并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
+description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）、订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）与 YouTube 频道订阅（官方 Atom feed + best-effort 字幕）三路素材合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版），并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
 ---
 
 # AI内参日报 · 编排手册（/daily-ai）
 
-你是这个项目的编排者。每次触发时，按下面的步骤把**两路素材**做成**一份专题日报（中英双语网页）+ 一段单人口播**，
+你是这个项目的编排者。每次触发时，按下面的步骤把**三路素材**做成**一份专题日报（中英双语网页）+ 一段单人口播**，
 收进归档网站。设计理念沿用 daily-stock：**锁死设计与规则，只换当日内容**；脚本负责确定性的渲染/合成，
 你负责「读素材 → 归类 → 通俗改写 → 译成英文」这件只有 LLM 能做好的事。
 
@@ -47,12 +47,31 @@ python scripts/fetch_newsletters.py --max 2 > data/news_<DATE>.json
 > （`search_threads from:hello@every.to newer_than:2d` → `get_thread` FULL_CONTENT）。
 > 同理，若某个直取源临时失败，也可用 Gmail 按 `config/sources.json` 的 `gmail_newsletters` 回退。
 
+## Step 2.5 · 取「源 3」：订阅的 YouTube 频道
+```bash
+python scripts/fetch_youtube.py --max 2
+```
+输出 `channels[]`，每个频道含 `name`、`resolved_title`、`videos[{title, url, published, description, transcript, transcript_status}]`。
+频道清单见 `config/sources.json` 的 `youtube_channels[]`（写 handle 即可，脚本自动解析 channel_id 并缓存）。
+**Shorts 默认丢弃**（多数没简介也没字幕，只会占满清单）；输出的 `skippedShorts` 是本次滤掉的条数。
+要连 Shorts 一起收就加 `--include-shorts`。
+
+**只有 `transcript_status == "ok"` 时 `transcript` 才是真字幕**，这时才能做真正的内容总结。
+其余取值（`none` 没字幕 / `blocked` 被 YouTube 限流 / `error`）意味着你手上**只有标题和简介**：
+这时只能写「<频道> 发了一期讲 X 的视频」这种能从标题/简介直接读出的事实，
+**绝不能顺着标题推演视频里讲了什么**（见 `prompts/remix-digest.md` 铁律 F）。拿不准就不收录。
+
+> 同样受 `lookbackHours` 新鲜度窗口约束；某频道今天没更新会进 `errors` 标「近 N h 内无更新」，跳过即可。
+> 补抓加 `--lookback-hours 168`；只要标题+简介不要字幕加 `--no-transcript`（快很多）。
+
 ## Step 3 · 归类 + 改写 → 写 `data/digest_<DATE>.json`
 严格按 **`prompts/remix-digest.md`** 执行：
-- 通读两路素材，**去重、按专题动态归类**成 3~6 个专题；
+- 通读三路素材，**去重、按专题动态归类**成 3~6 个专题（视频内容并进专题，不单列）；
 - 每条 `item` 必须有真实 `url`（无链接不收）；只用素材里的事实，不臆造；
 - 最重要的 2 个专题各写一段 `analysis`（🔍 深度解读）；
-- 填 `tldr`、`keywords`(3)、`watchlist`；`podcast.script` 先留 `""`。
+- 填 `tldr`、`keywords`(3)、`watchlist`；`podcast.script` 先留 `""`；
+- 若源 3 有更新，填 `video_updates`（`{channel, title, url, published, has_transcript}` 列表，
+  直接抄 `fetch_youtube.py` 的元数据，**别改写标题**）——它渲染成日报末尾的「📺 今日频道更新」清单。
 - 用 Write 工具把 JSON 写到 `data/digest_<DATE>.json`（schema 见 `build_site.py` 顶部 DIGEST_SCHEMA）。
 
 ## Step 3.5 · 翻译成英文（网页双语版）
@@ -67,7 +86,7 @@ python scripts/fetch_newsletters.py --max 2 > data/news_<DATE>.json
 
 ## Step 4 · 写单人深度口播稿（15–30 分钟）
 严格按 **`prompts/narrate-podcast.md`**：把 digest 改写成 **4500~7000 字的单人深度讲述**（不是对话、不是六分钟速览），
-专业、深入浅出、**段落分明**（按空行分段——下游分段合成 + 出字幕），结尾带免责声明。
+专业、深入浅出、**段落分明**（按空行分段——下游分段合成 + 出字幕），自然收尾、不念投资免责声明。
 把成稿填进 `data/digest_<DATE>.json` 的 `podcast.script`（用 Edit/Write）。
 
 ## Step 5 · 合成音频 + 渲染网页（+ 可选微信版 / 视频）
@@ -104,6 +123,8 @@ python scripts/build_podcast_video.py data/digest_<DATE>.json  # 可选：Neuron
 - 「每天自动跑」→ 见 `部署指南.md` 的定时方案（本机 crontab 触发 Claude，或迁到能持续在线的 agent）。
 
 ## 绝对规则
-- 只用两路素材里真实出现的内容；每条都带可点的原始链接；没有就不收。
-- 口播**单人讲述**，不是双人对话；结尾必带免责声明。
+- 只用三路素材里真实出现的内容；每条都带可点的原始链接；没有就不收。
+- 没取到字幕的 YouTube 视频**只能**依据标题与简介写，绝不顺着标题推演视频内容（铁律 F）。
+- 口播**单人讲述**，不是双人对话；自然收尾，**不要**念「不构成投资建议」之类的声明
+  （这是资讯梳理、像新闻；与 `prompts/quality-checklist.md` 一致）。
 - 不给投资/决策建议，只做客观陈述 + 通俗解读。
