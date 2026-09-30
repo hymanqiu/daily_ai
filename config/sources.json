@@ -5,14 +5,16 @@
   "deliveryTime": "17:30",
   "_delivery_timing_note": "17:30 CEST：AI Valley 约 17:09 发，留 20min 缓冲稳收当天；Peter Yang ~16:00、AINews/Latent/源1 上午即齐。想绝不漏 AI Valley 可挪到 18:00。",
   "lookbackHours": 30,
-
   "_comment": "三路信息源：source 1 = follow-builders 中央 feed（无需密钥）；source 2 = 订阅简报（RSS/网页直取，Every 走 Gmail）；source 3 = YouTube 频道订阅（见下方 youtube_channels[]）。编排者(Claude)按 prompts/remix-digest.md 把三路合并、按专题归类、改写成 data/digest_<date>.json。",
-
   "sources": {
     "follow_builders": {
       "enabled": true,
       "how": "运行 `bash scripts/fetch_followbuilders.sh`（封装 follow-builders skill 的 prepare-digest.js）",
-      "yields": ["x (顶尖 builder 的近期推文)", "podcasts (AI 播客整集转写)", "blogs (Anthropic/Claude 等工程博客)"]
+      "yields": [
+        "x (顶尖 builder 的近期推文)",
+        "podcasts (AI 播客整集转写)",
+        "blogs (Anthropic/Claude 等工程博客)"
+      ]
     },
     "web_newsletters": {
       "enabled": true,
@@ -22,15 +24,25 @@
     "youtube": {
       "enabled": true,
       "how": "运行 `python scripts/fetch_youtube.py`：官方 Atom feed 取各频道当天新视频（免费无 key），再 best-effort 取字幕。频道清单见下方 youtube_channels[]。",
-      "yields": ["videos (标题/链接/发布时间/简介)", "transcript (取到字幕时才有；机房 IP 常被限流，取不到则降级为标题+简介并标注)"]
+      "yields": [
+        "videos (标题/链接/发布时间/简介)",
+        "transcript (取到字幕时才有；机房 IP 常被限流，取不到则降级为标题+简介并标注)"
+      ]
     },
-
     "gmail_newsletters": {
       "enabled": true,
       "how": "备选/补充：用 Gmail 连接器按发件人取最近一期（仅用于无法直取的源，如 Every；或你暂时没退订时）",
       "senders": [
-        { "name": "Every", "match": "from:hello@every.to", "note": "Every（Dan Shipper）；多为付费内容，网页抓不到，需走邮件。其 AI & I 播客已在 source 1。" },
-        { "name": "AI Valley", "match": "from:aivalley@mail.beehiiv.com", "note": "备选：若 beehiiv 网页结构变动导致直取失败，可回退邮件。" }
+        {
+          "name": "Every",
+          "match": "from:hello@every.to",
+          "note": "Every（Dan Shipper）；多为付费内容，网页抓不到，需走邮件。其 AI & I 播客已在 source 1。"
+        },
+        {
+          "name": "AI Valley",
+          "match": "from:aivalley@mail.beehiiv.com",
+          "note": "备选：若 beehiiv 网页结构变动导致直取失败，可回退邮件。"
+        }
       ]
     },
     "youtube_channels": {
@@ -39,126 +51,166 @@
       "note": "频道用 handle（@xxx）或频道 URL 标识，channel_id（UC… 开头）可选、更稳；深度内容不走 RSS。enabled:false 的频道 pipeline 应跳过。"
     }
   },
-
   "web_newsletters": [
-    { "name": "AINews", "enabled": true, "method": "rss", "url": "https://news.smol.ai/rss.xml",
-      "note": "Smol AI 每日 AI 要闻汇总，信息密度最高（标题/导语常带 PLUS:）。发件人原为 swyx+ainews@substack.com。" },
-    { "name": "Latent Space", "enabled": true, "method": "rss", "url": "https://www.latent.space/feed",
-      "note": "swyx 的 Latent Space，深度访谈/播客 + 评论。source 1 也有其播客转写。" },
-    { "name": "Peter Yang", "enabled": true, "method": "rss", "url": "https://peteryang.substack.com/feed",
-      "note": "Peter Yang 的 Behind the Craft（peteryang+podcast@substack.com）。petergyang 也在 source 1 的 X 列表里。" },
-    { "name": "AI Valley", "enabled": true, "method": "beehiiv_web", "url": "https://www.theaivalley.com/",
+    {
+      "name": "AINews",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://news.smol.ai/rss.xml",
+      "note": "Smol AI 每日 AI 要闻汇总，信息密度最高（标题/导语常带 PLUS:）。发件人原为 swyx+ainews@substack.com。"
+    },
+    {
+      "name": "Latent Space",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://www.latent.space/feed",
+      "note": "swyx 的 Latent Space，深度访谈/播客 + 评论。source 1 也有其播客转写。"
+    },
+    {
+      "name": "Peter Yang",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://peteryang.substack.com/feed",
+      "note": "Peter Yang 的 Behind the Craft（peteryang+podcast@substack.com）。petergyang 也在 source 1 的 X 列表里。"
+    },
+    {
+      "name": "AI Valley",
+      "enabled": true,
+      "method": "beehiiv_web",
+      "url": "https://www.theaivalley.com/",
       "post_base": "https://www.theaivalley.com/p/",
-      "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。" },
-    { "name": "Every", "enabled": false, "method": "rss", "url": "https://every.to/feed.xml",
-      "note": "禁用：every.to 付费墙、无公开 feed（feed.xml 404），脚本抓不到正文。其 AI & I 播客由 source 1 覆盖；要全文请保留 Every 邮件、走 gmail_newsletters。" }
+      "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。"
+    },
+    {
+      "name": "Every",
+      "enabled": false,
+      "method": "rss",
+      "url": "https://every.to/feed.xml",
+      "note": "禁用：every.to 付费墙、无公开 feed（feed.xml 404），脚本抓不到正文。其 AI & I 播客由 source 1 覆盖；要全文请保留 Every 邮件、走 gmail_newsletters。"
+    }
   ],
-
   "_youtube_channels_comment": "【YouTube 频道清单·唯一真源】要抓哪些频道就在这里增删/启停（后台 scripts/admin.py 图形化管理）。`scripts/fetch_youtube.py`（源 3）读本数组、只处理 enabled:true 的频道。每条：name / handle(@xxx) / url / channel_id(UC…,可选) / enabled / note；标识 handle、url、channel_id 至少有一个。⚠️ 新增频道后务必跑 `python scripts/fetch_youtube.py --resolve` 核对 resolved_title：handle 不存在会报错一眼可见，但打错却恰好是另一个真实频道时（如 @OpenAl 之于 @OpenAI）会静默抓错频道。已填 channel_id 的条目跳过解析，最稳。字幕是 best-effort（机房 IP 常被限流，取不到就降级成标题+简介）；Shorts 默认丢弃。",
   "youtube_channels": [
-  
-      {
-          "name": "Andrej Karpathy",
-          "handle": "@AndrejKarpathy",
-          "url": "https://www.youtube.com/@AndrejKarpathy",
-          "channel_id": "UCXUPKJO5MZQN11PqgIvyuvQ",
-          "enabled": true,
-          "note": "LLM 深度讲解。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
-      },
-      {
-          "name": "Anthropic",
-          "handle": "@anthropic-ai",
-          "url": "https://www.youtube.com/@anthropic-ai",
-          "channel_id": "UCrDwWp7EBBv4NwvScIpBDOA",
-          "enabled": true,
-          "note": "Claude 官方：模型发布、工程分享、可解释性研究。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
-      },
-      {
-          "name": "OpenAI",
-          "handle": "@OpenAI",
-          "url": "https://www.youtube.com/@OpenAI",
-          "channel_id": "UCXZCJLdBC09xxGZ6gcdrc6A",
-          "enabled": true,
-          "note": "OpenAI 官方：发布会、DevDay、产品演示。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
-      },
-      {
-          "name": "Google DeepMind",
-          "handle": "@GoogleDeepMind",
-          "url": "https://www.youtube.com/@GoogleDeepMind",
-          "channel_id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
-          "enabled": true,
-          "note": "DeepMind 官方：Gemini、科学方向研究。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
-      },
-      {
-          "name": "Dwarkesh Patel",
-          "handle": "@DwarkeshPatel",
-          "url": "https://www.youtube.com/@DwarkeshPatel",
-          "channel_id": "UCXl4i9dYBrFOabk0xGmbkRA",
-          "enabled": true,
-          "note": "深度长访谈，常约到一线研究者；信息密度很高。（channel_id 已于 2026-09-29 联网核对 resolved_title） 注意 @DwarkeshPatel 页面里还挂着剪辑号「Dwarkesh Clips」，解析器已改为只认页面自身的 canonical id。"
-      },
-      {
-          "name": "AI Explained",
-          "handle": "@aiexplained-official",
-          "url": "https://www.youtube.com/@aiexplained-official",
-          "channel_id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
-          "enabled": true,
-          "note": "克制、重证据的进展解读，少炒作。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
-      },
-      {
-          "name": "Yannic Kilcher",
-          "handle": "@YannicKilcher",
-          "url": "https://www.youtube.com/@YannicKilcher",
-          "channel_id": "UCZHmQk67mSJgfCCTn7xBfew",
-          "enabled": true,
-          "note": "逐篇论文精读。（channel_id 已于 2026-09-29 联网核对 resolved_title） 频道显示名曾是「Yannic Out Of Distribution」，别被关联频道带偏。"
-      },
-      {
-          "name": "Two Minute Papers",
-          "handle": "@TwoMinutePapers",
-          "url": "https://www.youtube.com/@TwoMinutePapers",
-          "channel_id": "",
-          "enabled": false,
-          "note": "候选：论文速览，偏视觉/图形，节奏快。handle 未核对。"
-      },
-      {
-          "name": "Lex Fridman",
-          "handle": "@lexfridman",
-          "url": "https://www.youtube.com/@lexfridman",
-          "channel_id": "",
-          "enabled": false,
-          "note": "候选（默认停用）：超长访谈（常 3h+），含大量 AI 话题；按需在后台启用。handle 未核对。"
-      },
-      {
-          "name": "a16z",
-          "handle": "@a16z",
-          "url": "https://www.youtube.com/@a16z",
-          "channel_id": "",
-          "enabled": false,
-          "note": "候选：投资视角、创业者访谈，商业专题用。handle 未核对。"
-      },
-      {
-          "name": "Y Combinator",
-          "handle": "@ycombinator",
-          "url": "https://www.youtube.com/@ycombinator",
-          "channel_id": "",
-          "enabled": false,
-          "note": "候选：创业/产品视角的 AI 讨论。handle 未核对。"
-      }
+    {
+      "name": "Andrej Karpathy",
+      "handle": "@AndrejKarpathy",
+      "url": "https://www.youtube.com/@AndrejKarpathy",
+      "channel_id": "UCXUPKJO5MZQN11PqgIvyuvQ",
+      "enabled": true,
+      "note": "LLM 深度讲解。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
+    },
+    {
+      "name": "Anthropic",
+      "handle": "@anthropic-ai",
+      "url": "https://www.youtube.com/@anthropic-ai",
+      "channel_id": "UCrDwWp7EBBv4NwvScIpBDOA",
+      "enabled": true,
+      "note": "Claude 官方：模型发布、工程分享、可解释性研究。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
+    },
+    {
+      "name": "OpenAI",
+      "handle": "@OpenAI",
+      "url": "https://www.youtube.com/@OpenAI",
+      "channel_id": "UCXZCJLdBC09xxGZ6gcdrc6A",
+      "enabled": true,
+      "note": "OpenAI 官方：发布会、DevDay、产品演示。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
+    },
+    {
+      "name": "Google DeepMind",
+      "handle": "@GoogleDeepMind",
+      "url": "https://www.youtube.com/@GoogleDeepMind",
+      "channel_id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+      "enabled": true,
+      "note": "DeepMind 官方：Gemini、科学方向研究。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
+    },
+    {
+      "name": "Dwarkesh Patel",
+      "handle": "@DwarkeshPatel",
+      "url": "https://www.youtube.com/@DwarkeshPatel",
+      "channel_id": "UCXl4i9dYBrFOabk0xGmbkRA",
+      "enabled": true,
+      "note": "深度长访谈，常约到一线研究者；信息密度很高。（channel_id 已于 2026-09-29 联网核对 resolved_title） 注意 @DwarkeshPatel 页面里还挂着剪辑号「Dwarkesh Clips」，解析器已改为只认页面自身的 canonical id。"
+    },
+    {
+      "name": "AI Explained",
+      "handle": "@aiexplained-official",
+      "url": "https://www.youtube.com/@aiexplained-official",
+      "channel_id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
+      "enabled": true,
+      "note": "克制、重证据的进展解读，少炒作。（channel_id 已于 2026-09-29 联网核对 resolved_title）"
+    },
+    {
+      "name": "Yannic Kilcher",
+      "handle": "@YannicKilcher",
+      "url": "https://www.youtube.com/@YannicKilcher",
+      "channel_id": "UCZHmQk67mSJgfCCTn7xBfew",
+      "enabled": true,
+      "note": "逐篇论文精读。（channel_id 已于 2026-09-29 联网核对 resolved_title） 频道显示名曾是「Yannic Out Of Distribution」，别被关联频道带偏。"
+    },
+    {
+      "name": "Two Minute Papers",
+      "handle": "@TwoMinutePapers",
+      "url": "https://www.youtube.com/@TwoMinutePapers",
+      "enabled": false,
+      "note": "候选：论文速览，偏视觉/图形，节奏快。handle 未核对。"
+    },
+    {
+      "name": "Lex Fridman",
+      "handle": "@lexfridman",
+      "url": "https://www.youtube.com/@lexfridman",
+      "enabled": false,
+      "note": "候选（默认停用）：超长访谈（常 3h+），含大量 AI 话题；按需在后台启用。handle 未核对。"
+    },
+    {
+      "name": "a16z",
+      "handle": "@a16z",
+      "url": "https://www.youtube.com/@a16z",
+      "enabled": false,
+      "note": "候选：投资视角、创业者访谈，商业专题用。handle 未核对。"
+    },
+    {
+      "name": "Y Combinator",
+      "handle": "@ycombinator",
+      "url": "https://www.youtube.com/@ycombinator",
+      "enabled": false,
+      "note": "候选：创业/产品视角的 AI 讨论。handle 未核对。"
+    }
   ],
-
   "themes_taxonomy": {
     "_comment": "专题候选的【唯一真源】——prompts/remix-digest.md 第三节引用本处而不另列清单，要增删专题只改这里。专题不是固定的：每天按当日实际内容动态归类，下面是常用专题与判定线索，可增删合并。每天通常产出 3~6 个专题。",
     "candidates": [
-      { "emoji": "🚀", "title": "模型与发布", "hint": "新模型/新版本/权重开源/能力评测/价格变动（GPT、Claude、Gemini、Llama、GLM、DeepSeek 等）" },
-      { "emoji": "🤖", "title": "Agent 与工具", "hint": "Agent 框架、编码 Agent、浏览器/电脑操控、MCP、开发者工具、IDE" },
-      { "emoji": "🔬", "title": "研究前沿", "hint": "论文、训练方法、强化学习、可解释性、安全对齐、benchmark" },
-      { "emoji": "💰", "title": "融资与商业", "hint": "融资、估值、营收、收购、组织变动、芯片/算力、数据中心" },
-      { "emoji": "🛠️", "title": "产品与应用", "hint": "面向用户的新产品/功能、落地案例、设计、用户增长" },
-      { "emoji": "💬", "title": "观点与争论", "hint": "builder 的犀利观点、行业争论、预测、对某事件的不同解读" }
+      {
+        "emoji": "🚀",
+        "title": "模型与发布",
+        "hint": "新模型/新版本/权重开源/能力评测/价格变动（GPT、Claude、Gemini、Llama、GLM、DeepSeek 等）"
+      },
+      {
+        "emoji": "🤖",
+        "title": "Agent 与工具",
+        "hint": "Agent 框架、编码 Agent、浏览器/电脑操控、MCP、开发者工具、IDE"
+      },
+      {
+        "emoji": "🔬",
+        "title": "研究前沿",
+        "hint": "论文、训练方法、强化学习、可解释性、安全对齐、benchmark"
+      },
+      {
+        "emoji": "💰",
+        "title": "融资与商业",
+        "hint": "融资、估值、营收、收购、组织变动、芯片/算力、数据中心"
+      },
+      {
+        "emoji": "🛠️",
+        "title": "产品与应用",
+        "hint": "面向用户的新产品/功能、落地案例、设计、用户增长"
+      },
+      {
+        "emoji": "💬",
+        "title": "观点与争论",
+        "hint": "builder 的犀利观点、行业争论、预测、对某事件的不同解读"
+      }
     ]
   },
-
   "delivery": {
     "_comment": "默认：本地生成 + 归档网站（site/）。可选：复用 follow-builders 已配好的 Telegram bot 推送速读+链接。部署到 Vercel/Pages 后音频与永久链接才对外可用。",
     "method": "web_archive",
@@ -167,7 +219,6 @@
       "reuse": "~/.follow-builders/.env 的 TELEGRAM_BOT_TOKEN 与 config.json 的 delivery.chatId"
     }
   },
-
   "podcast": {
     "format": "single_narrator",
     "_comment": "单人深度讲述（15–30 分钟，非双人对话），专业、深入浅出。稿子由 prompts/narrate-podcast.md 生成；build_audio.py 分段合成单一音色并产出 segments 供视频字幕。无人值守推荐 doubao(豆包·火山引擎，中文最自然)；本地默认 macos(免费)。",
@@ -175,6 +226,9 @@
     "tts_voice": "Tingting",
     "tts_provider_recommended": "doubao",
     "tts_voice_doubao": "zh_male_jieshuonansheng_mars_bigtts",
-    "target_words": [4500, 7000]
+    "target_words": [
+      4500,
+      7000
+    ]
   }
 }
