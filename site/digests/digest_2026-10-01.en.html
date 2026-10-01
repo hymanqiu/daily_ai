@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Beyond Model Rivalry, AI Agents Are Competing to Become the Gateway to Work">
+<meta property="og:description" content="Google has introduced Gemini 4 Argon for coding, knowledge work, and cyber defense, but access is limited for now. Another major theme at OpenAI DevDay is enabling AI agents to wor">
+<meta property="og:url" content="https://daily-ai-zeta.vercel.app/digests/digest_2026-10-01.en.html">
+<meta property="og:image" content="https://daily-ai-zeta.vercel.app/wechat/2026-10-01/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 1, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-01.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · AI Daily</div>
+    <h1 class="title">Beyond Model Rivalry, AI Agents Are Competing to Become the Gateway to Work<span class="sub">Gemini 4 Argon debuts as OpenAI puts persistent agents, computer use, and developer APIs in the spotlight.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 1, 2026</b> Thursday</span>
+      <span>Sources · follow-builders · Latent Space (including the AINews column) · AI Valley · YouTube</span>
+      <span>Format · <b>Themed digest</b></span>
+    </div>
+  </header>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p><span class="hl">Google has introduced Gemini 4 Argon for coding, knowledge work, and cyber defense, but access is limited for now.</span> Another major theme at OpenAI DevDay is enabling AI agents to work continuously and take part in real workflows through computer use and developer APIs. Google Labs and Vercel are also making it easier to handle recurring tasks and connect services. <span class="hl-d">As agents take on more tasks, permissions, credentials, and the risk of operational mistakes demand closer attention.</span></p></div>
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Models and Launches</h2><div class="sec-rule"></div><p class="sec-lead">Today’s model news is about more than capabilities: access and real-world performance matter too.</p><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Google Introduces Gemini 4 Argon, with Million-Token Output Enabled by Continuation</span><span class="tagchip">Launch</span></div><p>Google has introduced Gemini 4 Argon for coding, enterprise knowledge work, and cyber defense; both Latent Space’s AINews column and AI Valley covered the launch. Google says it ranks first on 13 of the 19 benchmarks it published, but initial access is limited to select government users and trusted cyber defenders. Its maximum <span class="term">1 million output tokens</span> requires Long Decode Continuation, which pauses and resumes a long response across multiple calls. That is not the same as the output limit for a standard single call.</p><a class="more" href="https://www.latent.space/p/ainews-gemini-4-argon-gdms-answer" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Demand for GPT-6.1 Sol Is High; OpenAI Says It Is Adding Capacity</span><span class="tagchip">Service status</span></div><p>OpenAI’s Thibault Sottiaux said demand for GPT-6.1 Sol is high across both the API and subscriptions, putting a heavy load on ChatGPT and Codex. He said the team had added capacity and expected speeds to improve over the next few hours, potentially reaching nearly twice the previous day’s speed. That was an expectation at the time, not a measured result.</p><a class="more" href="https://x.com/thsottiaux/status/2105464274747527543" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Argon stands out for its reported capabilities and exceptionally long output, but limited access means most people cannot yet test it themselves. The news about Sol is a reminder that reliable, fast delivery also shapes the experience of using a model. When comparing models, it helps to distinguish vendor-reported benchmark results from the conditions under which features work and whether the model is actually available.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents and Developer Platforms</h2><div class="sec-rule"></div><p class="sec-lead">From persistent agents to computer use, the focus of new releases is shifting from answering questions to completing tasks.</p><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">OpenAI Shows Persistent Agent Dots</span><span class="tagchip">Agents</span></div><p>AI Valley covered Dots, a continuously running AI agent introduced by OpenAI at DevDay. It has a cloud computer and can ask the user to step in when needed. OpenAI also released a Dots demo video today; its title and description indicate only that it shows scenarios involving travel planning, organizing user feedback, and following up in Slack. No captions were available for the video, so its specific steps or results cannot be assessed from that information.</p><a class="more" href="https://www.theaivalley.com/p/ai-is-now-super-intelligence" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">ChatGPT Can Now Build and Deploy MCP Servers Directly</span><span class="tagchip">Developer tools</span></div><p>OpenAI’s Thibault Sottiaux said users can now build and deploy <span class="term">MCP servers</span> directly through ChatGPT, then restrict who can access them or make them public. MCP can be understood as an interface convention for connecting AI to external tools. This update puts interface creation and access settings in the same workflow.</p><a class="more" href="https://x.com/thsottiaux/status/2105519215092584786" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Computer-Use Agents Draw on Multiple Sources of Interface Information</span><span class="tagchip">Computer use</span></div><p>Latent Space interviewed Ari Weinstein, who works on computer use at OpenAI, about how agents combine screenshots, accessibility information, web page structure, and generated code to operate software, and how they recover from failures. The point is not that an agent merely “looks at images and clicks buttons,” but that it can use several kinds of information to determine the state of an interface. Assessments of speed and capability in the interview remain the interviewee’s claims.</p><a class="more" href="https://www.latent.space/p/devday-2026" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">OpenAI Discusses Developer APIs for Faster Agents</span><span class="tagchip">Developer APIs</span></div><p>In the same Latent Space interview, Nikunj Handa of OpenAI’s API team discussed asynchronous tool calls, changing instructions during a run, WebSockets, and the Decisions API. In plain terms, these capabilities concern letting agents avoid waiting continuously for tools to return, accept new instructions while a task is underway, and communicate with applications more promptly. The interview also covered caching and context compaction for long-running tasks.</p><a class="more" href="https://www.latent.space/p/devday-2026" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Together, these updates sketch out a task workflow: an agent needs to keep running, understand and operate software, and connect to external tools, while developer APIs help the whole process respond more promptly. As capabilities expand, the scope of access and the way permissions are granted become part of product design. Whether an agent finishes a task is not the only question.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔌</span>Workflows and Connections</h2><div class="sec-rule"></div><p class="sec-lead">Bringing AI into everyday work is becoming a product battleground of its own.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Google Rolls Out Skills in Gemini</span><span class="tagchip">Workflows</span></div><p>Google Labs said Skills in Gemini is now available globally, letting users save custom instructions in chats and automate recurring tasks. Google Labs linked it to its earlier Opal experiment in workflow customization. The announcement concerns a feature rollout and provides no quantified results on time saved.</p><a class="more" href="https://x.com/GoogleLabs/status/2105352889665564838" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Vercel Promotes Connect, Highlighting Service Access and Credentials</span><span class="tagchip">Service connections</span></div><p>Vercel CEO Guillermo Rauch invited service providers to join Connect to make it easier for applications and agents to access services. He argued that the challenge in building applications is shifting toward “connecting existing services” and pointed to the difficulties of giving every agent its own static key. This is Rauch’s account of the product direction, not independent verification of Connect’s security benefits.</p><a class="more" href="https://x.com/rauchg/status/2105390544096841942" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Skills is about reusing a person’s instructions and steps; Connect is about linking agents to external services. They address different points in a workflow: first making a task repeatable, then giving it access to the systems it needs. The broader those connections become, the more important credentials and access controls are.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Research and Content Provenance</h2><div class="sec-rule"></div><p class="sec-lead">How to indicate the origin of AI-generated content remains a technical issue worth watching.</p><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Google DeepMind Releases Video on SynthID Watermarking</span><span class="tagchip">Video update</span></div><p>Google DeepMind released a video in which Hannah Fry discusses AI watermarking with Pushmeet Kohli and Jeremy Ratcliffe. Its title and description indicate that the topics include SynthID and watermarking applications in text, images, video, and biology. Because captions were unavailable, this account does not infer the video’s specific arguments, experimental results, or conclusions.</p><a class="more" href="https://www.youtube.com/watch?v=HIUzrxQxTtw" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💬</span>Views and Debate</h2><div class="sec-rule"></div><p class="sec-lead">Tools are advancing quickly, but views still differ on how people’s work and business processes will change.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Aaron Levie: The Challenge of Enterprise AI Is Redesigning Workflows</span><span class="tagchip">Industry view</span></div><p>Box CEO Aaron Levie sees a significant opportunity in deploying AI across enterprise economic activity because changing business workflows often takes more work than expected. He said this could take the form of software and agents, as well as generate demand for new services. This is his assessment of the market and the challenges of deployment, not an established industry conclusion.</p><a class="more" href="https://x.com/levie/status/2105354449795621179" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Nikunj Kothari: Some Investment Work Still Needs a Personal Touch</span><span class="tagchip">Personal view</span></div><p>Investor Nikunj Kothari said he has automated most of his work, but still personally finds and contacts entrepreneurs, meets founders, and writes explanations for decisions not to invest. He specifically said he writes each of those explanations himself. This is an account of his own work, not a boundary on automation that can be applied to every role.</p><a class="more" href="https://x.com/nikunj/status/2105532229866942772" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Long Decode Continuation</div><div class="d">A feature that lets a long response pause and resume across multiple API calls.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">MCP server</div><div class="d">A service that provides AI with external tools or resources using the MCP interface convention.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Computer-use agent</div><div class="d">An AI agent that attempts to read software interfaces, take actions, and continue a task based on the results.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>When Gemini 4 Argon will become available to more developers, and how its million-token output continuation performs on real tasks.</li><li>Whether ChatGPT and Codex speeds improve as OpenAI personnel expected after capacity was added for GPT-6.1 Sol.</li><li>How products handle permissions, credentials, and operational mistakes as persistent agents gain access to more applications.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 3</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=fHEIw5CcN5U" target="_blank" rel="noopener">The dots demo, take two | OpenAI DevDay 2026</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=HIUzrxQxTtw" target="_blank" rel="noopener">From deepfakes to DNA: the science of watermarking AI</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=LwQQ7nBCGSs" target="_blank" rel="noopener">How did a few hundred Spanish soldiers topple two empires? – Si Sheppard</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <footer>NeuronX AI Daily · October 1, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
