@@ -14,6 +14,7 @@ AI内参日报 · 邮件发送（速读 + 专题清单 + 频道更新 + 链接 +
   FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "AI内参日报 <ai@yourdomain.com>"）
   TO_EMAIL        必填（你的收件邮箱；逗号分隔可多个）
   SITE_BASE_URL   必填（部署后的站点根，如 https://ai.example.com；用于拼永久链接/音频链接）
+  SUBSCRIBE_URL   可选（订阅页链接；设了就在邮件末尾加「转发 / 订阅」提示，方便读者拉新）
 
 用法：
   python scripts/send_email.py data/digest_2026-06-23.json
@@ -24,6 +25,9 @@ import re
 import sys
 import html
 import json
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 
 try:
     import resend
@@ -98,6 +102,24 @@ def render_email(d, base):
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{"".join(vid_rows)}</table>'
     ) if vid_rows else ""
 
+    # 我的判断：只渲染已审核（approved:true）的；邮件在 tldr 之后、专题之前
+    take = approved_take(d, "zh")
+    take_html = (
+        f'<div style="border-left:4px solid #b8862f;background:#fbf7ee;border-radius:0 10px 10px 0;'
+        f'padding:14px 18px;margin:0 0 20px;">'
+        f'<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#b8862f;'
+        f'font-weight:bold;margin-bottom:6px;">我的判断</div>'
+        f'<p style="font-size:15px;line-height:1.85;color:#2b2722;margin:0;">{esc(take)}</p></div>'
+    ) if take else ""
+
+    # 转发/订阅提示（可选）：SUBSCRIBE_URL 只接受 http(s)
+    sub = (os.environ.get("SUBSCRIBE_URL") or "").strip()
+    sub_html = (
+        f'<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a463f;'
+        f'margin:22px 0 0;">觉得有用？转发给一个同样关心 AI 的朋友，或 '
+        f'<a href="{esc(sub)}" style="color:#3b5bdb;">在这里订阅</a>。</p>'
+    ) if re.match(r"^https?://", sub, re.I) else ""
+
     audio_btn = ""
     if audio_url:
         audio_btn = (
@@ -138,6 +160,7 @@ def render_email(d, base):
         <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">今日速读</div>
         <p style="font-size:14.5px;line-height:1.8;color:#e6ddca;margin:0;">{esc(plain(d.get("tldr","")))}</p>
       </div>
+      {take_html}
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{themes_html}</table>
 
@@ -150,6 +173,7 @@ def render_email(d, base):
       </tr></table>
       {audio_btn}
       {wechat_btn}
+      {sub_html}
 
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
         本日报由公开信息源（X / 播客 / 博客 + 订阅简报 + YouTube 频道）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。

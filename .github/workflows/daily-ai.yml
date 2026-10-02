@@ -72,10 +72,18 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_wechat.py "${{ steps.gen.outputs.digest_path }}"
 
-      - name: 构建网站（注入永久链接 / 分享卡 og:image / favicon）
+      - name: 构建网站（永久链接 / 分享卡 og:image / favicon / RSS / sitemap / 订阅入口）
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}   # 可选：托管订阅页链接（Buttondown/beehiiv/Substack 等）
         run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
+
+      - name: 生成 X 英文 thread 草稿（手动发布；非阻断）
+        continue-on-error: true
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+        run: python scripts/build_x_thread.py "${{ steps.gen.outputs.digest_path }}"
 
       # - name: 生成单人播客视频（NeuronX 背景 + 波形 + 字幕；非阻断）
       #   id: video
@@ -107,7 +115,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/digest_*.json site/
+          git add data/digest_*.json data/x_thread_*.md site/
           # 带上 channel_id 缓存：否则每次 CI 都要重新联网把 handle 解析一遍（慢且可能失败）。
           # 单独一行 + || true：首次运行前这个文件还不存在，git add 一个不存在的路径会整条报错，
           # 不能让它把当天的日报提交一起拖垮。
@@ -136,6 +144,7 @@ jobs:
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
         run: python scripts/send_email.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 失败告警（任一步骤失败时才跑，避免静默断更）

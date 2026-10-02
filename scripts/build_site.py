@@ -24,6 +24,7 @@ AI内参日报 · 归档站构建脚本（结构化 JSON → 杂志风 HTML + �
   1b.site/digests/digest_YYYY-MM-DD.en.html   英文单日永久页（有 _en 字段时才出）
   2. site/manifest.json                        归档清单（标题/摘要/路径/音频，含英文版路径）
   3. site/index.html / site/index.en.html      按月分组的中/英历史索引
+  4. site/feed.xml / feed.en.xml / sitemap.xml / robots.txt   RSS 订阅 + 搜索引擎收录（仅设了 SITE_BASE_URL 时生成）
 
 纯静态、零后端；Vercel / GitHub Pages / 本地 file:// 均可直接打开。
 
@@ -73,6 +74,10 @@ DIGEST_SCHEMA（编排者必须按此产出；build_audio.py 也消费同一文�
     {"term": "关键词", "desc": "一句话解释",
      "term_en": "keyword", "desc_en": "one-line English explanation"}  # _en 可选
   ],
+  "my_take": {                          # 可选：作者署名的「我的判断」。AI 起草、人审核——
+    "zh": "2~3 句中文判断", "en": "2-3 sentences, English",   # approved 不是布尔 true 就绝不渲染
+    "approved": false                   # 你改完文字后设为 true，网页/邮件/微信/X 才会显示（见 digest_take.py）
+  },
   "watchlist": ["值得继续观察的点1", "点2"],   # 可空；是「观察坐标」非「预测」
   "watchlist_en": ["Worth watching 1", "2"],  # 可选，与 watchlist 一一对应
   "video_updates": [                    # 可空；订阅的 YouTube 频道当天更新，由 generate_brief.py
@@ -96,6 +101,9 @@ import html
 import datetime
 from collections import OrderedDict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
+
 SITE_DIR = os.environ.get("SITE_DIR", os.path.join(os.path.dirname(__file__), "..", "site"))
 SITE_DIR = os.path.abspath(SITE_DIR)
 DIGESTS_SUBDIR = "digests"
@@ -115,6 +123,11 @@ LANGS = ("zh", "en")
 
 def is_en(lang):
     return lang == "en"
+
+
+def feed_href(lang):
+    """RSS 文件名（站点根下）：中文 feed.xml，英文 feed.en.xml。"""
+    return "feed.en.xml" if lang == "en" else "feed.xml"
 
 # ════════════════════════════════════════════════════════════════════════
 # 视觉规范（锁死，勿改）—— 在 daily-stock 杂志风基础上为「专题式 AI 日报」调整：
@@ -201,6 +214,17 @@ PAGE_CSS = """
   .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
   .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
 
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
   /* 顶部导航条：返回归档 + 语言切换 */
   .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .topbar a{ color:var(--gold); text-decoration:none; }
@@ -249,6 +273,13 @@ UI = {
         "index_footer": "AI内参日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准",
         "index_empty": "暂无归档，第一期生成后这里会自动出现。",
         "index_audio_chip": "🎧 有音频",
+        # 我的判断 / 订阅入口
+        "take_label": "我的判断",
+        "sub_title": "每天一份 AI 内参，直达你的收件箱",
+        "sub_blurb": "顶尖 builder 的第一手动态，通俗解读，每条附原始链接。",
+        "sub_email": "📮 订阅每日邮件",
+        "sub_rss": "RSS 订阅",
+        "meta_desc_fallback": "每天一份 AI 圈要闻：顶尖 builder 的 X 动态、AI 播客与订阅简报，按专题归类、通俗改写，每条附原始链接。",
     },
     "en": {
         "html_lang": "en",
@@ -284,6 +315,13 @@ UI = {
         "index_footer": "NeuronX AI Daily · compiled from public sources · every item links to its original",
         "index_empty": "No issues archived yet. The first English issue will appear here once generated.",
         "index_audio_chip": "🎧 audio",
+        # My take / subscribe
+        "take_label": "My take",
+        "sub_title": "A daily AI brief, straight to your inbox",
+        "sub_blurb": "First-hand posts from top builders, explained in plain language — every item links to its source.",
+        "sub_email": "📮 Subscribe by email",
+        "sub_rss": "RSS",
+        "meta_desc_fallback": "A daily brief on AI: posts from top builders on X, AI podcasts and newsletters, grouped by theme and rewritten in plain language. Every item links to its original.",
     },
 }
 
@@ -520,6 +558,51 @@ def render_video_updates(digest, lang):
             f'<ul>{"".join(lis)}</ul></div>')
 
 
+def author_name():
+    """作者署名（可选）：config/sources.json 的 author.name；没填就只显示「我的判断」。"""
+    try:
+        cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "sources.json")
+        with open(cfg, encoding="utf-8") as f:
+            return str((json.load(f).get("author") or {}).get("name") or "").strip()
+    except (OSError, ValueError):
+        return ""
+
+
+def subscribe_url():
+    """订阅页链接（托管表单：Buttondown / beehiiv / Substack / 表单页均可），来自环境变量 SUBSCRIBE_URL。
+
+    只接受 http(s)：防止误填 javascript: 之类变成可点击的注入。没配 → 不显示邮件订阅按钮。
+    """
+    u = (os.environ.get("SUBSCRIBE_URL") or "").strip()
+    return u if re.match(r"^https?://", u, re.I) else ""
+
+
+def render_take(digest, lang):
+    """「我的判断」卡片。只渲染已审核（approved:true）且该语言有文字的内容；否则整块省略。"""
+    text = approved_take(digest, lang)
+    if not text:
+        return ""
+    ui = UI[lang]
+    name = author_name()
+    label = ui["take_label"] + (f" · {name}" if name else "")
+    return f'<div class="take"><p class="tk">{esc(label)}</p><p class="tb">{esc(text)}</p></div>'
+
+
+def render_subscribe(lang, site_base, rel_prefix=""):
+    """订阅入口：有 SUBSCRIBE_URL 出邮件按钮；有 SITE_BASE_URL 出 RSS 链接；都没有则整块省略。"""
+    ui = UI[lang]
+    btns = []
+    sub = subscribe_url()
+    if sub:
+        btns.append(f'<a class="btn primary" href="{esc(sub)}" rel="noopener">{esc(ui["sub_email"])}</a>')
+    if site_base:
+        btns.append(f'<a class="btn ghost" href="{esc(rel_prefix + feed_href(lang))}">{esc(ui["sub_rss"])}</a>')
+    if not btns:
+        return ""
+    return (f'<div class="subscribe"><div class="st"><b>{esc(ui["sub_title"])}</b><br>{esc(ui["sub_blurb"])}</div>'
+            f'{"".join(btns)}</div>')
+
+
 def render_topbar(slug, lang, has_other):
     """顶部导航：返回归档 + （另一语言存在时）语言切换。"""
     ui = UI[lang]
@@ -530,6 +613,23 @@ def render_topbar(slug, lang, has_other):
         other_file = digest_filename(slug, other)
         lang_html = f'<span class="langswitch"><a href="{esc(other_file)}">{esc(ui["lang_switch"])}</a></span>'
     return f'<div class="topbar">{back}{lang_html}</div>'
+
+
+def render_head_seo(lang, site_base, canonical_path, alt_path=None, description=""):
+    """<head> 里的收录相关标签：description / canonical / hreflang / RSS。site_base 空则只出 description。"""
+    ui = UI[lang]
+    desc = plain(description)[:200] or ui["meta_desc_fallback"]
+    out = [f'<meta name="description" content="{esc(desc)}">']
+    if site_base:
+        base = site_base.rstrip("/")
+        out.append(f'<link rel="canonical" href="{esc(base + "/" + canonical_path)}">')
+        if alt_path:
+            zh_p, en_p = (canonical_path, alt_path) if lang == "zh" else (alt_path, canonical_path)
+            out.append(f'<link rel="alternate" hreflang="zh" href="{esc(base + "/" + zh_p)}">')
+            out.append(f'<link rel="alternate" hreflang="en" href="{esc(base + "/" + en_p)}">')
+        out.append(f'<link rel="alternate" type="application/rss+xml" title="{esc(ui["page_title"])}" '
+                   f'href="{esc(base + "/" + feed_href(lang))}">')
+    return "\n".join(out) + "\n"
 
 
 def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
@@ -585,13 +685,21 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
 
     page_title = f'{ui["page_title"]} · {date_disp}' + (f' · {ed_label}' if ed_label else '')
 
+    # 收录相关：不再 noindex（想被搜索引擎收录才能涨粉）。canonical/hreflang/RSS 需要绝对地址，有 SITE_BASE_URL 才出。
+    seo = render_head_seo(
+        lang, site_base,
+        f"{DIGESTS_SUBDIR}/{digest_filename(slug, lang)}",
+        alt_path=(f"{DIGESTS_SUBDIR}/{digest_filename(slug, 'en' if lang == 'zh' else 'zh')}" if has_other else None),
+        description=plain(tldr))
+    take_html = render_take(digest, lang)
+    subscribe_html = render_subscribe(lang, site_base, rel_prefix="../")
+
     return f"""<!DOCTYPE html>
 <html lang="{ui['html_lang']}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<link rel="icon" type="image/png" href="../favicon.png">
+{seo}<link rel="icon" type="image/png" href="../favicon.png">
 {og}<title>{esc(page_title)}</title>
 <style>{PAGE_CSS}</style>{css_override}
 </head>
@@ -609,12 +717,14 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
   </header>
   <div class="disclaimer">{ui["disclaimer"]}</div>
   <div class="tldr"><h2>{esc(ui["tldr_h2"])}</h2><p>{safe_inline(tldr)}</p></div>
+  {take_html}
   {player_html}
   {transcript_html}
   {themes_html}
   {keywords_html}
   {watch_html}
   {vids_html}
+  {subscribe_html}
   <footer>{esc(ui["page_title"])} · {esc(date_disp)} · {esc(ui["footer_suffix"])}</footer>
 </div>
 </body>
@@ -720,11 +830,15 @@ INDEX_CSS = """
   .t{display:block;font-family:'Noto Serif SC',serif;font-size:18px;font-weight:700;margin:3px 0 5px;line-height:1.35;}
   .s{display:block;font-size:13.5px;color:#55504a;line-height:1.6;}
   .empty{color:var(--muted);margin:40px 0;font-size:15px;}
+  .subscribe{margin:22px 0 0;padding:16px 20px;background:var(--paper-deep);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;}
+  .subscribe .st{flex:1 1 240px;font-size:14px;color:#4a463f;} .subscribe .st b{font-family:'Noto Serif SC',serif;font-size:16px;color:var(--ink);}
+  .subscribe a.btn{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:8px;}
+  .subscribe a.primary{background:var(--navy);color:#fff;} .subscribe a.ghost{border:1.5px solid var(--navy);color:var(--navy);}
   footer{margin-top:54px;padding-top:18px;border-top:3px double var(--ink);font-size:12px;color:var(--muted);font-family:'Spline Sans Mono',monospace;line-height:1.7;}
 """
 
 
-def render_index(entries, lang="zh", other_exists=False):
+def render_index(entries, lang="zh", other_exists=False, site_base=None):
     """按月分组的历史索引。中文列全部；英文只列有英文版的期次。"""
     ui = UI[lang]
     if is_en(lang):
@@ -789,7 +903,7 @@ def render_index(entries, lang="zh", other_exists=False):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="favicon.png">
+{render_head_seo(lang, site_base, index_filename(lang), alt_path=(index_filename("en" if lang == "zh" else "zh") if other_exists else None), description=ui["index_intro"])}<link rel="icon" type="image/png" href="favicon.png">
 <title>{esc(ui['index_title'])}</title>
 <style>{INDEX_CSS}</style>
 </head>
@@ -802,12 +916,78 @@ def render_index(entries, lang="zh", other_exists=False):
     <p class="intro">{esc(ui['index_intro'])}</p>
     <div class="meta">{esc(meta)}</div>
   </header>
+  {render_subscribe(lang, site_base)}
   {body}
   <footer>{esc(ui['index_footer'])}</footer>
 </div>
 </body>
 </html>
 """
+
+
+# ════════════════════════════════════════════════════════════════════════
+# RSS / sitemap / robots —— 让归档站能被订阅、被搜索引擎收录（都需要绝对地址，故仅在设了 SITE_BASE_URL 时生成）
+# ════════════════════════════════════════════════════════════════════════
+FEED_MAX_ITEMS = 30
+
+
+def _xml_text(s):
+    """XML 文本转义，并剔除 XML 1.0 不允许的控制字符（否则 RSS 阅读器整份 feed 解析失败）。"""
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(s or ""))
+    return html.escape(s, quote=True)
+
+
+def render_feed(entries, lang, site_base):
+    """RSS 2.0。中文 feed 列全部期次；英文 feed 只列有英文版的期次。"""
+    from email.utils import format_datetime
+    base = site_base.rstrip("/")
+    ui = UI[lang]
+    listed = [e for e in entries if (e.get("path_en") if is_en(lang) else e.get("path"))][:FEED_MAX_ITEMS]
+    items = []
+    for e in listed:
+        y, m, d = map(int, e["date"].split("-"))
+        pub = format_datetime(datetime.datetime(y, m, d, 12, 0, tzinfo=datetime.timezone.utc))
+        href = base + "/" + (e["path_en"] if is_en(lang) else e["path"])
+        title = (e.get("title_en") or e.get("title") or "") if is_en(lang) else (e.get("title") or "")
+        summ = (e.get("summary_en") or e.get("summary") or "") if is_en(lang) else (e.get("summary") or "")
+        items.append(
+            f"<item><title>{_xml_text(title)}</title><link>{_xml_text(href)}</link>"
+            f'<guid isPermaLink="true">{_xml_text(href)}</guid><pubDate>{pub}</pubDate>'
+            f"<description>{_xml_text(summ)}</description></item>")
+    last = listed[0]["date"] if listed else None
+    build = ""
+    if last:
+        y, m, d = map(int, last.split("-"))
+        build = f"<lastBuildDate>{format_datetime(datetime.datetime(y, m, d, 12, 0, tzinfo=datetime.timezone.utc))}</lastBuildDate>"
+    self_url = base + "/" + feed_href(lang)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        f"<title>{_xml_text(ui['page_title'])}</title><link>{_xml_text(base + '/')}</link>"
+        f"<description>{_xml_text(ui['meta_desc_fallback'])}</description>"
+        f"<language>{ui['html_lang']}</language>{build}"
+        f'<atom:link href="{_xml_text(self_url)}" rel="self" type="application/rss+xml"/>'
+        + "".join(items) + "</channel></rss>\n")
+
+
+def render_sitemap(entries, site_base, any_en):
+    base = site_base.rstrip("/")
+    urls = [base + "/" + index_filename("zh")]
+    if any_en:
+        urls.append(base + "/" + index_filename("en"))
+    for e in entries:
+        urls.append(base + "/" + e["path"])
+        if e.get("path_en"):
+            urls.append(base + "/" + e["path_en"])
+    body = "".join(f"<url><loc>{_xml_text(u)}</loc></url>" for u in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
+
+
+def render_robots(site_base):
+    """允许收录；微信复制页是同一内容的重复版本，不收录（避免和正式页争权重）。"""
+    return ("User-agent: *\nAllow: /\nDisallow: /wechat/\n"
+            f"Sitemap: {site_base.rstrip('/')}/sitemap.xml\n")
 
 
 def main():
@@ -819,6 +999,7 @@ def main():
         shutil.copyfile(icon_src, os.path.join(SITE_DIR, "favicon.png"))
     manifest_path = os.path.join(SITE_DIR, MANIFEST_NAME)
     entries = load_manifest(manifest_path)
+    site_base = (os.environ.get("SITE_BASE_URL") or "").strip() or None
 
     digest_path = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DIGEST_PATH", "")
     if digest_path and os.path.exists(digest_path):
@@ -837,13 +1018,30 @@ def main():
     # 中英两个索引：英文索引仅在存在英文版期次时才写出并互链
     any_en = any(e.get("path_en") for e in entries)
     with open(os.path.join(SITE_DIR, index_filename("zh")), "w", encoding="utf-8") as f:
-        f.write(render_index(entries, "zh", other_exists=any_en))
+        f.write(render_index(entries, "zh", other_exists=any_en, site_base=site_base))
     if any_en:
         with open(os.path.join(SITE_DIR, index_filename("en")), "w", encoding="utf-8") as f:
-            f.write(render_index(entries, "en", other_exists=True))
+            f.write(render_index(entries, "en", other_exists=True, site_base=site_base))
     else:
         # 没有任何英文版期次：清掉可能残留的英文索引，避免它指向已删除的英文页
         _remove_if_exists(os.path.join(SITE_DIR, index_filename("en")), label="旧英文索引")
+
+    # RSS + sitemap + robots：需要绝对地址，没设 SITE_BASE_URL 就跳过（并清掉残留，避免指向旧域名）
+    if site_base:
+        with open(os.path.join(SITE_DIR, feed_href("zh")), "w", encoding="utf-8") as f:
+            f.write(render_feed(entries, "zh", site_base))
+        if any_en:
+            with open(os.path.join(SITE_DIR, feed_href("en")), "w", encoding="utf-8") as f:
+                f.write(render_feed(entries, "en", site_base))
+        else:
+            _remove_if_exists(os.path.join(SITE_DIR, feed_href("en")), label="旧英文 RSS")
+        with open(os.path.join(SITE_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
+            f.write(render_sitemap(entries, site_base, any_en))
+        with open(os.path.join(SITE_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+            f.write(render_robots(site_base))
+        print(f"已生成 RSS / sitemap.xml / robots.txt（{site_base}）")
+    else:
+        print("提示：未设置 SITE_BASE_URL，跳过 RSS / sitemap / robots（它们需要绝对地址）。", file=sys.stderr)
 
     n_en = sum(1 for e in entries if e.get("path_en"))
     print(f"索引已重建：{len(entries)} 期（英文版 {n_en} 期）→ {os.path.join(SITE_DIR, 'index.html')}"

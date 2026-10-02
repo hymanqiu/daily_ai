@@ -1,0 +1,100 @@
+name: AI内参日报 · 审核「我的判断」后重新发布
+
+# 流程：每天自动出刊时，AI 会在 data/digest_<日期>.json 里起草一段 my_take（approved:false，不对外）。
+# 你在 GitHub 网页上打开这个 JSON，改 my_take.zh / my_take.en 的文字，把 approved 改成 true 并提交，
+# 然后手动触发本工作流：它用现有 digest **不重新生成内容**，只重建网页 / 微信图文 / X thread 草稿并部署，
+# 让审核过的判断出现在所有对外渠道。不会重发邮件（要补发带判断的邮件，用「仅发邮件」工作流）。
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'digest 日期 YYYY-MM-DD（留空 = 取 data/ 里最新一期）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  republish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 选定要重发的 digest
+        id: pick
+        env:
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$INPUT_DATE" ]; then
+            case "$INPUT_DATE" in
+              [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+              *) echo "错误：date 格式应为 YYYY-MM-DD" >&2; exit 1 ;;
+            esac
+            f="data/digest_${INPUT_DATE}.json"
+          else
+            f=$(ls -1 data/digest_*.json 2>/dev/null | sort | tail -1)
+          fi
+          if [ -z "$f" ] || [ ! -f "$f" ]; then
+            echo "错误：找不到 digest（$f）。" >&2; exit 1
+          fi
+          echo "digest=$f" >> "$GITHUB_OUTPUT"
+          echo "将重发：$f"
+
+      - name: 检查 my_take 状态（只提示，不阻断）
+        run: |
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("${{ steps.pick.outputs.digest }}", encoding="utf-8"))
+          t = d.get("my_take")
+          if not isinstance(t, dict):
+              print("提示：这一期没有 my_take，重发后不会有「我的判断」。")
+          elif t.get("approved") is True:
+              print("✓ my_take 已审核（approved:true），将对外显示。")
+          else:
+              print("⚠️ my_take 的 approved 还不是 true —— 重发后它仍然不会显示。")
+          PY
+
+      - name: 重建微信图文（复用已有封面）
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/build_wechat.py "${{ steps.pick.outputs.digest }}" --keep-cover
+
+      - name: 重建网站
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+        run: python scripts/build_site.py "${{ steps.pick.outputs.digest }}"
+
+      - name: 重建 X thread 草稿
+        continue-on-error: true
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+        run: python scripts/build_x_thread.py "${{ steps.pick.outputs.digest }}"
+
+      - name: 提交回仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/digest_*.json data/x_thread_*.md site/
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "重新发布：${{ steps.pick.outputs.digest }}（审核 my_take）"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1
+
+      - name: 部署到 Vercel（非阻断——git 推送也会触发自动部署）
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"

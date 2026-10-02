@@ -44,6 +44,7 @@ TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
 # 复用源 2 直取脚本里已测过的发布时间解析（RFC822 / ISO8601 → 带时区 datetime）
 sys.path.insert(0, HERE)
 from fetch_newsletters import parse_pub_date  # noqa: E402
+from digest_take import TAKE_MAX_CHARS  # noqa: E402
 
 
 def _lookback_cutoff():
@@ -320,6 +321,48 @@ def narration_prompt(digest):
 
 
 # ─────────────────────────────────────────────────────────
+# 「我的判断」草稿：AI 起草、人审核。草稿 approved 恒为 False——对外渲染只认人改成 true 的
+# ─────────────────────────────────────────────────────────
+def take_prompt(digest):
+    rules = load_prompt("draft-my-take.md")
+    slim = {k: digest[k] for k in ("headline", "tldr", "themes", "keywords", "watchlist") if k in digest}
+    # themes 只留标题与条目标题/摘要，别把链接等无关字段塞进去
+    if "themes" in slim:
+        slim["themes"] = [{"title": t.get("title", ""), "analysis": t.get("analysis", ""),
+                           "items": [{"title": i.get("title", ""), "summary": i.get("summary", "")}
+                                     for i in t.get("items", [])]} for t in slim["themes"]]
+    return (f"{rules}\n\n========\n下面是今天的 digest（只含起草所需字段）。"
+            f"**只输出规则里的那个 JSON 对象**：\n\n{json.dumps(slim, ensure_ascii=False)}")
+
+
+def parse_take(obj):
+    """校验模型返回的草稿 → {"zh","en","approved":False}；不合格返回 None（调用方降级为「本期无草稿」）。
+
+    approved 由这里硬写成 False，绝不信任模型返回里的任何 approved 字段。
+    """
+    if not isinstance(obj, dict):
+        return None
+    zh = " ".join(str(obj.get("zh") or "").split())
+    en = " ".join(str(obj.get("en") or "").split())
+    if not zh or not en or len(zh) > TAKE_MAX_CHARS or len(en) > TAKE_MAX_CHARS:
+        return None
+    return {"zh": zh, "en": en, "approved": False}
+
+
+def keep_approved_take(digest, existing_path):
+    """同一天重跑会覆盖 digest 文件——若旧文件里的 my_take 已被作者审核通过，保留它，别让重跑吃掉人的劳动。"""
+    try:
+        with open(existing_path, encoding="utf-8") as f:
+            old = (json.load(f) or {}).get("my_take")
+    except (OSError, ValueError):
+        return False
+    if isinstance(old, dict) and old.get("approved") is True:
+        digest["my_take"] = old
+        return True
+    return False
+
+
+# ─────────────────────────────────────────────────────────
 # 英文翻译（网页双语版）：把中文 digest 的「网页可见字段」译成英文，回填内联 _en 字段
 # ─────────────────────────────────────────────────────────
 def _slim_for_translation(digest):
@@ -539,8 +582,22 @@ def main():
     else:
         print("  已关闭英文翻译（DAILY_AI_TRANSLATE=0）→ 仅出中文版", file=sys.stderr)
 
-    os.makedirs(DATA, exist_ok=True)
+    # 「我的判断」草稿（非阻断）：写进 digest 但 approved=False，作者改完设 true 才对外显示
     out = os.path.join(DATA, f"digest_{today}.json")
+    if keep_approved_take(digest, out):
+        print("  ✓ 保留已审核的 my_take（同日重跑不覆盖）")
+    else:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 起草「我的判断」（草稿，待你审核）…")
+        try:
+            draft = parse_take(extract_json(call_openai(take_prompt(digest), 8000, label="my_take")))
+            if draft:
+                digest["my_take"] = draft
+            else:
+                print("  my_take 草稿不合格（缺中/英文或过长）→ 本期无草稿", file=sys.stderr)
+        except Exception as e:  # 增值步骤，失败不影响出刊
+            print(f"  my_take 起草失败，本期无草稿（不影响出刊）：{e}", file=sys.stderr)
+
+    os.makedirs(DATA, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
     n_items = sum(len(t.get("items", [])) for t in digest.get("themes", []))

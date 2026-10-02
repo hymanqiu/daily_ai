@@ -24,6 +24,7 @@ AI内参日报 · 微信公众号分发素材包（图文版 + 封面图）
 用法：
   python scripts/build_wechat.py data/digest_2026-06-23.json
   python scripts/build_wechat.py data/digest_2026-06-23.json --no-cover   # 跳过封面（无 Playwright 时）
+  python scripts/build_wechat.py data/digest_2026-06-23.json --keep-cover # 复用已有封面（审核 my_take 后重发）
   SITE_BASE_URL=https://ai.example.com python scripts/build_wechat.py data/digest_...json
 依赖封面图：playwright（CI: python -m playwright install --with-deps chromium）；本机也可用 Google Chrome。
 """
@@ -38,6 +39,8 @@ import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 TEMPLATE_DIR = os.path.join(ROOT, "templates")   # daily_ai 的模板在项目根 templates/
 SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR", os.path.join(ROOT, "site")))
 WECHAT_SUBDIR = "wechat"
@@ -217,6 +220,20 @@ def render_video_updates(vids):
     )
 
 
+def render_take(digest):
+    """「我的判断」块（公众号图文）。只渲染已审核（approved:true）的中文判断；否则整块省略。"""
+    text = approved_take(digest, "zh")
+    if not text:
+        return ""
+    return (
+        '<section style="background:#ffffff;border:1px solid #e6ddca;border-left:5px solid #b8862f;'
+        'border-radius:10px;padding:14px 16px;margin:14px 0;">'
+        '<p style="margin:0 0 6px;font-family:monospace;font-size:12px;letter-spacing:.14em;'
+        'color:#b8862f;font-weight:700;">我的判断</p>'
+        f'<p style="margin:0;font-family:\'Noto Serif SC\',serif;font-size:16px;line-height:1.85;'
+        f'color:#2b2722;">{esc(text)}</p></section>')
+
+
 def build_wechat_html(digest, date_disp, sources_note, permalink, audio_line):
     headline = esc(digest.get("headline", "今日 AI 要闻"))
     tldr = wx_inline(digest.get("tldr", ""))
@@ -240,6 +257,7 @@ def build_wechat_html(digest, date_disp, sources_note, permalink, audio_line):
         '<p style="margin:0 0 8px;font-family:monospace;font-size:11px;letter-spacing:.2em;color:#9fb0c4;">今日速读</p>'
         f'<p style="margin:0;font-size:15px;line-height:1.85;color:#e6ddca;">{tldr}</p>'
         '</section>'
+        f'{render_take(digest)}'
         f'{audio_line}'
         f'{themes}{keywords}{watch}{videos}{read_more}'
         # 免责声明
@@ -379,6 +397,8 @@ def main():
     ap = argparse.ArgumentParser(description="生成微信公众号分发素材包（图文 + 封面）")
     ap.add_argument("digest_path", help="data/digest_<date>.json 路径")
     ap.add_argument("--no-cover", action="store_true", help="跳过封面图（无 Playwright/浏览器时）")
+    ap.add_argument("--keep-cover", action="store_true",
+                    help="复用已有封面图、不重新渲染（审核「我的判断」后重新发布用：封面只含标题/日期，没变）")
     args = ap.parse_args()
 
     if not os.path.exists(args.digest_path):
@@ -431,7 +451,11 @@ def main():
     ctx = {"headline": plain(digest.get("headline", "今日 AI 要闻")), "date": date_disp,
            "tldr": intro, "themes_html": _theme_chips(digest.get("themes", [])), "site": site_disp}
     covers = {}
-    if args.no_cover:
+    if args.keep_cover:
+        covers = {k: f for k, f in (("wide", "cover_wide.png"), ("square", "cover_square.png"))
+                  if os.path.exists(os.path.join(out_dir, f))}
+        print(f"复用已有封面：{', '.join(covers.values()) or '（没有已有封面）'}")
+    elif args.no_cover:
         write_cards_html(out_dir, ctx)
         print("已跳过封面图（--no-cover），改写出卡片 HTML 便于手动截图。")
     else:
