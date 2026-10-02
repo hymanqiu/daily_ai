@@ -4,7 +4,7 @@
 AI内参日报 · 无人值守生成脚本（Option B：headless，给 GitHub Actions / cron 用）
 ══════════════════════════════════════════════════════════════════════════
 作用：把「编排者(Claude)手动做的事」自动化——取三路素材 → 调 OpenAI 按既定 prompt
-      归类改写成 digest JSON + 写单人口播稿 → 落地 data/digest_<date>.json。
+      归类改写成 digest JSON（+ 可选写单人口播稿，默认关，DAILY_AI_NARRATION=1 开启）→ 落地 data/digest_<date>.json。
       之后由 build_audio.py(用 OpenAI TTS) + build_site.py + send_email.py 接力。
 
 与交互版(/daily-ai skill)的关系：
@@ -77,6 +77,9 @@ def _fresh(ts, cutoff):
 # 这里的默认值只在本地手动跑、没设 OPENAI_MODEL 时才会用到。
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6-sol"
 MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
+# 口播稿默认关闭：音频/视频步骤已暂停，没人消费这份稿子，白花一次长输出 + 一次扩写调用。
+# 恢复配音/视频时设 DAILY_AI_NARRATION=1（并取消 daily-ai.yml 里对应步骤的注释）。
+NARRATION_ENABLED = (os.environ.get("DAILY_AI_NARRATION") or "0").strip().lower() in ("1", "true", "yes")
 # 口播稿是 15–30 分钟长稿（4500~7000 中文字）。16000 是该模型已验证可用的输出上限；
 # 设太高（如 22000）可能超过模型 max_output_tokens 触发 400。7000 字 ≈ 1.4 万 token，够用。
 PODCAST_MAX_TOKENS = int(os.environ.get("PODCAST_MAX_TOKENS") or "16000")
@@ -463,7 +466,7 @@ def print_usage_summary():
     tot_out = sum(u["output"] for u in _USAGE_LOG)
     tot = sum(u["total"] for u in _USAGE_LOG)
     print(f"[token 汇总] {len(_USAGE_LOG)} 次调用 · 输入 {tot_in} + 输出 {tot_out} = {tot} tokens "
-          f"（不含口播音频/视频，那两步当前暂停且 TTS 按字符/时长计费、不是 token）", file=sys.stderr)
+          f"（不含口播音频/视频，那两步当前暂停且 TTS 按字符/时长计费、不是 token；口播稿本身默认也不生成）", file=sys.stderr)
 
 
 def extract_json(text):
@@ -546,26 +549,30 @@ def main():
     if len(digest["themes"]) < before:
         print(f"已剔除 {before - len(digest['themes'])} 个空专题（条目全部缺 url 被清空）", file=sys.stderr)
 
-    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人深度口播稿（15–30 分钟长稿）…")
-    script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS, label="narration").strip()
-    # LLM 常写不够长（导致视频只有 10 分钟）。不足目标字数就「扩写一次」顶上去——
-    # 只扩展深度，不新增 digest 之外的事实。约 6500 字 ≈ 17 分钟（豆包播客大模型 ~6.4 字/秒）。
-    def _zh_len(s):
-        return len(re.sub(r"\s+", "", s or ""))
-    target = int(os.environ.get("PODCAST_MIN_CHARS") or "6500")
-    if _zh_len(script) < target:
-        print(f"  口播稿偏短（{_zh_len(script)} 字 < {target}）→ 扩写一次…", file=sys.stderr)
-        expand = (
-            f"下面是一篇【单人 AI 资讯播客】口播稿，但偏短（约 {_zh_len(script)} 字）。请把它扩写到"
-            f"**至少 {target} 个中文字**，做法：每个专题讲得更透——补背景与来龙去脉、多打通俗类比、"
-            f"把「为什么重要 / 对开发者和行业有什么影响」展开说，必要时加一两句承上启下。"
-            f"【硬约束】不得新增原稿之外的任何事实、数字、公司名；保持单人第一人称讲述口吻与段落结构；"
-            f"自然收尾，不要念任何投资免责声明。只输出扩写后的【完整口播稿纯文本】。\n\n原稿：\n{script}")
-        expanded = call_openai(expand, PODCAST_MAX_TOKENS, label="narration-expand").strip()
-        if _zh_len(expanded) > _zh_len(script):
-            print(f"  扩写后 {_zh_len(expanded)} 字。", file=sys.stderr)
-            script = expanded
-    digest["podcast"]["script"] = script
+    if NARRATION_ENABLED:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人深度口播稿（15–30 分钟长稿）…")
+        script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS, label="narration").strip()
+        # LLM 常写不够长（导致视频只有 10 分钟）。不足目标字数就「扩写一次」顶上去——
+        # 只扩展深度，不新增 digest 之外的事实。约 6500 字 ≈ 17 分钟（豆包播客大模型 ~6.4 字/秒）。
+        def _zh_len(s):
+            return len(re.sub(r"\s+", "", s or ""))
+        target = int(os.environ.get("PODCAST_MIN_CHARS") or "6500")
+        if _zh_len(script) < target:
+            print(f"  口播稿偏短（{_zh_len(script)} 字 < {target}）→ 扩写一次…", file=sys.stderr)
+            expand = (
+                f"下面是一篇【单人 AI 资讯播客】口播稿，但偏短（约 {_zh_len(script)} 字）。请把它扩写到"
+                f"**至少 {target} 个中文字**，做法：每个专题讲得更透——补背景与来龙去脉、多打通俗类比、"
+                f"把「为什么重要 / 对开发者和行业有什么影响」展开说，必要时加一两句承上启下。"
+                f"【硬约束】不得新增原稿之外的任何事实、数字、公司名；保持单人第一人称讲述口吻与段落结构；"
+                f"自然收尾，不要念任何投资免责声明。只输出扩写后的【完整口播稿纯文本】。\n\n原稿：\n{script}")
+            expanded = call_openai(expand, PODCAST_MAX_TOKENS, label="narration-expand").strip()
+            if _zh_len(expanded) > _zh_len(script):
+                print(f"  扩写后 {_zh_len(expanded)} 字。", file=sys.stderr)
+                script = expanded
+        digest["podcast"]["script"] = script
+    else:
+        # 口播已停：podcast.script 留空。下游 build_audio / 播放器 / 文字稿对空稿本来就优雅降级。
+        print("  口播稿已停用（DAILY_AI_NARRATION 未开启）→ 跳过，只出文字版日报")
 
     # 英文翻译（网页双语版）：失败/关闭时降级为仅中文版，绝不因此中断出刊。
     if TRANSLATE_ENABLED:

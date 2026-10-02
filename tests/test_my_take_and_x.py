@@ -260,5 +260,44 @@ check("sitemap 首页用根 /", "<loc>https://ai.example.com/</loc>" in sm and "
 md_noen = X.render_markdown(with_take(True, en=""), tw_un, [], "https://ai.example.com")
 check("approved 但 en 为空：文件如实提示而不是说『未审核』", "en` 为空或过长" in md_noen and "未审核（approved" not in md_noen)
 
+
+# ── 12. 口播稿默认停用 ───────────────────────────────────────────
+print("12. 口播稿默认不生成（省一次长输出 + 一次扩写），可用 DAILY_AI_NARRATION=1 恢复")
+import shutil
+_core = {k: v for k, v in BASE.items() if not k.endswith("_en") and k not in ("wechat", "podcast", "video_updates", "my_take")}
+def _run_generate(narration):
+    calls = []
+    def fake(prompt, max_tokens=None, label="?"):
+        calls.append(label)
+        if label.startswith("remix"): return json.dumps(_core, ensure_ascii=False)
+        if label.startswith("narration"): return "口播" * 4000
+        if label == "translate": return json.dumps({"headline_en": "H"})
+        if label == "my_take": return json.dumps({"zh": "判断。", "en": "View."})
+        raise AssertionError("unexpected " + label)
+    out_dir = os.path.join(_TMP, "gb_narr"); shutil.rmtree(out_dir, ignore_errors=True)
+    saved = (G.call_openai, G.fetch_source1_text, G.fetch_source2_text, G.fetch_source3_text, G.DATA, G.NARRATION_ENABLED)
+    G.call_openai = fake; G.DATA = out_dir; G.NARRATION_ENABLED = narration
+    G.fetch_source1_text = lambda c=None: "s1"; G.fetch_source2_text = lambda: "s2"
+    G.fetch_source3_text = lambda c=None: ("s3", [])
+    os.environ["OPENAI_API_KEY"] = "fake"
+    _stdout = sys.stdout; sys.stdout = io.StringIO()
+    try: G.main()
+    finally:
+        sys.stdout = _stdout
+        (G.call_openai, G.fetch_source1_text, G.fetch_source2_text, G.fetch_source3_text, G.DATA, G.NARRATION_ENABLED) = saved
+    f = os.path.join(out_dir, os.listdir(out_dir)[0])
+    return calls, json.load(io.open(f, encoding="utf-8"))
+calls0, d0 = _run_generate(False)
+check("默认：不调用口播稿生成（含扩写）", not any(c.startswith("narration") for c in calls0), calls0)
+check("默认：podcast.script 为空串、其余步骤照常（翻译/判断草稿都在）",
+      d0["podcast"]["script"] == "" and "translate" in calls0 and "my_take" in calls0 and d0["my_take"]["approved"] is False)
+calls1, d1 = _run_generate(True)
+check("DAILY_AI_NARRATION=1：恢复生成口播稿", "narration" in calls1 and len(d1["podcast"]["script"]) > 0, calls1)
+# 无口播稿的 digest 照常渲染：无播放器/文字稿，不抛错
+pg0 = BS.render_page(d0, d0["date"], "zh")
+check("空口播稿：网页照常渲染且无播放器/文字稿", "<html" in pg0 and "<audio" not in pg0 and "transcript" not in pg0.split("</style>")[-1])
+check("空口播稿：邮件照常渲染且无音频按钮", "收听单人口播" not in SE.render_email(d0, "https://ai.example.com"))
+check("daily-ai.yml 注明如何恢复口播稿", "DAILY_AI_NARRATION" in io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read())
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

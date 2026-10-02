@@ -35,7 +35,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
   `/daily-ai` 即可，音频本机用 macOS `say` 零成本合成。适合随时手动出一期、质量最高。
 - **Option B · 无人值守（像 daily-stock）**：GitHub Actions 每天定时自动跑（不依赖精确触发时刻，触发即跑）——
   `generate_brief.py` 用 OpenAI 按同一套 `prompts/` 规则归类改写、部署 Vercel、Resend 发邮件。关机也跑。
-  口播音频/视频暂停中（评估质量后再开），当前只出文字版日报。
+  口播稿/音频/视频暂停中（评估质量后再开；口播稿默认不再生成，`DAILY_AI_NARRATION=1` 可恢复），当前只出文字版日报。
   需要 OpenAI / Resend / Vercel 密钥（复用你 daily-stock 的即可）。详见 `部署指南.md` 的 **2C**。
 
 ## 文件说明
@@ -60,7 +60,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
 | `scripts/build_x_thread.py` | digest 英文字段 → **X 英文 thread 草稿**（`data/x_thread_<date>.md`，逐条标加权字数，**手动发布**、不调 X API）|
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名 |
-| `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿 + 翻译网页英文版（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
+| `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 翻译网页英文版 + 起草「我的判断」（口播稿默认关，`DAILY_AI_NARRATION=1` 开启）（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
 | `scripts/admin.py` | **订阅频道后台（本地版）**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页，图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠仅本机可访问天然满足，无需登录 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
@@ -173,7 +173,7 @@ docstring 对不上就会红（这套代码前后改了五轮，注释脱节是�
 
 ### 成本与时间的两道闸
 
-源 3 增加的几乎全是 **input** token（口播稿长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
+源 3 增加的几乎全是 **input** token（口播稿默认已停；开启后长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
 默认配置下日均约 +800 token/天；为了防止「6 个频道同一天各发 2 条且字幕都取到」的高峰把
 成本顶上去，有两道闸：
 

@@ -42,6 +42,8 @@ jobs:
         run: python scripts/generate_brief.py
 
       # 口播暂停：先看文字版日报质量，音频/视频质量待评估后再打开。
+      # 口播稿本身也已停止生成（generate_brief.py 默认跳过）；恢复时先给上面「生成日报」步骤的 env
+      # 加 DAILY_AI_NARRATION: "1"，再取消下面几步的注释。
       # 重新启用时：取消下面「安装 ffmpeg...」「合成单人口播」「生成单人播客视频」
       # 「上传视频成片」「自动上传 YouTube」这几步的注释即可，其余步骤已能优雅处理无音频的 digest。
       #
