@@ -1,11 +1,11 @@
 ---
 name: daily-ai
-description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）、订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）与 YouTube 频道订阅（官方 Atom feed + best-effort 字幕）三路素材合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版），并配一段单人讲述口播。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
+description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）、订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）与 YouTube 频道订阅（官方 Atom feed + best-effort 字幕）三路素材合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版）。口播音频当前暂停（用户明确要求时才做）。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
 ---
 
 # AI内参日报 · 编排手册（/daily-ai）
 
-你是这个项目的编排者。每次触发时，按下面的步骤把**三路素材**做成**一份专题日报（中英双语网页）+ 一段单人口播**，
+你是这个项目的编排者。每次触发时，按下面的步骤把**三路素材**做成**一份专题日报（中英双语网页）**（口播当前暂停，见 Step 4），
 收进归档网站。设计理念沿用 daily-stock：**锁死设计与规则，只换当日内容**；脚本负责确定性的渲染/合成，
 你负责「读素材 → 归类 → 通俗改写 → 译成英文」这件只有 LLM 能做好的事。
 
@@ -94,18 +94,21 @@ python scripts/fetch_youtube.py --max 2
 - 交互版里把草稿念给用户听，**用户说「用这版 / 改成…」后**才把 `approved` 改成 `true`，不要替用户批准。
 - 之后 `build_x_thread.py` 会据此（及英文字段）出 `data/x_thread_<DATE>.md`，供用户手动发 X。
 
-## Step 4 · 写单人深度口播稿（15–30 分钟）
-严格按 **`prompts/narrate-podcast.md`**：把 digest 改写成 **4500~7000 字的单人深度讲述**（不是对话、不是六分钟速览），
-专业、深入浅出、**段落分明**（按空行分段——下游分段合成 + 出字幕），自然收尾、不念投资免责声明。
-把成稿填进 `data/digest_<DATE>.json` 的 `podcast.script`（用 Edit/Write）。
+## Step 4 · 口播稿 —— 当前暂停（默认跳过）
+**默认不写口播稿、不合成音频**：与无人值守版一致（`generate_brief.py` 默认不生成，`DAILY_AI_NARRATION=1` 才开）。
+`podcast.script` 保持 `""`，下游网页/邮件/微信对空稿都会优雅降级（无播放器、无音频按钮）。
+**只有用户明确说「出口播 / 配音 / 出视频」时**才做：按 **`prompts/narrate-podcast.md`** 把 digest 改写成
+4500~7000 字的单人深度讲述（不是对话；按空行分段，供分段合成与字幕），填进 `podcast.script`，
+再执行 Step 5 里标注「仅在用户要求口播时」的命令。别自作主张补做。
 
-## Step 5 · 合成音频 + 渲染网页（+ 可选微信版 / 视频）
+## Step 5 · 渲染网页（+ 可选微信版；口播音频/视频仅在用户要求时）
 ```bash
-python scripts/build_audio.py data/digest_<DATE>.json          # 分段单人 TTS → site/audio/，回填时长 + segments
+# 仅在用户要求口播时（需先完成 Step 4 的口播稿）：
+# python scripts/build_audio.py data/digest_<DATE>.json          # 分段单人 TTS → site/audio/，回填时长 + segments
 python scripts/build_wechat.py data/digest_<DATE>.json          # 可选：微信图文 + 两张封面（先于建站，供 og:image）
 python scripts/build_site.py  data/digest_<DATE>.json          # 渲染中/英单日页 + 重建中英归档索引（设了 SITE_BASE_URL 还出 RSS/sitemap/robots）
 python scripts/build_x_thread.py data/digest_<DATE>.json        # 可选：X 英文 thread 草稿 → data/x_thread_<DATE>.md（手动发布）
-python scripts/build_podcast_video.py data/digest_<DATE>.json  # 可选：NeuronX 单人视频（需 ffmpeg）→ output/
+# python scripts/build_podcast_video.py data/digest_<DATE>.json  # 仅在用户要求时：NeuronX 单人视频（需 ffmpeg）→ output/
 ```
 - **双语网页**：`build_site.py` 若在 digest 里看到 `_en` 字段，会同时产出中文页 `digest_<DATE>.html`
   与英文页 `digest_<DATE>.en.html`（两页顶部可互相切换），并生成中/英两个归档索引 `index.html` /
@@ -118,7 +121,7 @@ python scripts/build_podcast_video.py data/digest_<DATE>.json  # 可选：Neuron
 
 ## Step 6 · 自检 + 汇报（+ 可选推送）
 - 对照 **`prompts/quality-checklist.md`** 逐项核对。
-- 给用户汇报：今日 `headline` + `tldr` + 各专题标题 + 音频时长 + 本地页面路径
+- 给用户汇报：今日 `headline` + `tldr` + 各专题标题 + 本地页面路径（若用户要求并做了口播，再附音频时长）
   `site/digests/digest_<DATE>.html`（中文）与 `site/digests/digest_<DATE>.en.html`（英文，均可 `open` 打开）。
 - **可选推送**（用户要的话）：复用 follow-builders 已配置的 Telegram bot（`~/.follow-builders/.env` 的
   `TELEGRAM_BOT_TOKEN` + `config.json` 的 `delivery.chatId`）发「速读 + 链接」。注意：永久链接与音频要在

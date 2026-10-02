@@ -299,5 +299,11 @@ check("空口播稿：网页照常渲染且无播放器/文字稿", "<html" in p
 check("空口播稿：邮件照常渲染且无音频按钮", "收听单人口播" not in SE.render_email(d0, "https://ai.example.com"))
 check("daily-ai.yml 注明如何恢复口播稿", "DAILY_AI_NARRATION" in io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read())
 
+skill = io.open(".claude/skills/daily-ai/SKILL.md", encoding="utf-8").read()
+step4 = skill[skill.index("## Step 4"):skill.index("## Step 5")]
+check("交互版 SKILL：Step 4 口播默认跳过、仅用户明确要求才做", "默认不写口播稿" in step4 and "只有用户明确说" in step4)
+cmds = [l for l in skill.splitlines() if "build_audio.py data/" in l or "build_podcast_video.py data/" in l]
+check("交互版 SKILL：配音/视频命令都已注释成『仅在用户要求时』", cmds and all(l.lstrip().startswith("#") for l in cmds), cmds)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
