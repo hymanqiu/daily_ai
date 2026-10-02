@@ -1,0 +1,274 @@
+{
+  "date": "2026-10-02",
+  "edition": "",
+  "headline": "AI 从发布新模型，走向让智能体长期工作",
+  "subhead": "速度、可靠性和可控范围，正成为产品落地的共同问题。",
+  "tldr": "Google 的 Gemini 4 Argon 与 OpenAI 的 GPT-6.1 Sol 成为简报关注的新模型；OpenAI 还展示了常驻工作的 dots。<span class='hl'>Pi Durable 和 Claude Managed Agents 把焦点放在任务中断后如何继续运行</span>，Airbnb 则分享了 AI 进入开发与客服流程的实践。<span class='hl-d'>智能体权限扩大、实时视频难辨真伪，也让安全边界更受关注</span>。今天收录的 YouTube 视频均未取得字幕，不能把标题和简介当作看过视频后的结论。",
+  "sources_note": "follow-builders · Latent Space（含 AINews 栏目）· AI Valley · YouTube",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "模型与发布",
+      "lead": "新模型之外，发布后的服务速度和产品入口也值得看。",
+      "items": [
+        {
+          "title": "Gemini 4 Argon 发布，编码表现仍有争议",
+          "summary": "AI Valley 介绍了 Google 的 Gemini 4 Argon，称其面向长时间运行的编码、知识工作和网络安全任务。Latent Space 刊载的 AINews 栏目提到模型训练与内部应用的开发者说法，也记录了围绕编码表现的相反报道；这些材料不足以判定哪一方说法更接近实际使用体验。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
+          "tag": "发布",
+          "title_en": "Gemini 4 Argon Launches, but Its Coding Performance Remains Contested",
+          "summary_en": "AI Valley introduced Google’s Gemini 4 Argon as a model aimed at long-running coding, knowledge work, and cybersecurity tasks. The AINews column published by Latent Space cited developer accounts of the model’s training and internal applications, while also documenting conflicting reports about its coding performance. Those accounts are not enough to determine which better reflects real-world use.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "GPT-6.1 Sol 上线后，OpenAI 称速度已恢复",
+          "summary": "Sam Altman 称 GPT-6.1 Sol 是 OpenAI 增长最快的模型，但上线初期负载较高，服务一度变慢，目前情况已有改善。Latent Space 的 AINews 栏目也提到这次负载问题，并将 Sol 的更新重点放在效率上；模型能力与实际响应速度，是两件需要分别观察的事。",
+          "source": "X",
+          "url": "https://x.com/sama/status/2105688354834756036",
+          "tag": "服务",
+          "title_en": "OpenAI Says GPT-6.1 Sol’s Speed Has Recovered After Launch",
+          "summary_en": "Sam Altman said GPT-6.1 Sol is OpenAI’s fastest-growing model, but heavy load initially slowed the service after launch; he said conditions have since improved. Latent Space’s AINews column also noted the load issue and described efficiency as a focus of the Sol update. Model capabilities and actual response speed need to be assessed separately.",
+          "tag_en": "Service"
+        },
+        {
+          "title": "OpenAI 展示常驻工作的 dots 智能体",
+          "summary": "AI Valley 将 dots 介绍为可持续处理任务的 AI 助手。OpenAI 同时发布了 dots 演示视频；仅从视频简介可知，演示涉及旅行规划、整理用户反馈和查看 Slack 消息。视频没有可用字幕，因此这里不据此推断演示效果或具体操作过程。",
+          "source": "AI Valley",
+          "url": "https://www.theaivalley.com/p/ai-is-now-super-intelligence",
+          "tag": "产品",
+          "title_en": "OpenAI Demonstrates dots, an Agent Designed to Keep Working",
+          "summary_en": "AI Valley described dots as an AI assistant that can work on tasks continuously. OpenAI also released a dots demonstration video. Its description alone indicates that the demo covers travel planning, organizing user feedback, and checking Slack messages. No captions were available, so the description does not establish how well the demo worked or exactly how the tasks were carried out.",
+          "tag_en": "Product"
+        }
+      ],
+      "analysis": "🔍 深度解读：这几条分别落在模型能力、上线后的服务表现，以及让模型接手任务的产品形态上。对使用者而言，发布时展示了什么，与高负载下能否稳定响应、进入日常工作后能否持续完成任务，并不是同一个问题。",
+      "title_en": "Models and Launches",
+      "lead_en": "Beyond new models, service speed after launch and the ways people access them are worth watching.",
+      "analysis_en": "🔍 Analysis: These stories cover three distinct areas: model capabilities, service performance after launch, and products that let models take on tasks. What a launch demonstrates is not the same as whether a service responds reliably under heavy load or completes tasks consistently once it becomes part of everyday work."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "智能体与开发工具",
+      "lead": "让智能体可靠工作，开始涉及状态保存、运行环境和个性化配置。",
+      "items": [
+        {
+          "title": "Pi 1.0 与 Pi Durable 更新智能体运行方式",
+          "summary": "Latent Space 的 AINews 栏目介绍了 Pi 1.0 和 Pi Durable：前者增加了工具加载、扩展等功能，后者把运行状态交给可替换的存储组件，并记录任务检查点。<span class='term'>检查点</span>可以理解为任务存档：进程失败或重启后，智能体可从记录的位置继续，而不必从头开始。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
+          "tag": "开源工具",
+          "title_en": "Pi 1.0 and Pi Durable Update How Agents Run",
+          "summary_en": "Latent Space’s AINews column covered Pi 1.0 and Pi Durable. Pi 1.0 adds features including tool loading and extensions; Pi Durable places runtime state in a replaceable storage component and records task checkpoints. A <span class='term'>checkpoint</span> is like a saved position in a task: if a process fails or restarts, an agent can continue from that point rather than start over.",
+          "tag_en": "Open-Source Tool"
+        },
+        {
+          "title": "Anthropic 介绍 Claude Managed Agents 的设计",
+          "summary": "Anthropic 的工程文章介绍了 Claude Managed Agents：这是一项托管长时间运行智能体的服务，提供一组相对稳定的接口，而不把开发者绑定在当前的具体实现上。文章还举例说，过去为应对模型提前结束任务而加入的上下文重置，在后续模型上可能不再必要；智能体外围的运行机制也要随模型变化而调整。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/managed-agents",
+          "tag": "工程",
+          "title_en": "Anthropic Explains the Design of Claude Managed Agents",
+          "summary_en": "An Anthropic engineering article describes Claude Managed Agents as a service for hosting long-running agents. It provides a relatively stable set of interfaces without tying developers to the current implementation. The article also notes that a context reset once added to address models ending tasks prematurely may no longer be necessary with later models. The mechanisms around an agent need to change as models improve.",
+          "tag_en": "Engineering"
+        },
+        {
+          "title": "Claude Mods 支持通过提示定制使用体验",
+          "summary": "Anthropic 的 Boris Cherny 介绍了 Mods：用户可以通过提示定制 Claude 的工作方式和外观，并把定制内容作为插件分享。这反映出工具开始允许不同用户保留各自的工作习惯，而不是共用同一套界面与交互方式。",
+          "source": "X",
+          "url": "https://x.com/bcherny/status/2105756563302723721",
+          "tag": "产品",
+          "title_en": "Claude Mods Lets Users Customize Their Experience Through Prompts",
+          "summary_en": "Anthropic’s Boris Cherny introduced Mods, which lets users customize how Claude works and looks through prompts, then share those customizations as plugins. It reflects a shift toward tools that accommodate individual work habits rather than giving everyone the same interface and interaction style.",
+          "tag_en": "Product"
+        }
+      ],
+      "analysis": "🔍 深度解读：一次对话结束时给出答案，与持续工作几个小时、途中还能恢复，是两种不同的工程任务。Pi Durable 关注中断后的状态，Managed Agents 关注长期运行的接口，Mods 则关注人与助手如何配合；它们共同指向智能体产品的运行层，而不只是模型本身。",
+      "title_en": "Agents and Developer Tools",
+      "lead_en": "Making agents work reliably now involves saving state, managing their runtime environment, and supporting personalized settings.",
+      "analysis_en": "🔍 Analysis: Producing an answer at the end of a conversation and working for hours with the ability to recover from interruptions are different engineering challenges. Pi Durable addresses state after an interruption, Managed Agents provides interfaces for long-running work, and Mods addresses how people tailor an assistant to their needs. Together, they point to the runtime layer of agent products, not just the models underneath."
+    },
+    {
+      "emoji": "🏢",
+      "title": "企业落地",
+      "lead": "Airbnb 的案例同时展示了内部开发流程和面向用户的客服应用。",
+      "items": [
+        {
+          "title": "Airbnb 称 AI 已参与多数代码编写",
+          "summary": "Airbnb CTO Ahmad Al-Dahle 在 Latent Space 访谈中称，公司目前约 60% 的代码由 AI 编写，功能和改进的交付数量同比增加近 80%。他还介绍，公司让产品、设计和工程团队更早围绕原型及代码协作，以减少传统流程中的交接。这些数字是受访者介绍的公司实践，不等于其他团队也能获得相同效果。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/airbnb",
+          "tag": "企业实践",
+          "title_en": "Airbnb Says AI Now Writes Most of Its Code",
+          "summary_en": "In a Latent Space interview, Airbnb CTO Ahmad Al-Dahle said AI now writes about 60% of the company’s code, while the number of features and improvements delivered has risen nearly 80% year over year. He also described bringing product, design, and engineering teams together earlier around prototypes and code to reduce handoffs in the traditional process. These are figures from his account of Airbnb’s practices, not evidence that other teams would see the same results.",
+          "tag_en": "Enterprise Practice"
+        },
+        {
+          "title": "Airbnb 称 AI 已处理约半数客服工单",
+          "summary": "Al-Dahle 称，Airbnb 约一半的客服工单目前完全由 AI 解决，同时会把安全等问题留给人工处理。他表示，团队会在系统上线前用合成数据进行测试。这里的关键区别不是 AI 能否回复问题，而是哪些问题可以交给它独立处理。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/airbnb",
+          "tag": "客服",
+          "title_en": "Airbnb Says AI Fully Resolves About Half of Support Tickets",
+          "summary_en": "Al-Dahle said AI now fully resolves about half of Airbnb’s customer-support tickets, while issues involving safety and similar concerns are left to people. He said the team tests the system with synthetic data before launch. The key distinction is not whether AI can answer a question, but which questions it can handle on its own.",
+          "tag_en": "Customer Support"
+        }
+      ],
+      "analysis": "🔍 深度解读：Airbnb 的内部开发和对外客服有一条共同主线：先改变工作流程，再决定 AI 在其中承担哪一段任务。客服案例尤其说明，衡量自动化不能只看处理比例，还要看高风险情况能否被识别并转交给人。",
+      "title_en": "AI in the Enterprise",
+      "lead_en": "Airbnb’s examples span both internal development and customer-facing support.",
+      "analysis_en": "🔍 Analysis: Airbnb’s development and customer-support examples share a theme: change the workflow first, then decide which part AI should handle. The support example, in particular, shows why automation cannot be measured only by the share of requests handled. It also matters whether high-risk cases are identified and handed to a person."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "安全与可靠性",
+      "lead": "权限越大、互动越逼真，越需要明确失误时会发生什么。",
+      "items": [
+        {
+          "title": "Anthropic 讨论如何限制智能体的损害范围",
+          "summary": "Anthropic 的工程文章指出，随着 Claude 在产品中获得更多访问权限，潜在失误造成的影响范围也会扩大。文章把重点放在通过运行环境和人为监督限制这种<span class='term'>影响范围</span>：即便智能体出错，也尽量避免问题扩散到更多系统。这是 Anthropic 对自身部署风险的工程分析，而非安全问题已被彻底解决的宣告。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/how-we-contain-claude",
+          "tag": "安全",
+          "title_en": "Anthropic Discusses Limiting the Impact of Agent Mistakes",
+          "summary_en": "An Anthropic engineering article says that as Claude gains more access within products, the potential impact of a mistake grows. It focuses on using the runtime environment and human oversight to limit that <span class='term'>scope of impact</span>, so an agent’s error is less likely to spread across systems. This is Anthropic’s engineering assessment of its deployment risks, not a claim that safety problems have been fully solved.",
+          "tag_en": "Safety"
+        },
+        {
+          "title": "Tavus 称实时视频模型在小规模测试中被误认作真人",
+          "summary": "AI Valley 报道，Tavus 的 Griffin 模型可以在实时视频通话中同时处理观看、聆听和说话。报道援引 Tavus 一项有 54 人参加的测试：一分钟盲测后，48% 的参与者把 Griffin-Lite 误认作真人。该结果来自公司自行进行的小样本测试，不能直接推断所有视频通话中都会出现同样比例。",
+          "source": "AI Valley",
+          "url": "https://www.theaivalley.com/p/warn-your-family-about-this-ai",
+          "tag": "身份辨别",
+          "title_en": "Tavus Says Its Real-Time Video Model Was Mistaken for a Person in a Small Test",
+          "summary_en": "AI Valley reported that Tavus’s Griffin model can watch, listen, and speak during a real-time video call. The report cited a Tavus test with 54 participants: after a one-minute blind test, 48% mistook Griffin-Lite for a real person. This result comes from a small test run by the company and cannot be assumed to apply at the same rate to all video calls.",
+          "tag_en": "Identity Verification"
+        },
+        {
+          "title": "Google DeepMind 发布一期介绍 AI 水印的视频",
+          "summary": "Google DeepMind 发布了关于 SynthID 水印的视频。标题和简介表明，视频讨论 AI 内容的来源辨别，并提及将水印用于生物相关内容。由于未取得字幕，这里仅记录其发布及简介所列话题，不总结视频中的论证或结论。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=HIUzrxQxTtw",
+          "tag": "视频",
+          "title_en": "Google DeepMind Releases a Video About AI Watermarking",
+          "summary_en": "Google DeepMind released a video about SynthID watermarking. Its title and description indicate that it discusses identifying the origins of AI content and mentions applying watermarks to biology-related content. Because captions were unavailable, this brief records only the release and the topics listed in the description, not the video’s arguments or conclusions.",
+          "tag_en": "Video"
+        }
+      ],
+      "analysis": "🔍 深度解读：这些材料讨论的是不同环节的风险：智能体获得权限后如何限制失误影响，逼真的视频互动如何辨别身份，以及生成内容如何追溯来源。它们没有一种通用解法；权限控制、人工接手和来源标记分别处理不同的问题。",
+      "title_en": "Safety and Reliability",
+      "lead_en": "As permissions grow and interactions become more lifelike, it becomes more important to define what happens when something goes wrong.",
+      "analysis_en": "🔍 Analysis: These stories address risks at different points: limiting the impact of mistakes after agents receive access, verifying identity in convincing video interactions, and tracing the origins of generated content. No single approach solves them all. Permission controls, human handoffs, and provenance markers address different problems."
+    },
+    {
+      "emoji": "💬",
+      "title": "观点与争论",
+      "lead": "开发者和企业负责人都在讨论：AI 做完事后，人如何验证与接手？",
+      "items": [
+        {
+          "title": "Guillermo Rauch 认为开发工作会更重视验证",
+          "summary": "Vercel CEO Guillermo Rauch 提出，未来的开发工作会更重视证明、端到端测试、基准测试和代码检查。他还认为，验证手段既可能是结果确定的传统测试，也可能由智能体参与。这是他对开发方式的判断，不是已经确立的行业共识。",
+          "source": "X",
+          "url": "https://x.com/rauchg/status/2105723481413550427",
+          "tag": "观点",
+          "title_en": "Guillermo Rauch Expects Development to Place More Emphasis on Verification",
+          "summary_en": "Vercel CEO Guillermo Rauch argues that development will place more emphasis on proofs, end-to-end tests, benchmarks, and code review. He also believes verification could involve both conventional tests with deterministic results and agents. This is his view of where development is heading, not an established industry consensus.",
+          "tag_en": "Perspective"
+        },
+        {
+          "title": "Aaron Levie 观察到企业把技术人员派进业务部门",
+          "summary": "Box CEO Aaron Levie 表示，在他接触的企业中，一个趋势是让内部技术人员进入具体部门，帮助把 AI 能力接到原有工作流程中。他认为，这项工作既需要技术能力，也需要理解部门如何运作。这是基于其企业交流经验的观察，不能直接当作所有企业的普遍情况。",
+          "source": "X",
+          "url": "https://x.com/levie/status/2105695329513504976",
+          "tag": "观点",
+          "title_en": "Aaron Levie Sees Companies Embedding Technical Staff in Business Departments",
+          "summary_en": "Box CEO Aaron Levie said one trend among companies he works with is placing internal technical staff in specific departments to help integrate AI capabilities into existing workflows. In his view, the work requires both technical skills and an understanding of how each department operates. This is an observation based on his conversations with companies, not necessarily a pattern across all businesses.",
+          "tag_en": "Perspective"
+        }
+      ],
+      "analysis": "🔍 深度解读：两种观点分别强调交付后的验证，以及部署前对实际流程的理解。把它们放在一起看，问题就不只是“AI 能生成什么”，还包括人能否检查结果、发现错误，并把工具接入真实工作。",
+      "title_en": "Perspectives and Debate",
+      "lead_en": "Developers and business leaders are asking how people can verify AI’s work and take over when needed.",
+      "analysis_en": "🔍 Analysis: One perspective emphasizes verification after delivery; the other stresses understanding real workflows before deployment. Together, they shift the question beyond what AI can generate to whether people can check the results, catch errors, and integrate the tools into actual work."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "智能体",
+      "desc": "能够调用工具、分步骤执行任务的 AI 系统；长期运行时还需处理状态保存和中断恢复。",
+      "term_en": "Agent",
+      "desc_en": "An AI system that can call tools and carry out a task in steps; when it runs for extended periods, it also needs to save state and recover from interruptions."
+    },
+    {
+      "term": "检查点",
+      "desc": "任务执行过程中的存档，用于在进程中断后继续工作。",
+      "term_en": "Checkpoint",
+      "desc_en": "A saved point during a task that lets work continue after a process is interrupted."
+    },
+    {
+      "term": "水印",
+      "desc": "用于帮助辨别内容来源的标记；Google DeepMind 的视频简介以 SynthID 为例。",
+      "term_en": "Watermark",
+      "desc_en": "A marker that helps identify where content came from; Google DeepMind’s video description uses SynthID as an example."
+    }
+  ],
+  "watchlist": [
+    "GPT-6.1 Sol 在上线初期负载问题改善后，实际服务速度能否保持稳定。",
+    "Gemini 4 Argon 围绕实际编码表现的争议是否出现更充分的独立证据。",
+    "长时间运行的智能体如何处理中断恢复，以及需要人工接手的情况。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "The dots demo, take two | OpenAI DevDay 2026",
+      "url": "https://www.youtube.com/watch?v=fHEIw5CcN5U",
+      "published": "2026-10-01T17:20:52+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "From deepfakes to DNA: the science of watermarking AI",
+      "url": "https://www.youtube.com/watch?v=HIUzrxQxTtw",
+      "published": "2026-10-01T16:37:46+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Dwarkesh Patel",
+      "title": "How did a few hundred Spanish soldiers topple two empires? – Si Sheppard",
+      "url": "https://www.youtube.com/watch?v=LwQQ7nBCGSs",
+      "published": "2026-10-01T16:00:01+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "AI Explained",
+      "title": "OpenAI Security: Controlling Models is Now ‘Hell’",
+      "url": "https://www.youtube.com/watch?v=_rtp1XzaP6Q",
+      "published": "2026-10-01T21:20:12+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "AI Moves Beyond New Model Launches Toward Agents That Work for the Long Haul",
+  "subhead_en": "Speed, reliability, and the scope of agent control are becoming shared challenges for products in practice.",
+  "tldr_en": "Google’s Gemini 4 Argon and OpenAI’s GPT-6.1 Sol are the new models in focus, while OpenAI has also demonstrated dots, an agent designed to keep working. <span class='hl'>Pi Durable and Claude Managed Agents focus on how tasks can resume after an interruption</span>, and Airbnb has shared how it is bringing AI into development and customer support. <span class='hl-d'>Broader agent permissions and increasingly convincing real-time video are also putting safety boundaries in the spotlight</span>. None of the YouTube videos included today had available captions, so their titles and descriptions should not be treated as conclusions drawn from watching them.",
+  "sources_note_en": "follow-builders · Latent Space (including its AINews column) · AI Valley · YouTube",
+  "watchlist_en": [
+    "Whether GPT-6.1 Sol’s actual service speed remains stable after its initial load issues have improved.",
+    "Whether more substantial independent evidence emerges on the disputed real-world coding performance of Gemini 4 Argon.",
+    "How long-running agents recover from interruptions and handle situations that require a person to take over."
+  ],
+  "my_take": {
+    "zh": "我认为，今天比新模型发布更重要的，是智能体开始被当作需要长期运行的系统来设计。Pi Durable 关注中断后怎么续上，Claude Managed Agents 关注怎么托管；但任务能继续，还得同时说清出错时如何限制影响、何时交给人。",
+    "en": "I think the bigger story today isn’t the new models. Pi Durable and Claude Managed Agents focus on keeping agents running, but that only matters if teams can also limit the damage when things go wrong and know when to hand a task to a person.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-02/wechat_2026-10-02.html",
+    "cover_wide": "wechat/2026-10-02/cover_wide.png",
+    "cover_square": "wechat/2026-10-02/cover_square.png"
+  }
+}
