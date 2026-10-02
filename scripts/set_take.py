@@ -14,8 +14,11 @@ AI内参日报 · 审核「我的判断」（my_take）—— 填表式入口背
 
 文字规则：
   - zh / en 留空 = 保留现有文字；填了就替换（空白与换行折叠成单个空格，上限 TAKE_MAX_CHARS）。
-  - 改了 zh 却没填 en → 清空 en 并告警：宁可英文页不显示判断，也不让一段你没看过、
-    且可能与新中文意思不同的 AI 英文草稿署你的名。
+  - 改了 zh 却没填 en：
+      · 现有 en 还是没人看过的 AI 草稿 → 清空 en 并告警：宁可英文页不显示判断，也不让一段
+        你没看过、且可能与新中文意思不同的 AI 英文署你的名；
+      · 现有 en 是你批准过或亲手改过的 → 保留，只提醒你核对中英文是否仍是一个意思
+        （给已发布的判断改个中文错字，不该把英文页的判断弄没）。
   - approve 时 zh 为空 → 报错；en 为空 → 告警（英文页与英文 X thread 不显示判断）。
   - 这一期没有 my_take（AI 起草失败 / 旧期次）→ 至少填 zh 才会新建。
   - 第一次改写 AI 草稿时，把原草稿存进 my_take.ai_draft；批准时记 my_take.approved_at。
@@ -106,13 +109,17 @@ def apply_take(digest, zh_in="", en_in="", action="save", now=None):
         raise TakeError("这一期没有 my_take 草稿（AI 起草失败，或是功能上线前的旧期次）。要新建，请至少填写 zh。")
 
     zh = zh_in or old_zh
+    # 现有英文有人看过吗？批准过 = 看过；有 ai_draft 留档 = 文字被人改写过（英文要么是人写的，要么已被清空）
+    en_reviewed = was_approved or "ai_draft" in old
     if en_in:
         en = en_in
-    elif zh != old_zh and old_en:
+    elif zh != old_zh and old_en and not en_reviewed:
         en = ""
         notes.append("你改了中文但没填英文：原英文草稿已清空（它可能与新的中文不是一个意思）。")
     else:
         en = old_en
+        if zh != old_zh and old_en:
+            notes.append("你改了中文、英文保持不变：请确认两者仍是一个意思（要改英文就再填一次 en）。")
 
     for name, text in (("zh", zh), ("en", en)):
         if text and text_problem(text):
@@ -172,8 +179,8 @@ def summary_md(date, take, notes=(), heading="我的判断"):
     if notes:
         lines += [""] + [f"- ⚠️ {n}" for n in notes]
     if t.get("approved") is not True and form_url():
-        lines += ["", f"审核入口（手机可用）：[审核「我的判断」]({form_url()}) → Run workflow。"
-                      "文字留空 = 保留上面的草稿原文。"]
+        tip = "文字留空 = 保留上面的草稿原文。" if zh else "这一期没有草稿，要发判断请至少填写中文。"
+        lines += ["", f"审核入口（手机可用）：[审核「我的判断」]({form_url()}) → Run workflow。{tip}"]
     return "\n".join(lines) + "\n"
 
 

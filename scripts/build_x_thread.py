@@ -55,7 +55,9 @@ T = {
            "full": "Full issue — every item links to its original source:", "sub": "Get it daily: ", "rss": "RSS: ",
            "need_base": "<set SITE_BASE_URL to fill the link>"},
 }
-SENT_SPLIT = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")   # 英文句末要跟空白才算断句；中文句号后直接断
+# 断句：英文句末要跟空白才算；中文句号后直接断，但不在连续句末标点之间、也不在收尾引号/括号之前断
+_CLOSERS = "”’」』）)"
+SENT_SPLIT = re.compile(rf"(?<=[.!?])\s+|(?<=[。！？])(?![。！？{_CLOSERS}])|(?<=[。！？][{_CLOSERS}])(?![{_CLOSERS}])")
 CJK_RE = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
 
 # twitter-text：这些码点区间权重 1，其余（CJK、emoji…）权重 2
@@ -104,7 +106,8 @@ def split_by_sentence(text, limit, prefix=""):
     sentences = [x for x in SENT_SPLIT.split(text.strip()) if x]
     tweets, warns, cur = [], [], prefix
     for s in sentences:
-        glue = " " if cur.strip() and cur != prefix and cur[-1] not in " 。！？" else ""
+        # 只有英文句末的断点吃掉了空白，要补回一个空格；中文断点没吃掉任何字符，原样相接
+        glue = " " if cur != prefix and cur[-1:] in (".", "!", "?") else ""
         cand = cur + glue + s
         if x_len(cand) <= limit:
             cur = cand
@@ -228,8 +231,11 @@ def render_markdown(digest, tweets, warns, site_base, lang="zh"):
 def main():
     ap = argparse.ArgumentParser(description="生成 X thread 草稿（手动发布；默认中文）")
     ap.add_argument("digest_path")
-    ap.add_argument("--lang", choices=LANGS + ("both",),
-                    default=(os.environ.get("X_THREAD_LANG") or "").strip() or "zh",
+    env_lang = (os.environ.get("X_THREAD_LANG") or "").strip().lower()
+    if env_lang and env_lang not in LANGS + ("both",):     # 仓库变量写错不该让 thread 整个没了
+        print(f"X_THREAD_LANG={env_lang!r} 不认识（可用 zh / en / both）→ 按 zh 处理。", file=sys.stderr)
+        env_lang = ""
+    ap.add_argument("--lang", choices=LANGS + ("both",), default=env_lang or "zh",
                     help="zh（默认）/ en / both；也可用环境变量 X_THREAD_LANG")
     ap.add_argument("--out", help="输出路径（默认 data/x_thread_<slug>.md；英文版为 .en.md）。--lang both 时不可用")
     args = ap.parse_args()

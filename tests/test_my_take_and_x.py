@@ -34,6 +34,7 @@ def check(name, cond, extra=""):
     else:    fail += 1; print(f"  ✗ {name}  {extra}")
 
 BASE = json.load(io.open(os.path.join(_ROOT, "data", "digest_2026-10-01.json"), encoding="utf-8"))
+BASE.pop("my_take", None)      # 作者可能已用填表入口给这期批准了判断；测试的基线一律是「没有 my_take」
 ZH_TAKE = "我更关心权限问题。"
 EN_TAKE = "I care more about permissions than benchmarks."
 
@@ -182,6 +183,17 @@ zjoined = "".join(t[len("我的判断："):] if t.startswith("我的判断：") 
 check("中文·超长判断按句号拆成多条", sum(1 for t in zh_long if "个人判断" in t) >= 2)
 check("中文·拆分不丢句子（作者的话绝不被截断）", all(f"这是第{i}句" in zjoined for i in range(1, 13)) and not zw_long)
 check("中文·拆分后每条仍 ≤ 280", all(X.x_len(t) <= X.X_LIMIT for t in zh_long))
+SAMPLE = "他说：“这只是开始。”然后呢？！我不确定。（见下文。）好。"
+pieces = [x for x in X.SENT_SPLIT.split(SAMPLE) if x]
+check("中文·断句：收尾引号/括号留在本句，连续句末标点不拆开",
+      pieces == ["他说：“这只是开始。”", "然后呢？！", "我不确定。", "（见下文。）", "好。"], pieces)
+long_q = "他说：“" + "很长的一句话" * 8 + "。”" + "第二句也不短，要看企业愿不愿意把权限交出来。"
+parts, _ = X.split_by_sentence(long_q, 120, prefix="我的判断：")
+check("中文·恰好在引号处换条时，下一条不以 ” 开头，且拼回去与原文逐字相同",
+      len(parts) == 2 and parts[1][0] != "”" and "".join(parts)[len("我的判断："):] == long_q, parts)
+mixed = "Agents 很重要。Next sentence. Another one! 最后一句。"
+check("中英混排：拼回去与原文逐字相同（英文断点补回空格，中文断点不加空格）",
+      "".join(X.split_by_sentence(mixed, 275)[0]) == mixed and len(X.split_by_sentence(mixed, 275)[0]) == 1)
 check("truncate：中文按字截断且不超限", X.x_len(X.truncate("很长的标题" * 60, 100)) <= 100 and X.truncate("很长的标题" * 60, 100).endswith("…"))
 check("truncate：中英混排不会只剩第一个词", len(X.truncate("OpenAI " + "发布了新的代理平台" * 30, 120)) > 20)
 no_lead = copy.deepcopy(BASE); no_lead["themes"][0].pop("lead", None)
@@ -256,6 +268,11 @@ r = run_x(src2, "--out", out2, env={"X_THREAD_LANG": ""})
 check("X_THREAD_LANG 为空（仓库变量没设）→ 回落中文", r.returncode == 0 and "（中文）" in io.open(out2, encoding="utf-8").read(), r.stderr)
 r = run_x(src2, "--lang", "both", "--out", out2)
 check("--lang both 不接受 --out（一个路径装不下两份）", r.returncode != 0 and "--out" in r.stderr)
+r = run_x(src2, "--out", out2, env={"X_THREAD_LANG": "chinese"})
+check("X_THREAD_LANG 写错：不崩、按中文出并给出提示", r.returncode == 0 and "Traceback" not in r.stderr and "不认识" in r.stderr
+      and "（中文）" in io.open(out2, encoding="utf-8").read(), r.stderr)
+r = run_x(src2, "--out", out2, env={"X_THREAD_LANG": " EN "})
+check("X_THREAD_LANG 大小写/空格不敏感", r.returncode == 0 and "（English）" in io.open(out2, encoding="utf-8").read(), r.stderr)
 src_code = io.open("scripts/build_x_thread.py", encoding="utf-8").read()
 check("both 时英文另存 .en.md，中文占用原文件名（工作流的 x_thread_*.md 通配两者都能带上）",
       "x_thread_{slug}{'.en' if lang == 'en' else ''}.md" in src_code)
