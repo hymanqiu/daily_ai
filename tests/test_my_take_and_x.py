@@ -154,58 +154,111 @@ check("微信版判断被转义", "<script>alert(1)" not in wx(xss))
 check("微信复制页自身仍 noindex（重复内容不收录）", 'noindex' in wx(BASE))
 
 # ── 8. X thread ─────────────────────────────────────────────────
-print("8. X thread")
+print("8. X thread（中文为主，英文可选）")
 check("x_len：链接固定 23", X.x_len("a https://example.com/very/long/path/that/goes/on/and/on") == 2 + 23)
 check("x_len：CJK 与 emoji 按 2", X.x_len("中文") == 4 and X.x_len("🚀") == 2 and X.x_len("abc") == 3)
-tw_un, w_un = X.build_thread(with_take(False), "https://ai.example.com", "")
-tw_ok, w_ok = X.build_thread(with_take(True), "https://ai.example.com", "")
-check("未审核：thread 里没有判断", all(EN_TAKE not in t for t in tw_un))
-check("审核后：判断单独成一条并带 My take 前缀", any(t.startswith("My take: ") and EN_TAKE in t for t in tw_ok))
-check("审核后比未审核多一条", len(tw_ok) == len(tw_un) + 1)
-check("每条 ≤ 280（含全部专题）", all(X.x_len(t) <= X.X_LIMIT for t in tw_ok), [X.x_len(t) for t in tw_ok])
-check("第一条是英文标题钩子", tw_ok[0].startswith(BASE["headline_en"][:30]))
-check("外链只在最后一条", sum("https://" in t for t in tw_ok) == 1 and "https://" in tw_ok[-1])
-check("最后一条链接指向英文页", "digest_2026-10-01.en.html" in tw_ok[-1])
-check("收尾带 RSS（没设订阅链接时）", "feed.en.xml" in tw_ok[-1])
-tw_sub, _ = X.build_thread(BASE, "https://ai.example.com", "https://example.com/sub")
-check("设了订阅链接则收尾放订阅链接", "https://example.com/sub" in tw_sub[-1])
+SITE = "https://ai.example.com"
+
+# 8a. 中文（默认）
+zh_un, zw_un = X.build_thread(with_take(False), SITE, "")
+zh_ok, zw_ok = X.build_thread(with_take(True), SITE, "")
+check("默认语言是中文：第一条是中文标题钩子", zh_ok[0].startswith(BASE["headline"][:12]) and "今日 AI" in zh_ok[0])
+check("中文·未审核：thread 里没有判断", all(ZH_TAKE not in t for t in zh_un))
+check("中文·审核后：判断单独成一条并带「我的判断：」前缀", any(t.startswith("我的判断：") and ZH_TAKE in t for t in zh_ok))
+check("中文·审核后比未审核多一条", len(zh_ok) == len(zh_un) + 1)
+check("中文 thread 不混入英文判断", all(EN_TAKE not in t for t in zh_ok))
+check("中文·每条 ≤ 280（含全部专题）", all(X.x_len(t) <= X.X_LIMIT for t in zh_ok), [X.x_len(t) for t in zh_ok])
+check("中文·外链只在最后一条", sum("https://" in t for t in zh_ok) == 1 and "https://" in zh_ok[-1])
+check("中文·最后一条链接指向中文页与中文 RSS", "digest_2026-10-01.html" in zh_ok[-1] and ".en." not in zh_ok[-1]
+      and "feed.xml" in zh_ok[-1])
+zh_sub, _ = X.build_thread(BASE, SITE, "https://example.com/sub")
+check("中文·设了订阅链接则收尾放订阅链接", "https://example.com/sub" in zh_sub[-1] and "feed.xml" not in zh_sub[-1])
+zh_only_take, _ = X.build_thread(with_take(True, en=""), SITE, "")
+check("中文·en 为空不影响中文 thread 显示判断", any(ZH_TAKE in t for t in zh_only_take))
+
+long_zh = "".join(f"这是第{i}句关于智能体权限与企业落地的个人判断，写得比较长。" for i in range(1, 13))
+zh_long, zw_long = X.build_thread(with_take(True, zh=long_zh), SITE, "")
+zjoined = "".join(t[len("我的判断："):] if t.startswith("我的判断：") else t for t in zh_long)
+check("中文·超长判断按句号拆成多条", sum(1 for t in zh_long if "个人判断" in t) >= 2)
+check("中文·拆分不丢句子（作者的话绝不被截断）", all(f"这是第{i}句" in zjoined for i in range(1, 13)) and not zw_long)
+check("中文·拆分后每条仍 ≤ 280", all(X.x_len(t) <= X.X_LIMIT for t in zh_long))
+check("truncate：中文按字截断且不超限", X.x_len(X.truncate("很长的标题" * 60, 100)) <= 100 and X.truncate("很长的标题" * 60, 100).endswith("…"))
+check("truncate：中英混排不会只剩第一个词", len(X.truncate("OpenAI " + "发布了新的代理平台" * 30, 120)) > 20)
+no_lead = copy.deepcopy(BASE); no_lead["themes"][0].pop("lead", None)
+check("中文·没有 lead 时取解读第一句并去掉「深度解读：」前缀",
+      "深度解读" not in X.theme_tweet(no_lead["themes"][0], "zh") and "。" in X.theme_tweet(no_lead["themes"][0], "zh"))
+
+md_un = X.render_markdown(with_take(False), zh_un, zw_un, SITE)
+check("中文·未审核：草稿单列在文件头、标明未审核", "AI 起草，**未审核**" in md_un and ZH_TAKE in md_un and "（中文）" in md_un)
+check("中文·未审核：草稿不在 thread 代码块里", "```text\n我的判断" not in md_un)
+check("草稿提示指向填表入口（手机可用），不再只教人手改 JSON", "填表，手机可用" in md_un and "批准并发布" in md_un)
+md_ok = X.render_markdown(with_take(True), zh_ok, zw_ok, SITE)
+check("中文·审核后：文件标明已写入 thread", "已审核，已写入 thread" in md_ok)
+check("文件含配图地址", "wechat/2026-10-01/cover_wide.png" in md_ok)
+
+# 8b. 英文（--lang en）
+tw_un, w_un = X.build_thread(with_take(False), SITE, "", "en")
+tw_ok, w_ok = X.build_thread(with_take(True), SITE, "", "en")
+check("英文·未审核：thread 里没有判断", all(EN_TAKE not in t for t in tw_un))
+check("英文·审核后：判断单独成一条并带 My take 前缀", any(t.startswith("My take: ") and EN_TAKE in t for t in tw_ok))
+check("英文·审核后比未审核多一条", len(tw_ok) == len(tw_un) + 1)
+check("英文·每条 ≤ 280（含全部专题）", all(X.x_len(t) <= X.X_LIMIT for t in tw_ok), [X.x_len(t) for t in tw_ok])
+check("英文·第一条是英文标题钩子", tw_ok[0].startswith(BASE["headline_en"][:30]))
+check("英文·外链只在最后一条", sum("https://" in t for t in tw_ok) == 1 and "https://" in tw_ok[-1])
+check("英文·最后一条链接指向英文页", "digest_2026-10-01.en.html" in tw_ok[-1])
+check("英文·收尾带 RSS（没设订阅链接时）", "feed.en.xml" in tw_ok[-1])
+tw_sub, _ = X.build_thread(BASE, SITE, "https://example.com/sub", "en")
+check("英文·设了订阅链接则收尾放订阅链接", "https://example.com/sub" in tw_sub[-1])
 
 long_take = " ".join(f"This is sentence number {i} of a rather long personal take about agents." for i in range(1, 9))
-tw_long, w_long = X.build_thread(with_take(True, en=long_take), "https://ai.example.com", "")
+tw_long, w_long = X.build_thread(with_take(True, en=long_take), SITE, "", "en")
 joined = " ".join(t[len("My take: "):] if t.startswith("My take: ") else t for t in tw_long)
-check("超长判断按句拆成多条", sum(1 for t in tw_long if "sentence number" in t) >= 2)
-check("拆分不丢句子（作者的话绝不被截断）", all(f"sentence number {i} of" in joined for i in range(1, 9)))
-check("拆分后每条仍 ≤ 280", all(X.x_len(t) <= X.X_LIMIT for t in tw_long))
+check("英文·超长判断按句拆成多条", sum(1 for t in tw_long if "sentence number" in t) >= 2)
+check("英文·拆分不丢句子（作者的话绝不被截断）", all(f"sentence number {i} of" in joined for i in range(1, 9)))
+check("英文·拆分后每条仍 ≤ 280", all(X.x_len(t) <= X.X_LIMIT for t in tw_long))
 
-tw_nobase, w_nobase = X.build_thread(BASE, "", "")
-check("没 SITE_BASE_URL：给占位符并告警", "set SITE_BASE_URL" in tw_nobase[-1] and any("SITE_BASE_URL" in w for w in w_nobase))
+for lg, hint in (("zh", "SITE_BASE_URL"), ("en", "set SITE_BASE_URL")):
+    tw_nobase, w_nobase = X.build_thread(BASE, "", "", lg)
+    check(f"{lg}·没 SITE_BASE_URL：给占位符并告警", hint in tw_nobase[-1] and "http" not in tw_nobase[-1]
+          and any("SITE_BASE_URL" in w for w in w_nobase))
 
 many = copy.deepcopy(BASE)
 many["themes"] = many["themes"] + copy.deepcopy(many["themes"])
-tw_many, w_many = X.build_thread(many, "https://ai.example.com", "")
+tw_many, w_many = X.build_thread(many, SITE, "")
 check("专题过多只放前 5 个并告警", len(tw_many) <= 1 + X.MAX_THEME_TWEETS + 1 and any("前 5 个" in w for w in w_many))
+md_en = X.render_markdown(with_take(True), tw_ok, w_ok, SITE, "en")
+check("英文·文件标题标明 English", "（English）" in md_en and "已审核，已写入 thread" in md_en)
 
-md_un = X.render_markdown(with_take(False), tw_un, w_un, "https://ai.example.com")
-check("未审核：草稿单列在文件头、标明未审核", "AI 起草，**未审核**" in md_un and ZH_TAKE in md_un)
-check("未审核：草稿不在 thread 代码块里", "```text\n" + EN_TAKE not in md_un and "My take:" not in md_un)
-md_ok = X.render_markdown(with_take(True), tw_ok, w_ok, "https://ai.example.com")
-check("审核后：文件标明已写入 thread", "已审核，已写入 thread" in md_ok)
-check("文件含配图地址", "wechat/2026-10-01/cover_wide.png" in md_ok)
-
-# 无英文版：不生成文件
+# 8c. 命令行：默认中文；en / both；无英文版时中文照出、英文跳过
 import subprocess
+def run_x(src, *args, env=None):
+    return subprocess.run([sys.executable, "scripts/build_x_thread.py", src, *args], capture_output=True, text=True,
+                          env={**{k: v for k, v in os.environ.items() if k != "X_THREAD_LANG"},
+                               "SITE_BASE_URL": SITE, **(env or {})})
 d_noen = copy.deepcopy(BASE)
 for k in [k for k in d_noen if k.endswith("_en")]: d_noen.pop(k)
 src = os.path.join(_TMP, "digest_noen.json"); out = os.path.join(_TMP, "x_noen.md")
-if os.path.exists(out): os.remove(out)
 json.dump(d_noen, io.open(src, "w", encoding="utf-8"), ensure_ascii=False)
-r = subprocess.run([sys.executable, "scripts/build_x_thread.py", src, "--out", out], capture_output=True, text=True)
-check("无英文版：退出码 0、不生成文件、有提示", r.returncode == 0 and not os.path.exists(out) and "没有英文版" in r.stderr, r.stderr)
+if os.path.exists(out): os.remove(out)
+r = run_x(src, "--out", out)
+check("无英文版：中文 thread 照常生成", r.returncode == 0 and os.path.exists(out)
+      and "（中文）" in io.open(out, encoding="utf-8").read(), r.stderr)
+os.remove(out)
+r = run_x(src, "--lang", "en", "--out", out)
+check("无英文版 + --lang en：退出码 0、不生成文件、有提示", r.returncode == 0 and not os.path.exists(out) and "没有英文版" in r.stderr, r.stderr)
 src2 = os.path.join(_TMP, "digest_en.json"); out2 = os.path.join(_TMP, "x_en.md")
 json.dump(with_take(True), io.open(src2, "w", encoding="utf-8"), ensure_ascii=False)
-r = subprocess.run([sys.executable, "scripts/build_x_thread.py", src2, "--out", out2], capture_output=True, text=True,
-                   env={**os.environ, "SITE_BASE_URL": "https://ai.example.com"})
-check("有英文版：生成文件", r.returncode == 0 and os.path.exists(out2) and "### 1/" in io.open(out2, encoding="utf-8").read(), r.stderr)
+r = run_x(src2, "--lang", "en", "--out", out2)
+check("--lang en：生成英文文件", r.returncode == 0 and "My take: " in io.open(out2, encoding="utf-8").read(), r.stderr)
+r = run_x(src2, "--out", out2, env={"X_THREAD_LANG": "en"})
+check("X_THREAD_LANG=en 等价于 --lang en", r.returncode == 0 and "（English）" in io.open(out2, encoding="utf-8").read(), r.stderr)
+r = run_x(src2, "--out", out2, env={"X_THREAD_LANG": ""})
+check("X_THREAD_LANG 为空（仓库变量没设）→ 回落中文", r.returncode == 0 and "（中文）" in io.open(out2, encoding="utf-8").read(), r.stderr)
+r = run_x(src2, "--lang", "both", "--out", out2)
+check("--lang both 不接受 --out（一个路径装不下两份）", r.returncode != 0 and "--out" in r.stderr)
+src_code = io.open("scripts/build_x_thread.py", encoding="utf-8").read()
+check("both 时英文另存 .en.md，中文占用原文件名（工作流的 x_thread_*.md 通配两者都能带上）",
+      "x_thread_{slug}{'.en' if lang == 'en' else ''}.md" in src_code)
 
 # ── 9. 起草步骤（generate_brief）──────────────────────────────────
 print("9. 起草：approved 恒为 False；同日重跑不吃掉已审核判断")
@@ -244,7 +297,7 @@ check("每日工作流把 SUBSCRIBE_URL 传给建站与邮件", daily.count("SUB
 # ── 11. 推演中发现的两个回归 ─────────────────────────────────────
 print("11. 回归：git add 通配符 / cleanUrls 与 canonical")
 import re as _re
-for name in ("daily-ai.yml", "republish.yml"):
+for name in ("daily-ai.yml", "republish.yml", "approve-take.yml"):
     wf = io.open(f".github/workflows/{name}", encoding="utf-8").read()
     # 无匹配的通配符会让 git add 整条 fatal（bash -e 下吃掉整个提交步骤）。x_thread 必须单独一行且 || true。
     bad = [l for l in wf.splitlines() if "git add" in l and "x_thread" in l and "digest_" in l]
@@ -257,8 +310,8 @@ en_idx = BS.render_index(ENTRIES, "en", other_exists=True, site_base="https://ai
 check("中文首页 canonical 是根 /", '<link rel="canonical" href="https://ai.example.com/">' in zh_idx)
 check("英文首页 canonical 是 index.en.html", 'rel="canonical" href="https://ai.example.com/index.en.html"' in en_idx)
 check("sitemap 首页用根 /", "<loc>https://ai.example.com/</loc>" in sm and "index.html</loc>" not in sm)
-md_noen = X.render_markdown(with_take(True, en=""), tw_un, [], "https://ai.example.com")
-check("approved 但 en 为空：文件如实提示而不是说『未审核』", "en` 为空或过长" in md_noen and "未审核（approved" not in md_noen)
+md_noen = X.render_markdown(with_take(True, en=""), tw_un, [], "https://ai.example.com", "en")
+check("approved 但 en 为空：英文文件如实提示而不是说『未审核』", "`en` 为空或过长" in md_noen and "未审核（approved" not in md_noen)
 
 
 # ── 12. 口播稿默认停用 ───────────────────────────────────────────

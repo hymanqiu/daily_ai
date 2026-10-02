@@ -1,9 +1,9 @@
 name: AI内参日报 · 审核「我的判断」后重新发布
 
-# 流程：每天自动出刊时，AI 会在 data/digest_<日期>.json 里起草一段 my_take（approved:false，不对外）。
-# 你在 GitHub 网页上打开这个 JSON，改 my_take.zh / my_take.en 的文字，把 approved 改成 true 并提交，
-# 然后手动触发本工作流：它用现有 digest **不重新生成内容**，只重建网页 / 微信图文 / X thread 草稿并部署，
-# 让审核过的判断出现在所有对外渠道。不会重发邮件（要补发带判断的邮件，用「仅发邮件」工作流）。
+# 备用入口：审核「我的判断」的常规做法是填表（approve-take.yml，手机可用），它会自己改 JSON 并重发。
+# 本工作流留给「已经在 GitHub 网页上手改过 data/digest_<日期>.json」的情况（改 my_take 或别的字段）：
+# 它用现有 digest **不重新生成内容**，只重建网页 / 微信图文 / X thread 草稿并部署。
+# 不会重发邮件（要补发带判断的邮件，用「仅发邮件」工作流）。
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +14,11 @@ on:
 
 permissions:
   contents: write
+
+# 与 approve-take.yml 同组排队，避免两个入口同时重建同一期后推送冲突。
+concurrency:
+  group: take-publish
+  cancel-in-progress: false
 
 jobs:
   republish:
@@ -74,6 +79,7 @@ jobs:
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          X_THREAD_LANG: ${{ vars.X_THREAD_LANG }}
         run: python scripts/build_x_thread.py "${{ steps.pick.outputs.digest }}"
 
       - name: 提交回仓库
@@ -81,7 +87,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/digest_*.json site/
-          # X thread 草稿同理单独一行 + || true：当期没有英文版 / X 步骤失败时这个文件不存在，
+          # X thread 草稿同理单独一行 + || true：X 步骤失败时这个文件不存在，
           # 通配符无匹配会让 git add 整条 fatal，进而吃掉当天日报的提交。
           git add "data/x_thread_*.md" 2>/dev/null || true
           if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi

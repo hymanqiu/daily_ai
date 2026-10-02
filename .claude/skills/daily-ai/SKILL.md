@@ -92,7 +92,7 @@ python scripts/fetch_youtube.py --max 2
 - 只依据 digest 已有事实；是判断不是预测/建议。**`approved` 必须写 `false`**——这是草稿，用户亲自改完确认后才设 `true`
   （`scripts/digest_take.py` 门控：不是布尔 `true` 就不会出现在网页/邮件/微信/X 里）。
 - 交互版里把草稿念给用户听，**用户说「用这版 / 改成…」后**才把 `approved` 改成 `true`，不要替用户批准。
-- 之后 `build_x_thread.py` 会据此（及英文字段）出 `data/x_thread_<DATE>.md`，供用户手动发 X。
+- 之后 `build_x_thread.py` 会据此出 `data/x_thread_<DATE>.md`（默认中文 thread），供用户手动发 X。
 
 ## Step 4 · 口播稿 —— 当前暂停（默认跳过）
 **默认不写口播稿、不合成音频**：与无人值守版一致（`generate_brief.py` 默认不生成，`DAILY_AI_NARRATION=1` 才开）。
@@ -107,7 +107,7 @@ python scripts/fetch_youtube.py --max 2
 # python scripts/build_audio.py data/digest_<DATE>.json          # 分段单人 TTS → site/audio/，回填时长 + segments
 python scripts/build_wechat.py data/digest_<DATE>.json          # 可选：微信图文 + 两张封面（先于建站，供 og:image）
 python scripts/build_site.py  data/digest_<DATE>.json          # 渲染中/英单日页 + 重建中英归档索引（设了 SITE_BASE_URL 还出 RSS/sitemap/robots）
-python scripts/build_x_thread.py data/digest_<DATE>.json        # 可选：X 英文 thread 草稿 → data/x_thread_<DATE>.md（手动发布）
+python scripts/build_x_thread.py data/digest_<DATE>.json        # 可选：X thread 草稿（默认中文；--lang both 另出英文）→ data/x_thread_<DATE>.md（手动发布）
 # python scripts/build_podcast_video.py data/digest_<DATE>.json  # 仅在用户要求时：NeuronX 单人视频（需 ffmpeg）→ output/
 ```
 - **双语网页**：`build_site.py` 若在 digest 里看到 `_en` 字段，会同时产出中文页 `digest_<DATE>.html`

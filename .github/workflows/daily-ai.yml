@@ -41,6 +41,12 @@ jobs:
           YOUTUBE_PROXY: ${{ secrets.YOUTUBE_PROXY }}
         run: python scripts/generate_brief.py
 
+      - name: 把「我的判断」草稿写进本次运行的 Summary（待你审核；非阻断）
+        continue-on-error: true
+        env:
+          TAKE_DATE: ${{ steps.gen.outputs.date }}
+        run: python scripts/set_take.py --show
+
       # 口播暂停：先看文字版日报质量，音频/视频质量待评估后再打开。
       # 口播稿本身也已停止生成（generate_brief.py 默认跳过）；恢复时先给上面「生成日报」步骤的 env
       # 加 DAILY_AI_NARRATION: "1"，再取消下面几步的注释。
@@ -80,11 +86,12 @@ jobs:
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}   # 可选：托管订阅页链接（Buttondown/beehiiv/Substack 等）
         run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
 
-      - name: 生成 X 英文 thread 草稿（手动发布；非阻断）
+      - name: 生成 X thread 草稿（中文；手动发布；非阻断）
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          X_THREAD_LANG: ${{ vars.X_THREAD_LANG }}   # 可选：zh（默认）/ en / both（both 另出一份 .en.md）
         run: python scripts/build_x_thread.py "${{ steps.gen.outputs.digest_path }}"
 
       # - name: 生成单人播客视频（NeuronX 背景 + 波形 + 字幕；非阻断）
@@ -118,7 +125,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/digest_*.json site/
-          # X thread 草稿同理单独一行 + || true：当期没有英文版 / X 步骤失败时这个文件不存在，
+          # X thread 草稿同理单独一行 + || true：X 步骤失败时这个文件不存在，
           # 通配符无匹配会让 git add 整条 fatal，进而吃掉当天日报的提交。
           git add "data/x_thread_*.md" 2>/dev/null || true
           # 带上 channel_id 缓存：否则每次 CI 都要重新联网把 handle 解析一遍（慢且可能失败）。

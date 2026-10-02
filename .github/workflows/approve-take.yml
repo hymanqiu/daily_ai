@@ -1,0 +1,110 @@
+name: AI内参日报 · 审核「我的判断」（填表，手机可用）
+
+# 每天出刊时 AI 会在 data/digest_<日期>.json 里起草一段 my_take（approved:false，不对外）。
+# 在 Actions 页面或 GitHub 手机 App 里 Run workflow 填这张表：改文字（留空 = 保留草稿原文）、选操作。
+# 本工作流用 scripts/set_take.py 只改 my_take，然后**不重新生成内容**，重建网页 / 微信图文 / X thread
+# 草稿并部署。不发邮件（要补发带判断的邮件，用「仅发邮件」工作流）。
+# 已经在 GitHub 上手改过 JSON、只想重发的话，用「审核『我的判断』后重新发布」（republish.yml）。
+on:
+  workflow_dispatch:
+    inputs:
+      zh:
+        description: '中文判断（留空 = 保留现有文字）'
+        required: false
+        default: ''
+      en:
+        description: '英文判断（留空 = 保留现有文字；改了中文却不填英文，英文会被清空）'
+        required: false
+        default: ''
+      action:
+        description: '操作'
+        type: choice
+        required: true
+        default: '只保存（审核状态不变）'
+        options:
+          - '只保存（审核状态不变）'
+          - '批准并发布'
+          - '撤回（改回草稿）'
+      date:
+        description: '日期 YYYY-MM-DD（留空 = 最新一期）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+# 与 republish.yml 同组：连点两次 / 两个入口同时触发时排队执行，避免同一期的页面互相覆盖后推送冲突。
+# 每日出刊（daily-ai.yml）故意不进这个组——同组里新排队的任务会取消还在等待的那个，不能让它取消当天出刊。
+concurrency:
+  group: take-publish
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      # 注入安全：表单输入只经 env 进脚本，绝不把 inputs 直接插进 run 的文本里。
+      - name: 写入 my_take（只改这一个字段）
+        id: take
+        env:
+          TAKE_DATE: ${{ inputs.date }}
+          TAKE_ZH: ${{ inputs.zh }}
+          TAKE_EN: ${{ inputs.en }}
+          TAKE_ACTION: ${{ inputs.action }}
+        run: python scripts/set_take.py
+
+      - name: 重建微信图文（复用已有封面）
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/build_wechat.py "$DIGEST" --keep-cover
+
+      - name: 重建网站
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+        run: python scripts/build_site.py "$DIGEST"
+
+      - name: 重建 X thread 草稿
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          X_THREAD_LANG: ${{ vars.X_THREAD_LANG }}
+        run: python scripts/build_x_thread.py "$DIGEST"
+
+      - name: 提交回仓库
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          ACTION: ${{ steps.take.outputs.action }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/digest_*.json site/
+          # X thread 草稿同理单独一行 + || true：X 步骤失败时这个文件不存在，
+          # 通配符无匹配会让 git add 整条 fatal，进而吃掉这次提交。
+          git add "data/x_thread_*.md" 2>/dev/null || true
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "审核 my_take：$DIGEST（$ACTION）"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1
+
+      - name: 部署到 Vercel（非阻断——git 推送也会触发自动部署）
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"

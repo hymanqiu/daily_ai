@@ -44,7 +44,7 @@ TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
 # 复用源 2 直取脚本里已测过的发布时间解析（RFC822 / ISO8601 → 带时区 datetime）
 sys.path.insert(0, HERE)
 from fetch_newsletters import parse_pub_date  # noqa: E402
-from digest_take import TAKE_MAX_CHARS  # noqa: E402
+from digest_take import normalize as normalize_take, text_problem as take_problem  # noqa: E402
 
 
 def _lookback_cutoff():
@@ -345,9 +345,8 @@ def parse_take(obj):
     """
     if not isinstance(obj, dict):
         return None
-    zh = " ".join(str(obj.get("zh") or "").split())
-    en = " ".join(str(obj.get("en") or "").split())
-    if not zh or not en or len(zh) > TAKE_MAX_CHARS or len(en) > TAKE_MAX_CHARS:
+    zh, en = normalize_take(obj.get("zh")), normalize_take(obj.get("en"))
+    if take_problem(zh) or take_problem(en):
         return None
     return {"zh": zh, "en": en, "approved": False}
 
