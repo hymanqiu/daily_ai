@@ -9,7 +9,7 @@ AI内参日报 · X（Twitter）英文 thread 草稿生成器 —— 手动发�
 
 thread 结构（最多 9 条，全部 ≤ 280 加权字符）：
   1  钩子：headline_en + 「今日 AI」               ← 配图：附当天宽封面（路径见文件头）
-  2  我的判断（仅当 my_take 已审核 approved:true；过长按句拆成多条，绝不截断作者的话）
+  2  我的判断（仅当 my_take 已审核 approved:true；过长按句拆成多条；仅当「单句」就超长才硬截断并告警）
   3… 每个专题一条：emoji + 专题名 + 一句看点 + 条目标题（装得下的才放，不截断标题）
   末  收尾：完整日报链接（外链放最后一条，X 对正文外链有降权）+ 订阅入口
 
@@ -135,7 +135,7 @@ def build_thread(digest, site_base="", subscribe_url=""):
     tail = f"\n\nToday in AI: {n_items} stories across {n_themes} themes 🧵"
     tweets = [truncate(headline, SAFE_LIMIT - x_len(tail)) + tail]
 
-    # 2 我的判断（仅已审核；过长按句拆分，绝不截断）
+    # 2 我的判断（仅已审核；过长按句拆分；单句超长才硬截断并写进 warns）
     take = approved_take(digest, "en")
     if take:
         parts, w = split_by_sentence(take, SAFE_LIMIT, prefix="My take: ")
@@ -184,6 +184,8 @@ def render_markdown(digest, tweets, warns, site_base):
              "- 发之前通读一遍：这是 AI 改写的内容，每条以原文为准；外链只放在最后一条。"]
     if is_approved(digest) and approved_take(digest, "en"):
         lines.append("- **我的判断**：✅ 已审核，已写入 thread。")
+    elif is_approved(digest):
+        lines.append("- **我的判断**：⚠️ 已设 approved:true，但 `en` 为空或过长，**没有**进入 thread——请补上英文。")
     else:
         lines.append("- **我的判断**：⚠️ 未审核（approved ≠ true），**没有**进入 thread。")
     if warns:

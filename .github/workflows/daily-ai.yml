@@ -115,7 +115,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/digest_*.json data/x_thread_*.md site/
+          git add data/digest_*.json site/
+          # X thread 草稿同理单独一行 + || true：当期没有英文版 / X 步骤失败时这个文件不存在，
+          # 通配符无匹配会让 git add 整条 fatal，进而吃掉当天日报的提交。
+          git add "data/x_thread_*.md" 2>/dev/null || true
           # 带上 channel_id 缓存：否则每次 CI 都要重新联网把 handle 解析一遍（慢且可能失败）。
           # 单独一行 + || true：首次运行前这个文件还不存在，git add 一个不存在的路径会整条报错，
           # 不能让它把当天的日报提交一起拖垮。

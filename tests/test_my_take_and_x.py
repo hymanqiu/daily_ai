@@ -240,5 +240,25 @@ daily = io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read()
 check("每日工作流生成并提交 X thread 草稿", "build_x_thread.py" in daily and "data/x_thread_*.md" in daily)
 check("每日工作流把 SUBSCRIBE_URL 传给建站与邮件", daily.count("SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}") >= 3)
 
+
+# ── 11. 推演中发现的两个回归 ─────────────────────────────────────
+print("11. 回归：git add 通配符 / cleanUrls 与 canonical")
+import re as _re
+for name in ("daily-ai.yml", "republish.yml"):
+    wf = io.open(f".github/workflows/{name}", encoding="utf-8").read()
+    # 无匹配的通配符会让 git add 整条 fatal（bash -e 下吃掉整个提交步骤）。x_thread 必须单独一行且 || true。
+    bad = [l for l in wf.splitlines() if "git add" in l and "x_thread" in l and "digest_" in l]
+    good = [l for l in wf.splitlines() if "git add" in l and "x_thread_*.md" in l and "|| true" in l]
+    check(f"{name}: x_thread 不与必有文件同一条 git add", not bad, bad)
+    check(f"{name}: x_thread 单独一行并容错 || true", len(good) == 1, good)
+check("vercel cleanUrls=false（所有生成的 .html 地址即真实地址，不被 308 重定向）", vj.get("cleanUrls") is False)
+zh_idx = BS.render_index(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
+en_idx = BS.render_index(ENTRIES, "en", other_exists=True, site_base="https://ai.example.com")
+check("中文首页 canonical 是根 /", '<link rel="canonical" href="https://ai.example.com/">' in zh_idx)
+check("英文首页 canonical 是 index.en.html", 'rel="canonical" href="https://ai.example.com/index.en.html"' in en_idx)
+check("sitemap 首页用根 /", "<loc>https://ai.example.com/</loc>" in sm and "index.html</loc>" not in sm)
+md_noen = X.render_markdown(with_take(True, en=""), tw_un, [], "https://ai.example.com")
+check("approved 但 en 为空：文件如实提示而不是说『未审核』", "en` 为空或过长" in md_noen and "未审核（approved" not in md_noen)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

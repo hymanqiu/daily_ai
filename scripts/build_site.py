@@ -622,7 +622,8 @@ def render_head_seo(lang, site_base, canonical_path, alt_path=None, description=
     out = [f'<meta name="description" content="{esc(desc)}">']
     if site_base:
         base = site_base.rstrip("/")
-        out.append(f'<link rel="canonical" href="{esc(base + "/" + canonical_path)}">')
+        # 中文首页的规范地址是根 "/"（而不是 /index.html），避免同一页两个地址
+        out.append(f'<link rel="canonical" href="{esc(base + "/" + ("" if canonical_path == "index.html" else canonical_path))}">')
         if alt_path:
             zh_p, en_p = (canonical_path, alt_path) if lang == "zh" else (alt_path, canonical_path)
             out.append(f'<link rel="alternate" hreflang="zh" href="{esc(base + "/" + zh_p)}">')
@@ -972,7 +973,7 @@ def render_feed(entries, lang, site_base):
 
 def render_sitemap(entries, site_base, any_en):
     base = site_base.rstrip("/")
-    urls = [base + "/" + index_filename("zh")]
+    urls = [base + "/"]
     if any_en:
         urls.append(base + "/" + index_filename("en"))
     for e in entries:
