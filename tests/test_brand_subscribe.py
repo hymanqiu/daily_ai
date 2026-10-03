@@ -48,7 +48,7 @@ ENTRIES = [{"date": f"2026-10-0{i}", "edition": "", "title": f"第 {i} 期 <b>&"
 
 # ── 1. 品牌名唯一真源 ───────────────────────────────────────────
 print("1. 品牌名")
-check("主品牌 = NeuronX，栏目 = 一手 AI 日报，口号 = 不读二手", (B.BRAND_ZH, B.PRODUCT_ZH, B.TAGLINE_ZH, B.FULL_ZH) == ("NeuronX", "一手 AI 日报", "不读二手", "NeuronX · 一手 AI 日报"))
+check("主品牌 = NeuronX，栏目 = 一手 AI 日报，口号 = 一手信息，打破焦虑", (B.BRAND_ZH, B.PRODUCT_ZH, B.TAGLINE_ZH, B.FULL_ZH) == ("NeuronX", "一手 AI 日报", "一手信息，打破焦虑", "NeuronX · 一手 AI 日报"))
 check("品牌图上印的域名", B.DOMAIN == "neuronxlab.com")
 env()
 pg = BS.render_page(BASE, "2026-10-02", "zh", site_base="https://ai.example.com", has_other=True)
@@ -61,13 +61,13 @@ for name, text in (("单日页", pg), ("归档首页", idx), ("读者邮件", ma
                    ("英文页", BS.render_page(BASE, "2026-10-02", "en", site_base="https://ai.example.com", has_other=True)),
                    ("英文首页", BS.render_index(ENTRIES, "en", other_exists=True, site_base="https://ai.example.com"))):
     check(f"{name}里不再出现旧名字", not [o for o in OLD if o in text], [o for o in OLD if o in text])
-check("单日页与首页用新品牌", "NeuronX · 一手 AI 日报 · 不读二手" in pg and "NeuronX · 一手 AI 日报 · 历史归档" in idx)
-check("读者邮件页眉用新品牌", "NeuronX · 一手 AI 日报 · 不读二手" in mail)
-check("微信封面卡片的报头由 brand 模块给出", BW.KICKER == "NeuronX · 一手 AI 日报 · 不读二手")
+check("单日页与首页用新品牌", "NeuronX · 一手 AI 日报 · 一手信息，打破焦虑" in pg and "NeuronX · 一手 AI 日报 · 历史归档" in idx)
+check("读者邮件页眉用新品牌", "NeuronX · 一手 AI 日报 · 一手信息，打破焦虑" in mail)
+check("微信封面卡片的报头由 brand 模块给出", BW.KICKER == "NeuronX · 一手 AI 日报 · 一手信息，打破焦虑")
 check("审核提醒主题用新品牌", subj.startswith("[待审核] 一手 AI 日报 · 10月2日"))
 check("邮件主题由 brand 模块拼出（不是写死的字符串）", 'f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日' in io.open("scripts/send_email.py", encoding="utf-8").read())
 cover = io.open("templates/cover_branded.html", encoding="utf-8").read()
-check("封面模板报头：NeuronX + 一手 AI 日报 · 不读二手", 'Neuron<span class="x">X</span>' in cover and "一手 AI 日报 · 不读二手" in cover and "AI内参日报" not in cover and "THINK" not in cover)
+check("封面模板报头：NeuronX + 一手 AI 日报 · 一手信息，打破焦虑", 'Neuron<span class="x">X</span>' in cover and "一手 AI 日报 · 一手信息，打破焦虑" in cover and "AI内参日报" not in cover and "THINK" not in cover)
 for f in ("icon_dark_512.png", "icon_light_512.png", "icon_180.png", "x_banner_1500x500.png", "og_default_1200x630.png", "wordmark_1200x360.png"):
     p = os.path.join("assets", "brand", f)
     check(f"品牌图 {f} 已生成且是 PNG", os.path.exists(p) and io.open(p, "rb").read(8) == b"\x89PNG\r\n\x1a\n")
@@ -83,7 +83,7 @@ soon = BS.render_subscribe_page(ENTRIES, "zh", other_exists=True, site_base="htt
 check("什么都没配：如实写「即将开放」，没有表单", "邮件订阅即将开放" in soon and "<form" not in soon and 'type="email"' not in soon)
 check("仍给 RSS 入口、最近三期、返回首页", 'href="feed.xml"' in soon and soon.count('class="d"') == 3 and 'href="index.html"' in soon)
 check("最近三期取最新的三期，标题已转义", "digest_2026-10-04.html" in soon and "digest_2026-10-01.html" not in soon and "第 4 期 &lt;b&gt;&amp;" in soon)
-check("页面讲清订了能得到什么", "不读二手" in soon and "读原文再写" in soon and "我的判断" in soon)
+check("页面讲清订了能得到什么", "一手信息，打破焦虑" in soon and "读原文再写" in soon and "我的判断" in soon)
 env(SUBSCRIBE_FORM_ACTION="https://buttondown.com/api/emails/embed-subscribe/yishou")
 form = BS.render_subscribe_page(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
 check("配了表单地址：出邮箱表单，POST 到邮件服务", '<form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/yishou" method="post"' in form
@@ -131,7 +131,7 @@ env(SUBSCRIBE_URL="https://example.com/sub")
 check("只配托管页：按钮仍直达托管页（原有行为）", 'href="https://example.com/sub"' in BS.render_subscribe("zh", "https://ai.example.com"))
 env()
 check("都没配：只有 RSS", "subscribe.html" not in BS.render_subscribe("zh", "https://ai.example.com") and "feed.xml" in BS.render_subscribe("zh", "https://ai.example.com"))
-check("订阅块文案用新品牌", "NeuronX · 不读二手" in BS.render_subscribe("zh", "https://ai.example.com"))
+check("订阅块文案用新品牌", "NeuronX · 一手信息，打破焦虑" in BS.render_subscribe("zh", "https://ai.example.com"))
 
 # ── 5. 建站：写出订阅页、favicon、分享卡、sitemap ────────────────
 print("5. 建站产物")

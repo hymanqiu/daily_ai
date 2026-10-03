@@ -51,7 +51,7 @@ def wordmark_html(size, fg):
 
 
 def column_html(size, fg):
-    """栏目行：金色短横 + 一手 AI 日报 · 不读二手。"""
+    """栏目行：金色短横 + 一手 AI 日报 · 一手信息，打破焦虑。"""
     return (f'<div style="display:flex;align-items:center;gap:{size * 0.5:.0f}px;">'
             f'<div class="bar" style="width:{size * 1.8:.0f}px;height:{max(4, size * 0.2):.0f}px;"></div>'
             f'<div class="cn" style="font-size:{size}px;font-weight:700;color:{fg};letter-spacing:.06em;">{PRODUCT_ZH} · {TAGLINE_ZH}</div></div>')
