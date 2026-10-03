@@ -3,17 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Google 推出 Gemini 4 Argon，主打编程、知识工作和网络防御，但目前仅有限开放。 OpenAI DevDay 的另一条主线是让 AI 代理持续工作，并通过电脑操作和开发接口接入真实流程。Google Labs 与 Vercel 也在简化重复任务和服务连接。代理能做的事越多，权限、凭据和操作失误就越需要看清楚。">
+<link rel="canonical" href="https://neuronxlab.com/digests/digest_2026-10-01.html">
+<link rel="alternate" hreflang="zh" href="https://neuronxlab.com/digests/digest_2026-10-01.html">
+<link rel="alternate" hreflang="en" href="https://neuronxlab.com/digests/digest_2026-10-01.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://neuronxlab.com/feed.xml">
 <link rel="icon" type="image/png" href="../favicon.png">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="AI内参日报 · NeuronX">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 不读二手">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="模型比拼之外，AI 代理开始争夺工作入口">
 <meta property="og:description" content="Google 推出 Gemini 4 Argon，主打编程、知识工作和网络防御，但目前仅有限开放。 OpenAI DevDay 的另一条主线是让 AI 代理持续工作，并通过电脑操作和开发接口接入真实流程。Google Labs 与 Vercel 也在简化重复任务和服务连接。代理能做的事越多，权限、凭据和操作失误就越需要看清楚。">
-<meta property="og:url" content="https://daily-ai-zeta.vercel.app/digests/digest_2026-10-01.html">
-<meta property="og:image" content="https://daily-ai-zeta.vercel.app/wechat/2026-10-01/cover_wide.png">
+<meta property="og:url" content="https://neuronxlab.com/digests/digest_2026-10-01.html">
+<meta property="og:image" content="https://neuronxlab.com/wechat/2026-10-01/cover_wide.png">
 <meta name="twitter:card" content="summary_large_image">
-<title>AI内参日报 · 2026年10月1日</title>
+<title>NeuronX · 一手 AI 日报 · 2026年10月1日</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
   :root{
@@ -35,6 +39,7 @@
   .mast-meta b{color:var(--ink);}
 
   .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
 
   .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
   .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
@@ -93,6 +98,17 @@
   .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
   .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
 
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
   /* 顶部导航条：返回归档 + 语言切换 */
   .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .topbar a{ color:var(--gold); text-decoration:none; }
@@ -109,16 +125,17 @@
 <div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-01.en.html">English</a></span></div>
 <div class="wrap">
   <header class="mast">
-    <div class="kicker">AI内参日报 · NeuronX</div>
+    <div class="kicker">NeuronX · 一手 AI 日报 · 不读二手</div>
     <h1 class="title">模型比拼之外，AI 代理开始争夺工作入口<span class="sub">Gemini 4 Argon 亮相；OpenAI 把常驻代理、电脑操作和开发接口推到台前。</span></h1>
     <div class="mast-meta">
       <span><b>2026年10月1日</b> 周四</span>
       <span>来源 · follow-builders · Latent Space（含 AINews 专栏）· AI Valley · YouTube</span>
-      <span>形式 · <b>专题归类 + 单人口播</b></span>
     </div>
   </header>
+  
   <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
   <div class="tldr"><h2>今日一句话</h2><p><span class="hl">Google 推出 Gemini 4 Argon，主打编程、知识工作和网络防御，但目前仅有限开放。</span> OpenAI DevDay 的另一条主线是让 AI 代理持续工作，并通过电脑操作和开发接口接入真实流程。Google Labs 与 Vercel 也在简化重复任务和服务连接。<span class="hl-d">代理能做的事越多，权限、凭据和操作失误就越需要看清楚。</span></p></div>
+  
   
   <details class="transcript"><summary>展开口播文字稿</summary><div class="body">今天的主线，不是又有哪个模型刷新了榜单，而是 AI 正在从回答问题，走向接手一段真实工作。Google 推出 Gemini 4 Argon，强调编程、知识工作和网络防御；OpenAI 则把常驻代理、电脑操作和开发接口放到了台前。今天我想重点聊透三件事：模型的亮点该怎么判断，代理究竟怎样完成任务，以及它进入工作流程以后，权限和失误为什么会变得重要。这几件事连起来看，比单看一次发布更能说明，AI 正在争夺的到底是什么入口。
 
@@ -179,7 +196,8 @@ Skills 和 Connect 放在一起，恰好是工作流的两端。一个从个人�
   <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Long Decode Continuation</div><div class="d">让长回答在多次 API 调用之间暂停并续接的功能。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">MCP 服务器</div><div class="d">按 MCP 接口约定，向 AI 提供外部工具或资源的服务。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">电脑操作代理</div><div class="d">尝试读取软件界面、执行操作，并根据结果继续完成任务的 AI 代理。</div></div></div></section>
   <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Gemini 4 Argon 何时向更多开发者开放，以及百万输出续接功能在实际任务中的表现。</li><li>GPT-6.1 Sol 扩容后，ChatGPT 与 Codex 的速度是否如 OpenAI 人员预期改善。</li><li>常驻代理接入更多应用后，产品如何处理授权、凭据和操作失误。</li></ul></div>
   <div class="vids"><b>📺 今日频道更新 · 3</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=fHEIw5CcN5U" target="_blank" rel="noopener">The dots demo, take two | OpenAI DevDay 2026</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=HIUzrxQxTtw" target="_blank" rel="noopener">From deepfakes to DNA: the science of watermarking AI</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=LwQQ7nBCGSs" target="_blank" rel="noopener">How did a few hundred Spanish soldiers topple two empires? – Si Sheppard</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
-  <footer>AI内参日报 · 2026年10月1日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+  <div class="subscribe"><div class="st"><b>NeuronX · 不读二手</b><br>每天替你读完 AI 圈的英文一手信源：原文、公告、当事人的话。每条附原始链接。</div><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月1日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
 </div>
 </body>
 </html>
