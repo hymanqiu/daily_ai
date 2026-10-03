@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  一手 AI 封面模板（黑白极简；右侧的神经元配图沿用早期的视觉素材）。
+  NeuronX 封面模板（黑白极简，对齐 NeuronX 的横幅 / icon 风格）。
   被 build_wechat.py 用 Playwright 截图。每期把当天【标题(主角)+日期】放在左侧，
-  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是「一手 AI · 日报」报头，
+  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是「NeuronX / 一手 AI 日报 · 不读二手」报头，
   底部是 FIRST-HAND · NOT SECOND-HAND 标语。
   占位符（Python 注入）：{{FORMAT}} wide|square、{{NEURON}} 神经元配图 data URI、
                          {{TITLE}} 标题、{{DATE}} 日期、{{TITLE_CLASS}} 长标题缩档。
@@ -60,8 +60,8 @@
   <div class="stage">
     <img class="neuron" src="{{NEURON}}" alt="">
     <div class="mast">
-      <div class="brand">一手<span class="x"> AI</span></div>
-      <div class="sub">日报 · 不读二手</div>
+      <div class="brand">Neuron<span class="x">X</span></div>
+      <div class="sub">一手 AI 日报 · 不读二手</div>
     </div>
     <div class="body">
       <div class="date">{{DATE}}</div>

@@ -153,7 +153,7 @@ def render_email(d, base):
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
     <tr><td style="padding:28px 30px;">
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">{B.PRODUCT_ZH} · {B.TAGLINE_ZH}</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">{B.FULL_ZH} · {B.TAGLINE_ZH}</div>
       <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
 

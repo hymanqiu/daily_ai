@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""品牌名（一手 AI）与站内订阅页。
+"""品牌名（NeuronX · 一手 AI 日报）与站内订阅页。
 
 核心不变量：
   1. 品牌名只有一个真源（scripts/brand.py）；对外渲染里不再出现旧名字；
@@ -48,25 +48,26 @@ ENTRIES = [{"date": f"2026-10-0{i}", "edition": "", "title": f"第 {i} 期 <b>&"
 
 # ── 1. 品牌名唯一真源 ───────────────────────────────────────────
 print("1. 品牌名")
-check("品牌 = 一手 AI，日报 = 一手 AI 日报，口号 = 不读二手", (B.BRAND_ZH, B.PRODUCT_ZH, B.TAGLINE_ZH) == ("一手 AI", "一手 AI 日报", "不读二手"))
+check("主品牌 = NeuronX，栏目 = 一手 AI 日报，口号 = 不读二手", (B.BRAND_ZH, B.PRODUCT_ZH, B.TAGLINE_ZH, B.FULL_ZH) == ("NeuronX", "一手 AI 日报", "不读二手", "NeuronX · 一手 AI 日报"))
+check("品牌图上印的域名", B.DOMAIN == "neuronxlab.com")
 env()
 pg = BS.render_page(BASE, "2026-10-02", "zh", site_base="https://ai.example.com", has_other=True)
 idx = BS.render_index(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
 mail = SE.render_email(BASE, "https://ai.example.com")
 wx = BW.build_wechat_html(BASE, "2026年10月2日", "src", "https://ai.example.com/x.html", "")
 subj, body = NR.render(dict(BASE, status="draft"), "https://ai.example.com")
-OLD = ("AI内参日报", "NeuronX", "AI 内参")
+OLD = ("AI内参日报", "AI 内参", "一手 AI · NeuronX", "Yishou")
 for name, text in (("单日页", pg), ("归档首页", idx), ("读者邮件", mail), ("微信图文", wx), ("审核提醒", subj + body),
                    ("英文页", BS.render_page(BASE, "2026-10-02", "en", site_base="https://ai.example.com", has_other=True)),
                    ("英文首页", BS.render_index(ENTRIES, "en", other_exists=True, site_base="https://ai.example.com"))):
     check(f"{name}里不再出现旧名字", not [o for o in OLD if o in text], [o for o in OLD if o in text])
-check("单日页与首页用新品牌", "一手 AI 日报" in pg and "一手 AI 日报 · 历史归档" in idx and "不读二手" in pg)
-check("读者邮件页眉用新品牌", "一手 AI 日报 · 不读二手" in mail)
-check("微信封面卡片的报头由 brand 模块给出", BW.KICKER == "一手 AI 日报 · 不读二手")
+check("单日页与首页用新品牌", "NeuronX · 一手 AI 日报 · 不读二手" in pg and "NeuronX · 一手 AI 日报 · 历史归档" in idx)
+check("读者邮件页眉用新品牌", "NeuronX · 一手 AI 日报 · 不读二手" in mail)
+check("微信封面卡片的报头由 brand 模块给出", BW.KICKER == "NeuronX · 一手 AI 日报 · 不读二手")
 check("审核提醒主题用新品牌", subj.startswith("[待审核] 一手 AI 日报 · 10月2日"))
 check("邮件主题由 brand 模块拼出（不是写死的字符串）", 'f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日' in io.open("scripts/send_email.py", encoding="utf-8").read())
 cover = io.open("templates/cover_branded.html", encoding="utf-8").read()
-check("封面模板报头换成一手 AI", "一手" in cover and "AI内参日报" not in cover and 'Neuron<span class="x">X</span>' not in cover)
+check("封面模板报头：NeuronX + 一手 AI 日报 · 不读二手", 'Neuron<span class="x">X</span>' in cover and "一手 AI 日报 · 不读二手" in cover and "AI内参日报" not in cover and "THINK" not in cover)
 for f in ("icon_dark_512.png", "icon_light_512.png", "icon_180.png", "x_banner_1500x500.png", "og_default_1200x630.png", "wordmark_1200x360.png"):
     p = os.path.join("assets", "brand", f)
     check(f"品牌图 {f} 已生成且是 PNG", os.path.exists(p) and io.open(p, "rb").read(8) == b"\x89PNG\r\n\x1a\n")
@@ -130,7 +131,7 @@ env(SUBSCRIBE_URL="https://example.com/sub")
 check("只配托管页：按钮仍直达托管页（原有行为）", 'href="https://example.com/sub"' in BS.render_subscribe("zh", "https://ai.example.com"))
 env()
 check("都没配：只有 RSS", "subscribe.html" not in BS.render_subscribe("zh", "https://ai.example.com") and "feed.xml" in BS.render_subscribe("zh", "https://ai.example.com"))
-check("订阅块文案用新品牌", "一手 AI · 不读二手" in BS.render_subscribe("zh", "https://ai.example.com"))
+check("订阅块文案用新品牌", "NeuronX · 不读二手" in BS.render_subscribe("zh", "https://ai.example.com"))
 
 # ── 5. 建站：写出订阅页、favicon、分享卡、sitemap ────────────────
 print("5. 建站产物")
@@ -165,7 +166,7 @@ for name in ("daily-ai.yml", "review.yml", "republish.yml"):
     step = wf[wf.rindex("- name:", 0, wf.index("run: python scripts/build_site.py")):wf.index("run: python scripts/build_site.py")]
     check(f"{name}: 建站步骤带 SUBSCRIBE_FORM_ACTION 与 X_URL（仓库变量）", "SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}" in step and "X_URL: ${{ vars.X_URL }}" in step)
 guide, readme = io.open("部署指南.md", encoding="utf-8").read(), io.open("README.md", encoding="utf-8").read()
-check("部署指南有品牌一节与订阅页变量说明", "### 品牌：一手 AI" in guide and "SUBSCRIBE_FORM_ACTION" in guide and "embed-subscribe" in guide and "X_URL" in guide and "即将开放" in guide)
+check("部署指南有品牌一节与订阅页变量说明", "### 品牌：NeuronX" in guide and "neuronxlab.com" in guide and "SUBSCRIBE_FORM_ACTION" in guide and "embed-subscribe" in guide and "X_URL" in guide and "即将开放" in guide)
 check("README 文件表列出 brand.py 与 build_brand_assets.py", "`scripts/brand.py`" in readme and "`scripts/build_brand_assets.py`" in readme and "subscribe.html" in readme)
 
 env(); shutil.rmtree(SITE, ignore_errors=True)

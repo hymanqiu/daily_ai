@@ -247,7 +247,7 @@ UI = {
     "zh": {
         "html_lang": "zh",
         "og_locale": "zh_CN",
-        "brand_kicker": B.PRODUCT_ZH + " · " + B.TAGLINE_ZH,
+        "brand_kicker": B.FULL_ZH + " · " + B.TAGLINE_ZH,
         "tldr_css_label": "今日速读",
         "tldr_h2": "今日一句话",
         "sources_prefix": "来源 · ",
@@ -265,15 +265,15 @@ UI = {
         "disclaimer": ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。'
                        '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。'),
         "footer_suffix": "公开信息梳理 · 每条均附原始链接，请以原文为准",
-        "page_title": B.PRODUCT_ZH,
+        "page_title": B.FULL_ZH,
         # 索引页
-        "index_title": B.PRODUCT_ZH + " · 历史归档",
+        "index_title": B.FULL_ZH + " · 历史归档",
         "index_h1": B.PRODUCT_ZH + " · 历史归档",
         "index_intro": ("每天一份 AI 圈要闻：来自顶尖 builder 的 X 动态、AI 播客，以及 AINews / "
                         "Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写。"
                         "下方按日期收录全部历史，点击任意一天查看当日完整内容。"),
         "index_meta": "共 {count} 期 · 最近更新 {updated}",
-        "index_footer": B.PRODUCT_ZH + " · 公开信息梳理 · 每条均附原始链接，请以原文为准",
+        "index_footer": B.FULL_ZH + " · 公开信息梳理 · 每条均附原始链接，请以原文为准",
         "index_empty": "暂无归档，第一期生成后这里会自动出现。",
         "index_audio_chip": "🎧 有音频",
         # 我的判断 / 订阅入口
@@ -281,7 +281,7 @@ UI = {
         "sub_title": B.BRAND_ZH + " · " + B.TAGLINE_ZH,
         "sub_blurb": B.BLURB_ZH + "每条附原始链接。",
         "sub_page": "📮 免费订阅",
-        "subpage_title": "订阅 " + B.PRODUCT_ZH,
+        "subpage_title": "订阅 " + B.FULL_ZH,
         "subpage_points": ["每天一封，5 分钟读完当天 AI 圈真正重要的 6~9 件事", "读原文再写：每条都链到一手来源，不是转述的转述",
                            "作者署名的「我的判断」：在企业里落地过 AI 的人怎么看今天的事"],
         "subpage_placeholder": "你的邮箱",
