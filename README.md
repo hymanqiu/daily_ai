@@ -52,7 +52,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
 | `scripts/fetch_youtube.py` | 取「源 3」：**订阅 YouTube 频道**，官方 Atom feed 抓当天新视频（免费无 key）+ best-effort 取字幕。频道清单见 `config/sources.json` 的 `youtube_channels[]` |
-| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引（视觉规范唯一真源） |
+| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引 + **站内订阅页** `subscribe.html`（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|
 | `scripts/build_podcast_video.py` | digest（音频 + `segments`）→ **单人讲述视频**（NeuronX 黑底 + 标题 + 波形 + 烧录字幕，1920×1080）→ `output/<date>.mp4`，供 YouTube/B站 |
 | `scripts/publish_youtube.py` | **自动上传 YouTube**（Data API v3，OAuth refresh token）：标题/简介/标签取自 digest；`--auth` 一次性拿 token。没配凭证则跳过 |
@@ -60,6 +60,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
 | `scripts/build_x_thread.py` | digest → **X thread 草稿**（默认中文 `data/x_thread_<date>.md`；`--lang en/both` 或 `X_THREAD_LANG` 另出英文 `.en.md`；逐条标加权字数，**手动发布**、不调 X API）|
+| `scripts/brand.py` | **品牌名唯一真源**（一手 AI / 一手 AI 日报 / 不读二手）：网页、邮件、微信、封面、品牌图都从这里取 |
+| `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
 | `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
 | `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |
 | `scripts/issue_status.py` | **草稿闸门**（唯一真源）：`status` 不是 `published` 就按草稿处理——不进归档 / RSS、页面 noindex、不发读者邮件；旧期次没有该字段 = 已发布 |
@@ -164,7 +166,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 649 项，全离线，约十几秒
+python tests/run_all.py          # 718 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。

@@ -11,7 +11,7 @@ AI内参日报 · 邮件发送（速读 + 专题清单 + 频道更新 + 链接 +
 
 环境变量：
   RESEND_API_KEY  必填
-  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "AI内参日报 <ai@yourdomain.com>"）
+  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "一手 AI <daily@yourdomain.com>"）
   TO_EMAIL        必填（你的收件邮箱；逗号分隔可多个）
   SITE_BASE_URL   必填（部署后的站点根，如 https://ai.example.com；用于拼永久链接/音频链接）
   SUBSCRIBE_URL   可选（订阅页链接；设了就在邮件末尾加「转发 / 订阅」提示，方便读者拉新）
@@ -29,6 +29,7 @@ import json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 from issue_status import is_draft        # 草稿闸门：没发布的期次不发邮件
+import brand as B                        # 品牌名唯一真源（一手 AI）
 
 try:
     import resend
@@ -152,7 +153,7 @@ def render_email(d, base):
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
     <tr><td style="padding:28px 30px;">
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">AI内参日报</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">{B.PRODUCT_ZH} · {B.TAGLINE_ZH}</div>
       <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
 
@@ -209,7 +210,7 @@ def main():
 
     resend.api_key = api_key
     y, m, dd = d["date"].split("-")
-    subject = f"AI内参日报 · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
+    subject = f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
     params = {
         "from": from_email,
         "to": [e.strip() for e in to_email.split(",") if e.strip()],

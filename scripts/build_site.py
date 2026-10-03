@@ -104,6 +104,7 @@ from collections import OrderedDict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 from issue_status import status_of, is_draft, entry_is_published   # 草稿闸门：草稿不进索引/RSS，页面 noindex
+import brand as B                         # 品牌名唯一真源（一手 AI）
 
 SITE_DIR = os.environ.get("SITE_DIR", os.path.join(os.path.dirname(__file__), "..", "site"))
 SITE_DIR = os.path.abspath(SITE_DIR)
@@ -246,7 +247,7 @@ UI = {
     "zh": {
         "html_lang": "zh",
         "og_locale": "zh_CN",
-        "brand_kicker": "AI内参日报 · NeuronX",
+        "brand_kicker": B.PRODUCT_ZH + " · " + B.TAGLINE_ZH,
         "tldr_css_label": "今日速读",
         "tldr_h2": "今日一句话",
         "sources_prefix": "来源 · ",
@@ -264,21 +265,32 @@ UI = {
         "disclaimer": ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。'
                        '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。'),
         "footer_suffix": "公开信息梳理 · 每条均附原始链接，请以原文为准",
-        "page_title": "AI内参日报",
+        "page_title": B.PRODUCT_ZH,
         # 索引页
-        "index_title": "AI内参日报 · 历史归档",
-        "index_h1": "AI内参日报 · 历史归档",
+        "index_title": B.PRODUCT_ZH + " · 历史归档",
+        "index_h1": B.PRODUCT_ZH + " · 历史归档",
         "index_intro": ("每天一份 AI 圈要闻：来自顶尖 builder 的 X 动态、AI 播客，以及 AINews / "
                         "Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写。"
                         "下方按日期收录全部历史，点击任意一天查看当日完整内容。"),
         "index_meta": "共 {count} 期 · 最近更新 {updated}",
-        "index_footer": "AI内参日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准",
+        "index_footer": B.PRODUCT_ZH + " · 公开信息梳理 · 每条均附原始链接，请以原文为准",
         "index_empty": "暂无归档，第一期生成后这里会自动出现。",
         "index_audio_chip": "🎧 有音频",
         # 我的判断 / 订阅入口
         "take_label": "我的判断",
-        "sub_title": "每天一份 AI 内参，直达你的收件箱",
-        "sub_blurb": "顶尖 builder 的第一手动态，通俗解读，每条附原始链接。",
+        "sub_title": B.BRAND_ZH + " · " + B.TAGLINE_ZH,
+        "sub_blurb": B.BLURB_ZH + "每条附原始链接。",
+        "sub_page": "📮 免费订阅",
+        "subpage_title": "订阅 " + B.PRODUCT_ZH,
+        "subpage_points": ["每天一封，5 分钟读完当天 AI 圈真正重要的 6~9 件事", "读原文再写：每条都链到一手来源，不是转述的转述",
+                           "作者署名的「我的判断」：在企业里落地过 AI 的人怎么看今天的事"],
+        "subpage_placeholder": "你的邮箱",
+        "subpage_button": "订阅",
+        "subpage_privacy": "邮箱只用来发这份日报，不会转给任何人；每封邮件底部都能一键退订。",
+        "subpage_soon": "邮件订阅即将开放。现在可以先用 RSS 订阅。",
+        "subpage_recent": "最近几期",
+        "subpage_follow": "在 X 上关注",
+        "subpage_back": "← 返回全部日报",
         "sub_email": "📮 订阅每日邮件",
         "sub_rss": "RSS 订阅",
         "meta_desc_fallback": "每天一份 AI 圈要闻：顶尖 builder 的 X 动态、AI 播客与订阅简报，按专题归类、通俗改写，每条附原始链接。",
@@ -286,7 +298,7 @@ UI = {
     "en": {
         "html_lang": "en",
         "og_locale": "en_US",
-        "brand_kicker": "NeuronX · AI Daily",
+        "brand_kicker": B.PRODUCT_EN,
         "tldr_css_label": "TODAY IN BRIEF",
         "tldr_h2": "In one paragraph",
         "sources_prefix": "Sources · ",
@@ -306,21 +318,32 @@ UI = {
                        'original source — please defer to the original; AI rewriting may contain errors, and '
                        'corrections against the source are welcome.'),
         "footer_suffix": "Compiled from public sources · every item links to its original — please defer to the source",
-        "page_title": "NeuronX AI Daily",
+        "page_title": B.PRODUCT_EN,
         # 索引页
-        "index_title": "NeuronX AI Daily · Archive",
-        "index_h1": "NeuronX AI Daily · Archive",
+        "index_title": B.PRODUCT_EN + " · Archive",
+        "index_h1": B.PRODUCT_EN + " · Archive",
         "index_intro": ("A daily brief on AI: posts from top builders on X, AI podcasts, and newsletters such as "
                         "AINews / Latent Space / AI Valley — automatically grouped by theme and rewritten in plain "
                         "language. All past issues are listed below by date; click any day for the full issue."),
         "index_meta": "{count} {issue_word} · last updated {updated}",
-        "index_footer": "NeuronX AI Daily · compiled from public sources · every item links to its original",
+        "index_footer": B.PRODUCT_EN + " · compiled from public sources · every item links to its original",
         "index_empty": "No issues archived yet. The first English issue will appear here once generated.",
         "index_audio_chip": "🎧 audio",
         # My take / subscribe
         "take_label": "My take",
-        "sub_title": "A daily AI brief, straight to your inbox",
-        "sub_blurb": "First-hand posts from top builders, explained in plain language — every item links to its source.",
+        "sub_title": B.BRAND_EN + " · " + B.TAGLINE_EN,
+        "sub_blurb": B.BLURB_EN,
+        "sub_page": "📮 Subscribe free",
+        "subpage_title": "Subscribe to " + B.PRODUCT_EN,
+        "subpage_points": ["One email a day: the 6–9 things in AI that actually mattered, in five minutes", "Written from the originals — every item links to its primary source",
+                           "A signed take from someone who has shipped AI inside companies"],
+        "subpage_placeholder": "you@example.com",
+        "subpage_button": "Subscribe",
+        "subpage_privacy": "Your address is used only to send this daily. Unsubscribe with one click from any email.",
+        "subpage_soon": "Email signup is opening soon. For now, subscribe via RSS.",
+        "subpage_recent": "Recent issues",
+        "subpage_follow": "Follow on X",
+        "subpage_back": "← All issues",
         "sub_email": "📮 Subscribe by email",
         "sub_rss": "RSS",
         "meta_desc_fallback": "A daily brief on AI: posts from top builders on X, AI podcasts and newsletters, grouped by theme and rewritten in plain language. Every item links to its original.",
@@ -579,6 +602,110 @@ def subscribe_url():
     return u if re.match(r"^https?://", u, re.I) else ""
 
 
+def subscribe_form_action():
+    """内嵌订阅表单提交到哪（邮件服务给的表单地址，如 Buttondown 的 embed-subscribe）。只接受 https。
+
+    设了它，站内就有一个完整的订阅页 subscribe.html，各页的订阅按钮都指向它。
+    """
+    u = (os.environ.get("SUBSCRIBE_FORM_ACTION") or "").strip()
+    return u if re.match(r"^https://", u, re.I) else ""
+
+
+def subscribe_form_field():
+    f = (os.environ.get("SUBSCRIBE_FORM_FIELD") or "").strip()
+    return f if re.fullmatch(r"[A-Za-z][A-Za-z0-9_\-\[\]]{0,40}", f) else "email"
+
+
+def x_profile_url():
+    u = (os.environ.get("X_URL") or "").strip()
+    return u if re.match(r"^https://(x|twitter)\.com/[A-Za-z0-9_]{1,30}/?$", u, re.I) else ""
+
+
+def subscribe_filename(lang):
+    return "subscribe.en.html" if is_en(lang) else "subscribe.html"
+
+
+SUBSCRIBE_CSS = """
+  .hero{padding:54px 0 8px;} .hero .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .hero h1{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(34px,6vw,54px);margin:10px 0 12px;letter-spacing:-.5px;line-height:1.2;}
+  .hero p.lede{font-size:17px;color:#4a463f;max-width:56ch;margin:0;}
+  ul.points{list-style:none;margin:26px 0 0;padding:0;max-width:60ch;} ul.points li{position:relative;padding:0 0 12px 26px;font-size:15.5px;color:#2b2722;}
+  ul.points li:before{content:"";position:absolute;left:0;top:.75em;width:14px;height:4px;border-radius:4px;background:var(--gold);}
+  form.signup{margin:26px 0 8px;display:flex;flex-wrap:wrap;gap:10px;max-width:520px;}
+  form.signup input[type=email]{flex:1 1 240px;font:inherit;font-size:16px;padding:13px 16px;border:1.5px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);}
+  form.signup input[type=email]:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  form.signup button{font-family:'Spline Sans Mono',monospace;font-size:14px;font-weight:700;padding:13px 26px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;}
+  .fine{font-size:12.5px;color:var(--muted);max-width:60ch;margin:6px 0 0;} .soon{background:var(--paper-deep);border-radius:10px;padding:14px 18px;font-size:14.5px;color:#4a463f;max-width:60ch;margin:26px 0 0;}
+  .alt{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px;} .alt a{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:8px;border:1.5px solid var(--navy);color:var(--navy);}
+  h2.recent{font-family:'Spline Sans Mono',monospace;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:44px 0 12px;border-top:1px solid var(--rule);padding-top:22px;}
+"""
+
+
+def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None):
+    """站内订阅页：一句话说清订了能得到什么 + 邮箱表单（或托管页按钮）+ 最近几期 + RSS / X。
+
+    表单直接提交到邮件服务的表单地址（SUBSCRIBE_FORM_ACTION），站点仍然零后端；确认订阅与退订由邮件服务处理。
+    没配表单时退到 SUBSCRIBE_URL 的按钮；都没配就如实写「即将开放」，不摆一个提交不了的表单。
+    """
+    ui = UI[lang]
+    en = is_en(lang)
+    action, hosted, xurl = subscribe_form_action(), subscribe_url(), x_profile_url()
+    if action:
+        signup = (f'<form class="signup" action="{esc(action)}" method="post" target="_blank" rel="noopener">'
+                  f'<input type="email" name="{esc(subscribe_form_field())}" required autocomplete="email" '
+                  f'placeholder="{esc(ui["subpage_placeholder"])}" aria-label="{esc(ui["subpage_placeholder"])}">'
+                  f'<button type="submit">{esc(ui["subpage_button"])}</button></form>'
+                  f'<p class="fine">{esc(ui["subpage_privacy"])}</p>')
+    elif hosted:
+        signup = (f'<div class="alt"><a href="{esc(hosted)}" rel="noopener" style="background:var(--navy);color:#fff;">{esc(ui["sub_email"])}</a></div>'
+                  f'<p class="fine">{esc(ui["subpage_privacy"])}</p>')
+    else:
+        signup = f'<div class="soon">{esc(ui["subpage_soon"])}</div>'
+    alt = []
+    if site_base:
+        alt.append(f'<a href="{esc(feed_href(lang))}">{esc(ui["sub_rss"])}</a>')
+    if xurl:
+        alt.append(f'<a href="{esc(xurl)}" rel="noopener">{esc(ui["subpage_follow"])}</a>')
+    listed = [e for e in entries if (e.get("path_en") if en else e.get("path"))][:3]
+    recent = "".join(
+        f'<li><a href="{esc(e["path_en"] if en else e["path"])}"><span class="d">{esc(e["date"])}</span>'
+        f'<span class="t">{esc((e.get("title_en") or e.get("title")) if en else e.get("title"))}</span></a></li>' for e in listed)
+    points = "".join(f"<li>{esc(p)}</li>" for p in ui["subpage_points"])
+    og = ""
+    if site_base:
+        base = site_base.rstrip("/")
+        og = (f'<meta property="og:type" content="website">\n<meta property="og:title" content="{esc(ui["subpage_title"])}">\n'
+              f'<meta property="og:description" content="{esc(B.BLURB_EN if en else B.BLURB_ZH)}">\n'
+              f'<meta property="og:image" content="{esc(base + "/og_default.png")}">\n<meta name="twitter:card" content="summary_large_image">\n')
+    other = (f'<a href="{subscribe_filename("zh" if en else "en")}">{esc(ui["lang_switch"])}</a> · ' if other_exists else "")
+    return f"""<!DOCTYPE html>
+<html lang="{ui['html_lang']}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{render_head_seo(lang, site_base, subscribe_filename(lang), alt_path=(subscribe_filename("zh" if en else "en") if other_exists else None), description=(B.BLURB_EN if en else B.BLURB_ZH))}<link rel="icon" type="image/png" href="favicon.png">
+{og}<title>{esc(ui["subpage_title"])}</title>
+<style>{INDEX_CSS}{SUBSCRIBE_CSS}</style>
+</head>
+<body>
+<div class="topbar">{other}<a href="{index_filename(lang)}">{esc(ui["subpage_back"])}</a></div>
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker">{esc(B.BRAND_EN if en else B.BRAND_ZH)}</div>
+    <h1>{esc(B.TAGLINE_EN if en else B.TAGLINE_ZH)}</h1>
+    <p class="lede">{esc(B.BLURB_EN if en else B.BLURB_ZH)}</p>
+    <ul class="points">{points}</ul>
+    {signup}
+    {('<div class="alt">' + "".join(alt) + '</div>') if alt else ''}
+  </section>
+  {('<h2 class="recent">' + esc(ui["subpage_recent"]) + '</h2><ul class="list">' + recent + '</ul>') if recent else ''}
+  <footer>{esc(ui["index_footer"])}</footer>
+</div>
+</body>
+</html>
+"""
+
+
 def render_take(digest, lang):
     """「我的判断」卡片。只渲染已审核（approved:true）且该语言有文字的内容；否则整块省略。"""
     text = approved_take(digest, lang)
@@ -595,7 +722,9 @@ def render_subscribe(lang, site_base, rel_prefix=""):
     ui = UI[lang]
     btns = []
     sub = subscribe_url()
-    if sub:
+    if subscribe_form_action():        # 站内订阅页（内嵌表单）优先：读者不用跳到第三方页面
+        btns.append(f'<a class="btn primary" href="{esc(rel_prefix + subscribe_filename(lang))}">{esc(ui["sub_page"])}</a>')
+    elif sub:
         btns.append(f'<a class="btn primary" href="{esc(sub)}" rel="noopener">{esc(ui["sub_email"])}</a>')
     if site_base:
         btns.append(f'<a class="btn ghost" href="{esc(rel_prefix + feed_href(lang))}">{esc(ui["sub_rss"])}</a>')
@@ -983,6 +1112,9 @@ def render_sitemap(entries, site_base, any_en):
     urls = [base + "/"]
     if any_en:
         urls.append(base + "/" + index_filename("en"))
+    urls.append(base + "/" + subscribe_filename("zh"))
+    if any_en:
+        urls.append(base + "/" + subscribe_filename("en"))
     for e in entries:
         urls.append(base + "/" + e["path"])
         if e.get("path_en"):
@@ -1001,10 +1133,15 @@ def render_robots(site_base):
 def main():
     os.makedirs(SITE_DIR, exist_ok=True)
     # 站点 favicon：用 NeuronX icon（assets/）拷到 site/favicon.png，页面 <link rel=icon> 引用它
-    icon_src = os.path.join(os.path.dirname(__file__), "..", "assets", "neuronx_icon_180.png")
-    if os.path.exists(icon_src):
-        import shutil
+    import shutil
+    assets = os.path.join(os.path.dirname(__file__), "..", "assets")
+    icon_src = next((p for p in (os.path.join(assets, "brand", "icon_180.png"), os.path.join(assets, "neuronx_icon_180.png"))
+                     if os.path.exists(p)), None)
+    if icon_src:
         shutil.copyfile(icon_src, os.path.join(SITE_DIR, "favicon.png"))
+    og_src = os.path.join(assets, "brand", "og_default_1200x630.png")     # 首页 / 订阅页被分享时的默认卡片
+    if os.path.exists(og_src):
+        shutil.copyfile(og_src, os.path.join(SITE_DIR, "og_default.png"))
     manifest_path = os.path.join(SITE_DIR, MANIFEST_NAME)
     entries = load_manifest(manifest_path)
     site_base = (os.environ.get("SITE_BASE_URL") or "").strip() or None
@@ -1039,6 +1176,15 @@ def main():
     else:
         # 没有任何英文版期次：清掉可能残留的英文索引，避免它指向已删除的英文页
         _remove_if_exists(os.path.join(SITE_DIR, index_filename("en")), label="旧英文索引")
+
+    # 订阅页：中文必出；有英文版期次时另出英文
+    with open(os.path.join(SITE_DIR, subscribe_filename("zh")), "w", encoding="utf-8") as f:
+        f.write(render_subscribe_page(entries, "zh", other_exists=any_en, site_base=site_base))
+    if any_en:
+        with open(os.path.join(SITE_DIR, subscribe_filename("en")), "w", encoding="utf-8") as f:
+            f.write(render_subscribe_page(entries, "en", other_exists=True, site_base=site_base))
+    else:
+        _remove_if_exists(os.path.join(SITE_DIR, subscribe_filename("en")), label="旧英文订阅页")
 
     # RSS + sitemap + robots：需要绝对地址，没设 SITE_BASE_URL 就跳过（并清掉残留，避免指向旧域名）
     if site_base:

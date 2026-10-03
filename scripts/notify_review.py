@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from digest_take import draft_take, is_approved  # noqa: E402
 from issue_status import is_draft  # noqa: E402
+import brand as B  # noqa: E402
 
 REVIEW_WORKFLOW = "review.yml"
 
@@ -81,13 +82,13 @@ def render(digest, site_base):
                         f'{esc(pipe.get("primary_links", 0))} 条链到一手来源。'
                         + (f'<br><b>请核对这些数字</b>（在原文和素材里都没按字面找到，可能是单位换算，也可能写错了）：<ul style="margin:6px 0 0 18px;padding:0;">{checks}</ul>' if checks else "")
                         + "</div>")
-    subject = f"[待审核] AI内参日报 · {int(m)}月{int(d)}日 · {headline}"
+    subject = f"[待审核] {B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}"
     body = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #b8862f;border-radius:12px;">
     <tr><td style="padding:26px 30px;">
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b8862f;font-weight:bold;">AI内参日报 &middot; 待你审核 &middot; {esc(status_line)}</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b8862f;font-weight:bold;">{esc(B.PRODUCT_ZH)} &middot; 待你审核 &middot; {esc(status_line)}</div>
       <h1 style="font-size:21px;line-height:1.4;margin:10px 0 8px;color:#14110f;">{esc(headline)}</h1>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#6f675c;margin:0 0 16px;">{esc(digest["date"])} · {n_items} 条 · {len(digest.get("themes", []))} 个专题</p>
       <p style="font-size:15px;line-height:1.8;color:#2b2722;margin:0 0 6px;">{esc(tldr)}</p>

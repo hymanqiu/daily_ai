@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+"""品牌名（一手 AI）与站内订阅页。
+
+核心不变量：
+  1. 品牌名只有一个真源（scripts/brand.py）；对外渲染里不再出现旧名字；
+  2. 订阅页的表单地址只接受 https，字段名、X 链接都校验，环境变量里的东西一律转义后才进 HTML；
+  3. 没配邮件服务时如实写「即将开放」，不摆一个提交不了的表单。
+全部离线。
+"""
+
+# ── 路径自举 ──
+import os, sys, tempfile
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+_TMP = os.path.join(tempfile.gettempdir(), "daily_ai_tests")
+os.makedirs(_TMP, exist_ok=True)
+os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
+SITE = os.path.join(_TMP, "site_brand_test")
+os.environ["SITE_DIR"] = SITE
+import io, re, json, copy, glob, shutil, types, subprocess
+import xml.dom.minidom as minidom
+
+sys.modules.setdefault("resend", types.ModuleType("resend"))
+
+import brand as B
+import build_site as BS
+import build_wechat as BW
+import send_email as SE
+import notify_review as NR
+
+ok = fail = 0
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ✓ {name}")
+    else:    fail += 1; print(f"  ✗ {name}  {extra}")
+
+ENV_KEYS = ("SUBSCRIBE_FORM_ACTION", "SUBSCRIBE_FORM_FIELD", "SUBSCRIBE_URL", "X_URL")
+def env(**kw):
+    for k in ENV_KEYS: os.environ.pop(k, None)
+    os.environ.update(kw)
+
+BASE = json.load(io.open(os.path.join(_ROOT, "data", "digest_2026-10-02.json"), encoding="utf-8"))
+for k in ("my_take", "status", "published_at"): BASE.pop(k, None)
+ENTRIES = [{"date": f"2026-10-0{i}", "edition": "", "title": f"第 {i} 期 <b>&", "summary": "s", "path": f"digests/digest_2026-10-0{i}.html",
+            "path_en": f"digests/digest_2026-10-0{i}.en.html", "title_en": f"Issue {i}"} for i in (4, 3, 2, 1)]
+
+# ── 1. 品牌名唯一真源 ───────────────────────────────────────────
+print("1. 品牌名")
+check("品牌 = 一手 AI，日报 = 一手 AI 日报，口号 = 不读二手", (B.BRAND_ZH, B.PRODUCT_ZH, B.TAGLINE_ZH) == ("一手 AI", "一手 AI 日报", "不读二手"))
+env()
+pg = BS.render_page(BASE, "2026-10-02", "zh", site_base="https://ai.example.com", has_other=True)
+idx = BS.render_index(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
+mail = SE.render_email(BASE, "https://ai.example.com")
+wx = BW.build_wechat_html(BASE, "2026年10月2日", "src", "https://ai.example.com/x.html", "")
+subj, body = NR.render(dict(BASE, status="draft"), "https://ai.example.com")
+OLD = ("AI内参日报", "NeuronX", "AI 内参")
+for name, text in (("单日页", pg), ("归档首页", idx), ("读者邮件", mail), ("微信图文", wx), ("审核提醒", subj + body),
+                   ("英文页", BS.render_page(BASE, "2026-10-02", "en", site_base="https://ai.example.com", has_other=True)),
+                   ("英文首页", BS.render_index(ENTRIES, "en", other_exists=True, site_base="https://ai.example.com"))):
+    check(f"{name}里不再出现旧名字", not [o for o in OLD if o in text], [o for o in OLD if o in text])
+check("单日页与首页用新品牌", "一手 AI 日报" in pg and "一手 AI 日报 · 历史归档" in idx and "不读二手" in pg)
+check("读者邮件页眉用新品牌", "一手 AI 日报 · 不读二手" in mail)
+check("微信封面卡片的报头由 brand 模块给出", BW.KICKER == "一手 AI 日报 · 不读二手")
+check("审核提醒主题用新品牌", subj.startswith("[待审核] 一手 AI 日报 · 10月2日"))
+check("邮件主题由 brand 模块拼出（不是写死的字符串）", 'f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日' in io.open("scripts/send_email.py", encoding="utf-8").read())
+cover = io.open("templates/cover_branded.html", encoding="utf-8").read()
+check("封面模板报头换成一手 AI", "一手" in cover and "AI内参日报" not in cover and 'Neuron<span class="x">X</span>' not in cover)
+for f in ("icon_dark_512.png", "icon_light_512.png", "icon_180.png", "x_banner_1500x500.png", "og_default_1200x630.png", "wordmark_1200x360.png"):
+    p = os.path.join("assets", "brand", f)
+    check(f"品牌图 {f} 已生成且是 PNG", os.path.exists(p) and io.open(p, "rb").read(8) == b"\x89PNG\r\n\x1a\n")
+import struct
+w, h = struct.unpack(">II", io.open("assets/brand/icon_180.png", "rb").read()[16:24])
+check("favicon 是 180×180", (w, h) == (180, 180))
+check("build_brand_assets 的文案取自 brand 模块", "from brand import" in io.open("scripts/build_brand_assets.py", encoding="utf-8").read())
+
+# ── 2. 订阅页三种状态 ───────────────────────────────────────────
+print("2. 订阅页")
+env()
+soon = BS.render_subscribe_page(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
+check("什么都没配：如实写「即将开放」，没有表单", "邮件订阅即将开放" in soon and "<form" not in soon and 'type="email"' not in soon)
+check("仍给 RSS 入口、最近三期、返回首页", 'href="feed.xml"' in soon and soon.count('class="d"') == 3 and 'href="index.html"' in soon)
+check("最近三期取最新的三期，标题已转义", "digest_2026-10-04.html" in soon and "digest_2026-10-01.html" not in soon and "第 4 期 &lt;b&gt;&amp;" in soon)
+check("页面讲清订了能得到什么", "不读二手" in soon and "读原文再写" in soon and "我的判断" in soon)
+env(SUBSCRIBE_FORM_ACTION="https://buttondown.com/api/emails/embed-subscribe/yishou")
+form = BS.render_subscribe_page(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
+check("配了表单地址：出邮箱表单，POST 到邮件服务", '<form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/yishou" method="post"' in form
+      and 'type="email" name="email" required' in form and "即将开放" not in form)
+check("表单旁有隐私说明（只用于发日报、可退订）", "一键退订" in form and "不会转给任何人" in form)
+check("带 canonical / hreflang / 分享卡", 'rel="canonical" href="https://ai.example.com/subscribe.html"' in form and "subscribe.en.html" in form and "og_default.png" in form)
+env(SUBSCRIBE_URL="https://example.com/sub?a=1&b=2")
+hosted = BS.render_subscribe_page(ENTRIES, "zh", site_base="https://ai.example.com")
+check("只配了托管页链接：出跳转按钮，不出表单", "https://example.com/sub?a=1&amp;b=2" in hosted and "<form" not in hosted and "即将开放" not in hosted)
+env(SUBSCRIBE_FORM_ACTION="https://buttondown.com/api/emails/embed-subscribe/yishou", SUBSCRIBE_URL="https://example.com/sub")
+check("两个都配：表单优先", "<form" in BS.render_subscribe_page(ENTRIES, "zh") and "https://example.com/sub" not in BS.render_subscribe_page(ENTRIES, "zh"))
+en = BS.render_subscribe_page(ENTRIES, "en", other_exists=True, site_base="https://ai.example.com")
+check("英文订阅页：英文文案、英文期次、英文 RSS", "Subscribe" in en and "Issue 4" in en and "digest_2026-10-04.en.html" in en and 'href="feed.en.xml"' in en and 'lang="en"' in en)
+check("没有期次时不出「最近几期」", "最近几期" not in BS.render_subscribe_page([], "zh"))
+
+# ── 3. 环境变量校验与转义 ───────────────────────────────────────
+print("3. 环境变量校验")
+for bad in ("http://buttondown.com/x", "javascript:alert(1)", "//evil.example.com/x", "ftp://x", ' "><script>alert(1)</script>', ""):
+    env(SUBSCRIBE_FORM_ACTION=bad)
+    out = BS.render_subscribe_page(ENTRIES, "zh")
+    check(f"表单地址 {bad!r} 不是 https → 不出表单", "<form" not in out and "<script>alert(1)" not in out and "javascript:" not in out)
+env(SUBSCRIBE_FORM_ACTION='https://ok.example.com/sub?a=1&b="x"<y>')
+out = BS.render_subscribe_page(ENTRIES, "zh")
+check("表单地址里的特殊字符被转义", 'action="https://ok.example.com/sub?a=1&amp;b=&quot;x&quot;&lt;y&gt;"' in out)
+for bad_field in ('email" onfocus="alert(1)', "<b>", "1abc", "a" * 60, ""):
+    env(SUBSCRIBE_FORM_ACTION="https://ok.example.com/s", SUBSCRIBE_FORM_FIELD=bad_field)
+    check(f"字段名 {bad_field[:14]!r} 不合法 → 回落 email", 'name="email"' in BS.render_subscribe_page(ENTRIES, "zh") and "onfocus" not in BS.render_subscribe_page(ENTRIES, "zh"))
+env(SUBSCRIBE_FORM_ACTION="https://ok.example.com/s", SUBSCRIBE_FORM_FIELD="EMAIL")
+check("合法的自定义字段名被采用", 'name="EMAIL"' in BS.render_subscribe_page(ENTRIES, "zh"))
+env(X_URL="https://x.com/yishou_ai")
+check("X 主页：合法地址出「在 X 上关注」", 'href="https://x.com/yishou_ai"' in BS.render_subscribe_page(ENTRIES, "zh") and "在 X 上关注" in BS.render_subscribe_page(ENTRIES, "zh"))
+for bad in ("https://evil.example.com/yishou", "javascript:alert(1)", "https://x.com/a/b/c", "http://x.com/a"):
+    env(X_URL=bad)
+    check(f"X 主页 {bad!r} 不合法 → 不出链接", "在 X 上关注" not in BS.render_subscribe_page(ENTRIES, "zh") and "x.com" not in BS.render_subscribe_page(ENTRIES, "zh"))
+
+# ── 4. 各页的订阅按钮 ───────────────────────────────────────────
+print("4. 各页的订阅入口")
+env(SUBSCRIBE_FORM_ACTION="https://buttondown.com/api/emails/embed-subscribe/yishou", SUBSCRIBE_URL="https://example.com/sub")
+blk_page = BS.render_subscribe("zh", "https://ai.example.com", rel_prefix="../")
+blk_idx = BS.render_subscribe("zh", "https://ai.example.com")
+check("配了表单：单日页的按钮指向站内订阅页（相对路径 ../）", 'href="../subscribe.html"' in blk_page and "免费订阅" in blk_page and "example.com/sub" not in blk_page)
+check("首页的按钮指向 subscribe.html", 'href="subscribe.html"' in blk_idx)
+check("英文页指向 subscribe.en.html", 'href="../subscribe.en.html"' in BS.render_subscribe("en", "https://ai.example.com", rel_prefix="../"))
+env(SUBSCRIBE_URL="https://example.com/sub")
+check("只配托管页：按钮仍直达托管页（原有行为）", 'href="https://example.com/sub"' in BS.render_subscribe("zh", "https://ai.example.com"))
+env()
+check("都没配：只有 RSS", "subscribe.html" not in BS.render_subscribe("zh", "https://ai.example.com") and "feed.xml" in BS.render_subscribe("zh", "https://ai.example.com"))
+check("订阅块文案用新品牌", "一手 AI · 不读二手" in BS.render_subscribe("zh", "https://ai.example.com"))
+
+# ── 5. 建站：写出订阅页、favicon、分享卡、sitemap ────────────────
+print("5. 建站产物")
+shutil.rmtree(SITE, ignore_errors=True)
+def build(d, extra_env=None):
+    p = os.path.join(_TMP, f"brand_digest_{d['date']}.json")
+    json.dump(d, io.open(p, "w", encoding="utf-8"), ensure_ascii=False)
+    base = {k: v for k, v in os.environ.items() if k not in ENV_KEYS}
+    r = subprocess.run([sys.executable, "scripts/build_site.py", p], capture_output=True, text=True,
+                       env={**base, "SITE_DIR": SITE, "SITE_BASE_URL": "https://ai.example.com", **(extra_env or {})})
+    assert r.returncode == 0, r.stderr
+def site(n): return io.open(os.path.join(SITE, n), encoding="utf-8").read()
+build(BASE, {"SUBSCRIBE_FORM_ACTION": "https://buttondown.com/api/emails/embed-subscribe/yishou"})
+check("写出 subscribe.html 与 subscribe.en.html", os.path.exists(os.path.join(SITE, "subscribe.html")) and os.path.exists(os.path.join(SITE, "subscribe.en.html")) and "<form" in site("subscribe.html"))
+check("favicon 用品牌头像", io.open(os.path.join(SITE, "favicon.png"), "rb").read() == io.open("assets/brand/icon_180.png", "rb").read())
+check("默认分享卡拷到站点根", io.open(os.path.join(SITE, "og_default.png"), "rb").read() == io.open("assets/brand/og_default_1200x630.png", "rb").read())
+sm = site("sitemap.xml")
+check("sitemap 含订阅页且仍是合法 XML", "https://ai.example.com/subscribe.html" in sm and "subscribe.en.html" in sm and minidom.parseString(sm.encode("utf-8")) is not None)
+check("单日页的订阅按钮能点到订阅页", 'href="../subscribe.html"' in site("digests/digest_2026-10-02.html"))
+zh_only = copy.deepcopy(BASE); zh_only["date"] = "2026-10-03"
+for k in [k for k in zh_only if k.endswith("_en")]: zh_only.pop(k)
+shutil.rmtree(SITE, ignore_errors=True); build(zh_only)
+check("没有英文版期次：不出英文订阅页；中文订阅页如实写即将开放", not os.path.exists(os.path.join(SITE, "subscribe.en.html")) and "即将开放" in site("subscribe.html"))
+draft = dict(copy.deepcopy(BASE), date="2026-10-05", status="draft", headline="草稿期标题不该出现")
+build(draft)
+check("草稿期次不出现在订阅页的「最近几期」里", "草稿期标题不该出现" not in site("subscribe.html"))
+
+# ── 6. 工作流与文档 ─────────────────────────────────────────────
+print("6. 工作流与文档")
+for name in ("daily-ai.yml", "review.yml", "republish.yml"):
+    wf = io.open(f".github/workflows/{name}", encoding="utf-8").read()
+    step = wf[wf.rindex("- name:", 0, wf.index("run: python scripts/build_site.py")):wf.index("run: python scripts/build_site.py")]
+    check(f"{name}: 建站步骤带 SUBSCRIBE_FORM_ACTION 与 X_URL（仓库变量）", "SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}" in step and "X_URL: ${{ vars.X_URL }}" in step)
+guide, readme = io.open("部署指南.md", encoding="utf-8").read(), io.open("README.md", encoding="utf-8").read()
+check("部署指南有品牌一节与订阅页变量说明", "### 品牌：一手 AI" in guide and "SUBSCRIBE_FORM_ACTION" in guide and "embed-subscribe" in guide and "X_URL" in guide and "即将开放" in guide)
+check("README 文件表列出 brand.py 与 build_brand_assets.py", "`scripts/brand.py`" in readme and "`scripts/build_brand_assets.py`" in readme and "subscribe.html" in readme)
+
+env(); shutil.rmtree(SITE, ignore_errors=True)
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)

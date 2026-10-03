@@ -41,12 +41,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
+import brand as B                        # 品牌名唯一真源（一手 AI）
 TEMPLATE_DIR = os.path.join(ROOT, "templates")   # daily_ai 的模板在项目根 templates/
 SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR", os.path.join(ROOT, "site")))
 WECHAT_SUBDIR = "wechat"
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
-KICKER = "AI内参日报 · NeuronX"
+KICKER = B.PRODUCT_ZH + " · " + B.TAGLINE_ZH
 DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客、订阅简报与 YouTube 频道）自动梳理、归类、改写；"
               "每条均附原始链接，请以原文为准，AI 改写可能有疏漏。")
 
@@ -447,7 +448,7 @@ def main():
         f.write(intro_full)
 
     # 3) 封面图
-    site_disp = re.sub(r"^https?://", "", site_base) if site_base else "AI内参日报"
+    site_disp = re.sub(r"^https?://", "", site_base) if site_base else B.PRODUCT_ZH
     ctx = {"headline": plain(digest.get("headline", "今日 AI 要闻")), "date": date_disp,
            "tldr": intro, "themes_html": _theme_chips(digest.get("themes", [])), "site": site_disp}
     covers = {}

@@ -204,7 +204,7 @@ dr = digest("draft"); dr["my_take"] = {"zh": "<b>判断</b>&", "en": "Take <i>en
 saved = dict(os.environ); os.environ.update({"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r"})
 subj, body = NR.render(dr, "https://ai.example.com/")
 os.environ.clear(); os.environ.update(saved)
-check("主题标明待审核与日期", subj.startswith("[待审核] AI内参日报 · 10月2日") and dr["headline"][:10] in subj)
+check("主题标明待审核与日期", subj.startswith("[待审核] 一手 AI 日报 · 10月2日") and dr["headline"][:10] in subj)
 check("正文有三个链接：预览 / 表单 / 改 JSON", "https://ai.example.com/digests/digest_2026-10-02.html" in body
       and "https://github.com/o/r/actions/workflows/review.yml" in body and "https://github.com/o/r/edit/main/data/digest_2026-10-02.json" in body)
 check("正文带判断草稿且已转义", "&lt;b&gt;判断&lt;/b&gt;&amp;" in body and "<b>判断</b>" not in body and "Take &lt;i&gt;en&lt;/i&gt;" in body)

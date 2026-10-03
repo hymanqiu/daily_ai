@@ -87,6 +87,8 @@ jobs:
           DIGEST: ${{ steps.take.outputs.digest }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}   # 可选：邮件服务的表单提交地址 → 站内订阅页出邮箱表单
+          X_URL: ${{ vars.X_URL }}                                   # 可选：X 主页地址，订阅页出「在 X 上关注」
         run: python scripts/build_site.py "$DIGEST"
 
       - name: 重建 X thread 草稿
