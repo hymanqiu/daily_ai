@@ -1,180 +1,218 @@
 {
   "date": "2026-10-03",
   "edition": "",
-  "headline": "AI 从发布新模型，走向能持续做事的助手",
-  "subhead": "Dots、Pi 和企业工作流都在探索如何让 AI 融入日常工作；实时视频 AI 则带来新的身份核验难题。",
-  "tldr": "<span class='hl'>今天的主线是让 AI 持续做事</span>：OpenAI 展示了 Dots，Pi 更新了代理运行能力，Claude 则扩展了面向小企业的工作流。Gemini 4 Argon 和 GPT-6.1 Sol 继续推动模型能力与使用成本的竞争。Airbnb 分享了把 AI 用于产品开发和客服的实践。<span class='hl-d'>Tavus 的实时视频模型也让视频通话中的身份辨别成为更迫切的问题</span>。",
-  "sources_note": "follow-builders · AINews（Latent Space 专栏） · Latent Space · AI Valley",
+  "headline": "软银完成对 OpenAI 最后 100 亿美元投资，智能体提效聚焦框架与调度",
+  "subhead": "同一模型在不同框架中得分悬殊，控制器和上下文管理也能改变任务表现。",
+  "tldr": "软银汇出对 OpenAI 的最后 100 亿美元，现持股约 13%；<span class='hl-d'>为支付这笔款项，软银发行了 111 亿美元垃圾债券</span>。Hugging Face 发现相同权重模型在两种智能体框架中的得分为 62% 和 33%；多框架训练使 LFM2.5-2.6B 的四框架得分从 42% 升至 54%。Meta 的控制器在执行模型和预算不变时，将 GPT-5.5 的 ProgramBench 得分从 63.7% 提高到 <span class='hl'>71.5%</span>。OpenAI Agents API 新增单次调用启动浏览器和智能体的能力，平台称单轮可靠性达到 99.97%。",
+  "sources_note": "X · Blog",
   "themes": [
     {
-      "emoji": "🤖",
-      "title": "智能体与工作流",
-      "lead": "焦点正从让 AI 回答问题，转向让它接手任务、记住进度并与人协作。",
+      "emoji": "💰",
+      "title": "OpenAI 投资款背后的筹资方式",
+      "lead": "软银完成最后一笔付款，约 13% 的持股对应着出售持仓与举债两种筹资路径。",
       "items": [
         {
-          "title": "OpenAI 展示持续运行的 AI 助手 Dots",
-          "summary": "AI Valley 在 DevDay 汇总中介绍了 Dots：它们拥有各自的云端电脑和浏览器，可以接手任务并在需要时请人介入。Sam Altman 也发文称，自己喜欢 dot 能逐渐适应其工作方式，并处理他不愿做的事；这是他的个人使用感受，而非普遍效果的证明。",
-          "source": "AI Valley",
-          "url": "https://www.theaivalley.com/p/ai-is-now-super-intelligence",
-          "tag": "产品",
-          "title_en": "OpenAI Showcases Dots, AI Assistants That Keep Working",
-          "summary_en": "In its DevDay roundup, AI Valley described Dots as having their own cloud computers and browsers, allowing them to take on tasks and bring in a person when needed. Sam Altman also wrote that he likes how his dot gradually adapts to the way he works and handles things he does not want to do. That is his personal experience, not proof of a general outcome.",
-          "tag_en": "Product"
-        },
-        {
-          "title": "Pi 1.0 与 Pi Durable 更新代理的运行方式",
-          "summary": "AINews 介绍了 Pi 1.0 的工具加载等更新，以及将状态组件外置的 Pi Durable。后者把执行步骤记录为检查点，使进程失败或重启后能够从上次状态继续；它也支持并行对话与多人查看、调整同一个代理。",
-          "source": "AINews",
-          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
-          "tag": "开发工具",
-          "title_en": "Pi 1.0 and Pi Durable Update How Agents Run",
-          "summary_en": "AINews covered Pi 1.0 updates, including tool loading, and Pi Durable, which moves state components outside the running process. Pi Durable records execution steps as checkpoints so a task can resume from its last saved state after a process fails or restarts. It also supports parallel conversations and lets multiple people view and adjust the same agent.",
-          "tag_en": "Developer tools"
-        },
-        {
-          "title": "Garry Tan 展示 Capy 的跨会话协调",
-          "summary": "Garry Tan 分享了一次 Capy 使用经历：一位协作者启动的修复任务，能够避开他已在其他 Capy 会话中处理的工作。他把 Capy 形容为代理的“全天候站会”；这是一则个人体验，不能据此断定所有团队都能获得同样效果。",
+          "title": "软银完成对 OpenAI 最后百亿美元投资",
+          "summary": "软银已向 OpenAI 汇出最后一笔 <span class='term'>100 亿美元</span>投资款，目前持有 OpenAI 约 <span class='term'>13%</span> 的股份。发帖者称，孙正义为筹措首笔款项卖掉了所持全部英伟达股份；为支付最后一笔款项，软银则发行了 <span class='term'>111 亿美元</span>垃圾债券。两笔付款分别通过出售持仓和举债筹资。",
           "source": "X",
-          "url": "https://x.com/garrytan/status/2106092289173213444",
-          "tag": "实践",
-          "title_en": "Garry Tan Demonstrates Capy's Cross-Session Coordination",
-          "summary_en": "Garry Tan shared an experience with Capy: a fix started by a collaborator was able to avoid work he was already handling in other Capy sessions. He described Capy as an “always-on standup” for agents. This is a personal account, not evidence that every team would see the same result.",
-          "tag_en": "In practice"
+          "url": "https://x.com/ns123abc/status/2105732506368843937?s=20",
+          "tag": "融资",
+          "title_en": "SoftBank Completes Final $10 Billion OpenAI Investment",
+          "summary_en": "SoftBank has transferred the final <span class='term'>$10 billion</span> installment of its OpenAI investment and now holds about <span class='term'>13%</span> of the company. According to the poster, Masayoshi Son sold his entire Nvidia stake to raise the first payment; SoftBank issued <span class='term'>$11.1 billion</span> in junk bonds to fund the last. The two payments were financed through an asset sale and borrowing, respectively.",
+          "tag_en": "Financing"
         }
       ],
-      "analysis": "🔍 深度解读：这些更新指向同一道题：AI 接下任务后，怎样保留进度、协调其他任务，并在必要时交还给人。Dots 强调持续工作的产品体验，Pi Durable 处理运行中断与状态保存，Capy 的案例则涉及多人、多会话协作。代理是否好用，越来越取决于这些模型之外的工作机制。",
-      "title_en": "Agents and Workflows",
-      "lead_en": "The focus is shifting from getting AI to answer questions to having it take on tasks, retain progress and work with people.",
-      "analysis_en": "🔍 Analysis: These updates point to the same question: once AI takes on a task, how does it retain progress, coordinate with other tasks and hand work back to a person when needed? Dots emphasizes the experience of an assistant that keeps working, Pi Durable addresses interruptions and state preservation, and the Capy example involves collaboration across people and sessions. Whether an agent is useful increasingly depends on mechanisms beyond the model itself."
+      "analysis": "🔍 深度解读：软银为两笔投资款分别出售英伟达持仓和发行垃圾债券，意味着这笔投资的风险不只取决于 OpenAI 股权的价值，也进入了软银的负债端。评估这类大额模型投资，不能只看投入金额，还要看资金是如何筹来的。",
+      "title_en": "How SoftBank Funded Its OpenAI Investment",
+      "lead_en": "SoftBank has made its final payment, securing a stake of about 13% through an investment funded by both asset sales and borrowing.",
+      "analysis_en": "🔍 Analysis: SoftBank sold its Nvidia holdings to fund one payment and issued junk bonds to fund another. The investment’s risk therefore depends not only on the value of its OpenAI stake but also on the debt SoftBank took on. Assessing an AI-model investment of this size requires looking at how the money was raised, not just how much was invested."
     },
     {
-      "emoji": "🚀",
-      "title": "模型与发布",
-      "lead": "新模型的讨论不仅围绕能力，也围绕实际使用时的效率和争议。",
+      "emoji": "🔬",
+      "title": "智能体得分不只由模型决定",
+      "lead": "框架适配、任务调度和历史上下文处理，都在改变任务表现。",
       "items": [
         {
-          "title": "Google 发布 Gemini 4 Argon",
-          "summary": "AINews 与 AI Valley 都提到 Google 的 Gemini 4 Argon。AI Valley 将其介绍为面向长时间编程、知识工作和网络安全任务的新模型；AINews 则提到 Google 开发者对训练方式和内部用途的说明。同时，AINews 提醒，关于其编程表现的批评与反驳仍有争议，不能仅凭单方说法下结论。",
-          "source": "AINews",
-          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
+          "title": "Hugging Face 多框架训练提升得分",
+          "summary": "Hugging Face 发布多框架强化学习指南：相同权重的模型在两种智能体框架中，得分分别为 <span class='term'>62% 和 33%</span>。其方法通过兼容 OpenAI、Anthropic 和 Gemini API 格式的代理记录训练数据，无须改动框架。<span class='term'>LFM2.5-2.6B</span> 在四种框架上的得分从 42% 升至 54%，工具调用减少 31%；训练器、数据和七个训练后模型均已开放。",
+          "source": "X",
+          "url": "https://x.com/huggingface/status/2106034221005312448",
+          "tag": "研究",
+          "title_en": "Hugging Face Raises Scores With Multi-Framework Training",
+          "summary_en": "Hugging Face has published a guide to multi-framework reinforcement learning: a model with identical weights scored <span class='term'>62% and 33%</span> in two different agent frameworks. Its approach records training data through proxies compatible with OpenAI, Anthropic and Gemini API formats, without requiring changes to the frameworks. <span class='term'>LFM2.5-2.6B</span> improved from 42% to 54% across four frameworks while making 31% fewer tool calls; the trainer, data and seven post-trained models are all available.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Meta控制器让GPT-5.5编程得分升至71.5%",
+          "summary": "Meta Superintelligence Labs 报告称，在 ProgramBench 上，专用控制器让 <span class='term'>GPT-5.5</span> 得分从 63.7% 升至 <span class='term'>71.5%</span>。控制器负责决定下一步运行哪些任务；测试中执行任务的模型和预算保持不变，得分变化体现了调度策略的作用。作为对照，Codex 得分为 58.0%。",
+          "source": "X",
+          "url": "https://x.com/dair_ai/status/2105832649868837275",
+          "tag": "研究",
+          "title_en": "Meta Controller Raises GPT-5.5’s Coding Score to 71.5%",
+          "summary_en": "Meta Superintelligence Labs reports that a dedicated controller raised <span class='term'>GPT-5.5</span>’s ProgramBench score from 63.7% to <span class='term'>71.5%</span>. The controller decides which tasks to run next; the model executing those tasks and the budget remained unchanged in the test, isolating the effect of the scheduling strategy. For comparison, Codex scored 58.0%.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "微软 FOCUS 压缩智能体上下文",
+          "summary": "微软提出免训练的 <span class='term'>FOCUS</span> 方法，在测试时压缩智能体上下文；报告称峰值上下文最多减少 <span class='term'>48%</span>，任务成功率最多提高 <span class='term'>8.9 个百分点</span>。它判断下一步决策依赖哪些过往交互，只保留相关历史单元。这针对的是交互历史增长后，智能体表现可能变差的问题。",
+          "source": "X",
+          "url": "https://x.com/dair_ai/status/2105915729812050342",
+          "tag": "研究",
+          "title_en": "Microsoft’s FOCUS Compresses Agent Context",
+          "summary_en": "Microsoft has proposed <span class='term'>FOCUS</span>, a training-free method for compressing agent context at test time. It reports reducing peak context by up to <span class='term'>48%</span> and improving task success rates by up to <span class='term'>8.9 percentage points</span>. The method identifies which past interactions matter for the next decision and retains only the relevant history. It addresses the possibility that agent performance deteriorates as interaction history grows.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：针对相同权重模型在两种框架中 62% 与 33% 的得分差，Hugging Face 用多框架训练改善适配；Meta 则保持执行模型和预算不变，仅改调度就把 GPT-5.5 的 ProgramBench 得分从 63.7% 提到 71.5%。微软 FOCUS 处理的是另一处运行损耗：减少最多 48% 的峰值上下文，同时将任务成功率提高最多 8.9 个百分点。开发者比较智能体方案时，应把框架、调度和上下文管理分开测，不能把得分差全算在底座模型上。",
+      "title_en": "Agent Scores Depend on More Than the Model",
+      "lead_en": "Framework compatibility, task scheduling and how an agent handles conversation history all affect task performance.",
+      "analysis_en": "🔍 Analysis: After finding that a model with identical weights scored 62% in one framework and 33% in another, Hugging Face used multi-framework training to improve compatibility. Meta, meanwhile, raised GPT-5.5’s ProgramBench score from 63.7% to 71.5% by changing only the scheduling, leaving the execution model and budget unchanged. Microsoft’s FOCUS addresses another source of runtime overhead: it cuts peak context by up to 48% while improving task success rates by up to 8.9 percentage points. When comparing agent systems, developers should test frameworks, scheduling and context management separately rather than attributing every score difference to the underlying model."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体运行层：一键启动与跨模型编排",
+      "lead": "OpenAI 简化浏览器智能体的启动，T3 Code 扩展多模型任务分派。",
+      "items": [
+        {
+          "title": "OpenAI Agents API新增单次调用浏览器操作",
+          "summary": "OpenAI 的 <span class='term'>Agents API</span> 本周新增电脑操作能力，一次 API 调用即可启动浏览器和智能体。更新还包括 Bedrock Managed Agents，以及可选择轻量或高配规格的 OpenAI 托管环境。平台称单轮可靠性达到 <span class='term'>99.97%</span>，工具调用速度提升 20%。",
+          "source": "X",
+          "url": "https://x.com/stevendcoffey/status/2106159012538442068",
           "tag": "发布",
-          "title_en": "Google Launches Gemini 4 Argon",
-          "summary_en": "Both AINews and AI Valley covered Google's Gemini 4 Argon. AI Valley described it as a new model for long-running coding, knowledge work and cybersecurity tasks; AINews also noted a Google developer's explanation of its training approach and internal uses. AINews cautioned that criticism of its coding performance and the responses to that criticism remain disputed, so neither side's account alone settles the matter.",
+          "title_en": "OpenAI Agents API Adds One-Call Browser Operation",
+          "summary_en": "OpenAI’s <span class='term'>Agents API</span> added computer-use capabilities this week, allowing a browser and agent to be launched with one API call. The update also includes Bedrock Managed Agents and an OpenAI-hosted environment with a choice of lightweight or higher-spec configurations. The platform reports <span class='term'>99.97%</span> single-turn reliability and a 20% increase in tool-call speed.",
           "tag_en": "Launch"
         },
         {
-          "title": "GPT-6.1 Sol 的更新聚焦使用效率",
-          "summary": "AINews 与 AI Valley 都介绍了 GPT-6.1 Sol。AINews 引述 Artificial Analysis 的结果称，在其指定测试条件下，Sol 完成每项 Intelligence Index 任务的成本低于 GPT-6 Sol；报道把差异与交互轮次和缓存读取成本联系起来。这是特定测试口径下的比较，不等于所有任务都更便宜。",
-          "source": "AINews",
-          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
-          "tag": "模型",
-          "title_en": "GPT-6.1 Sol Update Focuses on Efficiency in Use",
-          "summary_en": "Both AINews and AI Valley covered GPT-6.1 Sol. Citing Artificial Analysis, AINews said that under its specified test conditions, Sol's cost per completed Intelligence Index task was lower than GPT-6 Sol's. The report linked the difference to the number of interaction rounds and the cost of reading from cache. This comparison applies to those test conditions; it does not mean Sol is cheaper for every task.",
-          "tag_en": "Model"
+          "title": "T3 Code 合并四个月的智能体编排重写",
+          "summary": "T3 Code 合并了历时四个月的编排器重写，涉及 <span class='term'>823 次提交</span>、1912 个文件；项目用户已超过 40 万。新增的 <span class='term'>delegate_task</span> 可让智能体跨提供商或模型启动子智能体，同时加入 Pi 支持和 ACP 注册表。线程分叉、对话中途切换模型、子智能体谱系视图及定时任务也纳入这次更新。",
+          "source": "X",
+          "url": "https://x.com/maria_rcks/status/2106106120754352209",
+          "tag": "发布",
+          "title_en": "T3 Code Merges Four-Month Agent Orchestrator Rewrite",
+          "summary_en": "T3 Code has merged a four-month orchestrator rewrite spanning <span class='term'>823 commits</span> and 1,912 files; the project now has more than 400,000 users. The new <span class='term'>delegate_task</span> lets agents launch subagents across providers or models. The update also adds Pi support, an ACP registry, thread forking, mid-conversation model switching, a subagent lineage view and scheduled tasks.",
+          "tag_en": "Launch"
         }
       ],
-      "analysis": "🔍 深度解读：模型发布后的问题，正从“能不能完成任务”延伸到“完成一次任务要经历多少轮、花费多少”。Sol 的成本比较提供了一个观察角度；Argon 的编程能力争议则提醒读者，发布方描述、测试结果与实际使用体验未必一致。",
-      "title_en": "Models and Launches",
-      "lead_en": "Discussion of new models is about more than capability; it also covers efficiency and contested claims about real-world use.",
-      "analysis_en": "🔍 Analysis: After a model launches, the question is expanding from “Can it complete the task?” to “How many rounds does it take, and what does it cost?” The Sol cost comparison offers one way to examine that question. The debate over Argon's coding ability is also a reminder that a provider's description, test results and hands-on experience may not align."
+      "analysis": "🔍 深度解读：OpenAI Agents API 把启动浏览器和智能体合进一次调用，降低的是接入门槛；T3 Code 的 delegate_task 与子智能体谱系视图，处理的是任务分派后如何跨模型协作、如何追踪。对需要运行复杂任务的团队，调用是否方便与执行过程是否可见，是两个都要检验的能力。",
+      "title_en": "The Agent Runtime Layer: One-Call Launches and Cross-Model Orchestration",
+      "lead_en": "OpenAI is simplifying how browser agents are launched, while T3 Code is expanding task delegation across models.",
+      "analysis_en": "🔍 Analysis: The OpenAI Agents API combines browser and agent launches into a single call, lowering the barrier to integration. T3 Code’s delegate_task and subagent lineage view address a different challenge: coordinating work across models after tasks are delegated and tracking what happens. Teams running complex tasks need to test both how easy the system is to invoke and how visible its execution is."
     },
     {
-      "emoji": "🏢",
-      "title": "企业落地",
-      "lead": "企业正在把 AI 放进既有流程，而不只是给员工增加一个聊天窗口。",
+      "emoji": "🛠️",
+      "title": "AI 接入现成工作流与自建设备",
+      "lead": "Claude 扩展商业软件集成，Muse Gadgets 开放设备开发入口。",
       "items": [
         {
-          "title": "Airbnb CTO 分享内部开发与客服中的 AI 实践",
-          "summary": "Airbnb CTO Ahmad Al-Dahle 告诉 Latent Space，公司让产品、设计和工程团队更直接地围绕原型与代码协作，而不是依次传递大量文档。他称，Airbnb 约 60% 的代码由 AI 编写，约一半客服工单由 AI 独立解决；这些数字来自公司高管的表述。对于安全等问题，公司仍会保留人工协助。",
-          "source": "Latent Space",
-          "url": "https://www.latent.space/p/airbnb",
-          "tag": "应用",
-          "title_en": "Airbnb CTO Shares How the Company Uses AI in Development and Customer Support",
-          "summary_en": "Airbnb CTO Ahmad Al-Dahle told Latent Space that the company's product, design and engineering teams collaborate more directly around prototypes and code, rather than passing large amounts of documentation from one team to the next. He said AI writes about 60% of Airbnb's code and independently resolves about half of its customer support tickets. Those figures come from a company executive. The company still provides human assistance for issues such as safety.",
-          "tag_en": "Application"
-        },
-        {
-          "title": "Claude 扩展面向小企业的工作流与集成",
-          "summary": "Claude 官方博客称，Claude for Small Business 现包含 43 个工作流，并新增 27 项与小企业常用工具的集成，包括 Shopify、Stripe 和 Zoom。更新把用途从后台事务扩展到潜在客户开发、回复咨询和撰写方案等工作；博客所列安装量等数据属于公司自行披露。",
+          "title": "Claude 小企业版新增 27 项集成与 43 套工作流",
+          "summary": "Anthropic 为 <span class='term'>Claude for Small Business</span> 新增 27 项集成，现提供 43 套工作流，覆盖 Shopify、Salesforce、Stripe 等工具；产品自 5 月推出以来安装超过 90 万次。新工作流从后台事务扩展到获客、回复咨询和撰写提案，对应春季巡回活动中约三分之一企业主提出的增长需求。它运行于 Claude Cowork 桌面应用，默认在发送、发布或付款前等待用户批准。",
           "source": "Blog",
           "url": "https://claude.com/blog/claude-for-small-business-launches-new-workflows-integrations-and-training-programs",
-          "tag": "产品",
-          "title_en": "Claude Expands Workflows and Integrations for Small Businesses",
-          "summary_en": "According to Claude's official blog, Claude for Small Business now includes 43 workflows and 27 new integrations with tools commonly used by small businesses, including Shopify, Stripe and Zoom. The update extends its uses beyond back-office work to lead generation, responding to inquiries and drafting proposals. Figures such as installation counts in the blog are company-reported.",
-          "tag_en": "Product"
+          "tag": "发布",
+          "title_en": "Claude for Small Business Adds 27 Integrations and 43 Workflows",
+          "summary_en": "Anthropic has added 27 integrations to <span class='term'>Claude for Small Business</span>, which now offers 43 workflows covering tools including Shopify, Salesforce and Stripe. The product has been installed more than 900,000 times since its May launch. The new workflows extend beyond back-office tasks to finding customers, responding to inquiries and drafting proposals, addressing growth needs raised by about one-third of business owners at the spring roadshow. They run in the Claude Cowork desktop app, which waits for user approval by default before sending, publishing or making payments.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Meta 开源 Muse 硬件 SDK 与固件",
+          "summary": "Meta 开源 Muse Gadgets 的 ESP32 固件和 Linux 设备 SDK，开发者可用现成开发板或树莓派，将显示屏、按键、传感器接入 Muse。树莓派方案还能连接 Home Assistant；Meta 另制作了 <span class='term'>5000 台 Muse Home Link</span> 智能家居桥接设备，限量免费提供给订阅用户。SDK 和固件采用 Apache 2.0 许可，按原样提供、不附保修。",
+          "source": "Blog",
+          "url": "https://gadgets.muse.ai/",
+          "tag": "发布",
+          "title_en": "Meta Open-Sources Muse Hardware SDK and Firmware",
+          "summary_en": "Meta has open-sourced Muse Gadgets’ ESP32 firmware and Linux device SDK. Developers can use off-the-shelf development boards or a Raspberry Pi to connect displays, buttons and sensors to Muse. The Raspberry Pi setup can also connect to Home Assistant. Meta has also made <span class='term'>5,000 Muse Home Link</span> smart-home bridge devices, available free in limited quantities to subscribers. The SDK and firmware are licensed under Apache 2.0 and provided as-is, without a warranty.",
+          "tag_en": "Launch"
         }
       ],
-      "analysis": "🔍 深度解读：Airbnb 的案例侧重改变团队怎样开发产品，Claude 的更新则侧重把现成工作流接入企业已用的工具。两者都说明，AI 落地不只是接入模型：流程如何衔接、哪些任务需要人工处理，同样决定它能发挥什么作用。",
-      "title_en": "Enterprise Adoption",
-      "lead_en": "Companies are putting AI into existing processes, rather than simply giving employees another chat window.",
-      "analysis_en": "🔍 Analysis: Airbnb's example focuses on changing how teams develop products, while Claude's update focuses on connecting ready-made workflows to tools businesses already use. Both show that adopting AI involves more than adding a model: how processes fit together, and which tasks require a person, also shape what it can accomplish."
+      "analysis": "🔍 深度解读：Claude 的 27 项新增集成面向 Shopify、Salesforce、Stripe 等现成工具，Muse Gadgets 的 SDK 和固件则让开发者把显示屏、按键、传感器接入 Muse。前者把 AI 放进已有业务流程，并在发送、发布、付款前默认等待批准；后者把设备形态交给开发者构建。选型的关键是要接管现有工作，还是要设计新的交互入口。",
+      "title_en": "Bringing AI Into Existing Workflows and Custom Devices",
+      "lead_en": "Claude is expanding its business-software integrations, while Muse Gadgets is opening up device development.",
+      "analysis_en": "🔍 Analysis: Claude’s 27 new integrations connect to existing tools such as Shopify, Salesforce and Stripe. Muse Gadgets’ SDK and firmware let developers connect displays, buttons and sensors to Muse. The former brings AI into established business processes and waits for approval by default before sending, publishing or paying; the latter lets developers build new device form factors. The choice depends on whether the goal is to handle existing work or design a new way to interact."
     },
     {
-      "emoji": "🛡️",
-      "title": "安全与信任",
-      "lead": "视频 AI 越像真人，通话中的身份判断就越不能只靠直觉。",
+      "emoji": "📐",
+      "title": "Muse Spark 进入开放数学问题研究",
+      "lead": "Meta 用普通聊天界面开展研究，而非定制智能体框架。",
       "items": [
         {
-          "title": "Tavus 公布实时视频模型 Griffin 的小规模测试",
-          "summary": "AI Valley 报道，Tavus 的 Griffin 能在实时视频通话中同时处理观看、聆听、说话和回应。报道援引 Tavus 自行开展的一项 54 人测试：一分钟盲测通话后，48% 的参与者把 Griffin-Lite 当成真人。样本较小且测试由公司开展，这个结果不能直接推广到所有视频通话场景；报道还称 Griffin-Lite 目前仅向受信任的测试者开放。",
-          "source": "AI Valley",
-          "url": "https://www.theaivalley.com/p/warn-your-family-about-this-ai",
-          "tag": "风险",
-          "title_en": "Tavus Releases Results From a Small Test of Its Real-Time Video Model Griffin",
-          "summary_en": "AI Valley reported that Tavus's Griffin can watch, listen, speak and respond during a real-time video call. The report cited a 54-person test conducted by Tavus: after a one-minute blind-test call, 48% of participants took Griffin-Lite for a real person. The sample was small and the company ran the test, so the result cannot be generalized to all video-call settings. The report also said Griffin-Lite is currently available only to trusted testers.",
-          "tag_en": "Risk"
+          "title": "Meta 借助 Muse Spark 发布六篇开放数学问题论文",
+          "summary": "Meta 发布六篇围绕开放数学问题的论文，研究使用 <span class='term'>Muse Spark 1.1 和 1.2</span>。研究通过普通 meta.ai 聊天进行，没有使用定制智能体框架。此前 Meta 的 AI 模型在数学、物理和化学的五项竞赛中达到金牌水平；这次转向没有现成求解路径的开放问题，探索 AI 能否参与这类研究。",
+          "source": "X",
+          "url": "https://x.com/AIatMeta/status/2106099776035152231",
+          "tag": "研究",
+          "title_en": "Meta Publishes Six Papers on Open Mathematics Problems With Muse Spark",
+          "summary_en": "Meta has published six papers on open mathematics problems using <span class='term'>Muse Spark 1.1 and 1.2</span>. The research was conducted through ordinary meta.ai chats, without a custom agent framework. Meta’s AI models had previously reached gold-medal level in five competitions across mathematics, physics and chemistry. This work shifts to open problems with no established solution path, exploring whether AI can contribute to such research.",
+          "tag_en": "Research"
         }
       ],
-      "analysis": "🔍 深度解读：这项测试值得关注的，不只是模型能否模仿真人，更是视频通话里惯用的身份判断方式可能受到挑战。不过，现有数字来自一项小规模、由厂商开展的测试；真实场景中的表现以及披露机制如何发挥作用，仍需更多证据。",
-      "title_en": "Safety and Trust",
-      "lead_en": "As video AI becomes more lifelike, judging who is on a call cannot rely on intuition alone.",
-      "analysis_en": "🔍 Analysis: What makes this test noteworthy is not just whether the model can imitate a person, but whether familiar ways of judging identity on a video call may be challenged. The available figures, however, come from a small test run by the vendor. More evidence is needed on performance in real-world settings and on how disclosure mechanisms would work."
+      "analysis": "",
+      "title_en": "Muse Spark Takes On Open Mathematics Problems",
+      "lead_en": "Meta conducted the research through a standard chat interface rather than a custom agent framework."
     }
   ],
   "keywords": [
     {
-      "term": "智能体",
-      "desc": "能调用工具、执行多步任务，并在过程中与人交接的 AI 系统。",
-      "term_en": "AI agent",
-      "desc_en": "An AI system that can use tools, carry out multistep tasks and hand work off to a person along the way."
+      "term": "框架适配",
+      "desc": "同一模型接入不同智能体框架后表现可能不同，多框架训练试图缩小这种差距。",
+      "term_en": "Framework compatibility",
+      "desc_en": "The same model can perform differently when connected to different agent frameworks; multi-framework training aims to narrow that gap."
     },
     {
-      "term": "检查点",
-      "desc": "记录任务执行到哪一步，以便中断后从已记录的状态继续。",
-      "term_en": "Checkpoint",
-      "desc_en": "A record of how far a task has progressed, allowing it to resume from a saved state after an interruption."
+      "term": "任务调度",
+      "desc": "由控制器决定下一步运行什么任务，能在执行模型和预算不变时改变最终得分。",
+      "term_en": "Task scheduling",
+      "desc_en": "A controller’s choice of which task to run next can change the final score even when the execution model and budget stay the same."
     },
     {
-      "term": "盲测",
-      "desc": "参与者事先不知道通话对象是真人还是 AI 的测试方式。",
-      "term_en": "Blind test",
-      "desc_en": "A test in which participants do not know beforehand whether the person they are calling is human or AI."
+      "term": "运行层",
+      "desc": "模型之外负责启动、编排、追踪任务和管理上下文的部分。",
+      "term_en": "Runtime layer",
+      "desc_en": "The components beyond the model that launch, orchestrate and track tasks, and manage context."
     }
   ],
   "watchlist": [
-    "Pi Durable 的中断恢复和多人协作能力在实际项目中表现如何。",
-    "Gemini 4 Argon 的编程表现争议能否得到更多可复核的测试证据。",
-    "实时视频 AI 扩大开放时，身份披露与核验机制将如何落实。"
+    "Hugging Face 开放的训练器、数据和七个训练后模型，在不同框架中的得分能否保持接近。",
+    "OpenAI Agents API 所称的 99.97% 单轮可靠性，在更长的浏览器任务中表现如何。",
+    "Muse Spark 的开放数学问题研究，是否继续采用普通 meta.ai 聊天而非定制智能体框架。"
   ],
   "podcast": {
     "script": "",
     "audio": "",
     "duration_hms": ""
   },
-  "video_updates": [],
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 4,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [
+      {
+        "title": "软银完成对 OpenAI 最后百亿美元投资",
+        "numbers": [
+          "100",
+          "111"
+        ]
+      }
+    ]
+  },
   "status": "draft",
-  "headline_en": "AI Moves Beyond New Model Launches Toward Assistants That Keep Working",
-  "subhead_en": "Dots, Pi and enterprise workflows are exploring how AI can fit into everyday work, while real-time video AI raises new challenges for identity verification.",
-  "tldr_en": "<span class='hl'>Today's theme is AI that keeps working on tasks</span>: OpenAI showcased Dots, Pi updated how its agents run, and Claude expanded its workflows for small businesses. Gemini 4 Argon and GPT-6.1 Sol continue to drive competition on model capabilities and the cost of using them. Airbnb shared how it uses AI in product development and customer support. <span class='hl-d'>Tavus's real-time video model also makes it more urgent to determine who is on the other end of a video call</span>.",
-  "sources_note_en": "follow-builders · AINews (Latent Space column) · Latent Space · AI Valley",
+  "video_updates": [],
+  "headline_en": "SoftBank Completes Final $10 Billion OpenAI Investment as Agent Gains Shift Toward Frameworks and Scheduling",
+  "subhead_en": "The same model scores very differently across frameworks, while controllers and context management can also change task performance.",
+  "tldr_en": "SoftBank has transferred the final $10 billion of its OpenAI investment and now holds a stake of about 13%; <span class='hl-d'>to fund the payment, SoftBank issued $11.1 billion in junk bonds</span>. Hugging Face found that a model with identical weights scored 62% in one agent framework and 33% in another; multi-framework training raised LFM2.5-2.6B’s score across four frameworks from 42% to 54%. With the execution model and budget unchanged, a Meta controller raised GPT-5.5’s ProgramBench score from 63.7% to <span class='hl'>71.5%</span>. The OpenAI Agents API now lets developers launch a browser and an agent with one call; the platform reports 99.97% single-turn reliability.",
+  "sources_note_en": "X · Blog",
   "watchlist_en": [
-    "How Pi Durable's interruption recovery and multi-person collaboration perform in real projects.",
-    "Whether more independently verifiable test evidence emerges in the debate over Gemini 4 Argon's coding performance.",
-    "How identity disclosure and verification will be put into practice as access to real-time video AI expands."
+    "Whether the trainer, data and seven post-trained models released by Hugging Face maintain similar scores across different frameworks.",
+    "How the OpenAI Agents API’s reported 99.97% single-turn reliability holds up on longer browser tasks.",
+    "Whether Muse Spark’s research on open mathematics problems continues to use ordinary meta.ai chats rather than a custom agent framework."
   ],
   "my_take": {
-    "zh": "我更关心的不是今天又出了什么模型，而是 AI 接下任务后能不能持续做下去：Dots 强调持续工作，Pi Durable 则用检查点保存进度。在我看来，能在中断后接着做、需要时交还给人，比单次表现出色更接近真正可用的助手。",
-    "en": "I'm less interested in another model launch today than in whether AI can keep working once it takes on a task: Dots emphasizes continuity, while Pi Durable uses checkpoints to save progress. To me, resuming after an interruption and handing work back to a person matter more to a useful assistant than a strong one-off performance.",
+    "zh": "我更关心智能体怎么运行，而不是只看模型排名：不同测试里，相同权重换框架得分相差近一倍，模型和预算不变时，换调度也能拉高得分。在我看来，单报模型分数已经说不清智能体的实际表现。",
+    "en": "I care more about how an agent runs than where its model ranks. Separate tests show that the same weights can score very differently across frameworks, while changing the scheduling alone can lift scores without changing the model or budget.",
     "approved": false
   },
   "wechat": {
