@@ -4,7 +4,7 @@
 AI内参日报 · 审核「我的判断」（my_take）—— 填表式入口背后的那个小脚本
 ══════════════════════════════════════════════════════════════════════════
 改写 data/digest_<日期>.json 里的 my_take，**别的字段一个字不动**。给
-.github/workflows/approve-take.yml 用（Actions 页面 / GitHub 手机 App 填表），本机也能直接跑。
+.github/workflows/review.yml（审核与发布表单；Actions 页面 / GitHub 手机 App 填表）用，本机也能直接跑。
 它只改 JSON；重建网页 / 微信图文 / X thread 与部署由工作流的后续步骤做。
 
 三种操作（--action / TAKE_ACTION；表单里是中文选项，见 ACTION_LABELS）：
@@ -47,16 +47,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from digest_take import normalize, text_problem  # noqa: E402
+from issue_status import is_draft  # noqa: E402
 
 ACTIONS = ("save", "approve", "unapprove")
-# 表单（approve-take.yml 的 choice 选项）显示的中文 → 操作。tests 会核对两边一致。
+# 表单（review.yml 的 take_action 选项）显示的中文 → 操作。tests 会核对两边一致。
 ACTION_LABELS = {
     "只保存（审核状态不变）": "save",
     "批准并发布": "approve",
     "撤回（改回草稿）": "unapprove",
 }
 DIGEST_RE = re.compile(r"^digest_([0-9]{4}-[0-9]{2}-[0-9]{2})\.json$")
-WORKFLOW_FILE = "approve-take.yml"
+WORKFLOW_FILE = "review.yml"       # 审核与发布表单（判断 + 发布这期 在同一张表）
 
 
 class TakeError(Exception):
@@ -169,18 +170,30 @@ def form_url():
     return f"{server}/{repo}/actions/workflows/{WORKFLOW_FILE}" if server and repo else ""
 
 
-def summary_md(date, take, notes=(), heading="我的判断"):
-    """给 Actions 的 Job Summary（手机上也看得到）：最终生效的文字 + 状态 + 告警。"""
+def preview_url(digest):
+    base = (os.environ.get("SITE_BASE_URL") or "").strip().rstrip("/")
+    if not base or not isinstance(digest, dict) or not digest.get("date"):
+        return ""
+    slug = digest["date"] + (f"_{digest['edition']}" if digest.get("edition") else "")
+    return f"{base}/digests/digest_{slug}.html"
+
+
+def summary_md(date, take, notes=(), heading="我的判断", digest=None):
+    """给 Actions 的 Job Summary（手机上也看得到）：本期状态 + 判断的最终文字与状态 + 告警。"""
     t = take if isinstance(take, dict) else {}
     zh, en = normalize(t.get("zh")), normalize(t.get("en"))
-    lines = [f"## {heading} · {date}", "", f"**状态**：{status_line(take)}", "",
+    lines = [f"## {heading} · {date}", ""]
+    if isinstance(digest, dict):
+        issue = "📝 草稿（不在归档，未发邮件）" if is_draft(digest) else "✅ 已发布"
+        lines += [f"**本期**：{issue}" + (f" · [预览]({preview_url(digest)})" if preview_url(digest) else ""), ""]
+    lines += [f"**判断**：{status_line(take)}", "",
              "**中文**", "", f"> {zh or '（空）'}", "",
              "**English**", "", f"> {en or '（空——英文页与英文 X thread 不显示判断）'}"]
     if notes:
         lines += [""] + [f"- ⚠️ {n}" for n in notes]
     if t.get("approved") is not True and form_url():
         tip = "文字留空 = 保留上面的草稿原文。" if zh else "这一期没有草稿，要发判断请至少填写中文。"
-        lines += ["", f"审核入口（手机可用）：[审核「我的判断」]({form_url()}) → Run workflow。{tip}"]
+        lines += ["", f"审核入口（手机可用）：[审核与发布]({form_url()}) → Run workflow。{tip}"]
     return "\n".join(lines) + "\n"
 
 
@@ -221,7 +234,7 @@ def main():
                 print(f"  en: {normalize(take.get('en')) or '（空）'}")
             _append("GITHUB_STEP_SUMMARY", summary_md(date, take, heading="我的判断 · 待你审核"
                                                       if isinstance(take, dict) and take.get("approved") is not True
-                                                      else "我的判断"))
+                                                      else "我的判断", digest=digest))
             return 0
 
         action = parse_action(args.action)
@@ -245,7 +258,7 @@ def main():
     _append("GITHUB_OUTPUT", f"digest={rel}\ndate={date}\naction={action}\n"
                              f"changed={'true' if changed else 'false'}\n"
                              f"approved={'true' if take['approved'] else 'false'}\n")
-    _append("GITHUB_STEP_SUMMARY", summary_md(date, take, notes))
+    _append("GITHUB_STEP_SUMMARY", summary_md(date, take, notes, digest=digest))
     return 0
 
 

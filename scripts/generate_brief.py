@@ -45,6 +45,7 @@ TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
 sys.path.insert(0, HERE)
 from fetch_newsletters import parse_pub_date  # noqa: E402
 from digest_take import normalize as normalize_take, text_problem as take_problem  # noqa: E402
+from issue_status import STATUS_DRAFT, STATUS_PUBLISHED, status_of  # noqa: E402
 
 
 def _lookback_cutoff():
@@ -351,6 +352,22 @@ def parse_take(obj):
     return {"zh": zh, "en": en, "approved": False}
 
 
+def keep_published_status(digest, existing_path):
+    """同一天强制重跑时，若这一期已经发布过（进了归档、发过邮件），刷新内容后仍保持已发布，别把它又变回草稿下线。"""
+    try:
+        with open(existing_path, encoding="utf-8") as f:
+            old = json.load(f) or {}
+    except (OSError, ValueError):
+        return False
+    if isinstance(old, dict) and "status" in old and status_of(old) == STATUS_PUBLISHED:
+        digest["status"] = STATUS_PUBLISHED
+        for k in ("published_at",):
+            if k in old:
+                digest[k] = old[k]
+        return True
+    return False
+
+
 def keep_approved_take(digest, existing_path):
     """同一天重跑会覆盖 digest 文件——若旧文件里的 my_take 已被作者审核通过，保留它，别让重跑吃掉人的劳动。"""
     try:
@@ -530,6 +547,8 @@ def main():
             if attempt == 2:
                 raise
     digest["date"] = today
+    # 草稿闸门：新生成的一期先是草稿——网页可预览但不进归档/RSS、不发邮件；作者在「审核与发布」表单里发布后才算出刊
+    digest["status"] = STATUS_DRAFT
     # 由脚本回填，不信任 LLM 的输出：这是纯元数据，确定性、零幻觉风险，也省 token。
     # 即使模型自作主张吐了这个字段，也一律以脚本取到的为准。
     digest["video_updates"] = video_updates
@@ -590,6 +609,8 @@ def main():
 
     # 「我的判断」草稿（非阻断）：写进 digest 但 approved=False，作者改完设 true 才对外显示
     out = os.path.join(DATA, f"digest_{today}.json")
+    if keep_published_status(digest, out):
+        print("  ✓ 这一期此前已发布：刷新内容但保持已发布状态（不会退回草稿）")
     if keep_approved_take(digest, out):
         print("  ✓ 保留已审核的 my_take（同日重跑不覆盖）")
     else:

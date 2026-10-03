@@ -6,10 +6,23 @@ name: AI内参日报 · 每日自动出刊
 # 一旦错过那个整点窗口，当天就会被闸门拦掉、什么都不生成——且 job 仍显示 success，不易发现。
 # 实测发现这套逻辑导致过去几个月里定时任务从未真正跑起来过（只有手动 workflow_dispatch 跑通）。
 # 现在改为：只挂一个 cron，触发即跑，不再依赖精确的触发时刻。
+#
+# 2026-10 起的用法：准点出刊靠**外部定时器**（cron-job.org，Europe/Amsterdam 18:00，调 workflow_dispatch 接口，
+# 配置步骤见 部署指南.md「出刊时间」）。下面这个 GitHub cron 只是兜底——它实际常晚 4 小时以上触发——
+# 第一步会检查「今天这期是否已存在」，存在就整期跳过，免得把你改到一半的草稿覆盖掉。
+#
+# 草稿闸门：生成出来的一期是草稿（网页可预览、不进归档 / RSS、不发读者邮件），
+# 本工作流末尾给作者发一封审核提醒；作者在「审核与发布」表单（review.yml）里发布后才发读者邮件。
 on:
   schedule:
-    - cron: "30 16 * * *"   # 大致对应荷兰下午/傍晚，具体几点不敏感——触发就跑，不再判断本地几点
-  workflow_dispatch:          # 手动随时触发
+    - cron: "30 16 * * *"   # 兜底；准点出刊靠外部定时器。触发即跑，不判断本地几点
+  workflow_dispatch:          # 手动 / 外部定时器触发
+    inputs:
+      force:
+        description: '今天已有日报时也重新生成（会覆盖今天的草稿内容；已审核的判断、已发布状态会保留）'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write   # 需要把当天产物 commit 回仓库，让归档站天天累积
@@ -20,17 +33,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 当天已有日报（外部定时器已经跑过，或你手动跑过）→ 整期跳过。只有手动触发并勾选 force 才重新生成。
+      - name: 今天这期已存在？（存在就跳过，别覆盖草稿）
+        id: guard
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          today=$(TZ=Europe/Amsterdam date +%F)
+          if [ -f "data/digest_${today}.json" ] && [ "$FORCE" != "true" ]; then
+            echo "今天（$today）的日报已存在，跳过本次运行（兜底定时器 / 重复触发）。要重新生成：手动 Run workflow 并勾选 force。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Python
+        if: steps.guard.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with: { python-version: "3.12" }
 
       - name: 安装依赖
+        if: steps.guard.outputs.skip != 'true'
         run: pip install --quiet openai resend playwright google-api-python-client google-auth google-auth-oauthlib websockets
 
       - name: 安装 Chromium（给微信封面图截图用）
+        if: steps.guard.outputs.skip != 'true'
         run: python -m playwright install --with-deps chromium
 
       - name: 生成日报（取三路素材 → OpenAI 归类改写 + 写口播稿）
+        if: steps.guard.outputs.skip != 'true'
         id: gen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -42,9 +73,11 @@ jobs:
         run: python scripts/generate_brief.py
 
       - name: 把「我的判断」草稿写进本次运行的 Summary（待你审核；非阻断）
+        if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
         env:
           TAKE_DATE: ${{ steps.gen.outputs.date }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/set_take.py --show
 
       # 口播暂停：先看文字版日报质量，音频/视频质量待评估后再打开。
@@ -75,18 +108,21 @@ jobs:
       #   run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）
+        if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_wechat.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 构建网站（永久链接 / 分享卡 og:image / favicon / RSS / sitemap / 订阅入口）
+        if: steps.guard.outputs.skip != 'true'
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}   # 可选：托管订阅页链接（Buttondown/beehiiv/Substack 等）
         run: python scripts/build_site.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 生成 X thread 草稿（中文；手动发布；非阻断）
+        if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
@@ -121,6 +157,7 @@ jobs:
       #   run: python scripts/publish_youtube.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
+        if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -141,6 +178,7 @@ jobs:
           echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
 
       - name: 部署到 Vercel（静态站；非阻断——git 推送也会触发自动部署）
+        if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -150,14 +188,17 @@ jobs:
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
-      - name: 发邮件（速读 + 专题 + 全文链接；音频暂停中，恢复后自动带上）
+      # 草稿闸门：这里不再给读者发邮件。读者邮件由「审核与发布」表单（review.yml）在你发布这期时发出。
+      - name: 发审核提醒给作者（预览链接 + 判断草稿 + 表单入口；非阻断）
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}   # 可选：没设就发给 TO_EMAIL 的第一个地址
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
-          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
-        run: python scripts/send_email.py "${{ steps.gen.outputs.digest_path }}"
+        run: python scripts/notify_review.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 失败告警（任一步骤失败时才跑，避免静默断更）
         if: failure()

@@ -308,13 +308,14 @@ check("republish 复用封面（不装 Chromium）", "--keep-cover" in rp and "p
 check("republish 的 date 只经 env 进 shell（防注入）", rp.count("${{ inputs.date }}") == 1 and "INPUT_DATE: ${{ inputs.date }}" in rp)
 daily = io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read()
 check("每日工作流生成并提交 X thread 草稿", "build_x_thread.py" in daily and "data/x_thread_*.md" in daily)
-check("每日工作流把 SUBSCRIBE_URL 传给建站与邮件", daily.count("SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}") >= 3)
+check("每日工作流把 SUBSCRIBE_URL 传给建站与 X thread；读者邮件已移到 review.yml", daily.count("SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}") >= 2
+      and "SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}" in io.open(".github/workflows/review.yml", encoding="utf-8").read())
 
 
 # ── 11. 推演中发现的两个回归 ─────────────────────────────────────
 print("11. 回归：git add 通配符 / cleanUrls 与 canonical")
 import re as _re
-for name in ("daily-ai.yml", "republish.yml", "approve-take.yml"):
+for name in ("daily-ai.yml", "republish.yml", "review.yml"):
     wf = io.open(f".github/workflows/{name}", encoding="utf-8").read()
     # 无匹配的通配符会让 git add 整条 fatal（bash -e 下吃掉整个提交步骤）。x_thread 必须单独一行且 || true。
     bad = [l for l in wf.splitlines() if "git add" in l and "x_thread" in l and "digest_" in l]

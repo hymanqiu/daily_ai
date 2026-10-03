@@ -59,19 +59,22 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
 | `scripts/build_x_thread.py` | digest → **X thread 草稿**（默认中文 `data/x_thread_<date>.md`；`--lang en/both` 或 `X_THREAD_LANG` 另出英文 `.en.md`；逐条标加权字数，**手动发布**、不调 X API）|
+| `scripts/issue_status.py` | **草稿闸门**（唯一真源）：`status` 不是 `published` 就按草稿处理——不进归档 / RSS、页面 noindex、不发读者邮件；旧期次没有该字段 = 已发布 |
+| `scripts/publish_issue.py` | 发布某一期：`status` 草稿 → 已发布并记 `published_at`，其余字段不动；幂等（已发布不重复、不重发邮件） |
+| `scripts/notify_review.py` | 生成完草稿后给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个） |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
 | `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 翻译网页英文版 + 起草「我的判断」（口播稿默认关，`DAILY_AI_NARRATION=1` 开启）（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
 | `scripts/admin.py` | **订阅频道后台（本地版）**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页，图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠仅本机可访问天然满足，无需登录 |
-| `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
+| `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」读者邮件；草稿期次拒发（`ALLOW_DRAFT_EMAIL=1` 放行） |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |
 | `assets/neuron_accent.png` | 从横幅裁出的神经元配图，黑白封面右侧点缀（黑底无缝融合）|
 | `templates/cover_branded.html` | **NeuronX 黑白封面模板**：标题为主角 + 日期 + NeuronX 报头 + 神经元配图 + THINK·BUILD·EVOLVE（`build_wechat.py` 截成 wide/square）|
 | `templates/card_wechat.html` | 备用封面卡片（无 `assets/neuron_accent.png` 时回退用）|
-| `.github/workflows/approve-take.yml` | **审核「我的判断」的填表入口**（Actions 页面 / GitHub 手机 App）：填中英文与操作 → `set_take.py` 改 JSON → 重建网页 / 微信图文 / X thread 并部署。不重新生成、不发邮件 |
+| `.github/workflows/review.yml` | **审核与发布的填表入口**（Actions 页面 / GitHub 手机 App）：改「我的判断」+ 选「发布这期」→ `set_take.py` / `publish_issue.py` 改 JSON → 重建网页 / 微信图文 / X thread 并部署；只在本次刚发布时发读者邮件 |
 | `.github/workflows/republish.yml` | 备用入口：已在 GitHub 上手改过 digest JSON 时，**不重新生成**，只重建网页 / 微信图文 / X thread 并部署 |
-| `.github/workflows/daily-ai.yml` | **Option B**：每天定时自动出刊（日报+微信素材+部署+邮件 + 失败告警；口播音频/视频暂停，评估质量中，步骤已注释、随时可恢复）|
+| `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成**草稿**（日报+微信素材+部署 + 给作者发审核提醒 + 失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频/视频暂停）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`；整站允许收录，仅 `/wechat/` 复制页带 noindex）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |
@@ -158,7 +161,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 457 项，全离线，约十几秒
+python tests/run_all.py          # 534 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。

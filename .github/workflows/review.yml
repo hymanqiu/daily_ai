@@ -1,10 +1,12 @@
-name: AI内参日报 · 审核「我的判断」（填表，手机可用）
+name: AI内参日报 · 审核与发布（填表，手机可用）
 
-# 每天出刊时 AI 会在 data/digest_<日期>.json 里起草一段 my_take（approved:false，不对外）。
-# 在 Actions 页面或 GitHub 手机 App 里 Run workflow 填这张表：改文字（留空 = 保留草稿原文）、选操作。
-# 本工作流用 scripts/set_take.py 只改 my_take，然后**不重新生成内容**，重建网页 / 微信图文 / X thread
-# 草稿并部署。不发邮件（要补发带判断的邮件，用「仅发邮件」工作流）。
-# 已经在 GitHub 上手改过 JSON、只想重发的话，用「审核『我的判断』后重新发布」（republish.yml）。
+# 草稿闸门：每天自动生成的一期先是草稿——网页可预览（不进归档 / RSS、带 noindex），不发邮件。
+# 你收到审核提醒邮件后，看过改过，在这张表里：
+#   · 改「我的判断」的文字 / 批准它（留空 = 保留草稿原文）；
+#   · 把「发布」选成「发布这期」——这期才进归档、发读者邮件、出 X thread 草稿。
+# 工作流用 scripts/set_take.py 改 my_take、scripts/publish_issue.py 改 status，然后**不重新生成内容**，
+# 重建网页 / 微信图文 / X thread 并部署；只有「本次刚发布」才发邮件（再跑一次不会重发）。
+# 已经在 GitHub 上手改过 JSON、只想重建重发的话，用「审核『我的判断』后重新发布」（republish.yml）。
 on:
   workflow_dispatch:
     inputs:
@@ -13,11 +15,11 @@ on:
         required: false
         default: ''
       en:
-        description: '英文判断（留空 = 保留现有文字；改了中文却不填英文，英文会被清空）'
+        description: '英文判断（留空 = 保留现有文字；改了中文却不填英文，没人看过的 AI 英文会被清空）'
         required: false
         default: ''
-      action:
-        description: '操作'
+      take_action:
+        description: '「我的判断」怎么处理'
         type: choice
         required: true
         default: '只保存（审核状态不变）'
@@ -25,6 +27,14 @@ on:
           - '只保存（审核状态不变）'
           - '批准并发布'
           - '撤回（改回草稿）'
+      publish:
+        description: '这一期是否发布'
+        type: choice
+        required: true
+        default: '保持现状'
+        options:
+          - '保持现状'
+          - '发布这期（进归档、发邮件、出 X thread）'
       date:
         description: '日期 YYYY-MM-DD（留空 = 最新一期）'
         required: false
@@ -40,7 +50,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  approve:
+  review:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,14 +59,22 @@ jobs:
         with: { python-version: "3.12" }
 
       # 注入安全：表单输入只经 env 进脚本，绝不把 inputs 直接插进 run 的文本里。
-      - name: 写入 my_take（只改这一个字段）
+      - name: 写入「我的判断」（只改 my_take）
         id: take
         env:
           TAKE_DATE: ${{ inputs.date }}
           TAKE_ZH: ${{ inputs.zh }}
           TAKE_EN: ${{ inputs.en }}
-          TAKE_ACTION: ${{ inputs.action }}
+          TAKE_ACTION: ${{ inputs.take_action }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/set_take.py
+
+      - name: 发布这期？（只改 status）
+        id: pub
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          PUBLISH_DATE: ${{ steps.take.outputs.date }}
+        run: python scripts/publish_issue.py
 
       - name: 重建微信图文（复用已有封面）
         env:
@@ -64,7 +82,7 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/build_wechat.py "$DIGEST" --keep-cover
 
-      - name: 重建网站
+      - name: 重建网站（已发布的进归档 / RSS；草稿仍只可预览）
         env:
           DIGEST: ${{ steps.take.outputs.digest }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
@@ -84,6 +102,7 @@ jobs:
         env:
           DIGEST: ${{ steps.take.outputs.digest }}
           ACTION: ${{ steps.take.outputs.action }}
+          STATUS: ${{ steps.pub.outputs.status }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -92,7 +111,7 @@ jobs:
           # 通配符无匹配会让 git add 整条 fatal，进而吃掉这次提交。
           git add "data/x_thread_*.md" 2>/dev/null || true
           if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
-          git commit -m "审核 my_take：$DIGEST（$ACTION）"
+          git commit -m "审核：$DIGEST（my_take=$ACTION · $STATUS）"
           for i in 1 2 3; do
             git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
             echo "推送冲突，重试…"; sleep 3
@@ -108,3 +127,17 @@ jobs:
         run: |
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+
+      # 只在「本次刚发布」时给读者发邮件；之前已发布的再跑一次（比如只改判断）不会重发。
+      - name: 发读者邮件（仅本次刚发布时）
+        if: steps.pub.outputs.published_now == 'true'
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+        run: |
+          pip install --quiet resend
+          python scripts/send_email.py "$DIGEST"

@@ -103,6 +103,7 @@ from collections import OrderedDict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
+from issue_status import status_of, is_draft, entry_is_published   # 草稿闸门：草稿不进索引/RSS，页面 noindex
 
 SITE_DIR = os.environ.get("SITE_DIR", os.path.join(os.path.dirname(__file__), "..", "site"))
 SITE_DIR = os.path.abspath(SITE_DIR)
@@ -156,6 +157,7 @@ PAGE_CSS = """
   .mast-meta b{color:var(--ink);}
 
   .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
 
   .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
   .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
@@ -255,6 +257,7 @@ UI = {
         "watch_title": "值得继续观察（观察坐标，非预测、非建议）",
         "videos_title": "📺 今日频道更新",
         "videos_nosub": "（未取到字幕，仅据标题/简介）",
+        "draft_banner": "预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。",
         "audio_title": "听今天这一期",
         "audio_meta": "单人口播",
         "transcript_summary": "展开口播文字稿",
@@ -294,6 +297,7 @@ UI = {
         "watch_title": "Worth watching (reference points, not predictions or advice)",
         "videos_title": "📺 Channel updates today",
         "videos_nosub": "(no transcript; title and description only)",
+        "draft_banner": "Preview draft · not published yet: not listed in the archive or RSS, no email sent.",
         "audio_title": "",
         "audio_meta": "",
         "transcript_summary": "",
@@ -692,13 +696,17 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
         description=plain(tldr))
     take_html = render_take(digest, lang)
     subscribe_html = render_subscribe(lang, site_base, rel_prefix="../")
+    # 草稿：不让搜索引擎收录，页面顶部给作者一条醒目的预览提示；发布后重建即消失
+    draft = is_draft(digest)
+    robots = '<meta name="robots" content="noindex,nofollow">\n' if draft else ""
+    draft_html = f'<div class="draft-banner">{esc(ui["draft_banner"])}</div>' if draft else ""
 
     return f"""<!DOCTYPE html>
 <html lang="{ui['html_lang']}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-{seo}<link rel="icon" type="image/png" href="../favicon.png">
+{robots}{seo}<link rel="icon" type="image/png" href="../favicon.png">
 {og}<title>{esc(page_title)}</title>
 <style>{PAGE_CSS}</style>{css_override}
 </head>
@@ -713,6 +721,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
       <span>{esc(ui["sources_prefix"])}{sources_note}</span>
     </div>
   </header>
+  {draft_html}
   <div class="disclaimer">{ui["disclaimer"]}</div>
   <div class="tldr"><h2>{esc(ui["tldr_h2"])}</h2><p>{safe_inline(tldr)}</p></div>
   {take_html}
@@ -789,6 +798,7 @@ def ingest(digest):
         "path": f"{DIGESTS_SUBDIR}/{zh_fname}",
         "audio": (f"{AUDIO_SUBDIR}/{pod['audio']}" if pod.get("audio") else ""),
         "themes": [t.get("title", "") for t in digest.get("themes", [])],
+        "status": status_of(digest),       # 草稿不进索引 / RSS / sitemap（见 issue_status.py）
     }
     if en:
         entry["path_en"] = f"{DIGESTS_SUBDIR}/{en_fname}"
@@ -1012,6 +1022,12 @@ def main():
         print(f"提示：未找到 {digest_path}，仅重建索引。", file=sys.stderr)
     else:
         print("提示：未提供 digest JSON，仅重建索引。", file=sys.stderr)
+
+    # 草稿闸门：manifest 记全部期次，但索引 / RSS / sitemap 只列已发布的（草稿页仍在 digests/ 下供作者预览）
+    n_draft = sum(1 for e in entries if not entry_is_published(e))
+    entries = [e for e in entries if entry_is_published(e)]
+    if n_draft:
+        print(f"  {n_draft} 期仍是草稿：不进索引 / RSS / sitemap（发布后会出现）")
 
     # 中英两个索引：英文索引仅在存在英文版期次时才写出并互链
     any_en = any(e.get("path_en") for e in entries)

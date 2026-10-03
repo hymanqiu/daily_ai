@@ -28,6 +28,7 @@ import json
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
+from issue_status import is_draft        # 草稿闸门：没发布的期次不发邮件
 
 try:
     import resend
@@ -191,6 +192,10 @@ def main():
     digest_path = sys.argv[1]
     with open(digest_path, encoding="utf-8") as f:
         d = json.load(f)
+    if is_draft(d) and os.environ.get("ALLOW_DRAFT_EMAIL") != "1":
+        print(f"这一期（{d.get('date')}）还是草稿，没有发布，不发邮件。先在「审核与发布」表单里发布它；"
+              "确实要把草稿发出去就设 ALLOW_DRAFT_EMAIL=1。", file=sys.stderr)
+        sys.exit(1)
 
     api_key = os.environ.get("RESEND_API_KEY")
     from_email = os.environ.get("FROM_EMAIL")

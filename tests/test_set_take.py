@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""审核「我的判断」的填表入口：scripts/set_take.py + .github/workflows/approve-take.yml。
+"""审核「我的判断」的填表入口：scripts/set_take.py + .github/workflows/review.yml。
 
 核心不变量：
   1. 只改 my_take，digest 其他字段一个字不动；
@@ -243,7 +243,7 @@ r = run({"GITHUB_STEP_SUMMARY": SUM, "GITHUB_SERVER_URL": "https://github.com", 
 sum_txt = io.open(SUM, encoding="utf-8").read()
 check("--show：不改文件、退出码 0", r.returncode == 0 and io.open(p, encoding="utf-8").read() == before)
 check("--show：Summary 里有待审核的草稿与填表入口链接", "待你审核" in sum_txt and ZH in sum_txt and EN in sum_txt
-      and "https://github.com/o/r/actions/workflows/approve-take.yml" in sum_txt)
+      and "https://github.com/o/r/actions/workflows/review.yml" in sum_txt)
 p_none = fresh(); d_none = load(p_none); d_none.pop("my_take"); json.dump(d_none, io.open(p_none, "w", encoding="utf-8"), ensure_ascii=False, indent=2); os.remove(SUM)
 r = run({"GITHUB_STEP_SUMMARY": SUM, "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r"}, "--show")
 sum_none = io.open(SUM, encoding="utf-8").read()
@@ -266,8 +266,8 @@ check("只保存、没批准的草稿：重跑仍会换成新草稿（与原有�
 # ── 9. 工作流 YAML ──────────────────────────────────────────────
 print("9. 工作流：注入安全 / 复用重建步骤 / 并发")
 WF = {os.path.basename(f): io.open(f, encoding="utf-8").read() for f in sorted(glob.glob(".github/workflows/*.yml"))}
-ap = WF.get("approve-take.yml", "")
-check("approve-take.yml 存在且只能手动触发", "workflow_dispatch" in ap and "schedule" not in ap and "pull_request" not in ap)
+ap = WF.get("review.yml", "")
+check("review.yml 存在且只能手动触发", "workflow_dispatch" in ap and "schedule" not in ap and "pull_request" not in ap)
 
 # 所有工作流：inputs 表达式只允许出现在「KEY: ${{ inputs.x }}」这种 env 赋值行里。
 ENV_LINE = re.compile(r"^\s+[A-Z][A-Z0-9_]*:\s*\$\{\{\s*inputs\.[a-z_]+\s*\}\}\s*$")
@@ -293,34 +293,40 @@ def run_blocks(wf):
         i += 1
     return out
 ap_runs = run_blocks(ap)
-check("approve-take.yml 的 run 取到了（解析器自检）", len(ap_runs) >= 6 and any("git commit" in b for b in ap_runs))
-check("approve-take.yml 的 run 文本里一个 ${{ }} 表达式都没有（全走 env）", not [b for b in ap_runs if "${{" in b], [b[:80] for b in ap_runs if "${{" in b])
+check("review.yml 的 run 取到了（解析器自检）", len(ap_runs) >= 6 and any("git commit" in b for b in ap_runs))
+check("review.yml 的 run 文本里一个 ${{ }} 表达式都没有（全走 env）", not [b for b in ap_runs if "${{" in b], [b[:80] for b in ap_runs if "${{" in b])
 check("四个表单输入都经 env 传给 set_take.py",
-      all(f"TAKE_{k.upper()}: ${{{{ inputs.{k} }}}}" in ap for k in ("date", "zh", "en", "action")) and "run: python scripts/set_take.py\n" in ap)
-check("提交信息不含用户文字（只用脚本输出的路径与操作）", 'git commit -m "审核 my_take：$DIGEST（$ACTION）"' in ap
-      and "DIGEST: ${{ steps.take.outputs.digest }}" in ap and "ACTION: ${{ steps.take.outputs.action }}" in ap)
+      all(f"TAKE_{k.upper()}: ${{{{ inputs.{k} }}}}" in ap for k in ("date", "zh", "en")) and "TAKE_ACTION: ${{ inputs.take_action }}" in ap and "run: python scripts/set_take.py\n" in ap)
+check("提交步骤从脚本输出取路径与操作", "DIGEST: ${{ steps.take.outputs.digest }}" in ap and "ACTION: ${{ steps.take.outputs.action }}" in ap)
 
-options = re.findall(r"^\s+- '([^']+)'\s*$", ap[ap.index("options:"):ap.index("date:")], re.M)
+options = re.findall(r"^\s+- '([^']+)'\s*$", ap[ap.index("take_action:"):ap.index("publish:")], re.M)
 check("表单的操作选项与脚本的 ACTION_LABELS 一一对应", sorted(options) == sorted(ST.ACTION_LABELS) and len(options) == 3, options)
 default = re.search(r"default: '([^']+)'\s*\n\s+options:", ap)
 check("表单默认操作是「只保存」（忘了选不会误发布）", default and ST.ACTION_LABELS.get(default.group(1)) == "save")
 check("zh / en / date 都非必填、默认空（留空 = 保留 / 最新一期）", ap.count("required: false") == 3 and ap.count("default: ''") == 3)
+check("发布字段默认「保持现状」，且选项与 publish_issue 的 PUBLISH_LABELS 一致",
+      re.search(r"publish:\n(?:.*\n){1,4}?\s+default: '保持现状'", ap) is not None
+      and sorted(re.findall(r"^\s+- '([^']+)'\s*$", ap[ap.index("publish:"):ap.index("date:")], re.M)) == sorted(__import__("publish_issue").PUBLISH_LABELS))
 
-check("不重新生成内容、不发邮件、不装 Chromium", "generate_brief" not in ap and "send_email" not in ap and "playwright" not in ap.lower())
+check("不重新生成内容、不装 Chromium；读者邮件只在本次刚发布时发", "generate_brief" not in ap and "playwright" not in ap.lower()
+      and "if: steps.pub.outputs.published_now == 'true'" in ap and ap.index("published_now == 'true'") < ap.index("send_email.py"))
 check("复用 republish 的重建步骤：微信（--keep-cover）/ 建站 / X thread", 'build_wechat.py "$DIGEST" --keep-cover' in ap
       and 'build_site.py "$DIGEST"' in ap and 'build_x_thread.py "$DIGEST"' in ap)
 check("顺序：先改 JSON，再重建，再提交，最后部署",
       ap.index("set_take.py") < ap.index("build_wechat.py") < ap.index("build_site.py") < ap.index("build_x_thread.py")
-      < ap.index("git commit") < ap.index("vercel deploy"))
+      < ap.index("git commit") < ap.index("vercel deploy") < ap.index("send_email.py")
+      and ap.index("set_take.py") < ap.index("publish_issue.py") < ap.index("build_wechat.py"))
 check("提交步骤沿用 republish 的写法（两行 git add + rebase 重试）", "git add data/digest_*.json site/\n" in ap
       and 'git add "data/x_thread_*.md" 2>/dev/null || true' in ap and "git pull --rebase --autostash && git push" in ap)
 check("有写仓库权限、部署非阻断", "contents: write" in ap and ap.count("continue-on-error: true") == 2)
+check("提交信息只用脚本输出（路径 / 操作 / 状态），不含用户文字", 'git commit -m "审核：$DIGEST（my_take=$ACTION · $STATUS）"' in ap
+      and "STATUS: ${{ steps.pub.outputs.status }}" in ap)
 def group(wf):
     m = re.search(r"^concurrency:\n\s+group:\s*(\S+)\n\s+cancel-in-progress:\s*(\w+)", wf, re.M)
     return m.groups() if m else None
-check("approve-take 与 republish 同一并发组、排队不取消", group(ap) == ("take-publish", "false") and group(WF["republish.yml"]) == ("take-publish", "false"))
+check("review 与 republish 同一并发组、排队不取消", group(ap) == ("take-publish", "false") and group(WF["republish.yml"]) == ("take-publish", "false"))
 check("每日出刊不进这个组（否则排队中的出刊可能被后来的审核任务取消）", "take-publish" not in WF["daily-ai.yml"])
-check("republish.yml 保留为手改 JSON 后的备用入口，并指向新入口", "workflow_dispatch" in WF["republish.yml"] and "approve-take.yml" in WF["republish.yml"])
+check("republish.yml 保留为手改 JSON 后的备用入口，并指向新入口", "workflow_dispatch" in WF["republish.yml"] and "review.yml" in WF["republish.yml"])
 check("每日出刊把草稿写进 Job Summary（手机上先看草稿再填表）", "set_take.py --show" in WF["daily-ai.yml"]
       and "TAKE_DATE: ${{ steps.gen.outputs.date }}" in WF["daily-ai.yml"])
 eo = WF["email-only.yml"]
@@ -331,13 +337,15 @@ check("email-only.yml 的 date 也改成经 env + 格式校验", "INPUT_DATE: ${
 print("10. 文档与入口说明")
 guide = io.open("部署指南.md", encoding="utf-8").read()
 sec = guide[guide.index("### 「我的判断」"):guide.index("### X thread")]
-check("部署指南「我的判断」一节介绍填表入口", "approve-take.yml" in sec and "手机" in sec and all(lbl in sec for lbl in ST.ACTION_LABELS))
+check("部署指南「我的判断」一节介绍填表入口", "review.yml" in sec and "手机" in sec and all(lbl in sec for lbl in ST.ACTION_LABELS))
+check("旧入口 approve-take.yml 已不存在、文档里也不再提", not os.path.exists(".github/workflows/approve-take.yml")
+      and "approve-take" not in guide and "approve-take" not in io.open("README.md", encoding="utf-8").read())
 check("…并保留 republish 作为手改 JSON 后的备用入口", "republish.yml" in sec and "备用" in sec)
 check("…说明留空规则与「改中文不填英文会清空英文」", "留空" in sec and "清空" in sec)
 check("…说明已批准/亲手改过的英文会保留，以及隔天审核要填日期", "保留" in sec and "请填上日期" in sec)
 check("…写的字数上限与 TAKE_MAX_CHARS 一致", f"上限 {DT.TAKE_MAX_CHARS} 字" in sec)
 readme = io.open("README.md", encoding="utf-8").read()
-check("README 文件表列出新脚本与新工作流", "`scripts/set_take.py`" in readme and "`.github/workflows/approve-take.yml`" in readme)
+check("README 文件表列出新脚本与新工作流", "`scripts/set_take.py`" in readme and "`.github/workflows/review.yml`" in readme)
 check("README 的 republish 一行标明是备用入口", re.search(r"republish\.yml`[^\n]*备用", readme) is not None)
 doc = ST.__doc__
 check("set_take.py 的 docstring 列出全部操作与参数", all(a in doc for a in ST.ACTIONS)

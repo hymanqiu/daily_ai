@@ -1,6 +1,6 @@
 name: AI内参日报 · 审核「我的判断」后重新发布
 
-# 备用入口：审核「我的判断」的常规做法是填表（approve-take.yml，手机可用），它会自己改 JSON 并重发。
+# 备用入口：审核与发布的常规做法是填表（review.yml，手机可用），它会自己改 JSON 并重建重发。
 # 本工作流留给「已经在 GitHub 网页上手改过 data/digest_<日期>.json」的情况（改 my_take 或别的字段）：
 # 它用现有 digest **不重新生成内容**，只重建网页 / 微信图文 / X thread 草稿并部署。
 # 不会重发邮件（要补发带判断的邮件，用「仅发邮件」工作流）。
@@ -15,7 +15,7 @@ on:
 permissions:
   contents: write
 
-# 与 approve-take.yml 同组排队，避免两个入口同时重建同一期后推送冲突。
+# 与 review.yml 同组排队，避免两个入口同时重建同一期后推送冲突。
 concurrency:
   group: take-publish
   cancel-in-progress: false
