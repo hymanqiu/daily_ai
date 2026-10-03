@@ -186,6 +186,15 @@ def summary_md(date, take, notes=(), heading="我的判断", digest=None):
     if isinstance(digest, dict):
         issue = "📝 草稿（不在归档，未发邮件）" if is_draft(digest) else "✅ 已发布"
         lines += [f"**本期**：{issue}" + (f" · [预览]({preview_url(digest)})" if preview_url(digest) else ""), ""]
+        pipe = digest.get("pipeline") if isinstance(digest.get("pipeline"), dict) else {}
+        if pipe:
+            lines += [f"**流水线 {pipe.get('version', '')}**：{pipe.get('items', '')} 条，{pipe.get('with_primary_text', 0)} 条的事实主要来自原文，"
+                      f"{pipe.get('primary_links', 0)} 条链到一手来源", ""]
+            for c in pipe.get("check_numbers") or []:
+                if isinstance(c, dict):
+                    lines.append(f"- ⚠️ 请核对数字：{normalize(c.get('title'))} → {'、'.join(str(n) for n in (c.get('numbers') or []))}")
+            if pipe.get("check_numbers"):
+                lines.append("")
     lines += [f"**判断**：{status_line(take)}", "",
              "**中文**", "", f"> {zh or '（空）'}", "",
              "**English**", "", f"> {en or '（空——英文页与英文 X thread 不显示判断）'}"]

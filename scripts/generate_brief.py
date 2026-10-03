@@ -37,7 +37,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PROMPTS = os.path.join(ROOT, "prompts")
-DATA = os.path.join(ROOT, "data")
+DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")   # 本地对比实验可换目录，不碰仓库里的 data/
 CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
 TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
 
@@ -77,6 +77,12 @@ def _fresh(ts, cutoff):
 # 只在 key 不存在时生效，空串会漏过去。CI 里 daily-ai.yml 直接写死 OPENAI_MODEL=gpt-6-sol；
 # 这里的默认值只在本地手动跑、没设 OPENAI_MODEL 时才会用到。
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6-sol"
+# 内容流水线：v1 = 一次调用归类改写（prompts/remix-digest.md）；v2 = 选题 → 读原文 → 逐条写作 → 汇编（pipeline_v2.py）。
+# v2 任何一段失败都自动回落 v1，保证当天不断更。
+PIPELINE = (os.environ.get("DAILY_AI_PIPELINE") or "v1").strip().lower()
+# 每篇简报喂给模型的正文长度。v1 一锅煮，输入太长会稀释每条的注意力，所以只给 4000；
+# v2 的选题阶段只挑不写，需要看全整篇（含排在后面的新闻和它们的原始链接），给 12000。
+NEWSLETTER_CHARS = int(os.environ.get("NEWSLETTER_CHARS") or ("12000" if PIPELINE == "v2" else "4000"))
 MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
 # 口播稿默认关闭：音频/视频步骤已暂停，没人消费这份稿子，白花一次长输出 + 一次扩写调用。
 # 恢复配音/视频时设 DAILY_AI_NARRATION=1（并取消 daily-ai.yml 里对应步骤的注释）。
@@ -171,7 +177,7 @@ def fetch_source2_text():
     for n in data.get("newsletters", []):
         parts.append(f"\n## NEWSLETTER: {n.get('name')}")
         for it in n.get("items", []):
-            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:4000]}")
+            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:NEWSLETTER_CHARS]}")
     if data.get("errors"):
         parts.append(f"[source2 部分源失败(忽略): {data['errors']}]")
     return "\n".join(parts)
@@ -522,6 +528,12 @@ def main():
           f"（{len(video_updates)} 个新视频，其中 {sum(1 for v in video_updates if v['has_transcript'])} 个取到字幕）")
 
     rp = remix_prompt(today, src1, src2, src3)
+    if dry and PIPELINE == "v2":
+        import pipeline_v2
+        sp = pipeline_v2.select_prompt(today, src1, src2, src3, pipeline_v2.previous_items(DATA, today))
+        with open("/tmp/daily_ai_select_prompt.txt", "w", encoding="utf-8") as f:
+            f.write(sp)
+        print(f"[dry-run] v2 选题 prompt（{len(sp)} 字）→ /tmp/daily_ai_select_prompt.txt")
     if dry:
         os.makedirs("/tmp", exist_ok=True)
         with open("/tmp/daily_ai_remix_prompt.txt", "w", encoding="utf-8") as f:
@@ -534,11 +546,20 @@ def main():
         print("错误：未设置 OPENAI_API_KEY", file=sys.stderr)
         sys.exit(1)
 
-    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
+    digest = None
+    if PIPELINE == "v2":
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 内容流水线 v2：选题 → 读原文 → 逐条写作 → 汇编（{MODEL}）…")
+        try:
+            import pipeline_v2
+            digest = pipeline_v2.run(today, src1, src2, src3, llm=call_openai, data_dir=DATA)
+        except Exception as e:  # v2 是增强，不是单点：失败就走老路，当天照常出刊
+            print(f"  v2 流水线失败，回落到 v1（一次调用归类改写）：{e}", file=sys.stderr)
+            digest = None
+    if digest is None:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
     # LLM 偶尔吐出轻微不合法的 JSON（漏逗号等）。解析失败就重新生成，最多 3 次——
     # 别让一次偶发的格式抖动毁掉整期（这正是 06-25 那次失败的原因）。
-    digest = None
-    for attempt in range(3):
+    for attempt in range(3 if digest is None else 0):
         try:
             digest = extract_json(call_openai(rp, label=f"remix(第{attempt + 1}次)"))
             break

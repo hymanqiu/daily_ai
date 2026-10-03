@@ -69,6 +69,18 @@ def render(digest, site_base):
                      f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b8862f;font-weight:bold;">我的判断 · {esc(take_state)}</div>'
                      f'<p style="margin:8px 0 0;font-size:15px;line-height:1.8;color:#2b2722;">{esc(zh) or "（空）"}</p>'
                      f'<p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.7;color:#4a463f;">{esc(en) or "（no English）"}</p></div>')
+    pipe = digest.get("pipeline") if isinstance(digest.get("pipeline"), dict) else {}
+    quality_html = ""
+    if pipe:
+        checks = "".join(f'<li>{esc(c.get("title"))}：{esc("、".join(c.get("numbers") or []))}</li>'
+                         for c in (pipe.get("check_numbers") or []) if isinstance(c, dict))
+        quality_html = (f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a463f;'
+                        f'background:#f3efe6;border-radius:8px;padding:10px 14px;margin:14px 0 0;">'
+                        f'流水线 {esc(pipe.get("version", ""))}：{esc(pipe.get("items", ""))} 条，'
+                        f'其中 {esc(pipe.get("with_primary_text", 0))} 条的事实主要来自抓到的原文，'
+                        f'{esc(pipe.get("primary_links", 0))} 条链到一手来源。'
+                        + (f'<br><b>请核对这些数字</b>（在原文和素材里都没按字面找到，可能是单位换算，也可能写错了）：<ul style="margin:6px 0 0 18px;padding:0;">{checks}</ul>' if checks else "")
+                        + "</div>")
     subject = f"[待审核] AI内参日报 · {int(m)}月{int(d)}日 · {headline}"
     body = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
@@ -80,6 +92,7 @@ def render(digest, site_base):
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#6f675c;margin:0 0 16px;">{esc(digest["date"])} · {n_items} 条 · {len(digest.get("themes", []))} 个专题</p>
       <p style="font-size:15px;line-height:1.8;color:#2b2722;margin:0 0 6px;">{esc(tldr)}</p>
       {take_html}
+      {quality_html}
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 0;"><tr>
         {btn(preview, "预览全文 →", "#1c2b3a")}{btn(form, "审核与发布（表单）", "#3b5bdb")}{btn(edit, "改 JSON", "#6f675c")}
       </tr></table>

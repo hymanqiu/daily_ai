@@ -62,16 +62,43 @@ def fetch(url, timeout=25):
     return raw.decode(enc, errors="replace")
 
 
-def strip_html(s):
+# 每篇简报正文的截断长度。保留原始链接后正文变长，上限从 9000 放到 14000，避免排在后面的新闻被截掉。
+CONTENT_MAX = 14000
+
+_LINK_NOISE = re.compile(r"(subscribe|unsubscribe|/account|/signup|sign[-_]?in|login|utm_campaign=subscribe|"
+                         r"mailto:|/sponsor|advertis|\.(png|jpe?g|gif|webp|svg)(\?|$))", re.I)
+
+
+def _clean_link(u):
+    """去掉 utm_* 之类的跟踪参数；噪音链接（订阅/登录/图片/广告位）返回空。"""
+    u = html.unescape(u or "").strip()
+    if not u.startswith(("http://", "https://")) or _LINK_NOISE.search(u):
+        return ""
+    u = re.sub(r"([?&])(utm_[a-z_]+|ref|r|_bhlid|source|publication_id|post_id|isFreemail|triedRedirect)=[^&#]*", r"\1", u)
+    return re.sub(r"[?&]+$", "", re.sub(r"\?&+", "?", re.sub(r"&&+", "&", u)))
+
+
+def strip_html(s, keep_links=False):
     """HTML → 可读纯文本：去 script/style、转段落为换行、去标签、反转义、收紧空白。
 
     先 unescape 一次：有些 feed 的正文是「实体转义过的 HTML」（&lt;p&gt; 而非 <p>），
     不先还原成真标签就会把 <p> 当文本留下来。还原后再去标签，最后再 unescape 一次清掉
     文本里残留的 &amp; 等实体。
+
+    keep_links=True 时把 <a href="U">文字</a> 写成「文字 [U]」：简报里每条新闻旁边的原始链接
+    （公司公告、GitHub、论文）正是「读原文」要用的一手来源，去标签时一并丢掉就再也找不回来了。
     """
     s = s or ""
     s = html.unescape(s)
     s = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", s)
+    if keep_links:
+        def _a(m):
+            link, text = _clean_link(m.group(1)), re.sub(r"<[^>]+>", " ", m.group(2))
+            text = " ".join(text.split())
+            if not link or not text:
+                return " " + text + " "
+            return f" {text} [{link}] " if text != link else f" {link} "
+        s = re.sub(r'(?is)<a\b[^>]*?\bhref="([^"]+)"[^>]*>(.*?)</a>', _a, s)
     s = re.sub(r"(?i)</(p|div|li|h[1-6]|tr|figure|section)>", "\n", s)
     s = re.sub(r"(?i)<br\s*/?>", "\n", s)
     s = re.sub(r"<[^>]+>", " ", s)
@@ -140,9 +167,9 @@ def parse_feed(xml, max_items, max_age_hours=None, now=None):
             if dt is not None and dt < cutoff:
                 continue                   # 太旧，跳过；解析失败(dt is None)则保留
         content_raw = tag("content:encoded") or tag("content") or tag("description") or tag("summary")
-        content = strip_html(content_raw)
-        if len(content) > 9000:
-            content = content[:9000] + " …[截断]"
+        content = strip_html(content_raw, keep_links=True)
+        if len(content) > CONTENT_MAX:
+            content = content[:CONTENT_MAX] + " …[截断]"
         items.append({"title": title, "url": link, "published": published, "content": content})
     return items
 
@@ -176,9 +203,9 @@ def fetch_beehiiv_web(src, max_items, max_age_hours=None):
             continue
         # 取 <article> 或 <main>，否则整页
         m = re.search(r"(?is)<article\b.*?</article>", page) or re.search(r"(?is)<main\b.*?</main>", page)
-        body = strip_html(m.group(0) if m else page)
-        if len(body) > 9000:
-            body = body[:9000] + " …[截断]"
+        body = strip_html(m.group(0) if m else page, keep_links=True)
+        if len(body) > CONTENT_MAX:
+            body = body[:CONTENT_MAX] + " …[截断]"
         items.append({"title": slug.replace("-", " "), "url": base.rstrip("/") + "/" + slug,
                       "published": "", "content": body})
     return items
