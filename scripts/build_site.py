@@ -248,7 +248,6 @@ UI = {
         "tldr_css_label": "今日速读",
         "tldr_h2": "今日一句话",
         "sources_prefix": "来源 · ",
-        "format_meta": "形式 · <b>专题归类 + 单人口播</b>",
         "back": "← 返回历史归档",
         "lang_switch": "English",           # 指向另一语言的链接文字
         "read_more": "读原文 →",
@@ -267,7 +266,7 @@ UI = {
         "index_title": "AI内参日报 · 历史归档",
         "index_h1": "AI内参日报 · 历史归档",
         "index_intro": ("每天一份 AI 圈要闻：来自顶尖 builder 的 X 动态、AI 播客，以及 AINews / "
-                        "Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写，并配一段单人口播。"
+                        "Latent Space / AI Valley 等订阅简报，自动按专题归类、通俗改写。"
                         "下方按日期收录全部历史，点击任意一天查看当日完整内容。"),
         "index_meta": "共 {count} 期 · 最近更新 {updated}",
         "index_footer": "AI内参日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准",
@@ -288,7 +287,6 @@ UI = {
         "tldr_css_label": "TODAY IN BRIEF",
         "tldr_h2": "In one paragraph",
         "sources_prefix": "Sources · ",
-        "format_meta": "Format · <b>Themed digest</b>",
         "back": "← Back to archive",
         "lang_switch": "中文",
         "read_more": "Read original →",
@@ -713,7 +711,6 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
     <div class="mast-meta">
       <span><b>{esc(date_disp)}</b> {esc(wd)}</span>
       <span>{esc(ui["sources_prefix"])}{sources_note}</span>
-      <span>{ui["format_meta"]}</span>
     </div>
   </header>
   <div class="disclaimer">{ui["disclaimer"]}</div>
