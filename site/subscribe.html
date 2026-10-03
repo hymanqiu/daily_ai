@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="每天替你读完 AI 圈的英文一手信源：原文、公告、当事人的话。">
+<link rel="canonical" href="https://daily-ai-zeta.vercel.app/subscribe.html">
+<link rel="alternate" hreflang="zh" href="https://daily-ai-zeta.vercel.app/subscribe.html">
+<link rel="alternate" hreflang="en" href="https://daily-ai-zeta.vercel.app/subscribe.en.html">
+<link rel="alternate" type="application/rss+xml" title="一手 AI 日报" href="https://daily-ai-zeta.vercel.app/feed.xml">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="订阅 一手 AI 日报">
+<meta property="og:description" content="每天替你读完 AI 圈的英文一手信源：原文、公告、当事人的话。">
+<meta property="og:image" content="https://daily-ai-zeta.vercel.app/og_default.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>订阅 一手 AI 日报</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{--ink:#14110f;--paper:#f7f4ee;--paper-deep:#efe9df;--accent:#3b5bdb;--gold:#b8862f;--rule:#d8d0c2;--muted:#6f675c;--navy:#1c2b3a;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 26px 90px;}
+  .topbar{max-width:1080px;margin:0 auto;padding:16px 26px 0;font-family:'Spline Sans Mono',monospace;font-size:12.5px;text-align:right;}
+  .topbar a{color:var(--accent);text-decoration:none;} .topbar a:hover{text-decoration:underline;}
+  header.mast{border-bottom:3px double var(--ink);padding:40px 0 20px;margin-bottom:10px;}
+  .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  h1{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(30px,5vw,46px);margin:8px 0 12px;letter-spacing:-.5px;}
+  .intro{color:var(--muted);font-size:14.5px;max-width:60ch;margin:0;}
+  .meta{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--rule);padding-top:12px;}
+  section.month{margin:34px 0 0;}
+  section.month>h2{font-family:'Spline Sans Mono',monospace;font-size:22px;color:var(--ink);margin:0 0 12px;border-bottom:1px solid var(--rule);padding-bottom:6px;}
+  ul.list{list-style:none;margin:0;padding:0;}
+  ul.list li{margin:0 0 10px;}
+  ul.list a{display:block;text-decoration:none;color:inherit;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--navy);border-radius:10px;padding:14px 18px;transition:border-color .15s,transform .15s;}
+  ul.list a:hover{border-left-color:var(--gold);transform:translateX(2px);}
+  .d{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:700;color:var(--gold);}
+  .au{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--accent);margin-left:8px;}
+  .t{display:block;font-family:'Noto Serif SC',serif;font-size:18px;font-weight:700;margin:3px 0 5px;line-height:1.35;}
+  .s{display:block;font-size:13.5px;color:#55504a;line-height:1.6;}
+  .empty{color:var(--muted);margin:40px 0;font-size:15px;}
+  .subscribe{margin:22px 0 0;padding:16px 20px;background:var(--paper-deep);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;}
+  .subscribe .st{flex:1 1 240px;font-size:14px;color:#4a463f;} .subscribe .st b{font-family:'Noto Serif SC',serif;font-size:16px;color:var(--ink);}
+  .subscribe a.btn{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:8px;}
+  .subscribe a.primary{background:var(--navy);color:#fff;} .subscribe a.ghost{border:1.5px solid var(--navy);color:var(--navy);}
+  footer{margin-top:54px;padding-top:18px;border-top:3px double var(--ink);font-size:12px;color:var(--muted);font-family:'Spline Sans Mono',monospace;line-height:1.7;}
+
+  .hero{padding:54px 0 8px;} .hero .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .hero h1{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(34px,6vw,54px);margin:10px 0 12px;letter-spacing:-.5px;line-height:1.2;}
+  .hero p.lede{font-size:17px;color:#4a463f;max-width:56ch;margin:0;}
+  ul.points{list-style:none;margin:26px 0 0;padding:0;max-width:60ch;} ul.points li{position:relative;padding:0 0 12px 26px;font-size:15.5px;color:#2b2722;}
+  ul.points li:before{content:"";position:absolute;left:0;top:.75em;width:14px;height:4px;border-radius:4px;background:var(--gold);}
+  form.signup{margin:26px 0 8px;display:flex;flex-wrap:wrap;gap:10px;max-width:520px;}
+  form.signup input[type=email]{flex:1 1 240px;font:inherit;font-size:16px;padding:13px 16px;border:1.5px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);}
+  form.signup input[type=email]:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  form.signup button{font-family:'Spline Sans Mono',monospace;font-size:14px;font-weight:700;padding:13px 26px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;}
+  .fine{font-size:12.5px;color:var(--muted);max-width:60ch;margin:6px 0 0;} .soon{background:var(--paper-deep);border-radius:10px;padding:14px 18px;font-size:14.5px;color:#4a463f;max-width:60ch;margin:26px 0 0;}
+  .alt{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px;} .alt a{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:8px;border:1.5px solid var(--navy);color:var(--navy);}
+  h2.recent{font-family:'Spline Sans Mono',monospace;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:44px 0 12px;border-top:1px solid var(--rule);padding-top:22px;}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="subscribe.en.html">English</a> · <a href="index.html">← 返回全部日报</a></div>
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker">一手 AI</div>
+    <h1>不读二手</h1>
+    <p class="lede">每天替你读完 AI 圈的英文一手信源：原文、公告、当事人的话。</p>
+    <ul class="points"><li>每天一封，5 分钟读完当天 AI 圈真正重要的 6~9 件事</li><li>读原文再写：每条都链到一手来源，不是转述的转述</li><li>作者署名的「我的判断」：在企业里落地过 AI 的人怎么看今天的事</li></ul>
+    <div class="soon">邮件订阅即将开放。现在可以先用 RSS 订阅。</div>
+    <div class="alt"><a href="feed.xml">RSS 订阅</a></div>
+  </section>
+  <h2 class="recent">最近几期</h2><ul class="list"><li><a href="digests/digest_2026-10-02.html"><span class="d">2026-10-02</span><span class="t">AI 从发布新模型，走向让智能体长期工作</span></a></li><li><a href="digests/digest_2026-10-01.html"><span class="d">2026-10-01</span><span class="t">模型比拼之外，AI 代理开始争夺工作入口</span></a></li><li><a href="digests/digest_2026-09-30.html"><span class="d">2026-09-30</span><span class="t">AI 助手开始接手长期任务，速度、成本与权限边界同时成为焦点</span></a></li></ul>
+  <footer>一手 AI 日报 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
