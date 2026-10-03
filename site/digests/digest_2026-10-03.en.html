@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Today&#x27;s theme is AI that keeps working on tasks: OpenAI showcased Dots, Pi updated how its agents run, and Claude expanded its workflows for small businesses. Gemini 4 Argon and GPT-6.1 Sol continue t">
+<link rel="canonical" href="https://daily-ai-zeta.vercel.app/digests/digest_2026-10-03.en.html">
+<link rel="alternate" hreflang="zh" href="https://daily-ai-zeta.vercel.app/digests/digest_2026-10-03.html">
+<link rel="alternate" hreflang="en" href="https://daily-ai-zeta.vercel.app/digests/digest_2026-10-03.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://daily-ai-zeta.vercel.app/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AI Moves Beyond New Model Launches Toward Assistants That Keep Working">
+<meta property="og:description" content="Today&#x27;s theme is AI that keeps working on tasks: OpenAI showcased Dots, Pi updated how its agents run, and Claude expanded its workflows for small businesses. Gemini 4 Argon and GP">
+<meta property="og:url" content="https://daily-ai-zeta.vercel.app/digests/digest_2026-10-03.en.html">
+<meta property="og:image" content="https://daily-ai-zeta.vercel.app/wechat/2026-10-03/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 3, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-03.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · AI Daily</div>
+    <h1 class="title">AI Moves Beyond New Model Launches Toward Assistants That Keep Working<span class="sub">Dots, Pi and enterprise workflows are exploring how AI can fit into everyday work, while real-time video AI raises new challenges for identity verification.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 3, 2026</b> Saturday</span>
+      <span>Sources · follow-builders · AINews (Latent Space column) · Latent Space · AI Valley</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p><span class="hl">Today&#x27;s theme is AI that keeps working on tasks</span>: OpenAI showcased Dots, Pi updated how its agents run, and Claude expanded its workflows for small businesses. Gemini 4 Argon and GPT-6.1 Sol continue to drive competition on model capabilities and the cost of using them. Airbnb shared how it uses AI in product development and customer support. <span class="hl-d">Tavus&#x27;s real-time video model also makes it more urgent to determine who is on the other end of a video call</span>.</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents and Workflows</h2><div class="sec-rule"></div><p class="sec-lead">The focus is shifting from getting AI to answer questions to having it take on tasks, retain progress and work with people.</p><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">OpenAI Showcases Dots, AI Assistants That Keep Working</span><span class="tagchip">Product</span></div><p>In its DevDay roundup, AI Valley described Dots as having their own cloud computers and browsers, allowing them to take on tasks and bring in a person when needed. Sam Altman also wrote that he likes how his dot gradually adapts to the way he works and handles things he does not want to do. That is his personal experience, not proof of a general outcome.</p><a class="more" href="https://www.theaivalley.com/p/ai-is-now-super-intelligence" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">Pi 1.0 and Pi Durable Update How Agents Run</span><span class="tagchip">Developer tools</span></div><p>AINews covered Pi 1.0 updates, including tool loading, and Pi Durable, which moves state components outside the running process. Pi Durable records execution steps as checkpoints so a task can resume from its last saved state after a process fails or restarts. It also supports parallel conversations and lets multiple people view and adjust the same agent.</p><a class="more" href="https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Garry Tan Demonstrates Capy&#x27;s Cross-Session Coordination</span><span class="tagchip">In practice</span></div><p>Garry Tan shared an experience with Capy: a fix started by a collaborator was able to avoid work he was already handling in other Capy sessions. He described Capy as an “always-on standup” for agents. This is a personal account, not evidence that every team would see the same result.</p><a class="more" href="https://x.com/garrytan/status/2106092289173213444" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: These updates point to the same question: once AI takes on a task, how does it retain progress, coordinate with other tasks and hand work back to a person when needed? Dots emphasizes the experience of an assistant that keeps working, Pi Durable addresses interruptions and state preservation, and the Capy example involves collaboration across people and sessions. Whether an agent is useful increasingly depends on mechanisms beyond the model itself.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>Models and Launches</h2><div class="sec-rule"></div><p class="sec-lead">Discussion of new models is about more than capability; it also covers efficiency and contested claims about real-world use.</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">Google Launches Gemini 4 Argon</span><span class="tagchip">Launch</span></div><p>Both AINews and AI Valley covered Google&#x27;s Gemini 4 Argon. AI Valley described it as a new model for long-running coding, knowledge work and cybersecurity tasks; AINews also noted a Google developer&#x27;s explanation of its training approach and internal uses. AINews cautioned that criticism of its coding performance and the responses to that criticism remain disputed, so neither side&#x27;s account alone settles the matter.</p><a class="more" href="https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">GPT-6.1 Sol Update Focuses on Efficiency in Use</span><span class="tagchip">Model</span></div><p>Both AINews and AI Valley covered GPT-6.1 Sol. Citing Artificial Analysis, AINews said that under its specified test conditions, Sol&#x27;s cost per completed Intelligence Index task was lower than GPT-6 Sol&#x27;s. The report linked the difference to the number of interaction rounds and the cost of reading from cache. This comparison applies to those test conditions; it does not mean Sol is cheaper for every task.</p><a class="more" href="https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: After a model launches, the question is expanding from “Can it complete the task?” to “How many rounds does it take, and what does it cost?” The Sol cost comparison offers one way to examine that question. The debate over Argon&#x27;s coding ability is also a reminder that a provider&#x27;s description, test results and hands-on experience may not align.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏢</span>Enterprise Adoption</h2><div class="sec-rule"></div><p class="sec-lead">Companies are putting AI into existing processes, rather than simply giving employees another chat window.</p><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Airbnb CTO Shares How the Company Uses AI in Development and Customer Support</span><span class="tagchip">Application</span></div><p>Airbnb CTO Ahmad Al-Dahle told Latent Space that the company&#x27;s product, design and engineering teams collaborate more directly around prototypes and code, rather than passing large amounts of documentation from one team to the next. He said AI writes about 60% of Airbnb&#x27;s code and independently resolves about half of its customer support tickets. Those figures come from a company executive. The company still provides human assistance for issues such as safety.</p><a class="more" href="https://www.latent.space/p/airbnb" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Expands Workflows and Integrations for Small Businesses</span><span class="tagchip">Product</span></div><p>According to Claude&#x27;s official blog, Claude for Small Business now includes 43 workflows and 27 new integrations with tools commonly used by small businesses, including Shopify, Stripe and Zoom. The update extends its uses beyond back-office work to lead generation, responding to inquiries and drafting proposals. Figures such as installation counts in the blog are company-reported.</p><a class="more" href="https://claude.com/blog/claude-for-small-business-launches-new-workflows-integrations-and-training-programs" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Airbnb&#x27;s example focuses on changing how teams develop products, while Claude&#x27;s update focuses on connecting ready-made workflows to tools businesses already use. Both show that adopting AI involves more than adding a model: how processes fit together, and which tasks require a person, also shape what it can accomplish.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>Safety and Trust</h2><div class="sec-rule"></div><p class="sec-lead">As video AI becomes more lifelike, judging who is on a call cannot rely on intuition alone.</p><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">Tavus Releases Results From a Small Test of Its Real-Time Video Model Griffin</span><span class="tagchip">Risk</span></div><p>AI Valley reported that Tavus&#x27;s Griffin can watch, listen, speak and respond during a real-time video call. The report cited a 54-person test conducted by Tavus: after a one-minute blind-test call, 48% of participants took Griffin-Lite for a real person. The sample was small and the company ran the test, so the result cannot be generalized to all video-call settings. The report also said Griffin-Lite is currently available only to trusted testers.</p><a class="more" href="https://www.theaivalley.com/p/warn-your-family-about-this-ai" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: What makes this test noteworthy is not just whether the model can imitate a person, but whether familiar ways of judging identity on a video call may be challenged. The available figures, however, come from a small test run by the vendor. More evidence is needed on performance in real-world settings and on how disclosure mechanisms would work.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">AI agent</div><div class="d">An AI system that can use tools, carry out multistep tasks and hand work off to a person along the way.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Checkpoint</div><div class="d">A record of how far a task has progressed, allowing it to resume from a saved state after an interruption.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Blind test</div><div class="d">A test in which participants do not know beforehand whether the person they are calling is human or AI.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How Pi Durable&#x27;s interruption recovery and multi-person collaboration perform in real projects.</li><li>Whether more independently verifiable test evidence emerges in the debate over Gemini 4 Argon&#x27;s coding performance.</li><li>How identity disclosure and verification will be put into practice as access to real-time video AI expands.</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>A daily AI brief, straight to your inbox</b><br>First-hand posts from top builders, explained in plain language — every item links to its source.</div><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 3, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

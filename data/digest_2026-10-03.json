@@ -1,0 +1,185 @@
+{
+  "date": "2026-10-03",
+  "edition": "",
+  "headline": "AI 从发布新模型，走向能持续做事的助手",
+  "subhead": "Dots、Pi 和企业工作流都在探索如何让 AI 融入日常工作；实时视频 AI 则带来新的身份核验难题。",
+  "tldr": "<span class='hl'>今天的主线是让 AI 持续做事</span>：OpenAI 展示了 Dots，Pi 更新了代理运行能力，Claude 则扩展了面向小企业的工作流。Gemini 4 Argon 和 GPT-6.1 Sol 继续推动模型能力与使用成本的竞争。Airbnb 分享了把 AI 用于产品开发和客服的实践。<span class='hl-d'>Tavus 的实时视频模型也让视频通话中的身份辨别成为更迫切的问题</span>。",
+  "sources_note": "follow-builders · AINews（Latent Space 专栏） · Latent Space · AI Valley",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "智能体与工作流",
+      "lead": "焦点正从让 AI 回答问题，转向让它接手任务、记住进度并与人协作。",
+      "items": [
+        {
+          "title": "OpenAI 展示持续运行的 AI 助手 Dots",
+          "summary": "AI Valley 在 DevDay 汇总中介绍了 Dots：它们拥有各自的云端电脑和浏览器，可以接手任务并在需要时请人介入。Sam Altman 也发文称，自己喜欢 dot 能逐渐适应其工作方式，并处理他不愿做的事；这是他的个人使用感受，而非普遍效果的证明。",
+          "source": "AI Valley",
+          "url": "https://www.theaivalley.com/p/ai-is-now-super-intelligence",
+          "tag": "产品",
+          "title_en": "OpenAI Showcases Dots, AI Assistants That Keep Working",
+          "summary_en": "In its DevDay roundup, AI Valley described Dots as having their own cloud computers and browsers, allowing them to take on tasks and bring in a person when needed. Sam Altman also wrote that he likes how his dot gradually adapts to the way he works and handles things he does not want to do. That is his personal experience, not proof of a general outcome.",
+          "tag_en": "Product"
+        },
+        {
+          "title": "Pi 1.0 与 Pi Durable 更新代理的运行方式",
+          "summary": "AINews 介绍了 Pi 1.0 的工具加载等更新，以及将状态组件外置的 Pi Durable。后者把执行步骤记录为检查点，使进程失败或重启后能够从上次状态继续；它也支持并行对话与多人查看、调整同一个代理。",
+          "source": "AINews",
+          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
+          "tag": "开发工具",
+          "title_en": "Pi 1.0 and Pi Durable Update How Agents Run",
+          "summary_en": "AINews covered Pi 1.0 updates, including tool loading, and Pi Durable, which moves state components outside the running process. Pi Durable records execution steps as checkpoints so a task can resume from its last saved state after a process fails or restarts. It also supports parallel conversations and lets multiple people view and adjust the same agent.",
+          "tag_en": "Developer tools"
+        },
+        {
+          "title": "Garry Tan 展示 Capy 的跨会话协调",
+          "summary": "Garry Tan 分享了一次 Capy 使用经历：一位协作者启动的修复任务，能够避开他已在其他 Capy 会话中处理的工作。他把 Capy 形容为代理的“全天候站会”；这是一则个人体验，不能据此断定所有团队都能获得同样效果。",
+          "source": "X",
+          "url": "https://x.com/garrytan/status/2106092289173213444",
+          "tag": "实践",
+          "title_en": "Garry Tan Demonstrates Capy's Cross-Session Coordination",
+          "summary_en": "Garry Tan shared an experience with Capy: a fix started by a collaborator was able to avoid work he was already handling in other Capy sessions. He described Capy as an “always-on standup” for agents. This is a personal account, not evidence that every team would see the same result.",
+          "tag_en": "In practice"
+        }
+      ],
+      "analysis": "🔍 深度解读：这些更新指向同一道题：AI 接下任务后，怎样保留进度、协调其他任务，并在必要时交还给人。Dots 强调持续工作的产品体验，Pi Durable 处理运行中断与状态保存，Capy 的案例则涉及多人、多会话协作。代理是否好用，越来越取决于这些模型之外的工作机制。",
+      "title_en": "Agents and Workflows",
+      "lead_en": "The focus is shifting from getting AI to answer questions to having it take on tasks, retain progress and work with people.",
+      "analysis_en": "🔍 Analysis: These updates point to the same question: once AI takes on a task, how does it retain progress, coordinate with other tasks and hand work back to a person when needed? Dots emphasizes the experience of an assistant that keeps working, Pi Durable addresses interruptions and state preservation, and the Capy example involves collaboration across people and sessions. Whether an agent is useful increasingly depends on mechanisms beyond the model itself."
+    },
+    {
+      "emoji": "🚀",
+      "title": "模型与发布",
+      "lead": "新模型的讨论不仅围绕能力，也围绕实际使用时的效率和争议。",
+      "items": [
+        {
+          "title": "Google 发布 Gemini 4 Argon",
+          "summary": "AINews 与 AI Valley 都提到 Google 的 Gemini 4 Argon。AI Valley 将其介绍为面向长时间编程、知识工作和网络安全任务的新模型；AINews 则提到 Google 开发者对训练方式和内部用途的说明。同时，AINews 提醒，关于其编程表现的批评与反驳仍有争议，不能仅凭单方说法下结论。",
+          "source": "AINews",
+          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
+          "tag": "发布",
+          "title_en": "Google Launches Gemini 4 Argon",
+          "summary_en": "Both AINews and AI Valley covered Google's Gemini 4 Argon. AI Valley described it as a new model for long-running coding, knowledge work and cybersecurity tasks; AINews also noted a Google developer's explanation of its training approach and internal uses. AINews cautioned that criticism of its coding performance and the responses to that criticism remain disputed, so neither side's account alone settles the matter.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "GPT-6.1 Sol 的更新聚焦使用效率",
+          "summary": "AINews 与 AI Valley 都介绍了 GPT-6.1 Sol。AINews 引述 Artificial Analysis 的结果称，在其指定测试条件下，Sol 完成每项 Intelligence Index 任务的成本低于 GPT-6 Sol；报道把差异与交互轮次和缓存读取成本联系起来。这是特定测试口径下的比较，不等于所有任务都更便宜。",
+          "source": "AINews",
+          "url": "https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc",
+          "tag": "模型",
+          "title_en": "GPT-6.1 Sol Update Focuses on Efficiency in Use",
+          "summary_en": "Both AINews and AI Valley covered GPT-6.1 Sol. Citing Artificial Analysis, AINews said that under its specified test conditions, Sol's cost per completed Intelligence Index task was lower than GPT-6 Sol's. The report linked the difference to the number of interaction rounds and the cost of reading from cache. This comparison applies to those test conditions; it does not mean Sol is cheaper for every task.",
+          "tag_en": "Model"
+        }
+      ],
+      "analysis": "🔍 深度解读：模型发布后的问题，正从“能不能完成任务”延伸到“完成一次任务要经历多少轮、花费多少”。Sol 的成本比较提供了一个观察角度；Argon 的编程能力争议则提醒读者，发布方描述、测试结果与实际使用体验未必一致。",
+      "title_en": "Models and Launches",
+      "lead_en": "Discussion of new models is about more than capability; it also covers efficiency and contested claims about real-world use.",
+      "analysis_en": "🔍 Analysis: After a model launches, the question is expanding from “Can it complete the task?” to “How many rounds does it take, and what does it cost?” The Sol cost comparison offers one way to examine that question. The debate over Argon's coding ability is also a reminder that a provider's description, test results and hands-on experience may not align."
+    },
+    {
+      "emoji": "🏢",
+      "title": "企业落地",
+      "lead": "企业正在把 AI 放进既有流程，而不只是给员工增加一个聊天窗口。",
+      "items": [
+        {
+          "title": "Airbnb CTO 分享内部开发与客服中的 AI 实践",
+          "summary": "Airbnb CTO Ahmad Al-Dahle 告诉 Latent Space，公司让产品、设计和工程团队更直接地围绕原型与代码协作，而不是依次传递大量文档。他称，Airbnb 约 60% 的代码由 AI 编写，约一半客服工单由 AI 独立解决；这些数字来自公司高管的表述。对于安全等问题，公司仍会保留人工协助。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/airbnb",
+          "tag": "应用",
+          "title_en": "Airbnb CTO Shares How the Company Uses AI in Development and Customer Support",
+          "summary_en": "Airbnb CTO Ahmad Al-Dahle told Latent Space that the company's product, design and engineering teams collaborate more directly around prototypes and code, rather than passing large amounts of documentation from one team to the next. He said AI writes about 60% of Airbnb's code and independently resolves about half of its customer support tickets. Those figures come from a company executive. The company still provides human assistance for issues such as safety.",
+          "tag_en": "Application"
+        },
+        {
+          "title": "Claude 扩展面向小企业的工作流与集成",
+          "summary": "Claude 官方博客称，Claude for Small Business 现包含 43 个工作流，并新增 27 项与小企业常用工具的集成，包括 Shopify、Stripe 和 Zoom。更新把用途从后台事务扩展到潜在客户开发、回复咨询和撰写方案等工作；博客所列安装量等数据属于公司自行披露。",
+          "source": "Blog",
+          "url": "https://claude.com/blog/claude-for-small-business-launches-new-workflows-integrations-and-training-programs",
+          "tag": "产品",
+          "title_en": "Claude Expands Workflows and Integrations for Small Businesses",
+          "summary_en": "According to Claude's official blog, Claude for Small Business now includes 43 workflows and 27 new integrations with tools commonly used by small businesses, including Shopify, Stripe and Zoom. The update extends its uses beyond back-office work to lead generation, responding to inquiries and drafting proposals. Figures such as installation counts in the blog are company-reported.",
+          "tag_en": "Product"
+        }
+      ],
+      "analysis": "🔍 深度解读：Airbnb 的案例侧重改变团队怎样开发产品，Claude 的更新则侧重把现成工作流接入企业已用的工具。两者都说明，AI 落地不只是接入模型：流程如何衔接、哪些任务需要人工处理，同样决定它能发挥什么作用。",
+      "title_en": "Enterprise Adoption",
+      "lead_en": "Companies are putting AI into existing processes, rather than simply giving employees another chat window.",
+      "analysis_en": "🔍 Analysis: Airbnb's example focuses on changing how teams develop products, while Claude's update focuses on connecting ready-made workflows to tools businesses already use. Both show that adopting AI involves more than adding a model: how processes fit together, and which tasks require a person, also shape what it can accomplish."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "安全与信任",
+      "lead": "视频 AI 越像真人，通话中的身份判断就越不能只靠直觉。",
+      "items": [
+        {
+          "title": "Tavus 公布实时视频模型 Griffin 的小规模测试",
+          "summary": "AI Valley 报道，Tavus 的 Griffin 能在实时视频通话中同时处理观看、聆听、说话和回应。报道援引 Tavus 自行开展的一项 54 人测试：一分钟盲测通话后，48% 的参与者把 Griffin-Lite 当成真人。样本较小且测试由公司开展，这个结果不能直接推广到所有视频通话场景；报道还称 Griffin-Lite 目前仅向受信任的测试者开放。",
+          "source": "AI Valley",
+          "url": "https://www.theaivalley.com/p/warn-your-family-about-this-ai",
+          "tag": "风险",
+          "title_en": "Tavus Releases Results From a Small Test of Its Real-Time Video Model Griffin",
+          "summary_en": "AI Valley reported that Tavus's Griffin can watch, listen, speak and respond during a real-time video call. The report cited a 54-person test conducted by Tavus: after a one-minute blind-test call, 48% of participants took Griffin-Lite for a real person. The sample was small and the company ran the test, so the result cannot be generalized to all video-call settings. The report also said Griffin-Lite is currently available only to trusted testers.",
+          "tag_en": "Risk"
+        }
+      ],
+      "analysis": "🔍 深度解读：这项测试值得关注的，不只是模型能否模仿真人，更是视频通话里惯用的身份判断方式可能受到挑战。不过，现有数字来自一项小规模、由厂商开展的测试；真实场景中的表现以及披露机制如何发挥作用，仍需更多证据。",
+      "title_en": "Safety and Trust",
+      "lead_en": "As video AI becomes more lifelike, judging who is on a call cannot rely on intuition alone.",
+      "analysis_en": "🔍 Analysis: What makes this test noteworthy is not just whether the model can imitate a person, but whether familiar ways of judging identity on a video call may be challenged. The available figures, however, come from a small test run by the vendor. More evidence is needed on performance in real-world settings and on how disclosure mechanisms would work."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "智能体",
+      "desc": "能调用工具、执行多步任务，并在过程中与人交接的 AI 系统。",
+      "term_en": "AI agent",
+      "desc_en": "An AI system that can use tools, carry out multistep tasks and hand work off to a person along the way."
+    },
+    {
+      "term": "检查点",
+      "desc": "记录任务执行到哪一步，以便中断后从已记录的状态继续。",
+      "term_en": "Checkpoint",
+      "desc_en": "A record of how far a task has progressed, allowing it to resume from a saved state after an interruption."
+    },
+    {
+      "term": "盲测",
+      "desc": "参与者事先不知道通话对象是真人还是 AI 的测试方式。",
+      "term_en": "Blind test",
+      "desc_en": "A test in which participants do not know beforehand whether the person they are calling is human or AI."
+    }
+  ],
+  "watchlist": [
+    "Pi Durable 的中断恢复和多人协作能力在实际项目中表现如何。",
+    "Gemini 4 Argon 的编程表现争议能否得到更多可复核的测试证据。",
+    "实时视频 AI 扩大开放时，身份披露与核验机制将如何落实。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "video_updates": [],
+  "status": "draft",
+  "headline_en": "AI Moves Beyond New Model Launches Toward Assistants That Keep Working",
+  "subhead_en": "Dots, Pi and enterprise workflows are exploring how AI can fit into everyday work, while real-time video AI raises new challenges for identity verification.",
+  "tldr_en": "<span class='hl'>Today's theme is AI that keeps working on tasks</span>: OpenAI showcased Dots, Pi updated how its agents run, and Claude expanded its workflows for small businesses. Gemini 4 Argon and GPT-6.1 Sol continue to drive competition on model capabilities and the cost of using them. Airbnb shared how it uses AI in product development and customer support. <span class='hl-d'>Tavus's real-time video model also makes it more urgent to determine who is on the other end of a video call</span>.",
+  "sources_note_en": "follow-builders · AINews (Latent Space column) · Latent Space · AI Valley",
+  "watchlist_en": [
+    "How Pi Durable's interruption recovery and multi-person collaboration perform in real projects.",
+    "Whether more independently verifiable test evidence emerges in the debate over Gemini 4 Argon's coding performance.",
+    "How identity disclosure and verification will be put into practice as access to real-time video AI expands."
+  ],
+  "my_take": {
+    "zh": "我更关心的不是今天又出了什么模型，而是 AI 接下任务后能不能持续做下去：Dots 强调持续工作，Pi Durable 则用检查点保存进度。在我看来，能在中断后接着做、需要时交还给人，比单次表现出色更接近真正可用的助手。",
+    "en": "I'm less interested in another model launch today than in whether AI can keep working once it takes on a task: Dots emphasizes continuity, while Pi Durable uses checkpoints to save progress. To me, resuming after an interruption and handing work back to a person matter more to a useful assistant than a strong one-off performance.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-03/wechat_2026-10-03.html",
+    "cover_wide": "wechat/2026-10-03/cover_wide.png",
+    "cover_square": "wechat/2026-10-03/cover_square.png"
+  }
+}
