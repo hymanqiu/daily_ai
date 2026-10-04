@@ -18,6 +18,7 @@
 BRAND_ZH = "NeuronX"
 PRODUCT_ZH = "一手 AI 日报"
 FULL_ZH = BRAND_ZH + " · " + PRODUCT_ZH
+WEEKLY_ZH = "一手 AI 周刊"            # 每周从日报合成的一期（edition=weekly）
 TAGLINE_ZH = "一手信息，打破焦虑"
 BLURB_ZH = "AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。"
 

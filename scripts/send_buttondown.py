@@ -82,9 +82,10 @@ def email_body(digest, site_base):
 
 
 def email_subject(digest):
-    y, m, d = digest["date"].split("-")
-    headline = " ".join(re.sub(r"<[^>]+>", "", str(digest.get("headline", ""))).split())
-    return f"{B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}"
+    import types
+    sys.modules.setdefault("resend", types.ModuleType("resend"))
+    import send_email
+    return send_email.subject_for(digest)
 
 
 def check(key):

@@ -249,6 +249,11 @@ UI = {
         "og_locale": "zh_CN",
         "brand_kicker": B.FULL_ZH + " · " + B.TAGLINE_ZH,
         "tldr_css_label": "今日速读",
+        "tldr_css_label_weekly": "本周速读",
+        "tldr_h2_weekly": "本周一句话",
+        "draft_banner_weekly": "预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在 Actions →「周刊」里选「发布」。",
+        "disclaimer_weekly": ("<b>关于本期：</b>本周刊由这一周已发布的日报合成，条目与链接都来自原日报，每条均附原始链接，请以原文为准；"
+                              "AI 合成可能有疏漏，欢迎对照核查。"),
         "tldr_h2": "今日一句话",
         "sources_prefix": "来源 · ",
         "back": "← 返回历史归档",
@@ -802,9 +807,13 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
     title_attr = esc(re.sub("<[^>]+>", "", pick(digest, "headline", lang) or ui["page_title"]))
 
     # 英文页覆盖 --tldr-label（角标文案）
+    weekly = edition == "weekly"
+    wk = (lambda key: ui.get(key + "_weekly") or ui[key]) if weekly else (lambda key: ui[key])   # 周刊的专用文案，没有就用日报的
     css_override = ""
     if is_en(lang):
         css_override = f'\n<style>:root{{--tldr-label:"{ui["tldr_css_label"]}";}}</style>'
+    elif weekly:
+        css_override = f'\n<style>:root{{--tldr-label:"{wk("tldr_css_label")}";}}</style>'
 
     # 社媒分享卡（可选，部署后有 SITE_BASE_URL 才注入）
     og = ""
@@ -839,7 +848,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
     # 草稿：不让搜索引擎收录，页面顶部给作者一条醒目的预览提示；发布后重建即消失
     draft = is_draft(digest)
     robots = '<meta name="robots" content="noindex,nofollow">\n' if draft else ""
-    draft_html = f'<div class="draft-banner">{esc(ui["draft_banner"])}</div>' if draft else ""
+    draft_html = f'<div class="draft-banner">{esc(wk("draft_banner"))}</div>' if draft else ""
 
     return f"""<!DOCTYPE html>
 <html lang="{ui['html_lang']}">
@@ -862,8 +871,8 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
     </div>
   </header>
   {draft_html}
-  <div class="disclaimer">{ui["disclaimer"]}</div>
-  <div class="tldr"><h2>{esc(ui["tldr_h2"])}</h2><p>{safe_inline(tldr)}</p></div>
+  <div class="disclaimer">{wk("disclaimer")}</div>
+  <div class="tldr"><h2>{esc(wk("tldr_h2"))}</h2><p>{safe_inline(tldr)}</p></div>
   {take_html}
   {player_html}
   {transcript_html}

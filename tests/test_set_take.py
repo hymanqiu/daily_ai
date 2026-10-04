@@ -270,7 +270,7 @@ ap = WF.get("review.yml", "")
 check("review.yml 存在且只能手动触发", "workflow_dispatch" in ap and "schedule" not in ap and "pull_request" not in ap)
 
 # 所有工作流：inputs 表达式只允许出现在「KEY: ${{ inputs.x }}」这种 env 赋值行里。
-ENV_LINE = re.compile(r"^\s+[A-Z][A-Z0-9_]*:\s*\$\{\{\s*inputs\.[a-z_]+\s*\}\}\s*$")
+ENV_LINE = re.compile(r"^\s+[A-Z][A-Z0-9_]*:\s*\$\{\{\s*inputs\.[a-z_]+(\s*\|\|\s*'[A-Za-z0-9_-]*')?\s*\}\}\s*(#.*)?$")   # 允许「|| '默认值'」（定时触发时没有 inputs）和行尾注释；仍然只能是 env 赋值行
 INPUT_EXPR = re.compile(r"\$\{\{[^}]*\b(inputs|github\.event\.inputs)\b[^}]*\}\}")
 for name, wf in WF.items():
     bad = [l.strip() for l in wf.splitlines() if INPUT_EXPR.search(l) and not ENV_LINE.match(l)]

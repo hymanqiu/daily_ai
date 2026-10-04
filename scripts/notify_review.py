@@ -44,8 +44,10 @@ def links(digest, site_base):
     slug = digest["date"] + (f"_{digest['edition']}" if digest.get("edition") else "")
     preview = f"{site_base.rstrip('/')}/digests/digest_{slug}.html" if site_base else ""
     server, repo = os.environ.get("GITHUB_SERVER_URL", "https://github.com"), os.environ.get("GITHUB_REPOSITORY", "")
-    form = f"{server}/{repo}/actions/workflows/{REVIEW_WORKFLOW}" if repo else ""
-    edit = f"{server}/{repo}/edit/main/data/digest_{digest['date']}.json" if repo else ""
+    weekly = digest.get("edition") == "weekly"
+    form = f"{server}/{repo}/actions/workflows/{'weekly.yml' if weekly else REVIEW_WORKFLOW}" if repo else ""
+    edit_file = f"data/weekly/{digest['week']}.json" if weekly and digest.get("week") else f"data/digest_{digest['date']}.json"
+    edit = f"{server}/{repo}/edit/main/{edit_file}" if repo else ""
     return preview, form, edit
 
 
@@ -82,7 +84,8 @@ def render(digest, site_base):
                         f'{esc(pipe.get("primary_links", 0))} 条链到一手来源。'
                         + (f'<br><b>请核对这些数字</b>（在原文和素材里都没按字面找到，可能是单位换算，也可能写错了）：<ul style="margin:6px 0 0 18px;padding:0;">{checks}</ul>' if checks else "")
                         + "</div>")
-    subject = f"[待审核] {B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}"
+    subject = (f"[待审核] {B.WEEKLY_ZH} · {digest.get('week_label') or digest['date']} · {headline}" if digest.get("edition") == "weekly"
+               else f"[待审核] {B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}")
     body = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">

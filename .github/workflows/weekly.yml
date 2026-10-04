@@ -1,0 +1,177 @@
+name: AI内参日报 · 周刊（生成草稿 / 发布）
+
+# 每周日晚自动把这一周已发布的日报合成一期周刊**草稿**（可预览、不进归档 / RSS、不发邮件），并给你发审核提醒。
+# 你看过、需要的话在 GitHub 上改 data/weekly/<周>.json，然后手动运行本工作流选「发布」：
+# 周刊才进归档和 RSS、发读者邮件（Resend → 你自己 + Buttondown → 订阅者，模式同日报的 BUTTONDOWN_MODE）。
+#   generate   生成这一周的草稿（该周已有周刊就跳过；勾 force 才重新生成，已发布的保持已发布）
+#   publish    把草稿发布出去
+#   republish  只重建页面和部署（手改 JSON 之后、不发邮件）
+# 命名：data/weekly/2026-W40.json（周一到周日）；页面 digests/digest_<周日日期>_weekly.html，和日报同归档。
+on:
+  schedule:
+    - cron: "0 18 * * 0"       # 周日 18:00 UTC（荷兰晚 19 / 20 点，在当天日报之后）；实际可能被 GitHub 延后
+  workflow_dispatch:
+    inputs:
+      action:
+        description: '做什么'
+        type: choice
+        required: true
+        default: 'generate'
+        options:
+          - 'generate'
+          - 'publish'
+          - 'republish'
+      week:
+        description: '周 YYYY-Www，如 2026-W40（generate 留空 = 默认周；publish / republish 留空 = 最新一期周刊）'
+        required: false
+        default: ''
+      force:
+        description: 'generate：这一周已有周刊时也重新生成'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+# 与审核 / 重发 / 发 X 同组排队：都要推送到 main，不能同时进行。
+concurrency:
+  group: take-publish
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    env:
+      ACTION: ${{ inputs.action || 'generate' }}     # 定时触发时没有 inputs，按 generate
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 安装依赖
+        run: pip install --quiet openai resend
+
+      # 注入安全：输入只经 env，格式校验后才拼路径。
+      - name: 选定周刊文件（publish / republish）
+        id: pick
+        if: env.ACTION != 'generate'
+        env:
+          INPUT_WEEK: ${{ inputs.week }}
+        run: |
+          if [ -n "$INPUT_WEEK" ]; then
+            case "$INPUT_WEEK" in
+              [0-9][0-9][0-9][0-9]-W[0-9][0-9]) ;;
+              *) echo "错误：week 格式应为 YYYY-Www（例如 2026-W40）" >&2; exit 1 ;;
+            esac
+            f="data/weekly/${INPUT_WEEK}.json"
+          else
+            f=$(ls -1 data/weekly/*.json 2>/dev/null | sort | tail -1)
+          fi
+          if [ -z "$f" ] || [ ! -f "$f" ]; then
+            echo "错误：找不到周刊文件（$f）。先运行 generate。" >&2; exit 1
+          fi
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+
+      - name: 生成这一周的周刊草稿
+        id: gen
+        if: env.ACTION == 'generate'
+        env:
+          WEEKLY_WEEK: ${{ inputs.week }}
+          FORCE: ${{ inputs.force }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6-sol
+          DAILY_AI_TZ: Europe/Amsterdam
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: |
+          if [ "$FORCE" = "true" ]; then python scripts/build_weekly.py --force; else python scripts/build_weekly.py; fi
+
+      - name: 周刊文件
+        id: file
+        env:
+          PICKED: ${{ steps.pick.outputs.file }}
+          GENERATED: ${{ steps.gen.outputs.path }}
+          SKIPPED: ${{ steps.gen.outputs.skipped }}
+        run: |
+          f="${GENERATED:-$PICKED}"
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+          if [ -z "$f" ] || [ "$SKIPPED" = "true" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 发布这一期周刊（只改 status）
+        id: pub
+        if: env.ACTION == 'publish' && steps.file.outputs.run == 'true'
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+        run: python scripts/publish_issue.py --file "$FILE" --publish
+
+      - name: 建站（已发布的进归档 / RSS；草稿只可预览）
+        if: steps.file.outputs.run == 'true'
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}
+          X_URL: ${{ vars.X_URL }}
+        run: python scripts/build_site.py "$FILE"
+
+      - name: 提交回仓库
+        if: steps.file.outputs.run == 'true'
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/weekly/ site/
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "周刊：$FILE（$ACTION）"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1
+
+      - name: 部署到 Vercel（非阻断——git 推送也会触发自动部署）
+        if: steps.file.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+
+      - name: 给作者发审核提醒（仅生成草稿时；非阻断）
+        if: env.ACTION == 'generate' && steps.file.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/notify_review.py "$FILE"
+
+      # 只在「本次刚发布」时发邮件；之前已发布的再跑一次不会重发。
+      - name: 发读者邮件（仅本次刚发布时）
+        if: env.ACTION == 'publish' && steps.pub.outputs.published_now == 'true'
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+        run: python scripts/send_email.py "$FILE"
+
+      - name: 发给订阅者（Buttondown；仅本次刚发布时；非阻断）
+        if: env.ACTION == 'publish' && steps.pub.outputs.published_now == 'true'
+        continue-on-error: true
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          BUTTONDOWN_MODE: ${{ vars.BUTTONDOWN_MODE }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/send_buttondown.py "$FILE"

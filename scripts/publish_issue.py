@@ -18,6 +18,7 @@ AI内参日报 · 发布某一期（把 status 从草稿改成已发布）
 """
 
 import os
+import re
 import sys
 import json
 import argparse
@@ -57,18 +58,23 @@ def main():
     ap.add_argument("--date", default=os.environ.get("PUBLISH_DATE", ""), help="YYYY-MM-DD；留空 = 最新一期")
     ap.add_argument("--publish", action="store_true", help="发布（等价于 PUBLISH=publish）")
     ap.add_argument("--data-dir", default=os.path.join(ROOT, "data"), help="digest 所在目录")
+    ap.add_argument("--file", default="", help="直接指定 JSON 文件（周刊 data/weekly/<周>.json 用）；指定后忽略 --date")
     args = ap.parse_args()
 
     try:
         action = "publish" if args.publish else parse_publish(os.environ.get("PUBLISH", ""))
-        path = resolve_digest(args.data_dir, args.date)
+        path = args.file or resolve_digest(args.data_dir, args.date)
+        if args.file and not os.path.isfile(path):
+            raise TakeError(f"找不到文件 {path}。")
         with open(path, encoding="utf-8") as f:
             raw = f.read()
         try:
             digest = json.loads(raw)
         except ValueError:
             raise TakeError(f"{os.path.basename(path)} 不是合法 JSON，先修好它再发布。") from None
-        date = DIGEST_RE.match(os.path.basename(path)).group(1)
+        date = digest.get("date") or "" if args.file else DIGEST_RE.match(os.path.basename(path)).group(1)
+        if args.file and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            raise TakeError("文件里的 date 不是 YYYY-MM-DD。")
     except TakeError as e:
         print(f"错误：{e}", file=sys.stderr)
         if os.environ.get("GITHUB_ACTIONS"):

@@ -159,7 +159,7 @@ def render_email(d, base):
 
       {cover_img}
       <div style="background:#1c2b3a;border-radius:10px;padding:18px 20px;margin:0 0 20px;">
-        <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">今日速读</div>
+        <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">{"本周速读" if edition == "weekly" else "今日速读"}</div>
         <p style="font-size:14.5px;line-height:1.8;color:#e6ddca;margin:0;">{esc(plain(d.get("tldr","")))}</p>
       </div>
       {take_html}
@@ -170,7 +170,7 @@ def render_email(d, base):
 
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;"><tr>
         <td style="border-radius:8px;background:#1c2b3a;">
-          <a href="{esc(permalink)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">阅读完整日报 &rarr;</a>
+          <a href="{esc(permalink)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">阅读完整{"周刊" if edition == "weekly" else "日报"} &rarr;</a>
         </td>
       </tr></table>
       {audio_btn}
@@ -178,12 +178,21 @@ def render_email(d, base):
       {sub_html}
 
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
-        本日报由公开信息源（X / 播客 / 博客 + 订阅简报 + YouTube 频道）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。
+        {"本周刊由这一周已发布的日报合成；每条均附原始链接，请以原文为准，AI 合成可能有疏漏。" if edition == "weekly" else "本日报由公开信息源（X / 播客 / 博客 + 订阅简报 + YouTube 频道）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。"}
       </p>
     </td></tr>
   </table>
 </body>
 </html>"""
+
+
+def subject_for(d):
+    """邮件主题：日报「一手 AI 日报 · 10月2日 · 标题」；周刊「一手 AI 周刊 · 9月28日–10月4日 · 标题」。"""
+    headline = plain(d.get("headline", ""))
+    if d.get("edition") == "weekly":
+        return f"{B.WEEKLY_ZH} · {d.get('week_label') or d['date']} · {headline}"
+    _, m, dd = d["date"].split("-")
+    return f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日 · {headline}"
 
 
 def main():
@@ -209,8 +218,7 @@ def main():
         sys.exit(1)
 
     resend.api_key = api_key
-    y, m, dd = d["date"].split("-")
-    subject = f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
+    subject = subject_for(d)
     params = {
         "from": from_email,
         "to": [e.strip() for e in to_email.split(",") if e.strip()],
