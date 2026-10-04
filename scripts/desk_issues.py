@@ -1,0 +1,679 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+本地编辑台 · 读一期 / 改稿 / 预览 / 推送并触发发布（scripts/admin.py 的后端逻辑）
+══════════════════════════════════════════════════════════════════════════
+每天的草稿由 CI 生成并提交到 origin/main；你本机的检出往往停在别的分支、也不一定拉过。
+所以编辑台**不读也不写工作区里的 data/**，一律以 origin/main 为准：
+
+  读      git fetch 后直接从 origin/main 取 data/digest_<日期>.json（不切分支、不动工作区）
+  改      你的改动存成「相对线上版本的一组修改」，放在本机 .desk/drafts/（已被 git 忽略），
+          关掉后台再开还在；线上那份在你点推送之前一个字不变
+  预览    把修改套到线上版本上，用 build_site.render_page 渲染——和正式网页是同一个函数
+  推送    用临时索引在 origin/main 的最新提交上叠一个只含这一期 JSON（和改稿记录）的提交，
+          推到 main；被别的提交抢先了就重取再来一次
+  发布    推送后用 gh 触发「审核与发布」工作流（review.yml）。改 status、重建网页、发读者邮件
+          仍然只由那个工作流做——编辑台自己不发邮件，所以不会多出第二个发信入口
+
+能改的字段是白名单（见 SET_PATTERNS / REMOVE_PATTERNS）：标题、速览、专题与条目的文字、关键词、
+观察清单，以及「我的判断」（走 set_take.apply_take，与填表入口同一套规则）。其余字段原样保留。
+
+改稿记录：每次推送把「改之前 → 改之后」追加到 data/edits/edits_<日期>.json。第 1 轮的
+before 是模型原稿，以后拿它给写作提示词做样例。
+"""
+
+import os
+import re
+import sys
+import copy
+import json
+import datetime
+import tempfile
+import subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from digest_take import normalize, raw_take  # noqa: E402
+from issue_status import status_of  # noqa: E402
+from publish_issue import PUBLISH_LABELS  # noqa: E402
+from set_take import ACTION_LABELS, WORKFLOW_FILE, TakeError, apply_take  # noqa: E402
+
+REMOTE = "origin"
+BRANCH = "main"
+EDITS_DIR = "data/edits"
+MAX_FIELD_CHARS = 6000        # 单个字段的长度上限（防误贴整篇）
+LIST_LIMIT = 30               # 期次下拉里最多列多少期
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+# 允许改的字段（路径相对 digest 顶层，数组用下标）。不在这里的路径一律拒绝。
+SET_PATTERNS = [re.compile(p) for p in (
+    r"(headline|subhead|tldr)(_en)?",
+    r"themes\.\d+\.(title|lead|analysis)(_en)?",
+    r"themes\.\d+\.emoji",
+    r"themes\.\d+\.items\.\d+\.(title|summary|tag)(_en)?",
+    r"themes\.\d+\.items\.\d+\.(url|source)",
+    r"keywords\.\d+\.(term|desc)(_en)?",
+    r"watchlist(_en)?\.\d+",
+)]
+# 允许整条删掉的东西：专题、条目、关键词、观察清单的一行。
+REMOVE_PATTERNS = [re.compile(p) for p in (
+    r"themes\.\d+", r"themes\.\d+\.items\.\d+", r"keywords\.\d+", r"watchlist\.\d+",
+)]
+FIELD_NAMES = {"headline": "大标题", "subhead": "副标题", "tldr": "速览", "title": "标题", "lead": "导语",
+               "analysis": "深度解读", "emoji": "emoji", "summary": "正文", "tag": "标签", "url": "链接",
+               "source": "来源", "term": "词", "desc": "解释"}
+
+
+class DeskError(Exception):
+    """给作者看的人话错误（输入不合法 / 线上版本变了 / git 失败），不带堆栈。"""
+
+
+def repo():
+    return os.environ.get("DESK_REPO") or ROOT
+
+
+def desk_dir():
+    return os.environ.get("DESK_DIR") or os.path.join(repo(), ".desk")
+
+
+def ref():
+    return f"{REMOTE}/{BRANCH}"
+
+
+# ────────────────────────────── git ──────────────────────────────
+
+def _git(*args, env=None, stdin=None, timeout=60, check=True):
+    """跑一条 git（参数列表，不经 shell）。stdin 传 bytes。失败抛 DeskError。"""
+    # 后台没有终端可供输入：凭据缺失时让 git 立刻报错，而不是停在那里等人敲用户名
+    env = dict(env or os.environ, GIT_TERMINAL_PROMPT="0")
+    try:
+        r = subprocess.run(["git", "-C", repo(), *args], capture_output=True, input=stdin,
+                           timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        raise DeskError(f"git {args[0]} 超时（网络问题？）") from None
+    except FileNotFoundError:
+        raise DeskError("找不到 git 命令") from None
+    out, err = r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+    if check and r.returncode != 0:
+        raise DeskError(f"git {args[0]} 失败：{(err or out).strip()[:400]}")
+    return r.returncode, out, err
+
+
+def fetch():
+    """把 origin/main 更新到最新（只动远端跟踪引用，不碰工作区和当前分支）。"""
+    _git("fetch", "--quiet", REMOTE, BRANCH, timeout=90)
+
+
+def tip():
+    return _git("rev-parse", "--verify", ref())[1].strip()
+
+
+def digest_path(date):
+    return f"data/digest_{date}.json"
+
+
+def edits_path(date):
+    return f"{EDITS_DIR}/edits_{date}.json"
+
+
+def check_date(date):
+    date = str(date or "").strip()
+    if not DATE_RE.fullmatch(date):
+        raise DeskError("日期格式应为 YYYY-MM-DD")
+    return date
+
+
+def _blob(path):
+    """origin/main 上某个文件的 (blob id, 文本)；不存在 → (None, None)。"""
+    code, out, _ = _git("rev-parse", "--verify", "-q", f"{ref()}:{path}", check=False)
+    if code != 0:
+        return None, None
+    blob = out.strip()
+    return blob, _git("cat-file", "blob", blob)[1]
+
+
+def read_base(date):
+    """线上版本：返回 (digest, blob id, 原始文本)。"""
+    date = check_date(date)
+    blob, raw = _blob(digest_path(date))
+    if blob is None:
+        raise DeskError(f"origin/{BRANCH} 上没有 {date} 这一期（先点「同步」试试）")
+    try:
+        digest = json.loads(raw)
+    except ValueError:
+        raise DeskError(f"{digest_path(date)} 不是合法 JSON，先在 GitHub 上修好它") from None
+    if not isinstance(digest, dict):
+        raise DeskError(f"{digest_path(date)} 的顶层不是对象")
+    return digest, blob, raw
+
+
+def list_issues(limit=LIST_LIMIT):
+    """origin/main 上最近的期次（新的在前），带状态与本机是否有没推送的改动。"""
+    _, out, _ = _git("ls-tree", "--name-only", ref(), "data/")
+    dates = sorted((m.group(1) for m in (re.fullmatch(r"data/digest_(" + DATE_RE.pattern + r")\.json", n)
+                                          for n in out.splitlines()) if m), reverse=True)[:limit]
+    issues = []
+    for date in dates:
+        try:
+            digest, _, _ = read_base(date)
+        except DeskError:
+            continue
+        take = raw_take(digest)
+        draft = load_draft(date)
+        issues.append({
+            "date": date,
+            "status": status_of(digest),
+            "headline": re.sub(r"<[^>]+>", "", str(digest.get("headline") or "")),
+            "take": "approved" if take.get("approved") is True else ("draft" if take else "none"),
+            "local_changes": count_changes(draft),
+        })
+    return issues
+
+
+# ────────────────────────────── 字段路径 ──────────────────────────────
+
+def _parts(path):
+    return [int(p) if p.isdigit() else p for p in path.split(".")]
+
+
+def _matches(path, patterns):
+    return isinstance(path, str) and any(p.fullmatch(path) for p in patterns)
+
+
+def _container(digest, path):
+    """走到路径的倒数第二层，返回 (容器, 最后一段)。路径在线上版本里不存在 → DeskError。"""
+    parts = _parts(path)
+    node = digest
+    for p in parts[:-1]:
+        try:
+            node = node[p]
+        except (KeyError, IndexError, TypeError):
+            raise DeskError(f"线上版本里没有 {path}（这一期的结构变了？）") from None
+    last = parts[-1]
+    if isinstance(last, int):
+        if not isinstance(node, list) or last >= len(node):
+            raise DeskError(f"线上版本里没有 {path}（这一期的结构变了？）")
+    elif not isinstance(node, dict):
+        raise DeskError(f"线上版本里没有 {path}（这一期的结构变了？）")
+    return node, last
+
+
+def get_field(digest, path):
+    """取一个文字字段；字典里缺这个键算空串（比如某条没有 tag_en）。"""
+    node, last = _container(digest, path)
+    v = node[last] if isinstance(last, int) else node.get(last)
+    return v if isinstance(v, str) else ("" if v is None else str(v))
+
+
+def _title_of(node):
+    if isinstance(node, dict):
+        return re.sub(r"<[^>]+>", "", str(node.get("title") or node.get("term") or ""))
+    return str(node or "")
+
+
+def where(digest, path):
+    """给人看的位置描述，写进改稿记录和冲突提示。"""
+    parts = _parts(path)
+    try:
+        if parts[0] == "themes":
+            theme = digest["themes"][parts[1]]
+            s = f"专题「{_title_of(theme)}」"
+            if len(parts) >= 4 and parts[2] == "items":
+                s += f" · 条目「{_title_of(theme['items'][parts[3]])}」"
+        elif parts[0] == "keywords":
+            s = f"关键词「{_title_of(digest['keywords'][parts[1]])}」"
+        elif parts[0] in ("watchlist", "watchlist_en"):
+            s = f"观察清单第 {parts[1] + 1} 条"
+        else:
+            s = ""
+    except (KeyError, IndexError, TypeError):
+        s = path
+    last = parts[-1]
+    if isinstance(last, str) and parts[0] not in ("watchlist", "watchlist_en"):
+        name = last[:-3] if last.endswith("_en") else last
+        s = (s + " · " if s else "") + FIELD_NAMES.get(name, name)
+    return s + ("（英文）" if str(parts[0]).endswith("_en") or str(last).endswith("_en") else "")
+
+
+def _removal_label(digest, path):
+    node, last = _container(digest, path)
+    return _title_of(node[last])[:120]
+
+
+def _under(path, removed):
+    """path 是不是落在某个要删掉的东西里面（含观察清单英文行跟着中文行走）。"""
+    for r in removed:
+        if path == r or path.startswith(r + "."):
+            return True
+        if r.startswith("watchlist.") and path == "watchlist_en." + r.split(".")[1]:
+            return True
+    return False
+
+
+# ────────────────────────────── 本机草稿 ──────────────────────────────
+
+def _take_state(digest):
+    t = raw_take(digest)
+    return {"zh": normalize(t.get("zh")), "en": normalize(t.get("en")), "approved": t.get("approved") is True}
+
+
+def make_draft(base, blob, payload, old=None, accept_base=False, errors=None):
+    """把前端交来的修改校验成一份草稿。
+
+    payload：{"set": {路径: 新文字}, "remove": [路径], "take": {"zh","en","approved"} 或 None}
+    草稿里每处修改都记着「改之前线上是什么」（before）和「改的是哪一条」（where）。线上版本后来变了，
+    就靠这两样发现冲突；accept_base=True 表示作者看过冲突、决定以自己的为准——按线上现在的样子重记。
+    errors：传一个列表进来，则「某个字段填得不合格」（过长 / 链接不是 http）只记进列表、跳过那个字段，
+    其余照常保存（否则一个填错的链接会让之后所有改动都存不上）；不传则直接抛错。
+    """
+    if not isinstance(payload, dict):
+        raise DeskError("请求格式不对")
+
+    def problem(msg):
+        if errors is None:
+            raise DeskError(msg)
+        errors.append(msg)
+    # 草稿里已有、但线上版本里已经没有的位置（比如那个专题在别处被删了）：原样留着，由 conflicts() 报出来；
+    # accept_base 时丢掉。新提交的修改指向不存在的位置，才是请求本身有错。
+    prev = old if isinstance(old, dict) else {}
+    prev_set = prev.get("set") if isinstance(prev.get("set"), dict) else {}
+    prev_remove = prev.get("remove") if isinstance(prev.get("remove"), dict) else {}
+    old = prev if not accept_base else {}
+    draft = {"date": base.get("date", ""), "base_blob": blob, "set": {}, "remove": {}, "take": None}
+
+    removes = payload.get("remove") or []
+    if not isinstance(removes, list):
+        raise DeskError("remove 应为列表")
+    for path in removes:
+        if not _matches(path, REMOVE_PATTERNS):
+            raise DeskError(f"不能删除：{str(path)[:80]}")
+        try:
+            label = _removal_label(base, path)
+        except DeskError:
+            if isinstance(prev_remove.get(path), dict):
+                if not accept_base:
+                    draft["remove"][path] = prev_remove[path]
+                continue
+            raise
+        kept = (old.get("remove") or {}).get(path)
+        draft["remove"][path] = {"label": kept["label"] if isinstance(kept, dict) and "label" in kept else label}
+
+    sets = payload.get("set") or {}
+    if not isinstance(sets, dict):
+        raise DeskError("set 应为对象")
+    for path, after in sets.items():
+        if not _matches(path, SET_PATTERNS):
+            raise DeskError(f"这个字段不能改：{str(path)[:80]}")
+        if not isinstance(after, str):
+            raise DeskError(f"{path} 应为文字")
+        after = after.strip()
+        if len(after) > MAX_FIELD_CHARS:
+            problem(f"{where(base, path)} 过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}），这一处没有保存")
+            continue
+        if path.endswith(".url") and after and not re.match(r"https?://", after):
+            problem(f"{where(base, path)} 需以 http(s):// 开头，这一处没有保存")
+            continue
+        try:
+            cur = get_field(base, path)
+        except DeskError:
+            if isinstance(prev_set.get(path), dict):
+                if not accept_base:
+                    draft["set"][path] = dict(prev_set[path], after=after)
+                continue
+            raise
+        kept = (old.get("set") or {}).get(path)
+        before = kept["before"] if isinstance(kept, dict) and isinstance(kept.get("before"), str) else cur
+        if after == cur.strip():
+            continue                      # 和线上一样 = 没改（或者线上已经是这个样子了）
+        # where：动手时这个位置是哪一条（专题 / 条目的标题）。路径只是下标——线上要是删了前面的专题，
+        # 同一个下标就指向别的条目了；conflicts() 靠它发现「位置还在，但已经不是那一条」。
+        spot = kept["where"] if isinstance(kept, dict) and isinstance(kept.get("where"), str) else where(base, path)
+        draft["set"][path] = {"before": before, "after": after, "where": spot}
+
+    take = payload.get("take")
+    if take is not None:
+        if not isinstance(take, dict):
+            raise DeskError("take 应为对象")
+        after = {"zh": normalize(take.get("zh")), "en": normalize(take.get("en")),
+                 "approved": take.get("approved") is True}
+        cur = _take_state(base)
+        kept = old.get("take")
+        before = kept["before"] if isinstance(kept, dict) and isinstance(kept.get("before"), dict) else cur
+        if after != cur:
+            draft["take"] = dict(after, before=before)
+    return draft
+
+
+def count_changes(draft):
+    if not isinstance(draft, dict):
+        return 0
+    return len(draft.get("set") or {}) + len(draft.get("remove") or {}) + (1 if draft.get("take") else 0)
+
+
+def conflicts(base, draft):
+    """线上版本在你动手之后又变了的地方（人话列表）。空 = 可以放心套用。"""
+    out = []
+    if not isinstance(draft, dict):
+        return out
+    for path, e in (draft.get("set") or {}).items():
+        try:
+            cur = get_field(base, path)
+        except DeskError:
+            out.append(f"{e.get('where') or path}：线上版本里已经没有这个位置")
+            continue
+        if cur not in (e.get("before"), e.get("after")):
+            out.append(f"{where(base, path)}：线上的文字在你修改之后变了")
+        elif e.get("where") and where(base, path) != e["where"]:
+            out.append(f"{e['where']}：线上这个位置现在是别的内容（{where(base, path)}）")
+    for path, e in (draft.get("remove") or {}).items():
+        try:
+            label = _removal_label(base, path)
+        except DeskError:
+            out.append(f"要删除的「{e.get('label') or path}」：线上版本里已经没有这个位置")
+            continue
+        if label != e.get("label"):
+            out.append(f"要删除的「{e.get('label')}」：线上这个位置现在是「{label}」")
+    take = draft.get("take")
+    if take:
+        cur = _take_state(base)
+        after = {k: take.get(k) for k in ("zh", "en", "approved")}
+        if cur not in (take.get("before"), after):
+            out.append("我的判断：线上的文字或审核状态在你修改之后变了")
+    return out
+
+
+def _draft_file(date):
+    return os.path.join(desk_dir(), "drafts", f"{check_date(date)}.json")
+
+
+def load_draft(date):
+    try:
+        with open(_draft_file(date), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def save_draft(date, draft):
+    """原子写到 .desk/drafts/；没有任何改动就删掉文件。"""
+    path = _draft_file(date)
+    if not count_changes(draft):
+        clear_draft(date)
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(draft, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def clear_draft(date):
+    try:
+        os.remove(_draft_file(date))
+    except OSError:
+        pass
+
+
+def draft_for_client(draft):
+    """草稿 → 前端用的简化形态（只要「改成了什么」）。"""
+    d = draft if isinstance(draft, dict) else {}
+    take = d.get("take")
+    return {"set": {p: e.get("after", "") for p, e in (d.get("set") or {}).items()},
+            "remove": sorted(d.get("remove") or {}),
+            "take": {k: take.get(k) for k in ("zh", "en", "approved")} if take else None}
+
+
+# ────────────────────────────── 套用修改 ──────────────────────────────
+
+def apply_draft(base, draft):
+    """把草稿套到线上版本上。返回 (新 digest, 改稿记录条目, 提示)；不改传入的 base。"""
+    digest = copy.deepcopy(base)
+    entries, notes = [], []
+    draft = draft if isinstance(draft, dict) else {}
+    removed = sorted(draft.get("remove") or {})
+
+    for path, e in (draft.get("set") or {}).items():
+        if _under(path, removed):
+            continue                      # 整条都要删了，里面的修改不用记
+        node, last = _container(digest, path)
+        cur = get_field(base, path)
+        if cur == e["after"]:
+            continue
+        node[last] = e["after"]
+        entries.append({"op": "set", "path": path, "where": where(base, path), "before": cur, "after": e["after"]})
+
+    take = draft.get("take")
+    if take:
+        cur = _take_state(base)
+        action = "approve" if take["approved"] and not cur["approved"] else (
+            "unapprove" if cur["approved"] and not take["approved"] else "save")
+        # 编辑台里中英文两段都摆在你眼前，所以英文按你看到的原样交过去（所见即所得）；
+        # 填表入口那条「改了中文没填英文就清掉 AI 英文草稿」的保护在这里不触发，改由「英文没跟上」的提示代替。
+        zh_in = take["zh"] if take["zh"] != cur["zh"] else ""
+        if cur["zh"] and not take["zh"]:
+            notes.append("中文判断留空 = 保留原来的文字；不想显示这段判断，取消「批准」即可。")
+        try:
+            new_take, take_notes, _ = apply_take(base, zh_in, take["en"], action)
+        except TakeError as err:
+            raise DeskError(f"我的判断：{err}") from None
+        notes += take_notes
+        if not take["en"] and new_take.get("en"):
+            new_take["en"] = ""           # 你把英文清空了：就是不要英文判断
+            if new_take.get("approved"):
+                notes.append("英文为空：英文页和英文 X thread 不会显示判断（中文各渠道正常显示）。")
+        if new_take != base.get("my_take"):
+            digest["my_take"] = new_take
+            for lang in ("zh", "en"):
+                if normalize(new_take.get(lang)) != cur[lang]:
+                    entries.append({"op": "set", "path": f"my_take.{lang}", "where": "我的判断" + ("（英文）" if lang == "en" else ""),
+                                    "before": cur[lang], "after": normalize(new_take.get(lang))})
+            if new_take.get("approved") is not cur["approved"]:
+                entries.append({"op": "approve" if new_take.get("approved") else "unapprove",
+                                "path": "my_take.approved", "where": "我的判断"})
+
+    # 删除放最后做，且先删深的、下标大的——前面的下标才不会错位
+    wl, wl_en = base.get("watchlist"), base.get("watchlist_en")
+    paired = isinstance(wl, list) and isinstance(wl_en, list) and len(wl) == len(wl_en)
+    for path in sorted(removed, key=lambda p: (len(_parts(p)), [x for x in _parts(p) if isinstance(x, int)]), reverse=True):
+        label = _removal_label(base, path)
+        node, last = _container(digest, path)
+        del node[last]
+        if path.startswith("watchlist.") and paired:
+            del digest["watchlist_en"][last]
+        entries.append({"op": "remove", "path": path, "where": where(base, path), "before": label})
+    return digest, entries, notes
+
+
+def serialize(digest, raw):
+    """与 generate_brief / set_take 写出的格式一致，保留原文件末尾有没有换行。"""
+    return json.dumps(digest, ensure_ascii=False, indent=2) + ("\n" if raw.endswith("\n") else "")
+
+
+def render_preview(digest, lang="zh"):
+    """用正式网页的同一个渲染函数出预览；链接一律在新标签页打开。"""
+    import build_site as BS
+    lang = "en" if lang == "en" else "zh"
+    slug = BS.digest_path_for(str(digest.get("date") or ""), digest.get("edition", ""))
+    html = BS.render_page(digest, slug, lang, site_base=None, has_other=False)
+    return html.replace("<head>", '<head>\n<base target="_blank">', 1)
+
+
+def stale_english(base, draft):
+    """中文改了、对应的英文没改的字段数——英文页会和中文页说的不一样。"""
+    sets = (draft or {}).get("set") or {}
+    removed = sorted((draft or {}).get("remove") or {})
+    take = (draft or {}).get("take")
+    cur = _take_state(base)
+    n = 1 if take and take["zh"] != cur["zh"] and take["en"] and take["en"] == cur["en"] else 0
+    for path in sets:
+        if path.endswith("_en") or path.startswith("watchlist_en.") or _under(path, removed):
+            continue
+        en = "watchlist_en." + path.split(".")[1] if path.startswith("watchlist.") else path + "_en"
+        if not _matches(en, SET_PATTERNS) or en in sets:
+            continue
+        try:
+            if get_field(base, en):
+                n += 1
+        except DeskError:
+            pass
+    return n
+
+
+# ────────────────────────────── 改稿记录 ──────────────────────────────
+
+EDITS_ABOUT = ("编辑台每次推送时追加一轮：这一轮里每处「改之前 → 改之后」。"
+               "第 1 轮的 before 是模型原稿（之后各轮是作者改自己的稿）。")
+
+
+def append_edit_round(log_raw, date, entries, now=None):
+    """在已有的改稿记录后面追加一轮，返回新的文件文本。"""
+    try:
+        log = json.loads(log_raw) if log_raw else {}
+    except ValueError:
+        log = {}
+    if not isinstance(log, dict) or not isinstance(log.get("rounds"), list):
+        log = {"date": date, "about": EDITS_ABOUT, "rounds": []}
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    log["rounds"].append({"round": len(log["rounds"]) + 1, "at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "edits": entries})
+    return json.dumps(log, ensure_ascii=False, indent=2) + "\n"
+
+
+# ────────────────────────────── 推送 ──────────────────────────────
+
+def _commit(parent, files, message):
+    """在 parent 上叠一个提交：files = {路径: 文本}。只用临时索引，不碰工作区、暂存区和当前分支。"""
+    with tempfile.TemporaryDirectory() as td:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(td, "index"))
+        _git("read-tree", parent, env=env)
+        for path, text in files.items():
+            blob = _git("hash-object", "-w", "--stdin", stdin=text.encode("utf-8"))[1].strip()
+            _git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
+        tree = _git("write-tree", env=env)[1].strip()
+    return _git("commit-tree", tree, "-p", parent, "-m", message)[1].strip()
+
+
+def repo_slug():
+    """origin 的 owner/repo（https 与 ssh 两种地址都认）；认不出返回 ''。"""
+    code, out, _ = _git("remote", "get-url", REMOTE, check=False)
+    m = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", out.strip()) if code == 0 else None
+    return m.group(1) if m else ""
+
+
+def review_inputs(date, publish):
+    """「审核与发布」表单的填法：判断只保存（文字已经在推送的 JSON 里了），发布与否按参数。"""
+    take_label = next(k for k, v in ACTION_LABELS.items() if v == "save")
+    publish_label = next(k for k, v in PUBLISH_LABELS.items() if v == ("publish" if publish else "keep"))
+    return {"take_action": take_label, "publish": publish_label, "date": date}
+
+
+def actions_url():
+    slug = repo_slug()
+    return f"https://github.com/{slug}/actions/workflows/{WORKFLOW_FILE}" if slug else ""
+
+
+def gh_ready(runner=subprocess.run):
+    """gh 装了且登录过吗（触发发布要用）。只看本机有没有存着令牌，不联网——断网时不会误报「没登录」。
+    令牌本身不读：标准输出直接丢弃，只看退出码。"""
+    try:
+        return runner(["gh", "auth", "token"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                      timeout=20).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def trigger_review(date, publish, runner=subprocess.run):
+    """用 gh 触发 review.yml。返回 (ok, 给作者看的话)。"""
+    cmd = ["gh", "workflow", "run", WORKFLOW_FILE, "--ref", BRANCH]
+    slug = repo_slug()
+    if slug:
+        cmd += ["-R", slug]
+    for k, v in review_inputs(date, publish).items():
+        cmd += ["-f", f"{k}={v}"]          # -f = 原样字符串（-F 会把 @ 开头的值当文件读）
+    try:
+        r = runner(cmd, capture_output=True, timeout=60, cwd=repo())
+    except FileNotFoundError:
+        return False, "没装 gh 命令行工具，无法触发工作流"
+    except subprocess.TimeoutExpired:
+        return False, "触发工作流超时"
+    if r.returncode != 0:
+        err = (r.stderr or r.stdout or b"")
+        err = err.decode("utf-8", "replace") if isinstance(err, bytes) else str(err)
+        return False, f"触发工作流失败：{err.strip()[:300]}"
+    return True, "已触发「审核与发布」工作流"
+
+
+def _landed(commit):
+    """远端的 main 上有没有这个提交（推送超时后用来查证）。查不了（断网）按没有算。"""
+    try:
+        fetch()
+        return _git("merge-base", "--is-ancestor", commit, ref(), check=False)[0] == 0
+    except DeskError:
+        return False
+
+
+def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
+    """把本机草稿推到 main，再触发工作流重建（publish=True 时同时发布这一期）。
+
+    expect_blob：作者在页面上看到、预览过的那个线上版本（/api/issue 给的 blob）。取到最新后发现这一期
+    已经不是那个版本 → 拒绝：不能把作者没看过的内容连同他的改动一起发出去。
+    返回 {"pushed", "commit", "changes", "triggered", "message", "notes", "actions_url"}。
+    版本变了、线上版本与草稿冲突、推送两次都失败 → DeskError（此时什么都没发出去，草稿还在）。
+    """
+    date = check_date(date)
+    draft = load_draft(date) or {}
+    commit, entries, notes, last_err = None, [], [], ""
+    for _ in range(2):                    # 被别的提交抢先了（非快进）→ 重取再来一次
+        fetch()
+        parent = tip()
+        base, blob, raw = read_base(date)
+        if expect_blob and blob != expect_blob:
+            raise DeskError("这一期的线上版本在你打开之后变了，没有推送。先点「同步」，看过最新的预览再推。")
+        bad = conflicts(base, draft)
+        if bad:
+            raise DeskError("线上版本在你修改之后变了，没有推送：\n- " + "\n- ".join(bad))
+        digest, entries, notes = apply_draft(base, draft)
+        if (entries or publish) and not isinstance(digest.get("my_take"), dict):
+            # review.yml 的第一步（set_take）遇到没有 my_take 的期次会报错退出，后面的重建 / 发布都不会跑
+            raise DeskError("这一期没有「我的判断」，「审核与发布」工作流会报错，所以没有推送。"
+                            "请先写一段中文判断（不想对外显示就别勾「批准」）。")
+        new_raw = serialize(digest, raw)
+        if not entries or new_raw == raw:
+            entries = []
+            break                         # 没有要推的改动
+        files = {digest_path(date): new_raw,
+                 edits_path(date): append_edit_round(_blob(edits_path(date))[1], date, entries, now)}
+        commit = _commit(parent, files, f"编辑台：{digest_path(date)}（改 {len(entries)} 处）")
+        try:
+            code, out, err = _git("push", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False, timeout=120)
+        except DeskError as e:            # 超时：也许其实已经推上去了，查证后再下结论
+            if _landed(commit):
+                break
+            raise DeskError(f"{e}。草稿还在本机；不确定这次有没有推上去，稍后点「同步」看一眼再试。") from None
+        if code == 0:
+            break
+        commit, last_err = None, (err or out).strip()[:300]
+    else:
+        raise DeskError(f"推送到 {BRANCH} 失败，草稿还在本机：{last_err}")
+
+    clear_draft(date)                     # 改动已在线上（或本来就没有改动）
+    result = {"pushed": bool(commit), "commit": commit or "", "changes": len(entries), "notes": notes,
+              "triggered": False, "actions_url": actions_url()}
+    already = not commit and count_changes(draft) > 0    # 草稿里的改动线上已经有了（比如上一次推送其实成功了）
+    if not commit and not publish and not already:
+        result["message"] = "没有要推送的改动。"
+        return result
+    ok, msg = (trigger or trigger_review)(date, publish)
+    result["triggered"] = ok
+    head = (f"已把 {len(entries)} 处改动推到 {BRANCH}。" if commit
+            else "这些改动线上已经有了，没有再推一次。" if already else "")
+    if ok:
+        tail = ("已触发发布：约 2 分钟后这一期进归档并发读者邮件。" if publish
+                else "已触发重建：约 2 分钟后线上页面更新（不会发邮件）。")
+    else:
+        tail = (f"但{msg}。请到 GitHub 的「审核与发布」表单手动运行一次"
+                + ("，「这一期是否发布」选「发布这期」。" if publish else "。"))
+    result["message"] = head + tail
+    return result

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Claude 将 Cowork 与聊天合并，推出 Docs 和 Slides；ChatGPT Space 则让团队成员与智能体共享文件和上下文。Anthropic 可能在 11 月 9 日当周启动 IPO 营销，其政府版已向联邦和州机构开放，但上市时间尚未确定。特朗普推动科技高管签署自愿 AI 安全承诺，涵盖安全测试、外部审计和董事会监督。FLUX 3 Image 与 Ideogram 4.5 都">
+<link rel="canonical" href="https://neuronxlab.com/digests/digest_2026-10-04.html">
+<link rel="alternate" hreflang="zh" href="https://neuronxlab.com/digests/digest_2026-10-04.html">
+<link rel="alternate" hreflang="en" href="https://neuronxlab.com/digests/digest_2026-10-04.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 一手信息，打破焦虑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Claude 合并 Cowork 与聊天，ChatGPT Space 打通团队与智能体的共享上下文">
+<meta property="og:description" content="Claude 将 Cowork 与聊天合并，推出 Docs 和 Slides；ChatGPT Space 则让团队成员与智能体共享文件和上下文。Anthropic 可能在 11 月 9 日当周启动 IPO 营销，其政府版已向联邦和州机构开放，但上市时间尚未确定。特朗普推动科技高管签署自愿 AI 安全承诺，涵盖安全测试、外部审计和董事会监督。FLUX 3 Im">
+<meta property="og:url" content="https://neuronxlab.com/digests/digest_2026-10-04.html">
+<meta property="og:image" content="https://neuronxlab.com/wechat/2026-10-04/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月4日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-04.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 一手信息，打破焦虑</div>
+    <h1 class="title">Claude 合并 Cowork 与聊天，ChatGPT Space 打通团队与智能体的共享上下文<span class="sub">Anthropic 同时开放政府版；两家图像模型把多轮修图的稳定性推到台前。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月4日</b> 周日</span>
+      <span>来源 · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Claude 将 Cowork 与聊天合并，推出 Docs 和 Slides；ChatGPT Space 则让团队成员与智能体共享文件和上下文。Anthropic 可能在 11 月 9 日当周启动 IPO 营销，其政府版已向联邦和州机构开放，但<span class="hl-d">上市时间尚未确定</span>。特朗普推动科技高管签署自愿 AI 安全承诺，涵盖安全测试、外部审计和董事会监督。FLUX 3 Image 与 Ideogram 4.5 都瞄准多轮精确修图，前者支持最多 <span class="hl">10 张参考图</span>和最高 4K 输出。</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🛠️</span>协作空间从分散入口走向共享上下文</h2><div class="sec-rule"></div><p class="sec-lead">Claude 整合个人任务流程，ChatGPT Space 组织团队与智能体围绕共同资料工作。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude 合并 Cowork 与聊天，推出 Docs 和 Slides</span><span class="tagchip">发布</span></div><p>Anthropic 宣布将 <span class="term">Claude Cowork</span> 与聊天合并，并推出 Claude Docs 和 Claude Slides，让用户在同一对话中写文档、制作幻灯片。此前 Cowork 和 Design 分属不同入口，任务内容无法顺畅衔接；现在 Claude 可根据任务调用相应能力。合并功能将在未来几周先向 Pro 和 Max 用户推出；Docs、Slides 和 Design 均处于付费计划测试阶段，Enterprise 管理员可决定何时开启。</p><a class="more" href="https://claude.com/blog/cowork-is-now-claude" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI 推出团队与智能体协作空间 ChatGPT Space</span><span class="tagchip">发布</span></div><p>OpenAI 在 DevDay 介绍 <span class="term">ChatGPT Space</span>，供团队成员与 AI 智能体在同一空间协作。成员和智能体可访问相同文件、共享上下文，也能在 Space 中使用页面开展工作。与同期推出、可接手任务的 Dots 相比，Space 侧重让人和智能体围绕共同资料协作。</p><a class="more" href="https://x.com/ChatGPT/status/2104986841145602351?s=20" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Claude 合并 Cowork 与聊天，解决的是同一用户写文档、做幻灯片时的任务衔接；ChatGPT Space 则把共享文件和上下文扩展到团队成员与智能体之间。两者的竞争点因此不只是能否生成内容，而是任务资料能否在后续协作中直接复用。对团队选型而言，个人对话里的连续工作与多人围绕同一份资料协作，是两个需要分别检验的能力。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Anthropic 的政府采购与上市日程</h2><div class="sec-rule"></div><p class="sec-lead">政府版已正式开放，IPO 营销仍是可能的时间安排。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude 政府版正式向联邦及州机构开放</span><span class="tagchip">发布</span></div><p>Anthropic 宣布 <span class="term">Claude for Government</span> 正式向联邦和州政府机构开放，此前该平台自 7 月起处于公开测试。它在获 <span class="term">FedRAMP High</span> 授权的环境中提供编码和智能体能力；Claude Code 命令行及 Claude for Microsoft 365 则仍处于早期访问阶段。机构无需支付席位费，按固定额度购买用量，并可设置支出硬上限。</p><a class="more" href="https://claude.com/blog/claude-for-government-is-now-generally-available" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic或于感恩节前上市交易</span><span class="tagchip">上市</span></div><p>彭博消息称，Anthropic 可能在 <span class="term">11 月 9 日当周</span>启动 IPO 营销，并在感恩节前开始交易。目前这两个时间点都是可能的安排，并非确定日程。</p><a class="more" href="https://www.bloomberg.com/news/articles/2026-10-01/anthropic-said-to-target-mega-ipo-before-thanksgiving-holiday" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Claude for Government 用 FedRAMP High 环境、固定额度采购和支出硬上限回应政府机构的采购要求；Anthropic 的 IPO 营销则可能在 11 月 9 日当周启动。若两件事在时间上接近，政府版能否持续获得机构采用，会成为观察其商业落地的一项具体依据。IPO 日期仍未确定，不能把可能的营销窗口当作上市日程。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>AI 安全：企业监督与个人判断</h2><div class="sec-rule"></div><p class="sec-lead">自愿承诺约束企业流程，Sam Altman 提醒用户不要让模型替自己作判断。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">特朗普推动科技高管签署自愿AI安全承诺</span><span class="tagchip">安全</span></div><p>马斯克、扎克伯格等科技公司高管签署特朗普推动的自愿 AI 安全承诺，内容包括安全测试、外部审计和董事会层面的监督。这是面向企业的安全治理安排，与要求联邦行政部门在文件中将“AI”改称“Super Intelligence”的行政令是两件事。承诺目前属于自愿性质；特朗普表示，正式监管可能随后出台。</p><a class="more" href="https://www.whitehouse.gov/presidential-actions/2026/09/inaugurating-the-era-of-super-intelligence/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Sam Altman警惕向AI模型交出判断权</span><span class="tagchip">观点</span></div><p>Sam Altman 表示，他对人们赋予 AI 模型宗教般的权威，或放弃自身判断、转而依赖模型感到非常不安。他认为这是一个真正的安全问题。</p><a class="more" href="https://x.com/sama/status/2106388373221118198" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：特朗普推动的承诺把安全测试、外部审计和董事会监督放在企业一侧；Sam Altman 警惕的则是用户把判断权交给模型。即使企业完成这些流程，也不能替用户决定何时该质疑模型答案。对部署 AI 的组织而言，治理设计既要覆盖模型上线前后的监督，也要给使用者保留独立判断的空间。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>图像模型争夺多轮修图的稳定性</h2><div class="sec-rule"></div><p class="sec-lead">FLUX 3 Image 与 Ideogram 4.5 都把反复编辑时的画面稳定性作为卖点。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">FLUX 3 Image支持局部不变的多轮编辑</span><span class="tagchip">发布</span></div><p>Black Forest Labs 推出 <span class="term">FLUX 3 Image</span>，称其能进行精确的多轮图像编辑，同时保持其他像素不变。除了修改局部内容，用户还可用边界框安排画面布局，并使用最多 <span class="term">10 张参考图</span>合成图像。它支持生成最高 <span class="term">4K</span> 的图像，以保留细节。</p><a class="more" href="https://x.com/bfl_ai/status/2105734605621825738?s=20" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Ideogram 4.5 发布，主打多轮精确修图</span><span class="tagchip">发布</span></div><p>Ideogram 发布 <span class="term">Ideogram 4.5</span>，称其为自家迄今最精确的图像编辑模型。该公司表示，其他主流模型反复编辑时会累积瑕疵，并造成像素偏移和颜色变化；4.5 旨在消除瑕疵累积，让<span class="term">多轮编辑</span>成为可能。目前已在 Ideogram、API 和首发合作伙伴渠道上线，开放权重则计划稍后推出。</p><a class="more" href="https://x.com/ideogram_ai/status/2105327223431737780" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：FLUX 3 Image 强调修改局部时保持其他像素不变，Ideogram 4.5 则针对反复编辑后的瑕疵累积、像素偏移和颜色变化。对需要连续修图的开发者，单次出图效果不足以判断适用性，多轮操作后未修改区域是否稳定更关键。两者还提供不同的使用条件：前者支持边界框和最多 10 张参考图，后者已通过 API 上线。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛍️</span>ChatGPT 把购物功能转向试穿与收藏</h2><div class="sec-rule"></div><p class="sec-lead">虚拟试穿和商品收藏面向全球推出，使用 ChatGPT Images 2.5。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">ChatGPT 全球上线虚拟试穿与商品收藏</span><span class="tagchip">发布</span></div><p>OpenAI 宣布面向全球推出 ChatGPT 服装与配饰虚拟试穿，以及商品收藏功能。用户可上传自拍、全身照或商品截图，在购物结果中使用 <span class="term">Try On</span> 查看试穿效果；喜欢的商品可通过 <span class="term">Favorites</span> 存入应用资料库。两项功能使用新推出的 ChatGPT Images 2.5 模型；此前 OpenAI 的即时结账功能表现不佳，这次转向试穿与收藏。</p><a class="more" href="https://techcrunch.com/2026/10/01/chatgpt-can-now-virtually-try-on-clothes-for-you/" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">共享上下文</div><div class="d">让人和智能体使用相同的文件与任务资料，减少协作时反复交代背景。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">多轮精确修图</div><div class="d">连续修改图像时，重点是不让未修改区域出现像素偏移或颜色变化。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">自愿安全承诺</div><div class="d">企业承诺开展安全测试、外部审计和董事会监督，但目前并非正式监管要求。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Claude 合并功能在未来几周向 Pro 和 Max 用户推出后的实际开放范围。</li><li>Anthropic 是否在 11 月 9 日当周启动 IPO 营销，以及交易时间是否确定。</li><li>Ideogram 4.5 计划稍后推出的开放权重何时落地。</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手信息，打破焦虑</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月4日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

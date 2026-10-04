@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-订阅频道后台（本地版）—— 图形化管理 config/sources.json，只在本机跑。
+本地后台 —— 编辑台（首页 /：改稿、预览、发布）+ 订阅频道（/sources：管理 config/sources.json），只在本机跑。
+
+编辑台的逻辑在 scripts/desk_issues.py（读 origin/main 上的那一期、本机存改动、推送并触发发布），
+页面在 scripts/desk_page.py；本文件负责 HTTP、登录检查，以及下面这个订阅频道后台。
 
 为什么这样设计：
 - 本项目是纯静态站（Vercel 只读托管），没有服务器/登录/数据库。订阅频道就是
   config/sources.json 里的几路源，原本靠手改 JSON。这个后台给你一个表单去改它。
-- 「只有 admin 能用」靠【只监听 127.0.0.1（本机回环）】实现：外网、同一局域网的
-  别人都访问不到，天然只有坐在这台机器前的你能开，无需再做登录/口令那套。
+- 「只有 admin 能用」靠两层：【只监听 127.0.0.1（本机回环）】——外网、同一局域网的别人
+  都访问不到；【管理员密码登录】——没登录的请求一律拒绝，别的网页也没法借你的浏览器
+  偷偷调后台的接口（来源检查，见 scripts/desk_auth.py）。
 - 零新增依赖：只用 Python 标准库。保存时先备份、再原子写回，只改订阅相关字段，
   其余键（project / podcast / delivery / 各种 _comment）原样保留。
 
 用法：
-    python scripts/admin.py                # 起后台，浏览器开 http://127.0.0.1:8787
+    python scripts/admin.py --set-password # 第一次用：设管理员密码（终端里输入，不回显；只存哈希）
+    python scripts/admin.py                # 起后台，浏览器开 http://127.0.0.1:8787，先登录
     python scripts/admin.py --port 9000    # 换端口
-    python scripts/admin.py --open         # 起好后自动打开浏览器
+    python scripts/admin.py --open         # 起好后自动打开浏览器（首页是编辑台；订阅频道在 /sources）
 
 改完点「保存」写回 config/sources.json；想让每天自动出刊（Option B）用上新配置，
 再 git 提交并 push（后台也提供一个「保存并 git 提交」按钮，push 仍由你手动做）。
@@ -26,10 +31,17 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import webbrowser
+from urllib.parse import parse_qs, urlsplit
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import desk_auth  # noqa: E402
+import desk_issues  # noqa: E402
+from desk_page import DESK_HTML  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
@@ -285,55 +297,220 @@ def git_sync(push=False):
 # ────────────────────────────── HTTP 处理 ──────────────────────────────
 
 class Handler(BaseHTTPRequestHandler):
+    """每个请求先过三关：Host 是本机 → （写操作）来源是后台自己 → 已登录。"""
+
     def log_message(self, *args):  # 静音默认访问日志
         pass
 
-    def _send(self, code, body, content_type="application/json; charset=utf-8"):
+    def _send(self, code, body, content_type="application/json; charset=utf-8", headers=()):
         data = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        # 后台页面不缓存、不许被别的网页嵌进 iframe、不外泄来源地址
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        for k, v in headers:
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
 
-    def _send_json(self, code, obj):
-        self._send(code, json.dumps(obj, ensure_ascii=False))
+    def _send_json(self, code, obj, headers=()):
+        self._send(code, json.dumps(obj, ensure_ascii=False), headers=headers)
+
+    def _redirect(self, location):
+        self._send(303, "", "text/plain; charset=utf-8", headers=[("Location", location)])
+
+    def _token(self):
+        return desk_auth.cookie_token(self.headers.get("Cookie"))
+
+    def _logged_in(self):
+        return self.server.sessions.valid(self._token())
+
+    def _host_guard(self):
+        if desk_auth.host_ok(self.headers.get("Host"), self.server.allowed_hosts):
+            return True
+        self._send_json(403, {"ok": False, "error": "只接受发往本机地址的请求"})
+        return False
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
-            self._send(200, PAGE_HTML, "text/html; charset=utf-8")
-        elif self.path == "/api/config":
-            try:
+        if not self._host_guard():
+            return
+        path = self.path.split("?", 1)[0]
+        if path == "/login":
+            if self._logged_in():
+                self._redirect("/")
+            else:
+                self._send(200, desk_auth.LOGIN_HTML, "text/html; charset=utf-8")
+            return
+        if not self._logged_in():
+            if path.startswith("/api/"):
+                self._send_json(401, {"ok": False, "error": "未登录"})
+            else:
+                self._redirect("/login")
+            return
+
+        query = parse_qs(urlsplit(self.path).query)
+        try:
+            if path in ("/", "/index.html"):
+                self._send(200, DESK_HTML, "text/html; charset=utf-8")
+            elif path == "/sources":
+                self._send(200, PAGE_HTML, "text/html; charset=utf-8")
+            elif path == "/api/config":
                 self._send_json(200, {"ok": True, "config": load_config()})
-            except Exception as e:  # noqa: BLE001
-                self._send_json(500, {"ok": False, "error": str(e)})
-        else:
-            self._send_json(404, {"ok": False, "error": "not found"})
+            elif path == "/api/issues":
+                self._send_json(200, self._issues(sync=query.get("sync") == ["1"]))
+            elif path == "/api/issue":
+                self._send_json(200, self._issue((query.get("date") or [""])[0]))
+            else:
+                self._send_json(404, {"ok": False, "error": "not found"})
+        except desk_issues.DeskError as e:
+            self._send_json(400, {"ok": False, "error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            self._send_json(500, {"ok": False, "error": str(e)})
+
+    # ── 编辑台 ──
+    def _issues(self, sync=False):
+        """期次列表。sync=True 先 git fetch；取不到网也照常列出本机已有的版本，并说明原因。"""
+        warning = ""
+        if sync:
+            try:
+                desk_issues.fetch()
+            except desk_issues.DeskError as e:
+                warning = f"没能同步到最新（{e}），下面是上次同步时的版本。"
+        return {"ok": True, "issues": desk_issues.list_issues(), "warning": warning,
+                "gh": desk_issues.gh_ready(), "actions_url": desk_issues.actions_url()}
+
+    def _issue(self, date):
+        base, blob, _ = desk_issues.read_base(date)
+        draft = desk_issues.load_draft(date)
+        return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
+                "draft": desk_issues.draft_for_client(draft),
+                "conflicts": desk_issues.conflicts(base, draft)}
+
+    def _save_draft(self, payload):
+        """存本机草稿并回预览（一次请求做完，前端每次改动只发这一个）。"""
+        date = desk_issues.check_date(payload.get("date"))
+        errors = []          # 填得不合格的地方：那一处不存，其余照存，并告诉作者
+        with _WRITE_LOCK:
+            base, blob, _ = desk_issues.read_base(date)
+            draft = desk_issues.make_draft(base, blob, payload, desk_issues.load_draft(date),
+                                           accept_base=payload.get("accept_base") is True, errors=errors)
+            bad = desk_issues.conflicts(base, draft)
+            try:
+                digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
+            except desk_issues.DeskError as e:      # 套用时才查得出的只有「我的判断」（过长 / 没有中文）
+                errors.append(f"{e}（判断这一处没有保存）")
+                draft["take"] = None
+                digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
+            desk_issues.save_draft(date, draft)
+        return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
+                "errors": errors, "blob": blob,
+                "stale_en": desk_issues.stale_english(base, draft), "draft": desk_issues.draft_for_client(draft),
+                "html": desk_issues.render_preview(digest, payload.get("lang"))}
+
+    def _push_issue(self, payload):
+        date = desk_issues.check_date(payload.get("date"))
+        if payload.get("confirm") != date:      # 前端弹过确认框才会带上；防止误触和脚本误调
+            raise desk_issues.DeskError("推送需要确认（confirm 应等于日期）")
+        expect = payload.get("base_blob")       # 页面上预览过的那个线上版本；变了就不推
+        if not (isinstance(expect, str) and len(expect) == 40):
+            raise desk_issues.DeskError("推送需要带上你预览过的版本（base_blob）")
+        publish = payload.get("publish") is True
+        with _WRITE_LOCK:
+            result = desk_issues.push_issue(date, publish=publish, expect_blob=expect)
+        print(f"   📤 {datetime.now():%H:%M:%S} {date}：{result['message']}")
+        return dict(result, ok=True)
 
     def _read_json_body(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise ValueError("Content-Length 不合法") from None
+        if length < 0 or length > desk_auth.MAX_BODY_BYTES:
+            raise ValueError("请求体过大")
         raw = self.rfile.read(length) if length else b"{}"
-        return json.loads(raw.decode("utf-8") or "{}")
+        try:
+            payload = json.loads(raw.decode("utf-8") or "{}")
+        except ValueError:
+            raise ValueError("请求体不是合法 JSON") from None
+        if not isinstance(payload, dict):
+            raise ValueError("请求体应为 JSON 对象")
+        return payload
+
+    def _login(self):
+        payload = self._read_json_body()
+        ok, wait = self.server.gate.attempt(str(payload.get("password") or ""), self.server.auth_rec)
+        if ok:
+            token = self.server.sessions.create()
+            print(f"   🔓 {datetime.now():%H:%M:%S} 管理员登录")
+            self._send_json(200, {"ok": True},
+                            headers=[("Set-Cookie", desk_auth.session_cookie(token, self.server.sessions.ttl))])
+        elif wait:
+            print(f"   🔒 {datetime.now():%H:%M:%S} 密码连续输错，锁定中（还剩 {wait} 秒）")
+            self._send_json(429, {"ok": False, "error": f"密码输错次数过多，请 {wait} 秒后再试"})
+        else:
+            print(f"   ⚠️  {datetime.now():%H:%M:%S} 登录失败：密码不对")
+            self._send_json(401, {"ok": False, "error": "密码不对"})
 
     def do_POST(self):
+        if not self._host_guard():
+            return
+        # 别的网页借你的浏览器发来的请求：Origin 不是后台自己，或发不出 application/json（会先被浏览器拦下）
+        if not desk_auth.origin_ok(self.headers.get("Origin"), self.server.allowed_hosts):
+            self._send_json(403, {"ok": False, "error": "拒绝跨站请求"})
+            return
+        if not desk_auth.is_json_content_type(self.headers.get("Content-Type")):
+            self._send_json(415, {"ok": False, "error": "Content-Type 必须是 application/json"})
+            return
+        path = self.path.split("?", 1)[0]
         try:
-            if self.path == "/api/save":
+            if path == "/api/login":
+                self._login()
+                return
+            if not self._logged_in():
+                self._send_json(401, {"ok": False, "error": "未登录"})
+                return
+
+            if path == "/api/logout":
+                self.server.sessions.drop(self._token())
+                self._send_json(200, {"ok": True}, headers=[("Set-Cookie", desk_auth.clear_cookie())])
+            elif path == "/api/save":
                 payload = self._read_json_body()
                 with _WRITE_LOCK:  # 串行化写文件，避免并发保存互相覆盖
                     full = load_config()
                     cfg = _validate_and_normalize(payload, full)
                     save_config(cfg)
                 self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
-            elif self.path in ("/api/commit", "/api/push"):
+            elif path == "/api/issue/draft":
+                self._send_json(200, self._save_draft(self._read_json_body()))
+            elif path == "/api/issue/discard":
+                desk_issues.clear_draft(desk_issues.check_date(self._read_json_body().get("date")))
+                self._send_json(200, {"ok": True})
+            elif path == "/api/issue/push":
+                self._send_json(200, self._push_issue(self._read_json_body()))
+            elif path in ("/api/commit", "/api/push"):
                 with _WRITE_LOCK:  # 串行化 git 操作，避免并发撞 index.lock
-                    ok, out = git_sync(push=(self.path == "/api/push"))
+                    ok, out = git_sync(push=(path == "/api/push"))
                 self._send_json(200 if ok else 500, {"ok": ok, "message": out})
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
-        except ValueError as e:  # 校验错误：明确回给前端
+        except (ValueError, desk_issues.DeskError) as e:  # 校验错误：明确回给前端
             self._send_json(400, {"ok": False, "error": str(e)})
         except Exception as e:  # noqa: BLE001
             self._send_json(500, {"ok": False, "error": str(e)})
+
+
+def make_server(host, port, auth_rec):
+    """起 HTTP 服务并挂上登录状态（会话表、限速、认可的 Host）。port=0 时由系统分配（测试用）。"""
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.auth_rec = auth_rec
+    server.sessions = desk_auth.Sessions()
+    server.gate = desk_auth.LoginGate()
+    server.allowed_hosts = desk_auth.allowed_hosts(host, server.server_address[1])
+    return server
 
 
 # ────────────────────────────── 前端页面（内联，无外部依赖） ──────────────────────────────
@@ -400,7 +577,9 @@ PAGE_HTML = r"""<!doctype html>
 </head>
 <body>
 <header>
-  <h1>订阅频道后台 <span class="pill">仅本机 · 127.0.0.1</span></h1>
+  <h1>订阅频道后台 <span class="pill">仅本机 · 已登录</span>
+    <button class="btn small ghost" style="float:right" onclick="logout()">退出登录</button>
+    <a class="btn small ghost" style="float:right;margin-right:8px;text-decoration:none" href="/">← 编辑台</a></h1>
   <div class="sub">管理 <code>config/sources.json</code>：增删/启停订阅源、改专题与新鲜度窗口。改完点底部「保存」。</div>
 </header>
 
@@ -621,6 +800,19 @@ function setStatus(msg, kind){
   const el = $('status'); el.textContent = msg; el.className = 'status ' + (kind||'');
 }
 
+// 调后台接口：带 body = POST（必须是 JSON，后台据此拒绝跨站请求）；会话过期（401）→ 回登录页
+async function api(path, body){
+  const opt = body === undefined ? {} :
+    {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  if (r.status === 401) { location.replace('/login'); throw new Error('登录已过期，请重新登录'); }
+  return r.json();
+}
+async function logout(){
+  try { await api('/api/logout', {}); } catch (e) {}
+  location.replace('/login');
+}
+
 // mode: 'save' 仅写文件 | 'commit' 写文件+git 提交 | 'push' 写文件+提交+推送
 let BUSY = false;  // 防重复提交：一次请求在途时忽略再次点击
 async function save(mode){
@@ -628,16 +820,14 @@ async function save(mode){
   BUSY = true;
   setStatus('保存中…');
   try {
-    const r = await fetch('/api/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collect())});
-    const j = await r.json();
+    const j = await api('/api/save', collect());
     if (!j.ok) { setStatus('保存失败：' + j.error, 'err'); return; }
     render(j.config);
     if (mode === 'save') { setStatus(j.message || '已保存', 'ok'); return; }
 
     setStatus(mode === 'push' ? '已保存，提交并推送中…' : '已保存，提交中…');
     const ep = mode === 'push' ? '/api/push' : '/api/commit';
-    const r2 = await fetch(ep, {method:'POST'});
-    const j2 = await r2.json();
+    const j2 = await api(ep, {});
     setStatus((j.message||'已保存') + ' ｜ ' + (j2.message||''), j2.ok ? 'ok' : 'err');
   } catch (e) { setStatus('请求出错：' + e, 'err'); }
   finally { BUSY = false; }
@@ -645,7 +835,7 @@ async function save(mode){
 
 async function boot(){
   try {
-    const r = await fetch('/api/config'); const j = await r.json();
+    const j = await api('/api/config');
     if (j.ok) render(j.config); else setStatus('读取配置失败：' + j.error, 'err');
   } catch (e) { setStatus('读取配置失败：' + e, 'err'); }
 }
@@ -664,6 +854,8 @@ def main():
                     help="监听地址，默认 127.0.0.1（仅本机可访问 = admin-only）。改成 0.0.0.0 会暴露到局域网，不建议。")
     ap.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
     ap.add_argument("--open", action="store_true", help="起好后自动打开浏览器")
+    ap.add_argument("--set-password", action="store_true",
+                    help="设 / 改管理员密码后退出（终端里输入，不回显；只存加盐哈希到 config/.admin_auth.json）")
     ap.add_argument("--protected-branches", default="main,master",
                     help="逗号分隔的受保护分支，「保存并 push」拒绝直接推到这些分支（默认 main,master）；传空串可关闭该保护。")
     args = ap.parse_args()
@@ -671,29 +863,39 @@ def main():
     global PROTECTED_BRANCHES
     PROTECTED_BRANCHES = {b.strip().lower() for b in args.protected_branches.split(",") if b.strip()}
 
+    if args.set_password:
+        raise SystemExit(desk_auth.set_password_interactive())
+
     if not os.path.exists(CONFIG_PATH):
         raise SystemExit(f"找不到配置文件：{CONFIG_PATH}")
 
+    auth_rec = desk_auth.load_auth()
+    if not auth_rec:
+        raise SystemExit("❌ 还没设管理员密码，后台不会在没有密码的情况下启动。\n"
+                         "   先运行：python scripts/admin.py --set-password")
+
     url = f"http://{args.host}:{args.port}"
     if args.host not in ("127.0.0.1", "localhost", "::1"):
-        print(f"⚠️  正监听 {args.host} —— 非本机地址，局域网内他人可访问！确认无误再用。")
-    print(f"✅ 订阅频道后台已启动（仅本机可访问）：{url}")
-    print("   管理的是 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
+        print(f"⚠️  正监听 {args.host} —— 非本机地址，局域网内他人能打开登录页，"
+              "而且密码是明文 HTTP 传输（同一网络里可被截获）。确认无误再用。")
+    print(f"✅ 本地后台已启动（仅本机可访问，需管理员密码登录）：{url}")
+    print(f"   编辑台 {url}/ ：改稿存在本机 .desk/，点推送 / 发布才会动 origin/main。")
+    print(f"   订阅频道 {url}/sources ：管理 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
     if PROTECTED_BRANCHES:
         print(f"   「保存并 push」拒绝直接推到受保护分支：{', '.join(sorted(PROTECTED_BRANCHES))}")
     else:
         print("   ⚠️  受保护分支保护已关闭（--protected-branches 为空），push 会直接推到当前分支。")
     print("   Ctrl+C 结束。")
-    if args.open:
+    try:
+        server = make_server(args.host, args.port, auth_rec)
+    except OSError as e:
+        raise SystemExit(f"❌ 无法在 {args.host}:{args.port} 起服务：{e}\n   换个端口试试：python scripts/admin.py --port <其它端口>")
+    if args.open:               # 端口已经在听了再开浏览器，免得浏览器先到、看到「无法连接」
         try:
             webbrowser.open(url)
         except Exception:  # noqa: BLE001
             pass
 
-    try:
-        server = ThreadingHTTPServer((args.host, args.port), Handler)
-    except OSError as e:
-        raise SystemExit(f"❌ 无法在 {args.host}:{args.port} 起服务：{e}\n   换个端口试试：python scripts/admin.py --port <其它端口>")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

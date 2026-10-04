@@ -35,7 +35,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
   `/daily-ai` 即可，音频本机用 macOS `say` 零成本合成。适合随时手动出一期、质量最高。
 - **Option B · 无人值守（像 daily-stock）**：GitHub Actions 每天定时自动跑（不依赖精确触发时刻，触发即跑）——
   `generate_brief.py` 用 OpenAI 按同一套 `prompts/` 规则归类改写、部署 Vercel、Resend 发邮件。关机也跑。
-  口播音频/视频暂停中（评估质量后再开），当前只出文字版日报。
+  口播稿/音频/视频暂停中（评估质量后再开；口播稿默认不再生成，`DAILY_AI_NARRATION=1` 可恢复），当前只出文字版日报。
   需要 OpenAI / Resend / Vercel 密钥（复用你 daily-stock 的即可）。详见 `部署指南.md` 的 **2C**。
 
 ## 文件说明
@@ -46,27 +46,52 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `prompts/remix-digest.md` | 核心提示：三路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
 | `prompts/narrate-podcast.md` | **单人讲述**口播稿提示（非双人对话，通俗易懂） |
 | `prompts/translate-digest.md` | **英文翻译提示**：把 digest 网页可见字段译成地道英文，补内联 `_en` 字段（网页中英双语用） |
+| `prompts/select-stories.md` / `write-story.md` / `assemble-digest.md` | **内容流水线 v2 的三段提示**：选题（挑 6~12 条、打分、找一手链接、避开近三天已报道）→ 逐条写作（带原文正文，禁止套话）→ 汇编（分专题、写解读、速读）。完整路径：`prompts/select-stories.md`、`prompts/write-story.md`、`prompts/assemble-digest.md` |
+| `prompts/weekly-roundup.md` | 周刊提示：怎么从一周的条目里找跨天线索、挑回头读的、写下周看点；编辑部不表态，署名观点只属于作者 |
+| `prompts/draft-my-take.md` | 起草「我的判断」（2~3 句第一人称观点，中英各一，**草稿**；人审核后才对外）|
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
 | `scripts/fetch_youtube.py` | 取「源 3」：**订阅 YouTube 频道**，官方 Atom feed 抓当天新视频（免费无 key）+ best-effort 取字幕。频道清单见 `config/sources.json` 的 `youtube_channels[]` |
-| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引（视觉规范唯一真源） |
+| `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引 + **站内订阅页** `subscribe.html`（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|
 | `scripts/build_podcast_video.py` | digest（音频 + `segments`）→ **单人讲述视频**（NeuronX 黑底 + 标题 + 波形 + 烧录字幕，1920×1080）→ `output/<date>.mp4`，供 YouTube/B站 |
 | `scripts/publish_youtube.py` | **自动上传 YouTube**（Data API v3，OAuth refresh token）：标题/简介/标签取自 digest；`--auth` 一次性拿 token。没配凭证则跳过 |
 | `scripts/tts.py` | 可插拔单人 TTS（`macos` 本机零成本 / `openai` / `doubao` 占位）；`synthesize_segments` 分段合成带时序 |
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
-| `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 写口播稿 + 翻译网页英文版（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
-| `scripts/admin.py` | **订阅频道后台（本地版）**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页，图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠仅本机可访问天然满足，无需登录 |
-| `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」邮件 |
+| `scripts/build_x_thread.py` | digest → **X thread 草稿**（默认中文 `data/x_thread_<date>.md`；`--lang en/both` 或 `X_THREAD_LANG` 另出英文 `.en.md`；逐条标加权字数，**手动发布**、不调 X API）|
+| `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 口号 一手信息，打破焦虑 / 域名 neuronxlab.com）：网页、邮件、微信、封面、品牌图都从这里取 |
+| `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
+| `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
+| `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |
+| `scripts/issue_status.py` | **草稿闸门**（唯一真源）：`status` 不是 `published` 就按草稿处理——不进归档 / RSS、页面 noindex、不发读者邮件；旧期次没有该字段 = 已发布 |
+| `scripts/publish_issue.py` | 发布某一期：`status` 草稿 → 已发布并记 `published_at`，其余字段不动；幂等（已发布不重复、不重发邮件） |
+| `scripts/notify_review.py` | 生成完草稿后给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个） |
+| `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
+| `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
+| `scripts/safe_url.py` | **链接协议白名单**（唯一真源）：digest 里的 `url` 进 `href` 之前只放行 `http(s)://`，其余（`javascript:` / `data:` 等）当作没有链接；网页、邮件与微信图文都走这里 |
+| `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 翻译网页英文版 + 起草「我的判断」（口播稿默认关，`DAILY_AI_NARRATION=1` 开启）（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
+| `scripts/admin.py` | **本地后台**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页。首页是**编辑台**（改稿、预览、发布，见 `desk_issues.py`）；`/sources` 是**订阅频道后台**：图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠两层：只监听本机 + 管理员密码登录。第一次用先 `python scripts/admin.py --set-password` |
+| `scripts/desk_issues.py` | **本地编辑台的后端**：一律以 `origin/main` 为准（不读写工作区、不切分支）——读某一期、把你的改动存成「相对线上版本的一组修改」放在本机 `.desk/`（不入库）、用 `build_site.render_page` 出预览、推送时在 `origin/main` 顶端叠一个只含这一期 JSON 和改稿记录（`data/edits/edits_<日期>.json`）的提交，再用 `gh` 触发 `review.yml` 重建 / 发布。只能改白名单里的字段；线上版本在你动手后变了会报冲突、不推送。编辑台自己不改 `status`、不发邮件 |
+| `scripts/desk_page.py` | 编辑台的页面（`admin.py` 的首页）：左边按字段改稿（中 / 英切换对照），右边实时预览；改动自动存本机；「推送改动」「发布这期」都要确认 |
+| `scripts/desk_auth.py` | **后台 / 编辑台的登录层**：管理员密码（只存加盐 PBKDF2 哈希到 `config/.admin_auth.json`，权限 600、不入库）、会话 cookie（HttpOnly + SameSite=Strict，12 小时过期，后台重启即失效）、来源检查（Host 必须是本机、写请求的 Origin 必须是后台自己且为 JSON——别的网页没法借你的浏览器调后台接口）、连续输错 5 次锁 60 秒 |
+| `scripts/publish_x.py` | **把 X thread 发出去**：与手动版 thread 内容一致，用 X API v2 逐条回复串成一串。默认只演练；草稿 / 缺 `SITE_BASE_URL` / 超字数拒绝；同一期同一语言只发一次，中途失败可从断点续发；需 `tweepy` 与四个 X 密钥 |
+| `scripts/build_weekly.py` | **周刊**：把一周已发布的日报合成一期草稿（跨天线索 / 最值得回头读 / 本周的判断原文照录 / 下周看什么）。数据 `data/weekly/<ISO 周>.json`，页面 `digests/digest_<周日日期>_weekly.html`，复用日报的建站、草稿闸门、邮件、发布；条目与链接由脚本注入，数字找不到出处的列给作者核对 |
+| `scripts/send_buttondown.py` | **发给订阅者**：把已发布的一期交给 Buttondown 群发（`check` 只检查 / `draft` 建草稿 / `send` 群发）；草稿期次不发。正文复用 `send_email` 的渲染，Buttondown 负责信纸与退订链接 |
+| `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」读者邮件；草稿期次拒发（`ALLOW_DRAFT_EMAIL=1` 放行） |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |
 | `assets/neuron_accent.png` | 从横幅裁出的神经元配图，黑白封面右侧点缀（黑底无缝融合）|
 | `templates/cover_branded.html` | **NeuronX 黑白封面模板**：标题为主角 + 日期 + NeuronX 报头 + 神经元配图 + THINK·BUILD·EVOLVE（`build_wechat.py` 截成 wide/square）|
 | `templates/card_wechat.html` | 备用封面卡片（无 `assets/neuron_accent.png` 时回退用）|
-| `.github/workflows/daily-ai.yml` | **Option B**：每天定时自动出刊（日报+微信素材+部署+邮件 + 失败告警；口播音频/视频暂停，评估质量中，步骤已注释、随时可恢复）|
-| `vercel.json` | 静态站托管配置（根设为 `site/`，含 noindex 头）|
+| `.github/workflows/review.yml` | **审核与发布的填表入口**（Actions 页面 / GitHub 手机 App）：改「我的判断」+ 选「发布这期」→ `set_take.py` / `publish_issue.py` 改 JSON → 重建网页 / 微信图文 / X thread 并部署；只在本次刚发布时发读者邮件 |
+| `.github/workflows/weekly.yml` | 周刊：周一早上自动生成上一周的草稿并提醒；手动 `publish` 发布（归档 / RSS / 邮件 / 订阅者），`republish` 只重建 |
+| `.github/workflows/post-x.yml` | 手动：演练 / 真发某一期的 X thread（中文或英文），发完把每条 id 记回 digest |
+| `.github/workflows/subscribers.yml` | 手动：检查 Buttondown 接口 / 给某一期建草稿 / 补发给订阅者 |
+| `.github/workflows/republish.yml` | 备用入口：已在 GitHub 上手改过 digest JSON 时，**不重新生成**，只重建网页 / 微信图文 / X thread 并部署 |
+| `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成**草稿**（日报+微信素材+部署 + 给作者发审核提醒 + 失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频/视频暂停）|
+| `vercel.json` | 静态站托管配置（根设为 `site/`；整站允许收录，仅 `/wechat/` 复制页带 noindex）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |
 | `site/` | 归档网站（`index.html` 历史索引 + `digests/` 永久页 + `audio/` 口播） |
@@ -100,7 +125,7 @@ open site/wechat/2026-06-23/cover_wide.png
 - **专题怎么分 / 侧重哪类** → 改 `prompts/remix-digest.md`
 - **口播多口语 / 多长 / 换音色** → 改 `prompts/narrate-podcast.md` 或 `config/sources.json` 的 `podcast.*`
 - **版式 / 配色** → 改 `scripts/build_site.py` 的 `PAGE_CSS`（唯一真源）
-- **加一个订阅源 / 管订阅频道** → 图形化：`python scripts/admin.py` 起本地后台（仅本机可访问），表单增删/启停订阅频道、改专题与新鲜度窗口；或直接手改 `config/sources.json`（RSS/网页源在顶层 `web_newsletters[]`，Gmail 源在 `sources.gmail_newsletters.senders`）
+- **加一个订阅源 / 管订阅频道** → 图形化：`python scripts/admin.py` 起本地后台（仅本机可访问，管理员密码登录；第一次先 `python scripts/admin.py --set-password`），打开 `/sources`，表单增删/启停订阅频道、改专题与新鲜度窗口；或直接手改 `config/sources.json`（RSS/网页源在顶层 `web_newsletters[]`，Gmail 源在 `sources.gmail_newsletters.senders`）
 - **管要深度抓取的 YouTube 频道** → 后台「YouTube 频道（深度抓取）」分区，或改 `config/sources.json` 顶层 `youtube_channels[]`（`name/handle/url/channel_id/enabled/note`）。**这是「决定抓哪些」的唯一真源**；整集转写/深度提取由另一条 pipeline 读本数组、只处理 `enabled:true` 的频道完成（本仓库不含该抓取逻辑）
 - **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
 - **换封面风格 / 品牌** → 换 `assets/neuronx_banner.png`+`neuronx_icon.png`（并重裁 `neuron_accent.png`）；调封面排版/字号改 `templates/cover_branded.html`
@@ -152,7 +177,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 191 项，全离线，约十几秒
+python tests/run_all.py          # 1351 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。
@@ -169,7 +194,7 @@ docstring 对不上就会红（这套代码前后改了五轮，注释脱节是�
 
 ### 成本与时间的两道闸
 
-源 3 增加的几乎全是 **input** token（口播稿长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
+源 3 增加的几乎全是 **input** token（口播稿默认已停；开启后长度由 `PODCAST_MIN_CHARS` 写死，output 不变）。
 默认配置下日均约 +800 token/天；为了防止「6 个频道同一天各发 2 条且字幕都取到」的高峰把
 成本顶上去，有两道闸：
 

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="软银汇出对 OpenAI 的最后 100 亿美元，现持股约 13%；为支付这笔款项，软银发行了 111 亿美元垃圾债券。Hugging Face 发现相同权重模型在两种智能体框架中的得分为 62% 和 33%；多框架训练使 LFM2.5-2.6B 的四框架得分从 42% 升至 54%。Meta 的控制器在执行模型和预算不变时，将 GPT-5.5 的 ProgramBench 得分从 63.7% 提">
+<link rel="canonical" href="https://neuronxlab.com/digests/digest_2026-10-03.html">
+<link rel="alternate" hreflang="zh" href="https://neuronxlab.com/digests/digest_2026-10-03.html">
+<link rel="alternate" hreflang="en" href="https://neuronxlab.com/digests/digest_2026-10-03.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 不读二手">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="软银完成对 OpenAI 最后 100 亿美元投资，智能体提效聚焦框架与调度">
+<meta property="og:description" content="软银汇出对 OpenAI 的最后 100 亿美元，现持股约 13%；为支付这笔款项，软银发行了 111 亿美元垃圾债券。Hugging Face 发现相同权重模型在两种智能体框架中的得分为 62% 和 33%；多框架训练使 LFM2.5-2.6B 的四框架得分从 42% 升至 54%。Meta 的控制器在执行模型和预算不变时，将 GPT-5.5 的 Prog">
+<meta property="og:url" content="https://neuronxlab.com/digests/digest_2026-10-03.html">
+<meta property="og:image" content="https://neuronxlab.com/wechat/2026-10-03/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月3日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-03.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 不读二手</div>
+    <h1 class="title">软银完成对 OpenAI 最后 100 亿美元投资，智能体提效聚焦框架与调度<span class="sub">同一模型在不同框架中得分悬殊，控制器和上下文管理也能改变任务表现。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月3日</b> 周六</span>
+      <span>来源 · X · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>软银汇出对 OpenAI 的最后 100 亿美元，现持股约 13%；<span class="hl-d">为支付这笔款项，软银发行了 111 亿美元垃圾债券</span>。Hugging Face 发现相同权重模型在两种智能体框架中的得分为 62% 和 33%；多框架训练使 LFM2.5-2.6B 的四框架得分从 42% 升至 54%。Meta 的控制器在执行模型和预算不变时，将 GPT-5.5 的 ProgramBench 得分从 63.7% 提高到 <span class="hl">71.5%</span>。OpenAI Agents API 新增单次调用启动浏览器和智能体的能力，平台称单轮可靠性达到 99.97%。</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">💰</span>OpenAI 投资款背后的筹资方式</h2><div class="sec-rule"></div><p class="sec-lead">软银完成最后一笔付款，约 13% 的持股对应着出售持仓与举债两种筹资路径。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">软银完成对 OpenAI 最后百亿美元投资</span><span class="tagchip">融资</span></div><p>软银已向 OpenAI 汇出最后一笔 <span class="term">100 亿美元</span>投资款，目前持有 OpenAI 约 <span class="term">13%</span> 的股份。发帖者称，孙正义为筹措首笔款项卖掉了所持全部英伟达股份；为支付最后一笔款项，软银则发行了 <span class="term">111 亿美元</span>垃圾债券。两笔付款分别通过出售持仓和举债筹资。</p><a class="more" href="https://x.com/ns123abc/status/2105732506368843937?s=20" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：软银为两笔投资款分别出售英伟达持仓和发行垃圾债券，意味着这笔投资的风险不只取决于 OpenAI 股权的价值，也进入了软银的负债端。评估这类大额模型投资，不能只看投入金额，还要看资金是如何筹来的。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>智能体得分不只由模型决定</h2><div class="sec-rule"></div><p class="sec-lead">框架适配、任务调度和历史上下文处理，都在改变任务表现。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Hugging Face 多框架训练提升得分</span><span class="tagchip">研究</span></div><p>Hugging Face 发布多框架强化学习指南：相同权重的模型在两种智能体框架中，得分分别为 <span class="term">62% 和 33%</span>。其方法通过兼容 OpenAI、Anthropic 和 Gemini API 格式的代理记录训练数据，无须改动框架。<span class="term">LFM2.5-2.6B</span> 在四种框架上的得分从 42% 升至 54%，工具调用减少 31%；训练器、数据和七个训练后模型均已开放。</p><a class="more" href="https://x.com/huggingface/status/2106034221005312448" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Meta控制器让GPT-5.5编程得分升至71.5%</span><span class="tagchip">研究</span></div><p>Meta Superintelligence Labs 报告称，在 ProgramBench 上，专用控制器让 <span class="term">GPT-5.5</span> 得分从 63.7% 升至 <span class="term">71.5%</span>。控制器负责决定下一步运行哪些任务；测试中执行任务的模型和预算保持不变，得分变化体现了调度策略的作用。作为对照，Codex 得分为 58.0%。</p><a class="more" href="https://x.com/dair_ai/status/2105832649868837275" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">微软 FOCUS 压缩智能体上下文</span><span class="tagchip">研究</span></div><p>微软提出免训练的 <span class="term">FOCUS</span> 方法，在测试时压缩智能体上下文；报告称峰值上下文最多减少 <span class="term">48%</span>，任务成功率最多提高 <span class="term">8.9 个百分点</span>。它判断下一步决策依赖哪些过往交互，只保留相关历史单元。这针对的是交互历史增长后，智能体表现可能变差的问题。</p><a class="more" href="https://x.com/dair_ai/status/2105915729812050342" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：针对相同权重模型在两种框架中 62% 与 33% 的得分差，Hugging Face 用多框架训练改善适配；Meta 则保持执行模型和预算不变，仅改调度就把 GPT-5.5 的 ProgramBench 得分从 63.7% 提到 71.5%。微软 FOCUS 处理的是另一处运行损耗：减少最多 48% 的峰值上下文，同时将任务成功率提高最多 8.9 个百分点。开发者比较智能体方案时，应把框架、调度和上下文管理分开测，不能把得分差全算在底座模型上。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体运行层：一键启动与跨模型编排</h2><div class="sec-rule"></div><p class="sec-lead">OpenAI 简化浏览器智能体的启动，T3 Code 扩展多模型任务分派。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI Agents API新增单次调用浏览器操作</span><span class="tagchip">发布</span></div><p>OpenAI 的 <span class="term">Agents API</span> 本周新增电脑操作能力，一次 API 调用即可启动浏览器和智能体。更新还包括 Bedrock Managed Agents，以及可选择轻量或高配规格的 OpenAI 托管环境。平台称单轮可靠性达到 <span class="term">99.97%</span>，工具调用速度提升 20%。</p><a class="more" href="https://x.com/stevendcoffey/status/2106159012538442068" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">T3 Code 合并四个月的智能体编排重写</span><span class="tagchip">发布</span></div><p>T3 Code 合并了历时四个月的编排器重写，涉及 <span class="term">823 次提交</span>、1912 个文件；项目用户已超过 40 万。新增的 <span class="term">delegate_task</span> 可让智能体跨提供商或模型启动子智能体，同时加入 Pi 支持和 ACP 注册表。线程分叉、对话中途切换模型、子智能体谱系视图及定时任务也纳入这次更新。</p><a class="more" href="https://x.com/maria_rcks/status/2106106120754352209" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：OpenAI Agents API 把启动浏览器和智能体合进一次调用，降低的是接入门槛；T3 Code 的 delegate_task 与子智能体谱系视图，处理的是任务分派后如何跨模型协作、如何追踪。对需要运行复杂任务的团队，调用是否方便与执行过程是否可见，是两个都要检验的能力。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>AI 接入现成工作流与自建设备</h2><div class="sec-rule"></div><p class="sec-lead">Claude 扩展商业软件集成，Muse Gadgets 开放设备开发入口。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude 小企业版新增 27 项集成与 43 套工作流</span><span class="tagchip">发布</span></div><p>Anthropic 为 <span class="term">Claude for Small Business</span> 新增 27 项集成，现提供 43 套工作流，覆盖 Shopify、Salesforce、Stripe 等工具；产品自 5 月推出以来安装超过 90 万次。新工作流从后台事务扩展到获客、回复咨询和撰写提案，对应春季巡回活动中约三分之一企业主提出的增长需求。它运行于 Claude Cowork 桌面应用，默认在发送、发布或付款前等待用户批准。</p><a class="more" href="https://claude.com/blog/claude-for-small-business-launches-new-workflows-integrations-and-training-programs" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta 开源 Muse 硬件 SDK 与固件</span><span class="tagchip">发布</span></div><p>Meta 开源 Muse Gadgets 的 ESP32 固件和 Linux 设备 SDK，开发者可用现成开发板或树莓派，将显示屏、按键、传感器接入 Muse。树莓派方案还能连接 Home Assistant；Meta 另制作了 <span class="term">5000 台 Muse Home Link</span> 智能家居桥接设备，限量免费提供给订阅用户。SDK 和固件采用 Apache 2.0 许可，按原样提供、不附保修。</p><a class="more" href="https://gadgets.muse.ai/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Claude 的 27 项新增集成面向 Shopify、Salesforce、Stripe 等现成工具，Muse Gadgets 的 SDK 和固件则让开发者把显示屏、按键、传感器接入 Muse。前者把 AI 放进已有业务流程，并在发送、发布、付款前默认等待批准；后者把设备形态交给开发者构建。选型的关键是要接管现有工作，还是要设计新的交互入口。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📐</span>Muse Spark 进入开放数学问题研究</h2><div class="sec-rule"></div><p class="sec-lead">Meta 用普通聊天界面开展研究，而非定制智能体框架。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Meta 借助 Muse Spark 发布六篇开放数学问题论文</span><span class="tagchip">研究</span></div><p>Meta 发布六篇围绕开放数学问题的论文，研究使用 <span class="term">Muse Spark 1.1 和 1.2</span>。研究通过普通 meta.ai 聊天进行，没有使用定制智能体框架。此前 Meta 的 AI 模型在数学、物理和化学的五项竞赛中达到金牌水平；这次转向没有现成求解路径的开放问题，探索 AI 能否参与这类研究。</p><a class="more" href="https://x.com/AIatMeta/status/2106099776035152231" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">框架适配</div><div class="d">同一模型接入不同智能体框架后表现可能不同，多框架训练试图缩小这种差距。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">任务调度</div><div class="d">由控制器决定下一步运行什么任务，能在执行模型和预算不变时改变最终得分。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">运行层</div><div class="d">模型之外负责启动、编排、追踪任务和管理上下文的部分。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Hugging Face 开放的训练器、数据和七个训练后模型，在不同框架中的得分能否保持接近。</li><li>OpenAI Agents API 所称的 99.97% 单轮可靠性，在更长的浏览器任务中表现如何。</li><li>Muse Spark 的开放数学问题研究，是否继续采用普通 meta.ai 聊天而非定制智能体框架。</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX · 不读二手</b><br>每天替你读完 AI 圈的英文一手信源：原文、公告、当事人的话。每条附原始链接。</div><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月3日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

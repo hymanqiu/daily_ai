@@ -11,9 +11,10 @@ AI内参日报 · 邮件发送（速读 + 专题清单 + 频道更新 + 链接 +
 
 环境变量：
   RESEND_API_KEY  必填
-  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "AI内参日报 <ai@yourdomain.com>"）
+  FROM_EMAIL      必填（需在 Resend 验证过的发件域名，如 "一手 AI <daily@yourdomain.com>"）
   TO_EMAIL        必填（你的收件邮箱；逗号分隔可多个）
   SITE_BASE_URL   必填（部署后的站点根，如 https://ai.example.com；用于拼永久链接/音频链接）
+  SUBSCRIBE_URL   可选（订阅页链接；设了就在邮件末尾加「转发 / 订阅」提示，方便读者拉新）
 
 用法：
   python scripts/send_email.py data/digest_2026-06-23.json
@@ -24,6 +25,12 @@ import re
 import sys
 import html
 import json
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
+from issue_status import is_draft        # 草稿闸门：没发布的期次不发邮件
+import brand as B                        # 品牌名唯一真源（一手 AI）
+from safe_url import safe_url            # digest 里的 url 进 href 前只放行 http(s)
 
 try:
     import resend
@@ -82,9 +89,9 @@ def render_email(d, base):
     # 不经过 LLM。没订阅频道 / 当天没更新 / 旧版 digest 没这个字段 → 整块省略，不留空壳。
     vid_rows = []
     for v in (d.get("video_updates") or []):
-        url, title = v.get("url", ""), v.get("title", "")
+        url, title = safe_url(v.get("url")), v.get("title", "")
         if not url or not title:
-            continue                       # 铁律 B：没链接不展示
+            continue                       # 铁律 B：没链接不展示（非 http(s) 的也算没链接）
         note = "" if v.get("has_transcript") else (
             '<span style="color:#8a8378;font-size:11px;">（未取到字幕，仅据标题/简介）</span>')
         vid_rows.append(
@@ -97,6 +104,24 @@ def render_email(d, base):
         f'color:#6f675c;margin:26px 0 6px;">📺 今日频道更新 · {len(vid_rows)} 条</div>'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{"".join(vid_rows)}</table>'
     ) if vid_rows else ""
+
+    # 我的判断：只渲染已审核（approved:true）的；邮件在 tldr 之后、专题之前
+    take = approved_take(d, "zh")
+    take_html = (
+        f'<div style="border-left:4px solid #b8862f;background:#fbf7ee;border-radius:0 10px 10px 0;'
+        f'padding:14px 18px;margin:0 0 20px;">'
+        f'<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#b8862f;'
+        f'font-weight:bold;margin-bottom:6px;">我的判断</div>'
+        f'<p style="font-size:15px;line-height:1.85;color:#2b2722;margin:0;">{esc(take)}</p></div>'
+    ) if take else ""
+
+    # 转发/订阅提示（可选）：SUBSCRIBE_URL 只接受 http(s)
+    sub = (os.environ.get("SUBSCRIBE_URL") or "").strip()
+    sub_html = (
+        f'<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a463f;'
+        f'margin:22px 0 0;">觉得有用？转发给一个同样关心 AI 的朋友，或 '
+        f'<a href="{esc(sub)}" style="color:#3b5bdb;">在这里订阅</a>。</p>'
+    ) if re.match(r"^https?://", sub, re.I) else ""
 
     audio_btn = ""
     if audio_url:
@@ -129,15 +154,16 @@ def render_email(d, base):
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
     <tr><td style="padding:28px 30px;">
-      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">AI内参日报</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">{B.FULL_ZH} · {B.TAGLINE_ZH}</div>
       <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
 
       {cover_img}
       <div style="background:#1c2b3a;border-radius:10px;padding:18px 20px;margin:0 0 20px;">
-        <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">今日速读</div>
+        <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#9fb0c4;margin-bottom:7px;">{"本周速读" if edition == "weekly" else "今日速读"}</div>
         <p style="font-size:14.5px;line-height:1.8;color:#e6ddca;margin:0;">{esc(plain(d.get("tldr","")))}</p>
       </div>
+      {take_html}
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{themes_html}</table>
 
@@ -145,19 +171,29 @@ def render_email(d, base):
 
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;"><tr>
         <td style="border-radius:8px;background:#1c2b3a;">
-          <a href="{esc(permalink)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">阅读完整日报 &rarr;</a>
+          <a href="{esc(permalink)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">阅读完整{"周刊" if edition == "weekly" else "日报"} &rarr;</a>
         </td>
       </tr></table>
       {audio_btn}
       {wechat_btn}
+      {sub_html}
 
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:26px 0 0;border-top:1px solid #efe9df;padding-top:16px;">
-        本日报由公开信息源（X / 播客 / 博客 + 订阅简报 + YouTube 频道）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。
+        {"本周刊由这一周已发布的日报合成；每条均附原始链接，请以原文为准，AI 合成可能有疏漏。" if edition == "weekly" else "本日报由公开信息源（X / 播客 / 博客 + 订阅简报 + YouTube 频道）自动梳理、归类、改写；每条均附原始链接，请以原文为准，AI 改写可能有疏漏。"}
       </p>
     </td></tr>
   </table>
 </body>
 </html>"""
+
+
+def subject_for(d):
+    """邮件主题：日报「一手 AI 日报 · 10月2日 · 标题」；周刊「一手 AI 周刊 · 9月28日–10月4日 · 标题」。"""
+    headline = plain(d.get("headline", ""))
+    if d.get("edition") == "weekly":
+        return f"{B.WEEKLY_ZH} · {d.get('week_label') or d['date']} · {headline}"
+    _, m, dd = d["date"].split("-")
+    return f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日 · {headline}"
 
 
 def main():
@@ -167,6 +203,10 @@ def main():
     digest_path = sys.argv[1]
     with open(digest_path, encoding="utf-8") as f:
         d = json.load(f)
+    if is_draft(d) and os.environ.get("ALLOW_DRAFT_EMAIL") != "1":
+        print(f"这一期（{d.get('date')}）还是草稿，没有发布，不发邮件。先在「审核与发布」表单里发布它；"
+              "确实要把草稿发出去就设 ALLOW_DRAFT_EMAIL=1。", file=sys.stderr)
+        sys.exit(1)
 
     api_key = os.environ.get("RESEND_API_KEY")
     from_email = os.environ.get("FROM_EMAIL")
@@ -179,8 +219,7 @@ def main():
         sys.exit(1)
 
     resend.api_key = api_key
-    y, m, dd = d["date"].split("-")
-    subject = f"AI内参日报 · {int(m)}月{int(dd)}日 · {plain(d.get('headline',''))}"
+    subject = subject_for(d)
     params = {
         "from": from_email,
         "to": [e.strip() for e in to_email.split(",") if e.strip()],

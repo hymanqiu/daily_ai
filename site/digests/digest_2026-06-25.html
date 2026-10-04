@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="今天最重要的两条线，一条是 OpenAI 发布首款自研推理芯片 Jalapeño，一条是 Anthropic 把 Claude 更深地塞进 Slack 和团队工作流。前者说明大模型公司的竞争正在从“谁的模型更强”推进到“谁能把芯片、编译、调度和产品一起做顺”；后者则说明 AI 正从聊天工具变成能在团队里接任务、跑流程的协作者。与此同时，Databricks 也在推自己的 Omnigent / LT">
+<link rel="canonical" href="https://neuronxlab.com/digests/digest_2026-06-25.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://neuronxlab.com/feed.xml">
 <link rel="icon" type="image/png" href="../favicon.png">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="AI内参日报 · NeuronX">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 不读二手">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="OpenAI 自研芯片上桌，AI 工具开始变成“同事”">
 <meta property="og:description" content="今天最重要的两条线，一条是 OpenAI 发布首款自研推理芯片 Jalapeño，一条是 Anthropic 把 Claude 更深地塞进 Slack 和团队工作流。前者说明大模型公司的竞争正在从“谁的模型更强”推进到“谁能把芯片、编译、调度和产品一起做顺”；后者则说明 AI 正从聊天工具变成能在团队里接任务、跑流程的协作者。与此同时，Databricks ">
-<meta property="og:url" content="https://daily-ai-zeta.vercel.app/digests/digest_2026-06-25.html">
-<meta property="og:image" content="https://daily-ai-zeta.vercel.app/wechat/2026-06-25/cover_wide.png">
+<meta property="og:url" content="https://neuronxlab.com/digests/digest_2026-06-25.html">
+<meta property="og:image" content="https://neuronxlab.com/wechat/2026-06-25/cover_wide.png">
 <meta name="twitter:card" content="summary_large_image">
-<title>AI内参日报 · 2026年6月25日</title>
+<title>NeuronX · 一手 AI 日报 · 2026年6月25日</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
   :root{
@@ -21,6 +23,7 @@
     --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
     --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
     --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
   }
   *{box-sizing:border-box;}
   body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
@@ -34,9 +37,10 @@
   .mast-meta b{color:var(--ink);}
 
   .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
 
   .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
-  .tldr::before{ content:"今日速读"; position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
   .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
   .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
   .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
@@ -64,6 +68,7 @@
   .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
   .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
   .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
   .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
   .item p{ margin:0; font-size:15px; color:#33302b; }
   .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
@@ -80,7 +85,33 @@
   .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
   .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
   .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
   .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
 
   footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
   details.transcript{ margin:18px 0; }
@@ -89,21 +120,20 @@
 </style>
 </head>
 <body>
-<div style="max-width:1080px;margin:0 auto;padding:16px 26px 0;font-family:monospace;font-size:12.5px;">
-  <a href="../index.html" style="color:#b8862f;text-decoration:none;">&larr; 返回历史归档</a>
-</div>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a></div>
 <div class="wrap">
   <header class="mast">
-    <div class="kicker">AI内参日报 · NeuronX</div>
+    <div class="kicker">NeuronX · 一手 AI 日报 · 不读二手</div>
     <h1 class="title">OpenAI 自研芯片上桌，AI 工具开始变成“同事”<span class="sub">今天的主线是：算力栈继续向下吃透，办公与开发场景里的 AI 也在往更深的团队协作里嵌入。</span></h1>
     <div class="mast-meta">
       <span><b>2026年6月25日</b> 周四</span>
       <span>来源 · follow-builders · AINews · Latent Space · AI Valley</span>
-      <span>形式 · <b>专题归类 + 单人口播</b></span>
     </div>
   </header>
-  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客与订阅简报）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
   <div class="tldr"><h2>今日一句话</h2><p>今天最重要的两条线，一条是 <span class="hl">OpenAI 发布首款自研推理芯片 Jalapeño</span>，一条是 <span class="hl">Anthropic 把 Claude 更深地塞进 Slack 和团队工作流</span>。前者说明大模型公司的竞争正在从“谁的模型更强”推进到“谁能把芯片、编译、调度和产品一起做顺”；后者则说明 AI 正从聊天工具变成能在团队里接任务、跑流程的协作者。与此同时，Databricks 也在推自己的 <span class="hl">Omnigent / LTAP</span> 这类企业侧底座，整个行业都在抢“AI 干活时需要的上下文、权限和状态”。但这也带来 <span class="hl-d">权限、审计、锁定和安全边界</span> 的新问题，今天不少讨论都围着这些风险转。</p></div>
+  
   <div class="player"><span class="pico">🎧</span><span class="pmeta"><span class="pt">听今天这一期</span><br><span class="pd">单人口播 · 00:11:16</span></span><audio controls preload="none" src="../audio/digest_2026-06-25.mp3"></audio></div>
   <details class="transcript"><summary>展开口播文字稿</summary><div class="body">今天最重要的变化，其实可以用一句话来概括：AI 正在同时往两头下沉，一头往算力和系统底层去，一头往团队和业务流程里去。你如果只看表面，会觉得今天还是几条产品消息、几条观点讨论，但把它们连起来看，会发现这不是零散的更新，而是同一个趋势在不同层面的展开。今天我会重点讲三件事：OpenAI 自研推理芯片这件事为什么值得盯住，Anthropic 把 Claude 更深塞进 Slack 之后，AI 为什么开始像“同事”而不是“工具”，以及 Databricks 这类企业底座为什么突然变得重要。因为这三件事合在一起，实际上就在回答一个问题：当 AI 真正开始干活时，它到底需要什么样的芯片、什么样的系统、什么样的工作方式。
 
@@ -135,7 +165,9 @@ Latent Space 那期内容里反复强调的，就是这个“数据库问题其�
   <section class="theme"><h2 class="sec"><span class="emo">🧠</span>算力与基础设施</h2><div class="sec-rule"></div><p class="sec-lead">模型公司不再只拼参数，开始直接拼芯片、推理栈和系统效率。</p><div class="item"><div class="ihead"><span class="src ainews">AINews</span><span class="it">OpenAI 推出首款自研推理芯片 Jalapeño</span><span class="tagchip">发布</span></div><p>OpenAI 和 Broadcom 一起公布了 <span class="term">Jalapeño</span>，这是面向推理的定制芯片，目标是让 ChatGPT、Codex、API 和未来的 agent 产品跑得更快、更省电。简报和 X 上的反馈都把它解读成同一件事：AI 公司正在把控制权往芯片、内存、网络、调度这些更底层的环节延伸。</p><a class="more" href="https://www.theaivalley.com/p/openai-s-first-chip-is-here" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Databricks 继续押注企业 AI 底座</span><span class="tagchip">基础设施</span></div><p>Latent Space 这期内容围绕 <span class="term">Omnigent</span>、<span class="term">LTAP</span>、Lakebase 和 agent security 展开，核心意思是：当 AI 真开始替企业干活，数据库和系统层就不再只是存数据，而是给 agent 提供上下文、权限、状态和成本控制。Swyx 也提到，围绕这套“软件工厂”时代的基础设施，很多东西都要重建。</p><a class="more" href="https://www.latent.space/p/databricks" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 这组消息说明，AI 基础设施的竞争已经从“训练谁更大”转向“谁更像一个完整操作系统”。自研芯片解决的是算力成本和供应链依赖，Omnigent 这类 meta-harness 解决的是 agent 怎么安全地接入真实业务。换句话说，未来的胜负手不只是模型本身，而是谁能把 <span class="term">芯片、运行时、数据层、权限系统</span> 一起打通。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">👥</span>AI 同事与团队工作流</h2><div class="sec-rule"></div><p class="sec-lead">AI 正从单人聊天框，走向团队协作里的“可分配任务对象”。</p><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">Anthropic 把 Claude 更深地放进 Slack 团队协作</span><span class="tagchip">产品</span></div><p>AI Valley 和多位 builder 都在聊 Claude 的新形态：不是一个 1:1 的聊天窗口，而是能在 Slack 里被直接 @ 出来、访问授权资源、完成任务后再回报的“同事”。Aaron Levie 还点出一个关键差别：这不只是普通 bot，而是能被整个组织共享的工作伙伴。</p><a class="more" href="https://www.theaivalley.com/p/the-ai-coworker-era" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Peter Yang 试用 Claude Design，觉得它对手机 App 还原很强</span><span class="tagchip">体验</span></div><p>Peter Yang 说他给 Claude Design 一个移动应用仓库后，它能把界面几乎原样复现出来，但很快又提示他要“省 tokens”。这条更像是一个直观反馈：AI 已经能在设计和前端复刻上做得很像回事，但成本控制和上下文效率马上就会变成新瓶颈。</p><a class="more" href="https://x.com/petergyang/status/2069992268963135897" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Ryo Lu 提倡 Cursor 和 Notion 双向协作</span><span class="tagchip">工作流</span></div><p>Ryo Lu 的一句话是“use cursor in notion / use notion in cursor”，本质是在说开发工具和知识工具正在互相渗透。意思很简单：未来不是一个工具包办一切，而是不同工作流之间的边界越来越薄。</p><a class="more" href="https://x.com/ryolu_/status/2069830172354986418" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 今天最明显的用户界面变化，是 AI 不再只是回答问题，而是在组织里“占一个工位”。Slack 里的 @Claude、设计工具里的页面复现、Notion 和 Cursor 的互相嵌入，都在把 AI 从“输入-输出”模式推向“持续协作”模式。这个转变很重要，因为真正的价值不在一次回答，而在它能不能理解上下文、接住后续任务、并且被团队长期复用。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏗️</span>企业系统与数据层</h2><div class="sec-rule"></div><p class="sec-lead">当 agent 真正接入业务，权限、状态、历史记录和共享机制就变成核心产品。</p><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Databricks 把数据库问题重新讲成“agent 上下文问题”</span><span class="tagchip">观点</span></div><p>Latent Space 文章里强调，Databricks 现在谈的不只是数据库，而是如何让 AI 在合适的时刻拿到业务状态、权限、历史和反馈回路。它把传统的数据平台问题，重新翻译成 agent 时代的系统设计问题。</p><a class="more" href="https://www.latent.space/p/databricks" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Swyx 认为未来要重建大量基础设施</span><span class="tagchip">观点</span></div><p>Swyx 直接说，软件工厂时代会要求“重建很多基础设施”。他还把这一波变化和讲演、研究、开发的工作方式联系起来，认为现在的系统已经不够用，需要更适合 agent 和知识工作的底座。</p><a class="more" href="https://x.com/swyx/status/2069937175899275475" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 企业 AI 之所以难，不是因为模型不会说话，而是因为它要在真实组织里做事。做事就涉及身份、授权、审计、共享、会话历史和成本控制，这些都不是传统聊天机器人要解决的问题。Databricks 这类公司的方向说明，下一轮竞争很可能会落在“谁能把 AI 放进企业系统里，同时不把系统搞乱”上。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💬</span>观点与争论</h2><div class="sec-rule"></div><p class="sec-lead">很多 builder 都在讨论 AI 会如何改变创业、表达和团队文化。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Guillermo Rauch 认为 AI 会带来创业浪潮</span><span class="tagchip">观点</span></div><p>Guillermo Rauch 说 AI 会催生前所未有的创业热潮，从 solo founder 到中小企业复兴，都会受影响。这是一个典型的判断型观点，不是已发生事实，但它反映出很多创始人正在把 AI 看成新的创业放大器。</p><a class="more" href="https://x.com/rauchg/status/2070001110866354345" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Zara Zhang 引用“社区是新的护城河”</span><span class="tagchip">观点</span></div><p>Zara Zhang 转发了 Figma Config 的一句话：社区是用户彼此以及和产品之间的关系，而这种归属感很难被复制。它提醒大家，在 AI 产品越来越容易被模仿的情况下，产品外的关系网络可能变得更重要。</p><a class="more" href="https://x.com/zarazhangrui/status/2069900496304042343" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Swyx 提醒演讲要“更尖锐”，别堆太多 AI 图片</span><span class="tagchip">观点</span></div><p>Swyx 针对下周大量演讲给出很明确的建议：少放花哨的 AI 图，多讲一个核心信息，并给出几个让人意外的应用。这个建议本质上是在说：AI 时代的表达，也得更聚焦、更有刀锋。</p><a class="more" href="https://x.com/swyx/status/2069964772003770673" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 这组观点看起来分散，但其实在讲同一件事：AI 正在把“做产品、做公司、做表达”的门槛整体拉低，所以差异化会越来越来自人和组织本身。产品可以被抄，模型可以被替换，但团队的叙事、社区关系和执行风格不容易复制。也因此，今天很多 builder 其实都在重新理解：什么才算真正的护城河。</p></div></section>
   <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Jalapeño</div><div class="d">OpenAI 公布的首款自研推理芯片，目标是把大模型推理更快、更省电地跑起来。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Omnigent</div><div class="d">Databricks 推出的开源 meta-harness，用来把不同 AI agent 统一接入、管理和协作。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">LTAP</div><div class="d">Databricks 提出的数据架构思路，重点是让 AI 能在统一存储层上获取上下文与状态。</div></div></div></section>
   <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>OpenAI 自研芯片后续是否会进一步进入更广泛的推理与训练栈</li><li>Anthropic 的 Slack 同事型 Claude 是否会扩展到更多团队工具</li><li>Databricks 的 Omnigent 和 LTAP 会不会成为企业 agent 的标准底座之一</li></ul></div>
-  <footer>AI内参日报 · 2026年6月25日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX · 不读二手</b><br>每天替你读完 AI 圈的英文一手信源：原文、公告、当事人的话。每条附原始链接。</div><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年6月25日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
 </div>
 </body>
 </html>

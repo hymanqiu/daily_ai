@@ -4,7 +4,7 @@
 AI内参日报 · 无人值守生成脚本（Option B：headless，给 GitHub Actions / cron 用）
 ══════════════════════════════════════════════════════════════════════════
 作用：把「编排者(Claude)手动做的事」自动化——取三路素材 → 调 OpenAI 按既定 prompt
-      归类改写成 digest JSON + 写单人口播稿 → 落地 data/digest_<date>.json。
+      归类改写成 digest JSON（+ 可选写单人口播稿，默认关，DAILY_AI_NARRATION=1 开启）→ 落地 data/digest_<date>.json。
       之后由 build_audio.py(用 OpenAI TTS) + build_site.py + send_email.py 接力。
 
 与交互版(/daily-ai skill)的关系：
@@ -37,13 +37,15 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PROMPTS = os.path.join(ROOT, "prompts")
-DATA = os.path.join(ROOT, "data")
+DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")   # 本地对比实验可换目录，不碰仓库里的 data/
 CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
 TZ = ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")
 
 # 复用源 2 直取脚本里已测过的发布时间解析（RFC822 / ISO8601 → 带时区 datetime）
 sys.path.insert(0, HERE)
 from fetch_newsletters import parse_pub_date  # noqa: E402
+from digest_take import normalize as normalize_take, text_problem as take_problem  # noqa: E402
+from issue_status import STATUS_DRAFT, STATUS_PUBLISHED, status_of  # noqa: E402
 
 
 def _lookback_cutoff():
@@ -75,7 +77,16 @@ def _fresh(ts, cutoff):
 # 只在 key 不存在时生效，空串会漏过去。CI 里 daily-ai.yml 直接写死 OPENAI_MODEL=gpt-6-sol；
 # 这里的默认值只在本地手动跑、没设 OPENAI_MODEL 时才会用到。
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6-sol"
+# 内容流水线：v1 = 一次调用归类改写（prompts/remix-digest.md）；v2 = 选题 → 读原文 → 逐条写作 → 汇编（pipeline_v2.py）。
+# v2 任何一段失败都自动回落 v1，保证当天不断更。
+PIPELINE = (os.environ.get("DAILY_AI_PIPELINE") or "v1").strip().lower()
+# 每篇简报喂给模型的正文长度。v1 一锅煮，输入太长会稀释每条的注意力，所以只给 4000；
+# v2 的选题阶段只挑不写，需要看全整篇（含排在后面的新闻和它们的原始链接），给 12000。
+NEWSLETTER_CHARS = int(os.environ.get("NEWSLETTER_CHARS") or ("12000" if PIPELINE == "v2" else "4000"))
 MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS") or "16000")
+# 口播稿默认关闭：音频/视频步骤已暂停，没人消费这份稿子，白花一次长输出 + 一次扩写调用。
+# 恢复配音/视频时设 DAILY_AI_NARRATION=1（并取消 daily-ai.yml 里对应步骤的注释）。
+NARRATION_ENABLED = (os.environ.get("DAILY_AI_NARRATION") or "0").strip().lower() in ("1", "true", "yes")
 # 口播稿是 15–30 分钟长稿（4500~7000 中文字）。16000 是该模型已验证可用的输出上限；
 # 设太高（如 22000）可能超过模型 max_output_tokens 触发 400。7000 字 ≈ 1.4 万 token，够用。
 PODCAST_MAX_TOKENS = int(os.environ.get("PODCAST_MAX_TOKENS") or "16000")
@@ -166,7 +177,7 @@ def fetch_source2_text():
     for n in data.get("newsletters", []):
         parts.append(f"\n## NEWSLETTER: {n.get('name')}")
         for it in n.get("items", []):
-            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:4000]}")
+            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:NEWSLETTER_CHARS]}")
     if data.get("errors"):
         parts.append(f"[source2 部分源失败(忽略): {data['errors']}]")
     return "\n".join(parts)
@@ -320,6 +331,63 @@ def narration_prompt(digest):
 
 
 # ─────────────────────────────────────────────────────────
+# 「我的判断」草稿：AI 起草、人审核。草稿 approved 恒为 False——对外渲染只认人改成 true 的
+# ─────────────────────────────────────────────────────────
+def take_prompt(digest):
+    rules = load_prompt("draft-my-take.md")
+    slim = {k: digest[k] for k in ("headline", "tldr", "themes", "keywords", "watchlist") if k in digest}
+    # themes 只留标题与条目标题/摘要，别把链接等无关字段塞进去
+    if "themes" in slim:
+        slim["themes"] = [{"title": t.get("title", ""), "analysis": t.get("analysis", ""),
+                           "items": [{"title": i.get("title", ""), "summary": i.get("summary", "")}
+                                     for i in t.get("items", [])]} for t in slim["themes"]]
+    return (f"{rules}\n\n========\n下面是今天的 digest（只含起草所需字段）。"
+            f"**只输出规则里的那个 JSON 对象**：\n\n{json.dumps(slim, ensure_ascii=False)}")
+
+
+def parse_take(obj):
+    """校验模型返回的草稿 → {"zh","en","approved":False}；不合格返回 None（调用方降级为「本期无草稿」）。
+
+    approved 由这里硬写成 False，绝不信任模型返回里的任何 approved 字段。
+    """
+    if not isinstance(obj, dict):
+        return None
+    zh, en = normalize_take(obj.get("zh")), normalize_take(obj.get("en"))
+    if take_problem(zh) or take_problem(en):
+        return None
+    return {"zh": zh, "en": en, "approved": False}
+
+
+def keep_published_status(digest, existing_path):
+    """同一天强制重跑时，若这一期已经发布过（进了归档、发过邮件），刷新内容后仍保持已发布，别把它又变回草稿下线。"""
+    try:
+        with open(existing_path, encoding="utf-8") as f:
+            old = json.load(f) or {}
+    except (OSError, ValueError):
+        return False
+    if isinstance(old, dict) and "status" in old and status_of(old) == STATUS_PUBLISHED:
+        digest["status"] = STATUS_PUBLISHED
+        for k in ("published_at",):
+            if k in old:
+                digest[k] = old[k]
+        return True
+    return False
+
+
+def keep_approved_take(digest, existing_path):
+    """同一天重跑会覆盖 digest 文件——若旧文件里的 my_take 已被作者审核通过，保留它，别让重跑吃掉人的劳动。"""
+    try:
+        with open(existing_path, encoding="utf-8") as f:
+            old = (json.load(f) or {}).get("my_take")
+    except (OSError, ValueError):
+        return False
+    if isinstance(old, dict) and old.get("approved") is True:
+        digest["my_take"] = old
+        return True
+    return False
+
+
+# ─────────────────────────────────────────────────────────
 # 英文翻译（网页双语版）：把中文 digest 的「网页可见字段」译成英文，回填内联 _en 字段
 # ─────────────────────────────────────────────────────────
 def _slim_for_translation(digest):
@@ -420,7 +488,7 @@ def print_usage_summary():
     tot_out = sum(u["output"] for u in _USAGE_LOG)
     tot = sum(u["total"] for u in _USAGE_LOG)
     print(f"[token 汇总] {len(_USAGE_LOG)} 次调用 · 输入 {tot_in} + 输出 {tot_out} = {tot} tokens "
-          f"（不含口播音频/视频，那两步当前暂停且 TTS 按字符/时长计费、不是 token）", file=sys.stderr)
+          f"（不含口播音频/视频，那两步当前暂停且 TTS 按字符/时长计费、不是 token；口播稿本身默认也不生成）", file=sys.stderr)
 
 
 def extract_json(text):
@@ -460,6 +528,12 @@ def main():
           f"（{len(video_updates)} 个新视频，其中 {sum(1 for v in video_updates if v['has_transcript'])} 个取到字幕）")
 
     rp = remix_prompt(today, src1, src2, src3)
+    if dry and PIPELINE == "v2":
+        import pipeline_v2
+        sp = pipeline_v2.select_prompt(today, src1, src2, src3, pipeline_v2.previous_items(DATA, today))
+        with open("/tmp/daily_ai_select_prompt.txt", "w", encoding="utf-8") as f:
+            f.write(sp)
+        print(f"[dry-run] v2 选题 prompt（{len(sp)} 字）→ /tmp/daily_ai_select_prompt.txt")
     if dry:
         os.makedirs("/tmp", exist_ok=True)
         with open("/tmp/daily_ai_remix_prompt.txt", "w", encoding="utf-8") as f:
@@ -472,11 +546,20 @@ def main():
         print("错误：未设置 OPENAI_API_KEY", file=sys.stderr)
         sys.exit(1)
 
-    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
+    digest = None
+    if PIPELINE == "v2":
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 内容流水线 v2：选题 → 读原文 → 逐条写作 → 汇编（{MODEL}）…")
+        try:
+            import pipeline_v2
+            digest = pipeline_v2.run(today, src1, src2, src3, llm=call_openai, data_dir=DATA)
+        except Exception as e:  # v2 是增强，不是单点：失败就走老路，当天照常出刊
+            print(f"  v2 流水线失败，回落到 v1（一次调用归类改写）：{e}", file=sys.stderr)
+            digest = None
+    if digest is None:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
     # LLM 偶尔吐出轻微不合法的 JSON（漏逗号等）。解析失败就重新生成，最多 3 次——
     # 别让一次偶发的格式抖动毁掉整期（这正是 06-25 那次失败的原因）。
-    digest = None
-    for attempt in range(3):
+    for attempt in range(3 if digest is None else 0):
         try:
             digest = extract_json(call_openai(rp, label=f"remix(第{attempt + 1}次)"))
             break
@@ -485,6 +568,8 @@ def main():
             if attempt == 2:
                 raise
     digest["date"] = today
+    # 草稿闸门：新生成的一期先是草稿——网页可预览但不进归档/RSS、不发邮件；作者在「审核与发布」表单里发布后才算出刊
+    digest["status"] = STATUS_DRAFT
     # 由脚本回填，不信任 LLM 的输出：这是纯元数据，确定性、零幻觉风险，也省 token。
     # 即使模型自作主张吐了这个字段，也一律以脚本取到的为准。
     digest["video_updates"] = video_updates
@@ -503,26 +588,30 @@ def main():
     if len(digest["themes"]) < before:
         print(f"已剔除 {before - len(digest['themes'])} 个空专题（条目全部缺 url 被清空）", file=sys.stderr)
 
-    print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人深度口播稿（15–30 分钟长稿）…")
-    script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS, label="narration").strip()
-    # LLM 常写不够长（导致视频只有 10 分钟）。不足目标字数就「扩写一次」顶上去——
-    # 只扩展深度，不新增 digest 之外的事实。约 6500 字 ≈ 17 分钟（豆包播客大模型 ~6.4 字/秒）。
-    def _zh_len(s):
-        return len(re.sub(r"\s+", "", s or ""))
-    target = int(os.environ.get("PODCAST_MIN_CHARS") or "6500")
-    if _zh_len(script) < target:
-        print(f"  口播稿偏短（{_zh_len(script)} 字 < {target}）→ 扩写一次…", file=sys.stderr)
-        expand = (
-            f"下面是一篇【单人 AI 资讯播客】口播稿，但偏短（约 {_zh_len(script)} 字）。请把它扩写到"
-            f"**至少 {target} 个中文字**，做法：每个专题讲得更透——补背景与来龙去脉、多打通俗类比、"
-            f"把「为什么重要 / 对开发者和行业有什么影响」展开说，必要时加一两句承上启下。"
-            f"【硬约束】不得新增原稿之外的任何事实、数字、公司名；保持单人第一人称讲述口吻与段落结构；"
-            f"自然收尾，不要念任何投资免责声明。只输出扩写后的【完整口播稿纯文本】。\n\n原稿：\n{script}")
-        expanded = call_openai(expand, PODCAST_MAX_TOKENS, label="narration-expand").strip()
-        if _zh_len(expanded) > _zh_len(script):
-            print(f"  扩写后 {_zh_len(expanded)} 字。", file=sys.stderr)
-            script = expanded
-    digest["podcast"]["script"] = script
+    if NARRATION_ENABLED:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 写单人深度口播稿（15–30 分钟长稿）…")
+        script = call_openai(narration_prompt(digest), PODCAST_MAX_TOKENS, label="narration").strip()
+        # LLM 常写不够长（导致视频只有 10 分钟）。不足目标字数就「扩写一次」顶上去——
+        # 只扩展深度，不新增 digest 之外的事实。约 6500 字 ≈ 17 分钟（豆包播客大模型 ~6.4 字/秒）。
+        def _zh_len(s):
+            return len(re.sub(r"\s+", "", s or ""))
+        target = int(os.environ.get("PODCAST_MIN_CHARS") or "6500")
+        if _zh_len(script) < target:
+            print(f"  口播稿偏短（{_zh_len(script)} 字 < {target}）→ 扩写一次…", file=sys.stderr)
+            expand = (
+                f"下面是一篇【单人 AI 资讯播客】口播稿，但偏短（约 {_zh_len(script)} 字）。请把它扩写到"
+                f"**至少 {target} 个中文字**，做法：每个专题讲得更透——补背景与来龙去脉、多打通俗类比、"
+                f"把「为什么重要 / 对开发者和行业有什么影响」展开说，必要时加一两句承上启下。"
+                f"【硬约束】不得新增原稿之外的任何事实、数字、公司名；保持单人第一人称讲述口吻与段落结构；"
+                f"自然收尾，不要念任何投资免责声明。只输出扩写后的【完整口播稿纯文本】。\n\n原稿：\n{script}")
+            expanded = call_openai(expand, PODCAST_MAX_TOKENS, label="narration-expand").strip()
+            if _zh_len(expanded) > _zh_len(script):
+                print(f"  扩写后 {_zh_len(expanded)} 字。", file=sys.stderr)
+                script = expanded
+        digest["podcast"]["script"] = script
+    else:
+        # 口播已停：podcast.script 留空。下游 build_audio / 播放器 / 文字稿对空稿本来就优雅降级。
+        print("  口播稿已停用（DAILY_AI_NARRATION 未开启）→ 跳过，只出文字版日报")
 
     # 英文翻译（网页双语版）：失败/关闭时降级为仅中文版，绝不因此中断出刊。
     if TRANSLATE_ENABLED:
@@ -539,8 +628,24 @@ def main():
     else:
         print("  已关闭英文翻译（DAILY_AI_TRANSLATE=0）→ 仅出中文版", file=sys.stderr)
 
-    os.makedirs(DATA, exist_ok=True)
+    # 「我的判断」草稿（非阻断）：写进 digest 但 approved=False，作者改完设 true 才对外显示
     out = os.path.join(DATA, f"digest_{today}.json")
+    if keep_published_status(digest, out):
+        print("  ✓ 这一期此前已发布：刷新内容但保持已发布状态（不会退回草稿）")
+    if keep_approved_take(digest, out):
+        print("  ✓ 保留已审核的 my_take（同日重跑不覆盖）")
+    else:
+        print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 起草「我的判断」（草稿，待你审核）…")
+        try:
+            draft = parse_take(extract_json(call_openai(take_prompt(digest), 8000, label="my_take")))
+            if draft:
+                digest["my_take"] = draft
+            else:
+                print("  my_take 草稿不合格（缺中/英文或过长）→ 本期无草稿", file=sys.stderr)
+        except Exception as e:  # 增值步骤，失败不影响出刊
+            print(f"  my_take 起草失败，本期无草稿（不影响出刊）：{e}", file=sys.stderr)
+
+    os.makedirs(DATA, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)
     n_items = sum(len(t.get("items", [])) for t in digest.get("themes", []))

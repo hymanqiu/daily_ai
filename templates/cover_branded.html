@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--
-  NeuronX 品牌封面模板（黑白极简，对齐用户的 NeuronX 横幅/icon 风格）。
+  NeuronX 封面模板（黑白极简，对齐 NeuronX 的横幅 / icon 风格）。
   被 build_wechat.py 用 Playwright 截图。每期把当天【标题(主角)+日期】放在左侧，
-  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是 NeuronX · AI内参日报 报头，
-  底部是 THINK · BUILD · EVOLVE 标语。
+  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是「NeuronX / 一手 AI 日报 · 一手信息，打破焦虑」报头，
+  底部是 FIRST-HAND SIGNAL · LESS ANXIETY 标语。
   占位符（Python 注入）：{{FORMAT}} wide|square、{{NEURON}} 神经元配图 data URI、
                          {{TITLE}} 标题、{{DATE}} 日期、{{TITLE_CLASS}} 长标题缩档。
 -->
@@ -61,14 +61,14 @@
     <img class="neuron" src="{{NEURON}}" alt="">
     <div class="mast">
       <div class="brand">Neuron<span class="x">X</span></div>
-      <div class="sub">AI内参日报</div>
+      <div class="sub">一手 AI 日报 · 一手信息，打破焦虑</div>
     </div>
     <div class="body">
       <div class="date">{{DATE}}</div>
       <div class="bar"></div>
       <div class="title {{TITLE_CLASS}}">{{TITLE}}</div>
     </div>
-    <div class="tagline">THINK · BUILD · EVOLVE</div>
+    <div class="tagline">FIRST-HAND SIGNAL · LESS ANXIETY</div>
   </div>
 </body>
 </html>

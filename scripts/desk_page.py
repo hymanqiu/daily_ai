@@ -1,0 +1,431 @@
+# -*- coding: utf-8 -*-
+"""本地编辑台的页面（scripts/admin.py 的首页）：左边按字段改稿，右边实时预览。
+
+页面只管「收集修改 → 交给后台」：每次改动（停手约半秒后）把全部修改发给 /api/issue/draft，
+后台存到本机并回一份预览。能改哪些字段、怎么套用、怎么推送，都在 scripts/desk_issues.py。
+内联、无外部依赖。预览放在不能跑脚本的沙箱 iframe 里。
+"""
+
+DESK_HTML = r"""<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编辑台 · NeuronX</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --fg: #e6e8ee; --muted: #98a0b0; --accent: #6ea8fe;
+    --ok: #46b57f; --warn: #e0a34a; --err: #e5605f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); display: flex; flex-direction: column;
+    font: 14px/1.5 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
+  header { flex: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0 6px 0 0; font-size: 16px; white-space: nowrap; }
+  header .grow { flex: 1; }
+  select, input[type=text], textarea { background: var(--panel2); border: 1px solid var(--line); color: var(--fg);
+    border-radius: 8px; padding: 7px 9px; font: inherit; }
+  select { max-width: 340px; }
+  input[type=text], textarea { width: 100%; }
+  textarea { resize: vertical; overflow: hidden; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .btn { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 12px; cursor: pointer; font: inherit; text-decoration: none; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.small { padding: 3px 9px; font-size: 12px; }
+  .btn.primary { background: var(--accent); color: #08111f; border-color: var(--accent); font-weight: 600; }
+  .btn.danger { color: var(--err); }
+  .btn.on { border-color: var(--accent); color: var(--accent); }
+  .seg { display: inline-flex; }
+  .seg .btn:first-child { border-radius: 8px 0 0 8px; }
+  .seg .btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(400px, 46%) 1fr; }
+  #left { overflow: auto; padding: 14px 16px 60px; }
+  #right { min-height: 0; border-left: 1px solid var(--line); background: #fff; display: flex; }
+  #pv { flex: 1; width: 100%; border: 0; }
+  #meta { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 12px; margin-bottom: 14px; }
+  #meta .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #state { font-size: 13px; color: var(--muted); }
+  #state.ok { color: var(--ok); } #state.err { color: var(--err); white-space: pre-line; } #state.dirty { color: var(--warn); }
+  .box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: var(--panel2); white-space: pre-line; }
+  .box.warn { border-left: 3px solid var(--warn); } .box.err { border-left: 3px solid var(--err); } .box.ok { border-left: 3px solid var(--ok); }
+  .box a { color: var(--accent); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 4px; margin-bottom: 14px; }
+  section > h2 { margin: 0 0 10px; font-size: 14px; }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 2px; margin-bottom: 10px; }
+  .card .card { background: var(--bg); }
+  .card input[type=text], .card textarea { background: var(--panel); }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); }
+  .f { margin-bottom: 10px; padding-left: 8px; border-left: 2px solid transparent; }
+  .f.changed { border-left-color: var(--warn); }
+  .f label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .f .rv { display: none; } .f.changed .rv { display: inline-block; }
+  .ref { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .stale { color: var(--warn); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .trio { display: grid; grid-template-columns: 70px 1fr; gap: 8px; }
+  .gone { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px;
+    border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .gone s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nums { font-size: 12px; color: var(--warn); margin: -4px 0 8px 10px; }
+  .chk { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 0 0 10px 10px; }
+  @media (max-width: 900px) {
+    html, body { height: auto; } main { display: block; } #right { height: 80vh; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>编辑台</h1>
+  <select id="issue" title="选一期" onchange="loadIssue(this.value)"></select>
+  <button class="btn" id="btnSync" onclick="boot(true)" title="从 GitHub 取最新版本">同步</button>
+  <span class="seg">
+    <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
+  </span>
+  <span class="grow"></span>
+  <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
+  <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
+  <button class="btn primary" id="btnPublish" onclick="push(true)" hidden>发布这期</button>
+  <a class="btn" href="/sources">订阅频道</a>
+  <button class="btn" onclick="logout()">退出登录</button>
+</header>
+<main>
+  <div id="left">
+    <div id="meta">
+      <div class="row"><span id="badge"></span><span id="state">载入中…</span></div>
+      <div id="boxes"></div>
+    </div>
+    <div id="form"></div>
+  </div>
+  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let ISSUES = [], DATE = null, BASE = null, STATUS = '', LANG = 'zh';
+let BLOB = '';            // 表单和预览所依据的线上版本；推送时带上，线上变了后台就拒绝
+let STALE = false;        // 后台现在读到的线上版本已经不是 BLOB（别的窗口同步过）
+let UNSAVED = false;      // 有改动还没成功存到本机
+let P = {set: {}, remove: [], take: null};          // 相对线上版本的全部修改
+let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
+let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
+let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
+
+function esc(s){
+  return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+const plain = (s) => String(s || '').replace(/<[^>]+>/g, '');
+const norm = (s) => String(s || '').split(/\s+/).filter(Boolean).join(' ');
+
+// 调后台接口：带 body = POST（必须是 JSON）；会话过期（401）→ 回登录页
+async function api(path, body){
+  const opt = body === undefined ? {} :
+    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  if (r.status === 401) { location.replace('/login'); throw new Error('登录已过期，请重新登录'); }
+  return r.json();
+}
+async function logout(){
+  try { await api('/api/logout', {}); } catch (e) {}
+  location.replace('/login');
+}
+
+// ── 取值 ──
+function baseVal(path){
+  let n = BASE;
+  for (const p of path.split('.')) { if (n == null) return ''; n = n[/^\d+$/.test(p) ? +p : p]; }
+  return typeof n === 'string' ? n : (n == null ? '' : String(n));
+}
+const val = (path) => (path in P.set ? P.set[path] : baseVal(path));
+const enPath = (path) => path.startsWith('watchlist.') ? path.replace('watchlist.', 'watchlist_en.') : path + '_en';
+const removed = (path) => P.remove.includes(path);
+function baseTake(){
+  const t = (BASE && typeof BASE.my_take === 'object' && BASE.my_take) || {};
+  return {zh: norm(t.zh), en: norm(t.en), approved: t.approved === true};
+}
+const curTake = () => P.take || baseTake();
+
+// ── 表单 ──
+// o.rows：多行；o.zhOnly：没有英文版的字段（链接 / 来源 / emoji），英文模式下不显示
+function field(path, label, o = {}){
+  if (LANG === 'en' && o.zhOnly) return '';
+  const p = LANG === 'en' ? enPath(path) : path;
+  const v = val(p);
+  let ref = '';
+  if (LANG === 'en') {
+    const stale = (path in P.set) && !(p in P.set) ? ' <span class="stale">· 中文改过，英文还没改</span>' : '';
+    ref = `<div class="ref">中文：${esc(plain(val(path))) || '（空）'}${stale}</div>`;
+  }
+  const input = o.rows
+    ? `<textarea rows="${o.rows}" data-path="${p}">${esc(v)}</textarea>`
+    : `<input type="text" data-path="${p}" value="${esc(v)}">`;
+  return `<div class="f ${p in P.set ? 'changed' : ''}"><label>${esc(label)}${LANG === 'en' ? '（英文）' : ''}
+    <button class="btn small rv" data-act="revert" data-path="${p}" title="改回线上的文字">还原</button></label>${ref}${input}</div>`;
+}
+function gone(path, what, title){
+  return `<div class="gone"><s>已删除${what}：${esc(plain(title))}</s>
+    <button class="btn small" data-act="restore" data-path="${path}">恢复</button></div>`;
+}
+const delBtn = (path, text) => `<button class="btn small danger" data-act="remove" data-path="${path}">${text}</button>`;
+
+function render(){
+  if (!BASE) { $('form').innerHTML = ''; return; }
+  const nums = {};
+  for (const c of ((BASE.pipeline || {}).check_numbers || [])) if (c && c.title) nums[c.title] = (c.numbers || []).join('、');
+  const h = [];
+
+  h.push(`<section><h2>标题与速览</h2>${field('headline', '大标题')}${field('subhead', '副标题')}${field('tldr', '速览', {rows: 5})}</section>`);
+
+  const t = curTake(), bt = baseTake();
+  const takeChanged = (k) => (P.take && P.take[k] !== bt[k]) ? 'changed' : '';
+  h.push(`<section><h2>我的判断 <span class="ref">${bt.approved ? '线上：已批准，对外显示' : '线上：草稿，不对外显示'}</span></h2>
+    <div class="f ${takeChanged('zh')}"><label>中文</label><textarea rows="3" data-take="zh">${esc(t.zh)}</textarea></div>
+    <div class="f ${takeChanged('en')}"><label>English</label><textarea rows="3" data-take="en">${esc(t.en)}</textarea></div>
+    <label class="chk"><input type="checkbox" data-take="approved" ${t.approved ? 'checked' : ''}> 批准：以我的名义对外显示（不勾 = 读者看不到这段）</label></section>`);
+
+  (BASE.themes || []).forEach((th, i) => {
+    const tp = `themes.${i}`;
+    if (removed(tp)) { h.push(gone(tp, '专题', th.title)); return; }
+    const items = (th.items || []).map((it, j) => {
+      const ip = `${tp}.items.${j}`;
+      if (removed(ip)) return gone(ip, '条目', it.title);
+      const warn = nums[it.title] ? `<div class="nums">⚠️ 请核对数字：${esc(nums[it.title])}</div>` : '';
+      return `<div class="card"><div class="top"><span>条目 ${j + 1}${/^https?:\/\//i.test(it.url || '') ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:var(--accent)">原文</a>` : ''}</span>${delBtn(ip, '删除这条')}</div>
+        ${warn}${field(ip + '.title', '标题')}${field(ip + '.summary', '正文', {rows: 4})}
+        <div class="pair">${field(ip + '.tag', '标签')}${field(ip + '.source', '来源', {zhOnly: true})}</div>
+        ${field(ip + '.url', '链接', {zhOnly: true})}</div>`;
+    }).join('');
+    h.push(`<section><div class="top"><b style="color:var(--fg)">专题 ${i + 1}</b>${delBtn(tp, '删除整个专题')}</div>
+      <div class="trio">${field(tp + '.emoji', 'emoji', {zhOnly: true}) || '<span></span>'}${field(tp + '.title', '专题标题')}</div>
+      ${field(tp + '.lead', '导语', {rows: 2})}${items}${field(tp + '.analysis', '深度解读', {rows: 3})}</section>`);
+  });
+
+  const kws = (BASE.keywords || []).map((kw, i) => {
+    const kp = `keywords.${i}`;
+    if (removed(kp)) return gone(kp, '关键词', kw.term);
+    return `<div class="card"><div class="top"><span>关键词 ${i + 1}</span>${delBtn(kp, '删除')}</div>
+      ${field(kp + '.term', '词')}${field(kp + '.desc', '解释', {rows: 2})}</div>`;
+  }).join('');
+  if (kws) h.push(`<section><h2>关键词</h2>${kws}</section>`);
+
+  const wl = (BASE.watchlist || []).map((w, i) => {
+    const wp = `watchlist.${i}`;
+    if (removed(wp)) return gone(wp, '', w);
+    if (LANG === 'en' && !(Array.isArray(BASE.watchlist_en) && i < BASE.watchlist_en.length))
+      return `<div class="card"><div class="ref">中文：${esc(val(wp))} · 这一条没有英文版</div></div>`;
+    return `<div class="card"><div class="top"><span>第 ${i + 1} 条</span>${delBtn(wp, '删除')}</div>${field(wp, '接下来看什么', {rows: 2})}</div>`;
+  }).join('');
+  if (wl) h.push(`<section><h2>观察清单</h2>${wl}</section>`);
+
+  $('form').innerHTML = h.join('');
+  document.querySelectorAll('#form textarea').forEach(grow);
+}
+function grow(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+
+function setField(path, value){
+  if (value.trim() === baseVal(path).trim()) delete P.set[path]; else P.set[path] = value;
+}
+function readTake(){
+  const q = (k) => document.querySelector(`[data-take="${k}"]`);
+  const t = {zh: norm(q('zh').value), en: norm(q('en').value), approved: q('approved').checked};
+  const b = baseTake();
+  P.take = (t.zh === b.zh && t.en === b.en && t.approved === b.approved) ? null : t;
+  for (const k of ['zh', 'en']) q(k).closest('.f').classList.toggle('changed', !!P.take && t[k] !== b[k]);
+}
+$('form').addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.path) {
+    setField(el.dataset.path, el.value);
+    el.closest('.f').classList.toggle('changed', el.dataset.path in P.set);
+  } else if (el.dataset.take) readTake();
+  else return;
+  if (el.tagName === 'TEXTAREA') grow(el);
+  schedule();
+});
+$('form').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const path = b.dataset.path;
+  if (b.dataset.act === 'revert') delete P.set[path];
+  else if (b.dataset.act === 'remove') { if (!removed(path)) P.remove.push(path); }
+  else if (b.dataset.act === 'restore') P.remove = P.remove.filter((x) => x !== path);
+  const y = $('left').scrollTop;
+  render(); $('left').scrollTop = y;
+  schedule(0);
+});
+
+// ── 存本机草稿 + 预览 ──
+function schedule(ms = 450){ UNSAVED = true; clearTimeout(timer); timer = setTimeout(() => sync(), ms); setState('保存中…'); }
+// 排队执行：同一时间只有一个保存请求在路上，后台收到的顺序就是你改的顺序（否则慢的旧请求可能盖掉新的）。
+// 返回 true = 页面上的改动全都存上了（有填得不合格、被跳过的字段也算没存全）。
+function sync(o = {}){
+  clearTimeout(timer); timer = null;
+  const run = chain.then(() => doSync(o));
+  chain = run.catch(() => {});
+  return run;
+}
+async function doSync(o){
+  if (!DATE) return false;
+  const date = DATE;
+  try {
+    const j = await api('/api/issue/draft', {date, set: P.set, remove: P.remove, take: P.take,
+                                             lang: LANG, accept_base: !!o.accept});
+    if (date !== DATE) return false;         // 等回音的工夫已经换了一期：这份结果不属于现在的页面
+    if (!j.ok) {
+      setState('没有保存：' + j.error, 'err');
+      $('btnDiscard').disabled = false;      // 存不上的时候，至少还能丢弃本机改动重来
+      return false;
+    }
+    if (o.accept) { P = j.draft; render(); } // 「以我的为准」会丢掉线上已不存在的位置，表单跟着刷新
+    LAST = j;
+    STALE = j.blob !== BLOB;
+    const clean = !(j.errors || []).length;
+    UNSAVED = !clean || !!timer;
+    showPreview(j.html, o.full);
+    renderMeta();
+    return clean;
+  } catch (e) { setState('请求出错：' + e, 'err'); return false; }
+}
+// 预览里只留 http(s) 的外链，其余一律去掉 href：内容来自外部素材，别让奇怪的协议能被点到；
+// 「返回归档」之类的站内相对链接在编辑台里也没有对应页面。
+function scrubLinks(doc){
+  doc.querySelectorAll('[href]').forEach((a) => {
+    if (a.tagName !== 'BASE' && !/^https?:\/\//i.test(a.getAttribute('href') || '')) a.removeAttribute('href');
+  });
+}
+$('pv').addEventListener('load', () => { try { scrubLinks($('pv').contentDocument); } catch (e) {} });
+function showPreview(html, full){
+  const f = $('pv');
+  try {
+    const doc = f.contentDocument;
+    if (!full && f.dataset.lang === LANG && doc && doc.body && doc.body.childElementCount) {
+      // 只换正文，滚动位置不动（整页重载会跳回顶部）
+      doc.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
+      scrubLinks(doc);
+      return;
+    }
+  } catch (e) {}
+  f.dataset.lang = LANG; f.srcdoc = html;
+}
+function setState(text, kind){ const el = $('state'); el.textContent = text; el.className = kind || ''; }
+function renderMeta(){
+  const n = LAST.changes || 0;
+  $('badge').innerHTML = STATUS === 'draft' ? '<span class="btn small" style="color:var(--warn)">草稿</span>'
+                                             : '<span class="btn small" style="color:var(--ok)">已发布</span>';
+  setState(n ? `本机有 ${n} 处改动，已自动保存，还没推送` : '与线上版本一致', n ? 'dirty' : 'ok');
+  const boxes = [];
+  if (WARNING) boxes.push(`<div class="box warn">${esc(WARNING)}</div>`);
+  if (!GH) boxes.push('<div class="box warn">gh 命令行没装或没登录：可以推送改动，但触发发布要到 GitHub 的「审核与发布」表单手动点。</div>');
+  if (STALE) boxes.push('<div class="box err">这一期的线上版本已经更新（可能在别的窗口同步过）。点「同步」载入最新的，看过预览再推送。</div>');
+  if ((LAST.errors || []).length) boxes.push(`<div class="box err">下面这些没有保存，改好后会自动重存：\n- ${esc(LAST.errors.join('\n- '))}</div>`);
+  if ((LAST.conflicts || []).length) boxes.push(`<div class="box err">线上版本在你修改之后变了，预览暂时显示的是线上版本：\n- ${esc(LAST.conflicts.join('\n- '))}\n<button class="btn small" onclick="sync({accept:true, full:true})">以我的修改为准</button></div>`);
+  if ((LAST.notes || []).length) boxes.push(`<div class="box warn">${esc(LAST.notes.join('\n'))}</div>`);
+  if (LAST.stale_en) boxes.push(`<div class="box warn">有 ${LAST.stale_en} 处中文改了、对应的英文没改：英文页会和中文页说的不一样。切到 English 可以逐条对照着改。</div>`);
+  if (RESULT) boxes.push(`<div class="box ${RESULT.ok ? 'ok' : 'err'}">${esc(RESULT.text)}${RESULT.url ? `\n<a href="${esc(RESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}</div>`);
+  $('boxes').innerHTML = boxes.join('');
+  const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
+  $('btnPublish').hidden = STATUS !== 'draft';
+  $('btnPublish').disabled = blocked;
+  $('btnPush').disabled = blocked || !n;
+  $('btnPush').textContent = STATUS === 'draft' ? '推送改动（不发布）' : '更新线上';
+  $('btnDiscard').disabled = busy || !n;
+}
+
+// ── 期次 ──
+function fillIssues(){
+  $('issue').innerHTML = ISSUES.map((i) =>
+    `<option value="${i.date}">${i.date} · ${i.status === 'draft' ? '草稿' : '已发布'}${i.local_changes ? ' · 本机有改动' : ''} — ${esc(i.headline.slice(0, 22))}</option>`).join('');
+  if (DATE) $('issue').value = DATE;
+}
+async function loadIssue(date){
+  // 先把手上的改动存完；存不上就问一句，别悄悄丢掉
+  if (timer || UNSAVED) {
+    if (!(await sync()) && !confirm('有改动没能保存（见上方提示）。离开这一期的话，这些没保存的改动会丢失。仍要继续吗？')) {
+      if (DATE) $('issue').value = DATE;
+      return;
+    }
+  } else await chain;
+  setState('载入中…');
+  const j = await api('/api/issue?date=' + encodeURIComponent(date));
+  if (!j.ok) { setState(j.error, 'err'); return; }
+  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
+  $('issue').value = DATE;
+  render();
+  await sync({full: true});
+}
+function setLang(l){
+  LANG = l;
+  $('lang_zh').classList.toggle('on', l === 'zh'); $('lang_en').classList.toggle('on', l === 'en');
+  if (!BASE) return;
+  render(); $('left').scrollTop = 0;
+  sync({full: true});
+}
+
+// ── 推送 / 发布 / 丢弃 ──
+async function push(publish){
+  if (busy) return;
+  busy = true;                                   // 立刻占住：连点两下不会弹两次确认、发两次请求
+  let sent = false;
+  try {
+    if (!(await sync())) return;                 // 推送前再存一次：以页面上现在的内容为准；没存全就不推
+    if (STALE || (LAST.conflicts || []).length) return;
+    const n = LAST.changes || 0, t = curTake();
+    const lines = publish
+      ? [`发布 ${DATE} 这一期？`, '',
+         n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
+         `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
+         ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
+         '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
+      : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
+    if (Date.now() - TRIGGERED_AT < 180000)
+      lines.push('', '注意：上一次触发的工作流可能还没跑完（约 2 分钟）。现在再推，两次运行可能互相冲突而失败，建议等它跑完。');
+    if (!confirm(lines.join('\n'))) return;
+    renderMeta(); setState(publish ? '推送并触发发布中…' : '推送中…');
+    sent = true;
+    try {
+      // base_blob：你预览过的那个线上版本。后台取到最新后发现不是它，就拒绝推送
+      const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE, base_blob: BLOB});
+      if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
+      RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', date: DATE}
+                    : {ok: false, text: j.error, date: DATE};
+    } catch (e) { RESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
+  } finally { busy = false; if (!sent) renderMeta(); }
+  await boot(false, DATE);
+}
+async function discard(){
+  if (!confirm(`丢弃 ${DATE} 在本机的全部改动？线上版本不受影响。`)) return;
+  clearTimeout(timer); timer = null;
+  await chain;
+  P = {set: {}, remove: [], take: null}; UNSAVED = false;
+  await api('/api/issue/discard', {date: DATE});
+  await boot(false, DATE);
+}
+
+// sync=true：先从 GitHub 取最新版本
+async function boot(sync, keep){
+  setState(sync ? '同步中…' : '载入中…');
+  if (sync) RESULT = null;                       // 手动同步 = 重新开始，上一次推送的结果提示不再留着
+  $('btnSync').disabled = true;
+  try {
+    const j = await api('/api/issues' + (sync ? '?sync=1' : ''));
+    if (!j.ok) { setState(j.error, 'err'); return; }
+    ISSUES = j.issues; WARNING = j.warning || ''; GH = j.gh; ACTIONS = j.actions_url;
+    fillIssues();
+    const date = keep || DATE || (ISSUES[0] || {}).date;
+    if (date) await loadIssue(date); else setState('origin/main 上还没有任何一期', 'err');
+    fillIssues();
+  } catch (e) { setState('载入失败：' + e, 'err'); }
+  finally { $('btnSync').disabled = false; }
+}
+window.addEventListener('beforeunload', (e) => { if (timer || UNSAVED) { e.preventDefault(); e.returnValue = ''; } });
+setLang('zh');
+boot(true);
+</script>
+</body>
+</html>
+"""

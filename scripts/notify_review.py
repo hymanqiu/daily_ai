@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AI内参日报 · 审核提醒（每天生成完草稿后发给作者）
+══════════════════════════════════════════════════════════════════════════
+草稿闸门下，每天出刊那次运行**不再给读者发邮件**，而是给作者发这一封：今天这期的标题、速读、
+AI 起草的「我的判断」，以及三个链接——预览页、审核与发布表单、直接改 JSON。
+作者看完在表单里选「发布这期」，读者邮件才发出。
+
+收件人：AUTHOR_EMAIL；没设就用 TO_EMAIL 的第一个地址（有真实订阅者后务必单设 AUTHOR_EMAIL，
+别把审核提醒发给读者）。本脚本尽力而为：发不出去也以 0 退出，不拖垮出刊。
+
+用法：
+  python scripts/notify_review.py data/digest_<date>.json
+  环境变量：RESEND_API_KEY / FROM_EMAIL / AUTHOR_EMAIL（或 TO_EMAIL）/ SITE_BASE_URL（可选，用于预览链接）
+            GITHUB_SERVER_URL / GITHUB_REPOSITORY（Actions 自带，用于表单与编辑链接）
+"""
+
+import os
+import re
+import sys
+import json
+import html
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from digest_take import draft_take, is_approved  # noqa: E402
+from issue_status import is_draft  # noqa: E402
+import brand as B  # noqa: E402
+
+REVIEW_WORKFLOW = "review.yml"
+
+
+def plain(s):
+    return " ".join(re.sub(r"<[^>]+>", "", str(s or "")).split())
+
+
+def esc(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def links(digest, site_base):
+    """(预览页, 表单, 编辑 JSON)；拿不到的给空串。"""
+    slug = digest["date"] + (f"_{digest['edition']}" if digest.get("edition") else "")
+    preview = f"{site_base.rstrip('/')}/digests/digest_{slug}.html" if site_base else ""
+    server, repo = os.environ.get("GITHUB_SERVER_URL", "https://github.com"), os.environ.get("GITHUB_REPOSITORY", "")
+    weekly = digest.get("edition") == "weekly"
+    form = f"{server}/{repo}/actions/workflows/{'weekly.yml' if weekly else REVIEW_WORKFLOW}" if repo else ""
+    edit_file = f"data/weekly/{digest['week']}.json" if weekly and digest.get("week") else f"data/digest_{digest['date']}.json"
+    edit = f"{server}/{repo}/edit/main/{edit_file}" if repo else ""
+    return preview, form, edit
+
+
+def render(digest, site_base):
+    preview, form, edit = links(digest, site_base)
+    y, m, d = digest["date"].split("-")
+    headline = plain(digest.get("headline"))
+    tldr = plain(digest.get("tldr"))
+    zh, en = draft_take(digest, "zh"), draft_take(digest, "en")
+    take_state = "✅ 已审核" if is_approved(digest) else "📝 草稿，需审核"
+    n_items = sum(len(t.get("items", [])) for t in digest.get("themes", []))
+    status_line = "草稿 · 未进归档 · 未发邮件" if is_draft(digest) else "已发布"
+
+    def btn(href, text, bg):
+        return (f'<td style="border-radius:8px;background:{bg};padding:0 6px 0 0;">'
+                f'<a href="{esc(href)}" style="display:inline-block;padding:11px 18px;font-family:Arial,Helvetica,sans-serif;'
+                f'font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">{esc(text)}</a></td>') if href else ""
+
+    take_html = ""
+    if zh or en:
+        take_html = (f'<div style="border-left:5px solid #b8862f;background:#faf6ee;padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0;">'
+                     f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b8862f;font-weight:bold;">我的判断 · {esc(take_state)}</div>'
+                     f'<p style="margin:8px 0 0;font-size:15px;line-height:1.8;color:#2b2722;">{esc(zh) or "（空）"}</p>'
+                     f'<p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.7;color:#4a463f;">{esc(en) or "（no English）"}</p></div>')
+    pipe = digest.get("pipeline") if isinstance(digest.get("pipeline"), dict) else {}
+    quality_html = ""
+    if pipe:
+        checks = "".join(f'<li>{esc(c.get("title"))}：{esc("、".join(c.get("numbers") or []))}</li>'
+                         for c in (pipe.get("check_numbers") or []) if isinstance(c, dict))
+        quality_html = (f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.7;color:#4a463f;'
+                        f'background:#f3efe6;border-radius:8px;padding:10px 14px;margin:14px 0 0;">'
+                        f'流水线 {esc(pipe.get("version", ""))}：{esc(pipe.get("items", ""))} 条，'
+                        f'其中 {esc(pipe.get("with_primary_text", 0))} 条的事实主要来自抓到的原文，'
+                        f'{esc(pipe.get("primary_links", 0))} 条链到一手来源。'
+                        + (f'<br><b>请核对这些数字</b>（在原文和素材里都没按字面找到，可能是单位换算，也可能写错了）：<ul style="margin:6px 0 0 18px;padding:0;">{checks}</ul>' if checks else "")
+                        + "</div>")
+    subject = (f"[待审核] {B.WEEKLY_ZH} · {digest.get('week_label') or digest['date']} · {headline}" if digest.get("edition") == "weekly"
+               else f"[待审核] {B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}")
+    body = f"""<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #b8862f;border-radius:12px;">
+    <tr><td style="padding:26px 30px;">
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b8862f;font-weight:bold;">{esc(B.PRODUCT_ZH)} &middot; 待你审核 &middot; {esc(status_line)}</div>
+      <h1 style="font-size:21px;line-height:1.4;margin:10px 0 8px;color:#14110f;">{esc(headline)}</h1>
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#6f675c;margin:0 0 16px;">{esc(digest["date"])} · {n_items} 条 · {len(digest.get("themes", []))} 个专题</p>
+      <p style="font-size:15px;line-height:1.8;color:#2b2722;margin:0 0 6px;">{esc(tldr)}</p>
+      {take_html}
+      {quality_html}
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 0;"><tr>
+        {btn(preview, "预览全文 →", "#1c2b3a")}{btn(form, "审核与发布（表单）", "#3b5bdb")}{btn(edit, "改 JSON", "#6f675c")}
+      </tr></table>
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:22px 0 0;border-top:1px solid #efe9df;padding-top:14px;">
+        这期现在只是草稿：网页可预览，但不在归档和 RSS 里，读者邮件也没有发。看过改过之后，在表单里把「发布」选成「发布这期」，它才进归档并发邮件；
+        「我的判断」同一张表里审。不发布就一直是草稿。
+      </p>
+    </td></tr>
+  </table>
+</body></html>"""
+    return subject, body
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("用法：python scripts/notify_review.py data/digest_<date>.json", file=sys.stderr)
+        return 0
+    try:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            digest = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"审核提醒：读不到 digest（{e}），跳过。", file=sys.stderr)
+        return 0
+    api_key, from_email = os.environ.get("RESEND_API_KEY"), os.environ.get("FROM_EMAIL")
+    to = (os.environ.get("AUTHOR_EMAIL") or "").strip() or (os.environ.get("TO_EMAIL") or "").split(",")[0].strip()
+    if not (api_key and from_email and to):
+        print("审核提醒：缺少 RESEND_API_KEY / FROM_EMAIL / AUTHOR_EMAIL(或 TO_EMAIL)，跳过（草稿仍在，表单照常可用）。", file=sys.stderr)
+        return 0
+    try:
+        import resend
+    except ImportError:
+        print("审核提醒：缺少 resend 库，跳过。", file=sys.stderr)
+        return 0
+    subject, body = render(digest, (os.environ.get("SITE_BASE_URL") or "").strip())
+    try:
+        resend.api_key = api_key
+        sent = resend.Emails.send({"from": from_email, "to": [to], "subject": subject, "html": body})
+        print(f"✓ 审核提醒已发：{subject} → {to}（id={sent.get('id') if isinstance(sent, dict) else sent}）")
+    except Exception as e:  # 尽力而为
+        print(f"审核提醒发送失败（不影响出刊）：{e}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

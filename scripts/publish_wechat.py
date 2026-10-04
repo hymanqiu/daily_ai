@@ -154,8 +154,8 @@ def main():
         token = get_token(client, appid, secret)
         thumb_id = add_thumb_material(client, token, cover_path)
         article = {
-            "title": (pack.get("headline") or "AI内参日报")[:64],
-            "author": os.environ.get("WECHAT_AUTHOR", "AI内参日报"),
+            "title": (pack.get("headline") or "一手 AI 日报")[:64],
+            "author": os.environ.get("WECHAT_AUTHOR", "NeuronX"),
             "digest": (pack.get("intro", "").split("\n")[0])[:120],
             "thumb_media_id": thumb_id,
             "content": inner_body(body_html),

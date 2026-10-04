@@ -1,0 +1,100 @@
+name: AI内参日报 · 发 X thread（演练 / 真发）
+
+# 手动触发。默认只演练：把将发的每一条、字数和估算费用写进这次运行的 Summary，不调用 X API。
+# 真发要把「模式」选成 post，且这一期必须已发布、仓库里设了 SITE_BASE_URL 和四个 X 密钥。
+# 同一期同一语言只发一次；中途失败再跑会从断点接着发。发完把每条的 id 记回 digest（x_posted）。
+# 费用：X API 按量计费，普通帖约 0.015 美元、带链接约 0.20 美元，一个 thread 约 0.3 美元。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '做什么'
+        type: choice
+        required: true
+        default: 'dry-run'
+        options:
+          - 'dry-run'
+          - 'post'
+      lang:
+        description: '语言'
+        type: choice
+        required: true
+        default: 'zh'
+        options:
+          - 'zh'
+          - 'en'
+      date:
+        description: '日期 YYYY-MM-DD（留空 = 最新一期）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+# 与审核 / 重发同组排队：发完要把 x_posted 提交回仓库，不能和它们同时推送。
+concurrency:
+  group: take-publish
+  cancel-in-progress: false
+
+jobs:
+  post-x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 选定期次
+        id: pick
+        env:
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$INPUT_DATE" ]; then
+            case "$INPUT_DATE" in
+              [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+              *) echo "错误：date 格式应为 YYYY-MM-DD" >&2; exit 1 ;;
+            esac
+            f="data/digest_${INPUT_DATE}.json"
+          else
+            f=$(ls -1 data/digest_*.json 2>/dev/null | sort | tail -1)
+          fi
+          if [ -z "$f" ] || [ ! -f "$f" ]; then
+            echo "错误：找不到 digest（$f）。" >&2; exit 1
+          fi
+          echo "digest=$f" >> "$GITHUB_OUTPUT"
+
+      - name: 安装 tweepy（真发才需要）
+        if: inputs.mode == 'post'
+        run: pip install --quiet tweepy
+
+      - name: X thread
+        id: x
+        env:
+          DIGEST: ${{ steps.pick.outputs.digest }}
+          X_MODE: ${{ inputs.mode }}
+          X_LANG: ${{ inputs.lang }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: python scripts/publish_x.py "$DIGEST"
+
+      # 即使上一步中途失败也要把已发出的 id 提交回去，下次才能从断点续发、不会重发。
+      - name: 把发帖记录提交回仓库
+        if: always() && inputs.mode == 'post'
+        env:
+          DIGEST: ${{ steps.pick.outputs.digest }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$DIGEST"
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "X thread 发帖记录：$DIGEST"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1

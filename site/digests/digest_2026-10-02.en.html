@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Google’s Gemini 4 Argon and OpenAI’s GPT-6.1 Sol are the new models in focus, while OpenAI has also demonstrated dots, an agent designed to keep working. Pi Durable and Claude Managed Agents focus on ">
+<link rel="canonical" href="https://neuronxlab.com/digests/digest_2026-10-02.en.html">
+<link rel="alternate" hreflang="zh" href="https://neuronxlab.com/digests/digest_2026-10-02.html">
+<link rel="alternate" hreflang="en" href="https://neuronxlab.com/digests/digest_2026-10-02.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AI Moves Beyond New Model Launches Toward Agents That Work for the Long Haul">
+<meta property="og:description" content="Google’s Gemini 4 Argon and OpenAI’s GPT-6.1 Sol are the new models in focus, while OpenAI has also demonstrated dots, an agent designed to keep working. Pi Durable and Claude Mana">
+<meta property="og:url" content="https://neuronxlab.com/digests/digest_2026-10-02.en.html">
+<meta property="og:image" content="https://neuronxlab.com/wechat/2026-10-02/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 2, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-02.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">AI Moves Beyond New Model Launches Toward Agents That Work for the Long Haul<span class="sub">Speed, reliability, and the scope of agent control are becoming shared challenges for products in practice.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 2, 2026</b> Friday</span>
+      <span>Sources · follow-builders · Latent Space (including its AINews column) · AI Valley · YouTube</span>
+    </div>
+  </header>
+  
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Google’s Gemini 4 Argon and OpenAI’s GPT-6.1 Sol are the new models in focus, while OpenAI has also demonstrated dots, an agent designed to keep working. <span class="hl">Pi Durable and Claude Managed Agents focus on how tasks can resume after an interruption</span>, and Airbnb has shared how it is bringing AI into development and customer support. <span class="hl-d">Broader agent permissions and increasingly convincing real-time video are also putting safety boundaries in the spotlight</span>.</p></div>
+  <div class="take"><p class="tk">My take</p><p class="tb">I think the bigger story today isn’t the new models. Pi Durable and Claude Managed Agents focus on keeping agents running, but that only matters if teams can also limit the damage when things go wrong and know when to hand a task to a person.</p></div>
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Models and Launches</h2><div class="sec-rule"></div><p class="sec-lead">Beyond new models, service speed after launch and the ways people access them are worth watching.</p><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Gemini 4 Argon Launches, but Its Coding Performance Remains Contested</span><span class="tagchip">Launch</span></div><p>AI Valley introduced Google’s Gemini 4 Argon as a model aimed at long-running coding, knowledge work, and cybersecurity tasks. The AINews column published by Latent Space cited developer accounts of the model’s training and internal applications, while also documenting conflicting reports about its coding performance. Those accounts are not enough to determine which better reflects real-world use.</p><a class="more" href="https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI Says GPT-6.1 Sol’s Speed Has Recovered After Launch</span><span class="tagchip">Service</span></div><p>Sam Altman said GPT-6.1 Sol is OpenAI’s fastest-growing model, but heavy load initially slowed the service after launch; he said conditions have since improved. Latent Space’s AINews column also noted the load issue and described efficiency as a focus of the Sol update. Model capabilities and actual response speed need to be assessed separately.</p><a class="more" href="https://x.com/sama/status/2105688354834756036" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">OpenAI Demonstrates dots, an Agent Designed to Keep Working</span><span class="tagchip">Product</span></div><p>AI Valley described dots as an AI assistant that can work on tasks continuously. OpenAI also released a dots demonstration video. Its description alone indicates that the demo covers travel planning, organizing user feedback, and checking Slack messages.</p><a class="more" href="https://www.theaivalley.com/p/ai-is-now-super-intelligence" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: These stories cover three distinct areas: model capabilities, service performance after launch, and products that let models take on tasks. What a launch demonstrates is not the same as whether a service responds reliably under heavy load or completes tasks consistently once it becomes part of everyday work.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>Agents and Developer Tools</h2><div class="sec-rule"></div><p class="sec-lead">Making agents work reliably now involves saving state, managing their runtime environment, and supporting personalized settings.</p><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Pi 1.0 and Pi Durable Update How Agents Run</span><span class="tagchip">Open-Source Tool</span></div><p>Latent Space’s AINews column covered Pi 1.0 and Pi Durable. Pi 1.0 adds features including tool loading and extensions; Pi Durable places runtime state in a replaceable storage component and records task checkpoints. A <span class="term">checkpoint</span> is like a saved position in a task: if a process fails or restarts, an agent can continue from that point rather than start over.</p><a class="more" href="https://www.latent.space/p/ainews-pi-10-pi-durable-and-aie-nyc" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic Explains the Design of Claude Managed Agents</span><span class="tagchip">Engineering</span></div><p>An Anthropic engineering article describes Claude Managed Agents as a service for hosting long-running agents. It provides a relatively stable set of interfaces without tying developers to the current implementation. The article also notes that a context reset once added to address models ending tasks prematurely may no longer be necessary with later models. The mechanisms around an agent need to change as models improve.</p><a class="more" href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Claude Mods Lets Users Customize Their Experience Through Prompts</span><span class="tagchip">Product</span></div><p>Anthropic’s Boris Cherny introduced Mods, which lets users customize how Claude works and looks through prompts, then share those customizations as plugins. It reflects a shift toward tools that accommodate individual work habits rather than giving everyone the same interface and interaction style.</p><a class="more" href="https://x.com/bcherny/status/2105756563302723721" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Producing an answer at the end of a conversation and working for hours with the ability to recover from interruptions are different engineering challenges. Pi Durable addresses state after an interruption, Managed Agents provides interfaces for long-running work, and Mods addresses how people tailor an assistant to their needs. Together, they point to the runtime layer of agent products, not just the models underneath.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏢</span>AI in the Enterprise</h2><div class="sec-rule"></div><p class="sec-lead">Airbnb’s examples span both internal development and customer-facing support.</p><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Airbnb Says AI Now Writes Most of Its Code</span><span class="tagchip">Enterprise Practice</span></div><p>In a Latent Space interview, Airbnb CTO Ahmad Al-Dahle said AI now writes about 60% of the company’s code, while the number of features and improvements delivered has risen nearly 80% year over year. He also described bringing product, design, and engineering teams together earlier around prototypes and code to reduce handoffs in the traditional process. These are figures from his account of Airbnb’s practices, not evidence that other teams would see the same results.</p><a class="more" href="https://www.latent.space/p/airbnb" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src latent">Latent Space</span><span class="it">Airbnb Says AI Fully Resolves About Half of Support Tickets</span><span class="tagchip">Customer Support</span></div><p>Al-Dahle said AI now fully resolves about half of Airbnb’s customer-support tickets, while issues involving safety and similar concerns are left to people. He said the team tests the system with synthetic data before launch. The key distinction is not whether AI can answer a question, but which questions it can handle on its own.</p><a class="more" href="https://www.latent.space/p/airbnb" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Airbnb’s development and customer-support examples share a theme: change the workflow first, then decide which part AI should handle. The support example, in particular, shows why automation cannot be measured only by the share of requests handled. It also matters whether high-risk cases are identified and handed to a person.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>Safety and Reliability</h2><div class="sec-rule"></div><p class="sec-lead">As permissions grow and interactions become more lifelike, it becomes more important to define what happens when something goes wrong.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic Discusses Limiting the Impact of Agent Mistakes</span><span class="tagchip">Safety</span></div><p>An Anthropic engineering article says that as Claude gains more access within products, the potential impact of a mistake grows. It focuses on using the runtime environment and human oversight to limit that <span class="term">scope of impact</span>, so an agent’s error is less likely to spread across systems. This is Anthropic’s engineering assessment of its deployment risks, not a claim that safety problems have been fully solved.</p><a class="more" href="https://www.anthropic.com/engineering/how-we-contain-claude" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src valley">AI Valley</span><span class="it">Tavus Says Its Real-Time Video Model Was Mistaken for a Person in a Small Test</span><span class="tagchip">Identity Verification</span></div><p>AI Valley reported that Tavus’s Griffin model can watch, listen, and speak during a real-time video call. The report cited a Tavus test with 54 participants: after a one-minute blind test, 48% mistook Griffin-Lite for a real person. This result comes from a small test run by the company and cannot be assumed to apply at the same rate to all video calls.</p><a class="more" href="https://www.theaivalley.com/p/warn-your-family-about-this-ai" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Google DeepMind Releases a Video About AI Watermarking</span><span class="tagchip">Video</span></div><p>Google DeepMind released a video about SynthID watermarking. Its title and description indicate that it discusses identifying the origins of AI content and mentions applying watermarks to biology-related content.</p><a class="more" href="https://www.youtube.com/watch?v=HIUzrxQxTtw" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: These stories address risks at different points: limiting the impact of mistakes after agents receive access, verifying identity in convincing video interactions, and tracing the origins of generated content. No single approach solves them all. Permission controls, human handoffs, and provenance markers address different problems.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💬</span>Perspectives and Debate</h2><div class="sec-rule"></div><p class="sec-lead">Developers and business leaders are asking how people can verify AI’s work and take over when needed.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Guillermo Rauch Expects Development to Place More Emphasis on Verification</span><span class="tagchip">Perspective</span></div><p>Vercel CEO Guillermo Rauch argues that development will place more emphasis on proofs, end-to-end tests, benchmarks, and code review. He also believes verification could involve both conventional tests with deterministic results and agents. This is his view of where development is heading, not an established industry consensus.</p><a class="more" href="https://x.com/rauchg/status/2105723481413550427" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Aaron Levie Sees Companies Embedding Technical Staff in Business Departments</span><span class="tagchip">Perspective</span></div><p>Box CEO Aaron Levie said one trend among companies he works with is placing internal technical staff in specific departments to help integrate AI capabilities into existing workflows. In his view, the work requires both technical skills and an understanding of how each department operates. This is an observation based on his conversations with companies, not necessarily a pattern across all businesses.</p><a class="more" href="https://x.com/levie/status/2105695329513504976" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: One perspective emphasizes verification after delivery; the other stresses understanding real workflows before deployment. Together, they shift the question beyond what AI can generate to whether people can check the results, catch errors, and integrate the tools into actual work.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Agent</div><div class="d">An AI system that can call tools and carry out a task in steps; when it runs for extended periods, it also needs to save state and recover from interruptions.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Checkpoint</div><div class="d">A saved point during a task that lets work continue after a process is interrupted.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Watermark</div><div class="d">A marker that helps identify where content came from; Google DeepMind’s video description uses SynthID as an example.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether GPT-6.1 Sol’s actual service speed remains stable after its initial load issues have improved.</li><li>Whether more substantial independent evidence emerges on the disputed real-world coding performance of Gemini 4 Argon.</li><li>How long-running agents recover from interruptions and handle situations that require a person to take over.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=fHEIw5CcN5U" target="_blank" rel="noopener">The dots demo, take two | OpenAI DevDay 2026</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=HIUzrxQxTtw" target="_blank" rel="noopener">From deepfakes to DNA: the science of watermarking AI</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=LwQQ7nBCGSs" target="_blank" rel="noopener">How did a few hundred Spanish soldiers topple two empires? – Si Sheppard</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=_rtp1XzaP6Q" target="_blank" rel="noopener">OpenAI Security: Controlling Models is Now ‘Hell’</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · First-hand signal, less anxiety</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 2, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

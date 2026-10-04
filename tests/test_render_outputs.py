@@ -27,6 +27,7 @@ def check(name, cond, extra=""):
     else:    fail += 1; print(f"  ✗ {name}  {extra}")
 
 OLD = json.load(io.open(_ROOT + "/data/digest_2026-09-29.json", encoding="utf-8"))
+OLD.pop("my_take", None)       # 基线不含「我的判断」（作者可能事后用填表入口补过）
 
 # ── 1. 向后兼容：旧 digest（没有 video_updates）────────────────
 print("1. 旧 digest 向后兼容")

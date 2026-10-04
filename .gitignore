@@ -20,3 +20,9 @@ output/
 
 # 订阅频道后台（scripts/admin.py）保存前的自动备份（本地留存即可，勿入库）
 config/.backups/
+
+# 后台 / 编辑台的管理员密码哈希（scripts/desk_auth.py；每台机器自己设，勿入库）
+config/.admin_auth.json
+
+# 编辑台存在本机的改稿（scripts/desk_issues.py；推送后自动清掉，勿入库）
+.desk/
