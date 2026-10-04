@@ -6,7 +6,7 @@ digest 里的 url 是第三方素材经 LLM 改写后的产物，不能假定它
 拦不住 `javascript:alert(1)` / `data:text/html,...` 这类「转义后照样能点」的链接——所以凡是把
 digest 提供的 url 放进 href 的地方，先过这里。
 
-规则（唯一真源，build_site / send_email 都走这里）：
+规则（唯一真源，build_site / send_email / build_wechat 都走这里）：
   - 去掉首尾空白后以 http:// 或 https:// 开头（大小写不敏感）→ 原样返回（去掉首尾空白）；
   - 其余一律返回空串（javascript: / data: / vbscript: / 相对路径 / 缺协议 / 非字符串）。
     调用方把空串当「没有链接」处理，和 url 字段本来就为空时的表现一致。

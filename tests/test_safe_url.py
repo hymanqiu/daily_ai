@@ -30,6 +30,7 @@ from safe_url import safe_url
 import build_site as BS
 import send_email as SE
 import send_buttondown as BD
+import build_wechat as BW
 
 ok = fail = 0
 def check(name, cond, extra=""):
@@ -120,9 +121,23 @@ check("邮件：视频全是坏链接 → 和没有视频更新时完全一致",
 body = BD.email_body(EVIL, "https://ai.example.com")
 check("Buttondown 正文沿用同一份渲染（同样拦住）", "alert(document.domain)" not in body and "恶意视频" not in body and "正常视频" in body)
 
+# ── 4b. 微信图文 ─────────────────────────────────────────────────
+print("4b. build_wechat：和网页 / 邮件一致")
+wx_item = lambda url: BW.render_item(item(url))
+wx_empty = wx_item("")
+check("正常 https：灰色文字里带链接", "🔗 https://example.com/a?b=1&amp;c=2" in wx_item(ITEM["url"]), wx_item(ITEM["url"]))
+check("空 url：没有 🔗 行（基线）", "🔗" not in wx_empty)
+for label, bad in (("javascript:", JS), ("data:", DATA), ("大小写混写", "JaVaScRiPt:alert(1)"), ("前导空白", " \tjavascript:alert(1)"), ("None", None)):
+    check(f"{label} → 和空 url 的渲染完全一致", wx_item(bad) == wx_empty, wx_item(bad))
+check("条目本身照常显示（只是没链接）", "标题" in wx_empty and "正文" in wx_empty)
+wx_good = BW.render_video_updates([GOOD_V])
+check("视频：正常的在、计数 1", "正常视频" in wx_good and "· 1 条" in wx_good, wx_good)
+check("视频：混入 5 条坏链接 → 和只有正常那条时完全一致", BW.render_video_updates(BAD_VS[:2] + [GOOD_V] + BAD_VS[2:]) == wx_good)
+check("视频：全是坏链接 → 空串，不留空壳", BW.render_video_updates(BAD_VS) == "")
+
 # ── 5. 哨兵：取 url 的地方都过 safe_url ─────────────────────────
 print("5. 哨兵：渲染脚本里从 digest 取 url 必须经过 safe_url")
-for name in ("build_site.py", "send_email.py"):
+for name in ("build_site.py", "send_email.py", "build_wechat.py"):
     src = io.open(os.path.join(_ROOT, "scripts", name), encoding="utf-8").read()
     gets = len(re.findall(r'\.get\("url"|\["url"\]', src))
     wrapped = len(re.findall(r'safe_url\(\w+\.get\("url"\)\)', src))

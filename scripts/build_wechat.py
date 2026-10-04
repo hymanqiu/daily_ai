@@ -42,6 +42,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 import brand as B                        # 品牌名唯一真源（一手 AI）
+from safe_url import safe_url            # digest 里的 url 只放行 http(s)，其余当作没有链接
 TEMPLATE_DIR = os.path.join(ROOT, "templates")   # daily_ai 的模板在项目根 templates/
 SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR", os.path.join(ROOT, "site")))
 WECHAT_SUBDIR = "wechat"
@@ -114,7 +115,7 @@ def plain(text):
 def render_item(it):
     title = esc(it.get("title", ""))
     summary = wx_inline(it.get("summary", ""))
-    url = (it.get("url") or "").strip()
+    url = safe_url(it.get("url"))
     source = it.get("source", "")
     tag = it.get("tag", "")
     badge = (f'<span style="display:inline-block;font-family:monospace;font-size:11px;'
@@ -203,8 +204,8 @@ def render_video_updates(vids):
     """
     rows = []
     for v in vids or []:
-        if not v.get("title") or not v.get("url"):
-            continue                       # 和网页/邮件一致：没链接的不展示
+        if not v.get("title") or not safe_url(v.get("url")):
+            continue                       # 和网页/邮件一致：没链接（含非 http(s)）的不展示
         note = "" if v.get("has_transcript") else (
             '<span style="color:#8a8378;font-size:12px;">（未取到字幕，仅据标题/简介）</span>')
         rows.append(
