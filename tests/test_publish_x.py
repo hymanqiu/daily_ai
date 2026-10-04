@@ -151,6 +151,29 @@ p = fresh(); c = FakeClient(no_id_at=2)
 code, out, err, made = run([p, "--mode", "post"], client=c)
 check("接口没返回 id：停下并说明，已记录的只有确认过的", code == 1 and "没拿到 id" in err and load(p)["x_posted"]["zh"]["ids"] == ["1001"])
 
+print("5b. 失败原因翻译成人话")
+class HttpErr(Exception):
+    def __init__(self, msg, code): super().__init__(msg); self.response = SimpleNamespace(status_code=code)
+cases = [
+    (HttpErr("403 Forbidden\nYour client app is not configured with the appropriate oauth1 app permissions for this endpoint.", 403), "Read and write", "重新生成"),
+    (HttpErr("401 Unauthorized\nUnauthorized", 401), "密钥或令牌无效", "四个 X_*"),
+    (HttpErr("402 Payment Required\nCreditsDepleted", 402), "余额不足", "Credits"),
+    (RuntimeError("Your account has no credits left"), "余额不足", "充值"),
+    (HttpErr("429 Too Many Requests", 429), "限流", "断点"),
+    (HttpErr("403 Forbidden\nYou are not allowed to create a Tweet with duplicate content.", 403), "重复内容", "太像"),
+]
+for exc, a, b in cases:
+    msg = PX.explain_error(exc)
+    check(f"{type(exc).__name__}: {str(exc).splitlines()[0][:40]} → 给出处理办法", a in msg and b in msg and "\n" not in msg, msg)
+check("无法识别的错误：原样给出类型和文字，不编原因", PX.explain_error(ValueError("weird")) == "ValueError: weird")
+check("权限问题优先于通用的 403 判断", "Read and write" in PX.explain_error(HttpErr("403 Forbidden oauth1 app permissions", 403)))
+p = fresh(); c = FakeClient(fail_at=1)
+c.create_tweet_orig = c.create_tweet
+def deny(text, in_reply_to_tweet_id=None): raise HttpErr("402 Payment Required\nCreditsDepleted", 402)
+c.create_tweet = deny
+code, out, err, made = run([p, "--mode", "post"], client=c)
+check("余额为 0 的真实场景：退出码 1、提示充值、一条都没记录（下次从头发）", code == 1 and "余额不足" in err and "已发的 0 条" in err and "x_posted" not in load(p) or code == 1 and "余额不足" in err and load(p).get("x_posted", {}).get("zh", {}).get("ids", []) == [])
+
 print("6. 语言")
 p = fresh(); c = FakeClient()
 code, *_ = run([p, "--mode", "post", "--lang", "en"], client=c)

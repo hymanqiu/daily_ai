@@ -252,7 +252,7 @@ check("日报的审核表单（resolve_digest）选不到周刊", re.fullmatch(r
 
 print("7. 工作流与文档")
 wf = io.open(".github/workflows/weekly.yml", encoding="utf-8").read()
-check("定时 + 手动；定时在周日；三种操作默认 generate", "schedule:" in wf and 'cron: "0 18 * * 0"' in wf and "workflow_dispatch" in wf and "default: 'generate'" in wf and "'publish'" in wf and "'republish'" in wf)
+check("定时 + 手动；定时在周一早上（让周日那期日报先发布）；三种操作默认 generate", "schedule:" in wf and 'cron: "0 6 * * 1"' in wf and "周日晚上那期往往还没发布" in wf and "workflow_dispatch" in wf and "default: 'generate'" in wf and "'publish'" in wf and "'republish'" in wf)
 check("输入只经 env，run 文本里没有 ${{ inputs }} 表达式", not [l for l in wf.splitlines() if "${{ inputs." in l and not re.match(r"^\s+[A-Z_]+: \$\{\{ inputs\.[a-z_]+( \|\| '[a-z]+')? \}\}( +#.*)?$", l)])
 check("定时触发时没有 inputs：ACTION 回落 generate", "ACTION: ${{ inputs.action || 'generate' }}" in wf)
 check("week 校验后才拼路径", "[0-9][0-9][0-9][0-9]-W[0-9][0-9]) ;;" in wf and "data/weekly/${INPUT_WEEK}.json" in wf)

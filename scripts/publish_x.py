@@ -85,6 +85,25 @@ def make_client():
                          access_token=os.environ["X_ACCESS_TOKEN"].strip(), access_token_secret=os.environ["X_ACCESS_SECRET"].strip())
 
 
+def explain_error(e):
+    """X / 网络的异常 → 一行说明 + 最可能的原因与处理办法。不依赖 tweepy 的异常类（靠状态码和报错文字判断）。"""
+    code = getattr(getattr(e, "response", None), "status_code", None)
+    text = " ".join(str(e).split())
+    low = text.lower()
+    hint = ""
+    if "oauth1 app permissions" in low or "not configured with the appropriate" in low:
+        hint = "应用的权限不是「读写」。去开发者后台把 App permissions 改成 Read and write，然后**重新生成** Access Token（旧令牌仍是只读）。"
+    elif code == 401:
+        hint = "密钥或令牌无效：检查四个 X_* 密钥是否粘贴完整、是否来自同一个应用、令牌是否属于要发帖的那个账号。"
+    elif code == 402 or "credit" in low:
+        hint = "X 账户余额不足：开发者后台 → Billing → Credits 充值（按量计费，没有余额就发不了）。"
+    elif code == 429:
+        hint = "触发 X 的限流，稍后再跑（会从断点接着发）。"
+    elif "duplicate" in low:
+        hint = "X 拒绝重复内容：这条和账号里已有的帖子太像。"
+    return f"{type(e).__name__}: {text[:200]}" + (f" → {hint}" if hint else "")
+
+
 def get_state(digest, lang):
     st = (digest.get("x_posted") or {}).get(lang)
     return st if isinstance(st, dict) else None
@@ -199,7 +218,7 @@ def main(argv=None, client_factory=None):
             raise
         except Exception as e:                      # 网络 / 限流 / 重复内容 / 权限：已发的已经落盘，说明断点
             got = len((get_state(digest, args.lang) or {}).get("ids", []))
-            raise TakeError(f"发到第 {got + 1}/{len(tweets)} 条时失败：{type(e).__name__}: {str(e)[:200]}。"
+            raise TakeError(f"发到第 {got + 1}/{len(tweets)} 条时失败：{explain_error(e)}。"
                             f"已发的 {got} 条已记录，修好后再跑会从断点接着发。") from None
         print(f"✓ 已发出 {len(final['ids'])} 条：https://x.com/i/web/status/{final['ids'][0]}")
         _append("GITHUB_OUTPUT", f"posted=true\ndate={date}\nfirst_id={final['ids'][0]}\n")
