@@ -318,7 +318,7 @@ check("顺序：先改 JSON，再重建，再提交，最后部署",
       and ap.index("set_take.py") < ap.index("publish_issue.py") < ap.index("build_wechat.py"))
 check("提交步骤沿用 republish 的写法（两行 git add + rebase 重试）", "git add data/digest_*.json site/\n" in ap
       and 'git add "data/x_thread_*.md" 2>/dev/null || true' in ap and "git pull --rebase --autostash && git push" in ap)
-check("有写仓库权限、部署非阻断", "contents: write" in ap and ap.count("continue-on-error: true") == 2)
+check("有写仓库权限；X thread / 部署 / 发给订阅者三步非阻断", "contents: write" in ap and ap.count("continue-on-error: true") == 3)
 check("提交信息只用脚本输出（路径 / 操作 / 状态），不含用户文字", 'git commit -m "审核：$DIGEST（my_take=$ACTION · $STATUS）"' in ap
       and "STATUS: ${{ steps.pub.outputs.status }}" in ap)
 def group(wf):

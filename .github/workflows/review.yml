@@ -143,3 +143,17 @@ jobs:
         run: |
           pip install --quiet resend
           python scripts/send_email.py "$DIGEST"
+
+      # 发给订阅者（Buttondown）。仓库变量 BUTTONDOWN_MODE：
+      #   draft（默认）只在 Buttondown 里建草稿，你去后台看过排版再手动点发送；
+      #   send        发布这期时自动群发。确认草稿的样子没问题后再改成它。
+      # 非阻断：这一步失败不影响已经完成的发布，错误会显示在这次运行里。
+      - name: 发给订阅者（Buttondown；仅本次刚发布时）
+        if: steps.pub.outputs.published_now == 'true'
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          BUTTONDOWN_MODE: ${{ vars.BUTTONDOWN_MODE }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/send_buttondown.py "$DIGEST"
