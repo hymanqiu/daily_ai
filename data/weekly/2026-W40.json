@@ -1,0 +1,255 @@
+{
+  "week": "2026-W40",
+  "week_label": "9月28日–10月4日",
+  "date": "2026-10-04",
+  "edition": "weekly",
+  "status": "draft",
+  "headline": "Dots 与 Claude Managed Agents 把智能体竞争推向云端长任务和权限管理",
+  "subhead": "模型提速仍是焦点，但任务如何持续运行、能访问什么，成为产品设计的一部分。",
+  "tldr": "本周，<span class='hl'>Dots 与 Claude Managed Agents 都把长时间运行的任务交给云端</span>，权限和运行机制随之成为产品的一部分。Box 测得 Sonnet 5.5 在其测试中交付速度约为前代的 2.4 倍、token 用量减少 12%，而 GPT-6.1 Sol 上线后曾因高负载变慢。Airbnb 称约 60% 的代码由 AI 编写，同时调整了产品、设计与工程团队的协作方式。下周要看 Sol 的速度恢复情况，以及长任务产品如何说明批准、访问和故障处理边界。",
+  "sources_note": "一手 AI 日报 · 4 期（9月28日–10月4日）",
+  "themes": [
+    {
+      "emoji": "🧵",
+      "title": "长任务从本机转向云端运行",
+      "lead": "",
+      "items": [
+        {
+          "title": "OpenAI 推出 Dots：在云端持续工作的智能体",
+          "summary": "OpenAI 发布 Dots，让用户为智能体设定可自行完成、需要批准和禁止执行的事项。Latent Space 的 AINews 专栏介绍了其云端运行方式和应用连接能力；Sam Altman 也发帖宣布这一产品。与一次问答不同，它瞄准的是跨应用、持续进行的任务。",
+          "source": "X",
+          "url": "https://x.com/sama/status/2104995014208258235",
+          "tag": "发布"
+        },
+        {
+          "title": "Codex 增加可持续运行的云端环境",
+          "summary": "Latent Space 的 AINews 专栏报道，Codex 新增云端环境：即使笔记本电脑合上，任务仍可继续运行。报道还提到 CLI 更新，包括 worktrees 和 /agents；这些变化瞄准的是需要较长时间处理的开发任务。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/ainews-openai-devday-2026-dots-61",
+          "tag": "开发工具"
+        },
+        {
+          "title": "Anthropic 介绍 Claude Managed Agents 的设计",
+          "summary": "Anthropic 的工程文章介绍了 Claude Managed Agents：这是一项托管长时间运行智能体的服务，提供一组相对稳定的接口，而不把开发者绑定在当前的具体实现上。文章还举例说，过去为应对模型提前结束任务而加入的上下文重置，在后续模型上可能不再必要；智能体外围的运行机制也要随模型变化而调整。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/managed-agents",
+          "tag": "工程"
+        }
+      ],
+      "analysis": "🔍 本周观察：OpenAI 的 Dots 面向跨应用、持续进行的任务，Codex 新增的云端环境则让开发任务在笔记本电脑合上后继续运行。Anthropic 随后介绍 Claude Managed Agents，用相对稳定的接口托管长时间运行的智能体，并指出外围运行机制需要随模型变化调整。这几项产品解决的是同一个问题：任务不能只靠用户保持会话来维持。对开发者，比较对象因此不只是模型能力，还包括任务中断后如何恢复、运行机制由谁维护。"
+    },
+    {
+      "emoji": "🔐",
+      "title": "代理接入更多服务后权限如何收口",
+      "lead": "",
+      "items": [
+        {
+          "title": "Manus 推出 Cue，尝试让个人代理接手更多步骤",
+          "summary": "据 AI Valley 介绍，Manus 发布了 2.0，并推出个人代理 Cue。用户创建的 Cue 代理可以拥有自己的邮箱、电话号码、钱包和电脑，用于接听电话、发送消息，以及在预算范围内付款。这里的代理，指能借助工具连续执行任务的 AI；功能越多，哪些操作需要人确认就越值得关注。",
+          "source": "AI Valley",
+          "url": "https://www.theaivalley.com/p/anthropic-cooked-yet-again",
+          "tag": "产品"
+        },
+        {
+          "title": "Claude in Chrome 向 Claude 付费用户全面开放",
+          "summary": "Claude 官方博客称，Claude in Chrome 已面向所有 Claude 付费套餐开放。它可以利用用户现有的登录状态阅读网页、点击链接和填写表单，也能自主执行部分浏览器操作；官方表示，每次操作前都会经过安全分类器检查。",
+          "source": "Blog",
+          "url": "https://claude.com/blog/claude-in-chrome-generally-available",
+          "tag": "产品"
+        },
+        {
+          "title": "ChatGPT 可直接构建和部署 MCP 服务器",
+          "summary": "OpenAI 的 Thibault Sottiaux 表示，现在可以直接通过 ChatGPT 构建、部署 MCP 服务器，并限定谁能访问，或将其公开。MCP 可以理解为让 AI 接入外部工具的一种接口约定；这条更新把创建接口与设置访问范围放进了同一流程。",
+          "source": "X",
+          "url": "https://x.com/thsottiaux/status/2105519215092584786",
+          "tag": "开发工具"
+        },
+        {
+          "title": "Vercel 推介 Connect，强调服务接入与凭据问题",
+          "summary": "Vercel CEO Guillermo Rauch 邀请服务提供者加入 Connect，让应用和代理更容易接入服务。他认为，构建应用的难点正转向“连接已有服务”，并指出让每个代理分别持有静态密钥会带来麻烦。这是 Rauch 对产品方向的阐述，不等于 Connect 的安全效果已经得到独立验证。",
+          "source": "X",
+          "url": "https://x.com/rauchg/status/2105390544096841942",
+          "tag": "服务连接"
+        },
+        {
+          "title": "Anthropic 讨论如何限制智能体的损害范围",
+          "summary": "Anthropic 的工程文章指出，随着 Claude 在产品中获得更多访问权限，潜在失误造成的影响范围也会扩大。文章把重点放在通过运行环境和人为监督限制这种影响范围：即便智能体出错，也尽量避免问题扩散到更多系统。这是 Anthropic 对自身部署风险的工程分析，而非安全问题已被彻底解决的宣告。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/how-we-contain-claude",
+          "tag": "安全"
+        }
+      ],
+      "analysis": "🔍 本周观察：Manus 的 Cue 可以拥有邮箱、电话号码、钱包和电脑；Claude in Chrome 则借助用户已有的登录状态操作网页。ChatGPT 将 MCP 服务器的创建、部署与访问范围设置放在同一流程，Vercel 的 Connect 则针对代理接入服务时的静态密钥问题提出产品方向。Anthropic 指出，访问权限增加也会扩大失误的影响范围，因而强调运行环境与人为监督。对部署团队，权限设计需要具体到哪些操作可自动完成、哪些需要确认，以及出错后会波及哪些系统。"
+    },
+    {
+      "emoji": "⚡",
+      "title": "模型提速还要过负载这一关",
+      "lead": "",
+      "items": [
+        {
+          "title": "Box 的早期测试：交付更快，token 用量更少",
+          "summary": "Box CEO Aaron Levie 称，在 Box Agent 的复杂企业内容测试中，Sonnet 5.5 相比 Sonnet 5，在其最难的测试上总体提高了 4 分。Box 还观察到，产出最终交付物的速度约为原来的 2.4 倍，token 用量减少 12%。这是 Box 特定测试中的结果，不能直接等同于所有企业任务的表现。",
+          "source": "X",
+          "url": "https://x.com/levie/status/2104648654074343480",
+          "tag": "测试"
+        },
+        {
+          "title": "GPT-6.1 Sol 发布，OpenAI 强调与 Astra 的价格差",
+          "summary": "Sam Altman 宣布 GPT-6.1 Sol，称其价格约为 Astra 的五分之一，并提供 95% 的缓存输入折扣。Latent Space 的 AINews 专栏也汇总了该模型的定价与测试成绩；这些性能数字是发布方或报道引用的结果，不能直接等同于所有实际任务的表现。",
+          "source": "X",
+          "url": "https://x.com/sama/status/2104994395980533804",
+          "tag": "发布"
+        },
+        {
+          "title": "GPT-6.1 Sol 需求高，OpenAI 称正在扩容",
+          "summary": "OpenAI 的 Thibault Sottiaux 表示，GPT-6.1 Sol 在 API 和订阅端的需求都很高，ChatGPT 与 Codex 因此承受较大负载。他说团队已增加容量，预计接下来几小时速度会改善，可能接近前一天的两倍；这是当时的预期，不是已完成的测速结果。",
+          "source": "X",
+          "url": "https://x.com/thsottiaux/status/2105464274747527543",
+          "tag": "运行状况"
+        },
+        {
+          "title": "GPT-6.1 Sol 上线后，OpenAI 称速度已恢复",
+          "summary": "Sam Altman 称 GPT-6.1 Sol 是 OpenAI 增长最快的模型，但上线初期负载较高，服务一度变慢，目前情况已有改善。Latent Space 的 AINews 栏目也提到这次负载问题，并将 Sol 的更新重点放在效率上；模型能力与实际响应速度，是两件需要分别观察的事。",
+          "source": "X",
+          "url": "https://x.com/sama/status/2105688354834756036",
+          "tag": "服务"
+        }
+      ],
+      "analysis": "🔍 本周观察：Box 在自己的复杂企业内容测试中观察到，Sonnet 5.5 产出最终交付物的速度约为 Sonnet 5 的 2.4 倍，token 用量减少 12%。OpenAI 发布 GPT-6.1 Sol 时强调其价格约为 Astra 的五分之一，但上线后的高需求使 ChatGPT 与 Codex 承受负载，服务一度变慢；随后 Sam Altman 称情况已有改善。前者是特定任务中的交付效率，后者显示定价和模型效率不能替代上线时的服务速度。对实际选型，同一任务的成本、完成时间和高负载下的响应需要分开衡量。"
+    },
+    {
+      "emoji": "🧩",
+      "title": "工作流成为企业落地的改造对象",
+      "lead": "",
+      "items": [
+        {
+          "title": "Thariq：代理工作流越来越难用一段提示词复现",
+          "summary": "Anthropic 的 Thariq 认为，如今很难只靠“把提示词发给别人”复现一个代理的工作方式。他举例说，自己的代理还会参考其他代码仓库、搜索资料并调用别的 AI API。按他的观察，工作流——任务中调用资料与工具的一整套步骤——可能比单独一段提示词更能解释最终结果。",
+          "source": "X",
+          "url": "https://x.com/trq212/status/2104608785696440510",
+          "tag": "观点"
+        },
+        {
+          "title": "Google 将 Skills 推向 Gemini",
+          "summary": "Google Labs 表示，Gemini 中的 Skills 已面向全球推出，可在聊天中保存自定义指令、自动处理重复任务。Google Labs 将它与此前用于探索工作流定制的 Opal 实验联系起来；这条消息说的是功能推出，并未提供节省时间的量化结果。",
+          "source": "X",
+          "url": "https://x.com/GoogleLabs/status/2105352889665564838",
+          "tag": "工作流"
+        },
+        {
+          "title": "Airbnb 称 AI 已参与多数代码编写",
+          "summary": "Airbnb CTO Ahmad Al-Dahle 在 Latent Space 访谈中称，公司目前约 60% 的代码由 AI 编写，功能和改进的交付数量同比增加近 80%。他还介绍，公司让产品、设计和工程团队更早围绕原型及代码协作，以减少传统流程中的交接。这些数字是受访者介绍的公司实践，不等于其他团队也能获得相同效果。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/airbnb",
+          "tag": "企业实践"
+        },
+        {
+          "title": "Aaron Levie 观察到企业把技术人员派进业务部门",
+          "summary": "Box CEO Aaron Levie 表示，在他接触的企业中，一个趋势是让内部技术人员进入具体部门，帮助把 AI 能力接到原有工作流程中。他认为，这项工作既需要技术能力，也需要理解部门如何运作。这是基于其企业交流经验的观察，不能直接当作所有企业的普遍情况。",
+          "source": "X",
+          "url": "https://x.com/levie/status/2105695329513504976",
+          "tag": "观点"
+        }
+      ],
+      "analysis": "🔍 本周观察：Anthropic 的 Thariq 认为，代理会调用代码仓库、搜索和其他 AI API，单独分享提示词已难以复现结果。Google 把可保存自定义指令、处理重复任务的 Skills 推向 Gemini，将工作步骤纳入产品。Airbnb CTO 称公司约 60% 的代码由 AI 编写，同时让产品、设计和工程团队更早围绕原型及代码协作；Box CEO Aaron Levie 则观察到企业让技术人员进入业务部门对接原有流程。这意味着企业衡量 AI 落地时，不仅要看生成了多少内容，也要看跨团队交接和既有流程如何改变。"
+    },
+    {
+      "emoji": "🏆",
+      "title": "本周最值得回头读",
+      "lead": "",
+      "analysis": "",
+      "items": [
+        {
+          "title": "Anthropic 介绍 Claude Managed Agents 的设计",
+          "summary": "Anthropic 的工程文章解释了为何长任务服务需要稳定接口，以及模型变化为何会迫使外围运行机制调整。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/managed-agents",
+          "tag": "10/02"
+        },
+        {
+          "title": "Anthropic 讨论如何限制智能体的损害范围",
+          "summary": "这篇工程分析把智能体安全问题具体落到访问权限、运行环境和人为监督如何限制损害范围。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/how-we-contain-claude",
+          "tag": "10/02"
+        },
+        {
+          "title": "Airbnb 称 AI 已参与多数代码编写",
+          "summary": "Airbnb 同时给出代码编写比例、交付变化和团队协作做法，为讨论企业落地提供了同一家公司内的具体案例。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/airbnb",
+          "tag": "10/02"
+        },
+        {
+          "title": "Google 推出 Gemini 4 Argon，百万输出靠续接功能实现",
+          "summary": "Gemini 4 Argon 的百万输出 token 依赖多次调用续接，读懂这一机制才能正确比较模型规格。",
+          "source": "Latent Space",
+          "url": "https://www.latent.space/p/ainews-gemini-4-argon-gdms-answer",
+          "tag": "10/01"
+        },
+        {
+          "title": "OpenAI 推出 Dots：在云端持续工作的智能体",
+          "summary": "Dots 将持续运行与可自行执行、需批准、禁止执行的事项放进同一产品设计，明确了代理权限讨论的对象。",
+          "source": "X",
+          "url": "https://x.com/sama/status/2104995014208258235",
+          "tag": "09/30"
+        }
+      ]
+    },
+    {
+      "emoji": "💬",
+      "title": "这一周的判断",
+      "lead": "作者本周署名的判断，原文照录。",
+      "analysis": "",
+      "items": [
+        {
+          "title": "10/02 · 我的判断",
+          "summary": "我认为，今天比新模型发布更重要的，是智能体开始被当作需要长期运行的系统来设计。Pi Durable 关注中断后怎么续上，Claude Managed Agents 关注怎么托管；但任务能继续，还得同时说清出错时如何限制影响、何时交给人。",
+          "source": "我的判断",
+          "url": "https://neuronxlab.com/digests/digest_2026-10-02.html",
+          "tag": "判断"
+        }
+      ]
+    }
+  ],
+  "keywords": [
+    {
+      "term": "长任务",
+      "desc": "智能体不靠持续打开的本机会话，也能在云端继续处理的任务。"
+    },
+    {
+      "term": "权限边界",
+      "desc": "明确智能体能访问什么、哪些操作需要人批准，以及出错后会影响哪里。"
+    },
+    {
+      "term": "工作流",
+      "desc": "完成任务时调用资料、工具并与人协作的一整套步骤，不只是一段提示词。"
+    }
+  ],
+  "watchlist": [
+    "GPT-6.1 Sol 扩容后，OpenAI 是否给出 API 与订阅端的实际速度数据，以核对服务恢复情况。",
+    "Gemini 4 Argon 后续的编码使用反馈，是否能澄清目前相反的表现报道；其开放范围是否变化。",
+    "Dots 与 Claude Managed Agents 后续披露的批准、任务恢复和访问控制细节。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "issues": [
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02"
+  ],
+  "pipeline": {
+    "version": "weekly-v1",
+    "issues": 4,
+    "items_in": 34,
+    "threads": 4,
+    "top": 5,
+    "takes": 1,
+    "check_numbers": [],
+    "notes": []
+  }
+}
