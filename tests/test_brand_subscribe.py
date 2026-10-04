@@ -86,7 +86,9 @@ check("最近三期取最新的三期，标题已转义", "digest_2026-10-04.htm
 check("页面讲清订了能得到什么", "一手信息，打破焦虑" in soon and "读原文再写" in soon and "我的判断" in soon)
 env(SUBSCRIBE_FORM_ACTION="https://buttondown.com/api/emails/embed-subscribe/yishou")
 form = BS.render_subscribe_page(ENTRIES, "zh", other_exists=True, site_base="https://ai.example.com")
-check("配了表单地址：出邮箱表单，POST 到邮件服务", '<form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/yishou" method="post"' in form
+check("提交后留在本页并提示去收确认邮件（隐藏 iframe 接住邮件服务的落地页）；没 JS 时退回新标签页", 'id="nx-thanks" hidden' in form and "确认邮件" in form
+      and '<iframe name="nx-sink"' in form and 'f.target="nx-sink"' in form and 'target="_blank"' in form)
+check("配了表单地址：出邮箱表单，POST 到邮件服务", '<form class="signup" id="nx-signup" action="https://buttondown.com/api/emails/embed-subscribe/yishou" method="post"' in form
       and 'type="email" name="email" required' in form and "即将开放" not in form)
 check("表单旁有隐私说明（只用于发日报、可退订）", "一键退订" in form and "不会转给任何人" in form)
 check("带 canonical / hreflang / 分享卡", 'rel="canonical" href="https://ai.example.com/subscribe.html"' in form and "subscribe.en.html" in form and "og_default.png" in form)
