@@ -258,15 +258,22 @@ def _take_state(digest):
     return {"zh": normalize(t.get("zh")), "en": normalize(t.get("en")), "approved": t.get("approved") is True}
 
 
-def make_draft(base, blob, payload, old=None, accept_base=False):
+def make_draft(base, blob, payload, old=None, accept_base=False, errors=None):
     """把前端交来的修改校验成一份草稿。
 
     payload：{"set": {路径: 新文字}, "remove": [路径], "take": {"zh","en","approved"} 或 None}
-    草稿里每处修改都记着「改之前线上是什么」（before）。线上版本后来变了，就靠它发现冲突；
-    accept_base=True 表示作者看过冲突、决定以自己的为准——把 before 重置成线上现在的值。
+    草稿里每处修改都记着「改之前线上是什么」（before）和「改的是哪一条」（where）。线上版本后来变了，
+    就靠这两样发现冲突；accept_base=True 表示作者看过冲突、决定以自己的为准——按线上现在的样子重记。
+    errors：传一个列表进来，则「某个字段填得不合格」（过长 / 链接不是 http）只记进列表、跳过那个字段，
+    其余照常保存（否则一个填错的链接会让之后所有改动都存不上）；不传则直接抛错。
     """
     if not isinstance(payload, dict):
         raise DeskError("请求格式不对")
+
+    def problem(msg):
+        if errors is None:
+            raise DeskError(msg)
+        errors.append(msg)
     # 草稿里已有、但线上版本里已经没有的位置（比如那个专题在别处被删了）：原样留着，由 conflicts() 报出来；
     # accept_base 时丢掉。新提交的修改指向不存在的位置，才是请求本身有错。
     prev = old if isinstance(old, dict) else {}
@@ -302,9 +309,11 @@ def make_draft(base, blob, payload, old=None, accept_base=False):
             raise DeskError(f"{path} 应为文字")
         after = after.strip()
         if len(after) > MAX_FIELD_CHARS:
-            raise DeskError(f"{where(base, path)} 过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}）")
+            problem(f"{where(base, path)} 过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}），这一处没有保存")
+            continue
         if path.endswith(".url") and after and not re.match(r"https?://", after):
-            raise DeskError(f"{where(base, path)} 需以 http(s):// 开头")
+            problem(f"{where(base, path)} 需以 http(s):// 开头，这一处没有保存")
+            continue
         try:
             cur = get_field(base, path)
         except DeskError:
@@ -317,8 +326,10 @@ def make_draft(base, blob, payload, old=None, accept_base=False):
         before = kept["before"] if isinstance(kept, dict) and isinstance(kept.get("before"), str) else cur
         if after == cur.strip():
             continue                      # 和线上一样 = 没改（或者线上已经是这个样子了）
-        # where：存一份人话位置。以后线上把这个位置删了，冲突提示还能说清是哪一条
-        draft["set"][path] = {"before": before, "after": after, "where": where(base, path)}
+        # where：动手时这个位置是哪一条（专题 / 条目的标题）。路径只是下标——线上要是删了前面的专题，
+        # 同一个下标就指向别的条目了；conflicts() 靠它发现「位置还在，但已经不是那一条」。
+        spot = kept["where"] if isinstance(kept, dict) and isinstance(kept.get("where"), str) else where(base, path)
+        draft["set"][path] = {"before": before, "after": after, "where": spot}
 
     take = payload.get("take")
     if take is not None:
@@ -353,6 +364,8 @@ def conflicts(base, draft):
             continue
         if cur not in (e.get("before"), e.get("after")):
             out.append(f"{where(base, path)}：线上的文字在你修改之后变了")
+        elif e.get("where") and where(base, path) != e["where"]:
+            out.append(f"{e['where']}：线上这个位置现在是别的内容（{where(base, path)}）")
     for path, e in (draft.get("remove") or {}).items():
         try:
             label = _removal_label(base, path)
@@ -592,11 +605,22 @@ def trigger_review(date, publish, runner=subprocess.run):
     return True, "已触发「审核与发布」工作流"
 
 
-def push_issue(date, publish=False, trigger=None, now=None):
+def _landed(commit):
+    """远端的 main 上有没有这个提交（推送超时后用来查证）。查不了（断网）按没有算。"""
+    try:
+        fetch()
+        return _git("merge-base", "--is-ancestor", commit, ref(), check=False)[0] == 0
+    except DeskError:
+        return False
+
+
+def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
     """把本机草稿推到 main，再触发工作流重建（publish=True 时同时发布这一期）。
 
+    expect_blob：作者在页面上看到、预览过的那个线上版本（/api/issue 给的 blob）。取到最新后发现这一期
+    已经不是那个版本 → 拒绝：不能把作者没看过的内容连同他的改动一起发出去。
     返回 {"pushed", "commit", "changes", "triggered", "message", "notes", "actions_url"}。
-    线上版本与草稿冲突、推送两次都失败 → DeskError（此时什么都没发出去，草稿还在）。
+    版本变了、线上版本与草稿冲突、推送两次都失败 → DeskError（此时什么都没发出去，草稿还在）。
     """
     date = check_date(date)
     draft = load_draft(date) or {}
@@ -604,7 +628,9 @@ def push_issue(date, publish=False, trigger=None, now=None):
     for _ in range(2):                    # 被别的提交抢先了（非快进）→ 重取再来一次
         fetch()
         parent = tip()
-        base, _, raw = read_base(date)
+        base, blob, raw = read_base(date)
+        if expect_blob and blob != expect_blob:
+            raise DeskError("这一期的线上版本在你打开之后变了，没有推送。先点「同步」，看过最新的预览再推。")
         bad = conflicts(base, draft)
         if bad:
             raise DeskError("线上版本在你修改之后变了，没有推送：\n- " + "\n- ".join(bad))
@@ -620,7 +646,12 @@ def push_issue(date, publish=False, trigger=None, now=None):
         files = {digest_path(date): new_raw,
                  edits_path(date): append_edit_round(_blob(edits_path(date))[1], date, entries, now)}
         commit = _commit(parent, files, f"编辑台：{digest_path(date)}（改 {len(entries)} 处）")
-        code, out, err = _git("push", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False, timeout=120)
+        try:
+            code, out, err = _git("push", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False, timeout=120)
+        except DeskError as e:            # 超时：也许其实已经推上去了，查证后再下结论
+            if _landed(commit):
+                break
+            raise DeskError(f"{e}。草稿还在本机；不确定这次有没有推上去，稍后点「同步」看一眼再试。") from None
         if code == 0:
             break
         commit, last_err = None, (err or out).strip()[:300]
@@ -630,12 +661,14 @@ def push_issue(date, publish=False, trigger=None, now=None):
     clear_draft(date)                     # 改动已在线上（或本来就没有改动）
     result = {"pushed": bool(commit), "commit": commit or "", "changes": len(entries), "notes": notes,
               "triggered": False, "actions_url": actions_url()}
-    if not commit and not publish:
+    already = not commit and count_changes(draft) > 0    # 草稿里的改动线上已经有了（比如上一次推送其实成功了）
+    if not commit and not publish and not already:
         result["message"] = "没有要推送的改动。"
         return result
     ok, msg = (trigger or trigger_review)(date, publish)
     result["triggered"] = ok
-    head = f"已把 {len(entries)} 处改动推到 {BRANCH}。" if commit else ""
+    head = (f"已把 {len(entries)} 处改动推到 {BRANCH}。" if commit
+            else "这些改动线上已经有了，没有再推一次。" if already else "")
     if ok:
         tail = ("已触发发布：约 2 分钟后这一期进归档并发读者邮件。" if publish
                 else "已触发重建：约 2 分钟后线上页面更新（不会发邮件）。")

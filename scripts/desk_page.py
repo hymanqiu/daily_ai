@@ -107,8 +107,11 @@ DESK_HTML = r"""<!doctype html>
 <script>
 const $ = (id) => document.getElementById(id);
 let ISSUES = [], DATE = null, BASE = null, STATUS = '', LANG = 'zh';
+let BLOB = '';            // 表单和预览所依据的线上版本；推送时带上，线上变了后台就拒绝
+let STALE = false;        // 后台现在读到的线上版本已经不是 BLOB（别的窗口同步过）
+let UNSAVED = false;      // 有改动还没成功存到本机
 let P = {set: {}, remove: [], take: null};          // 相对线上版本的全部修改
-let LAST = {changes: 0, notes: [], conflicts: [], stale_en: 0};
+let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
 let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
 
@@ -257,9 +260,9 @@ $('form').addEventListener('click', (e) => {
 });
 
 // ── 存本机草稿 + 预览 ──
-function schedule(ms = 450){ clearTimeout(timer); timer = setTimeout(() => sync(), ms); setState('保存中…'); }
+function schedule(ms = 450){ UNSAVED = true; clearTimeout(timer); timer = setTimeout(() => sync(), ms); setState('保存中…'); }
 // 排队执行：同一时间只有一个保存请求在路上，后台收到的顺序就是你改的顺序（否则慢的旧请求可能盖掉新的）。
-// 返回 true = 这次存上了。
+// 返回 true = 页面上的改动全都存上了（有填得不合格、被跳过的字段也算没存全）。
 function sync(o = {}){
   clearTimeout(timer); timer = null;
   const run = chain.then(() => doSync(o));
@@ -268,9 +271,11 @@ function sync(o = {}){
 }
 async function doSync(o){
   if (!DATE) return false;
+  const date = DATE;
   try {
-    const j = await api('/api/issue/draft', {date: DATE, set: P.set, remove: P.remove, take: P.take,
+    const j = await api('/api/issue/draft', {date, set: P.set, remove: P.remove, take: P.take,
                                              lang: LANG, accept_base: !!o.accept});
+    if (date !== DATE) return false;         // 等回音的工夫已经换了一期：这份结果不属于现在的页面
     if (!j.ok) {
       setState('没有保存：' + j.error, 'err');
       $('btnDiscard').disabled = false;      // 存不上的时候，至少还能丢弃本机改动重来
@@ -278,15 +283,19 @@ async function doSync(o){
     }
     if (o.accept) { P = j.draft; render(); } // 「以我的为准」会丢掉线上已不存在的位置，表单跟着刷新
     LAST = j;
+    STALE = j.blob !== BLOB;
+    const clean = !(j.errors || []).length;
+    UNSAVED = !clean || !!timer;
     showPreview(j.html, o.full);
     renderMeta();
-    return true;
+    return clean;
   } catch (e) { setState('请求出错：' + e, 'err'); return false; }
 }
-// 预览里的链接只留 http(s) 和站内相对链接（内容来自外部素材，别让奇怪的协议能被点到）
+// 预览里只留 http(s) 的外链，其余一律去掉 href：内容来自外部素材，别让奇怪的协议能被点到；
+// 「返回归档」之类的站内相对链接在编辑台里也没有对应页面。
 function scrubLinks(doc){
-  doc.querySelectorAll('a[href]').forEach((a) => {
-    if (/^\s*(javascript|data|vbscript):/i.test(a.getAttribute('href') || '')) a.removeAttribute('href');
+  doc.querySelectorAll('[href]').forEach((a) => {
+    if (a.tagName !== 'BASE' && !/^https?:\/\//i.test(a.getAttribute('href') || '')) a.removeAttribute('href');
   });
 }
 $('pv').addEventListener('load', () => { try { scrubLinks($('pv').contentDocument); } catch (e) {} });
@@ -312,12 +321,14 @@ function renderMeta(){
   const boxes = [];
   if (WARNING) boxes.push(`<div class="box warn">${esc(WARNING)}</div>`);
   if (!GH) boxes.push('<div class="box warn">gh 命令行没装或没登录：可以推送改动，但触发发布要到 GitHub 的「审核与发布」表单手动点。</div>');
+  if (STALE) boxes.push('<div class="box err">这一期的线上版本已经更新（可能在别的窗口同步过）。点「同步」载入最新的，看过预览再推送。</div>');
+  if ((LAST.errors || []).length) boxes.push(`<div class="box err">下面这些没有保存，改好后会自动重存：\n- ${esc(LAST.errors.join('\n- '))}</div>`);
   if ((LAST.conflicts || []).length) boxes.push(`<div class="box err">线上版本在你修改之后变了，预览暂时显示的是线上版本：\n- ${esc(LAST.conflicts.join('\n- '))}\n<button class="btn small" onclick="sync({accept:true, full:true})">以我的修改为准</button></div>`);
   if ((LAST.notes || []).length) boxes.push(`<div class="box warn">${esc(LAST.notes.join('\n'))}</div>`);
   if (LAST.stale_en) boxes.push(`<div class="box warn">有 ${LAST.stale_en} 处中文改了、对应的英文没改：英文页会和中文页说的不一样。切到 English 可以逐条对照着改。</div>`);
   if (RESULT) boxes.push(`<div class="box ${RESULT.ok ? 'ok' : 'err'}">${esc(RESULT.text)}${RESULT.url ? `\n<a href="${esc(RESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}</div>`);
   $('boxes').innerHTML = boxes.join('');
-  const blocked = busy || (LAST.conflicts || []).length > 0;
+  const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
   $('btnPublish').hidden = STATUS !== 'draft';
   $('btnPublish').disabled = blocked;
   $('btnPush').disabled = blocked || !n;
@@ -332,11 +343,17 @@ function fillIssues(){
   if (DATE) $('issue').value = DATE;
 }
 async function loadIssue(date){
-  if (timer) await sync(); else await chain;   // 先把上一期没存完的改动存完
+  // 先把手上的改动存完；存不上就问一句，别悄悄丢掉
+  if (timer || UNSAVED) {
+    if (!(await sync()) && !confirm('有改动没能保存（见上方提示）。离开这一期的话，这些没保存的改动会丢失。仍要继续吗？')) {
+      if (DATE) $('issue').value = DATE;
+      return;
+    }
+  } else await chain;
   setState('载入中…');
   const j = await api('/api/issue?date=' + encodeURIComponent(date));
   if (!j.ok) { setState(j.error, 'err'); return; }
-  DATE = j.date; BASE = j.base; STATUS = j.status; P = j.draft; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
+  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
   $('issue').value = DATE;
   render();
   await sync({full: true});
@@ -352,33 +369,39 @@ function setLang(l){
 // ── 推送 / 发布 / 丢弃 ──
 async function push(publish){
   if (busy) return;
-  if (!(await sync())) return;                 // 推送前再存一次：以页面上现在的内容为准；没存上就不推
-  if ((LAST.conflicts || []).length) return;
-  const n = LAST.changes || 0, t = curTake();
-  const lines = publish
-    ? [`发布 ${DATE} 这一期？`, '',
-       n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
-       `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
-       ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
-       '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
-    : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
-  if (Date.now() - TRIGGERED_AT < 180000)
-    lines.push('', '注意：上一次触发的工作流可能还没跑完（约 2 分钟）。现在再推，两次运行可能互相冲突而失败，建议等它跑完。');
-  if (!confirm(lines.join('\n'))) return;
-  busy = true; renderMeta(); setState(publish ? '推送并触发发布中…' : '推送中…');
+  busy = true;                                   // 立刻占住：连点两下不会弹两次确认、发两次请求
+  let sent = false;
   try {
-    const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE});
-    if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
-    RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', date: DATE}
-                  : {ok: false, text: j.error, date: DATE};
-  } catch (e) { RESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
-  busy = false;
+    if (!(await sync())) return;                 // 推送前再存一次：以页面上现在的内容为准；没存全就不推
+    if (STALE || (LAST.conflicts || []).length) return;
+    const n = LAST.changes || 0, t = curTake();
+    const lines = publish
+      ? [`发布 ${DATE} 这一期？`, '',
+         n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
+         `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
+         ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
+         '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
+      : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
+    if (Date.now() - TRIGGERED_AT < 180000)
+      lines.push('', '注意：上一次触发的工作流可能还没跑完（约 2 分钟）。现在再推，两次运行可能互相冲突而失败，建议等它跑完。');
+    if (!confirm(lines.join('\n'))) return;
+    renderMeta(); setState(publish ? '推送并触发发布中…' : '推送中…');
+    sent = true;
+    try {
+      // base_blob：你预览过的那个线上版本。后台取到最新后发现不是它，就拒绝推送
+      const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE, base_blob: BLOB});
+      if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
+      RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', date: DATE}
+                    : {ok: false, text: j.error, date: DATE};
+    } catch (e) { RESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
+  } finally { busy = false; if (!sent) renderMeta(); }
   await boot(false, DATE);
 }
 async function discard(){
   if (!confirm(`丢弃 ${DATE} 在本机的全部改动？线上版本不受影响。`)) return;
   clearTimeout(timer); timer = null;
   await chain;
+  P = {set: {}, remove: [], take: null}; UNSAVED = false;
   await api('/api/issue/discard', {date: DATE});
   await boot(false, DATE);
 }
@@ -386,6 +409,7 @@ async function discard(){
 // sync=true：先从 GitHub 取最新版本
 async function boot(sync, keep){
   setState(sync ? '同步中…' : '载入中…');
+  if (sync) RESULT = null;                       // 手动同步 = 重新开始，上一次推送的结果提示不再留着
   $('btnSync').disabled = true;
   try {
     const j = await api('/api/issues' + (sync ? '?sync=1' : ''));
@@ -398,7 +422,7 @@ async function boot(sync, keep){
   } catch (e) { setState('载入失败：' + e, 'err'); }
   finally { $('btnSync').disabled = false; }
 }
-window.addEventListener('beforeunload', (e) => { if (timer) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (timer || UNSAVED) { e.preventDefault(); e.returnValue = ''; } });
 setLang('zh');
 boot(true);
 </script>

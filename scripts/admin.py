@@ -384,23 +384,30 @@ class Handler(BaseHTTPRequestHandler):
                 "gh": desk_issues.gh_ready(), "actions_url": desk_issues.actions_url()}
 
     def _issue(self, date):
-        base, _, _ = desk_issues.read_base(date)
+        base, blob, _ = desk_issues.read_base(date)
         draft = desk_issues.load_draft(date)
-        return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base,
+        return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
     def _save_draft(self, payload):
         """存本机草稿并回预览（一次请求做完，前端每次改动只发这一个）。"""
         date = desk_issues.check_date(payload.get("date"))
+        errors = []          # 填得不合格的地方：那一处不存，其余照存，并告诉作者
         with _WRITE_LOCK:
             base, blob, _ = desk_issues.read_base(date)
             draft = desk_issues.make_draft(base, blob, payload, desk_issues.load_draft(date),
-                                           accept_base=payload.get("accept_base") is True)
+                                           accept_base=payload.get("accept_base") is True, errors=errors)
             bad = desk_issues.conflicts(base, draft)
-            digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)   # 校验通过才落盘
+            try:
+                digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
+            except desk_issues.DeskError as e:      # 套用时才查得出的只有「我的判断」（过长 / 没有中文）
+                errors.append(f"{e}（判断这一处没有保存）")
+                draft["take"] = None
+                digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
             desk_issues.save_draft(date, draft)
         return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
+                "errors": errors, "blob": blob,
                 "stale_en": desk_issues.stale_english(base, draft), "draft": desk_issues.draft_for_client(draft),
                 "html": desk_issues.render_preview(digest, payload.get("lang"))}
 
@@ -408,9 +415,12 @@ class Handler(BaseHTTPRequestHandler):
         date = desk_issues.check_date(payload.get("date"))
         if payload.get("confirm") != date:      # 前端弹过确认框才会带上；防止误触和脚本误调
             raise desk_issues.DeskError("推送需要确认（confirm 应等于日期）")
+        expect = payload.get("base_blob")       # 页面上预览过的那个线上版本；变了就不推
+        if not (isinstance(expect, str) and len(expect) == 40):
+            raise desk_issues.DeskError("推送需要带上你预览过的版本（base_blob）")
         publish = payload.get("publish") is True
         with _WRITE_LOCK:
-            result = desk_issues.push_issue(date, publish=publish)
+            result = desk_issues.push_issue(date, publish=publish, expect_blob=expect)
         print(f"   📤 {datetime.now():%H:%M:%S} {date}：{result['message']}")
         return dict(result, ok=True)
 

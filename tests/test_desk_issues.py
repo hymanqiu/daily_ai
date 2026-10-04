@@ -7,7 +7,7 @@
   3. 改动在点推送之前只存在本机；推送的提交只含这一期的 JSON 和改稿记录；
   4. 线上版本在你动手之后变了 → 报冲突、不推送、草稿保留；被别的提交抢先 → 重取后重推；
   5. 发布只通过触发 review.yml 完成（编辑台自己不改 status、不发邮件），触发参数与表单选项一致；
-  6. 推送接口要登录、要确认。
+  6. 推送接口要登录、要确认，还要带上作者预览过的线上版本——线上变了就不推（不把没看过的内容发出去）。
 全部离线：远端是临时目录里的一个裸仓库，gh 一律打桩；绝不碰真实仓库和真实的 origin。
 """
 
@@ -130,6 +130,10 @@ for p in ("themes", "my_take", "watchlist_en.0", "podcast", "themes.0.items", "s
 check("值不是文字 → 拒绝", raises(lambda: DI.make_draft(base, blob, {"set": {"headline": {"a": 1}}}), "应为文字"))
 check("过长 → 拒绝", raises(lambda: DI.make_draft(base, blob, {"set": {"tldr": "长" * (DI.MAX_FIELD_CHARS + 1)}}), "过长"))
 check("链接不是 http(s) → 拒绝", raises(lambda: DI.make_draft(base, blob, {"set": {"themes.0.items.0.url": "javascript:alert(1)"}}), "http"))
+errs = []
+partial = DI.make_draft(base, blob, {"set": {"themes.0.items.0.url": "www.example.com", "tldr": "长" * (DI.MAX_FIELD_CHARS + 1), "headline": "合格的标题"}}, errors=errs)
+check("给了 errors：不合格的字段跳过并记下，其余照常保存", set(partial["set"]) == {"headline"} and len(errs) == 2 and all("没有保存" in e for e in errs), errs)
+check("  白名单外的字段即使给了 errors 也直接拒绝", raises(lambda: DI.make_draft(base, blob, {"set": {"status": "published"}}, errors=[]), "不能改"))
 check("下标越界 → 拒绝", raises(lambda: DI.make_draft(base, blob, {"set": {"themes.99.title": "x"}}), "没有"))
 check("删不存在的条目 → 拒绝", raises(lambda: DI.make_draft(base, blob, {"remove": ["themes.0.items.99"]}), "没有"))
 check("请求不是对象 → 拒绝", raises(lambda: DI.make_draft(base, blob, [1]), "格式"))
@@ -280,6 +284,44 @@ same = DI.make_draft(base5, blob5, {"set": {"tldr": "别人在 GitHub 上改的�
 check("线上已经是我要的文字 → 不算改动", "tldr" not in same["set"])
 DI.clear_draft(D2)
 
+# 线上这一期变了（哪怕变的是你没碰的字段）：带着旧版本号来推 → 拒绝，不把没看过的内容发出去
+base_a, blob_a, _ = DI.read_base(D2)
+DI.save_draft(D2, DI.make_draft(base_a, blob_a, {"set": {"headline": "我只改了大标题"}}))
+other_push(lambda x: x["themes"][0]["items"][0].update(summary="线上被别人重写的正文，作者没看过"), "强制重跑改了正文")
+tip_a = remote_tip(); calls.clear()
+check("线上版本不是预览过的那一版 → 拒绝推送", raises(lambda: DI.push_issue(D2, publish=True, trigger=stub_trigger, expect_blob=blob_a), "在你打开之后变了"))
+check("  没推送、没触发、草稿还在", remote_tip() == tip_a and not calls and DI.load_draft(D2) is not None)
+blob_b = DI.read_base(D2)[1]
+res = DI.push_issue(D2, publish=False, trigger=stub_trigger, expect_blob=blob_b)
+check("  同步后带着新版本号 → 可以推", res["pushed"] and blob_b != blob_a and remote_digest()["headline"] == "我只改了大标题")
+calls.clear(); tip_b = remote_tip()
+other_push(lambda x: x.update(subhead="另一期的副标题被改了"), "只动了另一期", date=D1)
+blob_c = DI.read_base(D2)[1]
+DI.save_draft(D2, DI.make_draft(DI.read_base(D2)[0], blob_c, {"set": {"subhead": "别的期次变了不碍事"}}))
+check("  别的文件变了、这一期没变 → 不受影响", DI.push_issue(D2, trigger=stub_trigger, expect_blob=blob_c)["pushed"])
+
+# 线上删了前面的专题：同一个下标现在指向别的条目。文字碰巧一样（来源 / 标签这类短字段）也要认出来
+def same_source(x):
+    for th in x["themes"][:3]:
+        for it in th["items"]: it["source"] = "X"
+other_push(same_source, "把前几个专题的来源都改成 X")
+DI.fetch()
+base_s, blob_s, _ = DI.read_base(D2)
+shift = DI.make_draft(base_s, blob_s, {"set": {"themes.1.items.0.source": "Blog"}})
+check("草稿记下动手时是哪一条", base_s["themes"][1]["items"][0]["title"] in shift["set"]["themes.1.items.0.source"]["where"])
+DI.save_draft(D2, shift)
+other_push(lambda x: x["themes"].pop(0), "线上删了第一个专题")
+DI.fetch()
+base_t, blob_t, _ = DI.read_base(D2)
+check("  （前提）同一下标处的来源文字碰巧一样", base_t["themes"][1]["items"][0]["source"] == "X" and base_t["themes"][1]["items"][0]["title"] != base_s["themes"][1]["items"][0]["title"])
+resaved = DI.make_draft(base_t, blob_t, DI.draft_for_client(shift), DI.load_draft(D2))
+bad = DI.conflicts(base_t, resaved)
+check("  下标错位 → 报冲突，不会悄悄改到别的条目上", len(bad) == 1 and "别的内容" in bad[0] and base_s["themes"][1]["items"][0]["title"] in bad[0], bad)
+check("  推送被拦下", (DI.save_draft(D2, resaved), raises(lambda: DI.push_issue(D2, trigger=stub_trigger), "线上版本在你修改之后变了"))[1])
+acc = DI.make_draft(base_t, blob_t, DI.draft_for_client(shift), DI.load_draft(D2), accept_base=True)
+check("  「以我的修改为准」后按现在的位置重记", DI.conflicts(base_t, acc) == [] and base_t["themes"][1]["items"][0]["title"] in acc["set"]["themes.1.items.0.source"]["where"])
+DI.clear_draft(D2)
+
 # 线上的结构变了：草稿指向的专题 / 关键词已经不存在。不能让保存整个失败（页面会卡死、连丢弃都点不了）
 base9, blob9, _ = DI.read_base(D2)
 TP, KP = f"themes.{len(base9['themes']) - 1}.title", f"keywords.{len(base9['keywords']) - 1}"
@@ -318,6 +360,32 @@ check("两次都推不上去 → 报错并带上 git 的原话", raises(lambda: 
 DI._git = real_git
 check("推送失败：没触发发布、草稿还在", not calls and DI.load_draft(D2) is not None and remote_tip() == tip3)
 DI.clear_draft(D2)
+# 推送超时：可能其实已经推上去了 → 查证后再下结论
+def slow_push_landed(*args, **kw):
+    if args[0] == "push":
+        real_git(*args, **kw)
+        raise DI.DeskError("git push 超时（网络问题？）")
+    return real_git(*args, **kw)
+def slow_push_lost(*args, **kw):
+    if args[0] == "push": raise DI.DeskError("git push 超时（网络问题？）")
+    return real_git(*args, **kw)
+b_to, bl_to, _ = DI.read_base(D2)
+DI.save_draft(D2, DI.make_draft(b_to, bl_to, {"set": {"headline": "超时但其实推上去了"}}))
+DI._git = slow_push_landed; calls.clear()
+res = DI.push_issue(D2, trigger=stub_trigger)
+DI._git = real_git
+check("推送超时但远端已有这个提交 → 按成功处理并触发重建", res["pushed"] and calls == [(D2, False)] and remote_digest()["headline"] == "超时但其实推上去了" and DI.load_draft(D2) is None)
+b_to, bl_to, _ = DI.read_base(D2)
+DI.save_draft(D2, DI.make_draft(b_to, bl_to, {"set": {"headline": "超时且没推上去"}}))
+DI._git = slow_push_lost; calls.clear(); tip_to = remote_tip()
+check("推送超时且远端没有 → 如实说不确定，草稿保留", raises(lambda: DI.push_issue(D2, trigger=stub_trigger), "不确定") and DI.load_draft(D2) is not None and not calls and remote_tip() == tip_to)
+DI._git = real_git
+# 草稿里的改动线上已经有了（上一次其实成功了、或在别处改成了一样的）→ 不再提交，但仍触发重建
+other_push(lambda x: x.update(headline="超时且没推上去"), "别处改成了一样的标题")
+calls.clear(); tip_al = remote_tip()
+res = DI.push_issue(D2, trigger=stub_trigger)
+check("改动线上已有 → 不重复提交，仍触发重建并说明", not res["pushed"] and remote_tip() == tip_al and calls == [(D2, False)] and "线上已经有了" in res["message"] and DI.load_draft(D2) is None, res)
+
 # 没有 my_take 的期次：review.yml 的第一步会报错，所以编辑台事先拦下
 no_take = copy.deepcopy(old_issue); no_take.pop("my_take", None)
 other_push(lambda x: x.pop("my_take", None), "旧期次没有判断", date=D1)
@@ -433,6 +501,8 @@ check("期次列表", st == 200 and [i["date"] for i in j["issues"]] == [D2, D1]
 st, _, _, j = req("GET", "/api/issues?sync=1", cookie=COOKIE)
 check("同步后照常列出", st == 200 and j["warning"] == "" and len(j["issues"]) == 2)
 st, _, _, j = req("GET", f"/api/issue?date={D2}", cookie=COOKIE)
+BLOB = j["blob"]
+check("取一期：带上线上版本号", BLOB == DI.read_base(D2)[1] and len(BLOB) == 40)
 check("取一期：线上版本 + 本机草稿 + 冲突", st == 200 and j["base"]["date"] == D2 and j["draft"] == {"set": {}, "remove": [], "take": None} and j["conflicts"] == [])
 check("坏日期 → 400", req("GET", "/api/issue?date=../x", cookie=COOKIE)[0] == 400 and req("GET", "/api/issue", cookie=COOKIE)[0] == 400)
 st, _, _, j = req("POST", "/api/issue/draft", {"date": D2, "set": {"headline": "接口改的标题"}, "remove": [], "take": None, "lang": "zh"}, cookie=COOKIE)
@@ -442,12 +512,22 @@ check("草稿落在本机，远端没变", DI.load_draft(D2)["set"]["headline"][
 st, _, _, j = req("POST", "/api/issue/draft", {"date": D2, "set": {"status": "published"}}, cookie=COOKIE)
 check("白名单外的字段 → 400，原草稿不受影响", st == 400 and "不能改" in j["error"] and DI.load_draft(D2)["set"].keys() == {"headline"})
 st, _, _, j = req("POST", "/api/issue/draft", {"date": D2, "set": {"headline": "接口改的标题"}, "take": {"zh": "长" * 700, "en": "", "approved": True}}, cookie=COOKIE)
-check("判断不合格 → 400，不落盘", st == 400 and "我的判断" in j["error"] and DI.load_draft(D2).get("take") is None)
-for body in ({"date": D2, "publish": True}, {"date": D2, "publish": True, "confirm": "yes"}, {"date": D2, "publish": True, "confirm": D1}):
+check("判断不合格：这一处不存并说明，其余照存（不让一处错卡住全部保存）", st == 200 and len(j["errors"]) == 1 and "我的判断" in j["errors"][0]
+      and DI.load_draft(D2).get("take") is None and DI.load_draft(D2)["set"].keys() == {"headline"})
+st, _, _, j = req("POST", "/api/issue/draft", {"date": D2, "set": {"headline": "接口改的标题", "themes.0.items.0.url": "www.x.com", "subhead": "链接填错时照样存上的副标题"}}, cookie=COOKIE)
+check("链接填错：只跳过那一处", st == 200 and len(j["errors"]) == 1 and "http" in j["errors"][0] and DI.load_draft(D2)["set"].keys() == {"headline", "subhead"} and j["blob"] == BLOB)
+req("POST", "/api/issue/draft", {"date": D2, "set": {"headline": "接口改的标题"}}, cookie=COOKIE)
+for body in ({"date": D2, "publish": True, "base_blob": BLOB}, {"date": D2, "publish": True, "confirm": "yes", "base_blob": BLOB}, {"date": D2, "publish": True, "confirm": D1, "base_blob": BLOB}):
     st, _, _, j = req("POST", "/api/issue/push", body, cookie=COOKIE)
     check(f"推送没带对确认（{body.get('confirm')!r}）→ 400", st == 400 and "确认" in j["error"])
 check("没确认：远端没变、没触发", remote_tip() == tip4 and not http_calls)
-st, _, _, j = req("POST", "/api/issue/push", {"date": D2, "publish": "true", "confirm": D2}, cookie=COOKIE)
+for bb in (None, "", "abc", 123):
+    st, _, _, j = req("POST", "/api/issue/push", {"date": D2, "publish": True, "confirm": D2, "base_blob": bb}, cookie=COOKIE)
+    check(f"推送没带预览过的版本（{bb!r}）→ 400", st == 400 and "base_blob" in j["error"])
+st, _, _, j = req("POST", "/api/issue/push", {"date": D2, "publish": True, "confirm": D2, "base_blob": "0" * 40}, cookie=COOKIE)
+check("带的版本不是线上现在的版本 → 400，说明要先同步", st == 400 and "同步" in j["error"])
+check("版本不对：远端没变、没触发、草稿还在", remote_tip() == tip4 and not http_calls and DI.load_draft(D2) is not None)
+st, _, _, j = req("POST", "/api/issue/push", {"date": D2, "publish": "true", "confirm": D2, "base_blob": BLOB}, cookie=COOKIE)
 check("publish 不是布尔 true → 只推送、不发布", st == 200 and j["pushed"] and http_calls == [(D2, False)], http_calls)
 check("推到了（临时）远端", remote_digest()["headline"] == "接口改的标题" and remote_tip() != tip4)
 req("POST", "/api/issue/draft", {"date": D2, "set": {"subhead": "要丢掉的副标题"}}, cookie=COOKIE)
@@ -465,7 +545,13 @@ check("发布前弹确认框，写明会发邮件、收不回来", "confirm(" in
 check("保存请求排队执行（不会乱序覆盖）", "chain.then(() => doSync(o))" in H)
 check("推送前一定先存一次，没存上就不推", "if (!(await sync())) return;" in H)
 check("存不上时仍能丢弃本机改动", "$('btnDiscard').disabled = false" in H)
-check("预览里去掉 javascript: 之类的链接；表单里的「原文」只认 http(s)", "scrubLinks(doc)" in H and "javascript|data|vbscript" in H and "/^https?:\\/\\//i.test(it.url" in H)
+check("预览里只留 http(s) 链接（白名单）；表单里的「原文」只认 http(s)", "scrubLinks(doc)" in H and "!/^https?:\\/\\//i.test(a.getAttribute('href')" in H and "/^https?:\\/\\//i.test(it.url" in H)
+check("推送带上预览过的版本", "base_blob: BLOB" in H and "BLOB = j.blob" in H)
+push_js = H[H.index("async function push(publish){"):H.index("async function discard(){")]
+check("推送一开始就占住（连点不会发两次）", push_js.index("busy = true") < push_js.index("await sync()") < push_js.index("confirm("))
+check("版本过期 / 有没存上的字段 / 有冲突时按钮不可用", "const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;" in H)
+check("换一期前改动没存上会先问", "仍要继续吗" in H and "if (timer || UNSAVED)" in H)
+check("换了一期之后才回来的保存结果不采用", "if (date !== DATE) return false;" in H)
 check("页面没有外部资源", not re.search(r'(src|href)="https?://', H))
 gi = io.open(".gitignore", encoding="utf-8").read()
 check(".gitignore 排除 .desk/", re.search(r"^\.desk/$", gi, re.M) is not None)
