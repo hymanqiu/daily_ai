@@ -310,14 +310,15 @@ def make_draft(base, blob, payload, old=None, accept_base=False):
         except DeskError:
             if isinstance(prev_set.get(path), dict):
                 if not accept_base:
-                    draft["set"][path] = {"before": prev_set[path].get("before", ""), "after": after}
+                    draft["set"][path] = dict(prev_set[path], after=after)
                 continue
             raise
         kept = (old.get("set") or {}).get(path)
         before = kept["before"] if isinstance(kept, dict) and isinstance(kept.get("before"), str) else cur
         if after == cur.strip():
             continue                      # 和线上一样 = 没改（或者线上已经是这个样子了）
-        draft["set"][path] = {"before": before, "after": after}
+        # where：存一份人话位置。以后线上把这个位置删了，冲突提示还能说清是哪一条
+        draft["set"][path] = {"before": before, "after": after, "where": where(base, path)}
 
     take = payload.get("take")
     if take is not None:
@@ -348,7 +349,7 @@ def conflicts(base, draft):
         try:
             cur = get_field(base, path)
         except DeskError:
-            out.append(f"{path}：线上版本里已经没有这个位置")
+            out.append(f"{e.get('where') or path}：线上版本里已经没有这个位置")
             continue
         if cur not in (e.get("before"), e.get("after")):
             out.append(f"{where(base, path)}：线上的文字在你修改之后变了")
@@ -356,7 +357,7 @@ def conflicts(base, draft):
         try:
             label = _removal_label(base, path)
         except DeskError:
-            out.append(f"{path}：线上版本里已经没有这个位置")
+            out.append(f"要删除的「{e.get('label') or path}」：线上版本里已经没有这个位置")
             continue
         if label != e.get("label"):
             out.append(f"要删除的「{e.get('label')}」：线上这个位置现在是「{label}」")
