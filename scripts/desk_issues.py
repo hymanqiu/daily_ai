@@ -85,6 +85,8 @@ def ref():
 
 def _git(*args, env=None, stdin=None, timeout=60, check=True):
     """跑一条 git（参数列表，不经 shell）。stdin 传 bytes。失败抛 DeskError。"""
+    # 后台没有终端可供输入：凭据缺失时让 git 立刻报错，而不是停在那里等人敲用户名
+    env = dict(env or os.environ, GIT_TERMINAL_PROMPT="0")
     try:
         r = subprocess.run(["git", "-C", repo(), *args], capture_output=True, input=stdin,
                            timeout=timeout, env=env)
@@ -265,7 +267,12 @@ def make_draft(base, blob, payload, old=None, accept_base=False):
     """
     if not isinstance(payload, dict):
         raise DeskError("请求格式不对")
-    old = old if isinstance(old, dict) and not accept_base else {}
+    # 草稿里已有、但线上版本里已经没有的位置（比如那个专题在别处被删了）：原样留着，由 conflicts() 报出来；
+    # accept_base 时丢掉。新提交的修改指向不存在的位置，才是请求本身有错。
+    prev = old if isinstance(old, dict) else {}
+    prev_set = prev.get("set") if isinstance(prev.get("set"), dict) else {}
+    prev_remove = prev.get("remove") if isinstance(prev.get("remove"), dict) else {}
+    old = prev if not accept_base else {}
     draft = {"date": base.get("date", ""), "base_blob": blob, "set": {}, "remove": {}, "take": None}
 
     removes = payload.get("remove") or []
@@ -274,7 +281,14 @@ def make_draft(base, blob, payload, old=None, accept_base=False):
     for path in removes:
         if not _matches(path, REMOVE_PATTERNS):
             raise DeskError(f"不能删除：{str(path)[:80]}")
-        label = _removal_label(base, path)
+        try:
+            label = _removal_label(base, path)
+        except DeskError:
+            if isinstance(prev_remove.get(path), dict):
+                if not accept_base:
+                    draft["remove"][path] = prev_remove[path]
+                continue
+            raise
         kept = (old.get("remove") or {}).get(path)
         draft["remove"][path] = {"label": kept["label"] if isinstance(kept, dict) and "label" in kept else label}
 
@@ -291,7 +305,14 @@ def make_draft(base, blob, payload, old=None, accept_base=False):
             raise DeskError(f"{where(base, path)} 过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}）")
         if path.endswith(".url") and after and not re.match(r"https?://", after):
             raise DeskError(f"{where(base, path)} 需以 http(s):// 开头")
-        cur = get_field(base, path)
+        try:
+            cur = get_field(base, path)
+        except DeskError:
+            if isinstance(prev_set.get(path), dict):
+                if not accept_base:
+                    draft["set"][path] = {"before": prev_set[path].get("before", ""), "after": after}
+                continue
+            raise
         kept = (old.get("set") or {}).get(path)
         before = kept["before"] if isinstance(kept, dict) and isinstance(kept.get("before"), str) else cur
         if after == cur.strip():
@@ -540,9 +561,11 @@ def actions_url():
 
 
 def gh_ready(runner=subprocess.run):
-    """gh 装了且登录了吗（触发发布要用）。"""
+    """gh 装了且登录过吗（触发发布要用）。只看本机有没有存着令牌，不联网——断网时不会误报「没登录」。
+    令牌本身不读：标准输出直接丢弃，只看退出码。"""
     try:
-        return runner(["gh", "auth", "status"], capture_output=True, timeout=20).returncode == 0
+        return runner(["gh", "auth", "token"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                      timeout=20).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
 

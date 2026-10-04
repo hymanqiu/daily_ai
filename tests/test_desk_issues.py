@@ -280,6 +280,25 @@ same = DI.make_draft(base5, blob5, {"set": {"tldr": "别人在 GitHub 上改的�
 check("线上已经是我要的文字 → 不算改动", "tldr" not in same["set"])
 DI.clear_draft(D2)
 
+# 线上的结构变了：草稿指向的专题 / 关键词已经不存在。不能让保存整个失败（页面会卡死、连丢弃都点不了）
+base9, blob9, _ = DI.read_base(D2)
+TP, KP = f"themes.{len(base9['themes']) - 1}.title", f"keywords.{len(base9['keywords']) - 1}"
+gone_draft = DI.make_draft(base9, blob9, {"set": {TP: "给最后一个专题改的标题", "headline": "同时改的大标题"}, "remove": [KP]})
+DI.save_draft(D2, gone_draft)
+other_push(lambda x: (x["themes"].pop(), x["keywords"].pop()), "线上删了最后一个专题和最后一个关键词")
+DI.fetch()
+base10, blob10, _ = DI.read_base(D2)
+again = DI.make_draft(base10, blob10, DI.draft_for_client(gone_draft), DI.load_draft(D2))
+check("线上已没有的位置：再保存不报错，修改原样留着", again["set"][TP] == gone_draft["set"][TP] and again["remove"][KP] == gone_draft["remove"][KP])
+bad = DI.conflicts(base10, again)
+check("  并报成冲突", len(bad) == 2 and all("已经没有" in b for b in bad), bad)
+check("  推送被拦下", (DI.save_draft(D2, again), raises(lambda: DI.push_issue(D2, trigger=stub_trigger), "线上版本在你修改之后变了"))[1])
+check("新提交的修改指向不存在的位置 → 仍然拒绝", raises(lambda: DI.make_draft(base10, blob10, {"set": {TP: "x"}}), "没有")
+      and raises(lambda: DI.make_draft(base10, blob10, {"remove": [KP]}), "没有"))
+acc = DI.make_draft(base10, blob10, DI.draft_for_client(gone_draft), DI.load_draft(D2), accept_base=True)
+check("「以我的修改为准」：丢掉不存在的位置，其余保留", set(acc["set"]) == {"headline"} and acc["remove"] == {} and DI.conflicts(base10, acc) == [])
+DI.clear_draft(D2)
+
 def failing(date, publish): return False, "触发工作流失败：HTTP 403"
 base6, blob6, _ = DI.read_base(D2)
 DI.save_draft(D2, DI.make_draft(base6, blob6, {"set": {"headline": "触发失败时也已经推上去的标题"}}))
@@ -334,6 +353,19 @@ check("输入用 -f（原样字符串），不用 -F", cmd.count("-f") == 3 and 
 check("本地路径的远端认不出 owner/repo → 不带 -R", "-R" not in cmd and DI.repo_slug() == "")
 check("gh 返回非零 → (False, 原因)", DI.trigger_review(D2, True, runner=lambda c, **k: R(1, b"HTTP 403: forbidden")) == (False, "触发工作流失败：HTTP 403: forbidden"))
 def missing(c, **k): raise FileNotFoundError("gh")
+ghr = []
+check("gh_ready：只查本机有没有令牌（不联网），且不读令牌内容", DI.gh_ready(runner=lambda c, **k: (ghr.append((c, k)), R())[1])
+      and ghr[0][0] == ["gh", "auth", "token"] and ghr[0][1].get("stdout") == subprocess.DEVNULL and "capture_output" not in ghr[0][1])
+envs = []
+real_run = subprocess.run
+def spy(cmd, **kw):
+    if cmd[0] == "git" and cmd[2] == WORK: envs.append(kw.get("env"))
+    return real_run(cmd, **kw)
+subprocess.run = spy
+DI.tip(); DI._commit(DI.tip(), {"scratch.txt": "x\n"}, "悬空提交，不推送")
+subprocess.run = real_run
+check("git 一律不许停下来等终端输入", len(envs) >= 5 and all(e and e.get("GIT_TERMINAL_PROMPT") == "0" for e in envs))
+check("  临时索引的调用同样带着", any(e.get("GIT_INDEX_FILE") for e in envs))
 check("没装 gh → (False, 人话)", DI.trigger_review(D2, True, runner=missing)[0] is False and not DI.gh_ready(runner=missing))
 for url, want in [("https://github.com/hymanqiu/daily_ai.git", "hymanqiu/daily_ai"), ("https://github.com/a/b", "a/b"),
                   ("git@github.com:a/b.git", "a/b"), ("ssh://git@github.com/a/b.git", "a/b"), ("https://gitlab.com/a/b.git", "")]:
@@ -403,6 +435,7 @@ st, _, _, j = req("GET", f"/api/issue?date={D2}", cookie=COOKIE)
 check("取一期：线上版本 + 本机草稿 + 冲突", st == 200 and j["base"]["date"] == D2 and j["draft"] == {"set": {}, "remove": [], "take": None} and j["conflicts"] == [])
 check("坏日期 → 400", req("GET", "/api/issue?date=../x", cookie=COOKIE)[0] == 400 and req("GET", "/api/issue", cookie=COOKIE)[0] == 400)
 st, _, _, j = req("POST", "/api/issue/draft", {"date": D2, "set": {"headline": "接口改的标题"}, "remove": [], "take": None, "lang": "zh"}, cookie=COOKIE)
+check("存草稿：回传整理后的草稿", j["draft"] == {"set": {"headline": "接口改的标题"}, "remove": [], "take": None})
 check("存草稿：回改动数与预览", st == 200 and j["changes"] == 1 and "接口改的标题" in j["html"] and j["conflicts"] == [] and j["stale_en"] == 1)
 check("草稿落在本机，远端没变", DI.load_draft(D2)["set"]["headline"]["after"] == "接口改的标题" and remote_tip() == tip4)
 st, _, _, j = req("POST", "/api/issue/draft", {"date": D2, "set": {"status": "published"}}, cookie=COOKIE)
@@ -428,6 +461,10 @@ sandbox = re.search(r'<iframe[^>]*sandbox="([^"]*)"', H).group(1)
 check("预览 iframe 在沙箱里，不能跑脚本", "allow-scripts" not in sandbox and "allow-same-origin" in sandbox)
 check("页面的写请求都带 JSON Content-Type", "'Content-Type': 'application/json'" in H and H.count("fetch(") == 1)
 check("发布前弹确认框，写明会发邮件、收不回来", "confirm(" in H and "收不回来" in H and "confirm: DATE" in H)
+check("保存请求排队执行（不会乱序覆盖）", "chain.then(() => doSync(o))" in H)
+check("推送前一定先存一次，没存上就不推", "if (!(await sync())) return;" in H)
+check("存不上时仍能丢弃本机改动", "$('btnDiscard').disabled = false" in H)
+check("预览里去掉 javascript: 之类的链接；表单里的「原文」只认 http(s)", "scrubLinks(doc)" in H and "javascript|data|vbscript" in H and "/^https?:\\/\\//i.test(it.url" in H)
 check("页面没有外部资源", not re.search(r'(src|href)="https?://', H))
 gi = io.open(".gitignore", encoding="utf-8").read()
 check(".gitignore 排除 .desk/", re.search(r"^\.desk/$", gi, re.M) is not None)

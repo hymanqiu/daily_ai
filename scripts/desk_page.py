@@ -110,7 +110,7 @@ let ISSUES = [], DATE = null, BASE = null, STATUS = '', LANG = 'zh';
 let P = {set: {}, remove: [], take: null};          // 相对线上版本的全部修改
 let LAST = {changes: 0, notes: [], conflicts: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
-let timer = null, seq = 0, busy = false;
+let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
 
 function esc(s){
   return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -192,7 +192,7 @@ function render(){
       const ip = `${tp}.items.${j}`;
       if (removed(ip)) return gone(ip, '条目', it.title);
       const warn = nums[it.title] ? `<div class="nums">⚠️ 请核对数字：${esc(nums[it.title])}</div>` : '';
-      return `<div class="card"><div class="top"><span>条目 ${j + 1}${it.url ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:var(--accent)">原文</a>` : ''}</span>${delBtn(ip, '删除这条')}</div>
+      return `<div class="card"><div class="top"><span>条目 ${j + 1}${/^https?:\/\//i.test(it.url || '') ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:var(--accent)">原文</a>` : ''}</span>${delBtn(ip, '删除这条')}</div>
         ${warn}${field(ip + '.title', '标题')}${field(ip + '.summary', '正文', {rows: 4})}
         <div class="pair">${field(ip + '.tag', '标签')}${field(ip + '.source', '来源', {zhOnly: true})}</div>
         ${field(ip + '.url', '链接', {zhOnly: true})}</div>`;
@@ -213,6 +213,8 @@ function render(){
   const wl = (BASE.watchlist || []).map((w, i) => {
     const wp = `watchlist.${i}`;
     if (removed(wp)) return gone(wp, '', w);
+    if (LANG === 'en' && !(Array.isArray(BASE.watchlist_en) && i < BASE.watchlist_en.length))
+      return `<div class="card"><div class="ref">中文：${esc(val(wp))} · 这一条没有英文版</div></div>`;
     return `<div class="card"><div class="top"><span>第 ${i + 1} 条</span>${delBtn(wp, '删除')}</div>${field(wp, '接下来看什么', {rows: 2})}</div>`;
   }).join('');
   if (wl) h.push(`<section><h2>观察清单</h2>${wl}</section>`);
@@ -256,20 +258,38 @@ $('form').addEventListener('click', (e) => {
 
 // ── 存本机草稿 + 预览 ──
 function schedule(ms = 450){ clearTimeout(timer); timer = setTimeout(() => sync(), ms); setState('保存中…'); }
-async function sync(o = {}){
+// 排队执行：同一时间只有一个保存请求在路上，后台收到的顺序就是你改的顺序（否则慢的旧请求可能盖掉新的）。
+// 返回 true = 这次存上了。
+function sync(o = {}){
   clearTimeout(timer); timer = null;
-  if (!DATE) return;
-  const my = ++seq;
+  const run = chain.then(() => doSync(o));
+  chain = run.catch(() => {});
+  return run;
+}
+async function doSync(o){
+  if (!DATE) return false;
   try {
     const j = await api('/api/issue/draft', {date: DATE, set: P.set, remove: P.remove, take: P.take,
                                              lang: LANG, accept_base: !!o.accept});
-    if (my !== seq) return;                 // 有更新的请求在路上，这份结果作废
-    if (!j.ok) { setState('没有保存：' + j.error, 'err'); return; }
+    if (!j.ok) {
+      setState('没有保存：' + j.error, 'err');
+      $('btnDiscard').disabled = false;      // 存不上的时候，至少还能丢弃本机改动重来
+      return false;
+    }
+    if (o.accept) { P = j.draft; render(); } // 「以我的为准」会丢掉线上已不存在的位置，表单跟着刷新
     LAST = j;
     showPreview(j.html, o.full);
     renderMeta();
-  } catch (e) { if (my === seq) setState('请求出错：' + e, 'err'); }
+    return true;
+  } catch (e) { setState('请求出错：' + e, 'err'); return false; }
 }
+// 预览里的链接只留 http(s) 和站内相对链接（内容来自外部素材，别让奇怪的协议能被点到）
+function scrubLinks(doc){
+  doc.querySelectorAll('a[href]').forEach((a) => {
+    if (/^\s*(javascript|data|vbscript):/i.test(a.getAttribute('href') || '')) a.removeAttribute('href');
+  });
+}
+$('pv').addEventListener('load', () => { try { scrubLinks($('pv').contentDocument); } catch (e) {} });
 function showPreview(html, full){
   const f = $('pv');
   try {
@@ -277,6 +297,7 @@ function showPreview(html, full){
     if (!full && f.dataset.lang === LANG && doc && doc.body && doc.body.childElementCount) {
       // 只换正文，滚动位置不动（整页重载会跳回顶部）
       doc.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
+      scrubLinks(doc);
       return;
     }
   } catch (e) {}
@@ -311,7 +332,7 @@ function fillIssues(){
   if (DATE) $('issue').value = DATE;
 }
 async function loadIssue(date){
-  if (timer) await sync();
+  if (timer) await sync(); else await chain;   // 先把上一期没存完的改动存完
   setState('载入中…');
   const j = await api('/api/issue?date=' + encodeURIComponent(date));
   if (!j.ok) { setState(j.error, 'err'); return; }
@@ -331,7 +352,8 @@ function setLang(l){
 // ── 推送 / 发布 / 丢弃 ──
 async function push(publish){
   if (busy) return;
-  if (timer) await sync();
+  if (!(await sync())) return;                 // 推送前再存一次：以页面上现在的内容为准；没存上就不推
+  if ((LAST.conflicts || []).length) return;
   const n = LAST.changes || 0, t = curTake();
   const lines = publish
     ? [`发布 ${DATE} 这一期？`, '',
@@ -340,10 +362,13 @@ async function push(publish){
        ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
        '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
     : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
+  if (Date.now() - TRIGGERED_AT < 180000)
+    lines.push('', '注意：上一次触发的工作流可能还没跑完（约 2 分钟）。现在再推，两次运行可能互相冲突而失败，建议等它跑完。');
   if (!confirm(lines.join('\n'))) return;
   busy = true; renderMeta(); setState(publish ? '推送并触发发布中…' : '推送中…');
   try {
     const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE});
+    if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
     RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', date: DATE}
                   : {ok: false, text: j.error, date: DATE};
   } catch (e) { RESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
@@ -353,6 +378,7 @@ async function push(publish){
 async function discard(){
   if (!confirm(`丢弃 ${DATE} 在本机的全部改动？线上版本不受影响。`)) return;
   clearTimeout(timer); timer = null;
+  await chain;
   await api('/api/issue/discard', {date: DATE});
   await boot(false, DATE);
 }

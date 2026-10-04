@@ -401,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
             digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)   # 校验通过才落盘
             desk_issues.save_draft(date, draft)
         return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
-                "stale_en": desk_issues.stale_english(base, draft),
+                "stale_en": desk_issues.stale_english(base, draft), "draft": desk_issues.draft_for_client(draft),
                 "html": desk_issues.render_preview(digest, payload.get("lang"))}
 
     def _push_issue(self, payload):
@@ -876,16 +876,16 @@ def main():
     else:
         print("   ⚠️  受保护分支保护已关闭（--protected-branches 为空），push 会直接推到当前分支。")
     print("   Ctrl+C 结束。")
-    if args.open:
+    try:
+        server = make_server(args.host, args.port, auth_rec)
+    except OSError as e:
+        raise SystemExit(f"❌ 无法在 {args.host}:{args.port} 起服务：{e}\n   换个端口试试：python scripts/admin.py --port <其它端口>")
+    if args.open:               # 端口已经在听了再开浏览器，免得浏览器先到、看到「无法连接」
         try:
             webbrowser.open(url)
         except Exception:  # noqa: BLE001
             pass
 
-    try:
-        server = make_server(args.host, args.port, auth_rec)
-    except OSError as e:
-        raise SystemExit(f"❌ 无法在 {args.host}:{args.port} 起服务：{e}\n   换个端口试试：python scripts/admin.py --port <其它端口>")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
