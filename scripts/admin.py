@@ -41,6 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_auth  # noqa: E402
 import desk_issues  # noqa: E402
+import desk_translate  # noqa: E402
 from desk_page import DESK_HTML  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -381,12 +382,14 @@ class Handler(BaseHTTPRequestHandler):
             except desk_issues.DeskError as e:
                 warning = f"没能同步到最新（{e}），下面是上次同步时的版本。"
         return {"ok": True, "issues": desk_issues.list_issues(), "warning": warning,
-                "gh": desk_issues.gh_ready(), "actions_url": desk_issues.actions_url()}
+                "gh": desk_issues.gh_ready(), "actions_url": desk_issues.actions_url(),
+                "translate": desk_translate.ready()}
 
     def _issue(self, date):
         base, blob, _ = desk_issues.read_base(date)
         draft = desk_issues.load_draft(date)
         return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
+                "links": desk_issues.links(date, base),
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
@@ -407,9 +410,18 @@ class Handler(BaseHTTPRequestHandler):
                 digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
             desk_issues.save_draft(date, draft)
         return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
-                "errors": errors, "blob": blob,
+                "errors": errors, "blob": blob, "x": desk_issues.x_thread(digest, payload.get("lang")),
                 "stale_en": desk_issues.stale_english(base, draft), "draft": desk_issues.draft_for_client(draft),
                 "html": desk_issues.render_preview(digest, payload.get("lang"))}
+
+    def _translate(self, payload):
+        """把「中文改了、英文没改」的地方译成英文，回给页面填进英文栏。不保存、不推送。"""
+        date = desk_issues.check_date(payload.get("date"))
+        base, blob, _ = desk_issues.read_base(date)
+        draft = desk_issues.make_draft(base, blob, payload, desk_issues.load_draft(date), errors=[])
+        result = desk_translate.translate(base, draft)
+        print(f"   🌐 {datetime.now():%H:%M:%S} {date}：译了 {result['count']} 处")
+        return dict(result, ok=True)
 
     def _push_issue(self, payload):
         date = desk_issues.check_date(payload.get("date"))
@@ -486,6 +498,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
             elif path == "/api/issue/draft":
                 self._send_json(200, self._save_draft(self._read_json_body()))
+            elif path == "/api/issue/translate":
+                self._send_json(200, self._translate(self._read_json_body()))
             elif path == "/api/issue/discard":
                 desk_issues.clear_draft(desk_issues.check_date(self._read_json_body().get("date")))
                 self._send_json(200, {"ok": True})

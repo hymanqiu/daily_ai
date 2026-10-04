@@ -47,6 +47,15 @@ DESK_HTML = r"""<!doctype html>
   #left { overflow: auto; padding: 14px 16px 60px; }
   #right { min-height: 0; border-left: 1px solid var(--line); background: #fff; display: flex; }
   #pv { flex: 1; width: 100%; border: 0; }
+  #xv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  #xv h3 { margin: 0 0 6px; font-size: 15px; }
+  #xv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+  #xv .tw .top { margin-bottom: 6px; }
+  #xv .tw pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.6; }
+  #xv .over { color: var(--err); }
+  #xv a, #links a { color: var(--accent); }
+  #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  #links a { margin-right: 12px; }
   #meta { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 12px; margin-bottom: 14px; }
   #meta .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   #state { font-size: 13px; color: var(--muted); }
@@ -86,6 +95,9 @@ DESK_HTML = r"""<!doctype html>
   <span class="seg">
     <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
   </span>
+  <span class="seg" title="右边显示什么">
+    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button>
+  </span>
   <span class="grow"></span>
   <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
   <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
@@ -97,11 +109,12 @@ DESK_HTML = r"""<!doctype html>
   <div id="left">
     <div id="meta">
       <div class="row"><span id="badge"></span><span id="state">载入中…</span></div>
+      <div id="links"></div>
       <div id="boxes"></div>
     </div>
     <div id="form"></div>
   </div>
-  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div></div>
 </main>
 
 <script>
@@ -113,6 +126,8 @@ let UNSAVED = false;      // 有改动还没成功存到本机
 let P = {set: {}, remove: [], take: null};          // 相对线上版本的全部修改
 let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
+let VIEW = 'web';         // 右边显示：网页预览 / X thread
+let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
 let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
 
 function esc(s){
@@ -287,6 +302,7 @@ async function doSync(o){
     const clean = !(j.errors || []).length;
     UNSAVED = !clean || !!timer;
     showPreview(j.html, o.full);
+    renderX();
     renderMeta();
     return clean;
   } catch (e) { setState('请求出错：' + e, 'err'); return false; }
@@ -312,12 +328,65 @@ function showPreview(html, full){
   } catch (e) {}
   f.dataset.lang = LANG; f.srcdoc = html;
 }
+// 右边的 X thread：按现在的内容（含你没推送的改动）现算，和发布后工作流写进仓库的那份是同一个函数
+function renderX(){
+  const x = LAST.x || {tweets: [], warns: []};
+  const h = [`<h3>X thread（${LANG === 'en' ? 'English' : '中文'}）</h3>
+    <div class="ref" style="margin-bottom:12px">逐条复制去发，外链只在最后一条。「我的判断」批准了才会进 thread。
+    ${x.cover ? `第 1 条配图：<a href="${esc(x.cover)}" target="_blank" rel="noopener">封面图</a>。` : ''}
+    ${LINKS.x_file ? `发布后同样的内容也存在仓库里：<a href="${esc(LINKS.x_file)}" target="_blank" rel="noopener">x_thread 文件</a>。` : ''}</div>`];
+  if ((x.warns || []).length) h.push(`<div class="box warn" style="margin:0 0 12px">${esc(x.warns.join('\n'))}</div>`);
+  (x.tweets || []).forEach((t, i) => {
+    h.push(`<div class="tw"><div class="top"><span class="${t.len > (x.limit || 280) ? 'over' : ''}">${i + 1}/${x.tweets.length} · ${t.len}/${x.limit || 280}</span>
+      <button class="btn small" data-copy="${i}">复制</button></div><pre>${esc(t.text)}</pre></div>`);
+  });
+  $('xv').innerHTML = h.join('');
+}
+$('xv').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(LAST.x.tweets[+b.dataset.copy].text); b.textContent = '已复制'; }
+  catch (err) { b.textContent = '复制失败，请手动选中'; }
+  setTimeout(() => { b.textContent = '复制'; }, 1500);
+});
+function setView(v){
+  VIEW = v;
+  $('view_web').classList.toggle('on', v === 'web'); $('view_x').classList.toggle('on', v === 'x');
+  $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x';
+  $('right').style.background = v === 'x' ? 'var(--bg)' : '#fff';
+}
+
+// 把「中文改了、英文没改」的地方交给模型翻译，结果填进英文栏（算作你的改动，还没推送）
+async function translateStale(){
+  if (busy) return;
+  busy = true; TRANSLATED = null;
+  try {
+    if (!(await sync())) return;
+    renderMeta(); setState('翻译中…（约 10 秒）');
+    const j = await api('/api/issue/translate', {date: DATE, set: P.set, remove: P.remove, take: P.take});
+    if (!j.ok) { TRANSLATED = {ok: false, text: '没有翻译：' + j.error}; return; }
+    Object.assign(P.set, j.set);
+    if (j.take_en) P.take = {...curTake(), en: j.take_en};
+    TRANSLATED = {ok: true, text: j.count
+      ? `已把 ${j.count} 处译成英文，填进了英文栏（还没推送）。切到 English 看一遍，不合适可以直接改。`
+        + ((j.missed || []).length ? `\n这几处没译出来，需要手动改：\n- ${j.missed.join('\n- ')}` : '')
+      : '没有需要翻译的地方。'};
+    const y = $('left').scrollTop;
+    render(); $('left').scrollTop = y;
+  } catch (e) { TRANSLATED = {ok: false, text: '翻译请求出错：' + e}; }
+  finally { busy = false; await sync(); }
+}
+
 function setState(text, kind){ const el = $('state'); el.textContent = text; el.className = kind || ''; }
 function renderMeta(){
   const n = LAST.changes || 0;
   $('badge').innerHTML = STATUS === 'draft' ? '<span class="btn small" style="color:var(--warn)">草稿</span>'
                                              : '<span class="btn small" style="color:var(--ok)">已发布</span>';
   setState(n ? `本机有 ${n} 处改动，已自动保存，还没推送` : '与线上版本一致', n ? 'dirty' : 'ok');
+  const lk = [];
+  if (LINKS.page) lk.push(`<a href="${esc(LINKS.page)}" target="_blank" rel="noopener">${STATUS === 'draft' ? '线上预览页' : '线上正式页'}</a>`);
+  if (LINKS.wechat) lk.push(`<a href="${esc(LINKS.wechat)}" target="_blank" rel="noopener">公众号版（复制去发微信）</a>`);
+  $('links').innerHTML = lk.length ? '线上（推送约 2 分钟后才更新）：' + lk.join('') : '';
   const boxes = [];
   if (WARNING) boxes.push(`<div class="box warn">${esc(WARNING)}</div>`);
   if (!GH) boxes.push('<div class="box warn">gh 命令行没装或没登录：可以推送改动，但触发发布要到 GitHub 的「审核与发布」表单手动点。</div>');
@@ -325,8 +394,11 @@ function renderMeta(){
   if ((LAST.errors || []).length) boxes.push(`<div class="box err">下面这些没有保存，改好后会自动重存：\n- ${esc(LAST.errors.join('\n- '))}</div>`);
   if ((LAST.conflicts || []).length) boxes.push(`<div class="box err">线上版本在你修改之后变了，预览暂时显示的是线上版本：\n- ${esc(LAST.conflicts.join('\n- '))}\n<button class="btn small" onclick="sync({accept:true, full:true})">以我的修改为准</button></div>`);
   if ((LAST.notes || []).length) boxes.push(`<div class="box warn">${esc(LAST.notes.join('\n'))}</div>`);
-  if (LAST.stale_en) boxes.push(`<div class="box warn">有 ${LAST.stale_en} 处中文改了、对应的英文没改：英文页会和中文页说的不一样。切到 English 可以逐条对照着改。</div>`);
-  if (RESULT) boxes.push(`<div class="box ${RESULT.ok ? 'ok' : 'err'}">${esc(RESULT.text)}${RESULT.url ? `\n<a href="${esc(RESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}</div>`);
+  if (LAST.stale_en) boxes.push(`<div class="box warn">有 ${LAST.stale_en} 处中文改了、对应的英文没改：英文页会和中文页说的不一样。切到 English 可以逐条对照着改。\n`
+    + (CAN_TRANSLATE ? `<button class="btn small" onclick="translateStale()" ${busy ? 'disabled' : ''}>翻译成英文</button>`
+                     : '（要一键翻译：在仓库根目录的 .env 里配 OPENAI_API_KEY，然后重启后台）') + '</div>');
+  if (TRANSLATED) boxes.push(`<div class="box ${TRANSLATED.ok ? 'ok' : 'err'}">${esc(TRANSLATED.text)}</div>`);
+  if (RESULT) boxes.push(`<div class="box ${RESULT.ok ? 'ok' : 'err'}">${esc(RESULT.text)}${RESULT.url ? `\n<a href="${esc(RESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}${RESULT.page ? ` · <a href="${esc(RESULT.page)}" target="_blank" rel="noopener">打开这一期的线上页面</a>` : ''}</div>`);
   $('boxes').innerHTML = boxes.join('');
   const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
   $('btnPublish').hidden = STATUS !== 'draft';
@@ -353,7 +425,7 @@ async function loadIssue(date){
   setState('载入中…');
   const j = await api('/api/issue?date=' + encodeURIComponent(date));
   if (!j.ok) { setState(j.error, 'err'); return; }
-  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
+  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
   $('issue').value = DATE;
   render();
   await sync({full: true});
@@ -391,7 +463,7 @@ async function push(publish){
       // base_blob：你预览过的那个线上版本。后台取到最新后发现不是它，就拒绝推送
       const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE, base_blob: BLOB});
       if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
-      RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', date: DATE}
+      RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', page: j.triggered ? j.page_url : '', date: DATE}
                     : {ok: false, text: j.error, date: DATE};
     } catch (e) { RESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
   } finally { busy = false; if (!sent) renderMeta(); }
@@ -414,7 +486,7 @@ async function boot(sync, keep){
   try {
     const j = await api('/api/issues' + (sync ? '?sync=1' : ''));
     if (!j.ok) { setState(j.error, 'err'); return; }
-    ISSUES = j.issues; WARNING = j.warning || ''; GH = j.gh; ACTIONS = j.actions_url;
+    ISSUES = j.issues; WARNING = j.warning || ''; GH = j.gh; ACTIONS = j.actions_url; CAN_TRANSLATE = !!j.translate;
     fillIssues();
     const date = keep || DATE || (ISSUES[0] || {}).date;
     if (date) await loadIssue(date); else setState('origin/main 上还没有任何一期', 'err');
@@ -424,6 +496,7 @@ async function boot(sync, keep){
 }
 window.addEventListener('beforeunload', (e) => { if (timer || UNSAVED) { e.preventDefault(); e.returnValue = ''; } });
 setLang('zh');
+setView('web');
 boot(true);
 </script>
 </body>

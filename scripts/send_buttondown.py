@@ -76,7 +76,7 @@ def email_body(digest, site_base):
     import types
     sys.modules.setdefault("resend", types.ModuleType("resend"))     # send_email 顶层 import resend；这里只用它的渲染函数
     import send_email
-    html = send_email.render_email(digest, site_base or "")
+    html = send_email.render_email(digest, site_base or "", for_author=False)   # 读者版：不带公众号版按钮
     m = re.search(r"(?is)<body[^>]*>(.*)</body>", html)
     return "<!-- buttondown-editor-mode: plaintext -->\n" + (m.group(1) if m else html).strip()
 

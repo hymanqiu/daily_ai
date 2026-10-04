@@ -487,6 +487,37 @@ def apply_draft(base, draft):
     return digest, entries, notes
 
 
+def site_base():
+    """正式站点的地址：环境变量 SITE_BASE_URL，没设就用品牌域名。"""
+    import brand
+    return (os.environ.get("SITE_BASE_URL") or f"https://{brand.DOMAIN}").strip().rstrip("/")
+
+
+def links(date, digest):
+    """这一期在线上的几个地方：预览 / 正式页、公众号版（给你复制去发微信的那一页）、X thread 文件。"""
+    base, slug = site_base(), repo_slug()
+    wx = (digest.get("wechat") or {}).get("html") if isinstance(digest.get("wechat"), dict) else ""
+    return {"page": f"{base}/digests/digest_{date}.html",
+            "wechat": f"{base}/{wx}" if wx else "",
+            "x_file": f"https://github.com/{slug}/blob/{BRANCH}/data/x_thread_{date}.md" if slug else ""}
+
+
+def x_thread(digest, lang="zh"):
+    """按现在的内容生成 X thread（与工作流写进 data/x_thread_<日期>.md 的是同一个函数）。
+    返回 {"tweets": [{"text", "len"}], "warns": [...], "cover": 第 1 条配图的地址}。"""
+    import build_x_thread as BX
+    lang = "en" if lang == "en" else "zh"
+    if lang == "en" and not str(digest.get("headline_en") or "").strip():
+        return {"tweets": [], "warns": ["这一期没有英文版，没有英文 thread。"], "cover": ""}
+    try:
+        tweets, warns = BX.build_thread(digest, site_base(), (os.environ.get("SUBSCRIBE_URL") or "").strip(), lang)
+    except Exception as e:  # noqa: BLE001  thread 只是辅助视图，出错不该拖垮保存
+        return {"tweets": [], "warns": [f"生成 X thread 出错：{e}"], "cover": ""}
+    cover = (digest.get("wechat") or {}).get("cover_wide") if isinstance(digest.get("wechat"), dict) else ""
+    return {"tweets": [{"text": t, "len": BX.x_len(t)} for t in tweets], "warns": warns,
+            "limit": BX.X_LIMIT, "cover": f"{site_base()}/{cover}" if cover else ""}
+
+
 def serialize(digest, raw):
     """与 generate_brief / set_take 写出的格式一致，保留原文件末尾有没有换行。"""
     return json.dumps(digest, ensure_ascii=False, indent=2) + ("\n" if raw.endswith("\n") else "")
@@ -659,8 +690,10 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
         raise DeskError(f"推送到 {BRANCH} 失败，草稿还在本机：{last_err}")
 
     clear_draft(date)                     # 改动已在线上（或本来就没有改动）
+    is_draft = status_of(digest) != "published"
     result = {"pushed": bool(commit), "commit": commit or "", "changes": len(entries), "notes": notes,
-              "triggered": False, "actions_url": actions_url()}
+              "triggered": False, "actions_url": actions_url(),
+              "page_url": f"{site_base()}/digests/digest_{date}.html"}
     already = not commit and count_changes(draft) > 0    # 草稿里的改动线上已经有了（比如上一次推送其实成功了）
     if not commit and not publish and not already:
         result["message"] = "没有要推送的改动。"
@@ -671,6 +704,7 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
             else "这些改动线上已经有了，没有再推一次。" if already else "")
     if ok:
         tail = ("已触发发布：约 2 分钟后这一期进归档并发读者邮件。" if publish
+                else "已触发重建：约 2 分钟后预览页更新（不会发邮件）。这一期还是草稿，首页和归档里看不到它，要看请开预览页。" if is_draft
                 else "已触发重建：约 2 分钟后线上页面更新（不会发邮件）。")
     else:
         tail = (f"但{msg}。请到 GitHub 的「审核与发布」表单手动运行一次"

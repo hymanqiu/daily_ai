@@ -49,7 +49,9 @@ def esc(s):
     return html.escape(str(s or ""))
 
 
-def render_email(d, base):
+def render_email(d, base, for_author=True):
+    """for_author=False：发给订阅者的版本（Buttondown 用）——不带「公众号版」按钮，封面图链到正式网页。
+    公众号版是给作者复制去发微信的工作页，读者用不上。"""
     import datetime
     base = base.rstrip("/")
     date_iso = d.get("date") or ""
@@ -66,7 +68,7 @@ def render_email(d, base):
     dur = pod.get("duration_hms", "")
     # 微信版（由 build_wechat.py 回填进 digest 的 wechat 块；站点相对路径 → 拼绝对 URL）
     wx = d.get("wechat") or {}
-    wx_page = f"{base}/{wx['html']}" if wx.get("html") else ""
+    wx_page = f"{base}/{wx['html']}" if wx.get("html") and for_author else ""
     wx_cover = f"{base}/{wx['cover_wide']}" if wx.get("cover_wide") else ""
 
     # 专题清单：标题 + 每个专题第一条要点（纯文本）
