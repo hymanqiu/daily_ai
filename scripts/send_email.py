@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 from issue_status import is_draft        # 草稿闸门：没发布的期次不发邮件
 import brand as B                        # 品牌名唯一真源（一手 AI）
+from safe_url import safe_url            # digest 里的 url 进 href 前只放行 http(s)
 
 try:
     import resend
@@ -88,9 +89,9 @@ def render_email(d, base):
     # 不经过 LLM。没订阅频道 / 当天没更新 / 旧版 digest 没这个字段 → 整块省略，不留空壳。
     vid_rows = []
     for v in (d.get("video_updates") or []):
-        url, title = v.get("url", ""), v.get("title", "")
+        url, title = safe_url(v.get("url")), v.get("title", "")
         if not url or not title:
-            continue                       # 铁律 B：没链接不展示
+            continue                       # 铁律 B：没链接不展示（非 http(s) 的也算没链接）
         note = "" if v.get("has_transcript") else (
             '<span style="color:#8a8378;font-size:11px;">（未取到字幕，仅据标题/简介）</span>')
         vid_rows.append(

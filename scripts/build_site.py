@@ -105,6 +105,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
 from issue_status import status_of, is_draft, entry_is_published   # 草稿闸门：草稿不进索引/RSS，页面 noindex
 import brand as B                         # 品牌名唯一真源（一手 AI）
+from safe_url import safe_url             # digest 里的 url 进 href 前只放行 http(s)
 
 SITE_DIR = os.environ.get("SITE_DIR", os.path.join(os.path.dirname(__file__), "..", "site"))
 SITE_DIR = os.path.abspath(SITE_DIR)
@@ -466,7 +467,7 @@ def _remove_if_exists(path, label="旧文件"):
 def render_item(it, lang):
     title = esc(pick(it, "title", lang))
     summary = safe_inline(pick(it, "summary", lang))  # 仅放行白名单行内标签，其余转义
-    url = it.get("url", "")                            # 溯源链接，中英共用
+    url = safe_url(it.get("url"))                      # 溯源链接，中英共用；非 http(s) 当作没有链接
     source = it.get("source", "")                      # 来源标签，不翻译
     tag = pick(it, "tag", lang)
     src_html = f'<span class="src {src_class(source)}">{esc(source)}</span>' if source else ""
@@ -577,9 +578,9 @@ def render_video_updates(digest, lang):
     vids = digest.get("video_updates") or []
     lis = []
     for v in vids:
-        url, title = v.get("url", ""), v.get("title", "")
+        url, title = safe_url(v.get("url")), v.get("title", "")
         if not url or not title:
-            continue                       # 铁律 B：没链接不展示
+            continue                       # 铁律 B：没链接不展示（非 http(s) 的也算没链接）
         note = "" if v.get("has_transcript") else (
             f'<span class="no-sub">{esc(UI[lang]["videos_nosub"])}</span>')
         lis.append(f'<li><span class="ch">{esc(v.get("channel", ""))}</span>'

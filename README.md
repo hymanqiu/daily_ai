@@ -70,6 +70,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/notify_review.py` | 生成完草稿后给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个） |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
+| `scripts/safe_url.py` | **链接协议白名单**（唯一真源）：digest 里的 `url` 进 `href` 之前只放行 `http(s)://`，其余（`javascript:` / `data:` 等）当作没有链接；网页与邮件都走这里 |
 | `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 翻译网页英文版 + 起草「我的判断」（口播稿默认关，`DAILY_AI_NARRATION=1` 开启）（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
 | `scripts/admin.py` | **本地后台**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页。首页是**编辑台**（改稿、预览、发布，见 `desk_issues.py`）；`/sources` 是**订阅频道后台**：图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠两层：只监听本机 + 管理员密码登录。第一次用先 `python scripts/admin.py --set-password` |
 | `scripts/desk_issues.py` | **本地编辑台的后端**：一律以 `origin/main` 为准（不读写工作区、不切分支）——读某一期、把你的改动存成「相对线上版本的一组修改」放在本机 `.desk/`（不入库）、用 `build_site.render_page` 出预览、推送时在 `origin/main` 顶端叠一个只含这一期 JSON 和改稿记录（`data/edits/edits_<日期>.json`）的提交，再用 `gh` 触发 `review.yml` 重建 / 发布。只能改白名单里的字段；线上版本在你动手后变了会报冲突、不推送。编辑台自己不改 `status`、不发邮件 |
@@ -176,7 +177,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 1258 项，全离线，约十几秒
+python tests/run_all.py          # 1338 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。
