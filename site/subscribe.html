@@ -54,6 +54,8 @@
   form.signup input[type=email]{flex:1 1 240px;font:inherit;font-size:16px;padding:13px 16px;border:1.5px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);}
   form.signup input[type=email]:focus{outline:2px solid var(--accent);border-color:var(--accent);}
   form.signup button{font-family:'Spline Sans Mono',monospace;font-size:14px;font-weight:700;padding:13px 26px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;}
+  .thanks{background:#eef6ee;border:1.5px solid #9cc79c;color:#234d23;border-radius:10px;padding:14px 18px;font-size:15px;max-width:520px;margin:26px 0 8px;}
+  form.signup[hidden]{display:none;}
   .fine{font-size:12.5px;color:var(--muted);max-width:60ch;margin:6px 0 0;} .soon{background:var(--paper-deep);border-radius:10px;padding:14px 18px;font-size:14.5px;color:#4a463f;max-width:60ch;margin:26px 0 0;}
   .alt{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px;} .alt a{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:8px;border:1.5px solid var(--navy);color:var(--navy);}
   h2.recent{font-family:'Spline Sans Mono',monospace;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:44px 0 12px;border-top:1px solid var(--rule);padding-top:22px;}
@@ -67,7 +69,7 @@
     <h1>一手信息，打破焦虑</h1>
     <p class="lede">AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。</p>
     <ul class="points"><li>每天一封，5 分钟读完当天 AI 圈真正重要的 6~9 件事</li><li>读原文再写：每条都链到一手来源，不是转述的转述</li><li>作者署名的「我的判断」：在企业里落地过 AI 的人怎么看今天的事</li></ul>
-    <form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/neuronx" method="post" target="_blank" rel="noopener"><input type="email" name="email" required autocomplete="email" placeholder="你的邮箱" aria-label="你的邮箱"><button type="submit">订阅</button></form><p class="fine">邮箱只用来发这份日报，不会转给任何人；每封邮件底部都能一键退订。</p>
+    <form class="signup" id="nx-signup" action="https://buttondown.com/api/emails/embed-subscribe/neuronx" method="post" target="_blank" rel="noopener"><input type="email" name="email" required autocomplete="email" placeholder="你的邮箱" aria-label="你的邮箱"><button type="submit">订阅</button></form><p class="thanks" id="nx-thanks" hidden>✓ 还差一步：我们给你发了一封确认邮件，点里面的链接就订阅成功了。没收到的话看看垃圾箱。</p><iframe name="nx-sink" title="" hidden></iframe><p class="fine">邮箱只用来发这份日报，不会转给任何人；每封邮件底部都能一键退订。</p><script>(function(){var f=document.getElementById("nx-signup"),t=document.getElementById("nx-thanks");if(!f||!t)return;f.target="nx-sink";f.addEventListener("submit",function(){setTimeout(function(){f.hidden=true;t.hidden=false;},400);});})();</script>
     <div class="alt"><a href="feed.xml">RSS 订阅</a></div>
   </section>
   <h2 class="recent">最近几期</h2><ul class="list"><li><a href="digests/digest_2026-10-02.html"><span class="d">2026-10-02</span><span class="t">AI 从发布新模型，走向让智能体长期工作</span></a></li><li><a href="digests/digest_2026-10-01.html"><span class="d">2026-10-01</span><span class="t">模型比拼之外，AI 代理开始争夺工作入口</span></a></li><li><a href="digests/digest_2026-09-30.html"><span class="d">2026-09-30</span><span class="t">AI 助手开始接手长期任务，速度、成本与权限边界同时成为焦点</span></a></li></ul>
