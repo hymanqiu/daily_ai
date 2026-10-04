@@ -71,7 +71,9 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
 | `scripts/generate_brief.py` | **Option B 无人值守**：取三路素材（**三路都按 `lookbackHours` 过滤旧内容**）→ OpenAI 按 prompts 归类改写 + 翻译网页英文版 + 起草「我的判断」（口播稿默认关，`DAILY_AI_NARRATION=1` 开启）（`DAILY_AI_TRANSLATE=0` 可关；失败降级仅中文）。`--dry-run` 可不花钱自测 |
-| `scripts/admin.py` | **订阅频道后台（本地版）**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页，图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠两层：只监听本机 + 管理员密码登录。第一次用先 `python scripts/admin.py --set-password` |
+| `scripts/admin.py` | **本地后台**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页。首页是**编辑台**（改稿、预览、发布，见 `desk_issues.py`）；`/sources` 是**订阅频道后台**：图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠两层：只监听本机 + 管理员密码登录。第一次用先 `python scripts/admin.py --set-password` |
+| `scripts/desk_issues.py` | **本地编辑台的后端**：一律以 `origin/main` 为准（不读写工作区、不切分支）——读某一期、把你的改动存成「相对线上版本的一组修改」放在本机 `.desk/`（不入库）、用 `build_site.render_page` 出预览、推送时在 `origin/main` 顶端叠一个只含这一期 JSON 和改稿记录（`data/edits/edits_<日期>.json`）的提交，再用 `gh` 触发 `review.yml` 重建 / 发布。只能改白名单里的字段；线上版本在你动手后变了会报冲突、不推送。编辑台自己不改 `status`、不发邮件 |
+| `scripts/desk_page.py` | 编辑台的页面（`admin.py` 的首页）：左边按字段改稿（中 / 英切换对照），右边实时预览；改动自动存本机；「推送改动」「发布这期」都要确认 |
 | `scripts/desk_auth.py` | **后台 / 编辑台的登录层**：管理员密码（只存加盐 PBKDF2 哈希到 `config/.admin_auth.json`，权限 600、不入库）、会话 cookie（HttpOnly + SameSite=Strict，12 小时过期，后台重启即失效）、来源检查（Host 必须是本机、写请求的 Origin 必须是后台自己且为 JSON——别的网页没法借你的浏览器调后台接口）、连续输错 5 次锁 60 秒 |
 | `scripts/publish_x.py` | **把 X thread 发出去**：与手动版 thread 内容一致，用 X API v2 逐条回复串成一串。默认只演练；草稿 / 缺 `SITE_BASE_URL` / 超字数拒绝；同一期同一语言只发一次，中途失败可从断点续发；需 `tweepy` 与四个 X 密钥 |
 | `scripts/build_weekly.py` | **周刊**：把一周已发布的日报合成一期草稿（跨天线索 / 最值得回头读 / 本周的判断原文照录 / 下周看什么）。数据 `data/weekly/<ISO 周>.json`，页面 `digests/digest_<周日日期>_weekly.html`，复用日报的建站、草稿闸门、邮件、发布；条目与链接由脚本注入，数字找不到出处的列给作者核对 |
@@ -122,7 +124,7 @@ open site/wechat/2026-06-23/cover_wide.png
 - **专题怎么分 / 侧重哪类** → 改 `prompts/remix-digest.md`
 - **口播多口语 / 多长 / 换音色** → 改 `prompts/narrate-podcast.md` 或 `config/sources.json` 的 `podcast.*`
 - **版式 / 配色** → 改 `scripts/build_site.py` 的 `PAGE_CSS`（唯一真源）
-- **加一个订阅源 / 管订阅频道** → 图形化：`python scripts/admin.py` 起本地后台（仅本机可访问，管理员密码登录；第一次先 `python scripts/admin.py --set-password`），表单增删/启停订阅频道、改专题与新鲜度窗口；或直接手改 `config/sources.json`（RSS/网页源在顶层 `web_newsletters[]`，Gmail 源在 `sources.gmail_newsletters.senders`）
+- **加一个订阅源 / 管订阅频道** → 图形化：`python scripts/admin.py` 起本地后台（仅本机可访问，管理员密码登录；第一次先 `python scripts/admin.py --set-password`），打开 `/sources`，表单增删/启停订阅频道、改专题与新鲜度窗口；或直接手改 `config/sources.json`（RSS/网页源在顶层 `web_newsletters[]`，Gmail 源在 `sources.gmail_newsletters.senders`）
 - **管要深度抓取的 YouTube 频道** → 后台「YouTube 频道（深度抓取）」分区，或改 `config/sources.json` 顶层 `youtube_channels[]`（`name/handle/url/channel_id/enabled/note`）。**这是「决定抓哪些」的唯一真源**；整集转写/深度提取由另一条 pipeline 读本数组、只处理 `enabled:true` 的频道完成（本仓库不含该抓取逻辑）
 - **内容新鲜度窗口**（多旧的条目算「今天」）→ 改 `config/sources.json` 的 `lookbackHours`（默认 30h）；隔几天没跑想补抓，临时 `fetch_newsletters.py --lookback-hours 168`
 - **换封面风格 / 品牌** → 换 `assets/neuronx_banner.png`+`neuronx_icon.png`（并重裁 `neuron_accent.png`）；调封面排版/字号改 `templates/cover_branded.html`

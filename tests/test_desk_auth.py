@@ -180,7 +180,9 @@ check("响应里不回显密码", PW not in json.dumps(j) and PW not in sc)
 COOKIE = sc.split(";")[0]
 
 st, _, raw, _ = req("GET", "/", cookie=COOKIE)
-check("登录后 GET / → 后台页面", st == 200 and "订阅频道后台" in raw and "退出登录" in raw)
+check("登录后 GET / → 后台页面（编辑台）", st == 200 and "编辑台" in raw and "退出登录" in raw)
+st, _, raw, _ = req("GET", "/sources", cookie=COOKIE)
+check("登录后 GET /sources → 订阅频道后台", st == 200 and "订阅频道后台" in raw and "退出登录" in raw)
 st, _, _, j = req("GET", "/api/config", cookie=COOKIE)
 check("登录后 GET /api/config → 配置", st == 200 and j["ok"] and "web_newsletters" in j["config"])
 st, hd, _, _ = req("GET", "/login", cookie=COOKIE)

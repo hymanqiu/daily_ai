@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-订阅频道后台（本地版）—— 图形化管理 config/sources.json，只在本机跑。
+本地后台 —— 编辑台（首页 /：改稿、预览、发布）+ 订阅频道（/sources：管理 config/sources.json），只在本机跑。
+
+编辑台的逻辑在 scripts/desk_issues.py（读 origin/main 上的那一期、本机存改动、推送并触发发布），
+页面在 scripts/desk_page.py；本文件负责 HTTP、登录检查，以及下面这个订阅频道后台。
 
 为什么这样设计：
 - 本项目是纯静态站（Vercel 只读托管），没有服务器/登录/数据库。订阅频道就是
@@ -16,7 +19,7 @@
     python scripts/admin.py --set-password # 第一次用：设管理员密码（终端里输入，不回显；只存哈希）
     python scripts/admin.py                # 起后台，浏览器开 http://127.0.0.1:8787，先登录
     python scripts/admin.py --port 9000    # 换端口
-    python scripts/admin.py --open         # 起好后自动打开浏览器
+    python scripts/admin.py --open         # 起好后自动打开浏览器（首页是编辑台；订阅频道在 /sources）
 
 改完点「保存」写回 config/sources.json；想让每天自动出刊（Option B）用上新配置，
 再 git 提交并 push（后台也提供一个「保存并 git 提交」按钮，push 仍由你手动做）。
@@ -31,11 +34,14 @@ import subprocess
 import sys
 import threading
 import webbrowser
+from urllib.parse import parse_qs, urlsplit
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_auth  # noqa: E402
+import desk_issues  # noqa: E402
+from desk_page import DESK_HTML  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
@@ -346,15 +352,67 @@ class Handler(BaseHTTPRequestHandler):
                 self._redirect("/login")
             return
 
-        if path in ("/", "/index.html"):
-            self._send(200, PAGE_HTML, "text/html; charset=utf-8")
-        elif path == "/api/config":
-            try:
+        query = parse_qs(urlsplit(self.path).query)
+        try:
+            if path in ("/", "/index.html"):
+                self._send(200, DESK_HTML, "text/html; charset=utf-8")
+            elif path == "/sources":
+                self._send(200, PAGE_HTML, "text/html; charset=utf-8")
+            elif path == "/api/config":
                 self._send_json(200, {"ok": True, "config": load_config()})
-            except Exception as e:  # noqa: BLE001
-                self._send_json(500, {"ok": False, "error": str(e)})
-        else:
-            self._send_json(404, {"ok": False, "error": "not found"})
+            elif path == "/api/issues":
+                self._send_json(200, self._issues(sync=query.get("sync") == ["1"]))
+            elif path == "/api/issue":
+                self._send_json(200, self._issue((query.get("date") or [""])[0]))
+            else:
+                self._send_json(404, {"ok": False, "error": "not found"})
+        except desk_issues.DeskError as e:
+            self._send_json(400, {"ok": False, "error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            self._send_json(500, {"ok": False, "error": str(e)})
+
+    # ── 编辑台 ──
+    def _issues(self, sync=False):
+        """期次列表。sync=True 先 git fetch；取不到网也照常列出本机已有的版本，并说明原因。"""
+        warning = ""
+        if sync:
+            try:
+                desk_issues.fetch()
+            except desk_issues.DeskError as e:
+                warning = f"没能同步到最新（{e}），下面是上次同步时的版本。"
+        return {"ok": True, "issues": desk_issues.list_issues(), "warning": warning,
+                "gh": desk_issues.gh_ready(), "actions_url": desk_issues.actions_url()}
+
+    def _issue(self, date):
+        base, _, _ = desk_issues.read_base(date)
+        draft = desk_issues.load_draft(date)
+        return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base,
+                "draft": desk_issues.draft_for_client(draft),
+                "conflicts": desk_issues.conflicts(base, draft)}
+
+    def _save_draft(self, payload):
+        """存本机草稿并回预览（一次请求做完，前端每次改动只发这一个）。"""
+        date = desk_issues.check_date(payload.get("date"))
+        with _WRITE_LOCK:
+            base, blob, _ = desk_issues.read_base(date)
+            draft = desk_issues.make_draft(base, blob, payload, desk_issues.load_draft(date),
+                                           accept_base=payload.get("accept_base") is True)
+            bad = desk_issues.conflicts(base, draft)
+            digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)   # 校验通过才落盘
+            desk_issues.save_draft(date, draft)
+        return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
+                "stale_en": desk_issues.stale_english(base, draft),
+                "html": desk_issues.render_preview(digest, payload.get("lang"))}
+
+    def _push_issue(self, payload):
+        date = desk_issues.check_date(payload.get("date"))
+        if payload.get("confirm") != date:      # 前端弹过确认框才会带上；防止误触和脚本误调
+            raise desk_issues.DeskError("推送需要确认（confirm 应等于日期）")
+        publish = payload.get("publish") is True
+        with _WRITE_LOCK:
+            result = desk_issues.push_issue(date, publish=publish)
+        print(f"   📤 {datetime.now():%H:%M:%S} {date}：{result['message']}")
+        return dict(result, ok=True)
 
     def _read_json_body(self):
         try:
@@ -416,13 +474,20 @@ class Handler(BaseHTTPRequestHandler):
                     cfg = _validate_and_normalize(payload, full)
                     save_config(cfg)
                 self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
+            elif path == "/api/issue/draft":
+                self._send_json(200, self._save_draft(self._read_json_body()))
+            elif path == "/api/issue/discard":
+                desk_issues.clear_draft(desk_issues.check_date(self._read_json_body().get("date")))
+                self._send_json(200, {"ok": True})
+            elif path == "/api/issue/push":
+                self._send_json(200, self._push_issue(self._read_json_body()))
             elif path in ("/api/commit", "/api/push"):
                 with _WRITE_LOCK:  # 串行化 git 操作，避免并发撞 index.lock
                     ok, out = git_sync(push=(path == "/api/push"))
                 self._send_json(200 if ok else 500, {"ok": ok, "message": out})
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
-        except ValueError as e:  # 校验错误：明确回给前端
+        except (ValueError, desk_issues.DeskError) as e:  # 校验错误：明确回给前端
             self._send_json(400, {"ok": False, "error": str(e)})
         except Exception as e:  # noqa: BLE001
             self._send_json(500, {"ok": False, "error": str(e)})
@@ -503,7 +568,8 @@ PAGE_HTML = r"""<!doctype html>
 <body>
 <header>
   <h1>订阅频道后台 <span class="pill">仅本机 · 已登录</span>
-    <button class="btn small ghost" style="float:right" onclick="logout()">退出登录</button></h1>
+    <button class="btn small ghost" style="float:right" onclick="logout()">退出登录</button>
+    <a class="btn small ghost" style="float:right;margin-right:8px;text-decoration:none" href="/">← 编辑台</a></h1>
   <div class="sub">管理 <code>config/sources.json</code>：增删/启停订阅源、改专题与新鲜度窗口。改完点底部「保存」。</div>
 </header>
 
@@ -802,8 +868,9 @@ def main():
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         print(f"⚠️  正监听 {args.host} —— 非本机地址，局域网内他人能打开登录页，"
               "而且密码是明文 HTTP 传输（同一网络里可被截获）。确认无误再用。")
-    print(f"✅ 订阅频道后台已启动（仅本机可访问，需管理员密码登录）：{url}")
-    print("   管理的是 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
+    print(f"✅ 本地后台已启动（仅本机可访问，需管理员密码登录）：{url}")
+    print(f"   编辑台 {url}/ ：改稿存在本机 .desk/，点推送 / 发布才会动 origin/main。")
+    print(f"   订阅频道 {url}/sources ：管理 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
     if PROTECTED_BRANCHES:
         print(f"   「保存并 push」拒绝直接推到受保护分支：{', '.join(sorted(PROTECTED_BRANCHES))}")
     else:
