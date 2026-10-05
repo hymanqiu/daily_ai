@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  小红书图文卡片模板（黑白 NeuronX 风格，3:4 竖版 1080×1440；被 build_xhs.py 用 Playwright 截图）
+  占位符（Python 注入）：
+    {{KIND}}    cover | theme | take | outro
+    {{NEURON}}  神经元配图 data URI（可为空串：封面就只剩文字）
+    {{BRAND}}   NeuronX 主品牌名
+    {{SUB}}     「一手 AI 日报 · 一手信息，打破焦虑」
+    {{BODY}}    正文 HTML（Python 预先转义好）
+    {{PAGE}}    页码「2/6」
+    {{FOOT}}    底部小字（免责 / 品牌）
+  不放域名 / 链接：小红书对站外引流限流，卡片里只留品牌名。
+-->
+<html lang="zh-CN" data-kind="{{KIND}}">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000}
+  .stage{position:relative;width:1080px;height:1440px;padding:84px 80px 76px;background:#000;color:#fff;overflow:hidden;
+    display:flex;flex-direction:column;
+    font-family:"Inter","Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;}
+  .neuron{position:absolute;right:-150px;bottom:-60px;width:900px;opacity:.55;pointer-events:none;
+    -webkit-mask-image:radial-gradient(ellipse closest-side at 55% 50%,#000 40%,transparent 100%);
+            mask-image:radial-gradient(ellipse closest-side at 55% 50%,#000 40%,transparent 100%);}
+  html[data-kind="cover"] .neuron{top:300px;bottom:auto;right:-190px;width:1000px;opacity:.9}
+  .mast{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start}
+  .brand{font-weight:900;font-size:54px;letter-spacing:-.02em;line-height:1}
+  .sub{font-weight:700;color:#8c8c8c;letter-spacing:.2em;font-size:24px;margin-top:12px}
+  .page{font-family:"Spline Sans Mono",monospace;font-weight:700;color:#8c8c8c;font-size:26px;padding-top:10px}
+  .body{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .foot{position:relative;z-index:2;font-weight:600;color:#6f6f6f;font-size:22px;letter-spacing:.14em;
+    border-top:2px solid #262626;padding-top:22px}
+
+  .date{font-family:"Spline Sans Mono",monospace;font-weight:700;color:#c9c9c9;font-size:34px;letter-spacing:.04em}
+  .bar{width:96px;height:5px;background:#fff;border-radius:3px;margin:22px 0 30px}
+  .title{font-weight:900;line-height:1.2;letter-spacing:-.01em;text-shadow:0 2px 24px rgba(0,0,0,.85);
+    display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+  html[data-kind="cover"] .title{font-size:96px;-webkit-line-clamp:5}
+  html[data-kind="cover"] .title.long{font-size:78px;-webkit-line-clamp:6}
+  .hint{margin-top:44px;font-weight:700;color:#c9c9c9;font-size:34px;letter-spacing:.06em}
+
+  .emoji{font-size:84px;line-height:1;margin-bottom:26px}
+  html[data-kind="theme"] .title{font-size:70px;-webkit-line-clamp:3}
+  html[data-kind="theme"] .title.long{font-size:58px}
+  .lead{margin-top:28px;font-size:36px;line-height:1.5;color:#d4d4d4;font-weight:500;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .items{margin-top:44px;border-top:2px solid #262626}
+  .item{display:flex;gap:22px;align-items:baseline;padding:26px 0;border-bottom:2px solid #262626}
+  .tag{flex:none;font-size:22px;font-weight:700;color:#000;background:#fff;border-radius:8px;padding:4px 12px}
+  .it{font-size:38px;line-height:1.35;font-weight:700;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .more{margin-top:24px;font-size:28px;color:#8c8c8c;font-weight:500}
+
+  .kick{font-weight:800;color:#8c8c8c;letter-spacing:.3em;font-size:28px}
+  html[data-kind="take"] .quote{margin-top:36px;font-size:50px;line-height:1.6;font-weight:700;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}
+  html[data-kind="take"] .quote.long{font-size:42px;-webkit-line-clamp:11}
+  .sign{margin-top:40px;font-size:30px;color:#8c8c8c;font-weight:500}
+
+  html[data-kind="outro"] .title{font-size:84px;-webkit-line-clamp:4}
+  html[data-kind="outro"] .lead{font-size:38px;color:#c9c9c9}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <img class="neuron" src="{{NEURON}}" alt="">
+    <div class="mast">
+      <div><div class="brand">{{BRAND}}</div><div class="sub">{{SUB}}</div></div>
+      <div class="page">{{PAGE}}</div>
+    </div>
+    <div class="body">{{BODY}}</div>
+    <div class="foot">{{FOOT}}</div>
+  </div>
+</body>
+</html>
