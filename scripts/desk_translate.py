@@ -100,6 +100,32 @@ def jobs(base, draft):
     return out
 
 
+def clears(base, draft):
+    """中文被清空、英文还留着的字段：英文跟着清空就行，不用问模型。返回 {英文路径: ""}。"""
+    draft = draft if isinstance(draft, dict) else {}
+    sets = draft.get("set") or {}
+    removed = sorted(draft.get("remove") or {})
+    out = {}
+    for path, e in sets.items():
+        if path.endswith("_en") or path.startswith("watchlist_en.") or DI._under(path, removed) or e.get("after"):
+            continue
+        ep = en_path(path)
+        if not DI._matches(ep, DI.SET_PATTERNS) or ep in sets:
+            continue
+        try:
+            if DI.get_field(base, ep):
+                out[ep] = ""
+        except DI.DeskError:
+            pass
+    return out
+
+
+def _mostly_chinese(text):
+    """译文里汉字占了三成以上 = 模型没翻（个别中文专名夹在英文里不算）。"""
+    chars = [c for c in text if not c.isspace()]
+    return bool(chars) and sum("\u4e00" <= c <= "\u9fff" for c in chars) / len(chars) > 0.3
+
+
 def _rules():
     """prompts/translate-digest.md 里「一、翻译铁律」那一节（与每日出刊同源）。"""
     try:
@@ -147,7 +173,7 @@ def parse_reply(text, todo):
     for k, job in todo.items():
         v = data.get(k)
         v = v.strip() if isinstance(v, str) else ""
-        if v and len(v) <= DI.MAX_FIELD_CHARS and not re.search(r"[一-鿿]{4,}", v):
+        if v and len(v) <= DI.MAX_FIELD_CHARS and not _mostly_chinese(v):
             done[k] = v
         else:
             missed.append(job["where"])          # 空的、超长的、还是一串中文的：不采用
@@ -157,9 +183,9 @@ def parse_reply(text, todo):
 def translate(base, draft, call=None):
     """翻译草稿里「中文改了、英文没改」的地方。返回 {"set": {英文路径: 译文}, "take_en": 译文或 None,
     "count": 几处, "missed": [没译出来的位置]}。没有可翻译的 → count 0。失败抛 DeskError。"""
-    todo = jobs(base, draft)
+    todo, emptied = jobs(base, draft), clears(base, draft)
     if not todo:
-        return {"set": {}, "take_en": None, "count": 0, "missed": []}
+        return {"set": emptied, "take_en": None, "count": len(emptied), "missed": []}
     key, model = settings()
     if not key and call is None:
         raise DI.DeskError("没找到 OpenAI 密钥：在仓库根目录的 .env 里写一行 OPENAI_API_KEY=…（这个文件不会被提交）。")
@@ -174,4 +200,5 @@ def translate(base, draft, call=None):
         raise DI.DeskError(f"翻译请求失败（模型 {model}）：{msg[:300]}") from None
     done, missed = parse_reply(text, todo)
     take_en = done.pop(TAKE_KEY, None)
+    done.update(emptied)
     return {"set": done, "take_en": take_en, "count": len(done) + (1 if take_en else 0), "missed": missed}

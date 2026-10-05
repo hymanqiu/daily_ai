@@ -363,12 +363,20 @@ async function translateStale(){
   try {
     if (!(await sync())) return;
     renderMeta(); setState('翻译中…（约 10 秒）');
-    const j = await api('/api/issue/translate', {date: DATE, set: P.set, remove: P.remove, take: P.take});
+    const date = DATE, sent = {...P.set}, sentTake = curTake();
+    const j = await api('/api/issue/translate', {date, set: P.set, remove: P.remove, take: P.take});
+    if (date !== DATE) return;                                       // 等的工夫换了一期
     if (!j.ok) { TRANSLATED = {ok: false, text: '没有翻译：' + j.error}; return; }
-    Object.assign(P.set, j.set);
-    if (j.take_en) P.take = {...curTake(), en: j.take_en};
-    TRANSLATED = {ok: true, text: j.count
-      ? `已把 ${j.count} 处译成英文，填进了英文栏（还没推送）。切到 English 看一遍，不合适可以直接改。`
+    // 等翻译的十来秒里你要是又改了某一处中文（或亲手改了它的英文），那一处的译文就过时了：不采用，留着下次再点
+    let n = 0;
+    for (const [ep, text] of Object.entries(j.set || {})) {
+      const zp = ep.startsWith('watchlist_en.') ? ep.replace('watchlist_en.', 'watchlist.') : ep.slice(0, -3);
+      if (P.set[zp] === sent[zp] && !(ep in P.set)) { P.set[ep] = text; n++; }
+    }
+    const now = curTake();
+    if (j.take_en && now.zh === sentTake.zh && now.en === sentTake.en) { P.take = {...now, en: j.take_en}; n++; }
+    TRANSLATED = {ok: true, text: n
+      ? `已把 ${n} 处译成英文，填进了英文栏（还没推送）。切到 English 看一遍，不合适可以直接改。`
         + ((j.missed || []).length ? `\n这几处没译出来，需要手动改：\n- ${j.missed.join('\n- ')}` : '')
       : '没有需要翻译的地方。'};
     const y = $('left').scrollTop;

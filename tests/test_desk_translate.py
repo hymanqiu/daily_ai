@@ -123,6 +123,7 @@ check("认围栏里的 JSON；只取问过的键；去掉两头空白", set(done
 bad = {"headline_en": "", "themes.0.items.0.summary_en": 123, "watchlist_en.0": "这一条模型没有翻译还是中文", "my_take.en": "x" * (DI.MAX_FIELD_CHARS + 1)}
 done, missed = DT.parse_reply(json.dumps(bad, ensure_ascii=False), todo)
 check("空的 / 不是文字 / 还是中文 / 超长 → 都不采用，并列出位置", done == {} and len(missed) == 4 and "大标题" in missed)
+check("英文里夹个别中文专名不算没翻", DT.parse_reply(json.dumps({"headline_en": "Alibaba ships Tongyi Qianwen (通义千问) 3.0 for enterprise agents"}, ensure_ascii=False), {"headline_en": todo["headline_en"]})[0] != {})
 check("少给了键 → 那一处记为没译出来", DT.parse_reply('{"headline_en": "Only one"}', todo)[1].__len__() == 3)
 for junk in ("", "抱歉，我无法完成", "[1, 2]", "{broken"):
     check(f"回复不是 JSON 对象（{junk[:8]!r}）→ 报错、不改任何英文", raises(lambda: DT.parse_reply(junk, todo), "不是预期的格式"))
@@ -139,6 +140,11 @@ check("译文交回 make_draft 能通过校验，且不再有「英文没跟上�
     "set": dict(payload["set"], **r["set"]), "remove": payload["remove"], "take": dict(payload["take"], en=r["take_en"])})) == 0)
 calls.clear()
 check("没有要译的 → 不调用模型", DT.translate(base, {}, call=fake)["count"] == 0 and not calls)
+emptied = DI.make_draft(base, blob, {"set": {"subhead": "", "themes.0.lead": "", "themes.0.lead_en": "I keep my own lead"}})
+r2 = DT.translate(base, emptied, call=fake)
+check("中文清空了 → 英文跟着清空，不问模型；自己改过英文的不动", r2["set"] == {"subhead_en": ""} and r2["count"] == 1 and not calls, r2)
+r3 = DT.translate(base, DI.make_draft(base, blob, {"set": {"subhead": "", "headline": "改过的大标题"}}), call=fake)
+check("清空与翻译可以同一次完成", r3["set"].get("subhead_en") == "" and r3["set"].get("headline_en") == "Edited headline" and r3["count"] == 2)
 def boom(prompt, key, model): raise RuntimeError(f"401 Incorrect API key provided: {key}")
 try: DT.translate(base, draft, call=boom); msg = ""
 except DI.DeskError as e: msg = str(e)
@@ -243,14 +249,16 @@ check("默认仍是作者版（发给自己的那封不变）", SE.render_email(
 os.environ.update(GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="o/r")
 subj, nbody = NR.render(issue, B) if hasattr(NR, "render") else (None, io.open("scripts/notify_review.py", encoding="utf-8").read())
 check("审核提醒里提到本地编辑台", "python scripts/admin.py --open" in nbody and "编辑台" in nbody)
+check("周刊的审核提醒不提编辑台（它只管日报）", "admin.py" not in NR.render(dict(issue, edition="weekly"), B)[1])
 
 # ── 9. 页面与文档 ──────────────────────────────────────────────
 print("9. 页面与文档")
 H = desk_page.DESK_HTML
 check("「翻译成英文」按钮只在可用时出现，否则说明怎么配", 'onclick="translateStale()"' in H and "CAN_TRANSLATE ?" in H and "OPENAI_API_KEY" in H)
 tj = H[H.index("async function translateStale(){"):H.index("function setState(text, kind){")]
-check("翻译前先保存；译文填进表单后再保存；不调用推送", tj.index("await sync()") < tj.index("/api/issue/translate") < tj.index("Object.assign(P.set, j.set)")
+check("翻译前先保存；译文填进表单后再保存；不调用推送", tj.index("await sync()") < tj.index("/api/issue/translate") < tj.index("P.set[ep] = text")
       and "/api/issue/push" not in tj and "finally { busy = false; await sync(); }" in tj)
+check("等翻译时又改过的那一处，译文不采用", "P.set[zp] === sent[zp] && !(ep in P.set)" in tj and "now.zh === sentTake.zh" in tj and "if (date !== DATE) return;" in tj)
 check("翻译结果提示「还没推送，切到 English 看一遍」", "还没推送" in tj and "English" in tj)
 check("右边可切到 X thread，逐条可复制", "setView('x')" in H and "data-copy" in H and "navigator.clipboard.writeText" in H)
 check("X thread 的文字经过转义", "<pre>${esc(t.text)}</pre>" in H)

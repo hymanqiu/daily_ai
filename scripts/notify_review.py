@@ -86,6 +86,9 @@ def render(digest, site_base):
                         + "</div>")
     subject = (f"[待审核] {B.WEEKLY_ZH} · {digest.get('week_label') or digest['date']} · {headline}" if digest.get("edition") == "weekly"
                else f"[待审核] {B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}")
+    # 本地编辑台只管日报；周刊的提醒里不提它
+    desk_tip = "" if digest.get("edition") == "weekly" else (
+        "<br>在电脑上改正文：运行 <code>python scripts/admin.py --open</code> 打开本地编辑台，改完可以直接在那里发布（不用再填表）。")
     body = f"""<!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
@@ -102,8 +105,7 @@ def render(digest, site_base):
       </tr></table>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6f675c;margin:22px 0 0;border-top:1px solid #efe9df;padding-top:14px;">
         这期现在只是草稿：网页可预览，但不在归档和 RSS 里，读者邮件也没有发。看过改过之后，在表单里把「发布」选成「发布这期」，它才进归档并发邮件；
-        「我的判断」同一张表里审。不发布就一直是草稿。<br>
-        在电脑上改正文：运行 <code>python scripts/admin.py --open</code> 打开本地编辑台，改完可以直接在那里发布（不用再填表）。
+        「我的判断」同一张表里审。不发布就一直是草稿。{desk_tip}
       </p>
     </td></tr>
   </table>
