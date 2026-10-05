@@ -149,6 +149,7 @@ jobs:
       #   send        发布这期时自动群发。确认草稿的样子没问题后再改成它。
       # 非阻断：这一步失败不影响已经完成的发布，错误会显示在这次运行里。
       - name: 发给订阅者（Buttondown；仅本次刚发布时）
+        id: subscribers
         if: steps.pub.outputs.published_now == 'true'
         continue-on-error: true
         env:
@@ -157,3 +158,16 @@ jobs:
           BUTTONDOWN_MODE: ${{ vars.BUTTONDOWN_MODE }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/send_buttondown.py "$DIGEST"
+
+      # 上一步非阻断：失败了这次运行照样是绿的。所以单独给作者发一封告警，否则没人知道读者没收到。
+      - name: 订阅者邮件失败 → 告警作者
+        if: steps.subscribers.outcome == 'failure'
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          pip install --quiet resend
+          python scripts/notify_failure.py subscribers "$DIGEST"

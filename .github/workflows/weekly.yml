@@ -168,6 +168,7 @@ jobs:
         run: python scripts/send_email.py "$FILE"
 
       - name: 发给订阅者（Buttondown；仅本次刚发布时；非阻断）
+        id: subscribers
         if: env.ACTION == 'publish' && steps.pub.outputs.published_now == 'true'
         continue-on-error: true
         env:
@@ -176,3 +177,15 @@ jobs:
           BUTTONDOWN_MODE: ${{ vars.BUTTONDOWN_MODE }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/send_buttondown.py "$FILE"
+
+      - name: 订阅者邮件失败 → 告警作者
+        if: steps.subscribers.outcome == 'failure'
+        continue-on-error: true
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          pip install --quiet resend
+          python scripts/notify_failure.py subscribers "$FILE"

@@ -121,5 +121,28 @@ check("README 列出脚本与工作流", "`scripts/send_buttondown.py`" in readm
 doc = SB.__doc__
 check("脚本 docstring 列出三种模式", all(m in doc for m in SB.MODES))
 
+# ── 群发失败要让作者知道 ──
+print("群发失败 → 告警作者（那一步非阻断，工作流不会变红）")
+import types as _types
+sys.modules.setdefault("resend", _types.ModuleType("resend"))
+import notify_failure as NF
+subj, body = NF.message("subscribers", "data/digest_2026-10-04.json", "https://github.com/o/r/actions/runs/1")
+check("告警说清：已发布、订阅者没收到、哪一期", "订阅者邮件没发出去" in subj and "digest_2026-10-04.json" in subj
+      and "已经发布" in body and "订阅者没有收到" in body)
+check("告警带运行日志链接和补发办法", "https://github.com/o/r/actions/runs/1" in body and "发给订阅者（Buttondown）" in body and "send" in body)
+check("期次文件名被转义", "<script>" not in NF.message("subscribers", "<script>x</script>.json", "u")[1])
+subj0, body0 = NF.message("", "", "https://github.com/o/r/actions/runs/1")
+check("不带参数仍是「当天没出刊」的告警", "未出刊" in subj0 and "没能出刊" in body0)
+for wf, var in (("review.yml", "$DIGEST"), ("weekly.yml", "$FILE")):
+    w = io.open(os.path.join(".github", "workflows", wf), encoding="utf-8").read()
+    a, b = w.index("python scripts/send_buttondown.py"), w.index("python scripts/notify_failure.py subscribers")
+    step = w[w.rindex("- name:", 0, a):a]
+    check(f"{wf}：群发那一步有 id 且仍是非阻断", "id: subscribers" in step and "continue-on-error: true" in step)
+    alert = w[w.rindex("- name:", 0, b):b + 80]
+    check(f"{wf}：只在群发失败时告警，带 Resend 三个密钥，自身也非阻断", a < b and "if: steps.subscribers.outcome == 'failure'" in alert
+          and all(k in alert for k in ("RESEND_API_KEY", "FROM_EMAIL", "TO_EMAIL")) and "continue-on-error: true" in alert and f'subscribers "{var}"' in alert)
+guide = io.open("部署指南.md", encoding="utf-8").read()
+check("部署指南写了群发失败会告警", "订阅者邮件没发出去" in guide)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
