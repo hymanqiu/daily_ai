@@ -293,7 +293,7 @@ UI = {
         "subpage_placeholder": "你的邮箱",
         "subpage_button": "订阅",
         "subpage_privacy": "邮箱只用来发这份日报，不会转给任何人；每封邮件底部都能一键退订。",
-        "subpage_thanks": "✓ 还差一步：我们给你发了一封确认邮件，点里面的链接就订阅成功了。没收到的话看看垃圾箱。",
+        "subpage_after": "点「订阅」会在新标签页打开订阅服务的确认页；请以那一页和邮箱里收到的确认邮件为准（点邮件里的链接才算订阅成功）。没出现确认页、或几分钟后仍没收到邮件，请检查垃圾箱，或稍后再试。",
         "subpage_soon": "邮件订阅即将开放。现在可以先用 RSS 订阅。",
         "subpage_recent": "最近几期",
         "subpage_follow": "在 X 上关注",
@@ -347,7 +347,7 @@ UI = {
         "subpage_placeholder": "you@example.com",
         "subpage_button": "Subscribe",
         "subpage_privacy": "Your address is used only to send this daily. Unsubscribe with one click from any email.",
-        "subpage_thanks": "✓ One more step: we sent you a confirmation email — click the link inside to finish. Check spam if you don't see it.",
+        "subpage_after": "Subscribing opens the signup service's confirmation page in a new tab. Go by that page and the confirmation email in your inbox: you are subscribed only after you click the link in it. If no confirmation page appears, or no email arrives within a few minutes, check spam or try again later.",
         "subpage_soon": "Email signup is opening soon. For now, subscribe via RSS.",
         "subpage_recent": "Recent issues",
         "subpage_follow": "Follow on X",
@@ -643,8 +643,6 @@ SUBSCRIBE_CSS = """
   form.signup input[type=email]{flex:1 1 240px;font:inherit;font-size:16px;padding:13px 16px;border:1.5px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);}
   form.signup input[type=email]:focus{outline:2px solid var(--accent);border-color:var(--accent);}
   form.signup button{font-family:'Spline Sans Mono',monospace;font-size:14px;font-weight:700;padding:13px 26px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;}
-  .thanks{background:#eef6ee;border:1.5px solid #9cc79c;color:#234d23;border-radius:10px;padding:14px 18px;font-size:15px;max-width:520px;margin:26px 0 8px;}
-  form.signup[hidden]{display:none;}
   .fine{font-size:12.5px;color:var(--muted);max-width:60ch;margin:6px 0 0;} .soon{background:var(--paper-deep);border-radius:10px;padding:14px 18px;font-size:14.5px;color:#4a463f;max-width:60ch;margin:26px 0 0;}
   .alt{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px;} .alt a{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:8px;border:1.5px solid var(--navy);color:var(--navy);}
   h2.recent{font-family:'Spline Sans Mono',monospace;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:44px 0 12px;border-top:1px solid var(--rule);padding-top:22px;}
@@ -661,18 +659,14 @@ def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None
     en = is_en(lang)
     action, hosted, xurl = subscribe_form_action(), subscribe_url(), x_profile_url()
     if action:
-        # 提交后邮件服务会把人带到它自己的落地页，那个页面我们控制不了（可能是 404）。
-        # 所以有 JS 时把表单提交进一个隐藏 iframe，页面留在原地并显示「去收确认邮件」；没 JS 时退回新标签页提交。
-        signup = (f'<form class="signup" id="nx-signup" action="{esc(action)}" method="post" target="_blank" rel="noopener">'
+        # 表单直接提交到邮件服务，结果页在新标签页里由它自己显示。邮件服务的接口禁止被 iframe 嵌入、也读不到响应，
+        # 页面没法知道订阅成没成，所以不在本页自行宣布「成功」：只告诉读者以它的确认页和确认邮件为准。
+        signup = (f'<form class="signup" action="{esc(action)}" method="post" target="_blank" rel="noopener">'
                   f'<input type="email" name="{esc(subscribe_form_field())}" required autocomplete="email" '
                   f'placeholder="{esc(ui["subpage_placeholder"])}" aria-label="{esc(ui["subpage_placeholder"])}">'
                   f'<button type="submit">{esc(ui["subpage_button"])}</button></form>'
-                  f'<p class="thanks" id="nx-thanks" hidden>{esc(ui["subpage_thanks"])}</p>'
-                  f'<iframe name="nx-sink" title="" hidden></iframe>'
-                  f'<p class="fine">{esc(ui["subpage_privacy"])}</p>'
-                  '<script>(function(){var f=document.getElementById("nx-signup"),t=document.getElementById("nx-thanks");'
-                  'if(!f||!t)return;f.target="nx-sink";f.addEventListener("submit",function(){'
-                  'setTimeout(function(){f.hidden=true;t.hidden=false;},400);});})();</script>')
+                  f'<p class="fine">{esc(ui["subpage_after"])}</p>'
+                  f'<p class="fine">{esc(ui["subpage_privacy"])}</p>')
     elif hosted:
         signup = (f'<div class="alt"><a href="{esc(hosted)}" rel="noopener" style="background:var(--navy);color:#fff;">{esc(ui["sub_email"])}</a></div>'
                   f'<p class="fine">{esc(ui["subpage_privacy"])}</p>')
