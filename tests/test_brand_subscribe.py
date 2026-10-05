@@ -161,6 +161,45 @@ draft = dict(copy.deepcopy(BASE), date="2026-10-05", status="draft", headline="�
 build(draft)
 check("草稿期次不出现在订阅页的「最近几期」里", "草稿期标题不该出现" not in site("subscribe.html"))
 
+# ── 5b. 首页与订阅页的分享图 ─────────────────────────────────────
+print("5b. 首页 / 订阅页被分享时的预览（标题、描述、地址、图）")
+import re as _re
+BASE_URL = "https://ai.example.com"
+def og(h, prop): 
+    m = _re.search(rf'<meta property="og:{prop}" content="([^"]*)"', h); return m.group(1) if m else None
+def canonical(h):
+    m = _re.search(r'<link rel="canonical" href="([^"]*)"', h); return m.group(1) if m else None
+env()
+zh_idx = BS.render_index(ENTRIES, "zh", other_exists=True, site_base=BASE_URL)
+en_idx = BS.render_index(ENTRIES, "en", other_exists=True, site_base=BASE_URL)
+check("中文首页：分享图是默认卡，卡片类型是大图", og(zh_idx, "image") == f"{BASE_URL}/og_default.png" and 'twitter:card" content="summary_large_image"' in zh_idx)
+check("中文首页：标题是栏目名（不是「历史归档」），描述是一句话介绍，类型 website", og(zh_idx, "title") == "NeuronX · 一手 AI 日报" and og(zh_idx, "description") == B.BLURB_ZH and og(zh_idx, "type") == "website")
+check("中文首页：og:url 与 canonical 一致（都是根 /）", og(zh_idx, "url") == canonical(zh_idx) == f"{BASE_URL}/")
+check("英文首页：英文标题 / 描述 / locale，og:url 与 canonical 一致（index.en.html）", og(en_idx, "title") == "NeuronX AI Daily" and og(en_idx, "locale") == "en_US"
+      and "AI moves fast" in og(en_idx, "description") and og(en_idx, "url") == canonical(en_idx) == f"{BASE_URL}/index.en.html")
+check("每个首页只有一个 og:image / og:title / og:url（没有重复标签）", all(h.count(f'property="og:{k}"') == 1 for h in (zh_idx, en_idx) for k in ("image", "title", "url", "description")))
+check("没有 SITE_BASE_URL：不写任何 og / twitter 标签", 'property="og:' not in BS.render_index(ENTRIES, "zh") and "twitter:card" not in BS.render_index(ENTRIES, "zh"))
+_saved_dir = BS.BRAND_ASSETS_DIR; BS.BRAND_ASSETS_DIR = os.path.join(_TMP, "no_such_brand_dir_idx")
+try: no_img = BS.render_index(ENTRIES, "zh", site_base=BASE_URL)
+finally: BS.BRAND_ASSETS_DIR = _saved_dir
+check("分享卡源图缺失：照常写标题和描述，但不写 og:image（不指向 404），卡片退成 summary", og(no_img, "title") and og(no_img, "image") is None and 'twitter:card" content="summary"' in no_img)
+evil = BS.render_index(ENTRIES, "zh", site_base='https://x.example.com/"><script>alert(1)</script>')
+check("站点地址里的特殊字符被转义（不会闭合属性 / 注入标签）", "<script>alert(1)" not in evil and "&lt;script&gt;" in evil)
+hostile = BS.render_og_site("zh", BASE_URL, "x.html", 'T"><script>alert(1)</script>', 'D"><img src=x onerror=alert(1)> <b>粗体</b> ' + "长" * 400)
+check("render_og_site 直接传入恶意标题 / 描述：属性不被闭合、标签不被注入；描述去标签并截断到 200 字", "<script>" not in hostile and "<img" not in hostile and 'onerror=alert(1)>' not in hostile
+      and "&lt;script&gt;" in hostile and "粗体" in og(hostile, "description") and "&lt;b&gt;" not in og(hostile, "description") and len(og(hostile, "description")) <= 200 + 40)
+check("空列表的首页也有分享图（刚上线、还没有任何一期时）", og(BS.render_index([], "zh", site_base=BASE_URL), "image") == f"{BASE_URL}/og_default.png")
+sub_zh = BS.render_subscribe_page(ENTRIES, "zh", other_exists=True, site_base=BASE_URL)
+sub_en = BS.render_subscribe_page(ENTRIES, "en", other_exists=True, site_base=BASE_URL)
+check("订阅页改用共用 helper 后仍有分享图，并补全了 og:url / site_name / locale", og(sub_zh, "image") == f"{BASE_URL}/og_default.png" and og(sub_zh, "url") == canonical(sub_zh) == f"{BASE_URL}/subscribe.html"
+      and og(sub_zh, "locale") == "zh_CN" and og(sub_zh, "site_name") and og(sub_en, "url") == canonical(sub_en) == f"{BASE_URL}/subscribe.en.html")
+check("订阅页标题 / 描述不变", og(sub_zh, "title") == "订阅 NeuronX · 一手 AI 日报" and og(sub_zh, "description") == B.BLURB_ZH)
+shutil.rmtree(SITE, ignore_errors=True); build(BASE, {"SUBSCRIBE_FORM_ACTION": "https://buttondown.com/api/emails/embed-subscribe/yishou"})
+check("建站产物：index.html / index.en.html / subscribe.html 都有分享图，且图文件确实在站点根",
+      all(og(site(f), "image") == f"{BASE_URL}/og_default.png" for f in ("index.html", "index.en.html", "subscribe.html")) and os.path.exists(os.path.join(SITE, "og_default.png")))
+check("建站产物里每个页面引用的分享图都存在于站点（不会出现 404 的预览图）",
+      all(os.path.exists(os.path.join(SITE, og(site(f), "image").replace(BASE_URL + "/", ""))) for f in ("index.html", "index.en.html", "subscribe.html")))
+
 # ── 6. 工作流与文档 ─────────────────────────────────────────────
 print("6. 工作流与文档")
 for name in ("daily-ai.yml", "review.yml", "republish.yml"):

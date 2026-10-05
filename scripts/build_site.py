@@ -688,12 +688,7 @@ def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None
         f'<li><a href="{esc(e["path_en"] if en else e["path"])}"><span class="d">{esc(e["date"])}</span>'
         f'<span class="t">{esc((e.get("title_en") or e.get("title")) if en else e.get("title"))}</span></a></li>' for e in listed)
     points = "".join(f"<li>{esc(p)}</li>" for p in ui["subpage_points"])
-    og = ""
-    if site_base:
-        base = site_base.rstrip("/")
-        og = (f'<meta property="og:type" content="website">\n<meta property="og:title" content="{esc(ui["subpage_title"])}">\n'
-              f'<meta property="og:description" content="{esc(B.BLURB_EN if en else B.BLURB_ZH)}">\n'
-              f'<meta property="og:image" content="{esc(base + "/og_default.png")}">\n<meta name="twitter:card" content="summary_large_image">\n')
+    og = render_og_site(lang, site_base, subscribe_filename(lang), ui["subpage_title"], B.BLURB_EN if en else B.BLURB_ZH)
     other = (f'<a href="{subscribe_filename("zh" if en else "en")}">{esc(ui["lang_switch"])}</a> · ' if other_exists else "")
     return f"""<!DOCTYPE html>
 <html lang="{ui['html_lang']}">
@@ -791,6 +786,28 @@ def share_card_name(edition):
     """该版次的保底分享卡在站点根目录下的文件名；源图不存在则返回 ''。"""
     name, src = SHARE_CARDS.get(edition) or SHARE_CARDS[""]
     return name if os.path.exists(os.path.join(BRAND_ASSETS_DIR, src)) else ""
+
+
+def render_og_site(lang, site_base, path, title, description):
+    """站点级页面（首页、订阅页）的社媒分享卡标签：og:type=website + 标题 / 描述 / 地址 + 保底分享卡。
+
+    og:url 与 canonical 保持一致（中文首页的规范地址是根 "/"）。没有 SITE_BASE_URL 返回 ''（相对地址不能当分享图）；
+    保底卡的源图不存在就不写 og:image，不指向一个 404。
+    """
+    if not site_base:
+        return ""
+    ui = UI[lang]
+    base = site_base.rstrip("/")
+    card = share_card_name("")
+    img = f'<meta property="og:image" content="{esc(base + "/" + card)}">\n' if card else ""
+    return (f'<meta property="og:type" content="website">\n'
+            f'<meta property="og:site_name" content="{esc(ui["brand_kicker"])}">\n'
+            f'<meta property="og:locale" content="{ui["og_locale"]}">\n'
+            f'<meta property="og:title" content="{esc(title)}">\n'
+            f'<meta property="og:description" content="{esc(plain(description)[:200])}">\n'
+            f'<meta property="og:url" content="{esc(base + "/" + ("" if path == "index.html" else path))}">\n'
+            f'{img}'
+            f'<meta name="twitter:card" content="{"summary_large_image" if card else "summary"}">\n')
 
 
 def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
@@ -1068,12 +1085,15 @@ def render_index(entries, lang="zh", other_exists=False, site_base=None):
         issue_word=("issue" if len(listed) == 1 else "issues"),
     )
 
+    # 首页被分享时的预览：标题是栏目名（不是「历史归档」），描述用一句话介绍，图是保底分享卡
+    og = render_og_site(lang, site_base, index_filename(lang), ui["page_title"], B.BLURB_EN if is_en(lang) else B.BLURB_ZH)
+
     return f"""<!DOCTYPE html>
 <html lang="{ui['html_lang']}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-{render_head_seo(lang, site_base, index_filename(lang), alt_path=(index_filename("en" if lang == "zh" else "zh") if other_exists else None), description=ui["index_intro"])}<link rel="icon" type="image/png" href="favicon.png">
+{render_head_seo(lang, site_base, index_filename(lang), alt_path=(index_filename("en" if lang == "zh" else "zh") if other_exists else None), description=ui["index_intro"])}{og}<link rel="icon" type="image/png" href="favicon.png">
 <title>{esc(ui['index_title'])}</title>
 <style>{INDEX_CSS}</style>
 </head>
