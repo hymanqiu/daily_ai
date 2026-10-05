@@ -602,7 +602,7 @@ PAGE_HTML = r"""<!doctype html>
     <h2>全局设置</h2>
     <p class="hint">出刊时间只是标注（当前不依赖精确触发时刻）；lookbackHours = 多旧的条目还算「今天」的新鲜度窗口。</p>
     <div class="globals">
-      <div><label>出刊时间标注 deliveryTime</label><input id="deliveryTime" type="text" placeholder="17:30"></div>
+      <div><label>出刊时间标注 deliveryTime</label><input id="deliveryTime" type="text" placeholder="18:30"></div>
       <div><label>新鲜度窗口 lookbackHours（小时，1~720）</label><input id="lookbackHours" type="number" min="1" max="720"></div>
     </div>
   </section>
