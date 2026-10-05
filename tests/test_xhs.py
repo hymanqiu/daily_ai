@@ -150,6 +150,23 @@ if _can_render:
     _f, w = X.render_images(long_item, rd)
     check("超长条目标题：告警", any("条目标题" in x for x in w), w)
 
+    # 孤字：末行只剩 1~2 个字（10-05 的封面标题曾经末行只有一个「遇」）
+    _LAST_LINE_JS = """() => { const el = document.querySelector('.title'); const t = el.firstChild;
+      const r = document.createRange(); let top = null, cnt = 0;
+      for (let i = 0; i < t.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const rc = r.getClientRects()[0];
+        if (!rc) continue; if (top === null || Math.abs(rc.top - top) > 5) { top = rc.top; cnt = 0; } cnt++; }
+      return cnt; }"""
+    from playwright.sync_api import sync_playwright as _sp
+    with _sp() as _p:
+        try: _br = _p.chromium.launch()
+        except Exception: _br = _p.chromium.launch(channel="chrome")
+        _pg = _br.new_page(viewport={"width": 1080, "height": 1440})
+        for _h in ("白宫设超级智能工作组，120 天内研究 AI 风险与机遇", "OpenAI 的 Tibo 预告 Codex 连续 28 天更新，未来的发布节奏"):
+            _pg.set_content(X.fill_card(tpl, "cover", X.cover_body(digest(headline=_h)), 1, 3, ""), wait_until="load")
+            check(f"封面标题末行不是孤字：{_h[:8]}…", _pg.evaluate(_LAST_LINE_JS) > 2)
+        _br.close()
+check("模板对短文本启用 text-wrap: balance", "text-wrap:balance" in tpl.replace(" ", ""))
+
 print("命令行")
 dj = os.path.join(_TMP, "digest.json")
 json.dump(digest(), open(dj, "w", encoding="utf-8"), ensure_ascii=False)
