@@ -41,6 +41,9 @@ from set_take import ACTION_LABELS, WORKFLOW_FILE, TakeError, apply_take  # noqa
 
 REMOTE = "origin"
 BRANCH = "main"
+POST_X_WORKFLOW = "post-x.yml"
+X_MODES = ("dry-run", "post")
+X_LANGS = ("zh", "en")
 EDITS_DIR = "data/edits"
 MAX_FIELD_CHARS = 6000        # 单个字段的长度上限（防误贴整篇）
 LIST_LIMIT = 30               # 期次下拉里最多列多少期
@@ -600,9 +603,9 @@ def review_inputs(date, publish):
     return {"take_action": take_label, "publish": publish_label, "date": date}
 
 
-def actions_url():
+def actions_url(workflow=WORKFLOW_FILE):
     slug = repo_slug()
-    return f"https://github.com/{slug}/actions/workflows/{WORKFLOW_FILE}" if slug else ""
+    return f"https://github.com/{slug}/actions/workflows/{workflow}" if slug else ""
 
 
 def gh_ready(runner=subprocess.run):
@@ -634,6 +637,77 @@ def trigger_review(date, publish, runner=subprocess.run):
         err = err.decode("utf-8", "replace") if isinstance(err, bytes) else str(err)
         return False, f"触发工作流失败：{err.strip()[:300]}"
     return True, "已触发「审核与发布」工作流"
+
+
+def x_state(digest, lang):
+    """这一期这个语言的 X 发帖记录（publish_x.py 写在 digest 的 x_posted 里），整理成页面要的样子。
+    {"posted": 发完了, "partial": 发了一部分, "count", "total", "at", "urls": 每条的链接}"""
+    st = (digest.get("x_posted") or {}).get(lang) if isinstance(digest.get("x_posted"), dict) else None
+    if not isinstance(st, dict) or not st.get("ids"):
+        return {"posted": False, "partial": False, "count": 0, "total": 0, "at": "", "urls": []}
+    ids = [str(i) for i in st["ids"] if re.fullmatch(r"\d{1,25}", str(i))]
+    done = bool(st.get("done"))
+    return {"posted": done, "partial": not done, "count": len(ids), "total": int(st.get("total") or len(ids)),
+            "at": str(st.get("updated_at") or ""), "urls": [f"https://x.com/i/web/status/{i}" for i in ids]}
+
+
+def post_x_inputs(date, lang, mode):
+    """「发 X thread」表单的填法（输入名与 post-x.yml 一致）。"""
+    return {"mode": mode, "lang": lang, "date": date}
+
+
+def trigger_post_x(date, lang, mode, runner=subprocess.run):
+    """用 gh 触发 post-x.yml（演练或真发）。返回 (ok, 给作者看的话)。"""
+    cmd = ["gh", "workflow", "run", POST_X_WORKFLOW, "--ref", BRANCH]
+    slug = repo_slug()
+    if slug:
+        cmd += ["-R", slug]
+    for k, v in post_x_inputs(date, lang, mode).items():
+        cmd += ["-f", f"{k}={v}"]
+    try:
+        r = runner(cmd, capture_output=True, timeout=60, cwd=repo())
+    except FileNotFoundError:
+        return False, "没装 gh 命令行工具，无法触发工作流"
+    except subprocess.TimeoutExpired:
+        return False, "触发工作流超时"
+    if r.returncode != 0:
+        err = (r.stderr or r.stdout or b"")
+        err = err.decode("utf-8", "replace") if isinstance(err, bytes) else str(err)
+        return False, f"触发工作流失败：{err.strip()[:300]}"
+    return True, "已触发「发 X thread」工作流"
+
+
+def post_x(date, lang, mode, expect_blob=None, trigger=None):
+    """触发「发 X thread」。工作流在 GitHub 上跑，用的是 origin/main 上的这一期——所以真发要先满足：
+    这一期已发布、本机没有还没推送的改动（否则发出去的和你在页面上看到的不是一回事）、
+    线上版本还是你预览过的那个、这个语言还没发完。演练不受这些限制（它不发，也不花钱）。
+    返回 {"triggered", "message", "actions_url"}；真发的条件不满足 → DeskError（什么都没触发）。"""
+    date = check_date(date)
+    if mode not in X_MODES:
+        raise DeskError("mode 只能是 dry-run 或 post")
+    if lang not in X_LANGS:
+        raise DeskError("lang 只能是 zh 或 en")
+    fetch()
+    base, blob, _ = read_base(date)
+    if mode == "post":
+        if expect_blob and blob != expect_blob:
+            raise DeskError("这一期的线上版本在你打开之后变了，没有发。先点「同步」，看过最新的 thread 再发。")
+        if status_of(base) != "published":
+            raise DeskError("这一期还是草稿，没发布，不能发 X。先「发布这期」。")
+        if count_changes(load_draft(date) or {}):
+            raise DeskError("本机还有没推送的改动。发 X 用的是线上版本，先「推送改动」，等约 2 分钟页面更新后再发。")
+        if lang == "en" and not str(base.get("headline_en") or "").strip():
+            raise DeskError("这一期没有英文版，不能发英文 thread。")
+        if x_state(base, lang)["posted"]:
+            raise DeskError(f"这一期的{'中文' if lang == 'zh' else '英文'} thread 已经发过了，不再发。")
+    ok, msg = (trigger or trigger_post_x)(date, lang, mode)
+    url = actions_url(POST_X_WORKFLOW)
+    if ok:
+        tail = ("约 1 分钟后发完；点「同步」看每条的链接。第一次真发失败的话，多半是 X 账户没充值（日志里会写 402）。"
+                if mode == "post" else "约 1 分钟后到 GitHub 上看这次运行的 Summary：列出将发的每一条和估算费用，不会发出。")
+        return {"triggered": True, "actions_url": url, "message": msg + "。" + tail}
+    return {"triggered": False, "actions_url": url,
+            "message": f"{msg}。请到 GitHub 的「发 X thread」表单手动运行一次（模式选 {mode}，语言 {lang}，日期 {date}）。"}
 
 
 def _landed(commit):

@@ -128,6 +128,7 @@ let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
 let VIEW = 'web';         // 右边显示：网页预览 / X thread
 let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
+let XSTATE = {}, XRESULT = null, XBUSY = false;   // 这一期两种语言的 X 发帖记录 / 最近一次触发的结果 / 触发中
 let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
 
 function esc(s){
@@ -331,7 +332,7 @@ function showPreview(html, full){
 // 右边的 X thread：按现在的内容（含你没推送的改动）现算，和发布后工作流写进仓库的那份是同一个函数
 function renderX(){
   const x = LAST.x || {tweets: [], warns: []};
-  const h = [`<h3>X thread（${LANG === 'en' ? 'English' : '中文'}）</h3>
+  const h = [`<div id="xpanel"></div><h3>X thread（${LANG === 'en' ? 'English' : '中文'}）</h3>
     <div class="ref" style="margin-bottom:12px">逐条复制去发，外链只在最后一条。「我的判断」批准了才会进 thread。
     ${x.cover ? `第 1 条配图：<a href="${esc(x.cover)}" target="_blank" rel="noopener">封面图</a>。` : ''}
     ${LINKS.x_file ? `发布后同样的内容也存在仓库里：<a href="${esc(LINKS.x_file)}" target="_blank" rel="noopener">x_thread 文件</a>。` : ''}</div>`];
@@ -341,8 +342,62 @@ function renderX(){
       <button class="btn small" data-copy="${i}">复制</button></div><pre>${esc(t.text)}</pre></div>`);
   });
   $('xv').innerHTML = h.join('');
+  renderXPanel();
+}
+// 发 X 的面板：这一期发过没有、演练 / 真发两个按钮。真发用的是线上（origin/main）的版本，不是这里还没推送的改动
+function xCost(tweets){ return tweets.reduce((a, t) => a + (/https?:\/\//.test(t.text) ? 0.20 : 0.015), 0); }
+function renderXPanel(){
+  const el = $('xpanel'); if (!el) return;
+  const st = XSTATE[LANG] || {}, name = LANG === 'en' ? '英文' : '中文';
+  const tws = (LAST.x || {}).tweets || [];
+  const stuck = busy || XBUSY || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
+  const why = [];
+  if (STATUS === 'draft') why.push('这一期还没发布，先「发布这期」');
+  if (LAST.changes) why.push('本机有没推送的改动：发 X 用线上版本，先「推送改动」，约 2 分钟后同步再发');
+  if (STALE) why.push('线上版本已更新，先点「同步」');
+  if (st.posted) why.push(`${name} thread 已经发过了`);
+  if (!tws.length) why.push(`没有${name} thread 可发`);
+  const canPost = GH && !stuck && !why.length;
+  const lines = [];
+  if (st.posted) lines.push(`<div class="box ok">${name} thread 已发完（${st.count} 条${st.at ? ' · ' + esc(st.at) : ''}）：${st.urls.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' · ')}</div>`);
+  else if (st.partial) lines.push(`<div class="box warn">${name} thread 只发了 ${st.count}/${st.total} 条（${st.urls.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' · ')}）。再点「真发」会从第 ${st.count + 1} 条接着发。</div>`);
+  if (!GH) lines.push('<div class="box warn">gh 命令行没装或没登录：到 GitHub 的「发 X thread」表单手动运行。</div>');
+  if (XRESULT && XRESULT.date === DATE) lines.push(`<div class="box ${XRESULT.ok ? 'ok' : 'err'}">${esc(XRESULT.text)}${XRESULT.url ? `\n<a href="${esc(XRESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}</div>`);
+  el.innerHTML = `<div style="margin:0 0 14px">
+    <button class="btn" data-xpost="dry-run" ${!GH || stuck ? 'disabled' : ''} title="只在 GitHub 上列出将发的每一条和费用，不发，不花钱">演练（不发出）</button>
+    <button class="btn primary" data-xpost="post" ${canPost ? '' : 'disabled'}>真发到 X${tws.length ? `（约 $${xCost(tws).toFixed(2)}）` : ''}</button>
+    ${!canPost && why.length ? `<div class="ref" style="margin-top:6px">真发不可用：${esc(why.join('；'))}</div>` : ''}
+    ${lines.join('')}</div>`;
+}
+async function postX(mode){
+  if (XBUSY || busy || !DATE) return;
+  XBUSY = true; renderXPanel();
+  const keep = [$('state').textContent, $('state').className];
+  try {
+    if (!(await sync())) return;                  // 先把手上的改动存完，再按最新状态判断能不能发
+    renderXPanel();
+    const tws = (LAST.x || {}).tweets || [], st = XSTATE[LANG] || {}, name = LANG === 'en' ? '英文' : '中文';
+    if (mode === 'post') {
+      if (STATUS === 'draft' || LAST.changes || STALE || st.posted || !tws.length) return;
+      const lines = [`真发 ${DATE} 的${name} X thread？`, '',
+        `· 共 ${tws.length} 条，估算费用约 $${xCost(tws).toFixed(2)}（按 X 按量计费；以账户实际扣费为准）`,
+        '· 发的是线上（main）上的这一期，就是右边看到的内容',
+        ...(st.partial ? [`· 上次发到 ${st.count}/${st.total} 条，这次从第 ${st.count + 1} 条接着发`] : []),
+        '· 发出去就在 X 上公开了；删帖不退已扣的费用。'];
+      if (!confirm(lines.join('\n'))) return;
+    }
+    setState(mode === 'post' ? '触发发 X…' : '触发演练…');
+    try {
+      const j = await api('/api/issue/post-x', {date: DATE, lang: LANG, mode, confirm: DATE, base_blob: BLOB});
+      XRESULT = j.ok ? {ok: j.triggered, text: j.message, url: j.triggered ? j.actions_url : '', date: DATE}
+                     : {ok: false, text: j.error, date: DATE};
+    } catch (e) { XRESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
+    setState(keep[0], keep[1]);
+  } finally { XBUSY = false; renderXPanel(); }
 }
 $('xv').addEventListener('click', async (e) => {
+  const xp = e.target.closest('[data-xpost]');
+  if (xp) { postX(xp.dataset.xpost); return; }
   const b = e.target.closest('[data-copy]');
   if (!b) return;
   try { await navigator.clipboard.writeText(LAST.x.tweets[+b.dataset.copy].text); b.textContent = '已复制'; }
@@ -414,6 +469,7 @@ function renderMeta(){
   $('btnPush').disabled = blocked || !n;
   $('btnPush').textContent = STATUS === 'draft' ? '推送改动（不发布）' : '更新线上';
   $('btnDiscard').disabled = busy || !n;
+  renderXPanel();
 }
 
 // ── 期次 ──
@@ -433,7 +489,7 @@ async function loadIssue(date){
   setState('载入中…');
   const j = await api('/api/issue?date=' + encodeURIComponent(date));
   if (!j.ok) { setState(j.error, 'err'); return; }
-  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
+  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; XSTATE = j.x_state || {}; XRESULT = XRESULT && XRESULT.date === DATE ? XRESULT : null; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
   $('issue').value = DATE;
   render();
   await sync({full: true});

@@ -448,6 +448,71 @@ for url, want in [("https://github.com/hymanqiu/daily_ai.git", "hymanqiu/daily_a
         check("  Actions 链接指向 review.yml", DI.actions_url() == f"https://github.com/{want}/actions/workflows/review.yml")
 os.environ["DESK_REPO"] = WORK
 
+# ── 8b. 发 X：触发 post-x.yml ─────────────────────────────────
+print("8b. 发 X：只通过触发 post-x.yml 完成，真发有闸门")
+px = io.open(os.path.join(_ROOT, ".github", "workflows", "post-x.yml"), encoding="utf-8").read()
+inp = DI.post_x_inputs(D1, "zh", "post")
+check("三个输入名都是 post-x.yml 表单里有的", set(inp) == {"mode", "lang", "date"} and all(re.search(rf"^      {k}:", px, re.M) for k in inp))
+check("mode / lang 的取值都是表单里的选项", all(f"- '{v}'" in px for v in (*DI.X_MODES, *DI.X_LANGS)))
+check("工作流文件名与常量一致", DI.POST_X_WORKFLOW == "post-x.yml" and DI.actions_url(DI.POST_X_WORKFLOW) == "")
+ran.clear()
+okk, msg = DI.trigger_post_x(D1, "en", "dry-run", runner=runner)
+cmd = ran[0][0]
+check("调的是 gh workflow run post-x.yml --ref main，参数以列表传（不经 shell）",
+      okk and cmd[:6] == ["gh", "workflow", "run", "post-x.yml", "--ref", "main"] and "shell" not in ran[0][1], cmd)
+check("输入用 -f", cmd.count("-f") == 3 and {"mode=dry-run", "lang=en", f"date={D1}"} <= set(cmd) and "-F" not in cmd)
+check("gh 失败 / 没装 → (False, 人话)", DI.trigger_post_x(D1, "zh", "post", runner=lambda c, **k: R(1, b"HTTP 403"))
+      == (False, "触发工作流失败：HTTP 403") and DI.trigger_post_x(D1, "zh", "post", runner=missing)[0] is False)
+
+check("x_state：没发过", DI.x_state({}, "zh") == {"posted": False, "partial": False, "count": 0, "total": 0, "at": "", "urls": []})
+check("x_state：x_posted 不是字典也不崩", DI.x_state({"x_posted": "oops"}, "zh")["posted"] is False)
+done = DI.x_state({"x_posted": {"zh": {"ids": ["11", "22"], "total": 2, "done": True, "updated_at": "2026-10-05T19:00:00Z"}}}, "zh")
+check("x_state：发完 → 每条一个链接", done["posted"] and not done["partial"] and done["count"] == 2
+      and done["urls"] == ["https://x.com/i/web/status/11", "https://x.com/i/web/status/22"] and done["at"].startswith("2026"))
+part = DI.x_state({"x_posted": {"zh": {"ids": ["11"], "total": 7, "done": False}}}, "zh")
+check("x_state：发到一半 → partial，只算已发的", part["partial"] and not part["posted"] and part["count"] == 1 and part["total"] == 7)
+check("x_state：只认这个语言；id 不是纯数字的丢掉（不拼出奇怪的链接）",
+      not DI.x_state({"x_posted": {"zh": {"ids": ["1"], "done": True}}}, "en")["posted"]
+      and DI.x_state({"x_posted": {"zh": {"ids": ["1", "../x", "2\n"], "done": True}}}, "zh")["urls"] == ["https://x.com/i/web/status/1"])
+
+def set_draft(date, draft):
+    """把远端的一期改成草稿 / 已发布（前面的章节已经把 D2 发布了）。"""
+    other_push(lambda d: (d.update(status="draft"), d.pop("published_at", None)) if draft
+               else d.update(status="published", published_at="2026-10-02T20:00:00Z"), f"测试：{date} {'草稿' if draft else '已发布'}", date)
+xcalls = []
+def xtrig(date, lang, mode): xcalls.append((date, lang, mode)); return True, "stub"
+tip_x = remote_tip()
+XD = lambda **k: DI.post_x(D1, k.pop("lang", "zh"), k.pop("mode", "post"), trigger=xtrig, **k)
+blob_d1 = DI.read_base(D1)[1]
+set_draft(D2, True)
+check("演练：草稿期也能触发（它不发，也不花钱）", DI.post_x(D2, "zh", "dry-run", trigger=xtrig)["triggered"] and xcalls == [(D2, "zh", "dry-run")])
+xcalls.clear()
+check("真发：这一期还是草稿 → 拒绝，什么都没触发", raises(lambda: DI.post_x(D2, "zh", "post", trigger=xtrig), "草稿") and not xcalls)
+set_draft(D2, False)
+check("mode / lang 不合法 → 拒绝", raises(lambda: DI.post_x(D1, "zh", "yes", trigger=xtrig), "mode") and raises(lambda: DI.post_x(D1, "fr", "post", trigger=xtrig), "lang")
+      and raises(lambda: DI.post_x("../x", "zh", "post", trigger=xtrig), "日期") and not xcalls)
+check("真发：你看过的版本不是线上现在的 → 拒绝，要先同步", raises(lambda: XD(expect_blob="0" * 40), "同步") and not xcalls)
+dr = DI.make_draft(DI.read_base(D1)[0], blob_d1, {"set": {"headline": "本机还没推送的标题"}}); DI.save_draft(D1, dr)
+check("真发：本机有没推送的改动 → 拒绝（发出去的会和你看到的不一样）", raises(lambda: XD(expect_blob=blob_d1), "没推送") and not xcalls)
+DI.clear_draft(D1)
+r = XD(expect_blob=blob_d1)
+check("真发：已发布、没本机改动 → 触发 post / zh", r["triggered"] and xcalls == [(D1, "zh", "post")] and "同步" in r["message"], r)
+xcalls.clear()
+no_en = lambda d: [d.pop("headline_en", None), d.pop("headline_en", None)]
+other_push(lambda d: d.update(x_posted={"zh": {"ids": ["11", "22"], "total": 2, "done": True, "updated_at": "2026-10-05T19:00:00Z"}}), "已发 zh", D1)
+check("真发：这个语言已经发完 → 拒绝", raises(lambda: XD(), "已经发过") and not xcalls)
+check("  另一种语言不受影响", DI.read_base(D1)[0].get("headline_en") and XD(lang="en")["triggered"] and xcalls == [(D1, "en", "post")])
+xcalls.clear()
+other_push(lambda d: d.update(x_posted={"zh": {"ids": ["11"], "total": 7, "done": False}}), "只发了一条", D1)
+check("真发：发到一半 → 允许（工作流从断点接着发）", XD()["triggered"] and xcalls == [(D1, "zh", "post")])
+xcalls.clear()
+other_push(lambda d: d.pop("headline_en", None), "去掉英文", D1)
+check("真发英文：这一期没有英文版 → 拒绝", raises(lambda: XD(lang="en"), "没有英文版") and not xcalls)
+r = DI.post_x(D1, "zh", "post", trigger=lambda *a: (False, "触发工作流失败：HTTP 403"))
+check("gh 触发失败 → triggered False，并告诉怎么手动补", r["triggered"] is False and "手动" in r["message"] and "post" in r["message"] and D1 in r["message"], r)
+check("以上都没动远端的发帖记录之外的东西（本机检出也没动）", work_untouched())
+other_push(lambda d: [d.pop("x_posted", None), d.update(headline_en=old_issue.get("headline_en", "H"))], "还原", D1)
+
 # ── 9. 预览 ────────────────────────────────────────────────────
 print("9. 预览：与正式网页同一个渲染函数")
 base8, blob8, _ = DI.read_base(D2)
@@ -533,6 +598,34 @@ check("推到了（临时）远端", remote_digest()["headline"] == "接口改�
 req("POST", "/api/issue/draft", {"date": D2, "set": {"subhead": "要丢掉的副标题"}}, cookie=COOKIE)
 st, _, _, _ = req("POST", "/api/issue/discard", {"date": D2}, cookie=COOKIE)
 check("丢弃本机改动", st == 200 and DI.load_draft(D2) is None)
+# 发 X 的接口：要登录；演练直接触发；真发要确认 + 预览过的版本
+xhttp = []
+DI.trigger_post_x = lambda date, lang, mode, runner=None: (xhttp.append((date, lang, mode)), (True, "stub"))[1]
+for body in ({"date": D1, "lang": "zh", "mode": "dry-run"}, {"date": D1, "lang": "zh", "mode": "post", "confirm": D1}):
+    check(f"发 X 未登录 → 401（{body['mode']}）", req("POST", "/api/issue/post-x", body)[0] == 401)
+check("未登录没触发任何东西", not xhttp)
+blob_d1 = DI.read_base(D1)[1]
+st, _, _, j = req("GET", f"/api/issue?date={D1}", cookie=COOKIE)
+check("取一期：带发帖记录（两种语言）", st == 200 and set(j["x_state"]) == {"zh", "en"} and j["x_state"]["zh"]["posted"] is False)
+st, _, _, j = req("POST", "/api/issue/post-x", {"date": D1, "lang": "zh", "mode": "dry-run"}, cookie=COOKIE)
+check("演练不需要确认 → 触发 dry-run", st == 200 and j["triggered"] and xhttp == [(D1, "zh", "dry-run")], j)
+xhttp.clear()
+for body in ({"date": D1, "lang": "zh", "mode": "post", "base_blob": blob_d1}, {"date": D1, "lang": "zh", "mode": "post", "confirm": "yes", "base_blob": blob_d1},
+             {"date": D1, "lang": "zh", "mode": "post", "confirm": D2, "base_blob": blob_d1}):
+    st, _, _, j = req("POST", "/api/issue/post-x", body, cookie=COOKIE)
+    check(f"真发没带对确认（{body.get('confirm')!r}）→ 400", st == 400 and "确认" in j["error"])
+for bb in (None, "", "abc", 123):
+    st, _, _, j = req("POST", "/api/issue/post-x", {"date": D1, "lang": "zh", "mode": "post", "confirm": D1, "base_blob": bb}, cookie=COOKIE)
+    check(f"真发没带看过的版本（{bb!r}）→ 400", st == 400 and "base_blob" in j["error"])
+st, _, _, j = req("POST", "/api/issue/post-x", {"date": D1, "lang": "zh", "mode": "yes", "confirm": D1, "base_blob": blob_d1}, cookie=COOKIE)
+check("mode 不合法 → 400", st == 400 and "mode" in j["error"])
+set_draft(D2, True); DI.fetch()
+st, _, _, j = req("POST", "/api/issue/post-x", {"date": D2, "lang": "zh", "mode": "post", "confirm": D2, "base_blob": DI.read_base(D2)[1]}, cookie=COOKIE)
+check("真发草稿期 → 400", st == 400 and "草稿" in j["error"])
+set_draft(D2, False)
+check("以上都没触发", not xhttp)
+st, _, _, j = req("POST", "/api/issue/post-x", {"date": D1, "lang": "zh", "mode": "post", "confirm": D1, "base_blob": blob_d1}, cookie=COOKIE)
+check("确认齐全 → 触发 post", st == 200 and j["triggered"] and xhttp == [(D1, "zh", "post")], (st, j))
 server.shutdown(); server.server_close()
 
 # ── 11. 页面 / 仓库 / 文档 ─────────────────────────────────────
@@ -549,6 +642,14 @@ check("预览里只留 http(s) 链接（白名单）；表单里的「原文」�
 check("推送带上预览过的版本", "base_blob: BLOB" in H and "BLOB = j.blob" in H)
 push_js = H[H.index("async function push(publish){"):H.index("async function discard(){")]
 check("推送一开始就占住（连点不会发两次）", push_js.index("busy = true") < push_js.index("await sync()") < push_js.index("confirm("))
+xpage_js = H[H.index("async function postX(mode){"):H.index("function setView(v){")]
+check("发 X：调 /api/issue/post-x，真发带确认和看过的版本", "/api/issue/post-x" in H and "confirm: DATE" in xpage_js and "base_blob: BLOB" in xpage_js)
+check("发 X：真发前弹确认框，写明费用、公开、不退费", "confirm(" in xpage_js and "估算费用" in xpage_js and "公开" in xpage_js and "不退" in xpage_js)
+check("发 X：一开始就占住（连点不会触发两次）", xpage_js.index("XBUSY = true") < xpage_js.index("await sync()") < xpage_js.index("confirm("))
+check("发 X：草稿 / 有本机改动 / 版本过期 / 已发过时真发按钮不可用", "const canPost = GH && !stuck && !why.length;" in H
+      and all(t in H for t in ("这一期还没发布", "本机有没推送的改动", "线上版本已更新", "已经发过了")))
+check("发 X：演练按钮不受这些限制，真发按钮单独判断", 'data-xpost="dry-run"' in H and "${canPost ? '' : 'disabled'}" in H)
+check("发 X：发过的每一条给链接，发到一半会说从哪条接着发", "st.urls.map" in H and "接着发" in H)
 check("版本过期 / 有没存上的字段 / 有冲突时按钮不可用", "const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;" in H)
 check("换一期前改动没存上会先问", "仍要继续吗" in H and "if (timer || UNSAVED)" in H)
 check("换了一期之后才回来的保存结果不采用", "if (date !== DATE) return false;" in H)

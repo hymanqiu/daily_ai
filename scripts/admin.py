@@ -390,6 +390,7 @@ class Handler(BaseHTTPRequestHandler):
         draft = desk_issues.load_draft(date)
         return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
                 "links": desk_issues.links(date, base),
+                "x_state": {l: desk_issues.x_state(base, l) for l in desk_issues.X_LANGS},
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
@@ -434,6 +435,24 @@ class Handler(BaseHTTPRequestHandler):
         with _WRITE_LOCK:
             result = desk_issues.push_issue(date, publish=publish, expect_blob=expect)
         print(f"   📤 {datetime.now():%H:%M:%S} {date}：{result['message']}")
+        return dict(result, ok=True)
+
+    def _post_x(self, payload):
+        """触发「发 X thread」工作流：演练随便点；真发要确认（confirm 等于日期）并带上预览过的线上版本。"""
+        date = desk_issues.check_date(payload.get("date"))
+        mode = payload.get("mode")
+        if mode not in desk_issues.X_MODES:
+            raise desk_issues.DeskError("mode 只能是 dry-run 或 post")
+        expect = None
+        if mode == "post":
+            if payload.get("confirm") != date:      # 前端弹过确认框才会带上；防止误触和脚本误调
+                raise desk_issues.DeskError("真发需要确认（confirm 应等于日期）")
+            expect = payload.get("base_blob")       # 页面上看过的那个线上版本；变了就不发
+            if not (isinstance(expect, str) and len(expect) == 40):
+                raise desk_issues.DeskError("真发需要带上你看过的版本（base_blob）")
+        with _WRITE_LOCK:
+            result = desk_issues.post_x(date, payload.get("lang"), mode, expect_blob=expect)
+        print(f"   🐦 {datetime.now():%H:%M:%S} {date}：{mode} {payload.get('lang')}：{result['message']}")
         return dict(result, ok=True)
 
     def _read_json_body(self):
@@ -505,6 +524,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True})
             elif path == "/api/issue/push":
                 self._send_json(200, self._push_issue(self._read_json_body()))
+            elif path == "/api/issue/post-x":
+                self._send_json(200, self._post_x(self._read_json_body()))
             elif path in ("/api/commit", "/api/push"):
                 with _WRITE_LOCK:  # 串行化 git 操作，避免并发撞 index.lock
                     ok, out = git_sync(push=(path == "/api/push"))
