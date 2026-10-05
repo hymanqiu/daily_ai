@@ -39,6 +39,7 @@ def run(argv, env, responder):
         def __exit__(self, *a): return False
     def fake(req, timeout=30):
         sent.append({"method": req.get_method(), "url": req.full_url, "auth": req.headers.get("Authorization"),
+                     "live": req.get_header("X-buttondown-live-dangerously"),
                      "body": json.loads(req.data.decode()) if req.data else None})
         out = responder(req)
         if isinstance(out, Exception): raise out
@@ -71,6 +72,7 @@ print("2. 建草稿 / 群发")
 p = digest_file(dict(BASE, status="published"))
 code, out, err, sent = run([p], {"BUTTONDOWN_API_KEY": KEY, "SITE_BASE_URL": "https://neuronxlab.com"}, OK)
 b = sent[0]["body"]
+check("建草稿不带「真的要发」的确认头", sent[0]["live"] is None)
 check("默认模式是 draft：只建草稿不群发", code == 0 and len(sent) == 1 and b["status"] == "draft" and "未发出" in out)
 check("主题 = 栏目名 · 日期 · 标题", b["subject"].startswith("一手 AI 日报 · 10月2日 · ") and "<" not in b["subject"])
 check("正文是 <body> 内的片段（不带 html/head），并声明 plaintext 模式", b["body"].startswith("<!-- buttondown-editor-mode: plaintext -->") and "<html" not in b["body"].lower()
@@ -79,7 +81,9 @@ check("正文带全文链接（新域名）", "https://neuronxlab.com/digests/di
 code, out, err, sent = run([p, "--mode", "send"], {"BUTTONDOWN_API_KEY": KEY}, OK)
 check("--mode send → status=about_to_send", code == 0 and sent[0]["body"]["status"] == "about_to_send" and "群发" in out)
 code, out, err, sent = run([p], {"BUTTONDOWN_API_KEY": KEY, "BUTTONDOWN_MODE": "send"}, OK)
-check("BUTTONDOWN_MODE=send 等价", sent[0]["body"]["status"] == "about_to_send")
+check("--mode send 带上 X-Buttondown-Live-Dangerously（不带的话 Buttondown 回 400，邮件根本发不出去）", sent[0]["live"] == "true")
+code, out, err, sent = run([p], {"BUTTONDOWN_API_KEY": KEY, "BUTTONDOWN_MODE": "send"}, OK)
+check("BUTTONDOWN_MODE=send 等价", sent[0]["body"]["status"] == "about_to_send" and sent[0]["live"] == "true")
 code, out, err, sent = run([p], {"BUTTONDOWN_API_KEY": KEY, "BUTTONDOWN_MODE": ""}, OK)
 check("变量没设（空）→ 回落 draft", sent[0]["body"]["status"] == "draft")
 code, out, err, sent = run([p, "--mode", "blast"], {"BUTTONDOWN_API_KEY": KEY}, OK)

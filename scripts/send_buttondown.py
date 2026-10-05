@@ -42,12 +42,16 @@ MODES = ("check", "draft", "send")
 STATUS = {"draft": "draft", "send": "about_to_send"}
 
 
-def call(method, path, key, payload=None, timeout=30):
-    """调 Buttondown 接口 → (HTTP 状态码, 解析后的 JSON 或原始文本)。网络错误抛 OSError。"""
+def call(method, path, key, payload=None, timeout=30, live=False):
+    """调 Buttondown 接口 → (HTTP 状态码, 解析后的 JSON 或原始文本)。网络错误抛 OSError。
+    live=True：带上 X-Buttondown-Live-Dangerously 头。Buttondown 要求用接口直接群发（status=about_to_send）时
+    带这个头表示「我知道这会真的发出去」，不带就回 400；建草稿不需要，所以只在 send 模式带。"""
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(API + path, data=data, method=method, headers={
-        "Authorization": f"Token {key}", "Content-Type": "application/json", "Accept": "application/json",
-        "User-Agent": "neuronx-daily/1.0"})
+    headers = {"Authorization": f"Token {key}", "Content-Type": "application/json", "Accept": "application/json",
+               "User-Agent": "neuronx-daily/1.0"}
+    if live:
+        headers["X-Buttondown-Live-Dangerously"] = "true"
+    req = urllib.request.Request(API + path, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             code, body = r.status, r.read().decode("utf-8", errors="replace")
@@ -129,7 +133,7 @@ def main():
             return 1
         subject = email_subject(digest)
         code, body = call("POST", "/emails", key, {"subject": subject, "body": email_body(digest, (os.environ.get("SITE_BASE_URL") or "").strip()),
-                                                   "status": STATUS[args.mode]})
+                                                   "status": STATUS[args.mode]}, live=(args.mode == "send"))
     except OSError as e:
         print(f"连不上 Buttondown：{e}", file=sys.stderr)
         return 1
