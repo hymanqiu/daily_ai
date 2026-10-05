@@ -73,7 +73,7 @@ def week_key(d):
 
 
 def default_week(today):
-    """周日 = 刚过完的这一周（日报 18:00 已出，周刊在它之后）；其他天 = 上一个完整周。"""
+    """周日 = 刚过完的这一周（日报 18:30 已出，周刊在它之后）；其他天 = 上一个完整周。"""
     return week_key(today if today.isoweekday() == 7 else today - datetime.timedelta(days=today.isoweekday()))
 
 
