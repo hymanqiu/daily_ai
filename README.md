@@ -1,4 +1,4 @@
-# AI内参日报 · daily_ai
+# 一手 AI 日报 · daily_ai
 
 把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）、**订阅简报**
 （AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）与
@@ -84,12 +84,13 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |
 | `assets/neuron_accent.png` | 从横幅裁出的神经元配图，黑白封面右侧点缀（黑底无缝融合）|
-| `templates/cover_branded.html` | **NeuronX 黑白封面模板**：标题为主角 + 日期 + NeuronX 报头 + 神经元配图 + THINK·BUILD·EVOLVE（`build_wechat.py` 截成 wide/square）|
+| `templates/cover_branded.html` | **NeuronX 黑白封面模板**：标题为主角 + 日期 + NeuronX 报头 + 神经元配图 + FIRST-HAND SIGNAL · LESS ANXIETY（`build_wechat.py` 截成 wide/square）|
 | `templates/card_wechat.html` | 备用封面卡片（无 `assets/neuron_accent.png` 时回退用）|
 | `.github/workflows/review.yml` | **审核与发布的填表入口**（Actions 页面 / GitHub 手机 App）：改「我的判断」+ 选「发布这期」→ `set_take.py` / `publish_issue.py` 改 JSON → 重建网页 / 微信图文 / X thread 并部署；只在本次刚发布时发读者邮件 |
 | `.github/workflows/weekly.yml` | 周刊：周一早上自动生成上一周的草稿并提醒；手动 `publish` 发布（归档 / RSS / 邮件 / 订阅者），`republish` 只重建 |
 | `.github/workflows/post-x.yml` | 手动：演练 / 真发某一期的 X thread（中文或英文），发完把每条 id 记回 digest |
 | `.github/workflows/subscribers.yml` | 手动：检查 Buttondown 接口 / 给某一期建草稿 / 补发给订阅者 |
+| `.github/workflows/email-only.yml` | 手动：只发邮件（给作者那一份），不动网站 |
 | `.github/workflows/republish.yml` | 备用入口：已在 GitHub 上手改过 digest JSON 时，**不重新生成**，只重建网页 / 微信图文 / X thread 并部署 |
 | `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成**草稿**（日报+微信素材+部署 + 给作者发审核提醒 + 失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频/视频暂停）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`；整站允许收录，仅 `/wechat/` 复制页带 noindex）|
@@ -178,7 +179,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 1436 项，全离线，约十几秒
+python tests/run_all.py          # 1466 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。

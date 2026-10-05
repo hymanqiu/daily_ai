@@ -1,9 +1,9 @@
 ---
 name: daily-ai
-description: AI内参日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）、订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）与 YouTube 频道订阅（官方 Atom feed + best-effort 字幕）三路素材合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版）。口播音频当前暂停（用户明确要求时才做）。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
+description: 一手 AI 日报 —— 把 follow-builders feed（顶尖 builder 的 X 动态 / AI 播客 / 工程博客）、订阅简报（AINews、Latent Space、Peter Yang、AI Valley，直接从 RSS/网页抓取；Every 走 Gmail）与 YouTube 频道订阅（官方 Atom feed + best-effort 字幕）三路素材合并，按专题归类、通俗改写成一份杂志风日报（网页出中英双语两版）。口播音频当前暂停（用户明确要求时才做）。用户说「来一期 AI 日报 / 今天 AI 圈有什么 / 跑 daily-ai / /ai每日」时触发。
 ---
 
-# AI内参日报 · 编排手册（/daily-ai）
+# 一手 AI 日报 · 编排手册（/daily-ai）
 
 你是这个项目的编排者。每次触发时，按下面的步骤把**三路素材**做成**一份专题日报（中英双语网页）**（口播当前暂停，见 Step 4），
 收进归档网站。设计理念沿用 daily-stock：**锁死设计与规则，只换当日内容**；脚本负责确定性的渲染/合成，
