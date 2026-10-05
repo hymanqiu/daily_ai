@@ -471,6 +471,10 @@ check("x_state：发完 → 每条一个链接", done["posted"] and not done["pa
       and done["urls"] == ["https://x.com/i/web/status/11", "https://x.com/i/web/status/22"] and done["at"].startswith("2026"))
 part = DI.x_state({"x_posted": {"zh": {"ids": ["11"], "total": 7, "done": False}}}, "zh")
 check("x_state：发到一半 → partial，只算已发的", part["partial"] and not part["posted"] and part["count"] == 1 and part["total"] == 7)
+check("x_state：ids 不是列表 / total 乱填 → 不崩、不拼出奇怪的链接",
+      DI.x_state({"x_posted": {"zh": {"ids": "12345", "done": True}}}, "zh")["urls"] == []
+      and DI.x_state({"x_posted": {"zh": {"ids": ["1", "2"], "total": "abc", "done": False}}}, "zh")["total"] == 2
+      and DI.x_state({"x_posted": {"zh": {"ids": ["1", "2"], "total": 1, "done": False}}}, "zh")["total"] == 2)
 check("x_state：只认这个语言；id 不是纯数字的丢掉（不拼出奇怪的链接）",
       not DI.x_state({"x_posted": {"zh": {"ids": ["1"], "done": True}}}, "en")["posted"]
       and DI.x_state({"x_posted": {"zh": {"ids": ["1", "../x", "2\n"], "done": True}}}, "zh")["urls"] == ["https://x.com/i/web/status/1"])
@@ -644,11 +648,12 @@ push_js = H[H.index("async function push(publish){"):H.index("async function dis
 check("推送一开始就占住（连点不会发两次）", push_js.index("busy = true") < push_js.index("await sync()") < push_js.index("confirm("))
 xpage_js = H[H.index("async function postX(mode){"):H.index("function setView(v){")]
 check("发 X：调 /api/issue/post-x，真发带确认和看过的版本", "/api/issue/post-x" in H and "confirm: DATE" in xpage_js and "base_blob: BLOB" in xpage_js)
-check("发 X：真发前弹确认框，写明费用、公开、不退费", "confirm(" in xpage_js and "估算费用" in xpage_js and "公开" in xpage_js and "不退" in xpage_js)
+check("发 X：真发前弹确认框，写明费用、公开、不退费、链接域名以仓库为准", "confirm(" in xpage_js and "估算费用" in xpage_js and "公开" in xpage_js and "不退" in xpage_js and "SITE_BASE_URL" in xpage_js)
 check("发 X：一开始就占住（连点不会触发两次）", xpage_js.index("XBUSY = true") < xpage_js.index("await sync()") < xpage_js.index("confirm("))
 check("发 X：草稿 / 有本机改动 / 版本过期 / 已发过时真发按钮不可用", "const canPost = GH && !stuck && !why.length;" in H
       and all(t in H for t in ("这一期还没发布", "本机有没推送的改动", "线上版本已更新", "已经发过了")))
 check("发 X：演练按钮不受这些限制，真发按钮单独判断", 'data-xpost="dry-run"' in H and "${canPost ? '' : 'disabled'}" in H)
+check("发 X：上一次触发的结果只在同一期、同一语言下显示，同步或重新点时清掉", "XRESULT.date === DATE && XRESULT.lang === LANG" in H and "XRESULT = null; renderXPanel();" in H and "RESULT = null; XRESULT = null;" in H)
 check("发 X：发过的每一条给链接，发到一半会说从哪条接着发", "st.urls.map" in H and "接着发" in H)
 check("版本过期 / 有没存上的字段 / 有冲突时按钮不可用", "const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;" in H)
 check("换一期前改动没存上会先问", "仍要继续吗" in H and "if (timer || UNSAVED)" in H)

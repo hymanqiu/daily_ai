@@ -362,7 +362,7 @@ function renderXPanel(){
   if (st.posted) lines.push(`<div class="box ok">${name} thread 已发完（${st.count} 条${st.at ? ' · ' + esc(st.at) : ''}）：${st.urls.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' · ')}</div>`);
   else if (st.partial) lines.push(`<div class="box warn">${name} thread 只发了 ${st.count}/${st.total} 条（${st.urls.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' · ')}）。再点「真发」会从第 ${st.count + 1} 条接着发。</div>`);
   if (!GH) lines.push('<div class="box warn">gh 命令行没装或没登录：到 GitHub 的「发 X thread」表单手动运行。</div>');
-  if (XRESULT && XRESULT.date === DATE) lines.push(`<div class="box ${XRESULT.ok ? 'ok' : 'err'}">${esc(XRESULT.text)}${XRESULT.url ? `\n<a href="${esc(XRESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}</div>`);
+  if (XRESULT && XRESULT.date === DATE && XRESULT.lang === LANG) lines.push(`<div class="box ${XRESULT.ok ? 'ok' : 'err'}">${esc(XRESULT.text)}${XRESULT.url ? `\n<a href="${esc(XRESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}</div>`);
   el.innerHTML = `<div style="margin:0 0 14px">
     <button class="btn" data-xpost="dry-run" ${!GH || stuck ? 'disabled' : ''} title="只在 GitHub 上列出将发的每一条和费用，不发，不花钱">演练（不发出）</button>
     <button class="btn primary" data-xpost="post" ${canPost ? '' : 'disabled'}>真发到 X${tws.length ? `（约 $${xCost(tws).toFixed(2)}）` : ''}</button>
@@ -371,17 +371,20 @@ function renderXPanel(){
 }
 async function postX(mode){
   if (XBUSY || busy || !DATE) return;
-  XBUSY = true; renderXPanel();
+  XBUSY = true; XRESULT = null; renderXPanel();
   const keep = [$('state').textContent, $('state').className];
   try {
     if (!(await sync())) return;                  // 先把手上的改动存完，再按最新状态判断能不能发
     renderXPanel();
     const tws = (LAST.x || {}).tweets || [], st = XSTATE[LANG] || {}, name = LANG === 'en' ? '英文' : '中文';
     if (mode === 'post') {
-      if (STATUS === 'draft' || LAST.changes || STALE || st.posted || !tws.length) return;
+      if (STATUS === 'draft' || LAST.changes || STALE || st.posted || !tws.length) {
+        XRESULT = {ok: false, text: '现在的状态已经不能真发了（见上方「真发不可用」），没有触发。', date: DATE, lang: LANG};
+        return;
+      }
       const lines = [`真发 ${DATE} 的${name} X thread？`, '',
         `· 共 ${tws.length} 条，估算费用约 $${xCost(tws).toFixed(2)}（按 X 按量计费；以账户实际扣费为准）`,
-        '· 发的是线上（main）上的这一期，就是右边看到的内容',
+        '· 发的是线上（main）上的这一期，内容与右边一致；只有末条链接的域名以仓库里的 SITE_BASE_URL 为准',
         ...(st.partial ? [`· 上次发到 ${st.count}/${st.total} 条，这次从第 ${st.count + 1} 条接着发`] : []),
         '· 发出去就在 X 上公开了；删帖不退已扣的费用。'];
       if (!confirm(lines.join('\n'))) return;
@@ -389,9 +392,9 @@ async function postX(mode){
     setState(mode === 'post' ? '触发发 X…' : '触发演练…');
     try {
       const j = await api('/api/issue/post-x', {date: DATE, lang: LANG, mode, confirm: DATE, base_blob: BLOB});
-      XRESULT = j.ok ? {ok: j.triggered, text: j.message, url: j.triggered ? j.actions_url : '', date: DATE}
-                     : {ok: false, text: j.error, date: DATE};
-    } catch (e) { XRESULT = {ok: false, text: '请求出错：' + e, date: DATE}; }
+      XRESULT = j.ok ? {ok: j.triggered, text: j.message, url: j.triggered ? j.actions_url : '', date: DATE, lang: LANG}
+                     : {ok: false, text: j.error, date: DATE, lang: LANG};
+    } catch (e) { XRESULT = {ok: false, text: '请求出错：' + e, date: DATE, lang: LANG}; }
     setState(keep[0], keep[1]);
   } finally { XBUSY = false; renderXPanel(); }
 }
@@ -545,7 +548,7 @@ async function discard(){
 // sync=true：先从 GitHub 取最新版本
 async function boot(sync, keep){
   setState(sync ? '同步中…' : '载入中…');
-  if (sync) RESULT = null;                       // 手动同步 = 重新开始，上一次推送的结果提示不再留着
+  if (sync) { RESULT = null; XRESULT = null; }                       // 手动同步 = 重新开始，上一次推送的结果提示不再留着
   $('btnSync').disabled = true;
   try {
     const j = await api('/api/issues' + (sync ? '?sync=1' : ''));

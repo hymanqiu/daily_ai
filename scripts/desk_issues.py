@@ -645,9 +645,13 @@ def x_state(digest, lang):
     st = (digest.get("x_posted") or {}).get(lang) if isinstance(digest.get("x_posted"), dict) else None
     if not isinstance(st, dict) or not st.get("ids"):
         return {"posted": False, "partial": False, "count": 0, "total": 0, "at": "", "urls": []}
-    ids = [str(i) for i in st["ids"] if re.fullmatch(r"\d{1,25}", str(i))]
+    raw_ids = st["ids"] if isinstance(st["ids"], list) else []
+    ids = [str(i) for i in raw_ids if re.fullmatch(r"\d{1,25}", str(i))]
+    if not ids:
+        return {"posted": False, "partial": False, "count": 0, "total": 0, "at": "", "urls": []}
     done = bool(st.get("done"))
-    return {"posted": done, "partial": not done, "count": len(ids), "total": int(st.get("total") or len(ids)),
+    total = st.get("total") if isinstance(st.get("total"), int) and st.get("total") >= len(ids) else len(ids)
+    return {"posted": done, "partial": not done, "count": len(ids), "total": total,
             "at": str(st.get("updated_at") or ""), "urls": [f"https://x.com/i/web/status/{i}" for i in ids]}
 
 
