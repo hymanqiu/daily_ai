@@ -26,6 +26,8 @@ os.environ["DESK_REPO"] = WORK
 os.environ["DESK_DIR"] = os.path.join(_TMP, "desk")
 os.environ["DESK_AUTH_FILE"] = os.path.join(_TMP, "admin_auth.json")
 os.environ["SITE_DIR"] = os.path.join(_TMP, "site")
+os.environ["DESK_ENV_FILE"] = os.path.join(_TMP, "test.env")     # 不读真实的 .env
+os.environ.pop("SITE_BASE_URL", None); os.environ.pop("SUBSCRIBE_URL", None)
 os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
 
 import desk_issues as DI
@@ -516,6 +518,24 @@ r = DI.post_x(D1, "zh", "post", trigger=lambda *a: (False, "触发工作流失�
 check("gh 触发失败 → triggered False，并告诉怎么手动补", r["triggered"] is False and "手动" in r["message"] and "post" in r["message"] and D1 in r["message"], r)
 check("以上都没动远端的发帖记录之外的东西（本机检出也没动）", work_untouched())
 other_push(lambda d: [d.pop("x_posted", None), d.update(headline_en=old_issue.get("headline_en", "H"))], "还原", D1)
+
+# ── 8c. 站点地址：环境变量 > .env > 品牌域名（预览要和 CI 里真发的 thread 一致） ──
+print("8c. SITE_BASE_URL 的来源")
+import brand
+check("都没设 → 品牌域名", DI.site_base() == f"https://{brand.DOMAIN}")
+io.open(os.environ["DESK_ENV_FILE"], "w", encoding="utf-8").write('# 注释\nexport SITE_BASE_URL="https://yishou.example.test/"\nSUBSCRIBE_URL=https://sub.example.test/x\nOPENAI_API_KEY=sk-not-real\n')
+check(".env 里的 SITE_BASE_URL 生效（去引号、去末尾斜杠）", DI.site_base() == "https://yishou.example.test")
+os.environ["SITE_BASE_URL"] = "https://env.example.test"
+check("环境变量优先于 .env", DI.site_base() == "https://env.example.test")
+os.environ["SITE_BASE_URL"] = "   "
+check("环境变量是空白 → 回落到 .env", DI.site_base() == "https://yishou.example.test")
+os.environ.pop("SITE_BASE_URL")
+xt = DI.x_thread(DI.read_base(D1)[0], "zh")
+check("X thread 预览用 .env 的站点地址和订阅页", xt["tweets"][-1]["text"].count("https://yishou.example.test/") >= 1
+      and any("https://sub.example.test/x" in t["text"] for t in xt["tweets"]), xt["tweets"][-1])
+check("links() 也用它", DI.links(D1, DI.read_base(D1)[0])["page"].startswith("https://yishou.example.test/digests/"))
+os.remove(os.environ["DESK_ENV_FILE"])
+check(".env 不存在 → 不崩，回落到品牌域名", DI.site_base() == f"https://{brand.DOMAIN}" and DI.env_value("SUBSCRIBE_URL") == "")
 
 # ── 9. 预览 ────────────────────────────────────────────────────
 print("9. 预览：与正式网页同一个渲染函数")

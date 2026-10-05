@@ -490,10 +490,17 @@ def apply_draft(base, draft):
     return digest, entries, notes
 
 
+def env_value(name):
+    """环境变量优先，其次仓库根目录的 .env（已被 git 忽略；与「翻译成英文」读密钥是同一个文件）。都没有 → ''。"""
+    import desk_translate               # 放在函数里：desk_translate 反过来要 import 本模块
+    return (os.environ.get(name) or "").strip() or (desk_translate.read_env_file().get(name) or "").strip()
+
+
 def site_base():
-    """正式站点的地址：环境变量 SITE_BASE_URL，没设就用品牌域名。"""
+    """正式站点的地址：SITE_BASE_URL（环境变量或 .env，和 CI 里的同名密钥保持一致，预览才与真发的 thread 一样），
+    都没设就用品牌域名。"""
     import brand
-    return (os.environ.get("SITE_BASE_URL") or f"https://{brand.DOMAIN}").strip().rstrip("/")
+    return (env_value("SITE_BASE_URL") or f"https://{brand.DOMAIN}").rstrip("/")
 
 
 def links(date, digest):
@@ -513,7 +520,7 @@ def x_thread(digest, lang="zh"):
     if lang == "en" and not str(digest.get("headline_en") or "").strip():
         return {"tweets": [], "warns": ["这一期没有英文版，没有英文 thread。"], "cover": ""}
     try:
-        tweets, warns = BX.build_thread(digest, site_base(), (os.environ.get("SUBSCRIBE_URL") or "").strip(), lang)
+        tweets, warns = BX.build_thread(digest, site_base(), env_value("SUBSCRIBE_URL"), lang)
     except Exception as e:  # noqa: BLE001  thread 只是辅助视图，出错不该拖垮保存
         return {"tweets": [], "warns": [f"生成 X thread 出错：{e}"], "cover": ""}
     cover = (digest.get("wechat") or {}).get("cover_wide") if isinstance(digest.get("wechat"), dict) else ""
