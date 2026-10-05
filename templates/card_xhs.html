@@ -3,7 +3,7 @@
   小红书图文卡片模板（黑白 NeuronX 风格，3:4 竖版 1080×1440；被 build_xhs.py 用 Playwright 截图）
   Python 注入的占位符（花括号占位符不要写进这段注释，否则会被一并替换）：
     KIND（cover|theme|take|outro）、NEURON（神经元配图 data URI，可为空）、BRAND、SUB、
-    BODY（正文 HTML，Python 预先转义好）、PAGE（页码）、FOOT（底部小字）
+    BODY（正文 HTML，Python 预先转义好）、PAGE（页码）、FOOT（底部小字；最后一页为空，整条底栏隐藏）
   不放域名 / 链接：小红书对站外引流限流，卡片里只留品牌名。
 -->
 <html lang="zh-CN" data-kind="{{KIND}}">
@@ -28,6 +28,7 @@
   .sub{font-weight:700;color:#8c8c8c;letter-spacing:.2em;font-size:24px;margin-top:12px}
   .page{font-family:"Spline Sans Mono",monospace;font-weight:700;color:#8c8c8c;font-size:26px;padding-top:10px}
   .body{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .foot:empty{display:none}
   .foot{position:relative;z-index:2;font-weight:600;color:#6f6f6f;font-size:22px;letter-spacing:.14em;
     border-top:2px solid #262626;padding-top:22px}
 

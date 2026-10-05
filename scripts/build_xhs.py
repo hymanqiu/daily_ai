@@ -46,6 +46,9 @@ MAX_ITEMS_PER_CARD = 3
 TAKE_LONG = 90            # 判断超过这么多字，卡片缩一档字号
 TAKE_XLONG = 150          # 再缩一档
 
+# 小红书合集的名字（和 brand.PRODUCT_ZH 一致，改名只改 brand.py）：正文结尾引导读者订阅它
+COLLECTION_ZH = B.PRODUCT_ZH
+
 BASE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯", "AI工具"]
 MAX_TAGS = 8
 
@@ -119,7 +122,7 @@ def build_body(digest):
     take = approved_take(digest, "zh")
     if take:
         lines += ["", f"💬 我的判断：{take}"]
-    lines += ["", f"每天一手 AI 信息，不必每条都追。关注 {B.BRAND_ZH}，{B.TAGLINE_ZH}。",
+    lines += ["", f"{B.TAGLINE_ZH}。点合集「{COLLECTION_ZH}」订阅，每天更新，不错过。",
               "内容为公开信息梳理，不构成投资或使用建议。"]
     body = "\n".join(lines).lstrip("\n")
     # 话题标签是发布时接在正文末尾的，也占字数
@@ -170,8 +173,8 @@ def take_body(text):
 
 
 def outro_body():
-    return (f'<div class="title">每天一手 AI 信息</div>'
-            f'<div class="lead">{esc(B.TAGLINE_ZH)}。<br>关注 {esc(B.BRAND_ZH)}，不错过真正重要的几件事。</div>')
+    return (f'<div class="title">{esc(B.TAGLINE_ZH)}</div>'
+            f'<div class="lead">关注我即可</div>')
 
 
 def card_specs(digest):
@@ -199,7 +202,7 @@ def fill_card(tpl, kind, body, page, total, neuron_uri):
                .replace("{{BRAND}}", esc(B.BRAND_ZH))
                .replace("{{SUB}}", esc(f"{B.PRODUCT_ZH} · {B.TAGLINE_ZH}"))
                .replace("{{PAGE}}", f"{page}/{total}")
-               .replace("{{FOOT}}", esc("公开信息梳理 · 不构成建议"))
+               .replace("{{FOOT}}", "" if kind == "outro" else esc("公开信息梳理 · 不构成建议"))
                .replace("{{BODY}}", body))
 
 
