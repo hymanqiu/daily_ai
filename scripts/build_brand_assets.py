@@ -11,7 +11,8 @@ NeuronX · 品牌图生成（字标 logo，HTML → PNG）
   icon_dark_512.png / icon_light_512.png   方形头像「nX」两个配色（X / YouTube / 公众号头像）
   icon_180.png                             站点 favicon（深色版）
   x_banner_1500x500.png                    X 个人主页横幅
-  og_default_1200x630.png                  默认分享卡（首页 / 订阅页被分享时显示）
+  og_default_1200x630.png                  默认分享卡（首页 / 订阅页被分享时显示；没有当日封面的日报页也用它）
+  og_weekly_1200x630.png                   周刊分享卡（周刊页被分享时显示；周刊没有每日封面）
   wordmark_1200x360.png                    横版字标（邮件页眉、文档）
 
 需要 playwright + chromium（与 build_wechat 的封面渲染同一套依赖）；字体走 Google Fonts，需联网。
@@ -29,7 +30,7 @@ import argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, DOMAIN  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
 
 BLACK, WHITE, GOLD, GREY = "#000000", "#ffffff", "#c9973a", "#9a958c"
 FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87,900&family=Noto+Sans+SC:wght@500;700;900"
@@ -50,11 +51,12 @@ def wordmark_html(size, fg):
     return f'<div class="wm" style="font-size:{size}px;color:{fg};">{BRAND_ZH}</div>'
 
 
-def column_html(size, fg):
-    """栏目行：金色短横 + 一手 AI 日报 · 一手信息，打破焦虑。"""
+def column_html(size, fg, text=None):
+    """栏目行：金色短横 + 栏目名（默认「一手 AI 日报 · 口号」，取自 brand.py；周刊卡传自己的文字）。"""
+    text = text or f"{PRODUCT_ZH} · {TAGLINE_ZH}"
     return (f'<div style="display:flex;align-items:center;gap:{size * 0.5:.0f}px;">'
             f'<div class="bar" style="width:{size * 1.8:.0f}px;height:{max(4, size * 0.2):.0f}px;"></div>'
-            f'<div class="cn" style="font-size:{size}px;font-weight:700;color:{fg};letter-spacing:.06em;">{PRODUCT_ZH} · {TAGLINE_ZH}</div></div>')
+            f'<div class="cn" style="font-size:{size}px;font-weight:700;color:{fg};letter-spacing:.06em;">{text}</div></div>')
 
 
 def icon(fg, bg):
@@ -75,7 +77,16 @@ def og():
     body = (f'<div style="width:1200px;height:630px;padding:80px 90px;display:flex;flex-direction:column;justify-content:space-between;">'
             f'<div class="mono" style="font-size:22px;color:{GREY};">{DOMAIN}</div>'
             f'<div>{wordmark_html(190, WHITE)}<div style="margin-top:34px;">{column_html(40, WHITE)}</div></div>'
-            f'<div class="cn" style="font-size:27px;font-weight:500;color:{GREY};">{BLURB_ZH}</div></div>')
+            f'<div class="cn" style="font-size:25px;font-weight:500;color:{GREY};white-space:nowrap;">{BLURB_ZH}</div></div>')
+    return page(1200, 630, BLACK, body)
+
+
+def og_weekly():
+    """周刊分享卡：同一套黑底白字，栏目行换成「一手 AI 周刊」，下面一句话讲清周刊是什么。"""
+    body = (f'<div style="width:1200px;height:630px;padding:80px 90px;display:flex;flex-direction:column;justify-content:space-between;">'
+            f'<div class="mono" style="font-size:22px;color:{GREY};">{DOMAIN}</div>'
+            f'<div>{wordmark_html(190, WHITE)}<div style="margin-top:34px;">{column_html(46, WHITE, f"{WEEKLY_ZH} · 每周一期")}</div></div>'
+            f'<div class="cn" style="font-size:27px;font-weight:500;color:{GREY};">{WEEKLY_BLURB_ZH}</div></div>')
     return page(1200, 630, BLACK, body)
 
 
@@ -90,6 +101,7 @@ ASSETS = [
     ("icon_light_512.png", 512, 512, lambda: icon(BLACK, WHITE)),
     ("x_banner_1500x500.png", 1500, 500, banner),
     ("og_default_1200x630.png", 1200, 630, og),
+    ("og_weekly_1200x630.png", 1200, 630, og_weekly),
     ("wordmark_1200x360.png", 1200, 360, wordmark),
 ]
 

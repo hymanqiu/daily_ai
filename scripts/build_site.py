@@ -781,6 +781,18 @@ def render_head_seo(lang, site_base, canonical_path, alt_path=None, description=
     return "\n".join(out) + "\n"
 
 
+# 分享卡的保底图：日报页的分享图取当天封面（digest.wechat.cover_wide）；没有封面的页面（周刊、封面生成失败的日报）
+# 退到这里。键是版次，值是 (站点根目录下的文件名, assets/brand/ 里的源文件)。源文件不存在就不写 og:image，不指向一个 404。
+BRAND_ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "brand")
+SHARE_CARDS = {"": ("og_default.png", "og_default_1200x630.png"), "weekly": ("og_weekly.png", "og_weekly_1200x630.png")}
+
+
+def share_card_name(edition):
+    """该版次的保底分享卡在站点根目录下的文件名；源图不存在则返回 ''。"""
+    name, src = SHARE_CARDS.get(edition) or SHARE_CARDS[""]
+    return name if os.path.exists(os.path.join(BRAND_ASSETS_DIR, src)) else ""
+
+
 def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
     ui = UI[lang]
     date_iso = digest.get("date") or ""
@@ -822,7 +834,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
         base = site_base.rstrip('/')
         permalink = f"{base}/{DIGESTS_SUBDIR}/{digest_filename(slug, lang)}"
         # og:image 用当天 NeuronX 封面（build_wechat 已回填 digest.wechat.cover_wide，且工作流里先于建站跑）
-        cover_rel = (digest.get("wechat") or {}).get("cover_wide") or ""
+        cover_rel = (digest.get("wechat") or {}).get("cover_wide") or share_card_name(edition)
         img = (f'<meta property="og:image" content="{esc(base + "/" + cover_rel)}">\n'
                if cover_rel else "")
         og = (
@@ -1160,9 +1172,10 @@ def main():
                      if os.path.exists(p)), None)
     if icon_src:
         shutil.copyfile(icon_src, os.path.join(SITE_DIR, "favicon.png"))
-    og_src = os.path.join(assets, "brand", "og_default_1200x630.png")     # 首页 / 订阅页被分享时的默认卡片
-    if os.path.exists(og_src):
-        shutil.copyfile(og_src, os.path.join(SITE_DIR, "og_default.png"))
+    for site_name, src_name in SHARE_CARDS.values():           # 保底分享卡：默认卡（首页 / 订阅页 / 无封面的页面）+ 周刊卡
+        og_src = os.path.join(assets, "brand", src_name)
+        if os.path.exists(og_src):
+            shutil.copyfile(og_src, os.path.join(SITE_DIR, site_name))
     manifest_path = os.path.join(SITE_DIR, MANIFEST_NAME)
     entries = load_manifest(manifest_path)
     site_base = (os.environ.get("SITE_BASE_URL") or "").strip() or None
