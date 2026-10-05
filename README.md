@@ -61,6 +61,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_wechat.py` | digest JSON → **微信公众号图文**（全内联样式，可直接粘进秀米/135/公众号编辑器）+ **两张封面图**（宽 2.35:1 / 方 1:1，Playwright 截图）+ 导语 + `pack.json` |
 | `scripts/publish_wechat.py` | 读 `pack.json`：认证号调 API 建草稿 / 个人号打印手动排版指引（封面、阅读原文、摘要都给好）|
 | `scripts/build_x_thread.py` | digest → **X thread 草稿**（默认中文 `data/x_thread_<date>.md`；`--lang en/both` 或 `X_THREAD_LANG` 另出英文 `.en.md`；逐条标加权字数，**手动发布**、不调 X API）|
+| `scripts/build_xhs.py` | digest → **小红书素材包**：`data/xhs_<date>.md`（标题 ≤20 字 / 正文 / 话题 / 发布清单）+ `output/xhs/<date>/` 下 3:4 图文卡 PNG（封面、每专题一张、我的判断、收尾）；**只在本机跑、手动发布**，不进 Actions、不调接口；未审核的判断不进正文和卡片，卡片文字被截断 / 溢出会告警 |
 | `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 口号 一手信息，打破焦虑 / 域名 neuronxlab.com）：网页、邮件、微信、封面、品牌图都从这里取 |
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
 | `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
@@ -86,6 +87,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `assets/neuron_accent.png` | 从横幅裁出的神经元配图，黑白封面右侧点缀（黑底无缝融合）|
 | `templates/cover_branded.html` | **NeuronX 黑白封面模板**：标题为主角 + 日期 + NeuronX 报头 + 神经元配图 + FIRST-HAND SIGNAL · LESS ANXIETY（`build_wechat.py` 截成 wide/square）|
 | `templates/card_wechat.html` | 备用封面卡片（无 `assets/neuron_accent.png` 时回退用）|
+| `templates/card_xhs.html` | 小红书 3:4 图文卡模板（黑白 NeuronX 风格，`build_xhs.py` 截图用）|
 | `.github/workflows/review.yml` | **审核与发布的填表入口**（Actions 页面 / GitHub 手机 App）：改「我的判断」+ 选「发布这期」→ `set_take.py` / `publish_issue.py` 改 JSON → 重建网页 / 微信图文 / X thread 并部署；只在本次刚发布时发读者邮件 |
 | `.github/workflows/weekly.yml` | 周刊：周一早上自动生成上一周的草稿并提醒；手动 `publish` 发布（归档 / RSS / 邮件 / 订阅者），`republish` 只重建 |
 | `.github/workflows/post-x.yml` | 手动：演练 / 真发某一期的 X thread（中文或英文），发完把每条 id 记回 digest |
