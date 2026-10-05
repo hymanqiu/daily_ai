@@ -26,6 +26,7 @@ import sys
 import json
 import html
 import base64
+import hashlib
 import argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -202,6 +203,33 @@ def fill_card(tpl, kind, body, page, total, neuron_uri):
                .replace("{{BODY}}", body))
 
 
+def content_key(digest):
+    """这一期的卡片内容指纹（模板、神经元图、每张卡的内容都算）：变了就要重新出图，没变就复用上次的图。"""
+    h = hashlib.sha1()
+    with open(TEMPLATE, "rb") as f:
+        h.update(f.read())
+    h.update(_neuron_uri().encode("ascii"))
+    for fname, kind, body in card_specs(digest):
+        h.update(f"\0{fname}\0{kind}\0{body}".encode("utf-8"))
+    return h.hexdigest()[:12]
+
+
+def build_pack(digest):
+    """一期的小红书文字素材（命令行和编辑台共用）：标题 / 正文 / 话题 / 告警 / 卡片清单 / 内容指纹。"""
+    if not good_themes(digest):      # 没有专题就没有可发的内容（命令行同样拒绝）
+        return {"title": "", "body": "", "tags": [], "warns": ["这一期没有专题（themes），出不了小红书素材"],
+                "draft": is_draft(digest), "take_ok": False, "draft_take": "", "cards": [], "key": "",
+                "title_max": TITLE_MAX, "body_max": BODY_MAX}
+    title, title_warn = make_title(digest)
+    body, body_warns = build_body(digest)
+    return {"title": title, "body": body, "tags": hashtags(digest),
+            "warns": ([title_warn] if title_warn else []) + body_warns,
+            "draft": is_draft(digest), "take_ok": bool(approved_take(digest, "zh")),
+            "draft_take": draft_take(digest, "zh"),
+            "cards": [{"name": n, "kind": k} for n, k, _b in card_specs(digest)],
+            "key": content_key(digest), "title_max": TITLE_MAX, "body_max": BODY_MAX}
+
+
 # 卡片文字是否被行数截断 / 超出版面：返回有问题的元素类名。判断「我的判断」这种不能被截断的话尤其有用。
 _OVERFLOW_JS = """() => {
   const bad = [];
@@ -322,11 +350,9 @@ def main():
         return 1
 
     slug = slug_of(digest)
-    title, title_warn = make_title(digest)
-    body, body_warns = build_body(digest)
-    tags = hashtags(digest)
+    pack = build_pack(digest)
+    title, body, tags, warns = pack["title"], pack["body"], pack["tags"], list(pack["warns"])
     img_dir = args.out_dir or os.path.join(ROOT, "output", "xhs", slug)
-    warns = ([title_warn] if title_warn else []) + body_warns
 
     images = []
     if not args.no_images:

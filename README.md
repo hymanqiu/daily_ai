@@ -76,7 +76,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/admin.py` | **本地后台**：`python scripts/admin.py` 起个只监听 `127.0.0.1` 的网页。首页是**编辑台**（改稿、预览、发布，见 `desk_issues.py`）；`/sources` 是**订阅频道后台**：图形化增删/启停订阅频道、改专题与 `lookbackHours`，保存时先备份再写回 `config/sources.json`（可选一键 git 提交 / push 到当前分支；**默认拒绝直接 push 到 `main`/`master`**，可用 `--protected-branches` 调整）。「只有 admin 能用」靠两层：只监听本机 + 管理员密码登录。第一次用先 `python scripts/admin.py --set-password` |
 | `scripts/desk_issues.py` | **本地编辑台的后端**：一律以 `origin/main` 为准（不读写工作区、不切分支）——读某一期、把你的改动存成「相对线上版本的一组修改」放在本机 `.desk/`（不入库）、用 `build_site.render_page` 出预览、推送时在 `origin/main` 顶端叠一个只含这一期 JSON 和改稿记录（`data/edits/edits_<日期>.json`）的提交，再用 `gh` 触发 `review.yml` 重建 / 发布。只能改白名单里的字段；线上版本在你动手后变了会报冲突、不推送。编辑台自己不改 `status`、不发邮件 |
 | `scripts/desk_translate.py` | **编辑台的「翻译成英文」**：把「中文改了、英文没改」的地方交给模型翻译（规则与每日出刊同源：`prompts/translate-digest.md` 的翻译铁律；同时给模型原中文和原英文，只改变了的地方），译文只填进英文栏、不自动推送。密钥取本机环境变量或仓库根目录的 `.env`（`OPENAI_API_KEY`），不进日志、不回给页面 |
-| `scripts/desk_page.py` | 编辑台的页面（`admin.py` 的首页）：左边按字段改稿（中 / 英切换对照），右边实时预览；改动自动存本机；「推送改动」「发布这期」都要确认 |
+| `scripts/desk_page.py` | 编辑台的页面（`admin.py` 的首页）：左边按字段改稿（中 / 英切换对照），右边实时预览，可切到 X thread / **小红书**（标题 / 正文 / 话题一键复制，卡片图按需生成、可复制 / 下载 / 打包）；改动自动存本机；「推送改动」「发布这期」都要确认 |
 | `scripts/desk_auth.py` | **后台 / 编辑台的登录层**：管理员密码（只存加盐 PBKDF2 哈希到 `config/.admin_auth.json`，权限 600、不入库）、会话 cookie（HttpOnly + SameSite=Strict，12 小时过期，后台重启即失效）、来源检查（Host 必须是本机、写请求的 Origin 必须是后台自己且为 JSON——别的网页没法借你的浏览器调后台接口）、连续输错 5 次锁 60 秒 |
 | `scripts/publish_x.py` | **把 X thread 发出去**：与手动版 thread 内容一致，用 X API v2 逐条回复串成一串。默认只演练；草稿 / 缺 `SITE_BASE_URL` / 超字数拒绝；同一期同一语言只发一次，中途失败可从断点续发；需 `tweepy` 与四个 X 密钥 |
 | `scripts/build_weekly.py` | **周刊**：把一周已发布的日报合成一期草稿（跨天线索 / 最值得回头读 / 本周的判断原文照录 / 下周看什么）。数据 `data/weekly/<ISO 周>.json`，页面 `digests/digest_<周日日期>_weekly.html`，复用日报的建站、草稿闸门、邮件、发布；条目与链接由脚本注入，数字找不到出处的列给作者核对 |
@@ -181,7 +181,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 1515 项，全离线，约十几秒
+python tests/run_all.py          # 1616 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。

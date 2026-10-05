@@ -25,8 +25,12 @@ before 是模型原稿，以后拿它给写作提示词做样例。
 import os
 import re
 import sys
+import io
 import copy
 import json
+import shutil
+import zipfile
+import threading
 import datetime
 import tempfile
 import subprocess
@@ -526,6 +530,96 @@ def x_thread(digest, lang="zh"):
     cover = (digest.get("wechat") or {}).get("cover_wide") if isinstance(digest.get("wechat"), dict) else ""
     return {"tweets": [{"text": t, "len": BX.x_len(t)} for t in tweets], "warns": warns,
             "limit": BX.X_LIMIT, "cover": f"{site_base()}/{cover}" if cover else ""}
+
+
+# ────────────────────────────── 小红书 ──────────────────────────────
+# 文字实时算（和 X thread 一样，每次保存草稿都回一份）；图片要起浏览器截图，点「生成图片」才出，
+# 按内容指纹缓存在 .desk/xhs/<日期>/<指纹>/，内容没变再点就是秒开。
+XHS_KEY_RE = re.compile(r"[0-9a-f]{12}")
+_XHS_RENDER_LOCK = threading.Lock()          # 同一时间只起一个浏览器截图
+
+
+def xhs_pack(digest):
+    """按现在的内容算小红书文字素材（与命令行 build_xhs.py 是同一个函数）。出错只回告警，不拖垮保存。"""
+    import build_xhs as BX
+    try:
+        return BX.build_pack(digest)
+    except Exception as e:  # noqa: BLE001
+        return {"title": "", "body": "", "tags": [], "warns": [f"生成小红书素材出错：{e}"], "draft": False,
+                "take_ok": False, "draft_take": "", "cards": [], "key": "", "title_max": BX.TITLE_MAX,
+                "body_max": BX.BODY_MAX}
+
+
+def _xhs_dir(date, key):
+    check_date(date)
+    if not XHS_KEY_RE.fullmatch(str(key or "")):
+        raise DeskError("图片版本号不合法")
+    return os.path.join(desk_dir(), "xhs", date, key)
+
+
+def render_xhs(date, digest):
+    """把当前内容的卡片截成图。返回 {"key", "cards": [文件名], "warns": [...]}。已出过的直接复用。"""
+    import build_xhs as BX
+    pack = xhs_pack(digest)
+    key = pack["key"]
+    if not key:
+        raise DeskError("；".join(pack["warns"]) or "这一期出不了小红书素材")
+    out_dir = _xhs_dir(date, key)
+    meta = os.path.join(out_dir, "meta.json")
+    with _XHS_RENDER_LOCK:
+        if os.path.exists(meta):
+            try:
+                with open(meta, encoding="utf-8") as f:
+                    m = json.load(f)
+                if all(os.path.exists(os.path.join(out_dir, n)) for n in m["cards"]):
+                    return {"key": key, "cards": m["cards"], "warns": m["warns"], "cached": True}
+            except (OSError, ValueError, KeyError):
+                pass
+        try:
+            names, warns = BX.render_images(digest, out_dir)
+        except ImportError:
+            raise DeskError("没装 playwright，出不了图。装法：pip install playwright && python -m playwright install chromium") from None
+        except Exception as e:  # noqa: BLE001
+            raise DeskError(f"出图失败：{e}") from None
+        with open(meta, "w", encoding="utf-8") as f:
+            json.dump({"cards": names, "warns": warns}, f, ensure_ascii=False)
+        day = os.path.dirname(out_dir)             # 同一天只留最新这一版，别越攒越多
+        for d in os.listdir(day):
+            if d != key:
+                shutil.rmtree(os.path.join(day, d), ignore_errors=True)
+    return {"key": key, "cards": names, "warns": warns, "cached": False}
+
+
+def xhs_card_path(date, key, name):
+    """一张卡的文件路径；只认我们自己命名、且已生成的图，别的一律拒绝（防路径穿越）。"""
+    import build_xhs as BX
+    if not BX._CARD_FILE.fullmatch(str(name or "")):
+        raise DeskError("卡片名不合法")
+    path = os.path.join(_xhs_dir(date, key), name)
+    if not os.path.isfile(path):
+        raise DeskError("这张图还没生成，或内容已经变了，请重新生成图片")
+    return path
+
+
+def xhs_zip(date, key):
+    """这一版全部卡片打成一个 zip（按顺序命名，解压即可按顺序上传）。"""
+    d = _xhs_dir(date, key)
+    import build_xhs as BX
+    names = sorted(n for n in (os.listdir(d) if os.path.isdir(d) else []) if BX._CARD_FILE.fullmatch(n))
+    if not names:
+        raise DeskError("还没有生成图片")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:     # png 已压缩，不再压
+        for n in names:
+            z.write(os.path.join(d, n), n)
+    return buf.getvalue()
+
+
+def xhs_folder(date, key):
+    d = _xhs_dir(date, key)
+    if not os.path.isdir(d):
+        raise DeskError("还没有生成图片")
+    return d
 
 
 def serialize(digest, raw):

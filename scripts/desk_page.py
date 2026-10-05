@@ -53,7 +53,19 @@ DESK_HTML = r"""<!doctype html>
   #xv .tw .top { margin-bottom: 6px; }
   #xv .tw pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.6; }
   #xv .over { color: var(--err); }
-  #xv a, #links a { color: var(--accent); }
+  #xhsv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  #xhsv h3 { margin: 0 0 6px; font-size: 15px; }
+  #xhsv h4 { margin: 18px 0 8px; font-size: 14px; }
+  #xhsv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+  #xhsv .tw .top { margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #xhsv .tw .top .grow { flex: 1; }
+  #xhsv .tw pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.6; }
+  #xhsv .over { color: var(--err); }
+  #xhsv .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  #xhsv .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  #xhsv .card img { width: 100%; display: block; border-radius: 6px; background: #000; aspect-ratio: 3 / 4; }
+  #xhsv .card .acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  #xhsv a, #xv a, #links a { color: var(--accent); }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
   #meta { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 12px; margin-bottom: 14px; }
@@ -96,7 +108,7 @@ DESK_HTML = r"""<!doctype html>
     <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
   </span>
   <span class="seg" title="右边显示什么">
-    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button>
+    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button>
   </span>
   <span class="grow"></span>
   <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
@@ -114,7 +126,7 @@ DESK_HTML = r"""<!doctype html>
     </div>
     <div id="form"></div>
   </div>
-  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div></div>
+  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div></div>
 </main>
 
 <script>
@@ -126,7 +138,8 @@ let UNSAVED = false;      // 有改动还没成功存到本机
 let P = {set: {}, remove: [], take: null};          // 相对线上版本的全部修改
 let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
-let VIEW = 'web';         // 右边显示：网页预览 / X thread
+let VIEW = 'web';         // 右边显示：网页预览 / X thread / 小红书
+let XIMG = null, XHS_BUSY = false, XERR = '';   // 小红书卡片图：{date, key, cards, warns}；出图中；出图失败的原因
 let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
 let XSTATE = {}, XRESULT = null, XBUSY = false;   // 这一期两种语言的 X 发帖记录 / 最近一次触发的结果 / 触发中
 let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
@@ -304,6 +317,7 @@ async function doSync(o){
     UNSAVED = !clean || !!timer;
     showPreview(j.html, o.full);
     renderX();
+    renderXhs();
     renderMeta();
     return clean;
   } catch (e) { setState('请求出错：' + e, 'err'); return false; }
@@ -410,9 +424,96 @@ $('xv').addEventListener('click', async (e) => {
 function setView(v){
   VIEW = v;
   $('view_web').classList.toggle('on', v === 'web'); $('view_x').classList.toggle('on', v === 'x');
-  $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x';
-  $('right').style.background = v === 'x' ? 'var(--bg)' : '#fff';
+  $('view_xhs').classList.toggle('on', v === 'xhs');
+  $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x'; $('xhsv').hidden = v !== 'xhs';
+  $('right').style.background = v === 'web' ? '#fff' : 'var(--bg)';
 }
+
+// ── 右边的小红书：文字按现在的内容（含你没推送的改动）现算，点按钮复制去发；图片点「生成图片」才出 ──
+const xq = (name) => `/api/xhs/card?date=${encodeURIComponent(DATE)}&key=${XIMG.key}&name=${encodeURIComponent(name)}`;
+function xhsTexts(){
+  const x = LAST.xhs || {};
+  const tags = (x.tags || []).map((t) => '#' + t).join(' ');
+  return {title: x.title || '', body: x.body || '', tags, bodytags: (x.body || '') + '\n\n' + tags};
+}
+// 内容没变就不重绘：每次保存都会走到这里，重绘图片区会把整组卡片图重新下载一遍（还会闪一下）
+const setHtml = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
+function renderXhs(){
+  const x = LAST.xhs;
+  if (!x) { setHtml($('xhs_t'), ''); setHtml($('xhs_i'), ''); return; }
+  const T = xhsTexts();
+  const warns = [...(x.draft ? ['这一期还是草稿（没发布）：内容还没过你的眼，先审核、发布，再发小红书。'] : []),
+                 ...(x.take_ok ? [] : ['「我的判断」还没批准（或为空 / 过长），所以正文和卡片里都没有。批准后这里会自动补上。']),
+                 ...(x.warns || [])];
+  const h = [`<h3>小红书${LANG === 'en' ? '（只出中文，不受 English 切换影响）' : ''}</h3>
+    <div class="ref" style="margin-bottom:12px">在小红书 App 里：先传图（封面放第一张），再粘贴标题、正文，话题标签在正文末尾输入 # 逐个选。
+    正文和卡片里不放链接 / 域名，订阅入口放在账号简介里。</div>`];
+  if (warns.length) h.push(`<div class="box warn" style="margin:0 0 12px">${esc(warns.join('\n'))}</div>`);
+  const over = (n, m) => n > m ? 'over' : '';
+  h.push(`<div class="tw"><div class="top"><span class="${over(T.title.length, x.title_max)}">标题 ${T.title.length}/${x.title_max}</span><span class="grow"></span>
+      <button class="btn small" data-xcopy="title">复制标题</button></div><pre>${esc(T.title)}</pre></div>`);
+  h.push(`<div class="tw"><div class="top"><span class="${over(T.bodytags.length, x.body_max)}">正文 ${T.body.length} 字（连话题共 ${T.bodytags.length}/${x.body_max}）</span><span class="grow"></span>
+      <button class="btn small" data-xcopy="body">复制正文</button><button class="btn small" data-xcopy="bodytags">复制正文 + 话题</button></div><pre>${esc(T.body)}</pre></div>`);
+  h.push(`<div class="tw"><div class="top"><span>话题标签 ${(x.tags || []).length} 个（发布时选 3~6 个）</span><span class="grow"></span>
+      <button class="btn small" data-xcopy="tags">复制话题</button></div><pre>${esc(T.tags)}</pre></div>`);
+
+  const g = ['<h4>图片（3:4，按顺序上传）</h4>'];     // 图片区单独成块，和文字区分开重绘
+  const fresh = XIMG && XIMG.date === DATE && XIMG.key === x.key;
+  const label = XHS_BUSY ? '出图中…（约 10 秒）' : (XIMG && XIMG.date === DATE ? '内容变了，重新生成图片' : '生成图片');
+  if (XERR) g.push(`<div class="box err" style="margin:0 0 12px">${esc(XERR)}</div>`);
+  if (!fresh) {
+    g.push(`<div class="ref" style="margin-bottom:10px">${XIMG && XIMG.date === DATE ? '下面是上一版的图，已经和现在的内容对不上了。' : '图要起浏览器截图，点一下生成（内容不变再点是秒开）。'}</div>`);
+  } else {
+    if ((XIMG.warns || []).length) g.push(`<div class="box warn" style="margin:0 0 12px">${esc(XIMG.warns.join('\n'))}</div>`);
+  }
+  g.push(`<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ${fresh ? '' : 'primary'}" data-xact="render" ${XHS_BUSY || !(x.cards || []).length ? 'disabled' : ''}>${esc(fresh ? '重新生成图片' : label)}</button>
+    ${fresh ? `<a class="btn" href="/api/xhs/zip?date=${encodeURIComponent(DATE)}&key=${XIMG.key}">下载全部（zip）</a>
+    <button class="btn" data-xact="reveal">在访达里打开文件夹</button>` : ''}</div>`);
+  if (XIMG && XIMG.date === DATE) {
+    g.push('<div class="cards">' + XIMG.cards.map((n, i) => `<div class="card" style="${fresh ? '' : 'opacity:.4'}">
+      <img src="${esc(xq(n))}" alt="${esc(n)}">
+      <div class="acts"><span>${i + 1}/${XIMG.cards.length}</span><span class="grow" style="flex:1"></span>
+      ${fresh ? `<button class="btn small" data-ximg="${i}">复制图片</button>
+      <a class="btn small" href="${esc(xq(n))}" download="${esc(n)}">下载</a>` : ''}</div></div>`).join('') + '</div>');
+  }
+  setHtml($('xhs_t'), h.join(''));
+  setHtml($('xhs_i'), g.join(''));
+}
+async function xhsRender(){
+  if (XHS_BUSY || !DATE) return;
+  XHS_BUSY = true; XERR = ''; renderXhs();
+  try {
+    if (!(await sync())) { XERR = '还有改动没能保存（见左边提示），先处理再出图。'; return; }
+    const j = await api('/api/xhs/render', {date: DATE});
+    if (!j.ok) { XERR = j.error; return; }
+    XIMG = {date: DATE, key: j.key, cards: j.cards, warns: j.warns || []};
+  } catch (e) { XERR = '出图出错：' + e; }
+  finally { XHS_BUSY = false; renderXhs(); }
+}
+$('xhsv').addEventListener('click', async (e) => {
+  const c = e.target.closest('[data-xcopy]'), im = e.target.closest('[data-ximg]'), a = e.target.closest('[data-xact]');
+  const flash = (b, ok, text) => { const old = b.textContent; b.textContent = ok ? '已复制' : text; setTimeout(() => { b.textContent = old; }, 1500); };
+  if (c) {
+    try { await navigator.clipboard.writeText(xhsTexts()[c.dataset.xcopy]); flash(c, true); }
+    catch (err) { flash(c, false, '复制失败，请手动选中'); }
+  } else if (im) {
+    try {
+      // 用页面上已经加载好的那张图画到 canvas 再转 PNG：不另外发请求（页面里所有请求都走 api()）
+      const img = im.closest('.card').querySelector('img');
+      if (!img.naturalWidth) throw new Error('图还没加载好');
+      const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      cv.getContext('2d').drawImage(img, 0, 0);
+      const blob = await new Promise((ok, no) => cv.toBlob((b) => b ? ok(b) : no(new Error('转换失败')), 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); flash(im, true);
+    } catch (err) { flash(im, false, '浏览器不支持，请点下载'); }
+  } else if (a && a.dataset.xact === 'render') {
+    xhsRender();
+  } else if (a && a.dataset.xact === 'reveal') {
+    try { const j = await api('/api/xhs/reveal', {date: DATE, key: XIMG.key}); if (!j.ok) { XERR = j.error; renderXhs(); } }
+    catch (err) { XERR = '' + err; renderXhs(); }
+  }
+});
 
 // 把「中文改了、英文没改」的地方交给模型翻译，结果填进英文栏（算作你的改动，还没推送）
 async function translateStale(){

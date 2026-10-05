@@ -365,6 +365,14 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(200, self._issues(sync=query.get("sync") == ["1"]))
             elif path == "/api/issue":
                 self._send_json(200, self._issue((query.get("date") or [""])[0]))
+            elif path == "/api/xhs/card":
+                date, key, name = ((query.get(k) or [""])[0] for k in ("date", "key", "name"))
+                with open(desk_issues.xhs_card_path(date, key, name), "rb") as f:
+                    self._send(200, f.read(), "image/png")
+            elif path == "/api/xhs/zip":
+                date, key = ((query.get(k) or [""])[0] for k in ("date", "key"))
+                self._send(200, desk_issues.xhs_zip(date, key), "application/zip",
+                           headers=[("Content-Disposition", f'attachment; filename="xhs_{date}.zip"')])
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
         except desk_issues.DeskError as e:
@@ -412,8 +420,31 @@ class Handler(BaseHTTPRequestHandler):
             desk_issues.save_draft(date, draft)
         return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
                 "errors": errors, "blob": blob, "x": desk_issues.x_thread(digest, payload.get("lang")),
+                "xhs": desk_issues.xhs_pack(digest),
                 "stale_en": desk_issues.stale_english(base, draft), "draft": desk_issues.draft_for_client(draft),
                 "html": desk_issues.render_preview(digest, payload.get("lang"))}
+
+    def _current_digest(self, date):
+        """线上版本套上本机草稿后的样子（线上版本在你改之后变了的话，用线上版本，和预览一致）。"""
+        base, blob, _ = desk_issues.read_base(date)
+        draft = desk_issues.load_draft(date)
+        digest, _, _ = desk_issues.apply_draft(base, {} if desk_issues.conflicts(base, draft) else draft)
+        return digest
+
+    def _xhs_render(self, payload):
+        date = desk_issues.check_date(payload.get("date"))
+        result = desk_issues.render_xhs(date, self._current_digest(date))
+        print(f"   🖼  {datetime.now():%H:%M:%S} {date}：小红书卡片 {len(result['cards'])} 张"
+              + ("（复用上次的）" if result.get("cached") else ""))
+        return dict(result, ok=True)
+
+    def _xhs_reveal(self, payload):
+        """在访达里打开图片所在的文件夹（只有 macOS 有；方便直接 AirDrop 到手机）。"""
+        d = desk_issues.xhs_folder(desk_issues.check_date(payload.get("date")), payload.get("key"))
+        if sys.platform != "darwin":
+            raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，图片在：{d}")
+        subprocess.run(["open", d], check=False)
+        return {"ok": True, "path": d}
 
     def _translate(self, payload):
         """把「中文改了、英文没改」的地方译成英文，回给页面填进英文栏。不保存、不推送。"""
@@ -517,6 +548,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "message": "已保存到 config/sources.json（旧版已备份到 config/.backups/）", "config": cfg})
             elif path == "/api/issue/draft":
                 self._send_json(200, self._save_draft(self._read_json_body()))
+            elif path == "/api/xhs/render":
+                self._send_json(200, self._xhs_render(self._read_json_body()))
+            elif path == "/api/xhs/reveal":
+                self._send_json(200, self._xhs_reveal(self._read_json_body()))
             elif path == "/api/issue/translate":
                 self._send_json(200, self._translate(self._read_json_body()))
             elif path == "/api/issue/discard":
