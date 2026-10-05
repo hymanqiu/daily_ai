@@ -13,6 +13,9 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:#000}
+  /* 避免末行只剩一两个字（孤字）：短文本让各行均衡；长段落用 pretty */
+  .title,.lead,.it{text-wrap:balance}
+  .quote{text-wrap:pretty}
   .stage{position:relative;width:1080px;height:1440px;padding:84px 80px 76px;background:#000;color:#fff;overflow:hidden;
     display:flex;flex-direction:column;
     font-family:"Inter","Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;}
