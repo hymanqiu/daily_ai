@@ -1,14 +1,9 @@
 <!DOCTYPE html>
 <!--
   小红书图文卡片模板（黑白 NeuronX 风格，3:4 竖版 1080×1440；被 build_xhs.py 用 Playwright 截图）
-  占位符（Python 注入）：
-    {{KIND}}    cover | theme | take | outro
-    {{NEURON}}  神经元配图 data URI（可为空串：封面就只剩文字）
-    {{BRAND}}   NeuronX 主品牌名
-    {{SUB}}     「一手 AI 日报 · 一手信息，打破焦虑」
-    {{BODY}}    正文 HTML（Python 预先转义好）
-    {{PAGE}}    页码「2/6」
-    {{FOOT}}    底部小字（免责 / 品牌）
+  Python 注入的占位符（花括号占位符不要写进这段注释，否则会被一并替换）：
+    KIND（cover|theme|take|outro）、NEURON（神经元配图 data URI，可为空）、BRAND、SUB、
+    BODY（正文 HTML，Python 预先转义好）、PAGE（页码）、FOOT（底部小字）
   不放域名 / 链接：小红书对站外引流限流，卡片里只留品牌名。
 -->
 <html lang="zh-CN" data-kind="{{KIND}}">
@@ -54,9 +49,10 @@
   .more{margin-top:24px;font-size:28px;color:#8c8c8c;font-weight:500}
 
   .kick{font-weight:800;color:#8c8c8c;letter-spacing:.3em;font-size:28px}
-  html[data-kind="take"] .quote{margin-top:36px;font-size:50px;line-height:1.6;font-weight:700;
-    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}
-  html[data-kind="take"] .quote.long{font-size:42px;-webkit-line-clamp:11}
+  /* 判断是作者署名的原话，不做行数截断；太长由 build_xhs 的溢出检测告警 */
+  html[data-kind="take"] .quote{margin-top:36px;font-size:50px;line-height:1.6;font-weight:700}
+  html[data-kind="take"] .quote.long{font-size:42px}
+  html[data-kind="take"] .quote.xlong{font-size:34px;line-height:1.55}
   .sign{margin-top:40px;font-size:30px;color:#8c8c8c;font-weight:500}
 
   html[data-kind="outro"] .title{font-size:84px;-webkit-line-clamp:4}

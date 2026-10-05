@@ -53,7 +53,7 @@ long_title = "一二三四五六七八九十，一二三四五六七八九十一
 t, w = X.make_title(digest(themes=[theme(1, title=long_title)]))
 check("仍超长：截断到 ≤20 字并告警", len(t) <= X.TITLE_MAX and "超过" in w, f"{t!r} {w!r}")
 t, w = X.make_title(digest(themes=[]))
-check("没有专题时退回 headline", t.startswith("测试标题") or len(t) <= X.TITLE_MAX, t)
+check("没有专题时退回 headline", t == "测试标题：今天发生了几件事" and not w, t)
 
 print("我的判断的审核门控")
 body, _ = X.build_body(digest())
@@ -93,6 +93,63 @@ filled = X.fill_card(tpl, "cover", X.cover_body(digest()), 1, 3, "")
 check("模板占位符全部填完", "{{" not in filled, re.findall(r"\{\{\w+\}\}", filled))
 check("卡片里没有链接", not re.search(r"https?://(?!fonts\.googleapis)", filled))
 
+print("健壮性")
+bad = digest(themes=[theme(1), {"emoji": None, "title": "无表情专题", "lead": None, "items": [None, "x", {"title": "条目"}]},
+                     {"emoji": "x", "title": "", "items": []}, "不是字典"],
+             keywords=["字符串", None, {"term": "好词"}])
+check("emoji 为 None 不崩", "无表情专题" in X.theme_body(bad["themes"][1]))
+check("正文里 emoji 为 None 不崩", "无表情专题" in X.build_body(bad)[0])
+check("keywords 混入非字典不崩", "好词" in X.hashtags(bad))
+check("空标题专题 / 非字典专题被跳过", [t["title"] for t in X.good_themes(bad)] == ["专题1", "无表情专题"])
+check("封面计数与卡片数一致", "2 个专题" in X.cover_body(bad)
+      and sum(1 for _, k, _b in X.card_specs(bad) if k == "theme") == 2)
+check("条目里的非字典项被跳过", X.theme_body(bad["themes"][1]).count('class="item"') == 1)
+check("模板头部注释里没有占位符（不会被替换出两份）",
+      "{{" not in re.search(r"<!--.*?-->", tpl, re.S).group(0))
+two = X.fill_card(tpl, "cover", "<i>BODYMARK</i>", 1, 1, "data:NEURONMARK")
+check("正文和神经元图各只出现一次", two.count("BODYMARK") == 1 and two.count("NEURONMARK") == 1)
+check("判断字数分档", X._take_cls("短" * 50) == "" and X._take_cls("长" * 100) == "long" and X._take_cls("长" * 200) == "xlong")
+_, warns = X.build_body(digest(tldr="字" * 990))
+check("正文长度检查把话题标签算进去", any("合计" in w for w in warns), warns)
+check("草稿期次有提示", "草稿" in X.render_markdown(digest(status="draft"), "t", [], "b", ["AI"], [], "d"))
+check("已发布期次没有草稿提示", "本期还是**草稿**" not in X.render_markdown(digest(status="published"), "t", [], "b", ["AI"], [], "d"))
+check("没有 status 字段按已发布处理", "本期还是**草稿**" not in X.render_markdown(digest(), "t", [], "b", ["AI"], [], "d"))
+check("批准了但判断为空：仍提示没放进去", "没有审核通过" in X.render_markdown(
+    digest(my_take={"zh": "", "approved": True}), "t", [], "b", ["AI"], [], "d"))
+
+print("真实渲染（没装 playwright / 浏览器时跳过）")
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as _p:
+        try: _b = _p.chromium.launch()
+        except Exception: _b = _p.chromium.launch(channel="chrome")
+        _b.close()
+    _can_render = True
+except Exception as e:
+    _can_render = False
+    print(f"  - 跳过：{type(e).__name__}")
+if _can_render:
+    import shutil
+    rd = os.path.join(_TMP, "render")
+    shutil.rmtree(rd, ignore_errors=True)
+    d = digest(my_take={"zh": "这是我的判断。", "en": "x", "approved": True})
+    files, w = X.render_images(d, rd)
+    check("正常期次：出齐卡片、零告警", len(files) == len(X.card_specs(d)) and not w, w)
+    check("图片确实落盘", all(os.path.getsize(os.path.join(rd, f)) > 5000 for f in files))
+    # 取消批准后重跑：判断页的旧图必须被清掉，不留错位的编号
+    d["my_take"]["approved"] = False
+    open(os.path.join(rd, "notes.txt"), "w").write("keep")
+    files2, _w = X.render_images(d, rd)
+    check("重跑清掉旧卡片，只剩这次的", sorted(n for n in os.listdir(rd) if n.endswith(".png")) == sorted(files2))
+    check("不删无关文件", os.path.exists(os.path.join(rd, "notes.txt")))
+    d["my_take"] = {"zh": "很长的判断。" * 100, "en": "x", "approved": True}   # 600 字
+    _f, w = X.render_images(d, rd)
+    check("超长判断：大声告警而不是悄悄截断", any("take" in x and "超出" in x for x in w), w)
+    long_item = digest(themes=[theme(1)])
+    long_item["themes"][0]["items"][0]["title"] = "A very long product announcement title " * 6
+    _f, w = X.render_images(long_item, rd)
+    check("超长条目标题：告警", any("条目标题" in x for x in w), w)
+
 print("命令行")
 dj = os.path.join(_TMP, "digest.json")
 json.dump(digest(), open(dj, "w", encoding="utf-8"), ensure_ascii=False)
@@ -101,7 +158,7 @@ r = subprocess.run([sys.executable, "scripts/build_xhs.py", dj, "--no-images", "
                    capture_output=True, text=True)
 md = open(out, encoding="utf-8").read() if os.path.exists(out) else ""
 check("--no-images 出文案、退出码 0", r.returncode == 0 and "## 标题" in md, r.stderr)
-check("md 顶部提示判断未审核并附草稿", "还没审核通过" in md and "这是我的判断。" in md)
+check("md 顶部提示判断未审核并附草稿", "没有审核通过" in md and "这是我的判断。" in md)
 check("md 含发布清单", "## 发布清单" in md)
 json.dump(digest(themes=[]), open(dj, "w", encoding="utf-8"), ensure_ascii=False)
 r = subprocess.run([sys.executable, "scripts/build_xhs.py", dj, "--no-images", "--out", out],

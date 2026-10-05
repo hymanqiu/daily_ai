@@ -32,7 +32,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import brand as B  # noqa: E402
-from digest_take import approved_take, draft_take, is_approved  # noqa: E402
+from digest_take import approved_take, draft_take  # noqa: E402
+from issue_status import is_draft  # noqa: E402
 
 TEMPLATE = os.path.join(ROOT, "templates", "card_xhs.html")
 NEURON_PATH = os.path.join(ROOT, "assets", "neuron_accent.png")
@@ -42,6 +43,7 @@ BODY_MAX = 1000           # 正文上限 1000 字
 MAX_THEME_CARDS = 5       # 封面 + 5 专题 + 判断 + 收尾 ≤ 8 张（平台上限 18，太长没人翻）
 MAX_ITEMS_PER_CARD = 3
 TAKE_LONG = 90            # 判断超过这么多字，卡片缩一档字号
+TAKE_XLONG = 150          # 再缩一档
 
 BASE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯", "AI工具"]
 MAX_TAGS = 8
@@ -53,6 +55,16 @@ _TAGS_RE = re.compile(r"<[^>]+>")
 def plain(text):
     """去掉行内标记（hl / hl-d / term 的 <span>）得纯文本。"""
     return re.sub(r"\s+", " ", _TAGS_RE.sub("", str(text or ""))).strip()
+
+
+def dicts(seq):
+    """只留字典项：digest 的列表字段里混进别的类型时跳过，不让整个素材包崩。"""
+    return [x for x in (seq or []) if isinstance(x, dict)]
+
+
+def good_themes(digest):
+    """有标题的专题（封面计数、正文、卡片都用它，保证三处一致）。"""
+    return [t for t in dicts(digest.get("themes")) if plain(t.get("title"))]
 
 
 def date_disp(digest):
@@ -68,7 +80,7 @@ def slug_of(digest):
 def make_title(digest):
     """笔记标题：「M.D AI 日报｜<第一个专题名>」，超 20 字就去掉前缀，仍超就在标点处截断并告警。
     返回 (title, warning|'')。专题名由日报生成，作者应在发布前自己再润色一遍。"""
-    themes = [t for t in digest.get("themes") or [] if plain(t.get("title"))]
+    themes = good_themes(digest)
     core = plain(themes[0]["title"]) if themes else plain(digest.get("headline"))
     m, d = (digest["date"].split("-") + ["", ""])[1:3]
     prefix = f"{int(m)}.{int(d)} AI日报｜" if m.isdigit() and d.isdigit() else "AI日报｜"
@@ -86,7 +98,7 @@ def make_title(digest):
 
 def hashtags(digest):
     tags = list(BASE_TAGS)
-    for k in digest.get("keywords") or []:
+    for k in dicts(digest.get("keywords")):
         t = re.sub(r"[\s#]+", "", plain(k.get("term")))
         if 2 <= len(t) <= 10 and t not in tags:
             tags.append(t)
@@ -96,21 +108,23 @@ def hashtags(digest):
 def build_body(digest):
     """正文：速读 + 每专题一行 + 已审核的判断 + 收尾。返回 (正文, [警告])。"""
     warns = []
-    lines = [plain(digest.get("tldr"))]
-    themes = [t for t in digest.get("themes") or [] if plain(t.get("title"))]
+    lines = [plain(digest.get("tldr"))] if plain(digest.get("tldr")) else []
+    themes = good_themes(digest)
     if themes:
         lines.append("")
         for t in themes[:MAX_THEME_CARDS]:
             lead = plain(t.get("lead"))
-            lines.append(f"{t.get('emoji', '•')} {plain(t['title'])}" + (f"：{lead}" if lead else ""))
+            lines.append(f"{plain(t.get('emoji')) or '•'} {plain(t['title'])}" + (f"：{lead}" if lead else ""))
     take = approved_take(digest, "zh")
     if take:
         lines += ["", f"💬 我的判断：{take}"]
     lines += ["", f"每天一手 AI 信息，不必每条都追。关注 {B.BRAND_ZH}，{B.TAGLINE_ZH}。",
               "内容为公开信息梳理，不构成投资或使用建议。"]
-    body = "\n".join(lines)
-    if len(body) > BODY_MAX:
-        warns.append(f"正文 {len(body)} 字，超过小红书 {BODY_MAX} 字上限，发布前需要删一些")
+    body = "\n".join(lines).lstrip("\n")
+    # 话题标签是发布时接在正文末尾的，也占字数
+    total = len(body) + len(" ".join(f"#{t}" for t in hashtags(digest))) + 1
+    if total > BODY_MAX:
+        warns.append(f"正文 {len(body)} 字 + 话题标签，合计 {total} 字，超过小红书 {BODY_MAX} 字上限，发布前需要删一些")
     return body, warns
 
 
@@ -123,29 +137,34 @@ def _cls(text, n):
 
 def cover_body(digest):
     title = plain(digest.get("headline"))
+    n_themes = min(len(good_themes(digest)), MAX_THEME_CARDS)
     return (f'<div class="date">{esc(date_disp(digest))}</div><div class="bar"></div>'
             f'<div class="title {_cls(title, 26)}">{esc(title)}</div>'
-            f'<div class="hint">左滑看今天的 {min(len([t for t in digest.get("themes") or []]), MAX_THEME_CARDS)} 个专题 →</div>')
+            f'<div class="hint">左滑看今天的 {n_themes} 个专题 →</div>')
 
 
 def theme_body(t):
     title = plain(t.get("title"))
     lead = plain(t.get("lead"))
-    items = [it for it in t.get("items") or [] if plain(it.get("title"))]
+    items = [it for it in dicts(t.get("items")) if plain(it.get("title"))]
     rows = "".join(
         f'<div class="item"><span class="tag">{esc(plain(it.get("tag")) or "消息")}</span>'
         f'<span class="it">{esc(plain(it["title"]))}</span></div>'
         for it in items[:MAX_ITEMS_PER_CARD])
     more = (f'<div class="more">…另有 {len(items) - MAX_ITEMS_PER_CARD} 条，见完整日报</div>'
             if len(items) > MAX_ITEMS_PER_CARD else "")
-    return (f'<div class="emoji">{esc(t.get("emoji", ""))}</div>'
+    return (f'<div class="emoji">{esc(plain(t.get("emoji")))}</div>'
             f'<div class="title {_cls(title, 16)}">{esc(title)}</div>'
             + (f'<div class="lead">{esc(lead)}</div>' if lead else "")
             + f'<div class="items">{rows}</div>{more}')
 
 
+def _take_cls(text):
+    return "xlong" if len(text) > TAKE_XLONG else ("long" if len(text) > TAKE_LONG else "")
+
+
 def take_body(text):
-    return (f'<div class="kick">我的判断</div><div class="quote {_cls(text, TAKE_LONG)}">{esc(text)}</div>'
+    return (f'<div class="kick">我的判断</div><div class="quote {_take_cls(text)}">{esc(text)}</div>'
             f'<div class="sign">— {esc(B.BRAND_ZH)}</div>')
 
 
@@ -157,8 +176,7 @@ def outro_body():
 def card_specs(digest):
     """返回 [(文件名, kind, body_html)]，顺序即发布顺序。"""
     specs = [("01_cover.png", "cover", cover_body(digest))]
-    themes = [t for t in digest.get("themes") or [] if plain(t.get("title"))][:MAX_THEME_CARDS]
-    for i, t in enumerate(themes, 1):
+    for i, t in enumerate(good_themes(digest)[:MAX_THEME_CARDS], 1):
         specs.append((f"{len(specs) + 1:02d}_theme{i}.png", "theme", theme_body(t)))
     take = approved_take(digest, "zh")
     if take:
@@ -184,8 +202,35 @@ def fill_card(tpl, kind, body, page, total, neuron_uri):
                .replace("{{BODY}}", body))
 
 
+# 卡片文字是否被行数截断 / 超出版面：返回有问题的元素类名。判断「我的判断」这种不能被截断的话尤其有用。
+_OVERFLOW_JS = """() => {
+  const bad = [];
+  for (const el of document.querySelectorAll('.title,.lead,.it,.quote')) {
+    if (el.scrollHeight > el.clientHeight + 1) bad.push(el.className.split(' ')[0]);
+  }
+  const box = document.querySelector('.body').getBoundingClientRect();
+  for (const el of document.querySelector('.body').children) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > box.bottom + 1 || r.top < box.top - 1) { bad.push('body'); break; }
+  }
+  return bad;
+}"""
+_OVERFLOW_NAME = {"title": "标题", "lead": "导语", "it": "条目标题", "quote": "判断", "body": "整体内容"}
+
+_CARD_FILE = re.compile(r"^\d{2}_(cover|theme\d+|take|outro)\.png$")
+
+
+def _clear_old_cards(out_dir):
+    """重跑前清掉上次的卡片：判断审核前后张数不同，编号会错位，旧图留着会被误传。只删我们自己命名的图。"""
+    if os.path.isdir(out_dir):
+        for n in os.listdir(out_dir):
+            if _CARD_FILE.match(n):
+                os.remove(os.path.join(out_dir, n))
+
+
 def render_images(digest, out_dir):
-    """截图。优先 playwright 自带 chromium，没有就回退本机 Google Chrome。返回文件名列表。"""
+    """截图。优先 playwright 自带 chromium，没有就回退本机 Google Chrome。
+    返回 (文件名列表, 警告列表)；警告里是「某张卡的文字被截断 / 溢出」。"""
     from playwright.sync_api import sync_playwright
 
     with open(TEMPLATE, encoding="utf-8") as f:
@@ -193,7 +238,8 @@ def render_images(digest, out_dir):
     specs = card_specs(digest)
     neuron = _neuron_uri()
     os.makedirs(out_dir, exist_ok=True)
-    done = []
+    _clear_old_cards(out_dir)
+    done, warns = [], []
 
     def _run(launch):
         with sync_playwright() as p:
@@ -208,6 +254,10 @@ def render_images(digest, out_dir):
                         page.evaluate("() => Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 4000))])")
                     except Exception as e:
                         print(f"提示：{fname} 等字体超时，按现状截图（{e}）", file=sys.stderr)
+                    bad = sorted(set(page.evaluate(_OVERFLOW_JS)))
+                    if bad:
+                        warns.append(f"{fname}：{'、'.join(_OVERFLOW_NAME.get(b, b) for b in bad)}被截断或超出版面，"
+                                     "请缩短对应文字后重新生成")
                     page.locator(".stage").screenshot(path=os.path.join(out_dir, fname))
                     done.append(fname)
                     page.close()
@@ -218,31 +268,33 @@ def render_images(digest, out_dir):
         _run(lambda p: p.chromium.launch())
     except Exception:
         done.clear()
-        _run(lambda p: p.chromium.launch(channel="chrome"))
-    return done
+        warns.clear()
+        _run(lambda p: p.chromium.launch(channel="chrome"))   # 回退本机 Chrome
+    return done, warns
 
 
 # ─────────────────────────────────────────────────────────
 # Markdown 草稿
 # ─────────────────────────────────────────────────────────
-def render_markdown(digest, title, title_warn, body, body_warns, tags, images, img_dir):
+def render_markdown(digest, title, warns, body, tags, images, img_dir):
     slug = slug_of(digest)
     out = [f"# 小红书草稿 · {slug}", ""]
-    if not is_approved(digest):
+    if is_draft(digest):
+        out += ["> ⚠️ 本期还是**草稿**（没发布）。内容还没过你的眼，先在编辑台审核、发布，再发小红书。", ""]
+    if not approved_take(digest, "zh"):
         draft = draft_take(digest, "zh")
-        out += ["> ⚠️ 本期「我的判断」**还没审核通过**，所以没有放进正文和卡片。"
+        out += ["> ⚠️ 本期「我的判断」**没有审核通过（或为空 / 过长）**，所以没有放进正文和卡片。"
                 + (f"草稿如下，审核后重新生成即可：\n> {draft}" if draft else "（也没有草稿。）"), ""]
-    warns = ([title_warn] if title_warn else []) + body_warns
     if warns:
         out += ["## ⚠️ 发布前处理", ""] + [f"- {w}" for w in warns] + [""]
     out += ["## 标题（≤20 字）", "", "```", title, "```", f"（{len(title)} 字）", "",
-            "## 正文", "", "```", body, "```", f"（{len(body)} 字 / 上限 {BODY_MAX}）", "",
+            "## 正文", "", "```", body, "```", f"（{len(body)} 字 / 上限 {BODY_MAX}，话题标签另占字数）", "",
             "## 话题标签（发布时在正文末尾输入 # 逐个选）", "", "```", " ".join(f"#{t}" for t in tags), "```", ""]
     out += ["## 图片（按顺序上传，3:4）", ""]
     if images:
         out += [f"目录：`{img_dir}`", ""] + [f"{i}. {n}" for i, n in enumerate(images, 1)]
     else:
-        out += ["（这次没有截图：加 `--no-images` 或没装 playwright。装好后重新跑一遍即可。）"]
+        out += ["（这次没有截图：用了 `--no-images`、没装 playwright 或截图失败。处理后重新跑一遍即可。）"]
     out += ["", "## 发布清单", "",
             "- [ ] 标题读一遍，改成自己的话",
             "- [ ] 图片按顺序传到手机（AirDrop），封面放第一张",
@@ -262,10 +314,10 @@ def main():
 
     with open(args.digest_path, encoding="utf-8") as f:
         digest = json.load(f)
-    if not digest.get("date"):
+    if not isinstance(digest, dict) or not digest.get("date"):
         print("错误：digest 缺少 date", file=sys.stderr)
         return 1
-    if not [t for t in digest.get("themes") or [] if plain(t.get("title"))]:
+    if not good_themes(digest):
         print("错误：digest 没有专题（themes），出不了小红书素材", file=sys.stderr)
         return 1
 
@@ -274,11 +326,13 @@ def main():
     body, body_warns = build_body(digest)
     tags = hashtags(digest)
     img_dir = args.out_dir or os.path.join(ROOT, "output", "xhs", slug)
+    warns = ([title_warn] if title_warn else []) + body_warns
 
     images = []
     if not args.no_images:
         try:
-            images = render_images(digest, img_dir)
+            images, render_warns = render_images(digest, img_dir)
+            warns += render_warns
         except ImportError:
             print("警告：未安装 playwright，只出文案。安装：pip install playwright && "
                   "python -m playwright install chromium，或加 --no-images。", file=sys.stderr)
@@ -288,10 +342,12 @@ def main():
     out = args.out or os.path.join(ROOT, "data", f"xhs_{slug}.md")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(render_markdown(digest, title, title_warn, body, body_warns, tags, images,
+        f.write(render_markdown(digest, title, warns, body, tags, images,
                                 os.path.relpath(img_dir, ROOT) if img_dir.startswith(ROOT) else img_dir))
     print(f"✓ 小红书文案：{out} · 标题 {len(title)} 字 · 正文 {len(body)} 字 · {len(images)} 张图")
-    for w in ([title_warn] if title_warn else []) + body_warns:
+    if is_draft(digest):
+        print("  ⚠️ 本期还是草稿（没发布），先审核发布再发小红书", file=sys.stderr)
+    for w in warns:
         print(f"  ⚠️ {w}", file=sys.stderr)
     return 0
 
