@@ -55,7 +55,7 @@ VALID_METHODS = ["rss", "beehiiv_web", "html_index"]
 # 每条订阅频道可选的细调字段（与 fetch_newsletters.py 一致）。后台保存时原样保留、按类型校验，
 # 不认识的键丢掉——否则在后台点一次「保存」就会把 AINews 的 title_prefix / max_chars 静默抹掉。
 OPTIONAL_STR_FIELDS = ("post_base", "title_prefix", "title_exclude_prefix", "link_pattern", "link_base", "note")
-OPTIONAL_INT_FIELDS = ("max_chars", "scan")
+OPTIONAL_INT_FIELDS = ("max_chars", "max_items", "scan")
 
 # 受保护分支：后台的「保存并 push」拒绝直接推到这些分支（防止误推 main）。
 # 由 main() 从 --protected-branches 覆盖；元素统一小写比较。
@@ -710,7 +710,7 @@ PAGE_HTML = r"""<!doctype html>
     <h2>RSS / 网页订阅频道</h2>
     <p class="hint">核心订阅频道。<code>rss</code> 直接抓 feed；<code>beehiiv_web</code> 抓 beehiiv 自建站首页最新文章正文（需填 post_base）；
     <code>html_index</code> 抓没有 RSS 的官方博客（需填 link_pattern，带一个分组的正则）。
-    「高级字段」是 JSON：<code>title_prefix</code> / <code>title_exclude_prefix</code>（按标题开头挑选或排除）、<code>max_chars</code>（单篇正文上限）、
+    「高级字段」是 JSON：<code>title_prefix</code> / <code>title_exclude_prefix</code>（按标题开头挑选或排除）、<code>max_chars</code>（单篇正文上限）、<code>max_items</code>（每次最多取几条）、
     <code>link_pattern</code> / <code>link_base</code> / <code>scan</code>（html_index 用）。</p>
     <div id="channels"></div>
     <button class="btn small addbtn" onclick="addChannel()">＋ 新增订阅频道</button>
@@ -756,7 +756,7 @@ function esc(s){
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
-const ADVANCED_KEYS = ['title_prefix', 'title_exclude_prefix', 'max_chars', 'link_pattern', 'link_base', 'scan'];
+const ADVANCED_KEYS = ['title_prefix', 'title_exclude_prefix', 'max_chars', 'max_items', 'link_pattern', 'link_base', 'scan'];
 
 function channelCard(c){
   c = c || {name:'', enabled:true, method:'rss', url:'', post_base:'', note:''};

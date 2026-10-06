@@ -136,7 +136,23 @@
       "method": "beehiiv_web",
       "url": "https://www.theaivalley.com/",
       "post_base": "https://www.theaivalley.com/p/",
-      "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。"
+      "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。发布时间取文章页 JSON-LD 的 datePublished，参与新鲜度过滤，没新文的日子不再重复进料。"
+    },
+    {
+      "name": "Simon Willison",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://simonwillison.net/atom/everything/",
+      "max_items": 4,
+      "note": "Simon Willison 的博客：每天几条短评 + 一手链接，对新模型/工具的实测反应最快；偏观点，和 builder 推文可能重叠，选题步骤会合并。"
+    },
+    {
+      "name": "Hacker News",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://hnrss.org/newest?points=150",
+      "max_items": 20,
+      "note": "HN 150 分以上的新帖，不限 AI 话题（hnrss 的 q= 关键词搜太窄、两天只命中 2 条）；feed 只有标题+链接，非 AI 的由选题步骤按重要性 1 剔除。用途是补「社区在讨论什么」。"
     },
     {
       "name": "Training Data (Sequoia)",

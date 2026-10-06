@@ -18,7 +18,8 @@ AI内参日报 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
   - title_prefix          只要标题以它开头的条目（AINews 现在发在 Latent Space 的 feed 里，靠 "[AINews]" 挑出来）
   - title_exclude_prefix  丢掉标题以它开头的条目（同一个 feed 的另一份订阅用它排除 AINews，避免两边重复）
   - max_chars             单篇正文上限，覆盖默认的 CONTENT_MAX（AINews 全文 1.5–4 万字，默认上限会砍掉大半）
-  - scan                  html_index 专用：索引页最多翻几篇文章再按时间挑（默认 8）
+  - max_items             这个源每次最多取几条，覆盖命令行 --max（Hacker News 一天几十条、Simon Willison 一天几条，2 条不够）
+  - scan                  html_index / beehiiv_web：索引页最多翻几篇文章再按时间挑（默认 8 / 4）
 
 已验证可直取（截至 2026-10）：
   - AINews               https://www.latent.space/feed（rss + title_prefix "[AINews]"；news.smol.ai 的旧 feed 2026-09 起停更）
@@ -31,6 +32,8 @@ AI内参日报 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
   - Import AI            https://importai.substack.com/feed（rss，周刊全文）
   - Anthropic News / Engineering、Claude Blog（html_index；三个站都没有 RSS，索引页是服务端渲染）
   - 播客 show notes：Training Data、No Priors、Unsupervised Learning、MAD Podcast、AI & I（rss）
+  - Simon Willison       https://simonwillison.net/atom/everything/（rss，短评 + 链接，max_items 4）
+  - Hacker News          https://hnrss.org/newest?points=150（rss，只有标题+链接、不限 AI 话题，由选题步骤筛；max_items 20）
 注意：Every (every.to) 是付费墙、无公开 feed，脚本抓不到正文；其 "AI & I" 播客的 show notes 走上面的 rss。
 
 只用标准库，无第三方依赖。
@@ -272,10 +275,12 @@ def fetch_html_index(src, max_items, max_age_hours=None, now=None):
     return items[:max_items]
 
 
-def fetch_beehiiv_web(src, max_items, max_age_hours=None):
+def fetch_beehiiv_web(src, max_items, max_age_hours=None, now=None):
     """beehiiv 自建站（无 RSS）：首页内嵌的文章按最新在前，取最新 slug 抓正文。
 
-    无可靠发布时间，无法按 max_age_hours 过滤；依赖「首页最新在前」语义只取最新 max_items 篇。
+    发布时间从文章页的 JSON-LD datePublished / meta 里取（beehiiv 页面都带），参与 max_age_hours 过滤——
+    否则该源没新文的日子会把同一篇再喂一次。取不到时间的条目保留（宁可多收）。
+    为了过滤后还能凑够 max_items 篇，先多翻几篇再筛。
     """
     home = fetch(src["url"])
     slugs = []
@@ -288,17 +293,26 @@ def fetch_beehiiv_web(src, max_items, max_age_hours=None):
             if m.group(1) not in slugs:
                 slugs.append(m.group(1))
     base = src.get("post_base") or (src["url"].rstrip("/") + "/p/")
+    cutoff = None
+    if max_age_hours:
+        cutoff = (now or datetime.datetime.now(datetime.timezone.utc)) - datetime.timedelta(hours=max_age_hours)
     items = []
-    for slug in slugs[:max_items]:
+    for slug in slugs[:max(max_items, int(src.get("scan") or 4))]:
+        if len(items) >= max_items:
+            break
         try:
-            page = fetch(base.rstrip("/") + "/" + slug)
-        except (urllib.error.URLError, urllib.error.HTTPError):
+            page = fetch(base.rstrip("/") + "/" + slug, timeout=15)
+        except Exception:                 # 一篇抓不到不该让整个源空掉
             continue
+        title, published = _page_meta(page)
+        dt = parse_pub_date(published)
+        if cutoff is not None and dt is not None and dt < cutoff:
+            break                         # 首页最新在前：这一篇已过期，后面的更旧，不用再翻
         # 取 <article> 或 <main>，否则整页
         m = re.search(r"(?is)<article\b.*?</article>", page) or re.search(r"(?is)<main\b.*?</main>", page)
         body = _cap(strip_html(m.group(0) if m else page, keep_links=True), src.get("max_chars"))
-        items.append({"title": slug.replace("-", " "), "url": base.rstrip("/") + "/" + slug,
-                      "published": "", "content": body})
+        items.append({"title": title or slug.replace("-", " "), "url": base.rstrip("/") + "/" + slug,
+                      "published": published, "content": body})
     return items
 
 
@@ -331,7 +345,7 @@ def main():
             out["errors"].append(f"{src.get('name')}: 未知 method {method}")
             continue
         try:
-            items = fn(src, args.max, max_age)
+            items = fn(src, int(src.get("max_items") or args.max), max_age)
             if not items:
                 out["errors"].append(f"{src.get('name')}: 近 {max_age}h 内无更新（已跳过）"
                                      if max_age else f"{src.get('name')}: 无内容")

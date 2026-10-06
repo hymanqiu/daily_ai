@@ -133,6 +133,49 @@ check("METHODS 注册了 html_index", N.METHODS.get("html_index") is N.fetch_htm
 N.fetch = _orig_fetch
 
 # ─────────────────────────────────────────────────────────
+print("\n3b. beehiiv_web：文章页的 datePublished 参与新鲜度过滤，没新文的日子不重复进料")
+# ─────────────────────────────────────────────────────────
+def bh_page(title, when, body):
+    return (f'<html><head><meta property="og:title" content="{title}"/>'
+            f'<script type="application/ld+json">{{"@type":"Article","datePublished":"{when}","dateModified":"{when}"}}</script></head>'
+            f'<body><article><p>{body}</p></article></body></html>')
+BH_HOME = '<html><body><script>window.__d={"posts":[{"slug":"newest-post"},{"slug":"yesterday-post"},{"slug":"old-post"},{"slug":"subscribe"}]}</script></body></html>'
+BH_PAGES = {
+    "https://bh.test/": BH_HOME,
+    "https://bh.test/p/newest-post": bh_page("Newest", "2026-10-06T08:00:00.000Z", "new " * 50),
+    "https://bh.test/p/yesterday-post": bh_page("Yesterday", "2026-10-05T14:57:44.566Z", "yd " * 50),
+    "https://bh.test/p/old-post": bh_page("Old", "2026-10-01T10:00:00.000Z", "old " * 50),
+}
+bh_calls = []
+def bh_fetch(url, timeout=25):
+    bh_calls.append(url)
+    return BH_PAGES[url]
+N.fetch = bh_fetch
+BH = {"name": "AI Valley", "method": "beehiiv_web", "url": "https://bh.test/", "post_base": "https://bh.test/p/"}
+got = N.fetch_beehiiv_web(BH, 2, 30, now=NOW)
+check("30h 窗口：只剩今天和昨天下午那篇", [i["title"] for i in got] == ["Newest", "Yesterday"], [i["title"] for i in got])
+check("标题改用 og:title，published 来自 JSON-LD", got[1]["published"] == "2026-10-05T14:57:44.566Z")
+check("subscribe 这种非文章 slug 不抓", not any("subscribe" in c for c in bh_calls))
+bh_calls.clear()
+got = N.fetch_beehiiv_web(BH, 2, 6, now=NOW)
+check("6h 窗口：只剩今天那篇，没新文时 → 空（主流程会记「无更新」而不是重复喂旧文）", [i["title"] for i in got] == ["Newest"])
+check("首页最新在前：碰到第一篇过期的就停，不再翻后面更旧的", "https://bh.test/p/old-post" not in bh_calls)
+got = N.fetch_beehiiv_web(BH, 2, None, now=NOW)
+check("不过滤时行为同以前：按首页顺序取 max_items 篇", [i["title"] for i in got] == ["Newest", "Yesterday"])
+N.fetch = _orig_fetch
+
+# ─────────────────────────────────────────────────────────
+print("\n3c. 每个源可配 max_items，覆盖命令行 --max")
+# ─────────────────────────────────────────────────────────
+MAIN_SRC = io.open("scripts/fetch_newsletters.py", encoding="utf-8").read()
+check("main() 把 src.max_items 传给取法（没配则用 --max）", 'int(src.get("max_items") or args.max)' in MAIN_SRC)
+hn = next(c for c in cfg_all["web_newsletters"] if c["name"] == "Hacker News") if (cfg_all := json.load(io.open("config/sources.json", encoding="utf-8"))) else None
+check("Hacker News 配了 max_items≥10（一天几十条，2 条不够）", hn and hn.get("max_items", 0) >= 10 and hn["enabled"])
+sw = next(c for c in cfg_all["web_newsletters"] if c["name"] == "Simon Willison")
+check("Simon Willison 已启用并配 max_items", sw["enabled"] and sw.get("max_items", 0) >= 3)
+check("admin 的整数字段包含 max_items", "max_items" in A.OPTIONAL_INT_FIELDS and "'max_items'" in A.PAGE_HTML)
+
+# ─────────────────────────────────────────────────────────
 print("\n4. fetch_article：CDN 强制 gzip 的页面能解出正文")
 # ─────────────────────────────────────────────────────────
 HTML = "<html><head><title>Gemini</title></head><body><article>" + "".join(f"<p>Paragraph number {i} of the DeepMind post with enough words to count.</p>" for i in range(20)) + "</article></body></html>"
@@ -214,7 +257,7 @@ def save(chs):
     return A._validate_and_normalize(dict(base, web_newsletters=chs), cfg)
 out = save(chans)
 check("把当前配置原样保存一遍：细调字段一个不丢", all(
-    all(c.get(k) == o.get(k) for k in ("title_prefix", "title_exclude_prefix", "max_chars", "link_pattern", "link_base", "scan", "post_base"))
+    all(c.get(k) == o.get(k) for k in ("title_prefix", "title_exclude_prefix", "max_chars", "max_items", "link_pattern", "link_base", "scan", "post_base"))
     for c, o in zip(chans, out["web_newsletters"])))
 check("html_index 没填 link_pattern → 拒绝",
       raises(lambda: save([{"name": "A", "method": "html_index", "url": "https://a.test/"}]), "link_pattern"))
