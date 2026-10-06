@@ -81,13 +81,17 @@ def slug_of(digest):
     return digest["date"] + (f"_{digest['edition']}" if digest.get("edition") else "")
 
 
+def _title_prefix(digest):
+    m, d = (digest["date"].split("-") + ["", ""])[1:3]
+    return f"{int(m)}.{int(d)} AI日报｜" if m.isdigit() and d.isdigit() else "AI日报｜"
+
+
 def make_title(digest):
     """笔记标题：「M.D AI 日报｜<第一个专题名>」，超 20 字就去掉前缀，仍超就在标点处截断并告警。
     返回 (title, warning|'')。专题名由日报生成，作者应在发布前自己再润色一遍。"""
     themes = good_themes(digest)
     core = plain(themes[0]["title"]) if themes else plain(digest.get("headline"))
-    m, d = (digest["date"].split("-") + ["", ""])[1:3]
-    prefix = f"{int(m)}.{int(d)} AI日报｜" if m.isdigit() and d.isdigit() else "AI日报｜"
+    prefix = _title_prefix(digest)
     for cand in (prefix + core, core):
         if len(cand) <= TITLE_MAX:
             return cand, ""
@@ -98,6 +102,42 @@ def make_title(digest):
             cut = cut[:i]
             break
     return cut, f"标题超过 {TITLE_MAX} 字，已截成「{cut}」，请自己改一句"
+
+
+TITLE_CANDIDATES_MAX = 6
+# 只按中文的句内标点拆：顿号「、」分的是并列名称（Claude、ChatGPT、Gemini），英文逗号 / 冒号可能在数字里（1,000），拆开都是碎片
+_CLAUSE_SPLIT = re.compile(r"[，。；：！？]")
+
+
+def title_candidates(digest):
+    """标题备选：只从日报已有的文字里取（大标题的分句、各专题名），不新增任何说法。
+    每条按「带日期前缀 → 去掉前缀」的顺序挑第一个 ≤20 字的；装不下的不列。第一条永远是默认标题。
+    返回 [{"text", "len", "from"}]。"""
+    default, _warn = make_title(digest)
+    prefix = _title_prefix(digest)
+    out, seen = [{"text": default, "len": len(default), "from": "默认"}], {default}
+
+    def add(core, label):
+        core = (core or "").strip()
+        if len(core) < 4:
+            return
+        for cand in (prefix + core, core):
+            if len(cand) <= TITLE_MAX:
+                break
+        else:
+            return
+        if cand not in seen and core not in {c["text"] for c in out} and len(out) < TITLE_CANDIDATES_MAX:
+            seen.add(cand)
+            out.append({"text": cand, "len": len(cand), "from": label})
+
+    clauses = [c.strip() for c in _CLAUSE_SPLIT.split(plain(digest.get("headline")))]
+    clauses = [c for c in clauses if c]
+    if len(clauses) > 1:               # 大标题通常是「谁做了什么，另一件事」：前半句往往最像钩子
+        add(clauses[0], "大标题前半句")
+        add(clauses[1], "大标题后半句")
+    for i, t in enumerate(good_themes(digest)[:MAX_THEME_CARDS], 1):
+        add(plain(t.get("title")), f"专题 {i}")
+    return out
 
 
 def hashtags(digest):
@@ -220,12 +260,12 @@ def content_key(digest):
 def build_pack(digest):
     """一期的小红书文字素材（命令行和编辑台共用）：标题 / 正文 / 话题 / 告警 / 卡片清单 / 内容指纹。"""
     if not good_themes(digest):      # 没有专题就没有可发的内容（命令行同样拒绝）
-        return {"title": "", "body": "", "tags": [], "warns": ["这一期没有专题（themes），出不了小红书素材"],
+        return {"title": "", "titles": [], "body": "", "tags": [], "warns": ["这一期没有专题（themes），出不了小红书素材"],
                 "draft": is_draft(digest), "take_ok": False, "draft_take": "", "cards": [], "key": "",
                 "title_max": TITLE_MAX, "body_max": BODY_MAX}
     title, title_warn = make_title(digest)
     body, body_warns = build_body(digest)
-    return {"title": title, "body": body, "tags": hashtags(digest),
+    return {"title": title, "titles": title_candidates(digest), "body": body, "tags": hashtags(digest),
             "warns": ([title_warn] if title_warn else []) + body_warns,
             "draft": is_draft(digest), "take_ok": bool(approved_take(digest, "zh")),
             "draft_take": draft_take(digest, "zh"),
@@ -307,7 +347,7 @@ def render_images(digest, out_dir):
 # ─────────────────────────────────────────────────────────
 # Markdown 草稿
 # ─────────────────────────────────────────────────────────
-def render_markdown(digest, title, warns, body, tags, images, img_dir):
+def render_markdown(digest, title, warns, body, tags, images, img_dir, titles=()):
     slug = slug_of(digest)
     out = [f"# 小红书草稿 · {slug}", ""]
     if is_draft(digest):
@@ -318,7 +358,11 @@ def render_markdown(digest, title, warns, body, tags, images, img_dir):
                 + (f"草稿如下，审核后重新生成即可：\n> {draft}" if draft else "（也没有草稿。）"), ""]
     if warns:
         out += ["## ⚠️ 发布前处理", ""] + [f"- {w}" for w in warns] + [""]
-    out += ["## 标题（≤20 字）", "", "```", title, "```", f"（{len(title)} 字）", "",
+    out += ["## 标题（≤20 字）", "", "```", title, "```", f"（{len(title)} 字）", ""]
+    alts = [t for t in titles if t["text"] != title]
+    if alts:      # 只来自日报已有的文字，不新增说法；更像钩子的往往是大标题的前半句
+        out += ["标题备选：", ""] + [f"- `{t['text']}`（{t['len']} 字 · {t['from']}）" for t in alts] + [""]
+    out += [
             "## 正文", "", "```", body, "```", f"（{len(body)} 字 / 上限 {BODY_MAX}，话题标签另占字数）", "",
             "## 话题标签（发布时在正文末尾输入 # 逐个选）", "", "```", " ".join(f"#{t}" for t in tags), "```", ""]
     out += ["## 图片（按顺序上传，3:4）", ""]
@@ -372,7 +416,8 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(render_markdown(digest, title, warns, body, tags, images,
-                                os.path.relpath(img_dir, ROOT) if img_dir.startswith(ROOT) else img_dir))
+                                os.path.relpath(img_dir, ROOT) if img_dir.startswith(ROOT) else img_dir,
+                                titles=pack["titles"]))
     print(f"✓ 小红书文案：{out} · 标题 {len(title)} 字 · 正文 {len(body)} 字 · {len(images)} 张图")
     if is_draft(digest):
         print("  ⚠️ 本期还是草稿（没发布），先审核发布再发小红书", file=sys.stderr)

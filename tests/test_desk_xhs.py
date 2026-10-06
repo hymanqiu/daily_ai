@@ -67,6 +67,7 @@ base, blob, _ = DI.read_base(D)
 pack = DI.xhs_pack(base)
 check("回包结构", {"title", "body", "tags", "warns", "draft", "take_ok", "draft_take", "cards", "key"} <= pack.keys())
 check("和 build_xhs.build_pack 一模一样", pack == BX.build_pack(base))
+check("回包里有标题备选，第一条是默认标题", pack["titles"] and pack["titles"][0]["text"] == pack["title"] and all(x["len"] <= 20 for x in pack["titles"]))
 check("草稿期次：标出 draft、判断未批准", pack["draft"] is True and pack["take_ok"] is False and pack["draft_take"] == "AI 起草的中文判断。")
 check("未批准的判断不在正文里", "AI 起草的中文判断" not in pack["body"])
 check("卡片清单：封面第一、收尾最后", pack["cards"][0]["kind"] == "cover" and pack["cards"][-1]["kind"] == "outro")
@@ -174,7 +175,7 @@ if can:
     with _sp2() as _p2:
         try: _br2 = _p2.chromium.launch()
         except Exception: _br2 = _p2.chromium.launch(channel="chrome")
-        _ctx = _br2.new_context(viewport={"width": 1400, "height": 900})
+        _ctx = _br2.new_context(viewport={"width": 1400, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
         _ctx.add_cookies([{"name": COOKIE.split("=", 1)[0], "value": COOKIE.split("=", 1)[1], "url": f"http://127.0.0.1:{PORT}"}])
         _pg = _ctx.new_page(); _errs = []
         _pg.on("pageerror", lambda e: _errs.append(str(e)))
@@ -187,6 +188,16 @@ if can:
         for _b in ("view_x", "view_xhs", "view_web"): _pg.click("#" + _b); _seq.append(_vis())
         check("网页 / X thread / 小红书三个视图能来回切", _seq == [["xv"], ["xhsv"], ["pv"]], _seq)
         check("切视图不报错", not _errs, _errs)
+        _pg.click("#view_xhs")
+        _alts = _pg.evaluate("[...document.querySelectorAll('#xhs_t [data-xtitle]')].length")
+        _expect = pack["titles"][1]["text"] if len(pack["titles"]) > 1 else None
+        if _expect:
+            _pg.click("#xhs_t [data-xtitle]"); _pg.wait_for_timeout(300)
+            check("界面上有标题备选，点一条复制的就是那一条", _alts == len(pack["titles"]) - 1 and _pg.evaluate("navigator.clipboard.readText()") == _expect,
+                  (_alts, _expect))
+        else:
+            check("没有备选时界面不出这一块", _alts == 0)
+        check("点备选不报错", not _errs, _errs)
         _br2.close()
     req("POST", "/api/issue/discard", {"date": D}, cookie=COOKIE)
     check("没有本机草稿时也能直接出图", DI.load_draft(D) is None and req("POST", "/api/xhs/render", {"date": D}, cookie=COOKIE)[0] == 200)

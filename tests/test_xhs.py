@@ -101,6 +101,35 @@ filled = X.fill_card(tpl, "cover", X.cover_body(digest()), 1, 3, "")
 check("模板占位符全部填完", "{{" not in filled, re.findall(r"\{\{\w+\}\}", filled))
 check("卡片里没有链接", not re.search(r"https?://(?!fonts\.googleapis)", filled))
 
+print("标题备选")
+dc = digest(headline="OpenAI 推出常驻智能体 Dot，ChatGPT 产品入口面临精简呼声",
+            themes=[theme(1, title="常驻智能体与产品入口"), theme(2, title="实时视频交互的盲测"), theme(3, title="一个特别特别特别特别特别特别长的专题名超过二十个字")])
+cands = X.title_candidates(dc)
+check("第一条永远是默认标题", cands[0]["text"] == X.make_title(dc)[0] and cands[0]["from"] == "默认")
+check("每条都 ≤20 字，len 字段准确", all(c["len"] == len(c["text"]) <= X.TITLE_MAX for c in cands), cands)
+check("没有重复", len({c["text"] for c in cands}) == len(cands))
+check("大标题的前半句、后半句都在", {"OpenAI 推出常驻智能体 Dot", "ChatGPT 产品入口面临精简呼声"} <= {c["text"] for c in cands}, [c["text"] for c in cands])
+check("装不下的专题名不列（不截断、不告警）", not any("特别特别" in c["text"] for c in cands))
+check("装得下前缀的带日期前缀，装不下的去掉", any(c["text"] == "10.4 AI日报｜实时视频交互的盲测" for c in cands)
+      and "OpenAI 推出常驻智能体 Dot" in [c["text"] for c in cands])
+_all_text = X.plain(dc["headline"]) + "".join(X.plain(t["title"]) for t in dc["themes"])
+check("每条的正文都来自日报已有的文字（不新增说法）", all(c["text"].replace(X._title_prefix(dc), "") in _all_text for c in cands), cands)
+check("备选数量封顶", len(X.title_candidates(digest(themes=[theme(i, title=f"专题名字{i}号") for i in range(1, 9)]))) <= X.TITLE_CANDIDATES_MAX)
+one = X.title_candidates(digest(headline="没有逗号的一整句大标题"))
+check("大标题只有一句时不重复列出", len([c for c in one if c["from"].startswith("大标题")]) == 0)
+check("太短的分句（<4 字）不列", not any(c["text"] in ("是", "ab") for c in X.title_candidates(digest(headline="是，ab，这是一个正常的分句"))))
+_list = [c["text"] for c in X.title_candidates(digest(headline="ChatGPT、Claude、Gemini 同日更新，三家争夺产品入口", themes=[theme(1, title="专题甲乙丙丁")]))]
+check("顿号分的并列名称不拆成碎片标题", not any(x.endswith(("ChatGPT", "Claude", "Gemini")) for x in _list), _list)
+_num = [c["text"] for c in X.title_candidates(digest(headline="月活突破 1,000 万，创历史新高", themes=[theme(1, title="专题甲乙丙丁")]))]
+check("数字里的英文逗号不拆开", any("月活突破 1,000 万" in x for x in _num)
+      and not any(x.split("｜")[-1] in ("月活突破 1", "000 万") for x in _num), _num)
+check("没有专题时备选为空，不抛异常", X.build_pack(digest(themes=[]))["titles"] == [])
+check("build_pack 带上备选", X.build_pack(dc)["titles"] == cands)
+_dt = cands[0]["text"]
+md_alt = X.render_markdown(dc, _dt, [], "正文", ["AI"], [], "d", titles=cands)
+check("md 里有「标题备选」，且不重复默认那条", "标题备选：" in md_alt and f"- `{_dt}`" not in md_alt and "大标题前半句" in md_alt, md_alt)
+check("没有备选时 md 不出这一节", "标题备选" not in X.render_markdown(dc, "默认标题", [], "正文", ["AI"], [], "d", titles=[{"text": "默认标题", "len": 4, "from": "默认"}]))
+
 print("健壮性")
 bad = digest(themes=[theme(1), {"emoji": None, "title": "无表情专题", "lead": None, "items": [None, "x", {"title": "条目"}]},
                      {"emoji": "x", "title": "", "items": []}, "不是字典"],

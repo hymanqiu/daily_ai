@@ -61,6 +61,9 @@ DESK_HTML = r"""<!doctype html>
   #xhsv .tw .top .grow { flex: 1; }
   #xhsv .tw pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.6; }
   #xhsv .over { color: var(--err); }
+  #xhsv .alts { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  #xhsv .alt { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+  #xhsv .alt .grow { flex: 1; }
   #xhsv .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   #xhsv .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
   #xhsv .card img { width: 100%; display: block; border-radius: 6px; background: #000; aspect-ratio: 3 / 4; }
@@ -438,6 +441,14 @@ function xhsTexts(){
 }
 // 内容没变就不重绘：每次保存都会走到这里，重绘图片区会把整组卡片图重新下载一遍（还会闪一下）
 const setHtml = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
+// 标题备选：只来自日报已有的文字（大标题的分句、各专题名），不新增说法；一键复制其中一条
+function titleAlts(x){
+  const alts = (x.titles || []).map((t, i) => [t, i]).filter(([t]) => t.text !== x.title);
+  if (!alts.length) return '';
+  return `<div class="alts"><div class="ref">标题备选（点标题就是点击率，挑一条更像钩子的）：</div>` + alts.map(([t, i]) =>
+    `<div class="alt"><span class="grow">${esc(t.text)}</span><span class="ref">${t.len} 字 · ${esc(t.from)}</span>
+     <button class="btn small" data-xtitle="${i}">复制</button></div>`).join('') + '</div>';
+}
 function renderXhs(){
   const x = LAST.xhs;
   if (!x) { setHtml($('xhs_t'), ''); setHtml($('xhs_i'), ''); return; }
@@ -451,7 +462,7 @@ function renderXhs(){
   if (warns.length) h.push(`<div class="box warn" style="margin:0 0 12px">${esc(warns.join('\n'))}</div>`);
   const over = (n, m) => n > m ? 'over' : '';
   h.push(`<div class="tw"><div class="top"><span class="${over(T.title.length, x.title_max)}">标题 ${T.title.length}/${x.title_max}</span><span class="grow"></span>
-      <button class="btn small" data-xcopy="title">复制标题</button></div><pre>${esc(T.title)}</pre></div>`);
+      <button class="btn small" data-xcopy="title">复制标题</button></div><pre>${esc(T.title)}</pre>${titleAlts(x)}</div>`);
   h.push(`<div class="tw"><div class="top"><span class="${over(T.bodytags.length, x.body_max)}">正文 ${T.body.length} 字（连话题共 ${T.bodytags.length}/${x.body_max}）</span><span class="grow"></span>
       <button class="btn small" data-xcopy="body">复制正文</button><button class="btn small" data-xcopy="bodytags">复制正文 + 话题</button></div><pre>${esc(T.body)}</pre></div>`);
   h.push(`<div class="tw"><div class="top"><span>话题标签 ${(x.tags || []).length} 个（发布时选 3~6 个）</span><span class="grow"></span>
@@ -493,8 +504,12 @@ async function xhsRender(){
 }
 $('xhsv').addEventListener('click', async (e) => {
   const c = e.target.closest('[data-xcopy]'), im = e.target.closest('[data-ximg]'), a = e.target.closest('[data-xact]');
+  const tt = e.target.closest('[data-xtitle]');
   const flash = (b, ok, text) => { const old = b.textContent; b.textContent = ok ? '已复制' : text; setTimeout(() => { b.textContent = old; }, 1500); };
-  if (c) {
+  if (tt) {
+    try { await navigator.clipboard.writeText(LAST.xhs.titles[+tt.dataset.xtitle].text); flash(tt, true); }
+    catch (err) { flash(tt, false, '复制失败，请手动选中'); }
+  } else if (c) {
     try { await navigator.clipboard.writeText(xhsTexts()[c.dataset.xcopy]); flash(c, true); }
     catch (err) { flash(c, false, '复制失败，请手动选中'); }
   } else if (im) {
