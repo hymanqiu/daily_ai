@@ -87,7 +87,20 @@ check("hreflang zh + en 成对", 'hreflang="zh"' in seo and 'hreflang="en"' in s
       and "digest_2026-10-01.en.html" in seo)
 check("RSS alternate 在 head", 'type="application/rss+xml"' in seo and "https://ai.example.com/feed.xml" in seo)
 check("有 description", '<meta name="description"' in seo)
+import re as _re
+_m = _re.search(r'<script type="application/ld\+json">(.*?)</script>', seo, _re.S)
+_ld = json.loads(_m.group(1)) if _m else {}
+check("Article JSON-LD：合法 JSON，类型/日期/语言/规范地址正确",
+      _ld.get("@type") == "Article" and _ld.get("datePublished") == BASE["date"]
+      and _ld.get("inLanguage") == "zh" and _ld.get("mainEntityOfPage") == "https://ai.example.com/digests/digest_2026-10-01.html"
+      and _ld.get("publisher", {}).get("name") == "NeuronX" and _ld.get("headline"))
+_evil = copy.deepcopy(BASE); _evil["tldr"] = "x</script><script>alert(1)</script>"
+check("JSON-LD 里的 </script> 被转义，不会提前闭合标签",
+      BS.render_page(_evil, slug, "zh", site_base="https://ai.example.com").count("</script>") == seo.count("</script>"))
+_dr = copy.deepcopy(BASE); _dr["status"] = "draft"
+check("草稿页（noindex）不出 JSON-LD", "ld+json" not in BS.render_page(_dr, slug, "zh", site_base="https://ai.example.com"))
 no_base = BS.render_page(BASE, slug, "zh")
+check("没 SITE_BASE_URL：不出 JSON-LD", "ld+json" not in no_base)
 check("没 SITE_BASE_URL：不出 canonical（相对地址不能当 canonical）", 'rel="canonical"' not in no_base)
 
 os.environ.pop("SUBSCRIBE_URL", None)
@@ -120,6 +133,12 @@ sm = BS.render_sitemap(ENTRIES, "https://ai.example.com", True)
 try: minidom.parseString(sm.encode("utf-8")); sm_ok = True
 except Exception: sm_ok = False
 check("sitemap 合法 XML 且含英文页", sm_ok and "digest_2026-10-01.en.html" in sm and "index.en.html" in sm)
+check("sitemap 期次页带 lastmod（当期日期），索引页取最新一期",
+      "<loc>https://ai.example.com/digests/digest_2026-09-01.html</loc><lastmod>2026-09-01</lastmod>" in sm
+      and "<loc>https://ai.example.com/</loc><lastmod>2026-10-01</lastmod>" in sm
+      and "<loc>https://ai.example.com/index.en.html</loc><lastmod>2026-10-01</lastmod>" in sm)
+check("sitemap 订阅页不写 lastmod（没有内容日期）",
+      "<loc>https://ai.example.com/subscribe.html</loc></url>" in sm)
 rb = BS.render_robots("https://ai.example.com/")
 check("robots 允许收录、屏蔽 /wechat/、带 sitemap", "Allow: /" in rb and "Disallow: /wechat/" in rb
       and "Sitemap: https://ai.example.com/sitemap.xml" in rb and "Disallow: /\n" not in rb)

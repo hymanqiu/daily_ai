@@ -804,6 +804,12 @@ def render_og_site(lang, site_base, path, title, description):
             f'<meta name="twitter:card" content="{"summary_large_image" if card else "summary"}">\n')
 
 
+def render_jsonld(data):
+    """<script type="application/ld+json">。json.dumps 之后把 "</" 转义，正文里出现 </script> 也不会提前闭合标签。"""
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{body}</script>\n'
+
+
 def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
     ui = UI[lang]
     date_iso = digest.get("date") or ""
@@ -859,6 +865,29 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
             f'<meta name="twitter:card" content="{"summary_large_image" if cover_rel else "summary"}">\n'
         )
 
+    # 结构化数据：Article。只在有绝对地址且非草稿时出（草稿页是 noindex，不必给搜索引擎讲故事）
+    jsonld = ""
+    if site_base and not is_draft(digest):
+        base = site_base.rstrip("/")
+        cover_rel = (digest.get("wechat") or {}).get("cover_wide") or share_card_name(edition)
+        article = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": re.sub("<[^>]+>", "", pick(digest, "headline", lang) or ui["page_title"]),
+            "description": plain(tldr)[:200],
+            "datePublished": date_iso,
+            "dateModified": date_iso,
+            "inLanguage": ui["html_lang"],
+            "mainEntityOfPage": f"{base}/{DIGESTS_SUBDIR}/{digest_filename(slug, lang)}",
+            "publisher": {"@type": "Organization", "name": B.BRAND_ZH, "url": base + "/"},
+        }
+        if cover_rel:
+            article["image"] = [f"{base}/{cover_rel}"]
+        author = author_name()
+        if author:
+            article["author"] = {"@type": "Person", "name": author}
+        jsonld = render_jsonld(article)
+
     page_title = f'{ui["page_title"]} · {date_disp}' + (f' · {ed_label}' if ed_label else '')
 
     # 收录相关：不再 noindex（想被搜索引擎收录才能涨粉）。canonical/hreflang/RSS 需要绝对地址，有 SITE_BASE_URL 才出。
@@ -880,7 +909,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {robots}{seo}<link rel="icon" type="image/png" href="../favicon.png">
-{og}<title>{esc(page_title)}</title>
+{og}{jsonld}<title>{esc(page_title)}</title>
 <style>{PAGE_CSS}</style>{css_override}
 </head>
 <body>
@@ -1155,18 +1184,23 @@ def render_feed(entries, lang, site_base):
 
 
 def render_sitemap(entries, site_base, any_en):
+    """<lastmod> 只给有真实日期的页面：期次页 = 当期日期，索引页 = 最新一期的日期；订阅页没有内容日期，不写（猜的 lastmod 会让爬虫不再信它）。"""
     base = site_base.rstrip("/")
-    urls = [base + "/"]
+    latest = max((e["date"] for e in entries), default=None)
+    latest_en = max((e["date"] for e in entries if e.get("path_en")), default=None)
+    urls = [(base + "/", latest)]
     if any_en:
-        urls.append(base + "/" + index_filename("en"))
-    urls.append(base + "/" + subscribe_filename("zh"))
+        urls.append((base + "/" + index_filename("en"), latest_en))
+    urls.append((base + "/" + subscribe_filename("zh"), None))
     if any_en:
-        urls.append(base + "/" + subscribe_filename("en"))
+        urls.append((base + "/" + subscribe_filename("en"), None))
     for e in entries:
-        urls.append(base + "/" + e["path"])
+        urls.append((base + "/" + e["path"], e["date"]))
         if e.get("path_en"):
-            urls.append(base + "/" + e["path_en"])
-    body = "".join(f"<url><loc>{_xml_text(u)}</loc></url>" for u in urls)
+            urls.append((base + "/" + e["path_en"], e["date"]))
+    body = "".join(
+        f"<url><loc>{_xml_text(u)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>"
+        for u, d in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
 
