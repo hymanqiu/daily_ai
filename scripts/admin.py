@@ -406,10 +406,12 @@ class Handler(BaseHTTPRequestHandler):
         """存本机草稿并回预览（一次请求做完，前端每次改动只发这一个）。"""
         date = desk_issues.check_date(payload.get("date"))
         errors = []          # 填得不合格的地方：那一处不存，其余照存，并告诉作者
+        error_paths = {}     # 同上，按字段路径记一句话，页面用来在那个字段下面标红
         with _WRITE_LOCK:
             base, blob, _ = desk_issues.read_base(date)
             draft = desk_issues.make_draft(base, blob, payload, desk_issues.load_draft(date),
-                                           accept_base=payload.get("accept_base") is True, errors=errors)
+                                           accept_base=payload.get("accept_base") is True, errors=errors,
+                                           error_paths=error_paths)
             bad = desk_issues.conflicts(base, draft)
             try:
                 digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
@@ -418,11 +420,14 @@ class Handler(BaseHTTPRequestHandler):
                 draft["take"] = None
                 digest, _, notes = desk_issues.apply_draft(base, {} if bad else draft)
             desk_issues.save_draft(date, draft)
+        # 预览用打了「对应表单哪个字段」标记的副本渲染（点预览跳到输入框、聚焦输入框预览跟着滚）；X / 小红书用真实内容
+        preview = desk_issues.annotate_preview(digest, base, {} if bad else draft)
         return {"ok": True, "changes": desk_issues.count_changes(draft), "notes": notes, "conflicts": bad,
-                "errors": errors, "blob": blob, "x": desk_issues.x_thread(digest, payload.get("lang")),
+                "errors": errors, "error_paths": error_paths, "blob": blob,
+                "x": desk_issues.x_thread(digest, payload.get("lang")),
                 "xhs": desk_issues.xhs_pack(digest),
                 "stale_en": desk_issues.stale_english(base, draft), "draft": desk_issues.draft_for_client(draft),
-                "html": desk_issues.render_preview(digest, payload.get("lang"))}
+                "html": desk_issues.render_preview(preview, payload.get("lang"))}
 
     def _current_digest(self, date):
         """线上版本套上本机草稿后的样子（线上版本在你改之后变了的话，用线上版本，和预览一致）。"""

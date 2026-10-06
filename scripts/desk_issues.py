@@ -71,6 +71,18 @@ FIELD_NAMES = {"headline": "大标题", "subhead": "副标题", "tldr": "速览"
                "analysis": "深度解读", "emoji": "emoji", "summary": "正文", "tag": "标签", "url": "链接",
                "source": "来源", "term": "词", "desc": "解释"}
 
+# 正式网页里会按「行内标签」渲染的字段（build_site.safe_inline）：速览、条目正文、深度解读。
+# 别的字段一律转义成纯文字，写什么都不会变成标签，所以只有这几类要查标签配对。
+RICH_PATTERNS = [re.compile(p) for p in (
+    r"tldr(_en)?",
+    r"themes\.\d+\.items\.\d+\.summary(_en)?",
+    r"themes\.\d+\.analysis(_en)?",
+)]
+# 和 build_site.safe_inline 放行的写法一致：<span class='hl|hl-d|term'>…</span> 与 <b> <i> <strong> <em>
+_TAG_TOKEN = re.compile(r"<(?=/?[A-Za-z])[^<>]*>?")
+_SPAN_OPEN = re.compile(r"<span class=(['\"])(?:hl-d|hl|term)\1>")
+_BARE_TAG = re.compile(r"<(/?)(b|i|strong|em)>")
+
 
 class DeskError(Exception):
     """给作者看的人话错误（输入不合法 / 线上版本变了 / git 失败），不带堆栈。"""
@@ -248,6 +260,43 @@ def _removal_label(digest, path):
     return _title_of(node[last])[:120]
 
 
+def markup_problem(text):
+    """速览 / 正文 / 深度解读里的行内标签有没有配对。没问题返回 ''，有问题返回一句人话。
+
+    典型事故：审核时不小心删掉一个 </span>，网页上高亮会一路延续到段尾，而页面不会报任何错。
+    不认识的标签（或写了一半的 <span class='hl'）在网页上会被原样显示成文字，同样要拦住。
+    """
+    stack = []
+    for m in _TAG_TOKEN.finditer(str(text or "")):
+        tok = m.group(0)
+        name = closing = None
+        if _SPAN_OPEN.fullmatch(tok):
+            name, closing = "span", False
+        elif tok == "</span>":
+            name, closing = "span", True
+        else:
+            bare = _BARE_TAG.fullmatch(tok)
+            if bare:
+                name, closing = bare.group(2), bool(bare.group(1))
+        if name is None:
+            if tok.endswith(">") or tok.startswith(("<span", "</span")):
+                return (f"有不认识的标签「{tok[:30]}」：这里只能用 <span class='hl'>、<span class='hl-d'>、"
+                        "<span class='term'> 加 </span>（其余标签会在网页上原样显示成文字）")
+            continue                  # 没写完、也不像高亮标签的 “a<b” 之类：网页上就是普通文字，不管
+        if not closing:
+            stack.append(name)
+        elif not stack:
+            return f"多了一个 {tok}，前面没有对应的开头"
+        elif stack[-1] != name:
+            return f"{tok} 和前面还没收尾的 <{stack[-1]}> 对不上"
+        else:
+            stack.pop()
+    if stack:
+        return (f"有 {len(stack)} 个 <{stack[-1]}…> 没有用 </{stack[-1]}> 收尾"
+                "（高亮会一直延续到段尾）")
+    return ""
+
+
 def _under(path, removed):
     """path 是不是落在某个要删掉的东西里面（含观察清单英文行跟着中文行走）。"""
     for r in removed:
@@ -265,7 +314,7 @@ def _take_state(digest):
     return {"zh": normalize(t.get("zh")), "en": normalize(t.get("en")), "approved": t.get("approved") is True}
 
 
-def make_draft(base, blob, payload, old=None, accept_base=False, errors=None):
+def make_draft(base, blob, payload, old=None, accept_base=False, errors=None, error_paths=None):
     """把前端交来的修改校验成一份草稿。
 
     payload：{"set": {路径: 新文字}, "remove": [路径], "take": {"zh","en","approved"} 或 None}
@@ -273,14 +322,17 @@ def make_draft(base, blob, payload, old=None, accept_base=False, errors=None):
     就靠这两样发现冲突；accept_base=True 表示作者看过冲突、决定以自己的为准——按线上现在的样子重记。
     errors：传一个列表进来，则「某个字段填得不合格」（过长 / 链接不是 http）只记进列表、跳过那个字段，
     其余照常保存（否则一个填错的链接会让之后所有改动都存不上）；不传则直接抛错。
+    error_paths：再传一个字典进来，就把「哪个字段、一句话说明」也记进去，页面用它在字段下面标红。
     """
     if not isinstance(payload, dict):
         raise DeskError("请求格式不对")
 
-    def problem(msg):
+    def problem(msg, path=None, short=None):
         if errors is None:
             raise DeskError(msg)
         errors.append(msg)
+        if error_paths is not None and path:
+            error_paths[path] = short or msg
     # 草稿里已有、但线上版本里已经没有的位置（比如那个专题在别处被删了）：原样留着，由 conflicts() 报出来；
     # accept_base 时丢掉。新提交的修改指向不存在的位置，才是请求本身有错。
     prev = old if isinstance(old, dict) else {}
@@ -316,10 +368,12 @@ def make_draft(base, blob, payload, old=None, accept_base=False, errors=None):
             raise DeskError(f"{path} 应为文字")
         after = after.strip()
         if len(after) > MAX_FIELD_CHARS:
-            problem(f"{where(base, path)} 过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}），这一处没有保存")
+            problem(f"{where(base, path)} 过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}），这一处没有保存",
+                    path, f"过长（{len(after)} 字 > 上限 {MAX_FIELD_CHARS}），这一处没有保存")
             continue
         if path.endswith(".url") and after and not re.match(r"https?://", after):
-            problem(f"{where(base, path)} 需以 http(s):// 开头，这一处没有保存")
+            problem(f"{where(base, path)} 需以 http(s):// 开头，这一处没有保存",
+                    path, "需以 http(s):// 开头，这一处没有保存")
             continue
         try:
             cur = get_field(base, path)
@@ -333,6 +387,11 @@ def make_draft(base, blob, payload, old=None, accept_base=False, errors=None):
         before = kept["before"] if isinstance(kept, dict) and isinstance(kept.get("before"), str) else cur
         if after == cur.strip():
             continue                      # 和线上一样 = 没改（或者线上已经是这个样子了）
+        if _matches(path, RICH_PATTERNS):
+            bad = markup_problem(after)
+            if bad and not markup_problem(cur):      # 线上本来就有问题的不拦：不是这次改出来的
+                problem(f"{where(base, path)}：{bad}，这一处没有保存", path, f"{bad}，这一处没有保存")
+                continue
         # where：动手时这个位置是哪一条（专题 / 条目的标题）。路径只是下标——线上要是删了前面的专题，
         # 同一个下标就指向别的条目了；conflicts() 靠它发现「位置还在，但已经不是那一条」。
         spot = kept["where"] if isinstance(kept, dict) and isinstance(kept.get("where"), str) else where(base, path)
@@ -625,6 +684,48 @@ def xhs_folder(date, key):
 def serialize(digest, raw):
     """与 generate_brief / set_take 写出的格式一致，保留原文件末尾有没有换行。"""
     return json.dumps(digest, ensure_ascii=False, indent=2) + ("\n" if raw.endswith("\n") else "")
+
+
+def annotate_preview(digest, base, draft):
+    """给预览用的 digest 副本打上「这一块对应表单里的哪个字段」的标记（_desk）。
+
+    套用草稿后删掉的专题 / 条目 / 关键词 / 观察清单行不在了，预览里的第 k 块就不再是线上版本的第 k 块；
+    所以这里按「线上版本里没被删的那几个，按顺序对上」换算回线上版本的路径（表单里的字段路径用的就是它）。
+    只打在这份副本上：build_site 见到 _desk 才输出 data-desk，真实的 digest 和正式网页里永远没有。
+    某一层的数量对不上（线上结构变了之类）就不打那一层——宁可没标记，也不标错。
+    """
+    d = copy.deepcopy(digest)
+    removed = set((draft or {}).get("remove") or {})
+
+    def keep(items, prefix):
+        return [i for i in range(len(items)) if f"{prefix}.{i}" not in removed]
+
+    def mark(nodes, kept, prefix):
+        if len(nodes) != len(kept):
+            return
+        for node, i in zip(nodes, kept):
+            if isinstance(node, dict):
+                node["_desk"] = f"{prefix}.{i}"
+
+    d["_desk"] = ""
+    b_themes = base.get("themes") if isinstance(base.get("themes"), list) else []
+    themes = d.get("themes") if isinstance(d.get("themes"), list) else []
+    kept_t = keep(b_themes, "themes")
+    mark(themes, kept_t, "themes")
+    if len(themes) == len(kept_t):
+        for t, i in zip(themes, kept_t):
+            b_items = (b_themes[i].get("items") if isinstance(b_themes[i], dict) else None) or []
+            its = t.get("items") if isinstance(t, dict) and isinstance(t.get("items"), list) else []
+            mark(its, keep(b_items, f"themes.{i}.items"), f"themes.{i}.items")
+    b_kw = base.get("keywords") if isinstance(base.get("keywords"), list) else []
+    kws = d.get("keywords") if isinstance(d.get("keywords"), list) else []
+    mark(kws, keep(b_kw, "keywords"), "keywords")
+    b_wl = base.get("watchlist") if isinstance(base.get("watchlist"), list) else []
+    wl = d.get("watchlist") if isinstance(d.get("watchlist"), list) else []
+    kept_w = keep(b_wl, "watchlist")
+    if len(wl) == len(kept_w):
+        d["_desk_watch"] = [f"watchlist.{i}" for i in kept_w]
+    return d
 
 
 def render_preview(digest, lang="zh"):

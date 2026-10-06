@@ -44,7 +44,7 @@ DESK_HTML = r"""<!doctype html>
   .seg .btn:first-child { border-radius: 8px 0 0 8px; }
   .seg .btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(400px, 46%) 1fr; }
-  #left { overflow: auto; padding: 14px 16px 60px; }
+  #left { overflow: auto; padding: 0 16px 60px; }
   #right { min-height: 0; border-left: 1px solid var(--line); background: #fff; display: flex; }
   #pv { flex: 1; width: 100%; border: 0; }
   #xv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
@@ -71,10 +71,27 @@ DESK_HTML = r"""<!doctype html>
   #xhsv a, #xv a, #links a { color: var(--accent); }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
+  /* 吸顶：保存状态、阻塞推送的问题、分段目录。表单有十来屏，这些不能滚出视野 */
+  #bar { position: sticky; top: 0; z-index: 10; margin: 0 -16px 14px; padding: 10px 16px 8px;
+    background: var(--bg); border-bottom: 1px solid var(--line); }
+  #bar .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #alerts { display: flex; gap: 6px; flex-wrap: wrap; }
+  #toc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  #toc:empty { display: none; }
+  .chip { display: inline-flex; gap: 5px; align-items: center; padding: 2px 9px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--panel); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.cur { border-color: var(--accent); color: var(--accent); }
+  .chip.off { opacity: .45; text-decoration: line-through; }
+  .chip.err { border-color: var(--err); color: var(--err); } .chip.warn { border-color: var(--warn); color: var(--warn); }
+  .chip.ok { border-color: var(--ok); color: var(--ok); }
+  .bd { font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; }
+  .bd.warn { background: var(--warn); color: #1a1200; } .bd.err { background: var(--err); color: #fff; }
+  .bd.edit { background: var(--accent); color: #08111f; }
   #meta { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 12px; margin-bottom: 14px; }
-  #meta .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  #state { font-size: 13px; color: var(--muted); }
-  #state.ok { color: var(--ok); } #state.err { color: var(--err); white-space: pre-line; } #state.dirty { color: var(--warn); }
+  #state { flex: 1 1 160px; min-width: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #state.ok { color: var(--ok); } #state.dirty { color: var(--warn); }
+  #state.err { color: var(--err); white-space: normal; max-height: 4.5em; overflow: auto; }
   .box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: var(--panel2); white-space: pre-line; }
   .box.warn { border-left: 3px solid var(--warn); } .box.err { border-left: 3px solid var(--err); } .box.ok { border-left: 3px solid var(--ok); }
   .box a { color: var(--accent); }
@@ -86,6 +103,11 @@ DESK_HTML = r"""<!doctype html>
   .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); }
   .f { margin-bottom: 10px; padding-left: 8px; border-left: 2px solid transparent; }
   .f.changed { border-left-color: var(--warn); }
+  .f.bad { border-left-color: var(--err); }
+  .f.bad input, .f.bad textarea { border-color: var(--err); }
+  .ferr { color: var(--err); font-size: 12px; margin-top: 3px; }
+  @keyframes flash { from { background: rgba(110,168,254,.32); } to { background: transparent; } }
+  .f.flash, .card.flash, section.flash { animation: flash 1.3s ease-out; }
   .f label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
   .f .rv { display: none; } .f.changed .rv { display: inline-block; }
   .ref { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -99,18 +121,32 @@ DESK_HTML = r"""<!doctype html>
   .chk { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 0 0 10px 10px; }
   @media (max-width: 900px) {
     html, body { height: auto; } main { display: block; } #right { height: 80vh; border-left: 0; border-top: 1px solid var(--line); }
+    header { position: sticky; top: 0; z-index: 20; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 8px 12px; }
+    header > * { flex: none; order: 10; }
+    header .grow { display: none; }
+    header select { max-width: 48vw; }
+    /* 常用的放前面：选期、发布 / 推送，再是语言和视图；订阅频道、退出登录等排最后 */
+    header h1 { order: 0; }
+    #issue { order: 1; } #btnPublish { order: 2; } #btnPush { order: 3; } #segLang { order: 4; } #segView { order: 5; }
+    #btnSync { order: 6; } #btnDiscard { order: 7; }
+    #left { overflow: visible; }
+    #bar { top: var(--hdr-h, 52px); }
+    #toc { flex-wrap: nowrap; overflow-x: auto; }
+    .btn { min-height: 38px; } .btn.small { min-height: 34px; padding: 4px 12px; } .chip { min-height: 34px; }
+    select, input[type=text], textarea { font-size: 16px; }
   }
+  @media (max-width: 600px) { header h1 { display: none; } }
 </style>
 </head>
 <body>
-<header>
+<header id="hdr">
   <h1>编辑台</h1>
   <select id="issue" title="选一期" onchange="loadIssue(this.value)"></select>
   <button class="btn" id="btnSync" onclick="boot(true)" title="从 GitHub 取最新版本">同步</button>
-  <span class="seg">
+  <span class="seg" id="segLang">
     <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
   </span>
-  <span class="seg" title="右边显示什么">
+  <span class="seg" id="segView" title="右边显示什么">
     <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button>
   </span>
   <span class="grow"></span>
@@ -122,8 +158,11 @@ DESK_HTML = r"""<!doctype html>
 </header>
 <main>
   <div id="left">
+    <div id="bar">
+      <div class="row"><span id="badge"></span><span id="state">载入中…</span><span id="alerts"></span></div>
+      <nav id="toc" aria-label="分段目录"></nav>
+    </div>
     <div id="meta">
-      <div class="row"><span id="badge"></span><span id="state">载入中…</span></div>
       <div id="links"></div>
       <div id="boxes"></div>
     </div>
@@ -146,6 +185,10 @@ let XIMG = null, XHS_BUSY = false, XERR = '';   // 小红书卡片图：{date, k
 let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
 let XSTATE = {}, XRESULT = null, XBUSY = false;   // 这一期两种语言的 X 发帖记录 / 最近一次触发的结果 / 触发中
 let timer = null, busy = false, chain = Promise.resolve(), TRIGGERED_AT = 0;
+let NUMS = {};            // 条目标题 → 流水线标出要核对的数字（目录里的警告数用）
+let CUR = null;           // 正在改的字段（中文版路径）：预览里会给它描边
+let PV_KEEP = null;       // 整页重载预览之前记下的位置，载入完回到同一处
+let CURSEC = '';          // 左边现在读到哪一段（目录高亮）
 
 function esc(s){
   return (s == null ? '' : String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -196,7 +239,7 @@ function field(path, label, o = {}){
   const input = o.rows
     ? `<textarea rows="${o.rows}" data-path="${p}">${esc(v)}</textarea>`
     : `<input type="text" data-path="${p}" value="${esc(v)}">`;
-  return `<div class="f ${p in P.set ? 'changed' : ''}"><label>${esc(label)}${LANG === 'en' ? '（英文）' : ''}
+  return `<div class="f ${p in P.set ? 'changed' : ''}" data-anchor="${path}"><label>${esc(label)}${LANG === 'en' ? '（英文）' : ''}
     <button class="btn small rv" data-act="revert" data-path="${p}" title="改回线上的文字">还原</button></label>${ref}${input}</div>`;
 }
 function gone(path, what, title){
@@ -209,30 +252,31 @@ function render(){
   if (!BASE) { $('form').innerHTML = ''; return; }
   const nums = {};
   for (const c of ((BASE.pipeline || {}).check_numbers || [])) if (c && c.title) nums[c.title] = (c.numbers || []).join('、');
+  NUMS = nums;
   const h = [];
 
-  h.push(`<section><h2>标题与速览</h2>${field('headline', '大标题')}${field('subhead', '副标题')}${field('tldr', '速览', {rows: 5})}</section>`);
+  h.push(`<section id="sec-head" data-anchor="sec-head"><h2>标题与速览</h2>${field('headline', '大标题')}${field('subhead', '副标题')}${field('tldr', '速览', {rows: 5})}</section>`);
 
   const t = curTake(), bt = baseTake();
   const takeChanged = (k) => (P.take && P.take[k] !== bt[k]) ? 'changed' : '';
-  h.push(`<section><h2>我的判断 <span class="ref">${bt.approved ? '线上：已批准，对外显示' : '线上：草稿，不对外显示'}</span></h2>
-    <div class="f ${takeChanged('zh')}"><label>中文</label><textarea rows="3" data-take="zh">${esc(t.zh)}</textarea></div>
-    <div class="f ${takeChanged('en')}"><label>English</label><textarea rows="3" data-take="en">${esc(t.en)}</textarea></div>
+  h.push(`<section id="sec-take" data-anchor="sec-take"><h2>我的判断 <span class="ref">${bt.approved ? '线上：已批准，对外显示' : '线上：草稿，不对外显示'}</span></h2>
+    <div class="f ${takeChanged('zh')}" data-anchor="take.zh"><label>中文</label><textarea rows="3" data-take="zh">${esc(t.zh)}</textarea></div>
+    <div class="f ${takeChanged('en')}" data-anchor="take.en"><label>English</label><textarea rows="3" data-take="en">${esc(t.en)}</textarea></div>
     <label class="chk"><input type="checkbox" data-take="approved" ${t.approved ? 'checked' : ''}> 批准：以我的名义对外显示（不勾 = 读者看不到这段）</label></section>`);
 
   (BASE.themes || []).forEach((th, i) => {
     const tp = `themes.${i}`;
-    if (removed(tp)) { h.push(gone(tp, '专题', th.title)); return; }
+    if (removed(tp)) { h.push(`<div id="sec-t${i}" data-anchor="${tp}">${gone(tp, '专题', th.title)}</div>`); return; }
     const items = (th.items || []).map((it, j) => {
       const ip = `${tp}.items.${j}`;
       if (removed(ip)) return gone(ip, '条目', it.title);
       const warn = nums[it.title] ? `<div class="nums">⚠️ 请核对数字：${esc(nums[it.title])}</div>` : '';
-      return `<div class="card"><div class="top"><span>条目 ${j + 1}${/^https?:\/\//i.test(it.url || '') ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:var(--accent)">原文</a>` : ''}</span>${delBtn(ip, '删除这条')}</div>
+      return `<div class="card" data-anchor="${ip}"><div class="top"><span>条目 ${j + 1}${/^https?:\/\//i.test(it.url || '') ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:var(--accent)">原文</a>` : ''}</span>${delBtn(ip, '删除这条')}</div>
         ${warn}${field(ip + '.title', '标题')}${field(ip + '.summary', '正文', {rows: 4})}
         <div class="pair">${field(ip + '.tag', '标签')}${field(ip + '.source', '来源', {zhOnly: true})}</div>
         ${field(ip + '.url', '链接', {zhOnly: true})}</div>`;
     }).join('');
-    h.push(`<section><div class="top"><b style="color:var(--fg)">专题 ${i + 1}</b>${delBtn(tp, '删除整个专题')}</div>
+    h.push(`<section id="sec-t${i}" data-anchor="${tp}"><div class="top"><b style="color:var(--fg)">专题 ${i + 1}</b>${delBtn(tp, '删除整个专题')}</div>
       <div class="trio">${field(tp + '.emoji', 'emoji', {zhOnly: true}) || '<span></span>'}${field(tp + '.title', '专题标题')}</div>
       ${field(tp + '.lead', '导语', {rows: 2})}${items}${field(tp + '.analysis', '深度解读', {rows: 3})}</section>`);
   });
@@ -240,10 +284,10 @@ function render(){
   const kws = (BASE.keywords || []).map((kw, i) => {
     const kp = `keywords.${i}`;
     if (removed(kp)) return gone(kp, '关键词', kw.term);
-    return `<div class="card"><div class="top"><span>关键词 ${i + 1}</span>${delBtn(kp, '删除')}</div>
+    return `<div class="card" data-anchor="${kp}"><div class="top"><span>关键词 ${i + 1}</span>${delBtn(kp, '删除')}</div>
       ${field(kp + '.term', '词')}${field(kp + '.desc', '解释', {rows: 2})}</div>`;
   }).join('');
-  if (kws) h.push(`<section><h2>关键词</h2>${kws}</section>`);
+  if (kws) h.push(`<section id="sec-kw" data-anchor="sec-kw"><h2>关键词</h2>${kws}</section>`);
 
   const wl = (BASE.watchlist || []).map((w, i) => {
     const wp = `watchlist.${i}`;
@@ -252,10 +296,13 @@ function render(){
       return `<div class="card"><div class="ref">中文：${esc(val(wp))} · 这一条没有英文版</div></div>`;
     return `<div class="card"><div class="top"><span>第 ${i + 1} 条</span>${delBtn(wp, '删除')}</div>${field(wp, '接下来看什么', {rows: 2})}</div>`;
   }).join('');
-  if (wl) h.push(`<section><h2>观察清单</h2>${wl}</section>`);
+  if (wl) h.push(`<section id="sec-wl" data-anchor="sec-wl"><h2>观察清单</h2>${wl}</section>`);
 
   $('form').innerHTML = h.join('');
   document.querySelectorAll('#form textarea').forEach(grow);
+  markFieldErrors();
+  renderToc();
+  spyLater();
 }
 function grow(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
 
@@ -286,10 +333,199 @@ $('form').addEventListener('click', (e) => {
   if (b.dataset.act === 'revert') delete P.set[path];
   else if (b.dataset.act === 'remove') { if (!removed(path)) P.remove.push(path); }
   else if (b.dataset.act === 'restore') P.remove = P.remove.filter((x) => x !== path);
-  const y = $('left').scrollTop;
-  render(); $('left').scrollTop = y;
+  const a = formAnchor();
+  render(); restoreFormAnchor(a);
   schedule(0);
 });
+
+// ── 导航：吸顶条、分段目录、表单 ↔ 预览联动 ──
+const MOBILE = window.matchMedia('(max-width: 900px)');
+const isMobile = () => MOBILE.matches;
+// 窄屏下整页在滚、顶栏也吸顶；桌面下是左栏自己在滚
+const viewTop = () => isMobile() ? $('hdr').offsetHeight + $('bar').offsetHeight
+                                 : $('left').getBoundingClientRect().top + $('bar').offsetHeight;
+function setHdrVar(){ document.documentElement.style.setProperty('--hdr-h', $('hdr').offsetHeight + 'px'); }
+function scrollFormTo(el, off = 10, smooth = true){
+  const d = el.getBoundingClientRect().top - viewTop() - off;
+  const opt = {top: d, behavior: smooth ? 'smooth' : 'auto'};
+  if (isMobile()) window.scrollBy(opt); else $('left').scrollBy(opt);
+}
+const flash = (el) => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); };
+// 重画表单（切语言 / 刷新 / 删除条目）前后，用「视野顶部的那个字段」定位，不跳回顶部
+function formAnchor(){
+  if (!BASE) return null;
+  const top = viewTop();
+  for (const el of $('form').querySelectorAll('.f[data-anchor]')) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > top + 4) return {id: el.dataset.anchor, off: r.top - top};
+  }
+  return null;
+}
+function restoreFormAnchor(a){
+  const el = a && $('form').querySelector(`[data-anchor="${a.id}"]`);
+  if (!el) return;
+  const d = el.getBoundingClientRect().top - viewTop() - a.off;
+  if (isMobile()) window.scrollBy(0, d); else $('left').scrollBy(0, d);
+}
+const basePathOf = (p) => p.startsWith('watchlist_en.') ? p.replace('watchlist_en.', 'watchlist.') : p.replace(/_en$/, '');
+// 路径属于哪一段（目录用）
+function secOf(path){
+  const m = /^themes\.(\d+)(\.|$)/.exec(path);
+  if (m) return 'sec-t' + m[1];
+  if (/^keywords(\.|$)/.test(path)) return 'sec-kw';
+  if (/^watchlist(_en)?(\.|$)/.test(path)) return 'sec-wl';
+  return path === 'take' ? 'sec-take' : 'sec-head';
+}
+function renderToc(){
+  if (!BASE) { setHtml($('toc'), ''); return; }
+  const warn = {}, edit = {}, err = {};
+  const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  (BASE.themes || []).forEach((th, i) => (th.items || []).forEach((it, j) => {
+    if (NUMS[it.title] && !removed(`themes.${i}`) && !removed(`themes.${i}.items.${j}`)) inc(warn, 'sec-t' + i);
+  }));
+  Object.keys(P.set).forEach((p) => inc(edit, secOf(p)));
+  P.remove.forEach((p) => inc(edit, secOf(p)));
+  if (P.take) inc(edit, 'sec-take');
+  Object.keys(LAST.error_paths || {}).forEach((p) => inc(err, secOf(p)));
+  const chips = [{id: 'sec-head', label: '标题'}, {id: 'sec-take', label: '判断'}];
+  (BASE.themes || []).forEach((th, i) => chips.push({id: 'sec-t' + i, label: '专题' + (i + 1), tip: plain(th.title), off: removed(`themes.${i}`)}));
+  if ((BASE.keywords || []).length) chips.push({id: 'sec-kw', label: '关键词'});
+  if ((BASE.watchlist || []).length) chips.push({id: 'sec-wl', label: '观察'});
+  setHtml($('toc'), chips.map((c) => {
+    const tip = [c.tip, err[c.id] && `${err[c.id]} 处没保存`, warn[c.id] && `${warn[c.id]} 条有数字要核对`,
+                 edit[c.id] && `${edit[c.id]} 处改动`, c.off && '已删除'].filter(Boolean).join(' · ');
+    return `<button class="chip ${c.off ? 'off' : ''}" data-toc="${c.id}" title="${esc(tip || c.label)}">${esc(c.label)}`
+      + (err[c.id] ? `<b class="bd err">${err[c.id]}</b>` : '') + (warn[c.id] ? `<b class="bd warn">${warn[c.id]}</b>` : '')
+      + (edit[c.id] ? `<b class="bd edit">${edit[c.id]}</b>` : '') + '</button>';
+  }).join(''));
+  markCurChip();
+}
+// 阻塞推送 / 需要留意的事，常驻在吸顶条里（详细说明还在左栏最上面）
+function renderAlerts(){
+  const n = (a) => (a || []).length, al = [];
+  if (STALE) al.push(['err', '线上已更新', '']);
+  if (n(LAST.conflicts)) al.push(['err', `${n(LAST.conflicts)} 处冲突`, '']);
+  if (n(LAST.errors)) al.push(['err', `${n(LAST.errors)} 处没保存`, Object.keys(LAST.error_paths || {})[0] || '']);
+  if (LAST.stale_en) al.push(['warn', `${LAST.stale_en} 处英文没跟上`, '']);
+  if (RESULT) al.push([RESULT.ok ? 'ok' : 'err', RESULT.ok ? '推送结果' : '推送失败', '']);
+  setHtml($('alerts'), al.map(([k, t, go]) => `<button class="chip ${k}" data-goto="${esc(go)}" title="点一下查看">${esc(t)}</button>`).join(''));
+}
+// 没存上的字段：在字段下面标红并说明原因
+function markFieldErrors(){
+  const ep = LAST.error_paths || {};
+  document.querySelectorAll('#form .f').forEach((f) => {
+    const inp = f.querySelector('input[data-path], textarea[data-path]');
+    const msg = inp ? ep[inp.dataset.path] : '';
+    f.classList.toggle('bad', !!msg);
+    let e = f.querySelector('.ferr');
+    if (msg) { if (!e) { e = document.createElement('div'); e.className = 'ferr'; f.appendChild(e); } e.textContent = msg; }
+    else if (e) e.remove();
+  });
+}
+function markCurChip(){
+  let cur = null;
+  $('toc').querySelectorAll('.chip').forEach((c) => { const on = c.dataset.toc === CURSEC; c.classList.toggle('cur', on); if (on) cur = c; });
+  const t = $('toc');
+  if (cur && isMobile() && (cur.offsetLeft < t.scrollLeft || cur.offsetLeft + cur.offsetWidth > t.scrollLeft + t.clientWidth))
+    t.scrollLeft = Math.max(0, cur.offsetLeft - 24);
+}
+function spy(){
+  const secs = [...$('form').children].filter((e) => /^sec-/.test(e.id)), line = viewTop() + 24;
+  let cur = secs.length ? secs[0].id : '';
+  for (const e of secs) { if (e.getBoundingClientRect().top <= line) cur = e.id; else break; }
+  if (cur !== CURSEC) { CURSEC = cur; markCurChip(); }
+}
+let spyQueued = false;
+const spyLater = () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(() => { spyQueued = false; spy(); }); } };
+$('left').addEventListener('scroll', spyLater); window.addEventListener('scroll', spyLater);
+window.addEventListener('resize', setHdrVar);
+$('bar').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-toc]'), g = e.target.closest('[data-goto]');
+  if (t) { const el = $(t.dataset.toc); if (el) { scrollFormTo(el, 8); flash(el); } }
+  else if (g) {
+    if (g.dataset.goto) jumpToError(g.dataset.goto);
+    else scrollFormTo($('meta').hidden ? $('form') : $('meta'), 8);
+  }
+});
+
+// 跳到某个输入框：滚到眼前、聚焦（手机上不聚焦，免得弹键盘）、闪一下
+function focusInput(sel){
+  const el = document.querySelector(sel);
+  if (!el) return false;
+  const box = el.closest('.f') || el;
+  scrollFormTo(box, 56);
+  if (!isMobile()) el.focus({preventScroll: true});
+  flash(box);
+  return true;
+}
+// base：预览里标记的路径（中文版路径）。当前是英文版就跳英文栏；这个字段在当前语言下没有输入框就落到它所在的卡片 / 专题
+function gotoField(base){
+  if (base === 'take') return focusInput(`#form textarea[data-take="${LANG === 'en' ? 'en' : 'zh'}"]`);
+  const p = LANG === 'en' ? enPath(base) : base;
+  if (focusInput(`#form input[data-path="${p}"], #form textarea[data-path="${p}"]`)) return true;
+  let q = base;
+  while (q.includes('.')) {
+    q = q.slice(0, q.lastIndexOf('.'));
+    const el = $('form').querySelector(`[data-anchor="${q}"]`);
+    if (el) { scrollFormTo(el, 12); flash(el); return true; }
+  }
+  return false;
+}
+// 出错的字段可能在另一种语言里：先切过去再跳
+function jumpToError(path){
+  const en = /_en($|\.)/.test(path);
+  if (en !== (LANG === 'en')) setLang(en ? 'en' : 'zh');
+  focusInput(`#form input[data-path="${path}"], #form textarea[data-path="${path}"]`);
+}
+$('form').addEventListener('focusin', (e) => {
+  const el = e.target;
+  let base = null;
+  if (el.dataset && el.dataset.path && el.tagName !== 'BUTTON') base = basePathOf(el.dataset.path);
+  else if (el.dataset && el.dataset.take) base = 'take';
+  if (!base) return;
+  CUR = base; markPreview(true);
+});
+
+// ── 预览里的联动：给正在改的字段描边并滚到眼前；点预览里的文字 = 跳到对应输入框 ──
+const PV_CSS = '[data-desk]:hover:not(:has([data-desk]:hover)){outline:1px dashed #6ea8fe;outline-offset:3px;cursor:pointer;border-radius:3px}'
+  + '.desk-cur{outline:2px solid #6ea8fe!important;outline-offset:3px;border-radius:3px}';
+const formFocused = () => !!document.activeElement && $('form').contains(document.activeElement)
+  && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+function markPreview(scroll){
+  let doc;
+  try { doc = $('pv').contentDocument; } catch (e) { return; }
+  if (!doc || !doc.body) return;
+  doc.querySelectorAll('.desk-cur').forEach((n) => n.classList.remove('desk-cur'));
+  if (!CUR || VIEW !== 'web') return;
+  const el = doc.querySelector(`[data-desk="${CUR}"]`);
+  if (!el) return;
+  el.classList.add('desk-cur');
+  if (scroll && !isMobile()) revealIn(doc, el);
+}
+// 已经在视野里就不动；不在就滚到视野中间（太高的段落对齐到顶部）
+function revealIn(doc, el){
+  const se = doc.scrollingElement, vh = doc.defaultView.innerHeight, r = el.getBoundingClientRect();
+  if (r.top >= 56 && r.bottom <= vh - 24) return;
+  const want = r.height > vh - 120 ? r.top - 72 : r.top - (vh - r.height) / 2;
+  se.scrollTo({top: se.scrollTop + want, behavior: 'smooth'});
+}
+function pvAnchor(){
+  try {
+    const doc = $('pv').contentDocument;
+    for (const el of doc.querySelectorAll('[data-desk]')) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 24) return {p: el.dataset.desk, off: r.top, top: doc.scrollingElement.scrollTop};
+    }
+    return {p: '', off: 0, top: doc.scrollingElement.scrollTop};
+  } catch (e) { return null; }
+}
+function onPreviewClick(e){
+  if (VIEW !== 'web' || !e.target.closest) return;
+  if (e.target.closest('a[href]')) return;                       // 原文链接照常打开
+  if (e.view && e.view.getSelection && String(e.view.getSelection())) return;   // 正在选字，不跳
+  const hit = e.target.closest('[data-desk]');
+  if (hit) gotoField(hit.dataset.desk);
+}
 
 // ── 存本机草稿 + 预览 ──
 function schedule(ms = 450){ UNSAVED = true; clearTimeout(timer); timer = setTimeout(() => sync(), ms); setState('保存中…'); }
@@ -318,7 +554,8 @@ async function doSync(o){
     STALE = j.blob !== BLOB;
     const clean = !(j.errors || []).length;
     UNSAVED = !clean || !!timer;
-    showPreview(j.html, o.full);
+    markFieldErrors();
+    showPreview(j.html, o.full, o.keep);
     renderX();
     renderXhs();
     renderMeta();
@@ -332,8 +569,23 @@ function scrubLinks(doc){
     if (a.tagName !== 'BASE' && !/^https?:\/\//i.test(a.getAttribute('href') || '')) a.removeAttribute('href');
   });
 }
-$('pv').addEventListener('load', () => { try { scrubLinks($('pv').contentDocument); } catch (e) {} });
-function showPreview(html, full){
+$('pv').addEventListener('load', () => {
+  try {
+    const doc = $('pv').contentDocument;
+    scrubLinks(doc);
+    if (!doc.getElementById('desk-style')) {
+      const st = doc.createElement('style'); st.id = 'desk-style'; st.textContent = PV_CSS; doc.head.appendChild(st);
+    }
+    doc.addEventListener('click', onPreviewClick);          // srcdoc 每次载入都是新文档，不会重复挂
+    if (PV_KEEP) {                                           // 整页重载（切语言等）：回到重载前看的那一处
+      const a = PV_KEEP; PV_KEEP = null;
+      const el = a.p && doc.querySelector(`[data-desk="${a.p}"]`), se = doc.scrollingElement;
+      se.scrollTop = el ? se.scrollTop + el.getBoundingClientRect().top - a.off : a.top;
+    }
+    markPreview(false);
+  } catch (e) {}
+});
+function showPreview(html, full, keep){
   const f = $('pv');
   try {
     const doc = f.contentDocument;
@@ -341,9 +593,11 @@ function showPreview(html, full){
       // 只换正文，滚动位置不动（整页重载会跳回顶部）
       doc.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
       scrubLinks(doc);
+      markPreview(formFocused());                            // 换了正文，描边要重新打；正在改的话顺便确保它在视野里
       return;
     }
   } catch (e) {}
+  if (keep) PV_KEEP = pvAnchor();
   f.dataset.lang = LANG; f.srcdoc = html;
 }
 // 右边的 X thread：按现在的内容（含你没推送的改动）现算，和发布后工作流写进仓库的那份是同一个函数
@@ -430,6 +684,7 @@ function setView(v){
   $('view_xhs').classList.toggle('on', v === 'xhs');
   $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x'; $('xhsv').hidden = v !== 'xhs';
   $('right').style.background = v === 'web' ? '#fff' : 'var(--bg)';
+  markPreview(false);
 }
 
 // ── 右边的小红书：文字按现在的内容（含你没推送的改动）现算，点按钮复制去发；图片点「生成图片」才出 ──
@@ -553,18 +808,20 @@ async function translateStale(){
       ? `已把 ${n} 处译成英文，填进了英文栏（还没推送）。切到 English 看一遍，不合适可以直接改。`
         + ((j.missed || []).length ? `\n这几处没译出来，需要手动改：\n- ${j.missed.join('\n- ')}` : '')
       : '没有需要翻译的地方。'};
-    const y = $('left').scrollTop;
-    render(); $('left').scrollTop = y;
+    const fa = formAnchor();
+    render(); restoreFormAnchor(fa);
   } catch (e) { TRANSLATED = {ok: false, text: '翻译请求出错：' + e}; }
   finally { busy = false; await sync(); }
 }
 
-function setState(text, kind){ const el = $('state'); el.textContent = text; el.className = kind || ''; }
+function setState(text, kind){ const el = $('state'); el.textContent = text; el.title = text; el.className = kind || ''; }
 function renderMeta(){
   const n = LAST.changes || 0;
   $('badge').innerHTML = STATUS === 'draft' ? '<span class="btn small" style="color:var(--warn)">草稿</span>'
                                              : '<span class="btn small" style="color:var(--ok)">已发布</span>';
-  setState(n ? `本机有 ${n} 处改动，已自动保存，还没推送` : '与线上版本一致', n ? 'dirty' : 'ok');
+  const bad = (LAST.errors || []).length;
+  if (bad) setState(`有 ${bad} 处没能保存（见下方说明）` + (n ? `；另有 ${n} 处改动已自动保存，还没推送` : ''), 'err');
+  else setState(n ? `本机有 ${n} 处改动，已自动保存，还没推送` : '与线上版本一致', n ? 'dirty' : 'ok');
   const lk = [];
   if (LINKS.page) lk.push(`<a href="${esc(LINKS.page)}" target="_blank" rel="noopener">${STATUS === 'draft' ? '线上预览页' : '线上正式页'}</a>`);
   if (LINKS.wechat) lk.push(`<a href="${esc(LINKS.wechat)}" target="_blank" rel="noopener">公众号版（复制去发微信）</a>`);
@@ -574,7 +831,7 @@ function renderMeta(){
   if (!GH) boxes.push('<div class="box warn">gh 命令行没装或没登录：可以推送改动，但触发发布要到 GitHub 的「审核与发布」表单手动点。</div>');
   if (STALE) boxes.push('<div class="box err">这一期的线上版本已经更新（可能在别的窗口同步过）。点「同步」载入最新的，看过预览再推送。</div>');
   if ((LAST.errors || []).length) boxes.push(`<div class="box err">下面这些没有保存，改好后会自动重存：\n- ${esc(LAST.errors.join('\n- '))}</div>`);
-  if ((LAST.conflicts || []).length) boxes.push(`<div class="box err">线上版本在你修改之后变了，预览暂时显示的是线上版本：\n- ${esc(LAST.conflicts.join('\n- '))}\n<button class="btn small" onclick="sync({accept:true, full:true})">以我的修改为准</button></div>`);
+  if ((LAST.conflicts || []).length) boxes.push(`<div class="box err">线上版本在你修改之后变了，预览暂时显示的是线上版本：\n- ${esc(LAST.conflicts.join('\n- '))}\n<button class="btn small" onclick="sync({accept:true, full:true, keep:true})">以我的修改为准</button></div>`);
   if ((LAST.notes || []).length) boxes.push(`<div class="box warn">${esc(LAST.notes.join('\n'))}</div>`);
   if (LAST.stale_en) boxes.push(`<div class="box warn">有 ${LAST.stale_en} 处中文改了、对应的英文没改：英文页会和中文页说的不一样。切到 English 可以逐条对照着改。\n`
     + (CAN_TRANSLATE ? `<button class="btn small" onclick="translateStale()" ${busy ? 'disabled' : ''}>翻译成英文</button>`
@@ -582,6 +839,8 @@ function renderMeta(){
   if (TRANSLATED) boxes.push(`<div class="box ${TRANSLATED.ok ? 'ok' : 'err'}">${esc(TRANSLATED.text)}</div>`);
   if (RESULT) boxes.push(`<div class="box ${RESULT.ok ? 'ok' : 'err'}">${esc(RESULT.text)}${RESULT.url ? `\n<a href="${esc(RESULT.url)}" target="_blank" rel="noopener">在 GitHub 上看这次运行</a>` : ''}${RESULT.page ? ` · <a href="${esc(RESULT.page)}" target="_blank" rel="noopener">打开这一期的线上页面</a>` : ''}</div>`);
   $('boxes').innerHTML = boxes.join('');
+  $('meta').hidden = !lk.length && !boxes.length;
+  renderAlerts(); renderToc(); setHdrVar();
   const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
   $('btnPublish').hidden = STATUS !== 'draft';
   $('btnPublish').disabled = blocked;
@@ -608,17 +867,20 @@ async function loadIssue(date){
   setState('载入中…');
   const j = await api('/api/issue?date=' + encodeURIComponent(date));
   if (!j.ok) { setState(j.error, 'err'); return; }
+  const same = j.date === DATE, fa = same ? formAnchor() : null;
   DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; XSTATE = j.x_state || {}; XRESULT = XRESULT && XRESULT.date === DATE ? XRESULT : null; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
   $('issue').value = DATE;
   render();
-  await sync({full: true});
+  if (same) restoreFormAnchor(fa); else { $('left').scrollTop = 0; window.scrollTo(0, 0); CUR = null; }
+  await sync({full: true, keep: same});
 }
 function setLang(l){
+  const a = formAnchor();
   LANG = l;
   $('lang_zh').classList.toggle('on', l === 'zh'); $('lang_en').classList.toggle('on', l === 'en');
   if (!BASE) return;
-  render(); $('left').scrollTop = 0;
-  sync({full: true});
+  render(); restoreFormAnchor(a);
+  sync({full: true, keep: true});
 }
 
 // ── 推送 / 发布 / 丢弃 ──

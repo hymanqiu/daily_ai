@@ -383,6 +383,18 @@ def esc(s):
     return html.escape(str(s or ""), quote=True)
 
 
+def dk(node, key=""):
+    """编辑台预览专用的定位标记：这一块对应表单里的哪个字段（见 desk_issues.annotate_preview）。
+
+    node 里没有 _desk 就什么也不输出——正式建站的 digest 永远没有这个键，所以页面和以前逐字节一样。
+    """
+    base = node.get("_desk") if isinstance(node, dict) else None
+    if base is None:
+        return ""
+    path = f"{base}.{key}" if base and key else (base or key)
+    return f' data-desk="{esc(path)}"'
+
+
 def pick(obj, key, lang):
     """取字段：英文页优先取 <key>_en，缺省（None/""/[]）回退中文 <key>。"""
     if is_en(lang):
@@ -470,14 +482,14 @@ def render_item(it, lang):
     url = safe_url(it.get("url"))                      # 溯源链接，中英共用；非 http(s) 当作没有链接
     source = it.get("source", "")                      # 来源标签，不翻译
     tag = pick(it, "tag", lang)
-    src_html = f'<span class="src {src_class(source)}">{esc(source)}</span>' if source else ""
-    tag_html = f'<span class="tagchip">{esc(tag)}</span>' if tag else ""
+    src_html = f'<span class="src {src_class(source)}"{dk(it, "source")}>{esc(source)}</span>' if source else ""
+    tag_html = f'<span class="tagchip"{dk(it, "tag")}>{esc(tag)}</span>' if tag else ""
     more = (f'<a class="more" href="{esc(url)}" target="_blank" rel="noopener">{esc(UI[lang]["read_more"])}</a>'
             if url else "")
     return (
         '<div class="item">'
-        f'<div class="ihead">{src_html}<span class="it">{title}</span>{tag_html}</div>'
-        f'<p>{summary}</p>{more}'
+        f'<div class="ihead">{src_html}<span class="it"{dk(it, "title")}>{title}</span>{tag_html}</div>'
+        f'<p{dk(it, "summary")}>{summary}</p>{more}'
         '</div>'
     )
 
@@ -487,12 +499,12 @@ def render_theme(t, lang):
     title = esc(pick(t, "title", lang) or "专题")
     lead = pick(t, "lead", lang)
     items = "".join(render_item(it, lang) for it in t.get("items", []) if it.get("title"))
-    lead_html = f'<p class="sec-lead">{esc(lead)}</p>' if lead else ""
+    lead_html = f'<p class="sec-lead"{dk(t, "lead")}>{esc(lead)}</p>' if lead else ""
     analysis = pick(t, "analysis", lang)
-    analysis_html = f'<div class="analysis"><p>{safe_inline(analysis)}</p></div>' if analysis else ""
+    analysis_html = f'<div class="analysis"><p{dk(t, "analysis")}>{safe_inline(analysis)}</p></div>' if analysis else ""
     return (
         '<section class="theme">'
-        f'<h2 class="sec"><span class="emo">{emo}</span>{title}</h2>'
+        f'<h2 class="sec"{dk(t, "title")}><span class="emo"{dk(t, "emoji")}>{emo}</span>{title}</h2>'
         '<div class="sec-rule"></div>'
         f'{lead_html}{items}{analysis_html}'
         '</section>'
@@ -546,8 +558,8 @@ def render_keywords(digest, lang):
         cards.append(
             '<div class="kw">'
             f'<div class="n">KEYWORD {i:02d}</div>'
-            f'<div class="t">{esc(pick(kw, "term", lang))}</div>'
-            f'<div class="d">{esc(pick(kw, "desc", lang))}</div>'
+            f'<div class="t"{dk(kw, "term")}>{esc(pick(kw, "term", lang))}</div>'
+            f'<div class="d"{dk(kw, "desc")}>{esc(pick(kw, "desc", lang))}</div>'
             '</div>'
         )
     return (
@@ -563,7 +575,12 @@ def render_watchlist(digest, lang):
     wl = pick(digest, "watchlist", lang) or []
     if not wl:
         return ""
-    lis = "".join(f"<li>{esc(x)}</li>" for x in wl)
+    marks = digest.get("_desk_watch") if isinstance(digest.get("_desk_watch"), list) else []
+
+    def li(i, x):
+        attr = f' data-desk="{esc(marks[i])}"' if i < len(marks) else ""
+        return f"<li{attr}>{esc(x)}</li>"
+    lis = "".join(li(i, x) for i, x in enumerate(wl))
     return f'<div class="watch"><b>{esc(UI[lang]["watch_title"])}</b><ul>{lis}</ul></div>'
 
 
@@ -720,7 +737,7 @@ def render_take(digest, lang):
     ui = UI[lang]
     name = author_name()
     label = ui["take_label"] + (f" · {name}" if name else "")
-    return f'<div class="take"><p class="tk">{esc(label)}</p><p class="tb">{esc(text)}</p></div>'
+    return f'<div class="take"{dk(digest, "take")}><p class="tk">{esc(label)}</p><p class="tb">{esc(text)}</p></div>'
 
 
 def render_subscribe(lang, site_base, rel_prefix=""):
@@ -839,7 +856,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
 
     headline = esc(pick(digest, "headline", lang) or ("Today in AI" if is_en(lang) else "今日 AI 要闻"))
     subhead = pick(digest, "subhead", lang)
-    sub_html = f'<span class="sub">{esc(subhead)}</span>' if subhead else ""
+    sub_html = f'<span class="sub"{dk(digest, "subhead")}>{esc(subhead)}</span>' if subhead else ""
     tldr = pick(digest, "tldr", lang)
     sources_note = esc(pick(digest, "sources_note", lang) or "follow-builders · 订阅简报")
 
@@ -934,7 +951,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
 <div class="wrap">
   <header class="mast">
     <div class="kicker">{esc(kicker)}</div>
-    <h1 class="title">{headline}{sub_html}</h1>
+    <h1 class="title"{dk(digest, "headline")}>{headline}{sub_html}</h1>
     <div class="mast-meta">
       <span><b>{esc(date_disp)}</b> {esc(wd)}</span>
       <span>{esc(ui["sources_prefix"])}{sources_note}</span>
@@ -942,7 +959,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
   </header>
   {draft_html}
   <div class="disclaimer">{wk("disclaimer")}</div>
-  <div class="tldr"><h2>{esc(wk("tldr_h2"))}</h2><p>{safe_inline(tldr)}</p></div>
+  <div class="tldr"><h2>{esc(wk("tldr_h2"))}</h2><p{dk(digest, "tldr")}>{safe_inline(tldr)}</p></div>
   {take_html}
   {player_html}
   {transcript_html}
