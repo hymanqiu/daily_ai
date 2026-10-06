@@ -297,6 +297,19 @@ def markup_problem(text):
     return ""
 
 
+def markup_problems(draft):
+    """草稿里每处「这次改出来的」标签没配对 → 人话列表。保存时已经拦过一次；推送前再查一遍，
+    是为了旧页面、直接调接口、升级前存下的旧草稿也绕不过去。"""
+    out = []
+    for path, e in ((draft or {}).get("set") or {}).items():
+        if not _matches(path, RICH_PATTERNS) or not isinstance(e, dict):
+            continue
+        bad = markup_problem(e.get("after"))
+        if bad and not markup_problem(e.get("before")):
+            out.append(f"{e.get('where') or path}：{bad}")
+    return out
+
+
 def _under(path, removed):
     """path 是不是落在某个要删掉的东西里面（含观察清单英文行跟着中文行走）。"""
     for r in removed:
@@ -935,6 +948,9 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
     """
     date = check_date(date)
     draft = load_draft(date) or {}
+    broken = markup_problems(draft)
+    if broken:
+        raise DeskError("有字段的高亮标签没配对，没有推送：\n- " + "\n- ".join(broken) + "\n改好后再推（页面上会标红）。")
     commit, entries, notes, last_err = None, [], [], ""
     for _ in range(2):                    # 被别的提交抢先了（非快进）→ 重取再来一次
         fetch()

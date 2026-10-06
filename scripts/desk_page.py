@@ -362,9 +362,16 @@ function formAnchor(){
   return null;
 }
 function restoreFormAnchor(a){
-  const el = a && $('form').querySelector(`[data-anchor="${a.id}"]`);
+  if (!a) return;
+  let id = a.id, el = null;
+  // 这个字段在新的状态下不存在（比如英文版没有「链接」输入框）：退到它所在的卡片 / 专题
+  for (;;) {
+    el = $('form').querySelector(`[data-anchor="${id}"]`);
+    if (el || !id.includes('.')) break;
+    id = id.slice(0, id.lastIndexOf('.'));
+  }
   if (!el) return;
-  const d = el.getBoundingClientRect().top - viewTop() - a.off;
+  const d = el.getBoundingClientRect().top - viewTop() - (id === a.id ? a.off : 0);
   if (isMobile()) window.scrollBy(0, d); else $('left').scrollBy(0, d);
 }
 const basePathOf = (p) => p.startsWith('watchlist_en.') ? p.replace('watchlist_en.', 'watchlist.') : p.replace(/_en$/, '');
@@ -407,7 +414,7 @@ function renderAlerts(){
   if (n(LAST.conflicts)) al.push(['err', `${n(LAST.conflicts)} 处冲突`, '']);
   if (n(LAST.errors)) al.push(['err', `${n(LAST.errors)} 处没保存`, Object.keys(LAST.error_paths || {})[0] || '']);
   if (LAST.stale_en) al.push(['warn', `${LAST.stale_en} 处英文没跟上`, '']);
-  if (RESULT) al.push([RESULT.ok ? 'ok' : 'err', RESULT.ok ? '推送结果' : '推送失败', '']);
+  if (RESULT) al.push([RESULT.ok ? 'ok' : 'err', RESULT.ok ? '推送结果' : '推送有问题', '']);
   setHtml($('alerts'), al.map(([k, t, go]) => `<button class="chip ${k}" data-goto="${esc(go)}" title="点一下查看">${esc(t)}</button>`).join(''));
 }
 // 没存上的字段：在字段下面标红并说明原因
@@ -505,8 +512,9 @@ function markPreview(scroll){
 // 已经在视野里就不动；不在就滚到视野中间（太高的段落对齐到顶部）
 function revealIn(doc, el){
   const se = doc.scrollingElement, vh = doc.defaultView.innerHeight, r = el.getBoundingClientRect();
-  if (r.top >= 56 && r.bottom <= vh - 24) return;
-  const want = r.height > vh - 120 ? r.top - 72 : r.top - (vh - r.height) / 2;
+  const tall = r.height > vh - 120;                        // 比视野还高的长段落：露出一部分就算在视野里，别反复拉回去
+  if (tall ? (r.top < vh - 24 && r.bottom > 56) : (r.top >= 56 && r.bottom <= vh - 24)) return;
+  const want = tall ? r.top - 72 : r.top - (vh - r.height) / 2;
   se.scrollTo({top: se.scrollTop + want, behavior: 'smooth'});
 }
 function pvAnchor(){
@@ -597,7 +605,7 @@ function showPreview(html, full, keep){
       return;
     }
   } catch (e) {}
-  if (keep) PV_KEEP = pvAnchor();
+  PV_KEEP = keep ? pvAnchor() : null;                        // 不要求保持位置就清掉，别把上一次的留到下一次载入
   f.dataset.lang = LANG; f.srcdoc = html;
 }
 // 右边的 X thread：按现在的内容（含你没推送的改动）现算，和发布后工作流写进仓库的那份是同一个函数

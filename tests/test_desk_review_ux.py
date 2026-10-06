@@ -188,6 +188,28 @@ st, _, page = req("GET", "/", cookie=COOKIE, raw=True)
 page = page.decode("utf-8")
 server.shutdown(); server.server_close()
 
+print("4b. 推送前服务端再查一遍（旧草稿 / 直接调接口也绕不过去）")
+DI.fetch()
+tip0 = git(ORIGIN, "rev-parse", "main")
+stale = DI.make_draft(base, blob, {"set": {"headline": "旧草稿里的大标题"}})
+stale["set"]["tldr"] = {"before": tl, "after": broken_tl, "where": "速览"}      # 升级前存下的、没配对的改动
+DI.save_draft(D, stale)
+fired = []
+try:
+    DI.push_issue(D, publish=False, trigger=lambda *a: fired.append(a) or (True, ""))
+    check("草稿里有没配对的标签：推送被拒绝", False)
+except DI.DeskError as e:
+    check("草稿里有没配对的标签：推送被拒绝，说明是哪一处", "没配对" in str(e) and "速览" in str(e) and "收尾" in str(e), str(e))
+check("被拒之后：远端没变、没触发工作流、草稿还在", git(ORIGIN, "rev-parse", "main") == tip0 and not fired and DI.load_draft(D) is not None)
+check("markup_problems：线上本来就坏的不算这次的；没有 where 时退回路径",
+      DI.markup_problems({"set": {"tldr": {"before": "<span class='hl'>坏", "after": "<span class='hl'>仍坏"}}}) == []
+      and DI.markup_problems({"set": {"tldr": {"before": "好", "after": "<b>坏"}}})[0].startswith("tldr："))
+DI.clear_draft(D)
+good = DI.make_draft(base, blob, {"set": {"headline": "配对没问题的大标题"}})
+DI.save_draft(D, good)
+res = DI.push_issue(D, publish=False, trigger=lambda *a: (True, ""))
+check("没有问题的草稿照常推送", res["pushed"] and git(ORIGIN, "rev-parse", "main") != tip0)
+
 print("5. 页面：吸顶条 / 目录 / 联动 / 手机端")
 H = desk_page.DESK_HTML
 css = H[H.index("<style>"):H.index("</style>")]
@@ -197,6 +219,7 @@ check("左栏没有顶部内边距（有的话吸顶会差出一截）", re.sear
 check("目录：每段一个按钮，带警告 / 改动 / 没保存的数量", all(t in js for t in ("function renderToc()", "data-toc", "bd err", "bd warn", "bd edit", "有数字要核对")))
 check("目录跟着滚动高亮当前段", "function spy()" in js and "addEventListener('scroll', spyLater)" in js)
 check("阻塞问题常驻吸顶条：线上已更新 / 冲突 / 没保存 / 英文没跟上 / 推送结果", all(t in js for t in ("线上已更新", "处冲突", "处没保存", "处英文没跟上", "推送结果")))
+check("推送已成功但没能触发工作流时，不写「推送失败」（改成「推送有问题」）", "推送有问题" in js and "'推送失败'" not in js)
 check("没存上的字段在字段下面标红并写原因", "function markFieldErrors()" in js and "LAST.error_paths" in js and ".f.bad" in css and ".ferr" in css)
 check("有字段没存上时，状态文字不再说「与线上版本一致」", "处没能保存（见下方说明）" in js)
 check("聚焦输入框 → 预览描边并滚到眼前（已在视野里就不动）", "addEventListener('focusin'" in js and "function markPreview(" in js and "function revealIn(" in js and "r.top >= 56" in js)
@@ -205,7 +228,9 @@ check("手机上跳转不聚焦（免得弹键盘）；字段在当前语言没�
 check("预览里的标记样式在页面里注入，不依赖外部资源", "PV_CSS" in js and "[data-desk]:hover" in js and "desk-style" in js and not re.search(r"(src|href)=[\"']https?://", H))
 check("切语言 / 刷新 / 删除后用锚点回到原位，不再跳回顶部", "formAnchor()" in js and "restoreFormAnchor(" in js and "render(); $('left').scrollTop = 0;" not in js
       and "const y = $('left').scrollTop" not in js)
-check("切语言时预览也回到同一处（整页重载前记位置）", "PV_KEEP = pvAnchor()" in js and "sync({full: true, keep: true})" in js)
+check("切语言时预览也回到同一处（整页重载前记位置）；不要求保持就清掉，不留到下一次", "PV_KEEP = keep ? pvAnchor() : null" in js and "sync({full: true, keep: true})" in js)
+check("恢复位置时锚点不存在（英文版没有「链接」框之类）：退到所在的卡片 / 专题", "id = id.slice(0, id.lastIndexOf('.'))" in js)
+check("预览自动滚动：比视野还高的长段落露出一部分就不动，免得反复拉回", "const tall = r.height > vh - 120" in js and "r.top < vh - 24 && r.bottom > 56" in js)
 check("换一期回到顶部，同一期重载（推送后）保持位置", "const same = j.date === DATE" in js and "keep: same" in js)
 check("每个字段、卡片、区段都有锚点 id", all(t in H for t in ('id="sec-head"', 'id="sec-take"', 'id="sec-t${i}"', 'id="sec-kw"', 'id="sec-wl"', 'data-anchor="${path}"', 'data-anchor="${ip}"')))
 mobile = css[css.index("@media (max-width: 900px)"):]
