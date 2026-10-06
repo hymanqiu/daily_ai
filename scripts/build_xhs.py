@@ -48,6 +48,11 @@ TAKE_XLONG = 150          # 再缩一档
 
 # 小红书合集的名字（和 brand.PRODUCT_ZH 一致，改名只改 brand.py）：正文结尾引导读者订阅它
 COLLECTION_ZH = B.PRODUCT_ZH
+# 订阅引导的口号（最后一页大字 / 小字，正文结尾也用）：小红书这边的说法，品牌总口号仍在 brand.py
+OUTRO_TITLE_ZH = "不用追的 AI 日报"
+OUTRO_PITCH_ZH = "每天替你读完一手信源"
+OUTRO_CTA_ZH = "关注我就行"
+OUTRO_SUB_ZH = f"{OUTRO_PITCH_ZH}，{OUTRO_CTA_ZH}"      # 最后一页的小字
 
 BASE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯", "AI工具"]
 MAX_TAGS = 8
@@ -162,7 +167,7 @@ def build_body(digest):
     take = approved_take(digest, "zh")
     if take:
         lines += ["", f"💬 我的判断：{take}"]
-    lines += ["", f"{B.TAGLINE_ZH}。点合集「{COLLECTION_ZH}」订阅，每天更新，不错过。",
+    lines += ["", f"{OUTRO_TITLE_ZH}，{OUTRO_PITCH_ZH}。点合集「{COLLECTION_ZH}」订阅，{OUTRO_CTA_ZH}。",
               "内容为公开信息梳理，不构成投资或使用建议。"]
     body = "\n".join(lines).lstrip("\n")
     # 话题标签是发布时接在正文末尾的，也占字数
@@ -213,8 +218,8 @@ def take_body(text):
 
 
 def outro_body():
-    return (f'<div class="title">{esc(B.TAGLINE_ZH)}</div>'
-            f'<div class="lead">关注我即可</div>')
+    return (f'<div class="title">{esc(OUTRO_TITLE_ZH)}</div>'
+            f'<div class="lead">{esc(OUTRO_SUB_ZH)}</div>')
 
 
 def card_specs(digest):
