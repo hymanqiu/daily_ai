@@ -1,158 +1,179 @@
 {
   "date": "2026-10-06",
   "edition": "",
-  "headline": "OpenAI 推出常驻智能体 Dot，ChatGPT 产品入口面临精简呼声",
-  "subhead": "新版 Codex CLI 展示终端界面，Grok Bot 开始向 Cursor 派发编码任务。",
-  "tldr": "<span class='hl'>OpenAI 推出常驻智能体 Dot</span>；Dan Shipper 称它已成为自己使用 AI 的主要入口，Peter Yang 则呼吁理清 ChatGPT 的产品划分。Tavus 组织的 54 人一分钟视频盲测中，<span class='hl-d'>48% 将 Griffin-Lite 误认成真人</span>。编码工具一边更新入口、一边串接流程：Codex CLI 展示新版终端界面，Grok Bot 可向 Cursor 派发任务并通过插件管理 PR。Pilot5 则让五个模型交叉审查法律问题，保留反对意见供律师审核。",
-  "sources_note": "Blog · YouTube · X",
+  "headline": "Reflection 公布首款开放权重模型 Beam，以更低推理计算量对标 GLM-5.2",
+  "subhead": "权重计划本月晚些时候发布；编码智能体的效率比较，也开始区分速度、token 消耗与任务成本。",
+  "tldr": "Reflection 公布 Beam，总参数 5010 亿、激活参数 230 亿，公司称其高级推理成绩接近 GLM-5.2，推理计算量仅为后者的 <span class='hl'>1/3 至 1/4</span>，权重尚待本月晚些时候发布。Codex 更新使 GPT-6 Astra 和 GPT-6.1 Sol 的默认速度提升约 50%；UT Austin 的约 3.5 万次运行研究则发现，上下文压缩到约三分之一 token 后，运行仍可能慢 20%–80%。OpenAI 将为欧盟符合条件的 ChatGPT、Codex 文本添加统计水印，但 <span class='hl-d'>改写或翻译可移除水印，检测器初期仅向获批研究者开放</span>。",
+  "sources_note": "Blog · X",
   "themes": [
     {
-      "emoji": "🤖",
-      "title": "常驻智能体与产品入口",
-      "lead": "Dot 让智能体成为日常入口，也让 ChatGPT 的产品边界更值得厘清。",
+      "emoji": "🚀",
+      "title": "模型发布：推理效率与全模态能力",
+      "lead": "Beam 对标推理计算效率，Rho-1 将机器人动作纳入全模态模型。",
       "items": [
         {
-          "title": "OpenAI常驻智能体Dot成用户AI主入口",
-          "summary": "OpenAI推出常驻智能体<span class='term'>Dot</span>。Dan Shipper称，过去几周，Dot已成为他使用AI的主要入口；他给自己的Dot取名Boo，并说这种体验让他想起早期使用OpenClaw时对智能体个性的喜爱。他预计一年后仍会以常驻智能体的方式与ChatGPT互动，但Boo可能已不在。",
+          "title": "Reflection公布首款开放权重模型Beam",
+          "summary": "Reflection公布首款开放权重模型 <span class='term'>Beam</span>，采用稀疏MoE架构，总参数5010亿、激活参数230亿，面向编程、推理和智能体任务。公司称，在高级推理测试中，Beam成绩接近GLM-5.2，推理计算量仅为后者的1/3至1/4。模型仍在进行最终红队测试和评估，现可申请早期访问，权重及技术报告计划本月晚些时候发布。",
           "source": "Blog",
-          "url": "https://openai.com/index/introducing-dots/",
+          "url": "https://reflection.ai/blog/introducing-beam",
           "tag": "发布",
-          "title_en": "OpenAI’s Always-On Agent Dot Becomes a User’s Main AI Entry Point",
-          "summary_en": "OpenAI has launched an always-on agent called <span class='term'>Dot</span>. Dan Shipper says Dot has become his main way of using AI over the past few weeks. He named his Dot Boo and says the experience reminds him of what he liked about agents’ personalities when he first used OpenClaw. He expects to still interact with ChatGPT through an always-on agent a year from now, though Boo may no longer be around.",
+          "title_en": "Reflection unveils Beam, its first open-weight model",
+          "summary_en": "Reflection has unveiled its first open-weight model, <span class='term'>Beam</span>, which uses a sparse MoE architecture with 501 billion total parameters and 23 billion active parameters, targeting coding, reasoning, and agent tasks. The company says Beam's advanced reasoning scores approach those of GLM-5.2 while using just one-third to one-quarter of its inference compute. The model is still undergoing final red-team testing and evaluation. Applications for early access are now open, with the weights and technical report planned for release later this month.",
           "tag_en": "Launch"
         },
         {
-          "title": "Peter Yang建议精简ChatGPT产品划分",
-          "summary": "Peter Yang认为，OpenAI正着手简化ChatGPT，但现有产品划分已显混乱。他建议理清Work与Codex、Spaces与Pages及Sites的关系，并简化模型和推理强度选择器。他还以Claude将Cowork并回Chat作对比，认为推出Work是个错误，Work不需要独立品牌。",
+          "title": "Reka发布19B全模态模型Rho-1",
+          "summary": "Reka 发布 <span class='term'>Rho-1</span> 研究预览，这是一款拥有 190 亿参数的全模态模型。它在同一个神经网络内理解和生成文本、图像、视频及机器人动作，把多媒体能力与机器人动作生成纳入同一模型。Reka 称，该模型使用 <span class='term'>320 张 H100</span>，耗时约三个月从零训练完成。",
           "source": "X",
-          "url": "https://x.com/petergyang/status/2106926956554195018",
-          "tag": "观点",
-          "title_en": "Peter Yang Calls for Simpler ChatGPT Product Divisions",
-          "summary_en": "Peter Yang says OpenAI is working to simplify ChatGPT, but its current product divisions have become confusing. He suggests clarifying the relationships between Work and Codex, and among Spaces, Pages and Sites, as well as simplifying the model and reasoning-effort selectors. Comparing this with Claude’s decision to fold Cowork back into Chat, he argues that launching Work was a mistake and that it does not need a separate brand.",
-          "tag_en": "Opinion"
+          "url": "https://x.com/RekaAILabs/status/2107118937490006363",
+          "tag": "发布",
+          "title_en": "Reka releases Rho-1, a 19B omnimodal model",
+          "summary_en": "Reka has released a research preview of <span class='term'>Rho-1</span>, an omnimodal model with 19 billion parameters. It understands and generates text, images, video, and robotic actions within a single neural network, bringing multimedia capabilities and robotic action generation into one model. Reka says the model was trained from scratch in roughly three months using <span class='term'>320 H100 GPUs</span>.",
+          "tag_en": "Launch"
         }
       ],
-      "analysis": "🔍 深度解读：Dot 试图让用户持续从同一个智能体进入 AI，而 Peter Yang 质疑 Work 与 Codex、Spaces 与 Pages 及 Sites 的划分，针对的是用户进入后该去哪里完成任务。对 OpenAI 而言，常驻关系能否转化为稳定使用，取决于这些入口和任务边界是否足够清楚。",
-      "title_en": "Always-On Agents and Product Entry Points",
-      "lead_en": "Dot positions an agent as an everyday starting point for AI, while raising questions about where one ChatGPT product ends and another begins.",
-      "analysis_en": "🔍 Analysis: Dot aims to keep users coming back to the same agent for AI tasks. Peter Yang’s questions about the distinctions between Work and Codex, and among Spaces, Pages and Sites, concern where users should go to complete a task once they enter ChatGPT. For OpenAI, whether an ongoing relationship with an agent translates into sustained use depends on how clear those entry points and task boundaries are."
+      "analysis": "🔍 深度解读：Beam 对 GLM-5.2 的比较以推理计算量为尺度，Rho-1 则把机器人动作与多媒体生成放进同一网络，两者不能仅按参数规模排出高下。对开发者而言，选型需要先区分目标：编程与智能体任务看单位计算带来的任务收益，全模态应用则看跨模态理解能否落实为可用的生成结果。",
+      "title_en": "Model launches: Inference efficiency and omnimodal capabilities",
+      "lead_en": "Beam targets inference compute efficiency, while Rho-1 brings robotic actions into an omnimodal model.",
+      "analysis_en": "🔍 Analysis: Beam's comparison with GLM-5.2 uses inference compute as its yardstick, while Rho-1 puts robotic actions and multimedia generation into a single network. The two cannot be ranked solely by parameter count. For developers, model selection starts with distinguishing the goals: for coding and agent tasks, consider task performance per unit of compute; for omnimodal applications, consider whether cross-modal understanding translates into usable generated outputs."
+    },
+    {
+      "emoji": "⚡",
+      "title": "效率与计价：少用 token 不等于更快、更划算",
+      "lead": "模型提速、订阅额度和上下文压缩，需要放到同一任务口径下比较。",
+      "items": [
+        {
+          "title": "Codex首日更新：两款模型提速约五成",
+          "summary": "Tibo宣布首日更新：GPT-6 Astra和GPT-6.1 Sol的默认速度提升约<span class='term'>50%</span>。此次提速覆盖旗下所有产品的订阅使用场景，也包括通过<span class='term'>Sign in with ChatGPT</span>接入的合作产品，如OpenCode、Pi、Amp和Devin。用户无需更改设置即可享受提速。",
+          "source": "X",
+          "url": "https://x.com/thsottiaux/status/2107158998495748264",
+          "tag": "更新",
+          "title_en": "Codex day-one update: Two models become roughly 50% faster",
+          "summary_en": "Tibo announced a day-one update: GPT-6 Astra and GPT-6.1 Sol are now roughly <span class='term'>50%</span> faster by default. The speedup applies to subscription usage across all of its products, as well as partner products accessed through <span class='term'>Sign in with ChatGPT</span>, including OpenCode, Pi, Amp, and Devin. Users do not need to change any settings to benefit.",
+          "tag_en": "Update"
+        },
+        {
+          "title": "Claude订阅价值实测：计价口径改变差距",
+          "summary": "SemiAnalysis实测Anthropic、OpenAI等多家订阅方案，发现Claude的<span class='term'>API等价价值超过OpenAI的5倍</span>。测试通过分别隔离各类token、观察用量表变化来测算额度消耗；同一套餐的价值会随模型和工作负载改变。scaling01按任务成本调整后，将Claude的优势缩小至<span class='term'>1.3至2.9倍</span>。",
+          "source": "X",
+          "url": "https://x.com/SemiAnalysis_/status/2107204965710053510",
+          "tag": "研究",
+          "title_en": "Claude subscription value tested: The pricing yardstick changes the gap",
+          "summary_en": "SemiAnalysis tested subscription plans from Anthropic, OpenAI, and other providers, finding that Claude offered <span class='term'>more than five times OpenAI's API-equivalent value</span>. The tests estimated allowance consumption by isolating different token types and observing changes in usage meters; the value of the same plan varies with the model and workload. After adjusting for task cost, scaling01 narrowed Claude's advantage to <span class='term'>1.3–2.9 times</span>.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "UT Austin：上下文压缩未必提速",
+          "summary": "UT Austin 针对编码智能体的上下文压缩开展研究，覆盖约 <span class='term'>3.5 万次运行</span>。结果显示，某些压缩方案虽然只使用完整上下文约三分之一的 token，运行却可能<span class='term'>慢 20%–80%</span>，减少 token 并不必然降低延迟。按阈值触发压缩优于按步骤触发，但最佳策略因模型而异。",
+          "source": "X",
+          "url": "https://x.com/omarsar0/status/2106927371366596692",
+          "tag": "研究",
+          "title_en": "UT Austin: Context compression does not necessarily speed things up",
+          "summary_en": "UT Austin studied context compression for coding agents across roughly <span class='term'>35,000 runs</span>. The results show that some compression methods use only about one-third of the tokens in the full context yet can run <span class='term'>20%–80% slower</span>; reducing tokens does not necessarily reduce latency. Threshold-triggered compression outperformed step-triggered compression, but the best strategy varied by model.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：GPT-6 Astra 与 GPT-6.1 Sol 的约 50% 提速，不能与上下文压缩的 token 节省直接相加：UT Austin 测到的 20%–80% 变慢说明，压缩策略可能抵消速度收益。Claude 的订阅优势从 API 等价价值超过 5 倍，缩小到按任务成本计算的 1.3 至 2.9 倍，也说明 token 额度不是最终产出。对企业而言，更有用的比较单位是完成同类任务所需的时间和成本，而不是单独比较速度或额度。",
+      "title_en": "Efficiency and pricing: Fewer tokens do not necessarily mean faster or cheaper",
+      "lead_en": "Model speedups, subscription allowances, and context compression need to be compared on the same task basis.",
+      "analysis_en": "🔍 Analysis: The roughly 50% speedup for GPT-6 Astra and GPT-6.1 Sol cannot simply be added to the token savings from context compression: the 20%–80% slowdown measured by UT Austin shows that compression strategies can offset speed gains. Claude's subscription advantage also shrinks from more than five times the API-equivalent value to 1.3–2.9 times when measured by task cost, underscoring that token allowances are not the same as final output. For businesses, a more useful basis for comparison is the time and cost required to complete comparable tasks, rather than speed or allowances in isolation."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体控制：跨会话记忆与运行中干预",
+      "lead": "Cognition 管理长期记忆，Cursor 为执行中的智能体增加引导入口。",
+      "items": [
+        {
+          "title": "Cognition公开智能体记忆标准",
+          "summary": "Cognition 将基于 git 和 Markdown 的 <span class='term'>Agent Memory Repo</span> 发布为开放标准，配套的 <span class='term'>Dreaming</span> 是定期运行的记忆维护智能体。它从跨会话记录中发现模式、添加记忆，同时合并重复条目、删除过时内容，并核查来源以解决矛盾。Devin 的本地试用需手动调用记忆功能，不包含自动启动或定时 Dreaming。",
+          "source": "Blog",
+          "url": "https://cognition.com/agent-memory-repo",
+          "tag": "发布",
+          "title_en": "Cognition publishes an agent memory standard",
+          "summary_en": "Cognition has released the git- and Markdown-based <span class='term'>Agent Memory Repo</span> as an open standard, accompanied by <span class='term'>Dreaming</span>, a memory-maintenance agent that runs periodically. It identifies patterns in cross-session records and adds memories, while merging duplicate entries, deleting outdated content, and checking sources to resolve contradictions. Devin's local trial requires manual invocation of memory features and does not include automatic startup or scheduled Dreaming.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Cursor SDK支持运行中引导智能体",
+          "summary": "Cursor SDK 新增<span class='term'>运行中引导</span>能力，允许开发者在智能体执行过程中发送消息。调用 <span class='term'>run.steer()</span> 后，新消息会加入智能体的下一轮交互。若子智能体此时正在执行任务，它会转入后台继续工作。",
+          "source": "X",
+          "url": "https://x.com/cursor_ai/status/2107141004482793827",
+          "tag": "发布",
+          "title_en": "Cursor SDK supports steering agents mid-run",
+          "summary_en": "The Cursor SDK now supports <span class='term'>mid-run steering</span>, allowing developers to send messages while an agent is executing. After a call to <span class='term'>run.steer()</span>, the new message is added to the agent's next interaction. If a subagent is executing a task at that point, it moves to the background and continues working.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Cognition 的 Agent Memory Repo 决定哪些历史经验进入后续会话，Cursor 的 run.steer() 则让新指令进入下一轮交互，两者分别处理长期状态和当前执行的纠偏。接入这两种能力不等于获得自动闭环：Devin 本地试用的记忆仍需手动调用，而 Cursor 被引导时子智能体可继续在后台工作。开发者因此需要把记忆维护的触发方式与仍在执行的任务状态一起纳入控制逻辑。",
+      "title_en": "Agent control: Cross-session memory and mid-run intervention",
+      "lead_en": "Cognition manages long-term memory, while Cursor adds a way to steer agents during execution.",
+      "analysis_en": "🔍 Analysis: Cognition's Agent Memory Repo determines which past experiences carry into later sessions, while Cursor's run.steer() feeds new instructions into the next interaction. They address long-term state and course correction during current execution, respectively. Adding these capabilities does not create an automatic closed loop: memory in Devin's local trial still requires manual invocation, and subagents can keep working in the background while Cursor is being steered. Developers therefore need to account for both the triggers for memory maintenance and the state of tasks still running in their control logic."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "文本溯源：水印进入 ChatGPT 与 Codex",
+      "lead": "欧盟产品适用范围、全球 API 可选开关与检测权限各有边界。",
+      "items": [
+        {
+          "title": "OpenAI将为欧盟生成文本添加水印",
+          "summary": "OpenAI 将为欧盟符合条件的 ChatGPT、Codex 生成文本添加<span class='term'>不可见统计水印</span>，全球 API 则提供可选开关。此举回应欧盟监管要求，将已有的图像、音频溯源措施扩展到文本。但<span class='term'>改写或翻译可移除水印</span>，检测器初期仅向获批研究者开放。",
+          "source": "Blog",
+          "url": "https://openai.com/index/eu-text-provenance",
+          "tag": "安全",
+          "title_en": "OpenAI to watermark generated text in the EU",
+          "summary_en": "OpenAI will add <span class='term'>invisible statistical watermarks</span> to eligible text generated by ChatGPT and Codex in the EU, while offering an optional toggle for the API globally. The move responds to EU regulatory requirements, extending existing image and audio provenance measures to text. However, <span class='term'>rewriting or translation can remove the watermark</span>, and the detector will initially be available only to approved researchers.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Text provenance: Watermarks come to ChatGPT and Codex",
+      "lead_en": "EU product coverage, the optional global API toggle, and detector access each have distinct limits."
     },
     {
       "emoji": "🔬",
-      "title": "实时视频交互的盲测",
-      "lead": "Griffin-Lite 在短时盲测中呈现了视频对话的拟人效果。",
+      "title": "科研应用：多智能体筛选磁性材料",
+      "lead": "90 多个 Opus 5.5 智能体在 3 天内筛出两种模拟候选。",
       "items": [
         {
-          "title": "Tavus Griffin视频盲测48%误认真人",
-          "summary": "Tavus 推出实时视频交互模型 <span class='term'>Griffin</span>；在其组织的 54 人测试中，参与者与预览版 Griffin-Lite 进行一分钟盲测视频通话后，<span class='term'>48%</span> 误以为对方是真人。与轮流说话的视频模型不同，Griffin 交谈时仍能看、听并作出反应。目前 Griffin-Lite 只向部分早期测试者开放。",
-          "source": "Blog",
-          "url": "https://www.tavus.io/griffin",
+          "title": "Vals AI用九十余智能体筛出磁性材料候选",
+          "summary": "Vals AI称，<span class='term'>90多个Opus 5.5智能体</span>在3天内协助筛出两种室温磁性半导体候选：YBaMnFeO₅和KV[Cr(CN)₆]。这项探索针对一个延续数十年的材料研究目标：按自旋分选电子，同时让材料的磁性相互抵消。此次找到的两种材料仍是<span class='term'>模拟中的候选</span>。",
+          "source": "X",
+          "url": "https://x.com/ValsAI/status/2107204457738256749",
           "tag": "研究",
-          "title_en": "48% Mistook Tavus’s Griffin-Lite for a Human in Video Blind Test",
-          "summary_en": "Tavus has launched <span class='term'>Griffin</span>, a real-time video interaction model. In a test it organized with 54 participants, <span class='term'>48%</span> mistook the preview version of Griffin-Lite for a real person after a one-minute blind video call. Unlike video models that take turns speaking, Griffin can continue to see, hear and react during a conversation. Griffin-Lite is currently available only to select early testers.",
+          "title_en": "Vals AI uses more than 90 agents to identify magnetic material candidates",
+          "summary_en": "Vals AI says <span class='term'>more than 90 Opus 5.5 agents</span> helped identify two candidate room-temperature magnetic semiconductors in three days: YBaMnFeO₅ and KV[Cr(CN)₆]. The exploration addressed a decades-long goal in materials research: sorting electrons by spin while having the material's magnetic contributions cancel each other out. Both materials remain <span class='term'>candidates identified in simulations</span>.",
           "tag_en": "Research"
         }
       ],
       "analysis": "",
-      "title_en": "A Blind Test of Real-Time Video Interaction",
-      "lead_en": "Griffin-Lite showed how humanlike video conversations can appear in a short blind test."
-    },
-    {
-      "emoji": "🛠️",
-      "title": "编码工具的两种入口",
-      "lead": "Codex CLI 更新终端体验，Grok Bot 将任务派给 Cursor 并接续管理 PR。",
-      "items": [
-        {
-          "title": "OpenAI展示新版Codex CLI终端界面",
-          "summary": "OpenAI 于 2026 年 10 月 5 日发布《Meet the New Codex CLI》视频，展示 Codex CLI 的近期更新。视频聚焦改版后的终端体验，并演示新版界面。除界面变化外，视频还介绍了使用 Codex 的不同方式。",
-          "source": "YouTube",
-          "url": "https://www.youtube.com/watch?v=PUBc2G0Tj5E",
-          "tag": "发布",
-          "title_en": "OpenAI Shows Updated Codex CLI Terminal Interface",
-          "summary_en": "On October 5, 2026, OpenAI released a video titled “Meet the New Codex CLI” showing recent updates to Codex CLI. The video focuses on the redesigned terminal experience and demonstrates the new interface. It also introduces different ways to use Codex beyond the interface changes.",
-          "tag_en": "Launch"
-        },
-        {
-          "title": "Grok Bot支持向Cursor派发编码任务",
-          "summary": "Grok Bot 更新了软件开发能力：机器人可将编码任务交给 <span class='term'>Cursor</span>，并通过 GitHub 和 Origin 插件管理拉取请求（PR）。它还能分享所构建软件的视频演示。这次更新把任务委派、PR 管理和成果展示放进了同一套工作流程。",
-          "source": "X",
-          "url": "https://x.com/bot/status/2105373767568621895",
-          "tag": "发布",
-          "title_en": "Grok Bot Can Assign Coding Tasks to Cursor",
-          "summary_en": "Grok Bot has updated its software-development capabilities: it can hand coding tasks to <span class='term'>Cursor</span> and manage pull requests (PRs) through GitHub and Origin plugins. It can also share video demonstrations of software it has built. The update brings task delegation, PR management and demonstrations of the results into one workflow.",
-          "tag_en": "Launch"
-        }
-      ],
-      "analysis": "🔍 深度解读：Codex CLI 把交互留在终端，Grok Bot 则从机器人发起任务，再交给 Cursor 和插件处理后续环节；两者争取的是开发者从哪里启动工作。对开发团队，工具选型不能只看任务如何下达，还要看任务如何衔接到 PR 与成果核验。",
-      "title_en": "Two Entry Points for Coding Tools",
-      "lead_en": "Codex CLI updates the terminal experience, while Grok Bot assigns tasks to Cursor and follows through with PR management.",
-      "analysis_en": "🔍 Analysis: Codex CLI keeps interaction in the terminal. Grok Bot starts a task from the bot, then hands it to Cursor and plugins for the next steps. Both approaches compete to be where developers start their work. Development teams evaluating these tools need to consider not just how tasks are assigned, but also how they connect to PRs and verification of the results."
-    },
-    {
-      "emoji": "⚖️",
-      "title": "法律问题的多模型审查",
-      "lead": "Pilot5 将模型间的质询、条文依据和反对意见留给律师核查。",
-      "items": [
-        {
-          "title": "Pilot5让五个前沿模型交叉审查法律问题",
-          "summary": "Pilot5让<span class='term'>五个前沿AI模型</span>先独立分析同一法律事项，再匿名相互质询，汇总建议。它把法规发布方的原文与模型推论分开呈现，并保留最有力的反对意见。产品可核查离职协议是否符合选定的法定要求，展示每项发现对应的条文；律师仍是最终决策者和审核人。",
-          "source": "Blog",
-          "url": "https://legal.pilot5.ai/",
-          "tag": "发布",
-          "title_en": "Pilot5 Has Five Frontier Models Cross-Examine Legal Questions",
-          "summary_en": "Pilot5 has <span class='term'>five frontier AI models</span> independently analyze the same legal matter, then anonymously challenge one another before their recommendations are consolidated. It presents the original text from the issuing regulatory authority separately from the models’ inferences and preserves the strongest opposing view. The product can check whether a separation agreement meets selected statutory requirements and show the relevant provisions for each finding. Lawyers remain the final decision-makers and reviewers.",
-          "tag_en": "Launch"
-        }
-      ],
-      "analysis": "",
-      "title_en": "Multi-Model Review of Legal Questions",
-      "lead_en": "Pilot5 leaves model-to-model challenges, statutory sources and dissenting views available for lawyers to check."
-    },
-    {
-      "emoji": "💬",
-      "title": "构建系统的技术取舍",
-      "lead": "Turborepo 完成从 Go 到 Rust 的迁移，投入回报仍有争议。",
-      "items": [
-        {
-          "title": "Vercel谈Turborepo转Rust的回报争议",
-          "summary": "Vercel CEO Guillermo Rauch 表示，<span class='term'>Turborepo</span> 是公司首批从 Go 迁至 Rust 的项目之一，迁移现已完成。他认为 Rust 更适合访问操作系统底层能力，而这对构建系统很关键。不过，Turborepo 此次迁移的投入回报在 Vercel 内部曾引发争议。",
-          "source": "X",
-          "url": "https://x.com/rauchg/status/2106863842450133114",
-          "tag": "观点",
-          "title_en": "Vercel Discusses Debate Over Turborepo’s Move to Rust",
-          "summary_en": "Vercel CEO Guillermo Rauch says <span class='term'>Turborepo</span> was among the company’s first projects to move from Go to Rust, and that the migration is now complete. He believes Rust is better suited to accessing low-level operating-system capabilities, which are important for build systems. However, the return on the Turborepo migration was debated within Vercel.",
-          "tag_en": "Opinion"
-        }
-      ],
-      "analysis": "",
-      "title_en": "Technical Trade-Offs in Build Systems",
-      "lead_en": "Turborepo has completed its migration from Go to Rust, though the return on that investment remains disputed."
+      "title_en": "Scientific applications: Multi-agent screening of magnetic materials",
+      "lead_en": "More than 90 Opus 5.5 agents identified two simulated candidates in three days."
     }
   ],
   "keywords": [
     {
-      "term": "常驻智能体",
-      "desc": "像 Dot 这样持续作为用户 AI 入口的智能体。",
-      "term_en": "Always-on agent",
-      "desc_en": "An agent like Dot that remains a user’s point of entry to AI."
+      "term": "稀疏 MoE",
+      "desc": "Beam 的总参数为 5010 亿，但激活参数为 230 亿，评估计算负担时不能只看总参数。",
+      "term_en": "Sparse MoE",
+      "desc_en": "Beam has 501 billion total parameters but 23 billion active parameters, so total parameter count alone is not enough to assess its computational demands."
     },
     {
-      "term": "视频盲测",
-      "desc": "让参与者在不知通话对象身份的情况下判断对方是否为真人。",
-      "term_en": "Video blind test",
-      "desc_en": "A test in which participants judge whether the person on a call is real without knowing who they are speaking to."
+      "term": "任务成本",
+      "desc": "把订阅价值换算成完成具体任务的成本，可能显著改变不同套餐之间的优势幅度。",
+      "term_en": "Task cost",
+      "desc_en": "Converting subscription value into the cost of completing specific tasks can significantly change the size of the advantage between plans."
     },
     {
-      "term": "交叉审查",
-      "desc": "让多个模型先独立分析，再相互质询并保留异议。",
-      "term_en": "Cross-examination",
-      "desc_en": "A process in which multiple models analyze a matter independently, then challenge one another while preserving disagreements."
+      "term": "智能体记忆",
+      "desc": "跨会话经验需要持续合并、清理和核查来源，而不只是不断追加记录。",
+      "term_en": "Agent memory",
+      "desc_en": "Cross-session experience requires ongoing consolidation, cleanup, and source verification—not just continually appending records."
     }
   ],
   "watchlist": [
-    "Dot 与 Work、Codex 等 ChatGPT 入口之间的任务边界如何呈现。",
-    "Griffin-Lite 面向更多使用者开放后，是否出现不同于一分钟盲测的交互反馈。",
-    "Grok Bot 派发给 Cursor 的任务，如何在 PR 管理与视频演示之间衔接。"
+    "Beam 本月晚些时候的权重与技术报告发布，以及最终红队测试和评估结果。",
+    "不同模型下，按阈值触发的上下文压缩对任务耗时和成本的实际影响。",
+    "OpenAI 文本水印检测器的开放范围，以及改写、翻译后的检测表现。"
   ],
   "podcast": {
     "script": "",
@@ -161,13 +182,21 @@
   },
   "pipeline": {
     "version": "v2",
-    "candidates": 7,
-    "items": 7,
-    "with_primary_text": 2,
-    "primary_links": 7,
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
     "process_sentences_removed": 0,
-    "followups": 1,
-    "check_numbers": []
+    "followups": 2,
+    "check_numbers": [
+      {
+        "title": "Reflection公布首款开放权重模型Beam",
+        "numbers": [
+          "230",
+          "5010"
+        ]
+      }
+    ]
   },
   "status": "draft",
   "video_updates": [
@@ -179,18 +208,18 @@
       "has_transcript": false
     }
   ],
-  "headline_en": "OpenAI Launches Always-On Agent Dot Amid Calls to Simplify ChatGPT’s Product Entry Points",
-  "subhead_en": "An updated Codex CLI shows off its terminal interface, while Grok Bot begins assigning coding tasks to Cursor.",
-  "tldr_en": "<span class='hl'>OpenAI has launched Dot, an always-on agent</span>. Dan Shipper says it has become his main way of using AI, while Peter Yang is calling for clearer distinctions among ChatGPT’s products. In a one-minute video blind test with 54 participants organized by Tavus, <span class='hl-d'>48% mistook Griffin-Lite for a real person</span>. Coding tools are updating their interfaces and connecting workflows: Codex CLI has shown its new terminal interface, while Grok Bot can assign tasks to Cursor and manage PRs through plugins. Pilot5 has five models cross-examine legal questions and preserves dissenting views for lawyers to review.",
-  "sources_note_en": "Blog · YouTube · X",
+  "headline_en": "Reflection unveils its first open-weight model, Beam, targeting GLM-5.2 performance with less inference compute",
+  "subhead_en": "Weights are planned for release later this month; coding-agent efficiency comparisons are also beginning to distinguish speed, token usage, and task cost.",
+  "tldr_en": "Reflection has unveiled Beam, with 501 billion total parameters and 23 billion active parameters. The company says its advanced reasoning scores approach those of GLM-5.2 while using just <span class='hl'>one-third to one-quarter</span> of the inference compute; the weights are due later this month. A Codex update makes GPT-6 Astra and GPT-6.1 Sol roughly 50% faster by default, while a UT Austin study covering about 35,000 runs found that reducing context to roughly one-third of the tokens could still make runs 20%–80% slower. OpenAI will add statistical watermarks to eligible ChatGPT and Codex text in the EU, but <span class='hl-d'>rewriting or translation can remove the watermark, and the detector will initially be available only to approved researchers</span>.",
+  "sources_note_en": "Blog · X",
   "watchlist_en": [
-    "How the task boundaries between Dot and ChatGPT entry points such as Work and Codex are presented.",
-    "Whether opening Griffin-Lite to more users produces interaction feedback that differs from the one-minute blind test.",
-    "How tasks Grok Bot assigns to Cursor move from PR management to video demonstrations."
+    "Beam's planned release of weights and its technical report later this month, along with the results of final red-team testing and evaluation.",
+    "The actual impact of threshold-triggered context compression on task completion time and cost across different models.",
+    "Access to OpenAI's text watermark detector and its detection performance after rewriting or translation."
   ],
   "my_take": {
-    "zh": "我认为 Dot 最值得关注的不是个性，而是它能否让人清楚地找到完成任务的地方。Dan Shipper 已把它当作主要 AI 入口，但 Peter Yang 对 Work、Codex 等划分的质疑让我觉得：入口统一，不等于任务路径清楚。",
-    "en": "To me, Dot’s personality matters less than whether people can tell where to get things done. Dan Shipper already uses it as his main way into AI, but Peter Yang’s questions about Work and Codex remind me that one front door doesn’t make the paths behind it clear.",
+    "zh": "我认为今天最有意思的线索是：换个衡量口径，效率优势就会变样。压缩上下文可能反而更慢，Claude 的订阅优势按任务成本算也明显缩小；我更关心完成同类任务的时间和成本，而不是省了多少 token、额度有多大。",
+    "en": "My takeaway today is that efficiency gains can look very different when you change the yardstick. Context compression can actually slow things down, and Claude’s subscription advantage shrinks when measured by task cost; I care more about the time and cost of completing comparable tasks than token savings or generous allowances.",
     "approved": false
   },
   "wechat": {
