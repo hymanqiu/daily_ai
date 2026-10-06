@@ -38,9 +38,16 @@ jobs:
         id: guard
         env:
           FORCE: ${{ inputs.force }}
+          EVENT: ${{ github.event_name }}
         run: |
           today=$(TZ=Europe/Amsterdam date +%F)
-          if [ -f "data/digest_${today}.json" ] && [ "$FORCE" != "true" ]; then
+          hour=$(TZ=Europe/Amsterdam date +%H)
+          # GitHub 的 schedule 常常延迟数小时。兜底定时器本该在 20:17（阿姆斯特丹）前后跑；
+          # 若拖过午夜、本地时间早于 17:00 才触发，说明是昨晚那次迟到，不能当「今天」抢跑第二天那期。
+          if [ "$EVENT" = "schedule" ] && [ "$((10#$hour))" -lt 17 ]; then
+            echo "兜底定时器迟到（阿姆斯特丹现在 ${hour} 点，属于昨晚那次），跳过，等 18:00 外部触发。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ -f "data/digest_${today}.json" ] && [ "$FORCE" != "true" ]; then
             echo "今天（$today）的日报已存在，跳过本次运行（兜底定时器 / 重复触发）。要重新生成：手动 Run workflow 并勾选 force。"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
