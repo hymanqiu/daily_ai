@@ -42,7 +42,7 @@ concurrency:
 
 jobs:
   weekly:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 钉住：ubuntu-latest 2026-10-19 起迁到 Ubuntu 26，出刊流程不跟着换系统
     env:
       ACTION: ${{ inputs.action || 'generate' }}     # 定时触发时没有 inputs，按 generate
     steps:

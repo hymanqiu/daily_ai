@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   post-x:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 钉住：ubuntu-latest 2026-10-19 起迁到 Ubuntu 26，出刊流程不跟着换系统
     steps:
       - uses: actions/checkout@v4
 
