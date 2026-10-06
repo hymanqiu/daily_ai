@@ -6,18 +6,32 @@ AI内参日报 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
 目的：让你可以**退订这些邮件**（邮箱不再被刷屏），改由本脚本每天直接从源头取最新一期，
       最终只收到「你自己的那一份日报」。
 
-支持两种取法（在 config/sources.json 的 web_newsletters[] 里给每个源配 method）：
-  - "rss"        标准 RSS/Atom（Substack、smol.ai 等）→ 取最新 N 条
+支持三种取法（在 config/sources.json 的 web_newsletters[] 里给每个源配 method）：
+  - "rss"        标准 RSS/Atom（Substack、smol.ai、各厂商官方博客等）→ 取最新 N 条
   - "beehiiv_web" beehiiv 自建站（如 AI Valley，无公开 RSS）→ 读首页拿最新文章 slug，
                   再抓 /p/<slug> 服务端渲染的正文
+  - "html_index" 没有 RSS 的官方博客（Anthropic news / engineering、claude.com/blog）→ 读索引页按
+                  link_pattern 抽文章链接，逐篇抓正文，并从页面 meta（article:published_time /
+                  datePublished）取发布时间参与新鲜度过滤；取不到时间的条目保留。
 
-已验证可直取（截至 2026-06）：
-  - AINews        https://news.smol.ai/rss.xml          (rss)
-  - Latent Space  https://www.latent.space/feed         (rss；source 1 也有播客版)
-  - Peter Yang    https://peteryang.substack.com/feed   (rss，"Behind the Craft")
-  - AI Valley     https://www.theaivalley.com/          (beehiiv_web)
-注意：Every (every.to) 是付费墙、无公开 feed，脚本抓不到正文——它的旗舰 AI 内容
-      "AI & I" 播客已由 source 1 (follow-builders) 覆盖；如需 Every 简报全文请保留其邮件。
+每个源可选的细调字段（都只对 rss 生效，除 max_chars 对三种都生效）：
+  - title_prefix          只要标题以它开头的条目（AINews 现在发在 Latent Space 的 feed 里，靠 "[AINews]" 挑出来）
+  - title_exclude_prefix  丢掉标题以它开头的条目（同一个 feed 的另一份订阅用它排除 AINews，避免两边重复）
+  - max_chars             单篇正文上限，覆盖默认的 CONTENT_MAX（AINews 全文 1.5–4 万字，默认上限会砍掉大半）
+  - scan                  html_index 专用：索引页最多翻几篇文章再按时间挑（默认 8）
+
+已验证可直取（截至 2026-10）：
+  - AINews               https://www.latent.space/feed（rss + title_prefix "[AINews]"；news.smol.ai 的旧 feed 2026-09 起停更）
+  - Latent Space         https://www.latent.space/feed（rss，排除 [AINews]）
+  - Peter Yang           https://peteryang.substack.com/feed（rss，"Behind the Craft"）
+  - AI Valley            https://www.theaivalley.com/（beehiiv_web）
+  - OpenAI News          https://openai.com/news/rss.xml（rss；feed 只给标题+一句话，正文靠 v2 流水线读原文）
+  - Hugging Face Blog    https://huggingface.co/blog/feed.xml（rss；同上只有标题）
+  - Google DeepMind Blog https://deepmind.google/blog/rss.xml（rss）
+  - Import AI            https://importai.substack.com/feed（rss，周刊全文）
+  - Anthropic News / Engineering、Claude Blog（html_index；三个站都没有 RSS，索引页是服务端渲染）
+  - 播客 show notes：Training Data、No Priors、Unsupervised Learning、MAD Podcast、AI & I（rss）
+注意：Every (every.to) 是付费墙、无公开 feed，脚本抓不到正文；其 "AI & I" 播客的 show notes 走上面的 rss。
 
 只用标准库，无第三方依赖。
 
@@ -129,18 +143,32 @@ def parse_pub_date(s):
             return dt if dt.tzinfo else dt.replace(tzinfo=datetime.timezone.utc)
     except (TypeError, ValueError):
         pass
-    try:                                   # ISO8601（Atom published/updated）
+    try:                                   # ISO8601（Atom published/updated、页面 meta）
         dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
         return dt if dt.tzinfo else dt.replace(tzinfo=datetime.timezone.utc)
     except ValueError:
-        return None
+        pass
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%Y-%m-%d"):   # claude.com 的 JSON-LD 写成 "Jun 18, 2026"
+        try:
+            return datetime.datetime.strptime(s, fmt).replace(tzinfo=datetime.timezone.utc)
+        except ValueError:
+            continue
+    return None
 
 
-def parse_feed(xml, max_items, max_age_hours=None, now=None):
+def _cap(text, max_chars=None):
+    """按单篇上限截断正文；max_chars 为空就用默认 CONTENT_MAX。"""
+    limit = int(max_chars) if max_chars else CONTENT_MAX
+    return text[:limit] + " …[截断]" if len(text) > limit else text
+
+
+def parse_feed(xml, max_items, max_age_hours=None, now=None, title_prefix="", title_exclude_prefix="", max_chars=None):
     """正则提取 RSS <item> 或 Atom <entry>，对各源（含命名空间）足够稳。
 
     max_age_hours 给定时，按发布时间过滤掉「超过该时长」的旧条目——避免某源今天没更新时
     把几天前的旧文当「最新一期」塞进当天日报。解析不出发布时间的条目一律保留（宁可多收）。
+    title_prefix / title_exclude_prefix 按标题开头挑选或排除（同一个 feed 里混着两种内容时用）；
+    max_chars 覆盖单篇正文上限。
     """
     blocks = re.findall(r"(?is)<item\b.*?</item>", xml) or re.findall(r"(?is)<entry\b.*?</entry>", xml)
     cutoff = None
@@ -156,6 +184,10 @@ def parse_feed(xml, max_items, max_age_hours=None, now=None):
             m = re.search(rf"(?is)<{name}\b[^>]*>(.*?)</{name}>", b)
             return _unwrap_cdata(m.group(1)).strip() if m else ""
         title = strip_html(tag("title"))
+        if title_prefix and not title.startswith(title_prefix):
+            continue
+        if title_exclude_prefix and title.startswith(title_exclude_prefix):
+            continue
         # link：RSS 是 <link>text</link>；Atom 是 <link href="...">
         link = strip_html(tag("link"))
         if not link or link.startswith("<"):
@@ -167,16 +199,77 @@ def parse_feed(xml, max_items, max_age_hours=None, now=None):
             if dt is not None and dt < cutoff:
                 continue                   # 太旧，跳过；解析失败(dt is None)则保留
         content_raw = tag("content:encoded") or tag("content") or tag("description") or tag("summary")
-        content = strip_html(content_raw, keep_links=True)
-        if len(content) > CONTENT_MAX:
-            content = content[:CONTENT_MAX] + " …[截断]"
+        content = _cap(strip_html(content_raw, keep_links=True), max_chars)
         items.append({"title": title, "url": link, "published": published, "content": content})
     return items
 
 
 def fetch_rss(src, max_items, max_age_hours=None):
     xml = fetch(src["url"])
-    return parse_feed(xml, max_items, max_age_hours)
+    return parse_feed(xml, max_items, max_age_hours,
+                      title_prefix=src.get("title_prefix") or "",
+                      title_exclude_prefix=src.get("title_exclude_prefix") or "",
+                      max_chars=src.get("max_chars"))
+
+
+def _page_meta(page):
+    """从文章页抽标题和发布时间：og:title / <title>；article:published_time / datePublished / <time dateTime>。"""
+    def meta(prop):
+        m = (re.search(rf'(?is)<meta\b[^>]*(?:property|name)="{prop}"[^>]*\bcontent="([^"]*)"', page)
+             or re.search(rf'(?is)<meta\b[^>]*\bcontent="([^"]*)"[^>]*(?:property|name)="{prop}"', page))
+        return html.unescape(m.group(1)).strip() if m else ""
+    title = meta("og:title")
+    if not title:
+        m = re.search(r"(?is)<title[^>]*>(.*?)</title>", page)
+        title = strip_html(m.group(1)) if m else ""
+    published = meta("article:published_time")
+    if not published:
+        m = (re.search(r'"datePublished"\s*:\s*"([^"]+)"', page)
+             or re.search(r'(?is)<time\b[^>]*\bdatetime="([^"]+)"', page))
+        published = html.unescape(m.group(1)).strip() if m else ""
+    return title, published
+
+
+def fetch_html_index(src, max_items, max_age_hours=None, now=None):
+    """没有 RSS 的官方博客：索引页抽链接 → 逐篇抓正文 → 按页面里的发布时间过滤、排序。
+
+    config 字段：url（索引页）、link_pattern（正则，第 1 个分组是文章路径或完整链接）、
+    link_base（相对路径的前缀，默认取索引页的 scheme://host）、scan（最多翻几篇，默认 8）、max_chars。
+    索引页不保证最新在前（Anthropic engineering 会把旧文置顶），所以先翻 scan 篇再按时间挑最新的 max_items 篇；
+    取不到时间的条目保留并排在最后（宁可多收不可误删）。
+    """
+    index = fetch(src["url"])
+    base = src.get("link_base")
+    if not base:
+        m = re.match(r"(https?://[^/]+)", src["url"])
+        base = m.group(1) if m else ""
+    links = []
+    for m in re.finditer(src["link_pattern"], index):
+        path = html.unescape(m.group(1))
+        url = path if path.startswith(("http://", "https://")) else base.rstrip("/") + "/" + path.lstrip("/")
+        if url not in links and url.rstrip("/") != src["url"].rstrip("/"):
+            links.append(url)
+    cutoff = None
+    if max_age_hours:
+        cutoff = (now or datetime.datetime.now(datetime.timezone.utc)) - datetime.timedelta(hours=max_age_hours)
+    items = []
+    for url in links[:int(src.get("scan") or 8)]:
+        try:
+            page = fetch(url, timeout=15)
+        except Exception:                 # 404 / 超时 / 半截响应……一篇抓不到不该让整个源空掉
+            continue
+        title, published = _page_meta(page)
+        dt = parse_pub_date(published)
+        if cutoff is not None and dt is not None and dt < cutoff:
+            continue
+        m = re.search(r"(?is)<article\b.*?</article>", page) or re.search(r"(?is)<main\b.*?</main>", page)
+        body = _cap(strip_html(m.group(0) if m else page, keep_links=True), src.get("max_chars"))
+        items.append({"title": title or url.rstrip("/").rsplit("/", 1)[-1].replace("-", " "),
+                      "url": url, "published": published, "content": body, "_dt": dt})
+    items.sort(key=lambda it: (it["_dt"] is None, -(it["_dt"].timestamp() if it["_dt"] else 0)))
+    for it in items:
+        it.pop("_dt", None)
+    return items[:max_items]
 
 
 def fetch_beehiiv_web(src, max_items, max_age_hours=None):
@@ -203,15 +296,13 @@ def fetch_beehiiv_web(src, max_items, max_age_hours=None):
             continue
         # 取 <article> 或 <main>，否则整页
         m = re.search(r"(?is)<article\b.*?</article>", page) or re.search(r"(?is)<main\b.*?</main>", page)
-        body = strip_html(m.group(0) if m else page, keep_links=True)
-        if len(body) > CONTENT_MAX:
-            body = body[:CONTENT_MAX] + " …[截断]"
+        body = _cap(strip_html(m.group(0) if m else page, keep_links=True), src.get("max_chars"))
         items.append({"title": slug.replace("-", " "), "url": base.rstrip("/") + "/" + slug,
                       "published": "", "content": body})
     return items
 
 
-METHODS = {"rss": fetch_rss, "beehiiv_web": fetch_beehiiv_web}
+METHODS = {"rss": fetch_rss, "beehiiv_web": fetch_beehiiv_web, "html_index": fetch_html_index}
 
 
 def main():
@@ -244,8 +335,10 @@ def main():
             if not items:
                 out["errors"].append(f"{src.get('name')}: 近 {max_age}h 内无更新（已跳过）"
                                      if max_age else f"{src.get('name')}: 无内容")
-            out["newsletters"].append({"name": src.get("name"), "method": method,
-                                       "url": src.get("url"), "items": items})
+            entry = {"name": src.get("name"), "method": method, "url": src.get("url"), "items": items}
+            if src.get("max_chars"):       # 让下游（generate_brief）知道这个源允许更长的正文
+                entry["max_chars"] = int(src["max_chars"])
+            out["newsletters"].append(entry)
         except Exception as e:  # 单源失败不影响其它源
             out["errors"].append(f"{src.get('name')}: {type(e).__name__}: {e}")
 

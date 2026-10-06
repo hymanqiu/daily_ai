@@ -1,0 +1,232 @@
+# -*- coding: utf-8 -*-
+"""源 2 扩充：官方信息源直取（scripts/fetch_newsletters.py 的 title_prefix / max_chars / html_index）、
+fetch_article 的 gzip 解压、generate_brief 对单源上限的尊重、后台保存不丢细调字段。
+全部离线：网络用假的，不联网、不需要密钥。
+"""
+import os, sys, tempfile
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+_TMP = os.path.join(tempfile.gettempdir(), "daily_ai_tests")
+os.makedirs(_TMP, exist_ok=True)
+os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
+os.environ["ARTICLE_CACHE_DIR"] = os.path.join(_TMP, "article_cache_official")
+import io, re, json, gzip, types, datetime
+
+sys.modules.setdefault("resend", types.ModuleType("resend"))
+
+import fetch_newsletters as N
+import fetch_article as F
+import generate_brief as G
+import admin as A
+
+ok = fail = 0
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ✓ {name}")
+    else:    fail += 1; print(f"  ✗ {name}  {extra}")
+
+def raises(fn, needle=""):
+    try: fn()
+    except Exception as e: return needle in str(e)
+    return False
+
+NOW = datetime.datetime(2026, 10, 6, 12, 0, tzinfo=datetime.timezone.utc)
+
+# ─────────────────────────────────────────────────────────
+print("1. parse_feed：按标题前缀挑选 / 排除，单篇上限可覆盖")
+# ─────────────────────────────────────────────────────────
+def item(title, body, when="Tue, 06 Oct 2026 06:00:00 GMT"):
+    return (f"<item><title><![CDATA[{title}]]></title><link>https://x.test/{abs(hash(title))}</link>"
+            f"<pubDate>{when}</pubDate><content:encoded><![CDATA[<p>{body}</p>]]></content:encoded></item>")
+FEED = "<rss><channel>" + item("[AINews] Reflection Beam", "A" * 30000) + item("Inside-Out AI: Airbnb", "B" * 500) \
+       + item("[AINews] not much happened", "C" * 100, "Sat, 03 Oct 2026 06:00:00 GMT") + "</channel></rss>"
+
+all_items = N.parse_feed(FEED, 5, None, now=NOW)
+check("不加过滤：三条都在", [i["title"] for i in all_items] == ["[AINews] Reflection Beam", "Inside-Out AI: Airbnb", "[AINews] not much happened"])
+check("默认上限 CONTENT_MAX 仍生效", len(all_items[0]["content"]) == N.CONTENT_MAX + len(" …[截断]"))
+
+only = N.parse_feed(FEED, 5, None, now=NOW, title_prefix="[AINews]")
+check("title_prefix：只剩两条 AINews", [i["title"] for i in only] == ["[AINews] Reflection Beam", "[AINews] not much happened"])
+excl = N.parse_feed(FEED, 5, None, now=NOW, title_exclude_prefix="[AINews]")
+check("title_exclude_prefix：只剩访谈", [i["title"] for i in excl] == ["Inside-Out AI: Airbnb"])
+wide = N.parse_feed(FEED, 5, None, now=NOW, title_prefix="[AINews]", max_chars=40000)
+check("max_chars=40000：3 万字全文不再被截", len(wide[0]["content"]) == 30000 and "截断" not in wide[0]["content"])
+narrow = N.parse_feed(FEED, 5, None, now=NOW, max_chars=100)
+check("max_chars=100：短上限也生效", narrow[0]["content"].endswith("…[截断]") and len(narrow[0]["content"]) < 120)
+fresh = N.parse_feed(FEED, 5, 30, now=NOW, title_prefix="[AINews]")
+check("新鲜度过滤和前缀过滤叠加：只剩今天那条", [i["title"] for i in fresh] == ["[AINews] Reflection Beam"])
+check("max_items 在过滤之后计数：max=1 拿到的是匹配的那条而不是 feed 第 1 条",
+      [i["title"] for i in N.parse_feed(FEED, 1, None, now=NOW, title_exclude_prefix="[AINews]")] == ["Inside-Out AI: Airbnb"])
+
+# fetch_rss 把 config 字段传下去
+_orig_fetch = N.fetch
+N.fetch = lambda url, timeout=25: FEED
+src = {"name": "AINews", "url": "https://x.test/feed", "title_prefix": "[AINews]", "max_chars": 40000}
+got = N.fetch_rss(src, 2, None)
+check("fetch_rss 读 config 的 title_prefix / max_chars", len(got) == 2 and len(got[0]["content"]) == 30000)
+check("fetch_rss 不配细调字段时行为不变", len(N.fetch_rss({"name": "LS", "url": "u"}, 5, None)) == 3)
+
+# ─────────────────────────────────────────────────────────
+print("\n2. parse_pub_date：兼容 claude.com 的 \"Jun 18, 2026\"")
+# ─────────────────────────────────────────────────────────
+d = N.parse_pub_date("Jun 18, 2026")
+check("\"Jun 18, 2026\" → 2026-06-18 UTC", d is not None and (d.year, d.month, d.day) == (2026, 6, 18) and d.tzinfo is not None)
+check("\"September 16, 2026\" 全称月份也行", N.parse_pub_date("September 16, 2026").day == 16)
+check("ISO 带毫秒 Z", N.parse_pub_date("2026-10-02T23:01:00.000Z").hour == 23)
+check("RFC822 不受影响", N.parse_pub_date("Tue, 06 Oct 2026 06:28:43 GMT").day == 6)
+check("垃圾字符串 → None（调用方保留条目）", N.parse_pub_date("yesterday-ish") is None)
+
+# ─────────────────────────────────────────────────────────
+print("\n3. html_index：索引页抽链接 → 逐篇抓 → 按页面时间过滤排序")
+# ─────────────────────────────────────────────────────────
+def page(title, when, body, how="meta"):
+    if how == "meta":
+        date_tag = f'<meta property="article:published_time" content="{when}"/>'
+    elif how == "jsonld":
+        date_tag = f'<script type="application/ld+json">{{"datePublished": "{when}"}}</script>'
+    else:
+        date_tag = ""
+    return (f'<html><head><title>{title} | Site</title><meta property="og:title" content="{title}"/>{date_tag}</head>'
+            f'<body><nav><a href="/news/other">nav</a></nav><article><p>{body}</p><a href="https://ref.test/x">ref</a></article></body></html>')
+
+INDEX = ('<html><body><a href="/news/old-pinned">old</a><a href="/news/fresh-one">f</a>'
+         '<a href="/news/fresh-two">g</a><a href="/news/fresh-one">dup</a><a href="/news/no-date">n</a>'
+         '<a href="/news/broken">b</a><a href="/about">x</a></body></html>')
+PAGES = {
+    "https://site.test/news": INDEX,
+    "https://site.test/news/old-pinned": page("Old pinned", "2025-11-24T00:00:00.000Z", "old " * 100),
+    "https://site.test/news/fresh-one": page("Fresh one", "2026-10-06T08:00:00.000Z", "one " * 100),
+    "https://site.test/news/fresh-two": page("Fresh two", "Oct 5, 2026", "two " * 100, how="jsonld"),
+    "https://site.test/news/no-date": page("No date", "", "nd " * 100, how="none"),
+}
+calls = []
+def fake_fetch(url, timeout=25):
+    calls.append(url)
+    if url not in PAGES:
+        import urllib.error
+        raise urllib.error.HTTPError(url, 404, "nf", {}, None)
+    return PAGES[url]
+N.fetch = fake_fetch
+SRC = {"name": "T", "method": "html_index", "url": "https://site.test/news", "link_pattern": r'href="(/news/[a-z-]+)"'}
+
+got = N.fetch_html_index(SRC, 2, 48, now=NOW)
+check("按时间降序取最新 2 篇，置顶的旧文被新鲜度过滤掉", [i["title"] for i in got] == ["Fresh one", "Fresh two"], [i["title"] for i in got])
+check("link_base 缺省取索引页的 scheme://host", got[0]["url"] == "https://site.test/news/fresh-one")
+check("页面 meta 的时间进了 published", got[0]["published"] == "2026-10-06T08:00:00.000Z")
+check("JSON-LD 的 \"Oct 5, 2026\" 也解析到了", got[1]["published"] == "Oct 5, 2026")
+check("正文来自 <article>，且保留原始链接", "one one" in got[0]["content"] and "[https://ref.test/x]" in got[0]["content"])
+check("索引页去重 + 不匹配 pattern 的 /about 不抓", calls.count("https://site.test/news/fresh-one") == 1 and not any("about" in c for c in calls))
+check("抓不到的文章页（404）跳过不炸", "https://site.test/news/broken" in calls)
+check("没有 _dt 泄漏到输出", all("_dt" not in i for i in got))
+
+got_all = N.fetch_html_index(SRC, 10, None, now=NOW)
+check("不过滤时：无日期的条目保留并排最后", [i["title"] for i in got_all] == ["Fresh one", "Fresh two", "Old pinned", "No date"], [i["title"] for i in got_all])
+got_cap = N.fetch_html_index(dict(SRC, max_chars=50), 1, None, now=NOW)
+check("html_index 也吃 max_chars", got_cap[0]["content"].endswith("…[截断]"))
+calls.clear()
+N.fetch_html_index(dict(SRC, scan=2), 5, None, now=NOW)
+check("scan=2：只翻前 2 篇", len([c for c in calls if "/news/" in c]) == 2)
+check("link_base 可显式指定", N.fetch_html_index(dict(SRC, link_base="https://site.test/"), 1, None, now=NOW)[0]["url"].startswith("https://site.test/news/"))
+check("METHODS 注册了 html_index", N.METHODS.get("html_index") is N.fetch_html_index)
+N.fetch = _orig_fetch
+
+# ─────────────────────────────────────────────────────────
+print("\n4. fetch_article：CDN 强制 gzip 的页面能解出正文")
+# ─────────────────────────────────────────────────────────
+HTML = "<html><head><title>Gemini</title></head><body><article>" + "".join(f"<p>Paragraph number {i} of the DeepMind post with enough words to count.</p>" for i in range(20)) + "</article></body></html>"
+GZ = gzip.compress(HTML.encode("utf-8"))
+check("_decompress：按响应头 gzip 解压", F._decompress(GZ, "gzip") == HTML.encode())
+check("_decompress：没有响应头但有 gzip 魔数也解压", F._decompress(GZ, None) == HTML.encode())
+check("_decompress：普通字节原样返回", F._decompress(HTML.encode(), None) == HTML.encode())
+check("_decompress：声称 gzip 但解不开 → 原样返回不抛", F._decompress(b"not gzip", "gzip") == b"not gzip")
+import zlib
+check("_decompress：deflate（zlib 封装）", F._decompress(zlib.compress(b"abc"), "deflate") == b"abc")
+check("_decompress：deflate（裸）", F._decompress(zlib.compress(b"abc")[2:-4], "deflate") == b"abc")
+
+class _Resp:
+    def __init__(self, body, headers):
+        self._b, self.headers = body, headers
+    def read(self, n=-1): return self._b
+    def geturl(self): return "https://deepmind.test/blog/x"
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+class _Headers(dict):
+    def get_content_charset(self): return "utf-8"
+import urllib.request
+_orig_open = urllib.request.urlopen
+urllib.request.urlopen = lambda req, timeout=15: _Resp(GZ, _Headers({"Content-Type": "text/html", "Content-Encoding": "gzip"}))
+final, ctype, body = F._get("https://deepmind.test/blog/x")
+check("_get：gzip 响应解码成 HTML", body.startswith("<html>") and "Paragraph number 3" in body)
+rec = F.fetch_text("https://deepmind.test/blog/x")
+check("fetch_text：抽到正文（之前是乱码 → 正文太短被跳过）", rec["kind"] == "article" and "Paragraph number 3" in rec["text"], rec)
+urllib.request.urlopen = _orig_open
+
+# ─────────────────────────────────────────────────────────
+print("\n5. generate_brief.fetch_source2_text：尊重单源 max_chars，空源和「无更新」不进 prompt")
+# ─────────────────────────────────────────────────────────
+import subprocess
+FAKE_OUT = {"generatedAt": "x", "lookbackHours": 30, "newsletters": [
+    {"name": "AINews", "method": "rss", "url": "u", "max_chars": 40000,
+     "items": [{"title": "[AINews] big day", "url": "https://a.test/1", "published": "", "content": "X" * 30000}]},
+    {"name": "Latent Space", "method": "rss", "url": "u", "items": []},
+    {"name": "OpenAI News", "method": "rss", "url": "u",
+     "items": [{"title": "Dots", "url": "https://openai.test/dots", "published": "", "content": "Y" * 20000}]},
+], "errors": ["Latent Space: 近 30h 内无更新（已跳过）", "No Priors: 近 30h 内无更新（已跳过）", "AI Valley: HTTPError: 503"]}
+_orig_run = subprocess.run
+def fake_run(*a, **k):
+    return types.SimpleNamespace(stdout=json.dumps(FAKE_OUT), returncode=0)
+subprocess.run = fake_run
+txt = G.fetch_source2_text()
+subprocess.run = _orig_run
+check("AINews 按自己的 max_chars=40000 放行 3 万字", "X" * 30000 in txt)
+check("没配 max_chars 的源仍按 NEWSLETTER_CHARS 截", ("Y" * G.NEWSLETTER_CHARS) in txt and ("Y" * (G.NEWSLETTER_CHARS + 1)) not in txt)
+check("空源不出现", "NEWSLETTER: Latent Space" not in txt)
+check("「无更新」不算失败，不进 prompt", "无更新" not in txt)
+check("真正的抓取错误仍告诉模型", "AI Valley: HTTPError: 503" in txt)
+
+# ─────────────────────────────────────────────────────────
+print("\n6. config/sources.json：每条订阅源字段合法，覆盖了官方源")
+# ─────────────────────────────────────────────────────────
+cfg = json.load(io.open("config/sources.json", encoding="utf-8"))
+chans = cfg["web_newsletters"]
+names = [c["name"] for c in chans]
+check("method 都是脚本支持的", all(c.get("method") in N.METHODS for c in chans), [c["name"] for c in chans if c.get("method") not in N.METHODS])
+check("html_index 的源都带 link_pattern 且正则有分组", all(re.compile(c["link_pattern"]).groups >= 1 for c in chans if c["method"] == "html_index"))
+check("名字不重复", len(names) == len(set(names)))
+for must in ("OpenAI News", "Anthropic News", "Anthropic Engineering", "Claude Blog", "Hugging Face Blog", "Google DeepMind Blog", "Import AI"):
+    check(f"  官方/高信号源已配置：{must}", must in names and next(c for c in chans if c["name"] == must).get("enabled", True))
+ainews = next(c for c in chans if c["name"] == "AINews")
+check("AINews 走 Latent Space feed + 前缀 + 4 万字上限", ainews["url"] == "https://www.latent.space/feed" and ainews["title_prefix"] == "[AINews]" and ainews["max_chars"] >= 30000)
+ls = next(c for c in chans if c["name"] == "Latent Space")
+check("Latent Space 排除 [AINews] 避免重复", ls.get("title_exclude_prefix") == "[AINews]")
+smol = [c for c in chans if "smol.ai" in c["url"]]
+check("news.smol.ai 旧 feed 已禁用", smol and not smol[0].get("enabled", True))
+check("max_chars / scan 是正整数", all(isinstance(c[k], int) and c[k] > 0 for c in chans for k in ("max_chars", "scan") if k in c))
+
+# ─────────────────────────────────────────────────────────
+print("\n7. admin.py 保存：细调字段原样保留并校验")
+# ─────────────────────────────────────────────────────────
+check("VALID_METHODS 与 fetch_newsletters.METHODS 一致", set(A.VALID_METHODS) == set(N.METHODS))
+base = {"deliveryTime": "18:30", "lookbackHours": 30, "groupEnabled": {}, "gmail_senders": [], "youtube_channels": []}
+def save(chs):
+    return A._validate_and_normalize(dict(base, web_newsletters=chs), cfg)
+out = save(chans)
+check("把当前配置原样保存一遍：细调字段一个不丢", all(
+    all(c.get(k) == o.get(k) for k in ("title_prefix", "title_exclude_prefix", "max_chars", "link_pattern", "link_base", "scan", "post_base"))
+    for c, o in zip(chans, out["web_newsletters"])))
+check("html_index 没填 link_pattern → 拒绝",
+      raises(lambda: save([{"name": "A", "method": "html_index", "url": "https://a.test/"}]), "link_pattern"))
+check("link_pattern 没有分组 → 拒绝",
+      raises(lambda: save([{"name": "A", "method": "html_index", "url": "https://a.test/", "link_pattern": "href=/news/"}]), "分组"))
+check("max_chars 不是正整数 → 拒绝",
+      raises(lambda: save([{"name": "A", "method": "rss", "url": "https://a.test/", "max_chars": "lots"}]), "正整数"))
+check("link_base 不是 http(s) → 拒绝",
+      raises(lambda: save([{"name": "A", "method": "html_index", "url": "https://a.test/", "link_pattern": "(x)", "link_base": "a.test"}]), "http"))
+ok_out = save([{"name": "A", "method": "rss", "url": "https://a.test/", "max_chars": "40000", "title_prefix": "[AINews]", "bogus": 1}])
+check("合法值：字符串数字转 int，不认识的键丢掉", ok_out["web_newsletters"][0]["max_chars"] == 40000 and ok_out["web_newsletters"][0]["title_prefix"] == "[AINews]" and "bogus" not in ok_out["web_newsletters"][0])
+check("后台页面有 html_index 选项和高级字段输入框", 'value="html_index"' in A.PAGE_HTML and "c_extra" in A.PAGE_HTML and "parseExtra" in A.PAGE_HTML)
+
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)

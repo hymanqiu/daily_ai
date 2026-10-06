@@ -12,14 +12,13 @@
       "how": "运行 `bash scripts/fetch_followbuilders.sh`（封装 follow-builders skill 的 prepare-digest.js）",
       "yields": [
         "x (顶尖 builder 的近期推文)",
-        "podcasts (AI 播客整集转写)",
-        "blogs (Anthropic/Claude 等工程博客)"
+        "podcasts / blogs（上游这两路自 2026-09 起持续为空：播客 show notes 与 Anthropic 博客已改由源 2 自己抓）"
       ]
     },
     "web_newsletters": {
       "enabled": true,
-      "how": "首选：运行 `python scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓最新一期（无需 Gmail，可退订邮件）。配置见下方 web_newsletters[]。",
-      "note": "AINews/Latent Space/Peter Yang 有公开 RSS；AI Valley 无 RSS 但网页可抓；Every 是付费墙、抓不到正文（其 AI&I 播客已由 source 1 覆盖）。"
+      "how": "首选：运行 `python scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓最新一期（无需 Gmail，可退订邮件）。配置见下方 web_newsletters[]；method 有 rss / beehiiv_web / html_index 三种，每条可选 title_prefix / title_exclude_prefix / max_chars 细调（见脚本 docstring）。",
+      "note": "AINews 现在发在 Latent Space 的 feed 里（news.smol.ai 旧 feed 2026-09 起停更），靠 title_prefix 挑出来并放宽到 4 万字；厂商官方源：OpenAI News / Hugging Face / DeepMind 走 RSS（feed 多半只有标题，正文由 v2 流水线读原文），Anthropic 三个站没有 RSS、走 html_index；播客只取 show notes。Every 是付费墙、抓不到正文。"
     },
     "youtube": {
       "enabled": true,
@@ -56,15 +55,73 @@
       "name": "AINews",
       "enabled": true,
       "method": "rss",
-      "url": "https://news.smol.ai/rss.xml",
-      "note": "Smol AI 每日 AI 要闻汇总，信息密度最高（标题/导语常带 PLUS:）。发件人原为 swyx+ainews@substack.com。"
+      "url": "https://www.latent.space/feed",
+      "title_prefix": "[AINews]",
+      "max_chars": 40000,
+      "note": "Smol AI 每日 AI 要闻汇总，信息密度最高。2026-09 起不再发到 news.smol.ai，改发在 Latent Space 的 feed 里，按标题前缀 [AINews] 挑出来；全文 1.5–4 万字，上限放到 4 万免得砍掉后半。"
     },
     {
       "name": "Latent Space",
       "enabled": true,
       "method": "rss",
       "url": "https://www.latent.space/feed",
-      "note": "swyx 的 Latent Space，深度访谈/播客 + 评论。source 1 也有其播客转写。"
+      "title_exclude_prefix": "[AINews]",
+      "note": "swyx 的 Latent Space 深度访谈/播客 + 评论；同一个 feed，排除 [AINews] 条目避免和上面重复。"
+    },
+    {
+      "name": "OpenAI News",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "note": "OpenAI 官方公告（模型、产品、政策）。feed 正文只有标题+一句话，靠 v2 流水线读原文（openai.com 文章页已验证可抓）。"
+    },
+    {
+      "name": "Anthropic News",
+      "enabled": true,
+      "method": "html_index",
+      "url": "https://www.anthropic.com/news",
+      "link_pattern": "href=\"(/news/[a-z0-9-]+)\"",
+      "link_base": "https://www.anthropic.com",
+      "note": "Anthropic 官方公告。没有 RSS；索引页服务端渲染，文章页 meta 带 article:published_time，可按新鲜度过滤。"
+    },
+    {
+      "name": "Anthropic Engineering",
+      "enabled": true,
+      "method": "html_index",
+      "url": "https://www.anthropic.com/engineering",
+      "link_pattern": "href=\"(/engineering/[A-Za-z0-9-]+)\"",
+      "link_base": "https://www.anthropic.com",
+      "note": "Anthropic 工程博客（原由 follow-builders 源1 抓，上游已连续数周为空，改自己抓）。索引页会把旧文置顶，脚本先翻 8 篇再按时间挑。"
+    },
+    {
+      "name": "Claude Blog",
+      "enabled": true,
+      "method": "html_index",
+      "url": "https://claude.com/blog",
+      "link_pattern": "href=\"(/blog/[a-z0-9-]+)\"",
+      "link_base": "https://claude.com",
+      "note": "claude.com 产品博客（Claude Code、企业案例）。没有 RSS；页面 JSON-LD 的 datePublished 是 \"Jun 18, 2026\" 这种格式，脚本已兼容。"
+    },
+    {
+      "name": "Hugging Face Blog",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "note": "开源模型/数据集发布的第一现场（含各机构在 HF 上发的文章）。feed 只有标题，正文靠读原文。"
+    },
+    {
+      "name": "Google DeepMind Blog",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "note": "DeepMind 官方（Gemini、科学研究）。更新不频繁；文章页 CDN 会强制 gzip，fetch_article 已处理。"
+    },
+    {
+      "name": "Import AI",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://importai.substack.com/feed",
+      "note": "Jack Clark（Anthropic 联合创始人）的周刊，研究/政策向，全文约 1 万字，质量高；周一发。"
     },
     {
       "name": "Peter Yang",
@@ -82,11 +139,53 @@
       "note": "beehiiv 自建站无公开 RSS；脚本读首页最新文章 slug 再抓 /p/<slug> 正文（已验证服务端渲染）。"
     },
     {
+      "name": "Training Data (Sequoia)",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://feeds.megaphone.fm/trainingdata",
+      "note": "播客 show notes（原由源1 抓整集转写，上游播客 feed 已持续为空，改走 RSS 只取 show notes）。"
+    },
+    {
+      "name": "No Priors",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://feeds.megaphone.fm/nopriors",
+      "note": "播客 show notes。"
+    },
+    {
+      "name": "Unsupervised Learning (Redpoint)",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://feeds.simplecast.com/dOSE_bdP",
+      "note": "播客 show notes。"
+    },
+    {
+      "name": "The MAD Podcast",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://anchor.fm/s/f2ee4948/podcast/rss",
+      "note": "Matt Turck 的播客 show notes。"
+    },
+    {
+      "name": "AI & I (Every)",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://anchor.fm/s/ed1f5584/podcast/rss",
+      "note": "Dan Shipper 的播客 show notes；Every 简报本身是付费墙抓不到。"
+    },
+    {
+      "name": "AINews (smol.ai 旧 feed)",
+      "enabled": false,
+      "method": "rss",
+      "url": "https://news.smol.ai/rss.xml",
+      "note": "禁用：2026-09-09 后不再更新，AINews 改发在 Latent Space 的 feed 里（见上面 AINews 条目）。"
+    },
+    {
       "name": "Every",
       "enabled": false,
       "method": "rss",
       "url": "https://every.to/feed.xml",
-      "note": "禁用：every.to 付费墙、无公开 feed（feed.xml 404），脚本抓不到正文。其 AI & I 播客由 source 1 覆盖；要全文请保留 Every 邮件、走 gmail_newsletters。"
+      "note": "禁用：every.to 付费墙、无公开 feed（feed.xml 404），脚本抓不到正文。要全文请保留 Every 邮件、走 gmail_newsletters。"
     }
   ],
   "_youtube_channels_comment": "【YouTube 频道清单·唯一真源】要抓哪些频道就在这里增删/启停（后台 scripts/admin.py 图形化管理）。`scripts/fetch_youtube.py`（源 3）读本数组、只处理 enabled:true 的频道。每条：name / handle(@xxx) / url / channel_id(UC…,可选) / enabled / note；标识 handle、url、channel_id 至少有一个。⚠️ 新增频道后务必跑 `python scripts/fetch_youtube.py --resolve` 核对 resolved_title：handle 不存在会报错一眼可见，但打错却恰好是另一个真实频道时（如 @OpenAl 之于 @OpenAI）会静默抓错频道。已填 channel_id 的条目跳过解析，最稳。字幕是 best-effort（机房 IP 常被限流，取不到就降级成标题+简介）；Shorts 默认丢弃。",

@@ -65,7 +65,7 @@ jobs:
         id: gen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: gpt-6-sol   # 固定写死，不再读仓库 Variable（旧的 vars.OPENAI_MODEL 即使还设着也不会生效）
+          OPENAI_MODEL: gpt-6.1-sol   # 固定写死，不再读仓库 Variable（旧的 vars.OPENAI_MODEL 即使还设着也不会生效）
           DAILY_AI_TZ: Europe/Amsterdam
           # 内容流水线：v2 = 选题 → 读原文 → 逐条写作 → 汇编（scripts/pipeline_v2.py）；任何一段失败自动回落 v1。
           # 想退回一次调用的老流水线，把这里改成 v1。

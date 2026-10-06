@@ -74,9 +74,9 @@ def _fresh(ts, cutoff):
     dt = parse_pub_date(ts)
     return dt is None or dt >= cutoff
 # 注意：用 `or` 而非 .get(key, default)——环境变量若被注入成空字符串，.get 的默认值
-# 只在 key 不存在时生效，空串会漏过去。CI 里 daily-ai.yml 直接写死 OPENAI_MODEL=gpt-6-sol；
+# 只在 key 不存在时生效，空串会漏过去。CI 里 daily-ai.yml 直接写死 OPENAI_MODEL=gpt-6.1-sol；
 # 这里的默认值只在本地手动跑、没设 OPENAI_MODEL 时才会用到。
-MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6-sol"
+MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6.1-sol"
 # 内容流水线：v1 = 一次调用归类改写（prompts/remix-digest.md）；v2 = 选题 → 读原文 → 逐条写作 → 汇编（pipeline_v2.py）。
 # v2 任何一段失败都自动回落 v1，保证当天不断更。
 PIPELINE = (os.environ.get("DAILY_AI_PIPELINE") or "v1").strip().lower()
@@ -168,18 +168,26 @@ def fetch_source1_text(cutoff=None):
 def fetch_source2_text():
     """复用 fetch_newsletters.py 直取订阅简报，拼成喂给 LLM 的文本。"""
     try:
+        # 源多了（18 个，其中 3 个 html_index 各要翻 8 篇文章页）：本机实测 15 s，但官方站偶尔慢，
+        # 120 s 超时一旦触发就是「当天全部简报丢失」，放宽到 300 s 更稳。
         out = subprocess.run([sys.executable, os.path.join(HERE, "fetch_newsletters.py"), "--max", "2"],
-                             capture_output=True, text=True, timeout=120, check=True)
+                             capture_output=True, text=True, timeout=300, check=True)
         data = json.loads(out.stdout)
     except Exception as e:
         return f"[source2 订阅简报拉取失败: {e}]"
     parts = []
     for n in data.get("newsletters", []):
+        if not n.get("items"):             # 源多了以后，周更的源大多数日子都是空的，不给模型看空标题
+            continue
+        # 单源可在 config 里用 max_chars 放宽上限（AINews 全文 1.5–4 万字，按默认 12000 截会丢掉后半）
+        cap = int(n.get("max_chars") or NEWSLETTER_CHARS)
         parts.append(f"\n## NEWSLETTER: {n.get('name')}")
         for it in n.get("items", []):
-            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:NEWSLETTER_CHARS]}")
-    if data.get("errors"):
-        parts.append(f"[source2 部分源失败(忽略): {data['errors']}]")
+            parts.append(f"### {it.get('title')}\nURL: {it.get('url')}\n{it.get('content','')[:cap]}")
+    # 「近 N h 内无更新」不是失败，是周更源的常态；只把真正的抓取错误告诉模型
+    errors = [e for e in data.get("errors", []) if "无更新" not in e]
+    if errors:
+        parts.append(f"[source2 部分源失败(忽略): {errors}]")
     return "\n".join(parts)
 
 

@@ -26,7 +26,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import desk_issues as DI  # noqa: E402
 
-DEFAULT_MODEL = "gpt-6-sol"       # 与 generate_brief.py 的默认值一致
+DEFAULT_MODEL = "gpt-6.1-sol"       # 与 generate_brief.py 的默认值一致
 TIMEOUT = 90
 MAX_OUTPUT_TOKENS = 8000
 TAKE_KEY = "my_take.en"

@@ -22,8 +22,10 @@
 import os
 import re
 import sys
+import gzip
 import json
 import time
+import zlib
 import hashlib
 import html as _html
 import argparse
@@ -157,6 +159,24 @@ def _cache_put(url, rec):
         pass
 
 
+def _decompress(raw, encoding):
+    """有的 CDN（deepmind.google）不管请求有没有带 Accept-Encoding 都返回 gzip，
+    urllib 不会自动解压，直接 decode 会得到一串乱码、正文抽不出来。按响应头或 gzip 魔数解压；
+    解压失败就原样返回（宁可拿到乱码也不抛异常，调用方会按「正文太短」跳过）。"""
+    enc = (encoding or "").lower()
+    try:
+        if enc == "gzip" or raw[:2] == b"\x1f\x8b":
+            return gzip.decompress(raw)
+        if enc == "deflate":
+            try:
+                return zlib.decompress(raw)
+            except zlib.error:
+                return zlib.decompress(raw, -zlib.MAX_WBITS)
+    except (OSError, EOFError, zlib.error):
+        pass
+    return raw
+
+
 def _get(url, timeout=15, max_bytes=MAX_BYTES):
     """GET → (final_url, content_type, body_text)。非文本 / 太大 → body 为空。"""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/json;q=0.9,*/*;q=0.5",
@@ -169,6 +189,7 @@ def _get(url, timeout=15, max_bytes=MAX_BYTES):
         raw = r.read(max_bytes + 1)
         if len(raw) > max_bytes:
             return final, ctype, ""
+        raw = _decompress(raw, r.headers.get("Content-Encoding"))
         charset = r.headers.get_content_charset() or "utf-8"
         try:
             return final, ctype, raw.decode(charset, errors="replace")

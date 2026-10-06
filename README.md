@@ -1,7 +1,7 @@
 # 一手 AI 日报 · daily_ai
 
 把 **follow-builders feed**（顶尖 AI builder 的 X 动态 / AI 播客整集 / 工程博客）、**订阅简报**
-（AINews、Latent Space、Peter Yang、AI Valley —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）与
+（AINews、Latent Space、Peter Yang、AI Valley，加上 OpenAI / Anthropic / DeepMind / Hugging Face 官方博客、Import AI 与几档播客的 show notes —— 直接从 RSS/网页抓，**不靠 Gmail，可退订**）与
 **YouTube 频道订阅**（官方 Atom feed，免 key）这三路信息，
 每天合并、**按专题归类、通俗改写**成一份杂志风日报，并配一段 **单人讲述** 的口播音频，收进可永久回看的归档网站。
 
@@ -16,7 +16,7 @@
 follow-builders feed  ┐                                       ┌→ 杂志风日报网页 中/英双语(site/)
  (X / 播客 / 博客)     │                                       │   digest_<日期>.html / .en.html
 订阅简报(RSS/网页直取)  ├─→ 归类 + 通俗改写 → digest JSON ──────┤   (含「📺 今日频道更新」清单)
- (AINews/Latent/PeterYang/Valley)  (prompts/remix-digest.md)   └→ 单人口播 mp3(site/audio/)
+ (AINews/官方博客/播客/简报)  (prompts/remix-digest.md)   └→ 单人口播 mp3(site/audio/)
 YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
  (Atom feed + best-effort 字幕)    + 单人口播稿(prompts/narrate-podcast.md)
 ```
@@ -26,7 +26,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 > 为网页可见字段补内联 `_en` 字段而来；口播/微信仍是中文（口播是中文单人音频，英文页不展示播放器）。
 
 **关于信息源（可退订邮件）**：源 2 默认由 `scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓取
-（AINews、Latent Space、Peter Yang 走 RSS；AI Valley 走网页），所以你可以**退订这些邮件、邮箱只留我这一份**。
+（AINews、Latent Space、Peter Yang、OpenAI News、Hugging Face、DeepMind、Import AI、播客走 RSS；AI Valley 走 beehiiv 网页；Anthropic 三个站没有 RSS、走 `html_index` 抓索引页），所以你可以**退订这些邮件、邮箱只留我这一份**。
 唯一例外是 **Every**（every.to 付费墙、无公开 feed）——它的旗舰 AI 内容「AI & I」播客已由 source 1 覆盖；
 若想要 Every 简报全文，保留它的邮件、由 Gmail 连接器补这一个源即可。
 
@@ -51,7 +51,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `prompts/draft-my-take.md` | 起草「我的判断」（2~3 句第一人称观点，中英各一，**草稿**；人审核后才对外）|
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
-| `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报（AINews/Latent/Peter Yang/AI Valley），无需 Gmail、可退订 |
+| `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报与官方博客（AINews、Latent Space、OpenAI/Anthropic/DeepMind/Hugging Face 官方、Import AI、播客 show notes、AI Valley），无需 Gmail、可退订；`rss` / `beehiiv_web` / `html_index` 三种取法 |
 | `scripts/fetch_youtube.py` | 取「源 3」：**订阅 YouTube 频道**，官方 Atom feed 抓当天新视频（免费无 key）+ best-effort 取字幕。频道清单见 `config/sources.json` 的 `youtube_channels[]` |
 | `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引 + **站内订阅页** `subscribe.html`（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|

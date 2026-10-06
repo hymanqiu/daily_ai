@@ -29,6 +29,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -49,7 +50,12 @@ CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
 BACKUP_DIR = os.path.join(ROOT, "config", ".backups")
 
 # web_newsletters[] 里 method 的合法取值（与 fetch_newsletters.py 支持的取法一致）
-VALID_METHODS = ["rss", "beehiiv_web"]
+VALID_METHODS = ["rss", "beehiiv_web", "html_index"]
+
+# 每条订阅频道可选的细调字段（与 fetch_newsletters.py 一致）。后台保存时原样保留、按类型校验，
+# 不认识的键丢掉——否则在后台点一次「保存」就会把 AINews 的 title_prefix / max_chars 静默抹掉。
+OPTIONAL_STR_FIELDS = ("post_base", "title_prefix", "title_exclude_prefix", "link_pattern", "link_base", "note")
+OPTIONAL_INT_FIELDS = ("max_chars", "scan")
 
 # 受保护分支：后台的「保存并 push」拒绝直接推到这些分支（防止误推 main）。
 # 由 main() 从 --protected-branches 覆盖；元素统一小写比较。
@@ -123,12 +129,33 @@ def _validate_and_normalize(payload, full):
             "method": method,
             "url": url,
         }
-        post_base = _clean_str(item.get("post_base"))
-        if post_base:
-            chan["post_base"] = post_base
-        note = _clean_str(item.get("note"))
-        if note:
-            chan["note"] = note
+        for key in OPTIONAL_STR_FIELDS:
+            val = _clean_str(item.get(key))
+            if val:
+                chan[key] = val
+        for key in OPTIONAL_INT_FIELDS:
+            raw = item.get(key)
+            if raw in (None, ""):
+                continue
+            try:
+                val = int(raw)
+            except (TypeError, ValueError):
+                raise ValueError(f"「{name}」的 {key} 必须是正整数")
+            if val <= 0:
+                raise ValueError(f"「{name}」的 {key} 必须是正整数")
+            chan[key] = val
+        if method == "html_index":
+            pat = chan.get("link_pattern")
+            if not pat:
+                raise ValueError(f"「{name}」是 html_index，必须填 link_pattern（带一个分组的正则）")
+            try:
+                if re.compile(pat).groups < 1:
+                    raise ValueError
+            except (re.error, ValueError):
+                raise ValueError(f"「{name}」的 link_pattern 不是合法正则，或没有分组")
+        for key in ("link_base", "post_base"):
+            if chan.get(key) and not chan[key].startswith(("http://", "https://")):
+                raise ValueError(f"「{name}」的 {key} 需以 http(s):// 开头")
         new_channels.append(chan)
     cfg["web_newsletters"] = new_channels
 
@@ -681,7 +708,10 @@ PAGE_HTML = r"""<!doctype html>
 
   <section>
     <h2>RSS / 网页订阅频道</h2>
-    <p class="hint">核心订阅频道。<code>rss</code> 直接抓 feed；<code>beehiiv_web</code> 抓 beehiiv 自建站首页最新文章正文（需填 post_base）。</p>
+    <p class="hint">核心订阅频道。<code>rss</code> 直接抓 feed；<code>beehiiv_web</code> 抓 beehiiv 自建站首页最新文章正文（需填 post_base）；
+    <code>html_index</code> 抓没有 RSS 的官方博客（需填 link_pattern，带一个分组的正则）。
+    「高级字段」是 JSON：<code>title_prefix</code> / <code>title_exclude_prefix</code>（按标题开头挑选或排除）、<code>max_chars</code>（单篇正文上限）、
+    <code>link_pattern</code> / <code>link_base</code> / <code>scan</code>（html_index 用）。</p>
     <div id="channels"></div>
     <button class="btn small addbtn" onclick="addChannel()">＋ 新增订阅频道</button>
   </section>
@@ -726,8 +756,13 @@ function esc(s){
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
+const ADVANCED_KEYS = ['title_prefix', 'title_exclude_prefix', 'max_chars', 'link_pattern', 'link_base', 'scan'];
+
 function channelCard(c){
   c = c || {name:'', enabled:true, method:'rss', url:'', post_base:'', note:''};
+  const adv = {};
+  ADVANCED_KEYS.forEach(k => { if (c[k] !== undefined && c[k] !== '') adv[k] = c[k]; });
+  const advText = Object.keys(adv).length ? JSON.stringify(adv) : '';
   const el = document.createElement('div'); el.className = 'card channel';
   el.innerHTML = `
     <div class="top">
@@ -740,6 +775,7 @@ function channelCard(c){
         <select class="c_method">
           <option value="rss" ${c.method==='rss'?'selected':''}>rss</option>
           <option value="beehiiv_web" ${c.method==='beehiiv_web'?'selected':''}>beehiiv_web</option>
+          <option value="html_index" ${c.method==='html_index'?'selected':''}>html_index</option>
         </select>
       </div>
       <div><label>url（feed 或首页）</label><input type="text" class="c_url" value="${esc(c.url)}"></div>
@@ -747,8 +783,21 @@ function channelCard(c){
     <div class="grid2">
       <div><label>post_base（beehiiv_web 才需要）</label><input type="text" class="c_post_base" value="${esc(c.post_base)}"></div>
       <div><label>备注 note（可空）</label><input type="text" class="c_note" value="${esc(c.note)}"></div>
+    </div>
+    <div class="grid2">
+      <div><label>高级字段（JSON，可空）</label><input type="text" class="c_extra" value="${esc(advText)}" placeholder='{"title_prefix":"[AINews]","max_chars":40000}'></div>
     </div>`;
   return el;
+}
+
+function parseExtra(el){
+  const raw = (el.querySelector('.c_extra').value || '').trim();
+  if (!raw) return {};
+  let obj;
+  try { obj = JSON.parse(raw); } catch (e) { throw new Error('高级字段不是合法 JSON：' + raw); }
+  const out = {};
+  ADVANCED_KEYS.forEach(k => { if (obj[k] !== undefined && obj[k] !== '') out[k] = obj[k]; });
+  return out;
 }
 function addChannel(){ $('channels').appendChild(channelCard()); }
 
@@ -829,14 +878,14 @@ function render(cfg){
 }
 
 function collect(){
-  const channels = [...document.querySelectorAll('#channels .channel')].map(el => ({
+  const channels = [...document.querySelectorAll('#channels .channel')].map(el => Object.assign({
     enabled: el.querySelector('.c_enabled').checked,
     name: el.querySelector('.c_name').value,
     method: el.querySelector('.c_method').value,
     url: el.querySelector('.c_url').value,
     post_base: el.querySelector('.c_post_base').value,
     note: el.querySelector('.c_note').value,
-  }));
+  }, parseExtra(el)));
   const senders = [...document.querySelectorAll('#senders .sender')].map(el => ({
     name: el.querySelector('.s_name').value,
     match: el.querySelector('.s_match').value,
