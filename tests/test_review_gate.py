@@ -168,6 +168,8 @@ reset_site(); build(digest("published", "2026-10-01")); build(digest("draft", "2
 check("设了 token：首页 / 订阅页 / 已发布日报页（中英）各带一个脚本，token 原样写入",
       all(beacons(site(f)) == 1 and f'data-cf-beacon=\'{{"token": "{TOK}"}}\'' in site(f)
           for f in ("index.html", "index.en.html", "subscribe.html", "subscribe.en.html", "digests/digest_2026-10-01.html", "digests/digest_2026-10-01.en.html")))
+pv = lambda sb: BS.render_page(digest("published", "2026-10-01"), "2026-10-01", "zh", site_base=sb) + BS.render_index([], "zh", site_base=sb) + BS.render_subscribe_page([], "zh", site_base=sb)
+check("没有 SITE_BASE_URL（编辑台预览 / 本机试跑）：即使设了 token 也不出脚本；有地址才出", beacons(pv(None)) == 0 and beacons(pv("")) == 0 and beacons(pv("https://ai.example.com")) == 3)
 check("草稿页不带统计脚本（中英都是）", beacons(site("digests/digest_2026-10-02.html")) == 0 and beacons(site("digests/digest_2026-10-02.en.html")) == 0)
 check("脚本在 </body> 之前、页面仍是合法收尾", all(site(f).rindex("beacon.min.js") < site(f).rindex("</body>") and site(f).rstrip().endswith("</html>") for f in ("index.html", "digests/digest_2026-10-01.html")))
 for bad in ('x"><script>alert(1)</script>', "short", TOK + "'}</script><script>x", "0123456789abcdef 0123456789abcdef"):

@@ -707,7 +707,7 @@ def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None
   {('<h2 class="recent">' + esc(ui["subpage_recent"]) + '</h2><ul class="list">' + recent + '</ul>') if recent else ''}
   <footer>{esc(ui["index_footer"])}</footer>
 </div>
-{analytics_snippet()}</body>
+{analytics_snippet(site_base)}</body>
 </html>
 """
 
@@ -784,9 +784,10 @@ def analytics_token():
     return token if re.fullmatch(r"[0-9A-Za-z]{16,64}", token) else ""
 
 
-def analytics_snippet():
+def analytics_snippet(site_base):
+    """只在正式建站（有 SITE_BASE_URL）时输出：编辑台预览、本机试跑用 site_base=None，不该把本地访问报给 Cloudflare。"""
     token = analytics_token()
-    if not token:
+    if not token or not site_base:
         return ""
     return ('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
             f"data-cf-beacon='{{\"token\": \"{token}\"}}'></script>\n")
@@ -952,7 +953,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
   {subscribe_html}
   <footer>{esc(ui["page_title"])} · {esc(date_disp)} · {esc(ui["footer_suffix"])}</footer>
 </div>
-{"" if draft else analytics_snippet()}</body>
+{"" if draft else analytics_snippet(site_base)}</body>
 </html>
 """
 
@@ -1168,7 +1169,7 @@ def render_index(entries, lang="zh", other_exists=False, site_base=None):
   {body}
   <footer>{esc(ui['index_footer'])}</footer>
 </div>
-{analytics_snippet()}</body>
+{analytics_snippet(site_base)}</body>
 </html>
 """
 
