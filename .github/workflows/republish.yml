@@ -74,6 +74,7 @@ jobs:
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
           SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}   # 可选：邮件服务的表单提交地址 → 站内订阅页出邮箱表单
           X_URL: ${{ vars.X_URL }}                                   # 可选：X 主页地址，订阅页出「在 X 上关注」
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}         # 可选：Cloudflare Web Analytics 站点 token → 页面带访问统计
         run: python scripts/build_site.py "${{ steps.pick.outputs.digest }}"
 
       - name: 重建 X thread 草稿

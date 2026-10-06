@@ -707,7 +707,7 @@ def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None
   {('<h2 class="recent">' + esc(ui["subpage_recent"]) + '</h2><ul class="list">' + recent + '</ul>') if recent else ''}
   <footer>{esc(ui["index_footer"])}</footer>
 </div>
-</body>
+{analytics_snippet()}</body>
 </html>
 """
 
@@ -774,6 +774,22 @@ def render_head_seo(lang, site_base, canonical_path, alt_path=None, description=
 # 退到这里。键是版次，值是 (站点根目录下的文件名, assets/brand/ 里的源文件)。源文件不存在就不写 og:image，不指向一个 404。
 BRAND_ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "brand")
 SHARE_CARDS = {"": ("og_default.png", "og_default_1200x630.png"), "weekly": ("og_weekly.png", "og_weekly_1200x630.png")}
+
+
+# 访问统计：Cloudflare Web Analytics（免费、不用 cookie，所以不需要同意弹窗）。
+# 站点 token 由环境变量 CF_ANALYTICS_TOKEN 给（Cloudflare 后台 → Web Analytics 添加站点后拿到；工作流里读仓库变量）。
+# 没设或格式不对就不出脚本——页面照常，只是不统计。token 本来就会写进公开的 HTML，所以放变量、不用放密钥。
+def analytics_token():
+    token = (os.environ.get("CF_ANALYTICS_TOKEN") or "").strip()
+    return token if re.fullmatch(r"[0-9A-Za-z]{16,64}", token) else ""
+
+
+def analytics_snippet():
+    token = analytics_token()
+    if not token:
+        return ""
+    return ('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+            f"data-cf-beacon='{{\"token\": \"{token}\"}}'></script>\n")
 
 
 def share_card_name(edition):
@@ -936,7 +952,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
   {subscribe_html}
   <footer>{esc(ui["page_title"])} · {esc(date_disp)} · {esc(ui["footer_suffix"])}</footer>
 </div>
-</body>
+{"" if draft else analytics_snippet()}</body>
 </html>
 """
 
@@ -1152,7 +1168,7 @@ def render_index(entries, lang="zh", other_exists=False, site_base=None):
   {body}
   <footer>{esc(ui['index_footer'])}</footer>
 </div>
-</body>
+{analytics_snippet()}</body>
 </html>
 """
 
@@ -1249,6 +1265,8 @@ def main():
     mf_path = manifest_path()
     entries = load_manifest(mf_path)
     site_base = (os.environ.get("SITE_BASE_URL") or "").strip() or None
+    if os.environ.get("CF_ANALYTICS_TOKEN", "").strip() and not analytics_token():
+        print("提示：CF_ANALYTICS_TOKEN 格式不对（应是 32 位字母数字），本次建站不带访问统计。", file=sys.stderr)
 
     digest_path = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DIGEST_PATH", "")
     if digest_path and os.path.exists(digest_path):

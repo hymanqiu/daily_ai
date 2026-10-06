@@ -114,6 +114,7 @@ jobs:
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
           SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}
           X_URL: ${{ vars.X_URL }}
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
         run: python scripts/build_site.py "$FILE"
 
       - name: 提交回仓库

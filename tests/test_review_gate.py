@@ -156,6 +156,34 @@ check("迁移后旧位置的清单被删掉", not os.path.exists(os.path.join(SI
 vj = json.load(io.open("vercel.json", encoding="utf-8"))
 check("/wechat/ 靠 X-Robots-Tag noindex 挡收录（robots.txt 不再 Disallow）", any(h["source"].startswith("/wechat/") and any(x["key"] == "X-Robots-Tag" and "noindex" in x["value"] for x in h["headers"]) for h in vj["headers"]))
 
+# 访问统计（Cloudflare Web Analytics）：有 token 才出脚本；草稿页不统计（作者自己预览不该进数据）
+print("3b. 访问统计")
+TOK = "0123456789abcdef0123456789abcdef"
+def beacons(html): return html.count("static.cloudflareinsights.com/beacon.min.js")
+os.environ.pop("CF_ANALYTICS_TOKEN", None)
+reset_site(); build(digest("published", "2026-10-01")); build(digest("draft", "2026-10-02"))
+check("没设 CF_ANALYTICS_TOKEN：任何页面都不带统计脚本", all(beacons(site(f)) == 0 for f in ("index.html", "subscribe.html", "digests/digest_2026-10-01.html", "digests/digest_2026-10-02.html")))
+os.environ["CF_ANALYTICS_TOKEN"] = TOK
+reset_site(); build(digest("published", "2026-10-01")); build(digest("draft", "2026-10-02"))
+check("设了 token：首页 / 订阅页 / 已发布日报页（中英）各带一个脚本，token 原样写入",
+      all(beacons(site(f)) == 1 and f'data-cf-beacon=\'{{"token": "{TOK}"}}\'' in site(f)
+          for f in ("index.html", "index.en.html", "subscribe.html", "subscribe.en.html", "digests/digest_2026-10-01.html", "digests/digest_2026-10-01.en.html")))
+check("草稿页不带统计脚本（中英都是）", beacons(site("digests/digest_2026-10-02.html")) == 0 and beacons(site("digests/digest_2026-10-02.en.html")) == 0)
+check("脚本在 </body> 之前、页面仍是合法收尾", all(site(f).rindex("beacon.min.js") < site(f).rindex("</body>") and site(f).rstrip().endswith("</html>") for f in ("index.html", "digests/digest_2026-10-01.html")))
+for bad in ('x"><script>alert(1)</script>', "short", TOK + "'}</script><script>x", "0123456789abcdef 0123456789abcdef"):
+    os.environ["CF_ANALYTICS_TOKEN"] = bad
+    pg = BS.render_page(digest("published", "2026-10-01"), "2026-10-01", "zh", site_base="https://ai.example.com")
+    ix = BS.render_index([], "zh", site_base="https://ai.example.com")
+    check(f"token 格式不对（{bad[:14]!r}…）：不出脚本、不注入", beacons(pg) == 0 and beacons(ix) == 0 and "alert(1)" not in pg + ix and "<script>x" not in pg + ix)
+os.environ["CF_ANALYTICS_TOKEN"] = "bad token!"
+check("建站时 token 格式不对给出提示（不是静默吞掉）", "格式不对" in build(digest("published", "2026-10-01")))
+os.environ.pop("CF_ANALYTICS_TOKEN", None)
+for name in ("daily-ai.yml", "review.yml", "republish.yml", "weekly.yml"):
+    wf = io.open(f".github/workflows/{name}", encoding="utf-8").read()
+    i = wf.index("python scripts/build_site.py")
+    step = wf[wf.rindex("- name:", 0, i):i]
+    check(f"{name}: 建站步骤带 CF_ANALYTICS_TOKEN（仓库变量；否则这个工作流一重建页面，统计脚本就没了）", "CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}" in step)
+
 # ── 4. 邮件：草稿拒发 ───────────────────────────────────────────
 print("4. send_email：草稿拒发")
 def run_send(d, env):
