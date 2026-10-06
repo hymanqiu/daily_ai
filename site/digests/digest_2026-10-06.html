@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI 推出常驻智能体 Dot；Dan Shipper 称它已成为自己使用 AI 的主要入口，Peter Yang 则呼吁理清 ChatGPT 的产品划分。Tavus 组织的 54 人一分钟视频盲测中，48% 将 Griffin-Lite 误认成真人。编码工具一边更新入口、一边串接流程：Codex CLI 展示新版终端界面，Grok Bot 可向 Cursor 派发任务并通过插件管理 PR。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-06.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-06.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-06.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 一手信息，打破焦虑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OpenAI 推出常驻智能体 Dot，ChatGPT 产品入口面临精简呼声">
+<meta property="og:description" content="OpenAI 推出常驻智能体 Dot；Dan Shipper 称它已成为自己使用 AI 的主要入口，Peter Yang 则呼吁理清 ChatGPT 的产品划分。Tavus 组织的 54 人一分钟视频盲测中，48% 将 Griffin-Lite 误认成真人。编码工具一边更新入口、一边串接流程：Codex CLI 展示新版终端界面，Grok Bot 可向 Cu">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-06.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-06/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月6日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-06.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 一手信息，打破焦虑</div>
+    <h1 class="title">OpenAI 推出常驻智能体 Dot，ChatGPT 产品入口面临精简呼声<span class="sub">新版 Codex CLI 展示终端界面，Grok Bot 开始向 Cursor 派发编码任务。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月6日</b> 周二</span>
+      <span>来源 · Blog · YouTube · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p><span class="hl">OpenAI 推出常驻智能体 Dot</span>；Dan Shipper 称它已成为自己使用 AI 的主要入口，Peter Yang 则呼吁理清 ChatGPT 的产品划分。Tavus 组织的 54 人一分钟视频盲测中，<span class="hl-d">48% 将 Griffin-Lite 误认成真人</span>。编码工具一边更新入口、一边串接流程：Codex CLI 展示新版终端界面，Grok Bot 可向 Cursor 派发任务并通过插件管理 PR。Pilot5 则让五个模型交叉审查法律问题，保留反对意见供律师审核。</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>常驻智能体与产品入口</h2><div class="sec-rule"></div><p class="sec-lead">Dot 让智能体成为日常入口，也让 ChatGPT 的产品边界更值得厘清。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI常驻智能体Dot成用户AI主入口</span><span class="tagchip">发布</span></div><p>OpenAI推出常驻智能体<span class="term">Dot</span>。Dan Shipper称，过去几周，Dot已成为他使用AI的主要入口；他给自己的Dot取名Boo，并说这种体验让他想起早期使用OpenClaw时对智能体个性的喜爱。他预计一年后仍会以常驻智能体的方式与ChatGPT互动，但Boo可能已不在。</p><a class="more" href="https://openai.com/index/introducing-dots/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Peter Yang建议精简ChatGPT产品划分</span><span class="tagchip">观点</span></div><p>Peter Yang认为，OpenAI正着手简化ChatGPT，但现有产品划分已显混乱。他建议理清Work与Codex、Spaces与Pages及Sites的关系，并简化模型和推理强度选择器。他还以Claude将Cowork并回Chat作对比，认为推出Work是个错误，Work不需要独立品牌。</p><a class="more" href="https://x.com/petergyang/status/2106926956554195018" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Dot 试图让用户持续从同一个智能体进入 AI，而 Peter Yang 质疑 Work 与 Codex、Spaces 与 Pages 及 Sites 的划分，针对的是用户进入后该去哪里完成任务。对 OpenAI 而言，常驻关系能否转化为稳定使用，取决于这些入口和任务边界是否足够清楚。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>实时视频交互的盲测</h2><div class="sec-rule"></div><p class="sec-lead">Griffin-Lite 在短时盲测中呈现了视频对话的拟人效果。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Tavus Griffin视频盲测48%误认真人</span><span class="tagchip">研究</span></div><p>Tavus 推出实时视频交互模型 <span class="term">Griffin</span>；在其组织的 54 人测试中，参与者与预览版 Griffin-Lite 进行一分钟盲测视频通话后，<span class="term">48%</span> 误以为对方是真人。与轮流说话的视频模型不同，Griffin 交谈时仍能看、听并作出反应。目前 Griffin-Lite 只向部分早期测试者开放。</p><a class="more" href="https://www.tavus.io/griffin" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>编码工具的两种入口</h2><div class="sec-rule"></div><p class="sec-lead">Codex CLI 更新终端体验，Grok Bot 将任务派给 Cursor 并接续管理 PR。</p><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">OpenAI展示新版Codex CLI终端界面</span><span class="tagchip">发布</span></div><p>OpenAI 于 2026 年 10 月 5 日发布《Meet the New Codex CLI》视频，展示 Codex CLI 的近期更新。视频聚焦改版后的终端体验，并演示新版界面。除界面变化外，视频还介绍了使用 Codex 的不同方式。</p><a class="more" href="https://www.youtube.com/watch?v=PUBc2G0Tj5E" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Grok Bot支持向Cursor派发编码任务</span><span class="tagchip">发布</span></div><p>Grok Bot 更新了软件开发能力：机器人可将编码任务交给 <span class="term">Cursor</span>，并通过 GitHub 和 Origin 插件管理拉取请求（PR）。它还能分享所构建软件的视频演示。这次更新把任务委派、PR 管理和成果展示放进了同一套工作流程。</p><a class="more" href="https://x.com/bot/status/2105373767568621895" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Codex CLI 把交互留在终端，Grok Bot 则从机器人发起任务，再交给 Cursor 和插件处理后续环节；两者争取的是开发者从哪里启动工作。对开发团队，工具选型不能只看任务如何下达，还要看任务如何衔接到 PR 与成果核验。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>法律问题的多模型审查</h2><div class="sec-rule"></div><p class="sec-lead">Pilot5 将模型间的质询、条文依据和反对意见留给律师核查。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Pilot5让五个前沿模型交叉审查法律问题</span><span class="tagchip">发布</span></div><p>Pilot5让<span class="term">五个前沿AI模型</span>先独立分析同一法律事项，再匿名相互质询，汇总建议。它把法规发布方的原文与模型推论分开呈现，并保留最有力的反对意见。产品可核查离职协议是否符合选定的法定要求，展示每项发现对应的条文；律师仍是最终决策者和审核人。</p><a class="more" href="https://legal.pilot5.ai/" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💬</span>构建系统的技术取舍</h2><div class="sec-rule"></div><p class="sec-lead">Turborepo 完成从 Go 到 Rust 的迁移，投入回报仍有争议。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Vercel谈Turborepo转Rust的回报争议</span><span class="tagchip">观点</span></div><p>Vercel CEO Guillermo Rauch 表示，<span class="term">Turborepo</span> 是公司首批从 Go 迁至 Rust 的项目之一，迁移现已完成。他认为 Rust 更适合访问操作系统底层能力，而这对构建系统很关键。不过，Turborepo 此次迁移的投入回报在 Vercel 内部曾引发争议。</p><a class="more" href="https://x.com/rauchg/status/2106863842450133114" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">常驻智能体</div><div class="d">像 Dot 这样持续作为用户 AI 入口的智能体。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">视频盲测</div><div class="d">让参与者在不知通话对象身份的情况下判断对方是否为真人。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">交叉审查</div><div class="d">让多个模型先独立分析，再相互质询并保留异议。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Dot 与 Work、Codex 等 ChatGPT 入口之间的任务边界如何呈现。</li><li>Griffin-Lite 面向更多使用者开放后，是否出现不同于一分钟盲测的交互反馈。</li><li>Grok Bot 派发给 Cursor 的任务，如何在 PR 管理与视频演示之间衔接。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 1</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=PUBc2G0Tj5E" target="_blank" rel="noopener">Meet the New Codex CLI</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手信息，打破焦虑</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月6日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
