@@ -23,6 +23,12 @@ SITE = os.path.join(_TMP, "site_weekly_test")
 os.environ["SITE_DIR"] = SITE
 import io, re, json, copy, glob, shutil, types, datetime, subprocess
 
+
+def reset_site():
+    """清空站点目录和它旁边的归档清单（清单不在 site/ 里，只删 site/ 不算「全新」）。"""
+    shutil.rmtree(SITE, ignore_errors=True)
+    if os.path.exists(SITE + ".manifest.json"): os.remove(SITE + ".manifest.json")
+
 sys.modules.setdefault("resend", types.ModuleType("resend"))
 import build_weekly as W
 import build_site as BS
@@ -201,7 +207,7 @@ def build(path):
     r = subprocess.run([sys.executable, "scripts/build_site.py", path], capture_output=True, text=True, env={**os.environ, "SITE_DIR": SITE, "SITE_BASE_URL": "https://ai.example.com"})
     assert r.returncode == 0, r.stderr
 def site(n): return io.open(os.path.join(SITE, n), encoding="utf-8").read()
-shutil.rmtree(SITE, ignore_errors=True); build(os.path.join(DD, "digest_2026-10-02.json")); build(wkf)
+reset_site(); build(os.path.join(DD, "digest_2026-10-02.json")); build(wkf)
 page = site("digests/digest_2026-10-04_weekly.html")
 check("周刊页面生成在 digests/，文件名带 _weekly，与周日那天的日报不冲突", os.path.exists(os.path.join(SITE, "digests", "digest_2026-10-04_weekly.html")) and not os.path.exists(os.path.join(SITE, "digests", "digest_2026-10-04.html")))
 check("草稿期间：noindex + 周刊专用的预览横幅，不进首页 / RSS / sitemap", 'name="robots" content="noindex' in page and "Actions →「周刊」" in page and "weekly" not in site("index.html") and "weekly" not in site("feed.xml") and "weekly" not in site("sitemap.xml"))
@@ -303,6 +309,6 @@ check("README 列出脚本、提示词、工作流", "`scripts/build_weekly.py`"
 check("进度文档把周刊标为已完成", "周刊" in prog and "已完成" in prog[prog.index("周刊"):prog.index("周刊") + 200])
 check("脚本 docstring 写明命名约定与诚实边界", all(s in W.__doc__ for s in ("data/weekly/", "_weekly.html", "已发布", "原文照录", "check_numbers")))
 
-shutil.rmtree(DD, ignore_errors=True); shutil.rmtree(SITE, ignore_errors=True)
+shutil.rmtree(DD, ignore_errors=True); reset_site()
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

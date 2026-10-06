@@ -22,7 +22,7 @@ AI内参日报 · 归档站构建脚本（结构化 JSON → 杂志风 HTML + �
 产出：
   1. site/digests/digest_YYYY-MM-DD.html      中文单日永久页（专题、音频播放器、口播稿）
   1b.site/digests/digest_YYYY-MM-DD.en.html   英文单日永久页（有 _en 字段时才出）
-  2. site/manifest.json                        归档清单（标题/摘要/路径/音频，含英文版路径）
+  2. site.manifest.json（site/ 旁边，不部署）  归档清单（标题/摘要/路径/音频，含草稿；放在 site/ 里会被公开）
   3. site/index.html / site/index.en.html      按月分组的中/英历史索引
   4. site/feed.xml / feed.en.xml / sitemap.xml / robots.txt   RSS 订阅 + 搜索引擎收录（仅设了 SITE_BASE_URL 时生成）
 
@@ -111,7 +111,7 @@ SITE_DIR = os.environ.get("SITE_DIR", os.path.join(os.path.dirname(__file__), ".
 SITE_DIR = os.path.abspath(SITE_DIR)
 DIGESTS_SUBDIR = "digests"
 AUDIO_SUBDIR = "audio"
-MANIFEST_NAME = "manifest.json"
+MANIFEST_NAME = "manifest.json"   # 旧位置（曾在 site/ 里随站点公开）；只用于迁移，见 manifest_path()
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 WEEKDAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 WEEKDAYS_EN_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -944,6 +944,25 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
 # ════════════════════════════════════════════════════════════════════════
 # 归档清单 + 索引
 # ════════════════════════════════════════════════════════════════════════
+def manifest_path():
+    """归档清单放在站点目录旁边（<SITE_DIR>.manifest.json），不在 site/ 里——site/ 整个会被部署，
+    而清单里有草稿的标题和摘要，放进去等于审核前就公开了。"""
+    return SITE_DIR + ".manifest.json"
+
+
+def migrate_legacy_manifest():
+    """旧版把清单写在 site/manifest.json（公开）。新位置还没有时把它搬过去；搬完或已有新文件时都删掉旧的，
+    免得草稿信息继续随站点发出去。"""
+    legacy = os.path.join(SITE_DIR, MANIFEST_NAME)
+    if not os.path.exists(legacy):
+        return
+    new = manifest_path()
+    if not os.path.exists(new):
+        save_manifest(new, load_manifest(legacy))
+        print(f"已把归档清单从 {MANIFEST_NAME} 迁到 {os.path.basename(new)}（不再随站点公开）")
+    _remove_if_exists(legacy, label="旧位置的归档清单")
+
+
 def load_manifest(path):
     if os.path.exists(path):
         try:
@@ -1206,8 +1225,10 @@ def render_sitemap(entries, site_base, any_en):
 
 
 def render_robots(site_base):
-    """允许收录；微信复制页是同一内容的重复版本，不收录（避免和正式页争权重）。"""
-    return ("User-agent: *\nAllow: /\nDisallow: /wechat/\n"
+    """允许抓取全站。微信复制页是同一内容的重复版本，靠 vercel.json 给 /wechat/ 加的 X-Robots-Tag: noindex 挡住收录——
+    不能再用 Disallow：日报页的 og:image 是 /wechat/<日期>/cover_wide.png，Disallow 会让 X / Facebook 的爬虫
+    按 robots.txt 放弃抓这张图，分享卡就没有配图；而且被 Disallow 的页面，爬虫也读不到它的 noindex 头。"""
+    return ("User-agent: *\nAllow: /\n"
             f"Sitemap: {site_base.rstrip('/')}/sitemap.xml\n")
 
 
@@ -1224,8 +1245,9 @@ def main():
         og_src = os.path.join(assets, "brand", src_name)
         if os.path.exists(og_src):
             shutil.copyfile(og_src, os.path.join(SITE_DIR, site_name))
-    manifest_path = os.path.join(SITE_DIR, MANIFEST_NAME)
-    entries = load_manifest(manifest_path)
+    migrate_legacy_manifest()
+    mf_path = manifest_path()
+    entries = load_manifest(mf_path)
     site_base = (os.environ.get("SITE_BASE_URL") or "").strip() or None
 
     digest_path = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DIGEST_PATH", "")
@@ -1234,7 +1256,7 @@ def main():
             digest = json.load(f)
         entry = ingest(digest)
         entries = upsert(entries, entry)
-        save_manifest(manifest_path, entries)
+        save_manifest(mf_path, entries)
         extra = " (+EN)" if entry.get("path_en") else ""
         print(f"已归档：{entry['date']} — {entry['title']}{extra}")
     elif digest_path:

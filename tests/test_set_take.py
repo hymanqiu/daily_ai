@@ -316,7 +316,7 @@ check("顺序：先改 JSON，再重建，再提交，最后部署",
       ap.index("set_take.py") < ap.index("build_wechat.py") < ap.index("build_site.py") < ap.index("build_x_thread.py")
       < ap.index("git commit") < ap.index("vercel deploy") < ap.index("send_email.py")
       and ap.index("set_take.py") < ap.index("publish_issue.py") < ap.index("build_wechat.py"))
-check("提交步骤沿用 republish 的写法（两行 git add + rebase 重试）", "git add data/digest_*.json site/\n" in ap
+check("提交步骤沿用 republish 的写法（两行 git add + rebase 重试）", "git add data/digest_*.json site/ site.manifest.json\n" in ap
       and 'git add "data/x_thread_*.md" 2>/dev/null || true' in ap and "git pull --rebase --autostash && git push" in ap)
 check("有写仓库权限；X thread / 部署 / 发给订阅者 / 订阅者失败告警四步非阻断", "contents: write" in ap and ap.count("continue-on-error: true") == 4)
 check("提交信息只用脚本输出（路径 / 操作 / 状态），不含用户文字", 'git commit -m "审核：$DIGEST（my_take=$ACTION · $STATUS）"' in ap

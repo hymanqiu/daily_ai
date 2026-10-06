@@ -140,7 +140,7 @@ check("sitemap 期次页带 lastmod（当期日期），索引页取最新一期
 check("sitemap 订阅页不写 lastmod（没有内容日期）",
       "<loc>https://ai.example.com/subscribe.html</loc></url>" in sm)
 rb = BS.render_robots("https://ai.example.com/")
-check("robots 允许收录、屏蔽 /wechat/、带 sitemap", "Allow: /" in rb and "Disallow: /wechat/" in rb
+check("robots 允许抓取、不 Disallow /wechat/（og:image 在那里）、带 sitemap", "Allow: /" in rb and "Disallow" not in rb
       and "Sitemap: https://ai.example.com/sitemap.xml" in rb and "Disallow: /\n" not in rb)
 
 # ── 5. vercel.json ─────────────────────────────────────────────

@@ -20,6 +20,12 @@ os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
 SITE = os.path.join(_TMP, "site_brand_test")
 os.environ["SITE_DIR"] = SITE
 import io, re, json, copy, glob, shutil, types, subprocess
+
+
+def reset_site():
+    """清空站点目录和它旁边的归档清单（清单不在 site/ 里，只删 site/ 不算「全新」）。"""
+    shutil.rmtree(SITE, ignore_errors=True)
+    if os.path.exists(SITE + ".manifest.json"): os.remove(SITE + ".manifest.json")
 import xml.dom.minidom as minidom
 
 sys.modules.setdefault("resend", types.ModuleType("resend"))
@@ -138,7 +144,7 @@ check("订阅块文案用新品牌", "NeuronX · 一手信息，打破焦虑" in
 
 # ── 5. 建站：写出订阅页、favicon、分享卡、sitemap ────────────────
 print("5. 建站产物")
-shutil.rmtree(SITE, ignore_errors=True)
+reset_site()
 def build(d, extra_env=None):
     p = os.path.join(_TMP, f"brand_digest_{d['date']}.json")
     json.dump(d, io.open(p, "w", encoding="utf-8"), ensure_ascii=False)
@@ -156,7 +162,7 @@ check("sitemap 含订阅页且仍是合法 XML", "https://ai.example.com/subscri
 check("单日页的订阅按钮能点到订阅页", 'href="../subscribe.html"' in site("digests/digest_2026-10-02.html"))
 zh_only = copy.deepcopy(BASE); zh_only["date"] = "2026-10-03"
 for k in [k for k in zh_only if k.endswith("_en")]: zh_only.pop(k)
-shutil.rmtree(SITE, ignore_errors=True); build(zh_only)
+reset_site(); build(zh_only)
 check("没有英文版期次：不出英文订阅页；中文订阅页如实写即将开放", not os.path.exists(os.path.join(SITE, "subscribe.en.html")) and "即将开放" in site("subscribe.html"))
 draft = dict(copy.deepcopy(BASE), date="2026-10-05", status="draft", headline="草稿期标题不该出现")
 build(draft)
@@ -195,7 +201,7 @@ sub_en = BS.render_subscribe_page(ENTRIES, "en", other_exists=True, site_base=BA
 check("订阅页改用共用 helper 后仍有分享图，并补全了 og:url / site_name / locale", og(sub_zh, "image") == f"{BASE_URL}/og_default.png" and og(sub_zh, "url") == canonical(sub_zh) == f"{BASE_URL}/subscribe.html"
       and og(sub_zh, "locale") == "zh_CN" and og(sub_zh, "site_name") and og(sub_en, "url") == canonical(sub_en) == f"{BASE_URL}/subscribe.en.html")
 check("订阅页标题 / 描述不变", og(sub_zh, "title") == "订阅 NeuronX · 一手 AI 日报" and og(sub_zh, "description") == B.BLURB_ZH)
-shutil.rmtree(SITE, ignore_errors=True); build(BASE, {"SUBSCRIBE_FORM_ACTION": "https://buttondown.com/api/emails/embed-subscribe/yishou"})
+reset_site(); build(BASE, {"SUBSCRIBE_FORM_ACTION": "https://buttondown.com/api/emails/embed-subscribe/yishou"})
 check("建站产物：index.html / index.en.html / subscribe.html 都有分享图，且图文件确实在站点根",
       all(og(site(f), "image") == f"{BASE_URL}/og_default.png" for f in ("index.html", "index.en.html", "subscribe.html")) and os.path.exists(os.path.join(SITE, "og_default.png")))
 check("建站产物里每个页面引用的分享图都存在于站点（不会出现 404 的预览图）",
@@ -211,6 +217,6 @@ guide, readme = io.open("部署指南.md", encoding="utf-8").read(), io.open("RE
 check("部署指南有品牌一节与订阅页变量说明", "### 品牌：NeuronX" in guide and "neuronxlab.com" in guide and "SUBSCRIBE_FORM_ACTION" in guide and "embed-subscribe" in guide and "X_URL" in guide and "即将开放" in guide)
 check("README 文件表列出 brand.py 与 build_brand_assets.py", "`scripts/brand.py`" in readme and "`scripts/build_brand_assets.py`" in readme and "subscribe.html" in readme)
 
-env(); shutil.rmtree(SITE, ignore_errors=True)
+env(); reset_site()
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

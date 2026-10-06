@@ -88,7 +88,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/digest_*.json site/
+          git add data/digest_*.json site/ site.manifest.json
           # X thread 草稿同理单独一行 + || true：X 步骤失败时这个文件不存在，
           # 通配符无匹配会让 git add 整条 fatal，进而吃掉当天日报的提交。
           git add "data/x_thread_*.md" 2>/dev/null || true

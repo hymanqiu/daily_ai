@@ -22,6 +22,12 @@ SITE = os.path.join(_TMP, "site_gate_test")
 os.environ["SITE_DIR"] = SITE
 import io, re, json, copy, glob, shutil, types, subprocess
 
+
+def reset_site():
+    """清空站点目录和它旁边的归档清单（清单不在 site/ 里，只删 site/ 不算「全新」）。"""
+    shutil.rmtree(SITE, ignore_errors=True)
+    if os.path.exists(SITE + ".manifest.json"): os.remove(SITE + ".manifest.json")
+
 sys.modules.setdefault("resend", types.ModuleType("resend"))       # 本机没装 resend，桩掉
 
 import issue_status as IS
@@ -110,7 +116,7 @@ def build(d):
     assert r.returncode == 0, r.stderr
     return r.stdout + r.stderr
 def site(name): return io.open(os.path.join(SITE, name), encoding="utf-8").read()
-shutil.rmtree(SITE, ignore_errors=True)
+reset_site()
 build(digest("published", "2026-10-01"))
 out = build(digest("draft", "2026-10-02"))
 check("建站输出提示有草稿未进索引", "仍是草稿" in out)
@@ -119,7 +125,7 @@ check("索引页不列草稿、列已发布", "digest_2026-10-02.html" not in si
 check("RSS 不含草稿", "digest_2026-10-02" not in site("feed.xml") and "digest_2026-10-01" in site("feed.xml"))
 check("sitemap 不含草稿", "digest_2026-10-02" not in site("sitemap.xml") and "digest_2026-10-01" in site("sitemap.xml"))
 check("英文 RSS / 索引也不含草稿", "digest_2026-10-02" not in site("feed.en.xml") and "digest_2026-10-02" not in site("index.en.html"))
-mf = json.load(io.open(os.path.join(SITE, BS.MANIFEST_NAME), encoding="utf-8"))
+mf = json.load(io.open(BS.manifest_path(), encoding="utf-8"))
 check("manifest 仍记着草稿（status=draft），发布后不用重新 ingest 全部期次", any(e["date"] == "2026-10-02" and e.get("status") == "draft" for e in mf))
 check("manifest 里已发布条目 status=published", any(e["date"] == "2026-10-01" and e.get("status") == "published" for e in mf))
 build(digest("published", "2026-10-02"))
@@ -129,11 +135,26 @@ check("发布后重建：进索引 / RSS / sitemap，横幅消失", "digest_2026
 legacy = [{"date": "2026-09-01", "edition": "", "title": "t", "summary": "s", "path": "digests/digest_2026-09-01.html", "audio": "", "themes": []}]
 check("旧 manifest 条目（无 status）仍列在索引里", "digest_2026-09-01.html" in BS.render_index(legacy, "zh"))
 # 只有英文版的那期是草稿时：不出英文索引（否则英文索引是空壳）
-shutil.rmtree(SITE, ignore_errors=True)
+reset_site()
 zh_only = digest("published", "2026-10-01")
 for k in [k for k in zh_only if k.endswith("_en")]: zh_only.pop(k)
 build(zh_only); build(digest("draft", "2026-10-02"))
 check("唯一有英文版的期次是草稿 → 不出英文索引 / 英文 RSS", not os.path.exists(os.path.join(SITE, "index.en.html")) and not os.path.exists(os.path.join(SITE, "feed.en.xml")))
+
+# 归档清单含草稿的标题 / 摘要：不能放在会被部署的 site/ 里
+reset_site()
+build(digest("published", "2026-10-01")); out = build(digest("draft", "2026-10-02"))
+mf_text = io.open(BS.manifest_path(), encoding="utf-8").read()
+check("归档清单在 site/ 之外，且仍记着草稿", not os.path.commonpath([BS.manifest_path(), SITE]) == SITE and "2026-10-02" in mf_text)
+check("site/ 里没有 manifest.json（草稿标题 / 摘要不随站点公开）", not os.path.exists(os.path.join(SITE, "manifest.json")))
+# 旧版把清单写在 site/manifest.json：新位置还没有 → 搬过去；搬完旧的删掉
+os.remove(BS.manifest_path())
+io.open(os.path.join(SITE, "manifest.json"), "w", encoding="utf-8").write(mf_text)
+out = build(digest("published", "2026-10-02"))
+check("旧位置的清单被迁到新位置（条目没丢）", "迁到" in out and any(e["date"] == "2026-10-01" for e in json.load(io.open(BS.manifest_path(), encoding="utf-8"))))
+check("迁移后旧位置的清单被删掉", not os.path.exists(os.path.join(SITE, "manifest.json")))
+vj = json.load(io.open("vercel.json", encoding="utf-8"))
+check("/wechat/ 靠 X-Robots-Tag noindex 挡收录（robots.txt 不再 Disallow）", any(h["source"].startswith("/wechat/") and any(x["key"] == "X-Robots-Tag" and "noindex" in x["value"] for x in h["headers"]) for h in vj["headers"]))
 
 # ── 4. 邮件：草稿拒发 ───────────────────────────────────────────
 print("4. send_email：草稿拒发")
@@ -257,6 +278,6 @@ check("部署指南有「审核与发布」一节，含发布字段", "### 审�
 check("流水线图里读者邮件已移到发布之后", guide.index("notify_review.py") < guide.index("publish_issue.py") < guide.index("send_email.py      Resend 发读者邮件"))
 check("README 文件表列出新脚本与工作流", all(f"`scripts/{n}`" in readme for n in ("issue_status.py", "publish_issue.py", "notify_review.py")) and "`.github/workflows/review.yml`" in readme)
 
-shutil.rmtree(DD, ignore_errors=True); shutil.rmtree(SITE, ignore_errors=True)
+shutil.rmtree(DD, ignore_errors=True); reset_site()
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
