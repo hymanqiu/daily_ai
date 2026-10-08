@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+一手 AI 日报 · 新闻视频第四步：ffmpeg 合成（data/video_<date>.json → output/video/<date>/<date>.mp4）
+══════════════════════════════════════════════════════════════════════════
+吃下前三步的产物（每镜画面 shot_NN.png、narration.mp3、每镜 start/dur 与逐句 cues），出成片：
+
+  时间线   [片头卡 2.5s] → 镜 1 → 镜 2 → … → 镜 N（+ 片尾停 1.5s）；镜头窗口 = [start_i, start_{i+1})，
+           音轨整体延后片头时长。
+  动效     截图（page）：缓慢下滚，最后 1 秒停住；卡片 / 推文 / og：缓慢推近 5%；每镜首尾 0.25s 淡入淡出。
+  字幕     逐句 ASS 烧录（底部居中、黑边描边）+ 来源角标（截图镜右上角「来源 · host」）；另出 .srt 供平台 CC。
+  编码     两遍：每镜先各自渲染成无声小片段（并行友好、单镜失败可重做），concat 后一次性烧字幕、合音轨。
+
+审核门控：分镜表 take_approved 不是 true（作者判断还是草稿）→ 拒绝出片（--allow-draft 可强制，本机试片用）。
+依赖：ffmpeg（需 libass 烧字幕；没有 libass 就不烧、只出 .srt）。macOS 用 /opt/homebrew/opt/ffmpeg-full/bin。
+
+用法：
+  python scripts/build_news_video.py data/video_2026-10-07.json
+  python scripts/build_news_video.py data/video_...json --allow-draft --keep-clips
+环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SUB_FONT（默认 CI Noto Sans CJK SC / macOS PingFang SC）、
+         VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 medium）、VIDEO_INTRO_SEC（默认 2.5）、VIDEO_TAIL_SEC（默认 1.5）。
+"""
+
+import os
+import re
+import sys
+import json
+import shutil
+import platform
+import argparse
+import datetime
+import subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
+W, H, FPS = 1920, 1080, 30
+INTRO_SEC = float(os.environ.get("VIDEO_INTRO_SEC") or 2.5)
+TAIL_SEC = float(os.environ.get("VIDEO_TAIL_SEC") or 1.5)
+FADE = 0.25
+ZOOM = 0.05                                   # 卡片推近幅度
+CRF = os.environ.get("VIDEO_CRF") or "20"
+PRESET = os.environ.get("VIDEO_PRESET") or "medium"
+SUB_FONT = os.environ.get("SUB_FONT") or ("PingFang SC" if platform.system() == "Darwin" else "Noto Sans CJK SC")
+SUB_SIZE = int(os.environ.get("SUB_FONTSIZE") or 58)
+BADGE_SIZE = 30
+MIN_SHOT = 0.8                                # 镜头窗口下限，防止 0 长度片段
+
+
+# ─────────────────────────────────────────────────────────
+# 时间线
+# ─────────────────────────────────────────────────────────
+def shot_windows(sl):
+    """每镜在成片里的窗口（含片头偏移）。返回 [{id, start, dur, image, image_kind, image_h, host}]，
+    以及片头时长（没有片头图 → 0）。窗口 = 本镜 start 到下一镜 start；最后一镜到音频结束 + 片尾停留。"""
+    shots = [s for s in sl.get("shots", []) if s.get("start") is not None]
+    if not shots:
+        raise ValueError("分镜表没有时间轴（先跑 build_video_audio.py）")
+    intro = INTRO_SEC if sl.get("intro_image") else 0.0
+    audio_end = float((sl.get("audio") or {}).get("duration_sec") or (shots[-1]["start"] + shots[-1]["dur"]))
+    wins = []
+    for i, s in enumerate(shots):
+        nxt = shots[i + 1]["start"] if i + 1 < len(shots) else audio_end + TAIL_SEC
+        dur = max(nxt - s["start"], MIN_SHOT)
+        wins.append({"id": s["id"], "kind": s.get("kind"), "start": round(intro + s["start"], 3), "dur": round(dur, 3),
+                     "image": s.get("image"), "image_kind": s.get("image_kind"), "image_h": int(s.get("image_h") or H),
+                     "host": s.get("host") or ""})
+    return wins, intro
+
+
+def motion_filter(win):
+    """按画面类型给动效的 ffmpeg 滤镜串（输入是 -loop 1 的静态图）。"""
+    d = win["dur"]
+    if win["image_kind"] == "page" and win["image_h"] > H + 40:
+        hold = 1.0 if d > 3 else 0.0
+        travel = max(d - hold, 0.5)
+        # 从页顶缓慢滚到页底，最后 hold 秒停住；图比 1920 宽/窄都先缩到 1920 宽
+        return (f"scale={W}:-2,crop={W}:{H}:0:'(ih-oh)*min(1,t/{travel:.3f})'")
+    # 卡片 / 推文 / og：居中缓慢推近 ZOOM（scale 按帧求值，亚像素缩放，不抖）
+    return (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+            f"scale=w='trunc(iw*(1+{ZOOM}*t/{d:.3f})/2)*2':h=-2:eval=frame,crop={W}:{H}")
+
+
+def clip_filter(win):
+    d = win["dur"]
+    fo = max(d - FADE, 0)
+    return (f"{motion_filter(win)},fade=t=in:st=0:d={FADE},fade=t=out:st={fo:.3f}:d={FADE},"
+            f"fps={FPS},format=yuv420p")
+
+
+# ─────────────────────────────────────────────────────────
+# 字幕
+# ─────────────────────────────────────────────────────────
+def _ass_time(sec):
+    sec = max(sec, 0)
+    h = int(sec // 3600); m = int(sec % 3600 // 60); s = sec % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def _srt_time(sec):
+    ms = int(round(max(sec, 0) * 1000))
+    return f"{ms // 3600000:02d}:{ms % 3600000 // 60000:02d}:{ms % 60000 // 1000:02d},{ms % 1000:03d}"
+
+
+def _esc_ass(s):
+    return re.sub(r"[{}]", "", str(s or "")).replace("\\", "").replace("\n", " ").strip()
+
+
+def ass_header():
+    return (
+        "[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        # BorderStyle=3：每行字幕带半透明黑底框（BackColour 的 &H80 = 50% 透明），压在网页截图上也看得清；Outline=10 当内边距
+        f"Style: Sub,{SUB_FONT},{SUB_SIZE},&H00FFFFFF,&H00FFFFFF,&H80000000,&H80000000,1,0,0,0,100,100,1,0,3,10,0,2,120,120,88,1\n"
+        f"Style: Badge,{SUB_FONT},{BADGE_SIZE},&H00DDDDDD,&H00FFFFFF,&HA0000000,&H90000000,1,0,0,0,100,100,1,0,1,2,0,9,96,96,64,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+
+
+def build_subtitles(sl, wins, intro):
+    """逐句字幕 + 截图镜的来源角标。返回 (ass_text, srt_text)。时间都含片头偏移。"""
+    lines, srt, n = [], [], 0
+    for s in sl.get("shots", []):
+        for c in s.get("cues") or []:
+            st, en = intro + c["start"], intro + c["start"] + c["dur"]
+            text = _esc_ass(c["text"])
+            if not text:
+                continue
+            lines.append(f"Dialogue: 0,{_ass_time(st)},{_ass_time(en)},Sub,,0,0,0,,{text}")
+            n += 1
+            srt.append(f"{n}\n{_srt_time(st)} --> {_srt_time(en)}\n{text}\n")
+    for w in wins:
+        if w["image_kind"] in ("page", "tweet", "og") and w["host"]:
+            lines.append(f"Dialogue: 1,{_ass_time(w['start'])},{_ass_time(w['start'] + w['dur'])},Badge,,0,0,0,,"
+                         f"来源 · {_esc_ass(w['host'])}")
+    return ass_header() + "\n".join(lines) + "\n", "\n".join(srt)
+
+
+# ─────────────────────────────────────────────────────────
+# ffmpeg
+# ─────────────────────────────────────────────────────────
+def run_ffmpeg(args, cwd, timeout=3600):
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"] + args
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or "")[-600:])
+
+
+def has_libass():
+    try:
+        out = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, timeout=20).stdout
+        return bool(re.search(r"(?m)^\s*\S+\s+ass\s+", out))
+    except Exception:
+        return False
+
+
+def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg):
+    """一镜 → 无声小片段。没有画面文件就用黑场。"""
+    d = win["dur"]
+    if image_path and os.path.exists(image_path):
+        src = ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", image_path]
+        vf = clip_filter(win)
+    else:
+        src = ["-f", "lavfi", "-t", f"{d:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}"]
+        vf = f"fps={FPS},format=yuv420p"
+    runner(src + ["-vf", vf, "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-r", str(FPS),
+                  "-pix_fmt", "yuv420p", "-an", out_name], cwd)
+
+
+def render_intro(image_path, out_name, cwd, runner=run_ffmpeg):
+    win = {"dur": INTRO_SEC, "image_kind": "card", "image_h": H}
+    render_clip(image_path, win, out_name, cwd, runner)
+
+
+def assemble(clip_names, audio_path, intro, ass_name, out_name, cwd, burn=True, runner=run_ffmpeg):
+    """concat 所有片段 → 烧字幕 → 合音轨（延后片头时长，补静音到片尾）。"""
+    listf = os.path.join(cwd, "clips.txt")
+    with open(listf, "w", encoding="utf-8") as f:
+        for c in clip_names:
+            f.write(f"file '{c}'\n")
+    vchain = f"[0:v]ass={ass_name},format=yuv420p[v]" if burn else "[0:v]format=yuv420p[v]"
+    delay_ms = int(round(intro * 1000))
+    achain = f"[1:a]adelay={delay_ms}:all=1,apad[a]"
+    args = ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", audio_path,
+            "-filter_complex", f"{vchain};{achain}", "-map", "[v]", "-map", "[a]",
+            "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-pix_fmt", "yuv420p", "-r", str(FPS),
+            "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out_name]
+    runner(args, cwd)
+
+
+def probe(path):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                              "-of", "default=noprint_wrappers=1:nokey=1", path],
+                             capture_output=True, text=True, check=True, timeout=60)
+        return round(float(out.stdout.strip()), 2)
+    except Exception:
+        return None
+
+
+def _emit(ok, video_path=""):
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            f.write(f"video_ok={'1' if ok else '0'}\n")
+            if video_path:
+                f.write(f"video_path={video_path}\n")
+
+
+def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print, runner=run_ffmpeg, burn=None):
+    """主流程。返回 video 元数据并写进 sl['video']。"""
+    if not sl.get("take_approved") and not allow_draft:
+        raise PermissionError("作者判断还没审核通过（take_approved 不是 true）→ 不出片。本机试片可加 --allow-draft。")
+    audio = sl.get("audio") or {}
+    audio_path = os.path.join(ROOT, audio["file"]) if audio.get("file") and not os.path.isabs(audio["file"]) else audio.get("file")
+    if not audio_path or not os.path.exists(audio_path):
+        alt = os.path.join(shots_dir, "narration.mp3")
+        if os.path.exists(alt):
+            audio_path = alt
+        else:
+            raise FileNotFoundError("找不到配音文件（先跑 build_video_audio.py）")
+    if sl.get("intro_image") and not os.path.exists(os.path.join(shots_dir, sl["intro_image"])):
+        log("提示：片头图不在，不加片头")
+        sl["intro_image"] = None                     # 别渲染 2.5 秒黑场当片头
+    wins, intro = shot_windows(sl)
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    work = os.path.join(out_dir, "clips")
+    os.makedirs(work, exist_ok=True)
+    burn = has_libass() if burn is None else burn
+    if not burn:
+        log("提示：ffmpeg 无 libass，不烧字幕（.srt 已另出）")
+
+    names = []
+    if intro:
+        render_intro(os.path.join(shots_dir, sl["intro_image"]), "intro.mp4", work, runner)
+        names.append("intro.mp4")
+        log(f"  [片头] {INTRO_SEC:.1f}s")
+    missing = 0
+    for w in wins:
+        img = os.path.join(shots_dir, w["image"]) if w.get("image") else ""
+        if not (img and os.path.exists(img)):
+            missing += 1
+        name = f"clip_{w['id']:02d}.mp4"
+        render_clip(img, w, name, work, runner)
+        names.append(name)
+        log(f"  [{w['id']:02d}] {w['kind']:<10} {w['image_kind'] or '黑场':<6} {w['dur']:5.1f}s")
+
+    ass_text, srt_text = build_subtitles(sl, wins, intro)
+    ass_name, srt_name, mp4_name = f"{slug}.ass", f"{slug}.srt", f"{slug}.mp4"
+    with open(os.path.join(work, ass_name), "w", encoding="utf-8") as f:
+        f.write(ass_text)
+    with open(os.path.join(out_dir, srt_name), "w", encoding="utf-8") as f:
+        f.write(srt_text)
+    assemble(names, os.path.abspath(audio_path), intro, ass_name, os.path.join(out_dir, mp4_name), work, burn, runner)
+    shutil.copy(os.path.join(work, ass_name), os.path.join(out_dir, ass_name))
+    if not keep_clips:
+        shutil.rmtree(work, ignore_errors=True)
+
+    mp4 = os.path.join(out_dir, mp4_name)
+    try:
+        rel = os.path.relpath(mp4, ROOT)
+    except ValueError:
+        rel = mp4
+    sl["video"] = {"file": rel, "srt": os.path.basename(srt_name), "duration_sec": probe(mp4),
+                   "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
+                   "shots": len(wins), "missing_images": missing, "intro_sec": intro, "subtitles_burned": burn,
+                   "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    return sl["video"]
+
+
+def main():
+    ap = argparse.ArgumentParser(description="把分镜表合成为新闻视频")
+    ap.add_argument("shotlist_path")
+    ap.add_argument("--shots-dir", help="画面与配音所在目录（默认 output/video/<date>/）")
+    ap.add_argument("--out-dir", help="成片输出目录（默认同 shots-dir）")
+    ap.add_argument("--allow-draft", action="store_true", help="判断未审核也出片（本机试片用）")
+    ap.add_argument("--keep-clips", action="store_true", help="保留每镜的中间片段")
+    args = ap.parse_args()
+
+    with open(args.shotlist_path, encoding="utf-8") as f:
+        sl = json.load(f)
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    shots_dir = os.path.abspath(args.shots_dir or (os.path.join(ROOT, sl["shots_dir"]) if sl.get("shots_dir") and not os.path.isabs(sl["shots_dir"])
+                                                  else sl.get("shots_dir") or os.path.join(OUTPUT_BASE, "video", slug)))
+    out_dir = os.path.abspath(args.out_dir or shots_dir)
+    if not shutil.which("ffmpeg"):
+        print("提示：未找到 ffmpeg，跳过合成。", file=sys.stderr)
+        _emit(False)
+        sys.exit(0)
+    try:
+        v = build(sl, shots_dir, out_dir, allow_draft=args.allow_draft, keep_clips=args.keep_clips)
+    except PermissionError as e:
+        print(f"跳过：{e}", file=sys.stderr)
+        _emit(False)
+        sys.exit(0)
+    except Exception as e:
+        print(f"错误：合成失败（{str(e)[:400]}）", file=sys.stderr)
+        _emit(False)
+        sys.exit(3)
+    with open(args.shotlist_path, "w", encoding="utf-8") as f:
+        json.dump(sl, f, ensure_ascii=False, indent=2)
+    _emit(True, os.path.join(out_dir, os.path.basename(v["file"])))
+    print(f"成片 ✓ {v['file']} · {v['duration_sec']}s · {v['size_mb']} MB · {v['shots']} 镜"
+          + (f" · {v['missing_images']} 镜黑场" if v["missing_images"] else "")
+          + ("" if v["subtitles_burned"] else " · 未烧字幕"))
+
+
+if __name__ == "__main__":
+    main()

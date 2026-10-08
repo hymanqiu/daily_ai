@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  新闻视频 · 卡片模板（1920×1080，NeuronX 黑白风，对齐 cover_branded.html）。
+  被 scripts/capture_shots.py 用 Playwright 截图：判断卡 / 钩子卡 / 章节卡 / 数字卡 / 引语卡 / 收尾卡 /
+  标题卡（截图抓不到时的兜底）/ 图片卡（og:image 或推文截图的外框）。
+  占位符（Python 注入）：{{KIND}} 卡片类型（body 的 class）、{{BODY}} 卡片主体 HTML、{{DATE}} 日期、
+                         {{BRAND}} / {{PRODUCT}} / {{TAGLINE}} 品牌字、{{NEURON}} 神经元配图 data URI（可空）。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=Noto+Sans+SC:wght@500;700;900&family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#000;width:1920px;height:1080px;overflow:hidden}
+  .stage{position:relative;width:1920px;height:1080px;background:#000;color:#fff;overflow:hidden;
+    font-family:"Inter","Noto Sans SC",system-ui,sans-serif;padding:72px 96px;display:flex;flex-direction:column;}
+  .neuron{position:absolute;right:-120px;top:-40px;width:900px;opacity:.55;pointer-events:none;
+    -webkit-mask-image:radial-gradient(circle at 58% 55%, #000 45%, transparent 76%);
+            mask-image:radial-gradient(circle at 58% 55%, #000 45%, transparent 76%);}
+  /* 报头 */
+  .mast{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;}
+  .brand{font-weight:900;font-size:40px;letter-spacing:-.02em;line-height:1;}
+  .sub{font-family:"Noto Sans SC",sans-serif;font-weight:700;color:#8c8c8c;letter-spacing:.34em;font-size:19px;margin-top:10px;}
+  .date{font-family:"Spline Sans Mono",monospace;font-weight:700;color:#8c8c8c;letter-spacing:.06em;font-size:24px;}
+  /* 主体 */
+  .body{position:relative;z-index:2;margin-top:auto;margin-bottom:auto;max-width:1460px;}
+  .kicker{font-family:"Spline Sans Mono",monospace;font-weight:700;color:#8c8c8c;letter-spacing:.42em;font-size:24px;text-transform:uppercase;}
+  .bar{height:5px;width:88px;background:#fff;margin:22px 0 34px;border-radius:3px;}
+  .big{font-family:"Noto Sans SC",sans-serif;font-weight:900;line-height:1.22;letter-spacing:-.01em;color:#fff;
+    text-shadow:0 2px 24px rgba(0,0,0,.85);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;}
+  .take .big{font-size:60px;-webkit-line-clamp:4;font-weight:700;}
+  .take .big.long{font-size:50px;-webkit-line-clamp:5;}
+  .hook .big{font-size:84px;-webkit-line-clamp:3;}
+  .title .big{font-size:76px;-webkit-line-clamp:3;}
+  .who{margin-top:34px;font-size:28px;color:#c9c9c9;font-weight:600;}
+  /* 章节卡 */
+  .chapter .num{font-family:"Spline Sans Mono",monospace;font-weight:700;font-size:150px;line-height:1;color:#fff;letter-spacing:-.04em;}
+  .chapter .num span{font-size:56px;color:#6f6f6f;margin-left:14px;letter-spacing:0;}
+  .chapter .big{font-size:88px;-webkit-line-clamp:2;margin-top:18px;}
+  .chapter .story{margin-top:26px;font-size:30px;color:#9a9a9a;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  /* 数字卡 */
+  .number .n{font-family:"Inter","Spline Sans Mono",monospace;font-weight:900;font-size:260px;line-height:.95;letter-spacing:-.05em;color:#fff;
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+  .number .n.long{font-size:190px;}
+  .number .n.xlong{font-size:130px;}
+  .number .label{font-family:"Noto Sans SC",sans-serif;font-weight:700;font-size:52px;color:#e6e6e6;margin-top:26px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  /* 引语卡 */
+  .quote .mark{font-family:"Inter",serif;font-weight:900;font-size:200px;line-height:.7;color:#3a3a3a;margin-bottom:10px;}
+  .quote .big{font-size:62px;font-weight:700;-webkit-line-clamp:4;}
+  .quote .big.long{font-size:50px;-webkit-line-clamp:5;}
+  /* 收尾卡 */
+  .outro .big{font-size:76px;-webkit-line-clamp:2;}
+  .outro .tag{margin-top:36px;font-size:30px;color:#9a9a9a;font-weight:600;letter-spacing:.2em;}
+  .outro .url{margin-top:18px;font-family:"Spline Sans Mono",monospace;font-size:34px;color:#fff;font-weight:700;}
+  /* 图片卡（og:image / 推文截图外框）*/
+  .image{padding:0}
+  .image .mast{position:absolute;left:96px;right:96px;top:72px;}
+  .image .frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:175px 160px 135px;}
+  .image .frame img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.7);}
+  .image .frame img.tweet{width:920px;max-height:100%;object-fit:contain;}
+  .image .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(40px) brightness(.28);transform:scale(1.15);}
+  /* 来源行 / 页脚 */
+  .src{position:relative;z-index:2;margin-top:38px;font-family:"Spline Sans Mono",monospace;font-size:24px;color:#8c8c8c;letter-spacing:.04em;}
+  .src b{color:#c9c9c9;font-weight:700;}
+  .foot{position:relative;z-index:2;font-weight:600;color:#6f6f6f;letter-spacing:.32em;font-size:17px;}
+  .image .foot{position:absolute;left:96px;bottom:72px;}
+  .image .src{position:absolute;right:96px;bottom:72px;margin:0;}
+</style>
+</head>
+<body class="{{KIND}}">
+  <div class="stage">
+    {{NEURON}}
+    <div class="mast">
+      <div>
+        <div class="brand">{{BRAND}}</div>
+        <div class="sub">{{PRODUCT}} · {{TAGLINE}}</div>
+      </div>
+      <div class="date">{{DATE}}</div>
+    </div>
+    {{BODY}}
+    <div class="foot">FIRST-HAND SIGNAL · LESS ANXIETY</div>
+  </div>
+</body>
+</html>

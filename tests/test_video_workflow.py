@@ -1,0 +1,114 @@
+# -*- coding: utf-8 -*-
+"""新闻视频第五步 · 接发布流程：news-video.yml 的闸门与顺序、review.yml 的触发、编辑台的勾选、
+YouTube 元数据（品牌 / unlisted / 章节 / 来源链接 / 合成声音声明）、分镜脚本的 --require-published。
+全部离线，不联网、不需要密钥。
+"""
+
+import os, sys, io, re, json, copy, tempfile, subprocess
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+
+import desk_issues as DI
+import publish_youtube as Y
+import brand
+
+ok = fail = 0
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ✓ {name}")
+    else:    fail += 1; print(f"  ✗ {name}  {extra}")
+
+WF = io.open(".github/workflows/news-video.yml", encoding="utf-8").read()
+RV = io.open(".github/workflows/review.yml", encoding="utf-8").read()
+DAILY = io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read()
+
+print("1. news-video.yml：五步顺序、闸门、非阻断、产物")
+names = re.findall(r"^      - name: (.+)$", WF, re.M)
+check("五步按顺序", [n[:1] for n in names if n[:1] in "①②③④⑤"] == ["①", "②", "③", "④", "⑤"], names)
+check("① 只给已发布期次（--require-published），日期经 env", "--require-published" in WF and 'VIDEO_DATE: ${{ inputs.date }}' in WF and '--date "$VIDEO_DATE"' in WF)
+check("②③④ 都看 shotlist_ok", WF.count("if: steps.shotlist.outputs.shotlist_ok == '1'") >= 4)
+check("⑤ 上传看 video_ok、可选不上传、非阻断", "steps.video.outputs.video_ok == '1' && !startsWith(inputs.youtube, '不上传')" in WF
+      and WF.index("continue-on-error: true", WF.index("⑤")) > 0)
+check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)
+check("配音默认豆包播客模型", "TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}" in WF)
+check("装了 Chromium / ffmpeg / 中文字体", "playwright install" in WF and "fonts-noto-cjk" in WF and "apt-get install -y -qq ffmpeg" in WF)
+check("成片留 Actions 产物、只提交分镜表与 digest", "upload-artifact" in WF and 'git add "data/video_*.json"' in WF and "output/video" not in WF.split("git add")[-1].split("git commit")[0])
+check("失败告警用 video 类型", "notify_failure.py video" in WF and "if: failure()" in WF)
+check("并发组，不取消排队", "group: news-video" in WF and "cancel-in-progress: false" in WF)
+check("不写死日期 / 密钥", "secrets." in WF and "sk-" not in WF)
+
+print("2. review.yml：视频选项与发布后触发")
+check("表单有 video 输入，默认不出视频", re.search(r"^      video:\n", RV, re.M) and "default: '不出视频'" in RV)
+check("触发步骤只在选了出视频且已发布时跑、非阻断、在发布与部署之后",
+      "startsWith(inputs.video, '发布后出视频') && steps.pub.outputs.status == 'published'" in RV
+      and "gh workflow run news-video.yml" in RV and RV.index("gh workflow run news-video.yml") > RV.index("vercel deploy"))
+check("有 actions: write 权限", "actions: write" in RV)
+check("review.yml 仍不装 Chromium", "playwright" not in RV.lower())
+check("表单选项与编辑台的 VIDEO_LABELS 一致", all(f"'{k}'" in RV for k in DI.VIDEO_LABELS))
+
+print("3. daily-ai.yml：旧口播步骤已移除，只留指引")
+check("没有 build_audio / build_podcast_video / publish_youtube 步骤（注释里提到不算）",
+      not re.search(r"run: python scripts/(build_audio|build_podcast_video|publish_youtube)", DAILY))
+check("仍注明 DAILY_AI_NARRATION 与新闻视频去向", "DAILY_AI_NARRATION" in DAILY and "news-video.yml" in DAILY)
+
+print("4. 编辑台：review_inputs / trigger_review / push_issue 的 video 参数")
+inp = DI.review_inputs("2026-10-07", True, video=True)
+check("发布 + 出视频 → 选项正确", DI.VIDEO_LABELS[inp["video"]] is True and DI.PUBLISH_LABELS[inp["publish"]] == "publish")
+check("不发布时即使勾了视频也不传 video 输入（走表单默认）", "video" not in DI.review_inputs("2026-10-07", False, video=True))
+check("默认不传 video 输入（老调用、老测试不变）", "video" not in DI.review_inputs("2026-10-07", True))
+ran = []
+class R:
+    returncode, stderr, stdout = 0, b"", b""
+DI.trigger_review("2026-10-07", True, runner=lambda c, **k: (ran.append(c), R())[1], video=True)
+check("gh 命令带 video 输入", any(a.startswith("video=发布后出视频") for a in ran[0]))
+page = io.open("scripts/desk_page.py", encoding="utf-8").read()
+check("编辑台有「同时出视频」勾选，跟着发布按钮显示，并随推送请求发出", 'id="chkVideo"' in page and "$('videoOpt').hidden = STATUS !== 'draft'" in page
+      and "{date: DATE, publish, video, confirm: DATE, base_blob: BLOB}" in page)
+admin = io.open("scripts/admin.py", encoding="utf-8").read()
+check("后台把 video 传给 push_issue", 'payload.get("video") is True' in admin and "video=video" in admin)
+
+print("5. YouTube 元数据")
+digest = {"date": "2026-10-07", "headline": "开源追平<b>前沿</b>", "tldr": "一句速读。"}
+video = {"date": "2026-10-07", "headline": "开源追平前沿", "take": "我更关心验证。", "take_approved": True,
+         "video": {"intro_sec": 2.5},
+         "stories": [{"id": "s1", "title": "OpenAI公开722篇稿", "url": "https://github.com/openai/math"},
+                     {"id": "s2", "title": "Anthropic三档准入", "url": "javascript:alert(1)"}],
+         "shots": [{"id": 1, "kind": "take", "start": 0.0}, {"id": 2, "kind": "chapter", "label": "数学走向验证", "start": 19.5},
+                   {"id": 3, "kind": "chapter", "label": "安全三档", "start": 100.0}, {"id": 4, "kind": "outro", "start": 360.0}]}
+title, desc, tags = Y.build_metadata(digest, video)
+check("标题用品牌栏目名 + 日期，不含旧品牌、不含尖括号", title == f"开源追平前沿｜{brand.PRODUCT_ZH} 10月7日" and "内参" not in title and "<" not in title)
+check("简介以批准的判断开头", desc.startswith("我的判断：我更关心验证。"))
+check("章节：00:00 开场 + 片头偏移后的章节 + 明天看什么", "00:00 开场" in desc and "00:22 数学走向验证" in desc and "01:42 安全三档" in desc and "06:02 明天看什么" in desc)
+check("来源链接只放 http(s)", "https://github.com/openai/math" in desc and "javascript:" not in desc)
+check("合成声音说明 + 品牌口号", "合成声音" in desc and brand.TAGLINE_ZH in desc)
+check("标签含品牌与公司名（中文标题里也能抓到）", brand.BRAND_ZH in tags and "OpenAI" in tags and "Anthropic" in tags and "AI内参" not in tags)
+check("请求体：unlisted 默认 + 合成媒体声明 + 非儿童", Y.PRIVACY == "unlisted" and Y.request_body("t", "d", [])["status"] == {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True})
+t2, d2, _ = Y.build_metadata(digest, dict(video, take_approved=False))
+check("判断未批准 → 简介不带判断、用速读", "我的判断" not in d2 and d2.startswith("一句速读。"))
+t3, d3, _ = Y.build_metadata(digest, None)
+check("老用法（只有 digest）也能出标题", t3.startswith("开源追平前沿｜"))
+
+print("6. build_shotlist --require-published：草稿跳过、不调模型、写 GITHUB_OUTPUT")
+tmp = tempfile.mkdtemp(prefix="daily_ai_wf_")
+dp = os.path.join(tmp, "digest_2026-10-07.json")
+d = json.load(io.open("data/digest_2026-10-07.json", encoding="utf-8")); d["status"] = "draft"
+json.dump(d, io.open(dp, "w", encoding="utf-8"), ensure_ascii=False)
+out = os.path.join(tmp, "gh_out.txt")
+env = dict(os.environ, GITHUB_OUTPUT=out, DAILY_AI_DATA_DIR=tmp, OPENAI_API_KEY="")
+r = subprocess.run([sys.executable, "scripts/build_shotlist.py", "--date", "2026-10-07", "--require-published"], capture_output=True, text=True, env=env, timeout=120)
+got = io.open(out, encoding="utf-8").read() if os.path.exists(out) else ""
+check("草稿 → exit 0、shotlist_ok=0、带日期", r.returncode == 0 and "shotlist_ok=0" in got and "date=2026-10-07" in got and "草稿" in r.stdout, r.stdout + r.stderr)
+r = subprocess.run([sys.executable, "scripts/build_shotlist.py", "--date", "2099-01-01"], capture_output=True, text=True, env=env, timeout=120)
+check("找不到那期 → 非零退出、人话", r.returncode != 0 and "找不到" in r.stderr)
+
+print("7. notify_failure：video 类型有专属文案")
+import types
+sys.modules.setdefault("resend", types.ModuleType("resend"))
+import notify_failure as NF
+subj, body = NF.message("video", "data/digest_2026-10-07.json", "https://example.com/run")
+check("主题 / 正文指向这一期与重跑入口", "2026-10-07" in subj and "新闻视频" in subj and "Run workflow" in body and "https://example.com/run" in body)
+
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)

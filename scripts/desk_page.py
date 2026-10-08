@@ -68,7 +68,15 @@ DESK_HTML = r"""<!doctype html>
   #xhsv .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
   #xhsv .card img { width: 100%; display: block; border-radius: 6px; background: #000; aspect-ratio: 3 / 4; }
   #xhsv .card .acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
-  #xhsv a, #xv a, #links a { color: var(--accent); }
+  #xhsv a, #xv a, #links a, #vidv a { color: var(--accent); }
+  #vidv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  #vidv a.btn { color: var(--fg); text-decoration: none; } #vidv a.btn.primary { color: #fff; }   /* 别让链接色盖掉按钮字色 */
+  #vidv h3 { margin: 0 0 6px; font-size: 15px; }
+  #vidv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+  #vidv .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  #vidv video { width: 100%; max-height: 420px; background: #000; border-radius: 8px; display: block; margin-top: 10px; }
+  #vidv dl { display: grid; grid-template-columns: 6em 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
+  #vidv dt { color: var(--muted); } #vidv dd { margin: 0; }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
   /* 吸顶：保存状态、阻塞推送的问题、分段目录。表单有十来屏，这些不能滚出视野 */
@@ -147,11 +155,12 @@ DESK_HTML = r"""<!doctype html>
     <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
   </span>
   <span class="seg" id="segView" title="右边显示什么">
-    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button>
+    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button><button class="btn" id="view_video" onclick="setView('video')">视频</button>
   </span>
   <span class="grow"></span>
   <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
   <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
+  <label class="chk" id="videoOpt" hidden title="发布成功后另起工作流出新闻视频并上传 YouTube（unlisted）；判断没批准不会出片"><input type="checkbox" id="chkVideo"> 同时出视频</label>
   <button class="btn primary" id="btnPublish" onclick="push(true)" hidden>发布这期</button>
   <a class="btn" href="/sources">订阅频道</a>
   <button class="btn" onclick="logout()">退出登录</button>
@@ -168,7 +177,7 @@ DESK_HTML = r"""<!doctype html>
     </div>
     <div id="form"></div>
   </div>
-  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div></div>
+  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div><div id="vidv" hidden></div></div>
 </main>
 
 <script>
@@ -180,7 +189,8 @@ let UNSAVED = false;      // 有改动还没成功存到本机
 let P = {set: {}, remove: [], take: null};          // 相对线上版本的全部修改
 let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
-let VIEW = 'web';         // 右边显示：网页预览 / X thread / 小红书
+let VIEW = 'web';         // 右边显示：网页预览 / X thread / 小红书 / 视频
+let VIDEO = null, VBUSY = false, VMSG = '', VERR = '';   // 这期视频的状态（/api/video）、操作中、提示 / 错误
 let XIMG = null, XHS_BUSY = false, XERR = '';   // 小红书卡片图：{date, key, cards, warns}；出图中；出图失败的原因
 let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
 let XSTATE = {}, XRESULT = null, XBUSY = false;   // 这一期两种语言的 X 发帖记录 / 最近一次触发的结果 / 触发中
@@ -689,8 +699,9 @@ $('xv').addEventListener('click', async (e) => {
 function setView(v){
   VIEW = v;
   $('view_web').classList.toggle('on', v === 'web'); $('view_x').classList.toggle('on', v === 'x');
-  $('view_xhs').classList.toggle('on', v === 'xhs');
-  $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x'; $('xhsv').hidden = v !== 'xhs';
+  $('view_xhs').classList.toggle('on', v === 'xhs'); $('view_video').classList.toggle('on', v === 'video');
+  $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x'; $('xhsv').hidden = v !== 'xhs'; $('vidv').hidden = v !== 'video';
+  if (v === 'video') renderVideo();
   $('right').style.background = v === 'web' ? '#fff' : 'var(--bg)';
   markPreview(false);
 }
@@ -793,6 +804,75 @@ $('xhsv').addEventListener('click', async (e) => {
   }
 });
 
+// ── 右边的视频：这期有没有成片（线上分镜表）、下载到本机、预览、补做 ──
+function fmtDur(s){ s = Math.round(s || 0); return `${Math.floor(s / 60)} 分 ${String(s % 60).padStart(2, '0')} 秒`; }
+function renderVideo(){
+  if (VIEW !== 'video') return;
+  const v = VIDEO;
+  if (!v) { setHtml($('vidv'), '<div class="ref">载入中…</div>'); return; }
+  const t = curTake();
+  const h = [`<h3>新闻视频</h3>
+    <div class="ref" style="margin-bottom:12px">3~5 分钟横版，真实来源截图 + 你的判断开场；发布时勾「同时出视频」自动出片并传 YouTube（unlisted）。
+    成片不进仓库，留在 Actions 产物里 30 天；点「下载到本机」后可以直接拖进微信 / 小红书 / X 发。</div>`];
+  if (VERR) h.push(`<div class="box err" style="margin:0 0 12px">${esc(VERR)}</div>`);
+  if (VMSG) h.push(`<div class="box" style="margin:0 0 12px">${esc(VMSG)}</div>`);
+  if (!v.exists || !v.rendered) {
+    const why = [];
+    if (STATUS === 'draft') why.push('这一期还没发布：先审核、发布，发布时勾「同时出视频」。');
+    else if (!t.approved) why.push('「我的判断」还没批准：视频第一镜就是你的判断，没批准不会出片。');
+    else why.push(v.exists ? '分镜表已生成但没有成片（判断当时没批准，或合成失败），可以补做一次。' : '这一期还没出过视频，可以补做一次（约 10 分钟）。');
+    h.push(`<div class="tw"><div>${esc(why.join(' '))}</div>
+      <div class="row"><button class="btn primary" data-vact="make" ${VBUSY || STATUS === 'draft' || !t.approved ? 'disabled' : ''}>补做这一期的视频</button>
+      ${v.actions_url ? `<a class="btn" href="${esc(v.actions_url)}" target="_blank" rel="noopener">看 Actions 运行</a>` : ''}</div></div>`);
+  } else {
+    h.push(`<div class="tw"><dl>
+      <dt>时长</dt><dd>${v.duration_sec ? esc(fmtDur(v.duration_sec)) : '—'}</dd>
+      <dt>大小</dt><dd>${v.size_mb ? esc(v.size_mb + ' MB') : '—'}</dd>
+      <dt>镜头</dt><dd>${v.shots} 镜 · 旁白 ${v.narration_chars} 字</dd>
+      <dt>出片时间</dt><dd>${esc((v.rendered_at || '').replace('T', ' ').replace('+00:00', ' UTC'))}</dd>
+      <dt>YouTube</dt><dd>${v.youtube ? `<a href="${esc(v.youtube)}" target="_blank" rel="noopener">${esc(v.youtube)}</a>（${esc(v.privacy || '')}）` : '没传（或没配凭证）'}</dd>
+      <dt>本机</dt><dd>${v.local ? esc(v.local_path) : '还没下载'}</dd></dl>
+      <div class="row">
+        ${v.local ? `<a class="btn primary" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4&dl=1">下载 mp4</a>
+          ${v.local_srt ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=srt&dl=1">下载字幕 srt</a>` : ''}
+          <button class="btn" data-vact="reveal">在访达里打开文件夹</button>
+          <button class="btn" data-vact="download" ${VBUSY ? 'disabled' : ''}>重新从 Actions 下载</button>`
+        : `<button class="btn primary" data-vact="download" ${VBUSY ? 'disabled' : ''}>${VBUSY ? '下载中…（几十秒）' : '下载到本机'}</button>`}
+        <button class="btn" data-vact="make" ${VBUSY ? 'disabled' : ''}>重新出片</button>
+        ${v.actions_url ? `<a class="btn" href="${esc(v.actions_url)}" target="_blank" rel="noopener">看 Actions 运行</a>` : ''}
+      </div>
+      ${v.local ? `<video controls preload="metadata" src="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4"></video>` : ''}
+    </div>`);
+    h.push(`<div class="ref">发到哪里：微信视频号和 X 直接传这条横版；小红书更吃竖版，先用横版试，要竖版再说。</div>`);
+  }
+  setHtml($('vidv'), h.join(''));
+}
+async function refreshVideo(){
+  try { const j = await api('/api/video?date=' + encodeURIComponent(DATE)); if (j.ok) VIDEO = j; } catch (e) {}
+  renderVideo();
+}
+$('vidv').addEventListener('click', async (e) => {
+  const a = e.target.closest('[data-vact]');
+  if (!a || VBUSY) return;
+  const act = a.dataset.vact;
+  VERR = ''; VMSG = '';
+  if (act === 'download') {
+    VBUSY = true; renderVideo();
+    try { const j = await api('/api/video/download', {date: DATE}); if (j.ok) { VIDEO = j; VMSG = j.message || ''; } else VERR = j.error; }
+    catch (err) { VERR = '下载出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'make') {
+    if (!confirm(`给 ${DATE} 这一期（重新）出视频？\n\n· 会在 GitHub 上跑约 10 分钟，出片后自动传 YouTube（unlisted）\n· 用的是现在线上已批准的判断`)) return;
+    VBUSY = true; renderVideo();
+    try { const j = await api('/api/video/make', {date: DATE, confirm: DATE}); if (j.ok) VMSG = j.message; else VERR = j.error; }
+    catch (err) { VERR = '触发出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'reveal') {
+    try { const j = await api('/api/video/reveal', {date: DATE}); if (!j.ok) { VERR = j.error; renderVideo(); } }
+    catch (err) { VERR = '' + err; renderVideo(); }
+  }
+});
+
 // 把「中文改了、英文没改」的地方交给模型翻译，结果填进英文栏（算作你的改动，还没推送）
 async function translateStale(){
   if (busy) return;
@@ -852,6 +932,7 @@ function renderMeta(){
   const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
   $('btnPublish').hidden = STATUS !== 'draft';
   $('btnPublish').disabled = blocked;
+  $('videoOpt').hidden = STATUS !== 'draft';   // 出视频只跟着「发布这期」走
   $('btnPush').disabled = blocked || !n;
   $('btnPush').textContent = STATUS === 'draft' ? '推送改动（不发布）' : '更新线上';
   $('btnDiscard').disabled = busy || !n;
@@ -877,6 +958,7 @@ async function loadIssue(date){
   if (!j.ok) { setState(j.error, 'err'); return; }
   const same = j.date === DATE, fa = same ? formAnchor() : null;
   DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; XSTATE = j.x_state || {}; XRESULT = XRESULT && XRESULT.date === DATE ? XRESULT : null; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
+  VIDEO = j.video || null; if (!same) { VMSG = ''; VERR = ''; } renderVideo();
   $('issue').value = DATE;
   render();
   if (same) restoreFormAnchor(fa); else { $('left').scrollTop = 0; window.scrollTo(0, 0); CUR = null; }
@@ -900,11 +982,13 @@ async function push(publish){
     if (!(await sync())) return;                 // 推送前再存一次：以页面上现在的内容为准；没存全就不推
     if (STALE || (LAST.conflicts || []).length) return;
     const n = LAST.changes || 0, t = curTake();
+    const video = publish && !!(document.getElementById('chkVideo') || {}).checked;
     const lines = publish
       ? [`发布 ${DATE} 这一期？`, '',
          n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
          `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
          ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
+         ...(video ? [t.approved ? '· 发布后出新闻视频并上传 YouTube（unlisted，看过再公开）' : '· 勾了出视频，但判断没批准：不会出片'] : []),
          '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
       : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
     if (Date.now() - TRIGGERED_AT < 180000)
@@ -914,7 +998,7 @@ async function push(publish){
     sent = true;
     try {
       // base_blob：你预览过的那个线上版本。后台取到最新后发现不是它，就拒绝推送
-      const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE, base_blob: BLOB});
+      const j = await api('/api/issue/push', {date: DATE, publish, video, confirm: DATE, base_blob: BLOB});
       if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
       RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', page: j.triggered ? j.page_url : '', date: DATE}
                     : {ok: false, text: j.error, date: DATE};

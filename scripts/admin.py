@@ -400,6 +400,15 @@ class Handler(BaseHTTPRequestHandler):
                 date, key = ((query.get(k) or [""])[0] for k in ("date", "key"))
                 self._send(200, desk_issues.xhs_zip(date, key), "application/zip",
                            headers=[("Content-Disposition", f'attachment; filename="xhs_{date}.zip"')])
+            elif path == "/api/video":
+                self._send_json(200, dict(desk_issues.video_state((query.get("date") or [""])[0]), ok=True))
+            elif path == "/api/video/file":
+                date, kind = ((query.get(k) or [""])[0] for k in ("date", "kind"))
+                kind = kind or "mp4"
+                p = desk_issues.video_file_path(date, kind)
+                with open(p, "rb") as f:
+                    self._send(200, f.read(), "video/mp4" if kind == "mp4" else "text/plain; charset=utf-8",
+                               headers=[("Content-Disposition", f'{"attachment" if query.get("dl") else "inline"}; filename="{os.path.basename(p)}"')])
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
         except desk_issues.DeskError as e:
@@ -426,6 +435,7 @@ class Handler(BaseHTTPRequestHandler):
         return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
                 "links": desk_issues.links(date, base),
                 "x_state": {l: desk_issues.x_state(base, l) for l in desk_issues.X_LANGS},
+                "video": desk_issues.video_state(date),
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
@@ -495,8 +505,9 @@ class Handler(BaseHTTPRequestHandler):
         if not (isinstance(expect, str) and len(expect) == 40):
             raise desk_issues.DeskError("推送需要带上你预览过的版本（base_blob）")
         publish = payload.get("publish") is True
+        video = payload.get("video") is True
         with _WRITE_LOCK:
-            result = desk_issues.push_issue(date, publish=publish, expect_blob=expect)
+            result = desk_issues.push_issue(date, publish=publish, expect_blob=expect, video=video)
         print(f"   📤 {datetime.now():%H:%M:%S} {date}：{result['message']}")
         return dict(result, ok=True)
 
@@ -591,6 +602,24 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True})
             elif path == "/api/issue/push":
                 self._send_json(200, self._push_issue(self._read_json_body()))
+            elif path == "/api/video/download":
+                date = desk_issues.check_date(payload.get("date"))
+                p = desk_issues.download_video(date)      # 不占写锁：只写 output/video/，不碰 git；下载可能要一两分钟
+                print(f"   🎬 {datetime.now():%H:%M:%S} {date}：成片已下载 {p}")
+                self._send_json(200, dict(desk_issues.video_state(date), ok=True, message="已下载到本机"))
+            elif path == "/api/video/make":
+                date = desk_issues.check_date(payload.get("date"))
+                if payload.get("confirm") != date:
+                    raise desk_issues.DeskError("补做视频需要确认（confirm 应等于日期）")
+                ok, msg = desk_issues.trigger_video(date)
+                self._send_json(200, {"ok": ok, "message": msg, "error": "" if ok else msg,
+                                      "actions_url": desk_issues.actions_url(desk_issues.VIDEO_WORKFLOW)})
+            elif path == "/api/video/reveal":
+                d = desk_issues.video_folder(desk_issues.check_date(payload.get("date")))
+                if sys.platform != "darwin":
+                    raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{d}")
+                subprocess.run(["open", d], check=False)
+                self._send_json(200, {"ok": True, "path": d})
             elif path == "/api/issue/post-x":
                 self._send_json(200, self._post_x(self._read_json_body()))
             elif path in ("/api/commit", "/api/push"):

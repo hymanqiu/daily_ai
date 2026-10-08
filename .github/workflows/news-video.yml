@@ -1,0 +1,134 @@
+name: 一手 AI 日报 · 新闻视频（发布后出片）
+
+# 新闻视频：分镜表 → 抓画面 → 按句配音 → ffmpeg 合成 → 上传 YouTube（默认 unlisted）。
+# 触发方式：
+#   · 「审核与发布」表单（review.yml）里把「视频」选成「发布后出视频」，发布成功后自动触发这里；
+#   · 编辑台「发布这期」旁勾「同时出视频」；
+#   · 也可以在这里手动 Run workflow（补做某一期）。
+# 闸门：只给已发布、且「我的判断」已批准的期次出片——分镜表的第一镜就是作者署名的判断，
+#   未批准时 build_shotlist 标 take_approved=false，build_news_video 拒绝出片。
+# 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '日期 YYYY-MM-DD（留空 = 最新一期）'
+        required: false
+        default: ''
+      youtube:
+        description: '上传 YouTube？'
+        type: choice
+        required: true
+        default: '上传（unlisted，看过再手动公开）'
+        options:
+          - '上传（unlisted，看过再手动公开）'
+          - '不上传（只留 Actions 产物）'
+
+permissions:
+  contents: write
+
+# 同一时间只出一条片；排队不取消（补做两期时各出各的）。
+concurrency:
+  group: news-video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 安装依赖（含 Playwright Chromium、ffmpeg、中文字体）
+        run: |
+          pip install --quiet -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          fc-cache -f >/dev/null 2>&1 || true
+
+      # 表单输入只经 env 进脚本，绝不插进 run 的文本里。
+      - name: ① 分镜表（只给已发布 + 判断已批准的期次；否则干净跳过）
+        id: shotlist
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+          VIDEO_DATE: ${{ inputs.date }}
+        run: python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published
+
+      - name: ② 抓画面（推文嵌入页 / 网页整页截图 / 卡片）
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/capture_shots.py "${{ steps.shotlist.outputs.video_json }}"
+
+      - name: ③ 按句配音（豆包播客大模型；缺轮回退逐句合成）
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        env:
+          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}
+          TTS_VOICE: ${{ vars.TTS_VOICE }}
+          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}
+          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+          VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}
+          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+          PODCAST_SPEECH_RATE: ${{ vars.PODCAST_SPEECH_RATE }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}      # PODCAST_FALLBACK_PROVIDER=openai 时用
+        run: python scripts/build_video_audio.py "${{ steps.shotlist.outputs.video_json }}"
+
+      - name: ④ 合成成片（判断未批准会在这里拒绝）
+        id: video
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        run: python scripts/build_news_video.py "${{ steps.shotlist.outputs.video_json }}"
+
+      - name: 成片留作 Actions 产物（30 天；B 站等手动平台从这里下载）
+        if: steps.video.outputs.video_ok == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-video-${{ steps.shotlist.outputs.date }}
+          path: |
+            output/video/*/*.mp4
+            output/video/*/*.srt
+          retention-days: 30
+
+      - name: ⑤ 上传 YouTube（默认 unlisted；没配凭证自动跳过）
+        id: yt
+        if: steps.video.outputs.video_ok == '1' && !startsWith(inputs.youtube, '不上传')
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
+
+      - name: 把分镜表 / 视频记录提交回仓库（成片本身不进仓库）
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "data/video_*.json" 2>/dev/null || true
+          git add "data/digest_*.json" 2>/dev/null || true
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "新闻视频：${{ steps.shotlist.outputs.date }}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1
+
+      - name: 失败告警（视频这条线挂了也别静默）
+        if: failure()
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          DIGEST: data/digest_${{ steps.shotlist.outputs.date }}.json
+        run: |
+          pip install --quiet resend
+          python scripts/notify_failure.py video "$DIGEST" || true

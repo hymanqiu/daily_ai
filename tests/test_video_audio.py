@@ -1,0 +1,130 @@
+# -*- coding: utf-8 -*-
+"""新闻视频第三步（build_video_audio.py）· 按句配音与时间轴。
+
+全部离线：用假的 TTS（写一个空文件、按字数算时长）替代真实引擎，验证切句、字幕切分、
+时间轴单调且与镜头对齐、播客大模型按轮对回与缺轮回退、写回字段。不联网、不需要密钥、不需要 ffmpeg。
+"""
+
+import os, sys, json, copy, tempfile
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+
+import build_video_audio as A
+import tts
+
+ok = fail = 0
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ✓ {name}")
+    else:    fail += 1; print(f"  ✗ {name}  {extra}")
+
+TMP = tempfile.mkdtemp(prefix="daily_ai_vaudio_")
+SL = {
+    "date": "2026-10-07", "headline": "x",
+    "stories": [{"id": "s1", "url": "https://a.com/1", "title": "t", "source": "Blog"}],
+    "shots": [
+        {"id": 1, "kind": "take", "narration": "我更关心验证。而不是 722 篇这个数字！"},
+        {"id": 2, "kind": "chapter", "story": "s1", "narration": "第 1 件事，OpenAI 公开了数学研究稿，把 API 评估扩展到开放研究问题，这一句很长，需要按次级标点切成两条字幕才放得下。"},
+        {"id": 3, "kind": "screenshot", "story": "s1", "narration": "仓库里有 Lean 证明；部分已经形式化…还会更新吧。"},
+        {"id": 4, "kind": "outro", "narration": "以上就是今天的一手 AI 日报，我们明天见。"},
+    ],
+}
+
+# ── 假引擎：每句 0.1 秒/字，写空文件 ──
+def fake_synthesize(text, out_path, voice=None, provider=None):
+    open(out_path, "wb").write(b"\xff\xfb")
+    return {"duration_sec": round(A.visible_len(text) * 0.1, 3), "voice": voice or "FakeVoice", "provider": provider}
+def fake_probe(path):            # 单句文件：返回 None 让它用 synthesize 的估值；整条：用名义值
+    return None
+def fake_concat(clips, gaps, out_path):
+    open(out_path, "wb").write(b"\xff\xfb" * len(clips))
+    return True
+tts.synthesize, A.probe_duration, A._silence_padded_concat = fake_synthesize, fake_probe, fake_concat
+
+print("1. 切句")
+s = A.split_sentences(SL["shots"][2]["narration"])
+check("按 。；… 切出 3 句", s == ["仓库里有 Lean 证明；", "部分已经形式化…", "还会更新吧。"], s)
+check("孤立短尾并回上一句", A.split_sentences("这样行。吧。") == ["这样行。吧。"])
+check("换行也是句界", A.split_sentences("第一行的内容\n第二行的内容") == ["第一行的内容", "第二行的内容"])
+check("空文本 → 空列表", A.split_sentences("  ") == [])
+
+print("2. 字幕切分")
+long = SL["shots"][1]["narration"]
+cues = A.split_cue(long)
+check("长句按次级标点切成多条，每条 ≤ 1.3×上限", len(cues) >= 3 and all(A.visible_len(c) <= A.MAX_CUE_CHARS * 1.3 for c in cues), cues)
+check("切完拼回去等于原句", "".join(cues).replace(" ", "") == long.replace(" ", ""))
+check("短句不切", A.split_cue("我更关心验证。") == ["我更关心验证。"])
+cs = A.cues_for(long, 10.0, 6.0)
+check("字幕时间连续、落在句子区间内", abs(cs[0]["start"] - 10.0) < 1e-6 and abs(cs[-1]["start"] + cs[-1]["dur"] - 16.0) < 1e-6
+      and all(abs(cs[i]["start"] + cs[i]["dur"] - cs[i + 1]["start"]) < 1e-6 for i in range(len(cs) - 1)))
+
+print("3. 句单元：朗读版拆缩写，字幕保留原文")
+units = A.units_of(SL["shots"])
+check("单元数 = 各镜句数之和", len(units) == 2 + 1 + 3 + 1, len(units))
+u = next(u for u in units if "API" in u["text"])
+check("tts 用 A P I，text 保留 API", "A P I" in u["tts"] and "API" in u["text"])
+
+print("4. 逐句合成路径：时间轴单调、镜头对齐、写回字段")
+sl = copy.deepcopy(SL)
+audio = A.build(sl, TMP, provider="macos", voice="Tingting", log=lambda m: None)
+shots = sl["shots"]
+check("每镜有 start/dur/cues", all(s.get("start") is not None and s["dur"] > 0 and s["cues"] for s in shots))
+check("镜头首尾相接且留镜间停顿", all(shots[i + 1]["start"] > shots[i]["start"] + shots[i]["dur"] for i in range(3)))
+check("镜间停顿 ≈ GAP_SHOT，句间 ≈ GAP_SENT",
+      abs((shots[1]["start"] - shots[0]["start"] - shots[0]["dur"]) - A.GAP_SHOT) < 0.02
+      and abs((shots[0]["cues"][1]["start"] - shots[0]["cues"][0]["start"] - shots[0]["cues"][0]["dur"]) - A.GAP_SENT) < 0.02)
+check("第一镜从 0 开始", shots[0]["start"] == 0.0)
+check("audio 元数据：相对路径 + 时长 + 引擎", audio["file"].endswith(A.AUDIO_NAME) and not os.path.isabs(audio["file"])
+      and audio["duration_sec"] > 0 and audio["provider"] == "macos" and audio["voice"] == "Tingting" and audio["units"] == 7)
+check("最后一镜结束 ≈ 音频总长", abs(shots[-1]["start"] + shots[-1]["dur"] - audio["duration_sec"]) < 0.02)
+check("音频文件落盘", os.path.exists(os.path.join(TMP, A.AUDIO_NAME)))
+
+print("5. 重标定：实际总长与名义值不一致时按比例拉伸")
+tl = A.rescale([{"start": 0, "dur": 1}, {"start": 1, "dur": 1}], 2.0, 2.2)
+check("按比例拉伸到实际总长", abs(tl[-1]["start"] + tl[-1]["dur"] - 2.2) < 1e-6)
+check("偏差 ≤ 0.05 秒不动", A.rescale([{"start": 0, "dur": 1}], 1.0, 1.03) == [{"start": 0, "dur": 1}])
+
+print("6. 播客大模型路径：按 round 号对回；缺轮 → 回退逐句合成")
+def fake_podcast(text, out_path, voice=None, rounds=None):
+    open(out_path, "wb").write(b"\xff\xfb")
+    segs, t = [], 0.0
+    for i, r in enumerate(rounds):
+        d = round(A.visible_len(r) * 0.08, 3)
+        segs.append({"round": i, "text": r, "start": t, "dur": d})
+        t += d
+    return {"segments": segs, "voice": voice or "PodVoice", "provider": "doubao_podcast", "duration_sec": t}
+tts.synthesize_podcast = fake_podcast
+sl = copy.deepcopy(SL)
+audio = A.build(sl, TMP, provider="doubao_podcast", log=lambda m: None)
+check("播客路径：引擎标 doubao_podcast、无镜间静音", audio["provider"] == "doubao_podcast"
+      and abs(sl["shots"][1]["start"] - (sl["shots"][0]["start"] + sl["shots"][0]["dur"])) < 1e-6)
+def broken_podcast(text, out_path, voice=None, rounds=None):
+    m = fake_podcast(text, out_path, voice, rounds); m["segments"].pop(2); return m
+tts.synthesize_podcast = broken_podcast
+os.environ["PODCAST_FALLBACK_PROVIDER"] = "doubao"
+logs = []
+sl = copy.deepcopy(SL)
+audio = A.build(sl, TMP, provider="doubao_podcast", log=logs.append)
+check("缺一轮 → 回退到 doubao 逐句合成", audio["provider"] == "doubao" and any("回退" in m for m in logs))
+
+print("7. 轮号对回：0 起 / 1 起 / 无轮号都能对；缺席位置为 None")
+segs0 = [{"round": 0, "start": 0, "dur": 1}, {"round": 2, "start": 2, "dur": 1}]
+m = A.map_rounds(segs0, 3)
+check("0 起：第 2 轮缺席", m[0] is segs0[0] and m[1] is None and m[2] is segs0[1])
+segs1 = [{"round": 1, "start": 0, "dur": 1}, {"round": 2, "start": 1, "dur": 1}, {"round": 3, "start": 2, "dur": 1}]
+m = A.map_rounds(segs1, 3)
+check("1 起且齐全：整体平移", m[0] is segs1[0] and m[2] is segs1[2])
+m = A.map_rounds([{"start": 0, "dur": 1}, {"start": 1, "dur": 1}], 3)
+check("无轮号：按顺序，不够的为 None", m[0] is not None and m[1] is not None and m[2] is None)
+
+print("8. 没有旁白 → 报错，不写文件")
+try:
+    A.build({"shots": [{"id": 1, "kind": "take", "narration": ""}]}, TMP, provider="macos", log=lambda m: None)
+    check("空旁白抛错", False)
+except ValueError:
+    check("空旁白抛错", True)
+
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)

@@ -694,6 +694,137 @@ def xhs_folder(date, key):
     return d
 
 
+# ─────────────────────────────────────────────────────────
+# 新闻视频：看这期有没有成片、从 Actions 产物下载到本机、补做
+# ─────────────────────────────────────────────────────────
+VIDEO_WORKFLOW = "news-video.yml"
+VIDEO_ARTIFACT = "news-video-{date}"
+
+
+def video_dir(date):
+    return os.path.join(repo(), "output", "video", check_date(date))
+
+
+def video_file_path(date, kind="mp4"):
+    """本机成片 / 字幕的路径；只认 output/video/<date>/<date>.<mp4|srt>，别的一律拒绝。不存在 → DeskError。"""
+    date = check_date(date)
+    if kind not in ("mp4", "srt"):
+        raise DeskError("只能取 mp4 或 srt")
+    p = os.path.join(video_dir(date), f"{date}.{kind}")
+    if not os.path.isfile(p):
+        raise DeskError("这期的成片还没下载到本机" if kind == "mp4" else "这期的字幕文件不在本机")
+    return p
+
+
+def video_state(date):
+    """这期视频的状态：线上分镜表（origin/main 的 data/video_<date>.json）+ 本机有没有成片。"""
+    date = check_date(date)
+    _, raw = _blob(f"data/video_{date}.json")
+    st = {"date": date, "exists": raw is not None, "rendered": False, "take_approved": False, "shots": 0, "narration_chars": 0,
+          "duration_sec": None, "size_mb": None, "rendered_at": "", "youtube": "", "privacy": "",
+          "local": False, "local_srt": False, "local_path": "", "actions_url": actions_url(VIDEO_WORKFLOW)}
+    if raw:
+        try:
+            v = json.loads(raw)
+        except ValueError:
+            v = {}
+        vid = v.get("video") if isinstance(v.get("video"), dict) else {}
+        yt = vid.get("youtube") if isinstance(vid.get("youtube"), dict) else {}
+        st.update({"take_approved": v.get("take_approved") is True, "shots": len(v.get("shots") or []),
+                   "narration_chars": v.get("narration_chars") or 0, "duration_sec": vid.get("duration_sec"),
+                   "size_mb": vid.get("size_mb"), "rendered_at": vid.get("rendered_at") or "",
+                   "rendered": bool(vid.get("file")),
+                   "youtube": yt.get("url") or "", "privacy": yt.get("privacy") or ""})
+    mp4 = os.path.join(video_dir(date), f"{date}.mp4")
+    st["local"] = os.path.isfile(mp4)
+    st["local_srt"] = os.path.isfile(os.path.join(video_dir(date), f"{date}.srt"))
+    st["local_path"] = mp4 if st["local"] else ""
+    if st["local"]:
+        st["size_mb"] = st["size_mb"] or round(os.path.getsize(mp4) / 1e6, 1)
+    return st
+
+
+def _gh(args, runner, timeout):
+    cmd = ["gh"] + args
+    slug = repo_slug()
+    if slug:
+        cmd += ["-R", slug]
+    try:
+        return runner(cmd, capture_output=True, timeout=timeout, cwd=repo())
+    except FileNotFoundError:
+        raise DeskError("没装 gh 命令行工具") from None
+    except subprocess.TimeoutExpired:
+        raise DeskError("gh 命令超时") from None
+
+
+def _out(r):
+    o = r.stdout or b""
+    return o.decode("utf-8", "replace") if isinstance(o, bytes) else str(o)
+
+
+def _err(r):
+    e = r.stderr or r.stdout or b""
+    return (e.decode("utf-8", "replace") if isinstance(e, bytes) else str(e)).strip()[:300]
+
+
+def download_video(date, runner=subprocess.run):
+    """从「新闻视频」工作流的 Actions 产物把这期的成片（mp4 + srt）下载到 output/video/<date>/。
+    产物名 news-video-<date>，最多留 30 天；从最近的运行往前找，找到就停。返回 mp4 路径。"""
+    date = check_date(date)
+    r = _gh(["run", "list", "--workflow", VIDEO_WORKFLOW, "--branch", BRANCH, "--json", "databaseId,conclusion,createdAt",
+             "--limit", "30"], runner, 60)
+    if r.returncode != 0:
+        raise DeskError(f"列不出工作流运行记录：{_err(r)}")
+    try:
+        runs = json.loads(_out(r) or "[]")
+    except ValueError:
+        raise DeskError("gh 返回的运行记录不是 JSON") from None
+    if not runs:
+        raise DeskError("「新闻视频」工作流还没跑过")
+    dest = os.path.join(repo(), "output", "video")
+    os.makedirs(dest, exist_ok=True)
+    name = VIDEO_ARTIFACT.format(date=date)
+    tried = 0
+    for run in runs:
+        rid = str(run.get("databaseId") or "")
+        if not rid.isdigit():
+            continue
+        tried += 1
+        r = _gh(["run", "download", rid, "-n", name, "-D", dest], runner, 600)
+        if r.returncode != 0:
+            continue                      # 这次运行没有这期的产物（或已过期），看下一次
+        mp4 = os.path.join(video_dir(date), f"{date}.mp4")
+        if not os.path.isfile(mp4):      # 产物里的目录层级与预期不同：在下载目录里找一找
+            for root, _, files in os.walk(dest):
+                for f in files:
+                    if f == f"{date}.mp4":
+                        os.makedirs(video_dir(date), exist_ok=True)
+                        for ext in ("mp4", "srt"):
+                            src = os.path.join(root, f"{date}.{ext}")
+                            if os.path.isfile(src) and src != os.path.join(video_dir(date), f"{date}.{ext}"):
+                                shutil.move(src, os.path.join(video_dir(date), f"{date}.{ext}"))
+        if os.path.isfile(mp4):
+            return mp4
+    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的成片产物（产物只留 30 天；或这期还没出片）")
+
+
+def trigger_video(date, runner=subprocess.run):
+    """手动补做这一期：触发 news-video.yml（它自己会核对已发布 + 判断已批准）。返回 (ok, 给作者看的话)。"""
+    date = check_date(date)
+    r = _gh(["workflow", "run", VIDEO_WORKFLOW, "--ref", BRANCH, "-f", f"date={date}",
+             "-f", "youtube=上传（unlisted，看过再手动公开）"], runner, 60)
+    if r.returncode != 0:
+        return False, f"触发失败：{_err(r)}"
+    return True, "已触发「新闻视频」工作流，约 10 分钟出片；出完回这里点「下载到本机」"
+
+
+def video_folder(date):
+    d = video_dir(date)
+    if not os.path.isdir(d):
+        raise DeskError("这期的成片还没下载到本机")
+    return d
+
+
 def serialize(digest, raw):
     """与 generate_brief / set_take 写出的格式一致，保留原文件末尾有没有换行。"""
     return json.dumps(digest, ensure_ascii=False, indent=2) + ("\n" if raw.endswith("\n") else "")
@@ -811,11 +942,19 @@ def repo_slug():
     return m.group(1) if m else ""
 
 
-def review_inputs(date, publish):
-    """「审核与发布」表单的填法：判断只保存（文字已经在推送的 JSON 里了），发布与否按参数。"""
+# review.yml 的「视频」选项（tests 会核对两边一致）。只在发布时才有意义：出片在发布之后另起工作流跑。
+VIDEO_LABELS = {"不出视频": False, "发布后出视频（上传 YouTube，unlisted）": True}
+
+
+def review_inputs(date, publish, video=False):
+    """「审核与发布」表单的填法：判断只保存（文字已经在推送的 JSON 里了），发布与否按参数；
+    video=True 且发布时，再让工作流在发布后出新闻视频。"""
     take_label = next(k for k, v in ACTION_LABELS.items() if v == "save")
     publish_label = next(k for k, v in PUBLISH_LABELS.items() if v == ("publish" if publish else "keep"))
-    return {"take_action": take_label, "publish": publish_label, "date": date}
+    inputs = {"take_action": take_label, "publish": publish_label, "date": date}
+    if video and publish:                 # 不出视频时不传这个输入，走表单默认「不出视频」
+        inputs["video"] = next(k for k, v in VIDEO_LABELS.items() if v is True)
+    return inputs
 
 
 def actions_url(workflow=WORKFLOW_FILE):
@@ -833,13 +972,13 @@ def gh_ready(runner=subprocess.run):
         return False
 
 
-def trigger_review(date, publish, runner=subprocess.run):
+def trigger_review(date, publish, runner=subprocess.run, video=False):
     """用 gh 触发 review.yml。返回 (ok, 给作者看的话)。"""
     cmd = ["gh", "workflow", "run", WORKFLOW_FILE, "--ref", BRANCH]
     slug = repo_slug()
     if slug:
         cmd += ["-R", slug]
-    for k, v in review_inputs(date, publish).items():
+    for k, v in review_inputs(date, publish, video).items():
         cmd += ["-f", f"{k}={v}"]          # -f = 原样字符串（-F 会把 @ 开头的值当文件读）
     try:
         r = runner(cmd, capture_output=True, timeout=60, cwd=repo())
@@ -938,8 +1077,8 @@ def _landed(commit):
         return False
 
 
-def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
-    """把本机草稿推到 main，再触发工作流重建（publish=True 时同时发布这一期）。
+def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None, video=False):
+    """把本机草稿推到 main，再触发工作流重建（publish=True 时同时发布这一期；video=True 再在发布后出新闻视频）。
 
     expect_blob：作者在页面上看到、预览过的那个线上版本（/api/issue 给的 blob）。取到最新后发现这一期
     已经不是那个版本 → 拒绝：不能把作者没看过的内容连同他的改动一起发出去。
@@ -994,7 +1133,8 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
     if not commit and not publish and not already:
         result["message"] = "没有要推送的改动。"
         return result
-    ok, msg = (trigger or trigger_review)(date, publish)
+    # video 只在要出片时才作为关键字传入：老的 trigger 桩 / 调用方不认识这个参数也不受影响
+    ok, msg = (trigger or trigger_review)(date, publish, **({"video": True} if (video and publish) else {}))
     result["triggered"] = ok
     head = (f"已把 {len(entries)} 处改动推到 {BRANCH}。" if commit
             else "这些改动线上已经有了，没有再推一次。" if already else "")

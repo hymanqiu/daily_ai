@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+一手 AI 日报 · 新闻视频分镜表（digest → data/video_<date>.json）
+══════════════════════════════════════════════════════════════════════════
+视频流水线的第一步。把当天的 digest 交给模型，按 prompts/build-shotlist.md 写成一张分镜表：
+15~20 个镜头，每个镜头有自己的旁白和画面类型（来源截图 / 数字卡 / 引语卡 / 章节卡 / 判断卡），
+讲 2~4 件事，旁白总量 1200~2200 字（3~5 分钟）。之后：
+  capture_shots.py   按镜头抓来源截图 / 渲染卡片
+  build_video_audio  按镜头配音，拿每镜时长与逐句时间轴
+  build_news_video   ffmpeg 合成
+
+本脚本做三件事：
+  1. 组 prompt（digest 精简版 + 作者判断 + 安全约束），调模型；
+  2. **校验与修正**模型输出——这是「不编造」的最后一道闸：
+       - 每件事的 url 必须是 digest 里真实存在的条目 url，否则丢掉；
+       - number 卡的数字必须出现在该条的标题/摘要里，否则降级成截图镜头；
+       - quote 卡的引语必须逐字出自该条摘要，否则降级成截图镜头；
+       - take 镜头的旁白必须逐字包含作者判断，不含就替换成判断原文；
+       - 篇幅越界、结构不对（没有 take/hook 开场、没有 outro、某件事没有截图镜头）→ 整篇打回，重试一次。
+  3. 给每个镜头生成朗读版 tts_text（缩写拆字母：API → A P I），字幕仍用原文。
+
+审核门控：作者判断未 approved 时也会生成（用草稿），但文件里 take_approved=false，
+下游合成脚本据此拒绝出片；发布时若判断有改动需重跑本脚本。
+
+用法：
+  python scripts/build_shotlist.py data/digest_2026-10-07.json              # → data/video_2026-10-07.json
+  python scripts/build_shotlist.py data/digest_...json --out /tmp/v.json
+  python scripts/build_shotlist.py data/digest_...json --dry-run             # 只打印 prompt
+  python scripts/build_shotlist.py data/digest_...json --from-json out.json  # 校验一份现成的模型输出，不调模型
+环境变量：OPENAI_API_KEY、OPENAI_MODEL（默认 gpt-6.1-sol）、SHOTLIST_TIMEOUT（默认 300 秒）。
+"""
+
+import os
+import re
+import sys
+import json
+import argparse
+import datetime
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from brand import PRODUCT_ZH  # noqa: E402
+from digest_take import approved_take, draft_take, is_approved  # noqa: E402
+from pipeline_v2 import GUARD, extract_json  # noqa: E402
+
+PROMPTS = os.path.join(ROOT, "prompts")
+DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
+MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6.1-sol"
+TIMEOUT = float(os.environ.get("SHOTLIST_TIMEOUT") or "300")
+MAX_TOKENS = int(os.environ.get("SHOTLIST_MAX_TOKENS") or "8000")
+
+KINDS = ("take", "hook", "chapter", "screenshot", "number", "quote", "outro")
+STORY_KINDS = ("chapter", "screenshot", "number", "quote")
+MIN_STORIES, MAX_STORIES = 2, 4
+SHOT_MIN, SHOT_MAX = 30, 120          # 单镜旁白字数（中文字 + 单词）
+TOTAL_MIN, TOTAL_MAX = 1200, 2200     # 全片旁白字数
+SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
+QUOTE_MAX = 60
+LABEL_MAX = 14
+CLOSING = f"以上就是今天的{PRODUCT_ZH}，我们明天见。"
+
+TAG_RE = re.compile(r"<[^>]+>")
+# 流程说明 / 免责句。「不构成」只拦「不构成投资建议」这类，别误伤「不构成威胁」这种正常表述。
+PROCESS_RE = re.compile(r"素材(没有|未)|不能据此|仅据(简介|标题)|不构成(投资|建议|任何)|未取得字幕|据此推断")
+ACRONYM_RE = re.compile(r"(?<![A-Za-z])([A-Z]{2,6})(?![a-z])")
+# 这些照常念，不拆字母（拆了反而怪）
+ACRONYM_KEEP = {"OK", "CEO", "CTO", "GPU", "CPU", "NASA", "ASCII"}
+
+
+# ─────────────────────────────────────────────────────────
+# 文本工具
+# ─────────────────────────────────────────────────────────
+def plain(s):
+    return " ".join(TAG_RE.sub("", str(s or "")).split())
+
+
+def narration_len(s):
+    """旁白长度：一个中文字记 1，一个英文单词 / 数字串记 1，标点和空白不计。"""
+    s = s or ""
+    cjk = len(re.findall(r"[㐀-鿿]", s))
+    words = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9.\-]*", s))
+    return cjk + words
+
+
+def tts_text(s):
+    """朗读版：大写缩写拆成字母（API → A P I），其余照旧。字幕仍用原文。"""
+    def rep(m):
+        a = m.group(1)
+        return a if a in ACRONYM_KEEP else " ".join(a)
+    return ACRONYM_RE.sub(rep, s or "")
+
+
+def _norm(s):
+    return re.sub(r"[\s　]+", "", plain(s)).replace("“", "\"").replace("”", "\"").replace("’", "'").replace("‘", "'")
+
+
+# ─────────────────────────────────────────────────────────
+# 输入：digest 精简版 + prompt
+# ─────────────────────────────────────────────────────────
+def load_prompt():
+    with open(os.path.join(PROMPTS, "build-shotlist.md"), encoding="utf-8") as f:
+        return f.read().replace("{{PRODUCT}}", PRODUCT_ZH)
+
+
+def story_pool(digest):
+    """digest 里所有带 url 的条目 → {url: {title, summary, source, theme, analysis}}。校验与 prompt 共用。"""
+    pool = {}
+    for t in digest.get("themes") or []:
+        for it in t.get("items") or []:
+            url = (it.get("url") or "").strip()
+            if not url.startswith(("http://", "https://")) or url in pool:
+                continue
+            pool[url] = {"title": plain(it.get("title")), "summary": plain(it.get("summary")),
+                         "source": plain(it.get("source")), "tag": plain(it.get("tag")),
+                         "theme": plain(t.get("title")), "analysis": plain(t.get("analysis"))}
+    return pool
+
+
+def slim_digest(digest):
+    themes = []
+    for t in digest.get("themes") or []:
+        items = [{"title": plain(it.get("title")), "summary": plain(it.get("summary")),
+                  "source": plain(it.get("source")), "url": (it.get("url") or "").strip()}
+                 for it in (t.get("items") or []) if (it.get("url") or "").strip()]
+        if items:
+            themes.append({"title": plain(t.get("title")), "lead": plain(t.get("lead")),
+                           "analysis": plain(t.get("analysis")), "items": items})
+    return {"date": digest.get("date"), "headline": plain(digest.get("headline")),
+            "tldr": plain(digest.get("tldr")), "themes": themes,
+            "keywords": [plain(k.get("term")) for k in (digest.get("keywords") or []) if isinstance(k, dict)],
+            "watchlist": [plain(w) for w in (digest.get("watchlist") or [])]}
+
+
+def take_text(digest):
+    return approved_take(digest) or draft_take(digest)
+
+
+def build_prompt(digest, feedback=""):
+    take = take_text(digest)
+    fb = f"\n\n上一版输出被打回，原因：{feedback}\n请修正后重新输出完整 JSON。" if feedback else ""
+    return (f"{load_prompt()}\n\n{GUARD}========\n今天日期：{digest.get('date')}\n"
+            f"<take>\n{take}\n</take>\n\n"
+            f"<digest>\n{json.dumps(slim_digest(digest), ensure_ascii=False, indent=1)}\n</digest>{fb}")
+
+
+# ─────────────────────────────────────────────────────────
+# 校验与修正
+# ─────────────────────────────────────────────────────────
+class ShotlistError(ValueError):
+    """整篇打回（结构或篇幅问题），调用方可带着错误信息重试一次。"""
+
+
+def validate(obj, digest):
+    """模型输出 → 规范化分镜表。能修的修（记 warnings），修不了的抛 ShotlistError。"""
+    if not isinstance(obj, dict):
+        raise ShotlistError("输出不是 JSON 对象")
+    pool = story_pool(digest)
+    take = take_text(digest)
+    warnings = []
+
+    # 1) stories：url 必须真实存在；去重；数量 2~4
+    stories, seen = {}, set()
+    for s in obj.get("stories") or []:
+        if not isinstance(s, dict):
+            continue
+        sid, url = str(s.get("id") or "").strip(), str(s.get("url") or "").strip()
+        if not sid or url not in pool:
+            warnings.append(f"story {sid or '?'} 的 url 不在 digest 里，丢弃：{url[:80]}")
+            continue
+        if url in seen:
+            warnings.append(f"story {sid} 与前面重复，丢弃")
+            continue
+        seen.add(url)
+        stories[sid] = {"id": sid, "url": url, "title": pool[url]["title"], "source": pool[url]["source"],
+                        "theme": pool[url]["theme"], "why": plain(s.get("why"))}
+    if len(stories) < MIN_STORIES:
+        raise ShotlistError(f"有效的 stories 只有 {len(stories)} 件（url 必须原样取自 digest），至少要 {MIN_STORIES} 件")
+    if len(stories) > MAX_STORIES:
+        drop = list(stories)[MAX_STORIES:]
+        for d in drop:
+            stories.pop(d)
+        warnings.append(f"stories 超过 {MAX_STORIES} 件，只保留前 {MAX_STORIES} 件")
+
+    # 2) shots：逐个规范化
+    shots = []
+    for raw in obj.get("shots") or []:
+        if not isinstance(raw, dict):
+            continue
+        kind = str(raw.get("kind") or "").strip().lower()
+        nar = plain(raw.get("narration"))
+        if kind not in KINDS:
+            warnings.append(f"未知镜头类型 {kind!r}，丢弃")
+            continue
+        if not nar:
+            warnings.append(f"{kind} 镜头没有旁白，丢弃")
+            continue
+        if PROCESS_RE.search(nar):
+            raise ShotlistError(f"旁白出现流程说明/免责句：「{nar[:40]}…」")
+        shot = {"kind": kind, "narration": nar}
+        if kind in STORY_KINDS:
+            sid = str(raw.get("story") or "").strip()
+            if sid not in stories:
+                warnings.append(f"{kind} 镜头指向不存在的 story {sid!r}，丢弃")
+                continue
+            shot["story"] = sid
+            info = pool[stories[sid]["url"]]
+            if kind == "chapter":
+                label = plain(raw.get("label")) or info["title"]
+                shot["label"] = label[:LABEL_MAX] if len(label) > LABEL_MAX else label
+            elif kind == "number":
+                num = plain(raw.get("number"))
+                hay = info["title"] + info["summary"]
+                if not num or num.replace(",", "") not in hay.replace(",", ""):
+                    warnings.append(f"number 卡的数字 {num!r} 不在该条原文里 → 降级为截图")
+                    shot["kind"] = "screenshot"
+                else:
+                    shot["number"] = num
+                    shot["label"] = plain(raw.get("label"))[:40]
+            elif kind == "quote":
+                q = plain(raw.get("quote")).strip("“”\"'「」 ")
+                if not q or len(q) > QUOTE_MAX or _norm(q) not in _norm(info["summary"]):
+                    warnings.append(f"quote 卡的引语不是摘要原句或过长 → 降级为截图：{q[:30]!r}")
+                    shot["kind"] = "screenshot"
+                else:
+                    shot["quote"] = q
+        elif kind == "take":
+            if not take:
+                warnings.append("没有作者判断却出现 take 镜头 → 改为 hook")
+                shot["kind"] = "hook"
+            elif _norm(take) not in _norm(nar):
+                warnings.append("take 镜头没有逐字包含作者判断 → 旁白替换为判断原文")
+                shot["narration"] = take
+        shots.append(shot)
+
+    if not shots:
+        raise ShotlistError("没有任何有效镜头")
+
+    # 3) 结构：开场、收尾、每件事至少一个截图、相邻镜头类型不同
+    if shots[0]["kind"] not in ("take", "hook"):
+        raise ShotlistError(f"第 1 镜必须是 take（有判断时）或 hook，现在是 {shots[0]['kind']}")
+    if take and shots[0]["kind"] != "take":
+        raise ShotlistError("有作者判断时第 1 镜必须是 take")
+    if shots[-1]["kind"] != "outro":
+        raise ShotlistError("最后一镜必须是 outro")
+    if not shots[-1]["narration"].endswith(CLOSING):
+        # 模型常把结束语写得差一两个字（「明天见！」「一手AI日报」）：从「以上就是」起整句换成标准结束语，
+        # 而不是在后面再接一句，否则会念两遍。
+        nar = shots[-1]["narration"]
+        cut = nar.rfind("以上就是")
+        head = nar[:cut] if cut > 0 else nar.rstrip("。！!") + "。"
+        shots[-1]["narration"] = head + CLOSING
+        warnings.append("outro 没有以固定结束语收尾，已改成标准结束语")
+    used = {s["story"] for s in shots if s.get("story")}
+    for sid in list(stories):
+        if sid not in used:
+            warnings.append(f"story {sid} 没有任何镜头，丢弃")
+            stories.pop(sid)
+    if len(stories) < MIN_STORIES:
+        raise ShotlistError("有镜头的事件不足 2 件")
+    for sid in stories:
+        if not any(s["kind"] == "screenshot" and s.get("story") == sid for s in shots):
+            raise ShotlistError(f"story {sid} 没有 screenshot 镜头（每件事至少一个，否则没画面可抓）")
+    merged = []
+    for s in shots:
+        if merged and merged[-1]["kind"] == s["kind"] and s["kind"] != "screenshot":
+            warnings.append(f"相邻两镜都是 {s['kind']}，合并旁白")
+            merged[-1]["narration"] += s["narration"]
+        else:
+            merged.append(s)
+    shots = merged
+
+    # 4) 篇幅
+    total = 0
+    for s in shots:
+        n = narration_len(s["narration"])
+        total += n
+        if n > SHOT_HARD_MAX:
+            raise ShotlistError(f"{s['kind']} 镜头旁白 {n} 字，超过 {SHOT_HARD_MAX}：「{s['narration'][:30]}…」")
+        if n < SHOT_MIN or n > SHOT_MAX:
+            warnings.append(f"{s['kind']} 镜头旁白 {n} 字，建议 {SHOT_MIN}~{SHOT_MAX}")
+    if total < TOTAL_MIN or total > TOTAL_MAX:
+        raise ShotlistError(f"旁白总量 {total} 字，要求 {TOTAL_MIN}~{TOTAL_MAX}")
+
+    # 5) 编号 + 朗读版
+    for i, s in enumerate(shots, 1):
+        s["id"] = i
+        s["tts_text"] = tts_text(s["narration"])
+
+    return {
+        "version": 1,
+        "date": digest.get("date"),
+        "edition": digest.get("edition", ""),
+        "headline": plain(digest.get("headline")),
+        "take": take,
+        "take_approved": is_approved(digest),
+        "stories": list(stories.values()),
+        "shots": shots,
+        "narration_chars": total,
+        "warnings": warnings,
+    }
+
+
+# ─────────────────────────────────────────────────────────
+# 模型调用
+# ─────────────────────────────────────────────────────────
+def call_llm(prompt, label="shotlist"):
+    from openai import OpenAI
+    client = OpenAI(timeout=TIMEOUT, max_retries=1)
+    resp = client.responses.create(model=MODEL, input=prompt, max_output_tokens=MAX_TOKENS)
+    u = getattr(resp, "usage", None)
+    if u:
+        print(f"  [token] {label}: 输入 {u.input_tokens} + 输出 {u.output_tokens}", file=sys.stderr)
+    return (resp.output_text or "").strip()
+
+
+def generate(digest, llm=None, retries=1):
+    """调模型 → 校验；打回时把原因喂回去再试 retries 次。返回分镜表 dict。"""
+    llm = llm or call_llm
+    feedback = ""
+    for attempt in range(retries + 1):
+        raw = llm(build_prompt(digest, feedback), label="shotlist" if not attempt else f"shotlist-retry{attempt}")
+        try:
+            return validate(extract_json(raw), digest)
+        except (ShotlistError, ValueError, json.JSONDecodeError) as e:
+            feedback = str(e)
+            print(f"  分镜表打回（第 {attempt + 1} 次）：{feedback}", file=sys.stderr)
+    raise ShotlistError(f"分镜表 {retries + 1} 次都不合格：{feedback}")
+
+
+def default_out(digest):
+    slug = digest.get("date", "") + (f"_{digest['edition']}" if digest.get("edition") else "")
+    return os.path.join(DATA, f"video_{slug}.json")
+
+
+def _gh_output(**kv):
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            for k, v in kv.items():
+                f.write(f"{k}={v}\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="把 digest 写成新闻视频分镜表")
+    ap.add_argument("digest_path", nargs="?", help="data/digest_<date>.json；不给就按 --date 找（留空 = 最新一期）")
+    ap.add_argument("--date", default="", help="YYYY-MM-DD；与 digest_path 二选一")
+    ap.add_argument("--out", help="输出路径（默认 data/video_<date>.json）")
+    ap.add_argument("--dry-run", action="store_true", help="只打印 prompt，不调模型")
+    ap.add_argument("--from-json", help="不调模型，校验这份现成的模型输出")
+    ap.add_argument("--require-published", action="store_true",
+                    help="这一期不是已发布状态就干净跳过（exit 0、GITHUB_OUTPUT shotlist_ok=0）——CI 用")
+    args = ap.parse_args()
+
+    if args.digest_path:
+        digest_path = args.digest_path
+    else:
+        from set_take import TakeError, resolve_digest
+        try:
+            digest_path = resolve_digest(DATA, args.date)
+        except TakeError as e:
+            print(f"错误：{e}", file=sys.stderr)
+            _gh_output(shotlist_ok="0")
+            sys.exit(1)
+    with open(digest_path, encoding="utf-8") as f:
+        digest = json.load(f)
+    if args.require_published:
+        from issue_status import STATUS_PUBLISHED, status_of
+        if status_of(digest) != STATUS_PUBLISHED:
+            print(f"跳过：{digest.get('date')} 这一期还是草稿，没发布不出视频。")
+            _gh_output(shotlist_ok="0", date=str(digest.get("date") or ""))
+            return
+    if args.dry_run:
+        print(build_prompt(digest))
+        return
+    if args.from_json:
+        with open(args.from_json, encoding="utf-8") as f:
+            sl = validate(extract_json(f.read()), digest)
+    else:
+        sl = generate(digest)
+    sl["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    out = args.out or default_out(digest)
+    os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(sl, f, ensure_ascii=False, indent=2)
+    kinds = [s["kind"] for s in sl["shots"]]
+    print(f"分镜表 ✓ {len(sl['stories'])} 件事 · {len(kinds)} 镜 · 旁白 {sl['narration_chars']} 字 · "
+          f"判断{'已审核' if sl['take_approved'] else '未审核（草稿）'} → {out}")
+    print("  镜头：" + " → ".join(kinds))
+    for w in sl["warnings"]:
+        print(f"  ⚠ {w}")
+    if not sl["take_approved"]:
+        print("  ⚠ 判断未审核：后面的合成步骤会拒绝出片（本机试片加 --allow-draft）")
+    _gh_output(shotlist_ok="1", video_json=out, date=str(digest.get("date") or ""))
+
+
+if __name__ == "__main__":
+    main()

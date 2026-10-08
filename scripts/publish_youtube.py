@@ -1,43 +1,53 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI内参日报 · YouTube 自动上传（视频版上线，免手动下载/上传）
+一手 AI 日报 · YouTube 上传（新闻视频第五步；news-video.yml 调用）
 ══════════════════════════════════════════════════════════════════════════
-吃下当天生成的视频 output/<slug>.mp4，用 YouTube Data API v3 自动上传到你的频道：
-  - 标题 / 简介 / 标签自动取自当期 digest（含来源说明 + 站点全文链接）
-  - 可见性由 YOUTUBE_PRIVACY 决定（public / unlisted / private，默认 public）
-  - 上传成功把视频 URL 写回 digest.youtube，供归档站 / 邮件引用
+吃下分镜表 data/video_<date>.json（第四步已写入 video.file），用 YouTube Data API v3 上传到你的频道：
+  - 标题：<headline>｜一手 AI 日报 10月7日（品牌名取自 scripts/brand.py，不写死）
+  - 简介：作者判断 → 章节时间戳（每件事的章节卡起点）→ 本期来源链接 → 全文链接 → 说明
+  - 标签：品牌 + 当期事件标题里的公司名等
+  - 可见性 YOUTUBE_PRIVACY，**默认 unlisted**（看过再手动公开）；按 YouTube 规则声明「含合成声音」
+    （status.containsSyntheticMedia = true：旁白是 TTS）。
+  - 上传成功把 {id, url, privacy} 写回分镜表 video.youtube 和 digest.youtube。
 
-诚实边界：没配 YouTube 凭证 / 找不到 mp4 → 打印指引并优雅退出(exit 0)，绝不阻断日报与邮件。
-上传是对外公开动作：默认 public 即直接发布；要先审再发就把 YOUTUBE_PRIVACY 设成 unlisted/private。
+诚实边界：没配凭证 / 找不到 mp4 → 打印指引并以 0 退出，绝不阻断发布；上传失败也只告警。
+兼容：也可以直接给 digest 路径（老用法），此时 mp4 按 output/video/<date>/<date>.mp4 找。
 
-两种用法：
+用法：
   1) 一次性本地授权（拿 refresh token）：
        YOUTUBE_CLIENT_ID=… YOUTUBE_CLIENT_SECRET=… python scripts/publish_youtube.py --auth
-     浏览器弹出 → 选频道账号 → 同意 → 终端打印 refresh token，存成 GitHub Secret YOUTUBE_REFRESH_TOKEN。
-  2) 上传（CI 自动 / 本地手动）：
-       需 YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN；视频在 output/<slug>.mp4。
-       python scripts/publish_youtube.py data/digest_2026-06-23.json
+  2) 上传：
+       python scripts/publish_youtube.py data/video_2026-10-07.json
 依赖：google-api-python-client / google-auth / google-auth-oauthlib（见 requirements.txt）。
 """
 
 import os
+import re
 import sys
 import json
 import argparse
-import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUTPUT_DIR = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
+sys.path.insert(0, HERE)
+from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH  # noqa: E402
+from safe_url import safe_url  # noqa: E402
+
+OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
+DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 TOKEN_URI = "https://oauth2.googleapis.com/token"
-
-DISCLAIMER = "本视频由公开信息源自动梳理、改写，仅作资讯分享；详情以各条目原文为准。"
-PRIVACY = (os.environ.get("YOUTUBE_PRIVACY") or "public").strip().lower()
+PRIVACY = (os.environ.get("YOUTUBE_PRIVACY") or "unlisted").strip().lower()
+if PRIVACY not in ("public", "unlisted", "private"):
+    PRIVACY = "unlisted"
 CATEGORY_ID = os.environ.get("YOUTUBE_CATEGORY_ID") or "28"   # 28 = Science & Technology
-DEFAULT_TAGS = ["AI", "人工智能", "大模型", "AI日报", "AI内参", "科技", "OpenAI", "Claude", "NeuronX"]
+NOTE = "画面均来自新闻来源页面的真实截图，旁白为合成声音；每条消息的原始链接见上。"
+BASE_TAGS = ["AI", "人工智能", "大模型", "AI日报", "AI新闻", BRAND_ZH, PRODUCT_ZH]
+# 公司 / 产品名当标签。不用 \b：中文标题里「OpenAI公开」没有词界，\b 会漏掉
+TAG_RE = re.compile(r"(?<![A-Za-z])(OpenAI|Anthropic|Claude|Google|Gemini|DeepMind|Mistral|Meta|Llama|Nvidia|Microsoft|Apple|xAI|Grok|"
+                    r"DeepSeek|Qwen|阿里|字节|腾讯|百度|Hugging Face|GitHub|Cursor|Perplexity)(?![A-Za-z])", re.I)
 
 
 # ─────────────────────────────────────────────────────────
@@ -48,8 +58,7 @@ def run_auth():
     csec = os.environ.get("YOUTUBE_CLIENT_SECRET")
     if not (cid and csec):
         print("请先设环境变量 YOUTUBE_CLIENT_ID 和 YOUTUBE_CLIENT_SECRET 再跑 --auth。", file=sys.stderr)
-        print("（来自 Google Cloud → API 和服务 → 凭据 → OAuth 客户端 ID，类型选「桌面应用」。）",
-              file=sys.stderr)
+        print("（来自 Google Cloud → API 和服务 → 凭据 → OAuth 客户端 ID，类型选「桌面应用」。）", file=sys.stderr)
         sys.exit(1)
     try:
         from google_auth_oauthlib.flow import InstalledAppFlow
@@ -72,52 +81,88 @@ def run_auth():
 
 
 # ─────────────────────────────────────────────────────────
-# 上传
+# 元数据
 # ─────────────────────────────────────────────────────────
 def plain(text):
-    import re
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", str(text or ""))).strip()
 
 
-def build_metadata(digest):
-    """从 digest 拼 YouTube 标题、简介、标签（都做长度上限保护）。"""
-    date_iso = digest.get("date", "")
+def _ts(sec):
+    sec = int(round(max(sec or 0, 0)))
+    return f"{sec // 60:02d}:{sec % 60:02d}"
+
+
+def _clean(s, limit):
+    """YouTube 不允许标题 / 简介里出现尖括号；顺手做长度上限。"""
+    return str(s or "").replace("<", "（").replace(">", "）")[:limit]
+
+
+def build_metadata(digest, video=None):
+    """(title, description, tags)。video 是分镜表（可为 None，老用法只有 digest）。"""
+    video = video or {}
+    date_iso = digest.get("date") or video.get("date") or ""
     try:
         y, m, d = date_iso.split("-")
         date_disp = f"{int(m)}月{int(d)}日"
     except ValueError:
         date_disp = date_iso
+    headline = plain(video.get("headline") or digest.get("headline") or "今日 AI")
+    title = _clean(f"{headline}｜{PRODUCT_ZH} {date_disp}", 100)
 
-    headline = plain(digest.get("headline") or "AI 今日要闻")
-    title = f"{headline}｜AI内参日报 · 深度解读 {date_disp}"
-    title = title.replace("<", "（").replace(">", "）")[:100]   # YouTube 标题上限 100
+    parts = []
+    take = plain(video.get("take") if video.get("take_approved") else "")
+    if take:
+        parts.append(f"我的判断：{take}")
+    tldr = plain(digest.get("tldr"))
+    if tldr and not take:
+        parts.append(tldr)
 
-    tldr = plain(digest.get("tldr") or "")
-    permalink = ""
+    # 章节：片头偏移 + 每个章节卡的起点；YouTube 章节要求第一条是 00:00，且至少 3 条
+    intro = float((video.get("video") or {}).get("intro_sec") or 0)
+    chapters = []
+    for s in video.get("shots") or []:
+        if s.get("kind") == "chapter" and s.get("start") is not None and s.get("label"):
+            chapters.append((intro + float(s["start"]), plain(s["label"])))
+    if chapters:
+        lines = ["00:00 开场"] + [f"{_ts(t)} {label}" for t, label in chapters]
+        if video.get("shots") and video["shots"][-1].get("kind") == "outro" and video["shots"][-1].get("start") is not None:
+            lines.append(f"{_ts(intro + float(video['shots'][-1]['start']))} 明天看什么")
+        if len(lines) >= 3:
+            parts.append("章节：\n" + "\n".join(lines))
+
+    links = []
+    for st in video.get("stories") or []:
+        u = safe_url(st.get("url"))
+        if u:
+            links.append(f"· {plain(st.get('title'))}：{u}")
+    if links:
+        parts.append("本期来源：\n" + "\n".join(links))
+
     slug = date_iso + (f"_{digest.get('edition')}" if digest.get("edition") else "")
     base = (os.environ.get("SITE_BASE_URL") or "").rstrip("/")
-    if base:
-        permalink = f"{base}/digests/digest_{slug}.html"
-
-    parts = [tldr] if tldr else []
-    # 各专题标题列一下，方便观众/算法理解内容
-    themes = [plain(t.get("title")) for t in digest.get("themes", []) if t.get("title")]
-    if themes:
-        parts.append("本期专题：" + " · ".join(themes))
-    if permalink:
-        parts.append(f"📄 完整图文与原始链接：{permalink}")
-    parts.append(DISCLAIMER)
-    description = "\n\n".join(parts).replace("<", "（").replace(">", "）")[:4900]   # 简介上限 5000
+    if base and date_iso:
+        parts.append(f"📄 完整图文与全部原始链接：{base}/digests/digest_{slug}.html")
+    parts.append(f"{BRAND_ZH} · {PRODUCT_ZH}：{TAGLINE_ZH}。{NOTE}")
+    description = _clean("\n\n".join(parts), 4900)
 
     tags, total = [], 0
-    for t in DEFAULT_TAGS:                       # 标签总长上限 500，逐个累加
-        if total + len(t) + 1 > 480:
+    names = []
+    for st in video.get("stories") or []:
+        for m in TAG_RE.findall(plain(st.get("title"))):
+            if m not in names:
+                names.append(m)
+    for t in BASE_TAGS + names:
+        if total + len(t) + 1 > 480:        # 标签总长上限 500
             break
-        tags.append(t)
-        total += len(t) + 1
+        if t and t not in tags:
+            tags.append(t)
+            total += len(t) + 1
     return title, description, tags
 
 
+# ─────────────────────────────────────────────────────────
+# 上传
+# ─────────────────────────────────────────────────────────
 def get_credentials():
     cid = os.environ.get("YOUTUBE_CLIENT_ID")
     csec = os.environ.get("YOUTUBE_CLIENT_SECRET")
@@ -128,27 +173,30 @@ def get_credentials():
     from google.auth.transport.requests import Request
     creds = Credentials(None, refresh_token=rt, client_id=cid, client_secret=csec,
                         token_uri=TOKEN_URI, scopes=SCOPES)
-    creds.refresh(Request())                     # 用 refresh token 换 access token（也校验凭证有效）
+    creds.refresh(Request())
     return creds
 
 
+def request_body(title, description, tags):
+    return {
+        "snippet": {"title": title, "description": description, "tags": tags, "categoryId": CATEGORY_ID,
+                    "defaultLanguage": "zh-Hans", "defaultAudioLanguage": "zh-Hans"},
+        # containsSyntheticMedia：旁白是合成声音（YouTube 要求对仿真的 AI 生成内容做标注）
+        "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
+    }
+
+
 def upload(mp4_path, title, description, tags):
-    creds = get_credentials()          # 先查密钥：没配就干净跳过，不触碰 google 库
+    creds = get_credentials()
     if creds is None:
         print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
-              "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）",
-              file=sys.stderr)
+              "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
         return None
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
     youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
-    body = {
-        "snippet": {"title": title, "description": description,
-                    "tags": tags, "categoryId": CATEGORY_ID},
-        "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": False},
-    }
     media = MediaFileUpload(mp4_path, mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
-    req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    req = youtube.videos().insert(part="snippet,status", body=request_body(title, description, tags), media_body=media)
     resp = None
     while resp is None:
         status, resp = req.next_chunk()
@@ -157,53 +205,72 @@ def upload(mp4_path, title, description, tags):
     return resp.get("id")
 
 
-def main():
-    ap = argparse.ArgumentParser(description="把当天的视频自动上传到 YouTube")
-    ap.add_argument("digest_path", nargs="?", help="data/digest_<date>.json")
-    ap.add_argument("--auth", action="store_true", help="一次性本地授权，打印 refresh token")
-    args = ap.parse_args()
+def load_inputs(path):
+    """给的是分镜表还是 digest？返回 (video 或 None, digest, mp4_path, video_path, digest_path)。"""
+    with open(path, encoding="utf-8") as f:
+        obj = json.load(f)
+    if "shots" in obj:
+        video, video_path = obj, path
+        date_iso = obj.get("date", "")
+        digest_path = os.path.join(DATA, f"digest_{date_iso}.json")
+        digest = json.load(open(digest_path, encoding="utf-8")) if os.path.exists(digest_path) else {"date": date_iso}
+        rel = (obj.get("video") or {}).get("file") or ""
+        mp4 = os.path.join(ROOT, rel) if rel and not os.path.isabs(rel) else rel
+    else:
+        video, video_path, digest, digest_path = None, "", obj, path
+        date_iso = obj.get("date", "")
+        slug = date_iso + (f"_{obj.get('edition')}" if obj.get("edition") else "")
+        mp4 = os.path.join(OUTPUT_BASE, "video", slug, f"{slug}.mp4")
+    return video, digest, mp4, video_path, digest_path
 
+
+def main():
+    ap = argparse.ArgumentParser(description="把新闻视频上传到 YouTube")
+    ap.add_argument("path", nargs="?", help="data/video_<date>.json（或 digest 路径）")
+    ap.add_argument("--auth", action="store_true", help="一次性本地授权，打印 refresh token")
+    ap.add_argument("--dry-run", action="store_true", help="只打印标题 / 简介 / 标签，不上传")
+    args = ap.parse_args()
     if args.auth:
         run_auth()
         return
-
-    digest_path = args.digest_path or os.environ.get("DIGEST_PATH") or ""
-    if not (digest_path and os.path.exists(digest_path)):
-        print(f"提示：找不到 digest（{digest_path}），跳过 YouTube 上传。", file=sys.stderr)
+    path = args.path or os.environ.get("VIDEO_JSON") or ""
+    if not (path and os.path.exists(path)):
+        print(f"提示：找不到分镜表（{path}），跳过 YouTube 上传。", file=sys.stderr)
+        _gh_output(youtube_ok="0")
         return
-    with open(digest_path, encoding="utf-8") as f:
-        digest = json.load(f)
-
-    date_iso = digest.get("date") or datetime.date.today().isoformat()
-    slug = date_iso + (f"_{digest.get('edition')}" if digest.get("edition") else "")
-    mp4_path = os.path.join(OUTPUT_DIR, f"{slug}.mp4")
-    if not os.path.exists(mp4_path):
-        print(f"提示：找不到视频 {mp4_path}（视频未生成或非本次运行产物），跳过 YouTube 上传。",
-              file=sys.stderr)
+    video, digest, mp4, video_path, digest_path = load_inputs(path)
+    title, description, tags = build_metadata(digest, video)
+    print(f"准备上传：{mp4}\n  标题：{title}\n  可见性：{PRIVACY}\n  标签：{' '.join(tags)}")
+    if args.dry_run:
+        print("\n" + description)
         return
-
-    title, description, tags = build_metadata(digest)
-    print(f"准备上传：{mp4_path}\n  标题：{title}\n  可见性：{PRIVACY}")
+    if not (mp4 and os.path.exists(mp4)):
+        print(f"提示：找不到视频 {mp4}（第四步没出片），跳过 YouTube 上传。", file=sys.stderr)
+        _gh_output(youtube_ok="0")
+        return
     try:
-        video_id = upload(mp4_path, title, description, tags)
+        video_id = upload(mp4, title, description, tags)
     except Exception as e:
-        print(f"警告：YouTube 上传失败（{e}），不影响日报/邮件。", file=sys.stderr)
+        print(f"警告：YouTube 上传失败（{e}），不影响已发布的日报。", file=sys.stderr)
         video_id = None
-
     if not video_id:
         _gh_output(youtube_ok="0")
         return
-
     url = f"https://youtu.be/{video_id}"
     print(f"✅ 已上传 YouTube（{PRIVACY}）：{url}")
-
-    # 回写 digest，供归档站 / 邮件引用
-    digest["youtube"] = {"id": video_id, "url": url, "privacy": PRIVACY}
-    try:
-        with open(digest_path, "w", encoding="utf-8") as f:
-            json.dump(digest, f, ensure_ascii=False, indent=2)
-    except OSError:
-        pass
+    rec = {"id": video_id, "url": url, "privacy": PRIVACY}
+    for p, obj, key in ((video_path, video, "video"), (digest_path, digest, None)):
+        if not (p and obj):
+            continue
+        if key:
+            obj.setdefault(key, {})["youtube"] = rec
+        else:
+            obj["youtube"] = rec
+        try:
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(obj, f, ensure_ascii=False, indent=2)
+        except OSError:
+            pass
     _gh_output(youtube_ok="1", youtube_url=url, youtube_id=video_id)
 
 
