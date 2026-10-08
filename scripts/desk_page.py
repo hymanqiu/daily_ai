@@ -77,6 +77,15 @@ DESK_HTML = r"""<!doctype html>
   #vidv video { width: 100%; max-height: 420px; background: #000; border-radius: 8px; display: block; margin-top: 10px; }
   #vidv dl { display: grid; grid-template-columns: 6em 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
   #vidv dt { color: var(--muted); } #vidv dd { margin: 0; }
+  #vidv .shot { display: grid; grid-template-columns: 176px 1fr; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; }
+  #vidv .shot.gone { opacity: .45; }
+  #vidv .shot .thumb { width: 176px; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
+  #vidv .shot .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #vidv .shot .head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  #vidv .shot .kind { background: var(--line); color: var(--fg); border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+  #vidv .shot textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; line-height: 1.6; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; box-sizing: border-box; }
+  #vidv .shot textarea.changed { border-color: var(--accent); }
+  #vidv .shot .chars { font-size: 12px; color: var(--muted); } #vidv .shot .chars.over { color: var(--err); }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
   /* 吸顶：保存状态、阻塞推送的问题、分段目录。表单有十来屏，这些不能滚出视野 */
@@ -191,6 +200,7 @@ let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
 let VIEW = 'web';         // 右边显示：网页预览 / X thread / 小红书 / 视频
 let VIDEO = null, VBUSY = false, VMSG = '', VERR = '';   // 这期视频的状态（/api/video）、操作中、提示 / 错误
+let VSET = {}, VREM = [], vtimer = null, VSAVING = false;  // 分镜板：本页上改过的旁白（镜头号 → 文字）、删掉的镜头号、保存去抖
 let XIMG = null, XHS_BUSY = false, XERR = '';   // 小红书卡片图：{date, key, cards, warns}；出图中；出图失败的原因
 let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
 let XSTATE = {}, XRESULT = null, XBUSY = false;   // 这一期两种语言的 X 发帖记录 / 最近一次触发的结果 / 触发中
@@ -816,6 +826,7 @@ function renderVideo(){
     成片不进仓库，留在 Actions 产物里 30 天；点「下载到本机」后可以直接拖进微信 / 小红书 / X 发。</div>`];
   if (VERR) h.push(`<div class="box err" style="margin:0 0 12px">${esc(VERR)}</div>`);
   if (VMSG) h.push(`<div class="box" style="margin:0 0 12px">${esc(VMSG)}</div>`);
+  h.push(renderBoard(v.board));
   if (!v.exists || !v.rendered) {
     const why = [];
     if (STATUS === 'draft') why.push('这一期还没发布：先审核、发布，发布时勾「同时出视频」。');
@@ -847,6 +858,65 @@ function renderVideo(){
   }
   setHtml($('vidv'), h.join(''));
 }
+// 分镜板：每镜一段旁白（可改、可删），画面点「生成分镜画面」后出现；改动随「推送 / 发布」一起提交，CI 按改过的稿出片
+const KIND_ZH = {take: '判断', hook: '开场', chapter: '章节', screenshot: '截图', number: '数字', quote: '引语', outro: '收尾'};
+function renderBoard(b){
+  if (!b) return '';
+  if (!b.exists) {
+    return `<div class="tw"><div>这一期还没有分镜稿（每天出刊时会自动生成一版；也可以现在按当前内容生成）。</div>
+      <div class="row"><button class="btn" data-vact="regen" ${VBUSY ? 'disabled' : ''}>${VBUSY ? '生成中…（约 20 秒）' : '生成分镜'}</button></div></div>`;
+  }
+  const notes = [];
+  if (b.stale) notes.push('分镜是按旧内容写的（日报正文或判断之后改过）。可以照用，也可以「重新生成分镜」。');
+  if (!b.take_approved) notes.push('「我的判断」还没批准：发布时第一镜会自动换成你批准的那版原文。');
+  const h = [`<div class="tw"><div class="top" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      <b>分镜稿</b><span style="color:var(--muted);font-size:12px">${b.shots.length} 镜 · 旁白 ${b.narration_chars} 字（要求 ${b.total_min}~${b.total_max}）${b.changes ? ` · 本机改了 ${b.changes} 处，推送 / 发布时一起提交` : ''}</span>
+      <span class="grow" style="flex:1"></span>
+      <button class="btn small" data-vact="board" ${VBUSY ? 'disabled' : ''}>${b.board_images ? '重新生成画面' : '生成分镜画面（约 1 分钟）'}</button>
+      <button class="btn small" data-vact="regen" ${VBUSY ? 'disabled' : ''}>重新生成分镜</button>
+      ${b.changes ? `<button class="btn small danger" data-vact="vdiscard">丢弃分镜改动</button>` : ''}</div>
+    ${notes.length ? `<div class="box warn" style="margin:0 0 8px">${esc(notes.join('\n'))}</div>` : ''}
+    <div id="vErr">${(b.errors || []).length ? `<div class="box err" style="margin:0 0 8px">不合格，推送会被拒绝：\n${esc(b.errors.join('\n'))}</div>` : ''}</div>
+    <div class="ref">每镜 ${b.shot_min}~${b.shot_max} 字最合适；改旁白只改文字，画面类型和来源不变；「我的判断」那一镜的文字请在左边的判断栏里改。</div></div>`];
+  for (const s of b.shots) {
+    const gone = VREM.includes(s.id);
+    const text = s.id in VSET ? VSET[s.id] : s.narration;
+    h.push(`<div class="shot ${gone ? 'gone' : ''}" data-shot="${s.id}">
+      <div class="thumb">${s.image ? `<img src="/api/video/shot?date=${encodeURIComponent(DATE)}&name=${esc(s.image)}" alt="">` : esc(KIND_ZH[s.kind] || s.kind)}</div>
+      <div><div class="head"><span>${String(s.id).padStart(2, '0')}</span><span class="kind">${esc(KIND_ZH[s.kind] || s.kind)}</span>
+        ${s.story ? `<span>${esc(s.story)}</span>` : ''}${s.label ? `<span>· ${esc(s.label)}</span>` : ''}<span class="grow" style="flex:1"></span>
+        <span class="chars ${s.chars > b.shot_max ? 'over' : ''}">${s.chars} 字</span>
+        ${['take', 'outro', 'hook'].includes(s.kind) ? '' : `<button class="btn small" data-vdel="${s.id}">${gone ? '恢复' : '删掉这镜'}</button>`}</div>
+      <textarea data-vid="${s.id}" ${gone || s.kind === 'take' ? 'disabled' : ''} class="${s.id in VSET ? 'changed' : ''}">${esc(text)}</textarea></div></div>`);
+  }
+  return h.join('');
+}
+function scheduleBoard(){ clearTimeout(vtimer); vtimer = setTimeout(saveBoard, 600); }
+async function saveBoard(){
+  clearTimeout(vtimer); vtimer = null;
+  if (VSAVING) { scheduleBoard(); return; }
+  VSAVING = true;
+  try {
+    const j = await api('/api/video/draft', {date: DATE, set: VSET, remove: VREM});
+    if (!j.ok) { VERR = j.error; const e = $('vErr'); if (e) e.innerHTML = `<div class="box err" style="margin:0 0 8px">${esc(j.error)}</div>`; return; }
+    if (VIDEO) VIDEO.board = j.board;
+    VSET = {}; VREM = j.board.removed || [];   // 已存到后台；删除状态以后台为准
+    const e = $('vErr');
+    if (e) e.innerHTML = (j.board.errors || []).length ? `<div class="box err" style="margin:0 0 8px">不合格，推送会被拒绝：\n${esc(j.board.errors.join('\n'))}</div>` : '';
+    for (const s of j.board.shots) {
+      const c = document.querySelector(`#vidv .shot[data-shot="${s.id}"] .chars`);
+      if (c) { c.textContent = `${s.chars} 字`; c.classList.toggle('over', s.chars > j.board.shot_max); }
+    }
+  } catch (err) { VERR = '保存出错：' + err; }
+  finally { VSAVING = false; }
+}
+$('vidv').addEventListener('input', (e) => {
+  const t = e.target.closest('textarea[data-vid]');
+  if (!t) return;
+  VSET[+t.dataset.vid] = t.value; t.classList.add('changed');
+  scheduleBoard();
+});
+
 async function refreshVideo(){
   try { const j = await api('/api/video?date=' + encodeURIComponent(DATE)); if (j.ok) VIDEO = j; } catch (e) {}
   renderVideo();
@@ -870,7 +940,31 @@ $('vidv').addEventListener('click', async (e) => {
   } else if (act === 'reveal') {
     try { const j = await api('/api/video/reveal', {date: DATE}); if (!j.ok) { VERR = j.error; renderVideo(); } }
     catch (err) { VERR = '' + err; renderVideo(); }
+  } else if (act === 'regen') {
+    if (VIDEO && VIDEO.board && VIDEO.board.exists && !confirm('按现在的内容重新生成整份分镜？你改过的旁白会作废。')) return;
+    VBUSY = true; renderVideo();
+    try { const j = await api('/api/video/regenerate', {date: DATE}); if (j.ok) { VIDEO.board = j.board; VSET = {}; VREM = []; VMSG = '分镜已重新生成（还没推送）'; } else VERR = j.error; }
+    catch (err) { VERR = '生成出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'board') {
+    VBUSY = true; renderVideo();
+    try { await saveBoard(); const j = await api('/api/video/board', {date: DATE}); if (j.ok) VIDEO.board = j.board; else VERR = j.error; }
+    catch (err) { VERR = '抓画面出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'vdiscard') {
+    if (!confirm('丢弃这一期在本机的分镜改动？线上版本不受影响。')) return;
+    try { const j = await api('/api/video/discard', {date: DATE}); if (j.ok) { VIDEO.board = j.board; VSET = {}; VREM = []; } else VERR = j.error; }
+    catch (err) { VERR = '' + err; }
+    renderVideo();
   }
+});
+$('vidv').addEventListener('click', async (e) => {
+  const d = e.target.closest('[data-vdel]');
+  if (!d) return;
+  const id = +d.dataset.vdel;
+  VREM = VREM.includes(id) ? VREM.filter(x => x !== id) : [...VREM, id];
+  await saveBoard();
+  renderVideo();
 });
 
 // 把「中文改了、英文没改」的地方交给模型翻译，结果填进英文栏（算作你的改动，还没推送）
@@ -958,7 +1052,9 @@ async function loadIssue(date){
   if (!j.ok) { setState(j.error, 'err'); return; }
   const same = j.date === DATE, fa = same ? formAnchor() : null;
   DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; XSTATE = j.x_state || {}; XRESULT = XRESULT && XRESULT.date === DATE ? XRESULT : null; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
-  VIDEO = j.video || null; if (!same) { VMSG = ''; VERR = ''; } renderVideo();
+  VIDEO = j.video || null; if (!same) { VMSG = ''; VERR = ''; VSET = {}; }
+  VREM = (VIDEO && VIDEO.board && VIDEO.board.removed) || [];   // 删除状态以后台草稿为准
+  renderVideo();
   $('issue').value = DATE;
   render();
   if (same) restoreFormAnchor(fa); else { $('left').scrollTop = 0; window.scrollTo(0, 0); CUR = null; }

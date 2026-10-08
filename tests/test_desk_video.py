@@ -3,7 +3,7 @@
 全部离线：gh 用假执行器，线上分镜表用假 _blob。不联网、不需要密钥。
 """
 
-import os, sys, io, json, tempfile, subprocess
+import os, sys, io, json, copy, tempfile, subprocess
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
@@ -113,7 +113,81 @@ check("补做要确认框", "confirm(`给 ${DATE} 这一期（重新）出视频
 admin = io.open("scripts/admin.py", encoding="utf-8").read()
 check("后台路由齐全且 make 要 confirm", all(r in admin for r in ('"/api/video"', '"/api/video/file"', '"/api/video/download"', '"/api/video/make"', '"/api/video/reveal"'))
       and 'payload.get("confirm") != date' in admin.split('"/api/video/make"')[1][:400])
-check("/api/issue 带 video 状态", '"video": desk_issues.video_state(date)' in admin)
+check("/api/issue 带 video 状态和分镜板", '"video": dict(desk_issues.video_state(date)' in admin and "board=desk_issues.video_board(date" in admin)
+
+print("5. 分镜稿：线上分镜 + 本机改动 → 合并、校验、推送文件")
+import build_shotlist as BS
+DIG = json.load(io.open("data/digest_2026-10-07.json", encoding="utf-8"))
+DIG["my_take"] = {"zh": "我更关心验证。", "en": "x", "approved": True}
+pool = list(BS.story_pool(DIG)); U1, U2 = pool[0], pool[1]
+def para(n):
+    s = "这件事的关键在于验证而不是数量，模型生成得快不等于结果可用。"; return (s * (n // len(s) + 1))[:n]
+model_out = {"stories": [{"id": "s1", "url": U1, "why": "a"}, {"id": "s2", "url": U2, "why": "b"}],
+             "shots": [{"kind": "take", "narration": "我更关心验证。"}]
+             + [{"kind": "chapter", "story": "s1", "label": "第一件事", "narration": para(100)},
+                {"kind": "screenshot", "story": "s1", "narration": para(130)},
+                {"kind": "number", "story": "s1", "number": "722", "label": "篇", "narration": para(130)},
+                {"kind": "screenshot", "story": "s1", "narration": para(130)},
+                {"kind": "chapter", "story": "s2", "label": "第二件事", "narration": para(100)},
+                {"kind": "screenshot", "story": "s2", "narration": para(120)},
+                {"kind": "screenshot", "story": "s2", "narration": para(120)},
+                {"kind": "number", "story": "s2", "number": "12.9", "label": "万", "narration": para(120)},
+                {"kind": "screenshot", "story": "s2", "narration": para(120)},
+                {"kind": "screenshot", "story": "s1", "narration": para(115)},
+                {"kind": "number", "story": "s1", "number": "372", "label": "组", "narration": para(110)},
+                {"kind": "screenshot", "story": "s1", "narration": para(110)},
+                {"kind": "outro", "narration": "明天见。"}]}
+BASE_SL = BS.validate(model_out, DIG)
+blobs[f"data/video_{D}.json"] = BASE_SL
+DI.clear_video_draft(D)
+b = DI.video_board(D, DIG)
+check("有线上分镜 → 列出每镜、没改动、不旧", b["exists"] and len(b["shots"]) == len(BASE_SL["shots"]) and b["changes"] == 0 and not b["stale"] and not b["errors"])
+check("没分镜板画面时 image 为空", all(not s["image"] for s in b["shots"]))
+DI.update_video_draft(D, {"3": "改成这一句旁白。" + para(110), "2": BASE_SL["shots"][1]["narration"]}, [5])
+d = DI.load_video_draft(D)
+check("与线上相同的旁白不算改动；删镜记下来", list(d["set"]) == ["3"] and d["remove"] == [5])
+sl, errors, warns, changes = DI.video_merged(D, DIG)
+check("合并后：第 3 镜换文字、第 5 镜没了、编号沿用、改动数 2", sl["shots"][2]["narration"].startswith("改成这一句旁白。")
+      and 5 not in [s["id"] for s in sl["shots"]] and sl["shots"][4]["id"] == 6 and changes == 2 and not errors)
+b = DI.video_board(D, DIG)
+check("分镜板：删掉的也列出并标 removed、改过的标 changed", any(s["id"] == 5 and s["removed"] for s in b["shots"]) and any(s["id"] == 3 and s["changed"] for s in b["shots"]) and b["removed"] == [5])
+files = DI.video_files_for_push(D, DIG)
+check("推送文件：data/video_<date>.json，内容是校验过的合并稿", list(files) == [f"data/video_{D}.json"] and json.loads(files[f"data/video_{D}.json"])["edited"] is True)
+d2 = copy.deepcopy(DIG); d2["headline"] = "改了标题"
+check("日报改了 → 分镜标 stale", DI.video_board(D, d2)["stale"])
+try:
+    DI.update_video_draft(D, {"4": "x" * 500}); check("单镜超长拒绝", False)
+except DI.DeskError:
+    check("单镜超长拒绝", True)
+DI.update_video_draft(D, None, [2, 3, 4, 5, 6, 7, 8])
+b = DI.video_board(D, DIG)
+check("删太多 → errors 非空、推送被拒", b["errors"] and (lambda: (DI.video_files_for_push(D, DIG), False))() if False else b["errors"])
+try:
+    DI.video_files_for_push(D, DIG); check("不合格的分镜稿不进推送", False)
+except DI.DeskError as e:
+    check("不合格的分镜稿不进推送", "分镜稿不合格" in str(e))
+DI.clear_video_draft(D)
+check("丢弃后没有改动", DI.video_board(D, DIG)["changes"] == 0)
+
+print("6. 重新生成（假模型）与分镜板画面（假抓取器）")
+fake_llm = lambda prompt, label="": json.dumps(model_out, ensure_ascii=False)
+sl = DI.regenerate_video(D, DIG, llm=fake_llm)
+d = DI.load_video_draft(D)
+check("重新生成存成 full 草稿、改动数 1", d["full"] and DI.video_board(D, DIG)["changes"] == 1 and sl["shots"][0]["kind"] == "take")
+class FakeCap:
+    def render_card(self, shot, story, out_png): open(out_png, "wb").write(b"png"); return "card", 1080
+    def capture_page(self, url, out_png): open(out_png, "wb").write(b"png"); return "page", 2000
+    def capture_tweet(self, url, out_png, story): raise RuntimeError("no")
+    def capture_og(self, url, out_png, story): raise RuntimeError("no")
+ids = DI.render_board(D, DIG, capturer=FakeCap())
+b = DI.video_board(D, DIG)
+check("分镜板画面落盘并在板上可见", len(ids) == len(sl["shots"]) and all(s["image"] for s in b["shots"]) and b["board_images"])
+check("画面文件只认 shot_NN.png / intro.png", DI.board_image_path(D, "shot_01.png").endswith("shot_01.png"))
+try:
+    DI.board_image_path(D, "../x.png"); check("画面名穿越被拒", False)
+except DI.DeskError:
+    check("画面名穿越被拒", True)
+DI.clear_video_draft(D)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

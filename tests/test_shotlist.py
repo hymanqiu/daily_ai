@@ -141,7 +141,28 @@ check("结束语只出现一次且为标准句", n.count("以上就是") == 1 an
 o = good_output(); o["shots"][2]["narration"] = "基金会说这些请求不构成威胁，但加剧了负载。" + para(70)
 check("「不构成威胁」不被当成免责句打回", S.validate(o, BASE)["shots"][2]["narration"].startswith("基金会说"))
 
-print("9. 旁白长度统计：中文按字、英文按词")
+print("9. 复用已有分镜：编号沿用、改过的旁白保留、判断换成最新、内容指纹")
+sl = S.validate(good_output(), BASE)
+sl["shots"][2]["narration"] = "我改过的这一镜旁白。" + para(100)
+sl["shots"][6]["narration"] = para(155); sl["shots"][8]["narration"] = para(155)   # 补足篇幅，下面删一镜后仍 ≥ 下限
+del sl["shots"][4]                                    # 删掉第 5 镜
+sl["edited"] = True
+d = copy.deepcopy(BASE); d["my_take"]["zh"] = "这是作者改过并批准的判断。"; d["my_take"]["approved"] = True
+r = S.revalidate(sl, d)
+ids = [s["id"] for s in r["shots"]]
+check("编号沿用、删掉的号空出来", ids[:6] == [1, 2, 3, 4, 6, 7], ids)
+check("改过的旁白保留", r["shots"][2]["narration"].startswith("我改过的这一镜旁白。"))
+check("判断那一镜换成最新批准的原文", r["shots"][0]["narration"] == "这是作者改过并批准的判断。" and r["take_approved"])
+check("reused / edited 标记", r["reused"] and r["edited"])
+check("内容指纹随判断 / 正文变化", S.source_hash(BASE) != S.source_hash(d) and S.source_hash(BASE) == S.source_hash(copy.deepcopy(BASE)))
+check("from_shotlist 只留模型形态的字段", set(S.from_shotlist(sl)["shots"][3]) <= {"id", "kind", "story", "label", "number", "quote", "narration"})
+bad = copy.deepcopy(sl); bad["shots"] = bad["shots"][:3]
+try:
+    S.revalidate(bad, d); check("删太多 → 篇幅不合格打回", False)
+except S.ShotlistError:
+    check("删太多 → 篇幅不合格打回", True)
+
+print("10. 旁白长度统计：中文按字、英文按词")
 check("混排计数", S.narration_len("OpenAI 公开 722 篇") == 5)
 
 print(f"\n{ok} passed, {fail} failed")
