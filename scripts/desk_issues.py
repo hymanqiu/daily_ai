@@ -811,11 +811,19 @@ def repo_slug():
     return m.group(1) if m else ""
 
 
-def review_inputs(date, publish):
-    """「审核与发布」表单的填法：判断只保存（文字已经在推送的 JSON 里了），发布与否按参数。"""
+# review.yml 的「视频」选项（tests 会核对两边一致）。只在发布时才有意义：出片在发布之后另起工作流跑。
+VIDEO_LABELS = {"不出视频": False, "发布后出视频（上传 YouTube，unlisted）": True}
+
+
+def review_inputs(date, publish, video=False):
+    """「审核与发布」表单的填法：判断只保存（文字已经在推送的 JSON 里了），发布与否按参数；
+    video=True 且发布时，再让工作流在发布后出新闻视频。"""
     take_label = next(k for k, v in ACTION_LABELS.items() if v == "save")
     publish_label = next(k for k, v in PUBLISH_LABELS.items() if v == ("publish" if publish else "keep"))
-    return {"take_action": take_label, "publish": publish_label, "date": date}
+    inputs = {"take_action": take_label, "publish": publish_label, "date": date}
+    if video and publish:                 # 不出视频时不传这个输入，走表单默认「不出视频」
+        inputs["video"] = next(k for k, v in VIDEO_LABELS.items() if v is True)
+    return inputs
 
 
 def actions_url(workflow=WORKFLOW_FILE):
@@ -833,13 +841,13 @@ def gh_ready(runner=subprocess.run):
         return False
 
 
-def trigger_review(date, publish, runner=subprocess.run):
+def trigger_review(date, publish, runner=subprocess.run, video=False):
     """用 gh 触发 review.yml。返回 (ok, 给作者看的话)。"""
     cmd = ["gh", "workflow", "run", WORKFLOW_FILE, "--ref", BRANCH]
     slug = repo_slug()
     if slug:
         cmd += ["-R", slug]
-    for k, v in review_inputs(date, publish).items():
+    for k, v in review_inputs(date, publish, video).items():
         cmd += ["-f", f"{k}={v}"]          # -f = 原样字符串（-F 会把 @ 开头的值当文件读）
     try:
         r = runner(cmd, capture_output=True, timeout=60, cwd=repo())
@@ -938,8 +946,8 @@ def _landed(commit):
         return False
 
 
-def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
-    """把本机草稿推到 main，再触发工作流重建（publish=True 时同时发布这一期）。
+def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None, video=False):
+    """把本机草稿推到 main，再触发工作流重建（publish=True 时同时发布这一期；video=True 再在发布后出新闻视频）。
 
     expect_blob：作者在页面上看到、预览过的那个线上版本（/api/issue 给的 blob）。取到最新后发现这一期
     已经不是那个版本 → 拒绝：不能把作者没看过的内容连同他的改动一起发出去。
@@ -994,7 +1002,8 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None):
     if not commit and not publish and not already:
         result["message"] = "没有要推送的改动。"
         return result
-    ok, msg = (trigger or trigger_review)(date, publish)
+    # video 只在要出片时才作为关键字传入：老的 trigger 桩 / 调用方不认识这个参数也不受影响
+    ok, msg = (trigger or trigger_review)(date, publish, **({"video": True} if (video and publish) else {}))
     result["triggered"] = ok
     head = (f"已把 {len(entries)} 处改动推到 {BRANCH}。" if commit
             else "这些改动线上已经有了，没有再推一次。" if already else "")

@@ -495,8 +495,9 @@ class Handler(BaseHTTPRequestHandler):
         if not (isinstance(expect, str) and len(expect) == 40):
             raise desk_issues.DeskError("推送需要带上你预览过的版本（base_blob）")
         publish = payload.get("publish") is True
+        video = payload.get("video") is True
         with _WRITE_LOCK:
-            result = desk_issues.push_issue(date, publish=publish, expect_blob=expect)
+            result = desk_issues.push_issue(date, publish=publish, expect_blob=expect, video=video)
         print(f"   📤 {datetime.now():%H:%M:%S} {date}：{result['message']}")
         return dict(result, ok=True)
 

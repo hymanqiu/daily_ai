@@ -90,32 +90,10 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/set_take.py --show
 
-      # 口播暂停：先看文字版日报质量，音频/视频质量待评估后再打开。
-      # 口播稿本身也已停止生成（generate_brief.py 默认跳过）；恢复时先给上面「生成日报」步骤的 env
-      # 加 DAILY_AI_NARRATION: "1"，再取消下面几步的注释。
-      # 重新启用时：取消下面「安装 ffmpeg...」「合成单人口播」「生成单人播客视频」
-      # 「上传视频成片」「自动上传 YouTube」这几步的注释即可，其余步骤已能优雅处理无音频的 digest。
-      #
-      # - name: 安装 ffmpeg + 中文字体（给播客视频合成/烧字幕用）
-      #   run: |
-      #     sudo apt-get update -qq
-      #     sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
-      #     fc-cache -f >/dev/null 2>&1 || true
-      #
-      # - name: 合成单人口播（豆包 / OpenAI TTS）
-      #   env:
-      #     TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'openai' }}   # 设 doubao 用豆包(中文最自然，需 VOLC 密钥)；否则 openai
-      #     TTS_VOICE: ${{ vars.TTS_VOICE }}                      # doubao 默认磁性解说男声 / openai 默认 onyx
-      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}        # openai 引擎兜底
-      #     VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}        # 豆包(火山引擎)，复用 daily-stock 的密钥
-      #     VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
-      #     VOLC_TTS_CLUSTER: ${{ vars.VOLC_TTS_CLUSTER }}       # 可选，默认 volcano_tts
-      #     VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}           # 可选，基础 doubao 语速比，默认 1.0
-      #     # 播客大模型（TTS_PROVIDER=doubao_podcast）：若与基础 TTS 不同密钥则单设，否则自动复用上面的
-      #     VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
-      #     VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
-      #     PODCAST_SPEECH_RATE: ${{ vars.PODCAST_SPEECH_RATE }} # 可选，播客大模型语速(整数,0=正常,正数更快)
-      #   run: python scripts/build_audio.py "${{ steps.gen.outputs.digest_path }}"
+      # 旧的「长口播 + 静态图」视频线已停：口播稿默认不生成（generate_brief.py 看 DAILY_AI_NARRATION，默认关），
+      # build_audio / build_podcast_video / 旧的 YouTube 上传步骤已从这里移除。
+      # 2026-10 起视频走**新闻视频**线：发布后在 review.yml 里勾「发布后出视频」，另起 news-video.yml 出片
+      # （分镜表 → 真实来源截图 → 按句配音 → ffmpeg 合成 → YouTube unlisted），不占每日出刊的时间。
 
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）
         if: steps.guard.outputs.skip != 'true'
@@ -142,32 +120,6 @@ jobs:
           SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
           X_THREAD_LANG: ${{ vars.X_THREAD_LANG }}   # 可选：zh（默认）/ en / both（both 另出一份 .en.md）
         run: python scripts/build_x_thread.py "${{ steps.gen.outputs.digest_path }}"
-
-      # - name: 生成单人播客视频（NeuronX 背景 + 波形 + 字幕；非阻断）
-      #   id: video
-      #   continue-on-error: true
-      #   run: python scripts/build_podcast_video.py "${{ steps.gen.outputs.digest_path }}"
-      #
-      # - name: 上传视频成片（Actions 产物备份，B站等手动平台用）
-      #   if: steps.video.outputs.video_ok == '1'
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: podcast-video-${{ steps.gen.outputs.date }}
-      #     path: |
-      #       output/*.mp4
-      #       output/*.srt
-      #     retention-days: 30
-      #
-      # - name: 自动上传 YouTube（配了凭证才传；非阻断）
-      #   if: steps.video.outputs.video_ok == '1'
-      #   continue-on-error: true
-      #   env:
-      #     YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      #     YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      #     YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-      #     YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}     # 可选，默认 public；先审再发设 unlisted
-      #     SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}      # 简介里放全文链接
-      #   run: python scripts/publish_youtube.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
         if: steps.guard.outputs.skip != 'true'

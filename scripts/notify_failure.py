@@ -60,10 +60,35 @@ def subscribers_message(target, run_url):
     return subject, body
 
 
+def video_message(target, run_url):
+    """新闻视频没出片（news-video.yml 的 if: failure()）。日报本身已发布，不影响读者。"""
+    date = os.path.basename(target or "").replace("digest_", "").replace(".json", "") or "这一期"
+    subject = f"[失败] 一手 AI 日报 · {date} 的新闻视频没出片"
+    body = f"""\
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"></head>
+<body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #c0392b;border-radius:12px;">
+    <tr><td style="padding:26px 30px;">
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0392b;font-weight:bold;">一手 AI 日报 &middot; 新闻视频失败</div>
+      <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;">{html.escape(date)} 的新闻视频没出片</h1>
+      <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
+        日报本身已经发布、读者已收到，只是视频这条线（分镜 / 抓画面 / 配音 / 合成 / 上传）有一步失败了。
+        看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可。
+      </p>
+      <a href="{html.escape(run_url)}" style="display:inline-block;padding:12px 24px;background:#1c2b3a;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">查看 Actions 运行日志 &rarr;</a>
+    </td></tr>
+  </table>
+</body></html>"""
+    return subject, body
+
+
 def message(kind, target, run_url):
-    """(主题, 正文)。kind='subscribers'：订阅者邮件没发出去；其余：当天没出刊。"""
+    """(主题, 正文)。kind='subscribers'：订阅者邮件没发出去；'video'：新闻视频没出片；其余：当天没出刊。"""
     if kind == "subscribers":
         return subscribers_message(target, run_url)
+    if kind == "video":
+        return video_message(target, run_url)
     today = datetime.date.today().strftime("%Y年%m月%d日")
     subject = f"[失败] 一手 AI 日报 · {today} 未出刊"
 

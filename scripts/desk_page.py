@@ -152,6 +152,7 @@ DESK_HTML = r"""<!doctype html>
   <span class="grow"></span>
   <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
   <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
+  <label class="chk" id="videoOpt" hidden title="发布成功后另起工作流出新闻视频并上传 YouTube（unlisted）；判断没批准不会出片"><input type="checkbox" id="chkVideo"> 同时出视频</label>
   <button class="btn primary" id="btnPublish" onclick="push(true)" hidden>发布这期</button>
   <a class="btn" href="/sources">订阅频道</a>
   <button class="btn" onclick="logout()">退出登录</button>
@@ -852,6 +853,7 @@ function renderMeta(){
   const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;
   $('btnPublish').hidden = STATUS !== 'draft';
   $('btnPublish').disabled = blocked;
+  $('videoOpt').hidden = STATUS !== 'draft';   // 出视频只跟着「发布这期」走
   $('btnPush').disabled = blocked || !n;
   $('btnPush').textContent = STATUS === 'draft' ? '推送改动（不发布）' : '更新线上';
   $('btnDiscard').disabled = busy || !n;
@@ -900,11 +902,13 @@ async function push(publish){
     if (!(await sync())) return;                 // 推送前再存一次：以页面上现在的内容为准；没存全就不推
     if (STALE || (LAST.conflicts || []).length) return;
     const n = LAST.changes || 0, t = curTake();
+    const video = publish && !!(document.getElementById('chkVideo') || {}).checked;
     const lines = publish
       ? [`发布 ${DATE} 这一期？`, '',
          n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
          `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
          ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
+         ...(video ? [t.approved ? '· 发布后出新闻视频并上传 YouTube（unlisted，看过再公开）' : '· 勾了出视频，但判断没批准：不会出片'] : []),
          '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
       : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
     if (Date.now() - TRIGGERED_AT < 180000)
@@ -914,7 +918,7 @@ async function push(publish){
     sent = true;
     try {
       // base_blob：你预览过的那个线上版本。后台取到最新后发现不是它，就拒绝推送
-      const j = await api('/api/issue/push', {date: DATE, publish, confirm: DATE, base_blob: BLOB});
+      const j = await api('/api/issue/push', {date: DATE, publish, video, confirm: DATE, base_blob: BLOB});
       if (j.ok && j.triggered) TRIGGERED_AT = Date.now();
       RESULT = j.ok ? {ok: j.triggered || !j.pushed && !publish, text: j.message + (j.notes || []).map((x) => '\n' + x).join(''), url: j.triggered ? j.actions_url : '', page: j.triggered ? j.page_url : '', date: DATE}
                     : {ok: false, text: j.error, date: DATE};

@@ -16,9 +16,9 @@
 follow-builders feed  ┐                                       ┌→ 杂志风日报网页 中/英双语(site/)
  (X / 播客 / 博客)     │                                       │   digest_<日期>.html / .en.html
 订阅简报(RSS/网页直取)  ├─→ 归类 + 通俗改写 → digest JSON ──────┤   (含「📺 今日频道更新」清单)
- (AINews/官方博客/播客/简报)  (prompts/remix-digest.md)   └→ 单人口播 mp3(site/audio/)
+ (AINews/官方博客/播客/简报)  (prompts/remix-digest.md)   └→ 新闻视频 mp4(output/video/，发布后出片)
 YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
- (Atom feed + best-effort 字幕)    + 单人口播稿(prompts/narrate-podcast.md)
+ (Atom feed + best-effort 字幕)    + 分镜表(prompts/build-shotlist.md)
 ```
 
 > **中英双语网页**：每期日报网页同时出中文版 `digest_<日期>.html` 和英文版 `digest_<日期>.en.html`
@@ -186,7 +186,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 1941 项，全离线，约十几秒
+python tests/run_all.py          # 1978 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。

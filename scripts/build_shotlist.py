@@ -334,16 +334,43 @@ def default_out(digest):
     return os.path.join(DATA, f"video_{slug}.json")
 
 
+def _gh_output(**kv):
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            for k, v in kv.items():
+                f.write(f"{k}={v}\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description="把 digest 写成新闻视频分镜表")
-    ap.add_argument("digest_path")
+    ap.add_argument("digest_path", nargs="?", help="data/digest_<date>.json；不给就按 --date 找（留空 = 最新一期）")
+    ap.add_argument("--date", default="", help="YYYY-MM-DD；与 digest_path 二选一")
     ap.add_argument("--out", help="输出路径（默认 data/video_<date>.json）")
     ap.add_argument("--dry-run", action="store_true", help="只打印 prompt，不调模型")
     ap.add_argument("--from-json", help="不调模型，校验这份现成的模型输出")
+    ap.add_argument("--require-published", action="store_true",
+                    help="这一期不是已发布状态就干净跳过（exit 0、GITHUB_OUTPUT shotlist_ok=0）——CI 用")
     args = ap.parse_args()
 
-    with open(args.digest_path, encoding="utf-8") as f:
+    if args.digest_path:
+        digest_path = args.digest_path
+    else:
+        from set_take import TakeError, resolve_digest
+        try:
+            digest_path = resolve_digest(DATA, args.date)
+        except TakeError as e:
+            print(f"错误：{e}", file=sys.stderr)
+            _gh_output(shotlist_ok="0")
+            sys.exit(1)
+    with open(digest_path, encoding="utf-8") as f:
         digest = json.load(f)
+    if args.require_published:
+        from issue_status import STATUS_PUBLISHED, status_of
+        if status_of(digest) != STATUS_PUBLISHED:
+            print(f"跳过：{digest.get('date')} 这一期还是草稿，没发布不出视频。")
+            _gh_output(shotlist_ok="0", date=str(digest.get("date") or ""))
+            return
     if args.dry_run:
         print(build_prompt(digest))
         return
@@ -363,6 +390,9 @@ def main():
     print("  镜头：" + " → ".join(kinds))
     for w in sl["warnings"]:
         print(f"  ⚠ {w}")
+    if not sl["take_approved"]:
+        print("  ⚠ 判断未审核：后面的合成步骤会拒绝出片（本机试片加 --allow-draft）")
+    _gh_output(shotlist_ok="1", video_json=out, date=str(digest.get("date") or ""))
 
 
 if __name__ == "__main__":
