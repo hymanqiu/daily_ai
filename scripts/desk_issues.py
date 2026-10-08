@@ -825,6 +825,228 @@ def video_folder(date):
     return d
 
 
+# ─────────────────────────────────────────────────────────
+# 分镜稿（发布前看旁白、改旁白、删镜头；随推送一起提交到 data/video_<date>.json）
+# ─────────────────────────────────────────────────────────
+# 本机分镜草稿 .desk/video/<date>.json：{"set": {"<镜头号>": 改后的旁白}, "remove": [镜头号], "full": 重新生成的整份或 null}
+# 和日报草稿一样：相对 origin/main 上那份分镜表的改动；推送时套上去、重新校验、合格才进提交。
+BOARD_FILE = re.compile(r"(shot_\d{2}|intro)\.png")
+MAX_NARRATION_CHARS = 400
+
+
+def video_path(date):
+    return f"data/video_{check_date(date)}.json"
+
+
+def _video_draft_file(date):
+    return os.path.join(desk_dir(), "video", f"{check_date(date)}.json")
+
+
+def _board_dir(date):
+    return os.path.join(desk_dir(), "video", check_date(date), "shots")
+
+
+def load_video_draft(date):
+    try:
+        with open(_video_draft_file(date), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    d = d if isinstance(d, dict) else {}
+    return {"set": {str(k): str(v) for k, v in (d.get("set") or {}).items() if isinstance(d.get("set"), dict)},
+            "remove": sorted({int(x) for x in (d.get("remove") or []) if str(x).isdigit()}),
+            "full": d.get("full") if isinstance(d.get("full"), dict) else None}
+
+
+def video_draft_changes(d):
+    return len(d.get("set") or {}) + len(d.get("remove") or []) + (1 if d.get("full") else 0)
+
+
+def save_video_draft(date, d):
+    path = _video_draft_file(date)
+    if not video_draft_changes(d):
+        clear_video_draft(date)
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def clear_video_draft(date):
+    try:
+        os.remove(_video_draft_file(date))
+    except OSError:
+        pass
+
+
+def video_base(date):
+    """origin/main 上这期的分镜表（每日出刊生成的草稿）；没有 → None。"""
+    _, raw = _blob(video_path(date))
+    if raw is None:
+        return None
+    try:
+        v = json.loads(raw)
+    except ValueError:
+        return None
+    return v if isinstance(v, dict) and isinstance(v.get("shots"), list) else None
+
+
+def update_video_draft(date, set_map=None, remove=None):
+    """前端传来的改动（镜头号 → 旁白；删除的镜头号）→ 合进本机分镜草稿。旁白与线上一样的不算改动。"""
+    date = check_date(date)
+    d = load_video_draft(date)
+    base = d.get("full") or video_base(date)
+    if not base:
+        raise DeskError("这一期还没有分镜表（每日出刊时会生成；也可以点「重新生成分镜」）")
+    orig = {int(s["id"]): s.get("narration", "") for s in base["shots"] if isinstance(s.get("id"), int)}
+    for k, v in (set_map or {}).items():
+        if not str(k).isdigit() or int(k) not in orig:
+            continue
+        v = re.sub(r"\s+", " ", str(v or "")).strip()
+        if len(v) > MAX_NARRATION_CHARS:
+            raise DeskError(f"第 {k} 镜的旁白太长（{len(v)} 字，上限 {MAX_NARRATION_CHARS}）")
+        if v and v != orig[int(k)]:
+            d["set"][str(k)] = v
+        else:
+            d["set"].pop(str(k), None)
+    if remove is not None:
+        d["remove"] = sorted({int(x) for x in remove if str(x).isdigit() and int(x) in orig})
+        for r in d["remove"]:
+            d["set"].pop(str(r), None)
+    save_video_draft(date, d)
+    return d
+
+
+def video_merged(date, digest):
+    """线上分镜表（或本机重新生成的）套上本机改动，再按现在的日报重新校验。
+    返回 (分镜表 or None, 错误列表, 警告列表, 改动数)。错误非空时返回的是没校验过的合并稿（仍可显示、继续改）。"""
+    import build_shotlist as BS
+    d = load_video_draft(date)
+    base = d.get("full") or video_base(date)
+    if not base:
+        return None, [], [], 0
+    sl = copy.deepcopy(base)
+    removed = set(d.get("remove") or [])
+    sl["shots"] = [s for s in sl["shots"] if s.get("id") not in removed]
+    for s in sl["shots"]:
+        k = str(s.get("id"))
+        if k in d["set"]:
+            s["narration"] = d["set"][k]
+    sl["edited"] = bool(d["set"] or removed)
+    changes = video_draft_changes(d)
+    try:
+        out = BS.revalidate(sl, digest)
+        errors = []
+    except BS.ShotlistError as e:
+        out, errors = sl, [str(e)]
+        out.setdefault("warnings", [])
+    return out, errors, list(out.get("warnings") or []), changes
+
+
+def video_board(date, digest):
+    """给前端的分镜板：每镜的旁白（含你的改动）、画面类型、所属事件、本机有没有分镜画面；是否按旧内容写的。"""
+    import build_shotlist as BS
+    sl, errors, warnings, changes = video_merged(date, digest)
+    if not sl:
+        return {"exists": False, "changes": 0, "errors": [], "warnings": [], "shots": [], "stale": False, "edited": False}
+    titles = {s["id"]: s.get("title", "") for s in sl.get("stories") or []}
+    bdir = _board_dir(date)
+    d = load_video_draft(date)
+    base = d.get("full") or video_base(date) or sl
+    merged = {s["id"]: s for s in sl["shots"]}
+    removed = set(d.get("remove") or [])
+    shots = []
+    for s in base["shots"]:                      # 按线上那份列，删掉的也列出来（标 removed，可恢复）
+        sid = s.get("id")
+        m = merged.get(sid, s)
+        nar = d["set"].get(str(sid), m.get("narration", ""))
+        img = f"shot_{sid:02d}.png" if isinstance(sid, int) else ""
+        shots.append({"id": sid, "kind": s.get("kind"), "story": titles.get(s.get("story"), ""),
+                      "label": s.get("label") or s.get("number") or s.get("quote") or "",
+                      "narration": nar, "chars": BS.narration_len(nar), "removed": sid in removed,
+                      "changed": str(sid) in d["set"],
+                      "image": img if img and os.path.isfile(os.path.join(bdir, img)) else ""})
+    return {"exists": True, "changes": changes, "errors": errors, "warnings": warnings, "shots": shots,
+            "removed": sorted(removed),
+            "stale": sl.get("source_hash") != BS.source_hash(digest), "edited": bool(sl.get("edited")),
+            "take_approved": bool(sl.get("take_approved")), "narration_chars": sl.get("narration_chars") or 0,
+            "generated_at": sl.get("generated_at") or "", "board_images": bool(os.path.isdir(bdir)),
+            "shot_min": BS.SHOT_MIN, "shot_max": BS.SHOT_MAX, "total_min": BS.TOTAL_MIN, "total_max": BS.TOTAL_MAX}
+
+
+def video_files_for_push(date, digest):
+    """推送时要一起提交的分镜表 {路径: 文本}。没改动 → {}；改过但不合格 → DeskError（整次推送不做）。"""
+    sl, errors, _, changes = video_merged(date, digest)
+    if not sl or not changes:
+        return {}
+    if errors:
+        raise DeskError("分镜稿不合格，没有推送：\n- " + "\n- ".join(errors) + "\n到「视频」视图改好（或丢弃分镜改动）再推。")
+    return {video_path(date): json.dumps(sl, ensure_ascii=False, indent=2) + "\n"}
+
+
+def regenerate_video(date, digest, llm=None):
+    """用本机的 OpenAI 密钥按现在的内容重新生成整份分镜，存成本机草稿（full）；之前的逐镜改动作废。"""
+    import build_shotlist as BS
+    import desk_translate as DT
+    date = check_date(date)
+    if llm is None:
+        key, model = DT.settings()
+        if not key:
+            raise DeskError("没找到 OpenAI 密钥：在仓库根目录的 .env 里写一行 OPENAI_API_KEY=…（这个文件不会被提交）。")
+        os.environ["OPENAI_API_KEY"], os.environ["OPENAI_MODEL"] = key, model
+        BS.MODEL = model
+    try:
+        sl = BS.generate(digest, llm=llm)
+    except BS.ShotlistError as e:
+        raise DeskError(f"分镜生成失败：{e}") from None
+    sl["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    save_video_draft(date, {"set": {}, "remove": [], "full": sl})
+    shutil.rmtree(_board_dir(date), ignore_errors=True)       # 画面随分镜作废
+    return sl
+
+
+def render_board(date, digest, capturer=None):
+    """给分镜板抓画面（截图 / 卡片）到 .desk/video/<date>/shots/，约一分钟。返回已有画面的镜头号列表。"""
+    import capture_shots as C
+    sl, errors, _, _ = video_merged(date, digest)
+    if not sl:
+        raise DeskError("这一期还没有分镜表")
+    bdir = _board_dir(date)
+    shutil.rmtree(bdir, ignore_errors=True)
+    os.makedirs(bdir, exist_ok=True)
+    ctx = C.build_ctx(sl)
+    tpl = open(C.TEMPLATE, encoding="utf-8").read()
+    if capturer is not None:
+        C.capture_all(sl, bdir, capturer, log=lambda m: None)
+    else:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise DeskError("本机没装 playwright，抓不了画面：pip install playwright && python -m playwright install chromium") from None
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch()
+            except Exception:
+                browser = p.chromium.launch(channel="chrome")
+            try:
+                C.capture_all(sl, bdir, C.Capturer(browser, ctx, tpl), log=lambda m: None)
+            finally:
+                browser.close()
+    return [s["id"] for s in sl["shots"] if os.path.isfile(os.path.join(bdir, f"shot_{s['id']:02d}.png"))]
+
+
+def board_image_path(date, name):
+    if not BOARD_FILE.fullmatch(str(name or "")):
+        raise DeskError("画面名不合法")
+    p = os.path.join(_board_dir(date), name)
+    if not os.path.isfile(p):
+        raise DeskError("这张画面还没生成")
+    return p
+
+
 def serialize(digest, raw):
     """与 generate_brief / set_take 写出的格式一致，保留原文件末尾有没有换行。"""
     return json.dumps(digest, ensure_ascii=False, indent=2) + ("\n" if raw.endswith("\n") else "")
@@ -1106,12 +1328,18 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None, vi
             raise DeskError("这一期没有「我的判断」，「审核与发布」工作流会报错，所以没有推送。"
                             "请先写一段中文判断（不想对外显示就别勾「批准」）。")
         new_raw = serialize(digest, raw)
-        if not entries or new_raw == raw:
+        vfiles = video_files_for_push(date, digest)     # 分镜稿的改动（不合格会在这里拒绝整次推送）
+        if (not entries or new_raw == raw) and not vfiles:
             entries = []
             break                         # 没有要推的改动
-        files = {digest_path(date): new_raw,
-                 edits_path(date): append_edit_round(_blob(edits_path(date))[1], date, entries, now)}
-        commit = _commit(parent, files, f"编辑台：{digest_path(date)}（改 {len(entries)} 处）")
+        files = dict(vfiles)
+        if entries and new_raw != raw:
+            files[digest_path(date)] = new_raw
+            files[edits_path(date)] = append_edit_round(_blob(edits_path(date))[1], date, entries, now)
+        else:
+            entries = []                  # 只有分镜稿改了
+        msg = (f"编辑台：{digest_path(date)}（改 {len(entries)} 处）" if entries else f"编辑台：{date}") + ("，分镜稿" if vfiles else "")
+        commit = _commit(parent, files, msg)
         try:
             code, out, err = _git("push", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False, timeout=120)
         except DeskError as e:            # 超时：也许其实已经推上去了，查证后再下结论
@@ -1125,8 +1353,11 @@ def push_issue(date, publish=False, trigger=None, now=None, expect_blob=None, vi
         raise DeskError(f"推送到 {BRANCH} 失败，草稿还在本机：{last_err}")
 
     clear_draft(date)                     # 改动已在线上（或本来就没有改动）
+    if commit or not vfiles:
+        clear_video_draft(date)           # 分镜改动已随提交上去（或本来没有）
     is_draft = status_of(digest) != "published"
     result = {"pushed": bool(commit), "commit": commit or "", "changes": len(entries), "notes": notes,
+              "video_changed": bool(vfiles),
               "triggered": False, "actions_url": actions_url(),
               "page_url": f"{site_base()}/digests/digest_{date}.html"}
     already = not commit and count_changes(draft) > 0    # 草稿里的改动线上已经有了（比如上一次推送其实成功了）

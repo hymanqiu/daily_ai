@@ -95,6 +95,14 @@ jobs:
       # 2026-10 起视频走**新闻视频**线：发布后在 review.yml 里勾「发布后出视频」，另起 news-video.yml 出片
       # （分镜表 → 真实来源截图 → 按句配音 → ffmpeg 合成 → YouTube unlisted），不占每日出刊的时间。
 
+      - name: 分镜表草稿（新闻视频的旁白；编辑台里可改；非阻断）
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+        run: python scripts/build_shotlist.py "${{ steps.gen.outputs.digest_path }}"
+
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
@@ -130,6 +138,7 @@ jobs:
           # X thread 草稿同理单独一行 + || true：X 步骤失败时这个文件不存在，
           # 通配符无匹配会让 git add 整条 fatal，进而吃掉当天日报的提交。
           git add "data/x_thread_*.md" 2>/dev/null || true
+          git add "data/video_*.json" 2>/dev/null || true
           # 带上 channel_id 缓存：否则每次 CI 都要重新联网把 handle 解析一遍（慢且可能失败）。
           # 单独一行 + || true：首次运行前这个文件还不存在，git add 一个不存在的路径会整条报错，
           # 不能让它把当天的日报提交一起拖垮。

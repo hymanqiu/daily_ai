@@ -57,7 +57,8 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
           VIDEO_DATE: ${{ inputs.date }}
-        run: python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published
+        # --reuse：每日出刊时已生成分镜草稿、作者可能在编辑台改过旁白 → 复用并按最新内容重新校验；没有或不合格才重新生成
+        run: python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published --reuse
 
       - name: ② 抓画面（推文嵌入页 / 网页整页截图 / 卡片）
         if: steps.shotlist.outputs.shotlist_ok == '1'

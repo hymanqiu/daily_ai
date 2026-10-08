@@ -199,6 +199,8 @@ def validate(obj, digest):
         if PROCESS_RE.search(nar):
             raise ShotlistError(f"旁白出现流程说明/免责句：「{nar[:40]}…」")
         shot = {"kind": kind, "narration": nar}
+        if isinstance(raw.get("id"), int):
+            shot["id"] = raw["id"]
         if kind in STORY_KINDS:
             sid = str(raw.get("story") or "").strip()
             if sid not in stories:
@@ -262,14 +264,10 @@ def validate(obj, digest):
     for sid in stories:
         if not any(s["kind"] == "screenshot" and s.get("story") == sid for s in shots):
             raise ShotlistError(f"story {sid} 没有 screenshot 镜头（每件事至少一个，否则没画面可抓）")
-    merged = []
-    for s in shots:
-        if merged and merged[-1]["kind"] == s["kind"] and s["kind"] != "screenshot":
-            warnings.append(f"相邻两镜都是 {s['kind']}，合并旁白")
-            merged[-1]["narration"] += s["narration"]
-        else:
-            merged.append(s)
-    shots = merged
+    # 相邻两镜画面类型相同只提示、不合并：作者在编辑台删掉中间一镜时会出现这种相邻，合并会把两段旁白拼成超长一镜
+    for a, b in zip(shots, shots[1:]):
+        if a["kind"] == b["kind"] and a["kind"] != "screenshot":
+            warnings.append(f"第 {shots.index(b) + 1} 镜与前一镜画面类型相同（{b['kind']}）")
 
     # 4) 篇幅
     total = 0
@@ -283,9 +281,18 @@ def validate(obj, digest):
     if total < TOTAL_MIN or total > TOTAL_MAX:
         raise ShotlistError(f"旁白总量 {total} 字，要求 {TOTAL_MIN}~{TOTAL_MAX}")
 
-    # 5) 编号 + 朗读版
-    for i, s in enumerate(shots, 1):
-        s["id"] = i
+    # 5) 编号 + 朗读版。复用旧分镜（作者在编辑台改过）时沿用原编号：删掉一镜后其余编号不变，
+    #    编辑台的改动按编号对位才不会串
+    used_ids, next_id = set(), 1
+    for s in shots:
+        sid = s.get("id")
+        if not (isinstance(sid, int) and sid > 0 and sid not in used_ids):
+            while next_id in used_ids:
+                next_id += 1
+            sid = next_id
+        used_ids.add(sid)
+        next_id = max(next_id, sid + 1)
+        s["id"] = sid
         s["tts_text"] = tts_text(s["narration"])
 
     return {
@@ -295,11 +302,43 @@ def validate(obj, digest):
         "headline": plain(digest.get("headline")),
         "take": take,
         "take_approved": is_approved(digest),
+        "source_hash": source_hash(digest),
         "stories": list(stories.values()),
         "shots": shots,
         "narration_chars": total,
         "warnings": warnings,
     }
+
+
+def source_hash(digest):
+    """分镜依据的内容指纹（日报精简版 + 判断文字）。编辑台用它判断「分镜是按旧内容写的」。"""
+    import hashlib
+    payload = json.dumps(slim_digest(digest), ensure_ascii=False, sort_keys=True) + "\n" + take_text(digest)
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def from_shotlist(sl):
+    """已有分镜表 → 模型输出的形态（只留 kind / story / label / number / quote / narration / id），供重新校验。"""
+    stories = [{"id": s.get("id"), "url": s.get("url"), "why": s.get("why", "")} for s in sl.get("stories") or []]
+    shots = []
+    for s in sl.get("shots") or []:
+        d = {"kind": s.get("kind"), "narration": s.get("narration", "")}
+        for k in ("id", "story", "label", "number", "quote"):
+            if s.get(k):
+                d[k] = s[k]
+        shots.append(d)
+    return {"stories": stories, "shots": shots}
+
+
+def revalidate(sl, digest):
+    """复用已有分镜（作者可能改过旁白、删过镜头）：按现在的日报重新过一遍校验——判断换成最新批准的原文、
+    url / 数字 / 引语重查、篇幅重算；编号沿用。不合格抛 ShotlistError。"""
+    new = validate(from_shotlist(sl), digest)
+    new["reused"] = True
+    new["edited"] = bool(sl.get("edited"))
+    # 指纹保留「旁白当初依据的内容」：编辑台靠它判断分镜是不是按旧内容写的；重新校验不等于重新写
+    new["source_hash"] = sl.get("source_hash") or new["source_hash"]
+    return new
 
 
 # ─────────────────────────────────────────────────────────
@@ -351,6 +390,8 @@ def main():
     ap.add_argument("--from-json", help="不调模型，校验这份现成的模型输出")
     ap.add_argument("--require-published", action="store_true",
                     help="这一期不是已发布状态就干净跳过（exit 0、GITHUB_OUTPUT shotlist_ok=0）——CI 用")
+    ap.add_argument("--reuse", action="store_true",
+                    help="已有 data/video_<date>.json（每日出刊生成的草稿，作者可能在编辑台改过）就复用并重新校验，不调模型；不合格才重新生成")
     args = ap.parse_args()
 
     if args.digest_path:
@@ -374,13 +415,24 @@ def main():
     if args.dry_run:
         print(build_prompt(digest))
         return
+    out = args.out or default_out(digest)
+    sl = None
     if args.from_json:
         with open(args.from_json, encoding="utf-8") as f:
             sl = validate(extract_json(f.read()), digest)
-    else:
+    elif args.reuse and os.path.exists(out):
+        try:
+            with open(out, encoding="utf-8") as f:
+                old = json.load(f)
+            sl = revalidate(old, digest)
+            sl["generated_at"] = old.get("generated_at") or ""
+            print(f"复用已有分镜表{'（作者改过）' if sl['edited'] else ''}，按现在的日报重新校验通过")
+        except (ShotlistError, ValueError, OSError) as e:
+            print(f"  已有分镜表不能复用（{str(e)[:120]}）→ 重新生成", file=sys.stderr)
+            sl = None
+    if sl is None:
         sl = generate(digest)
-    sl["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    out = args.out or default_out(digest)
+        sl["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(sl, f, ensure_ascii=False, indent=2)

@@ -401,7 +401,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, desk_issues.xhs_zip(date, key), "application/zip",
                            headers=[("Content-Disposition", f'attachment; filename="xhs_{date}.zip"')])
             elif path == "/api/video":
-                self._send_json(200, dict(desk_issues.video_state((query.get("date") or [""])[0]), ok=True))
+                date = desk_issues.check_date((query.get("date") or [""])[0])
+                self._send_json(200, dict(desk_issues.video_state(date), ok=True,
+                                          board=desk_issues.video_board(date, self._current_digest(date))))
+            elif path == "/api/video/shot":
+                date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
+                with open(desk_issues.board_image_path(date, name), "rb") as f:
+                    self._send(200, f.read(), "image/png")
             elif path == "/api/video/file":
                 date, kind = ((query.get(k) or [""])[0] for k in ("date", "kind"))
                 kind = kind or "mp4"
@@ -435,7 +441,8 @@ class Handler(BaseHTTPRequestHandler):
         return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
                 "links": desk_issues.links(date, base),
                 "x_state": {l: desk_issues.x_state(base, l) for l in desk_issues.X_LANGS},
-                "video": desk_issues.video_state(date),
+                "video": dict(desk_issues.video_state(date),
+                              board=desk_issues.video_board(date, desk_issues.apply_draft(base, {} if desk_issues.conflicts(base, draft) else draft)[0])),
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
@@ -603,18 +610,49 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/issue/push":
                 self._send_json(200, self._push_issue(self._read_json_body()))
             elif path == "/api/video/download":
+                payload = self._read_json_body()
                 date = desk_issues.check_date(payload.get("date"))
                 p = desk_issues.download_video(date)      # 不占写锁：只写 output/video/，不碰 git；下载可能要一两分钟
                 print(f"   🎬 {datetime.now():%H:%M:%S} {date}：成片已下载 {p}")
                 self._send_json(200, dict(desk_issues.video_state(date), ok=True, message="已下载到本机"))
             elif path == "/api/video/make":
+                payload = self._read_json_body()
                 date = desk_issues.check_date(payload.get("date"))
                 if payload.get("confirm") != date:
                     raise desk_issues.DeskError("补做视频需要确认（confirm 应等于日期）")
                 ok, msg = desk_issues.trigger_video(date)
                 self._send_json(200, {"ok": ok, "message": msg, "error": "" if ok else msg,
                                       "actions_url": desk_issues.actions_url(desk_issues.VIDEO_WORKFLOW)})
+            elif path == "/api/video/draft":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                with _WRITE_LOCK:
+                    desk_issues.update_video_draft(date, payload.get("set") if isinstance(payload.get("set"), dict) else {},
+                                                   payload.get("remove") if isinstance(payload.get("remove"), list) else None)
+                self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, self._current_digest(date))})
+            elif path == "/api/video/discard":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                with _WRITE_LOCK:
+                    desk_issues.clear_video_draft(date)
+                self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, self._current_digest(date))})
+            elif path == "/api/video/regenerate":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                digest = self._current_digest(date)
+                with _WRITE_LOCK:
+                    desk_issues.regenerate_video(date, digest)
+                print(f"   🎬 {datetime.now():%H:%M:%S} {date}：分镜重新生成")
+                self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, digest)})
+            elif path == "/api/video/board":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                digest = self._current_digest(date)
+                ids = desk_issues.render_board(date, digest)
+                print(f"   🖼  {datetime.now():%H:%M:%S} {date}：分镜画面 {len(ids)} 张")
+                self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, digest)})
             elif path == "/api/video/reveal":
+                payload = self._read_json_body()
                 d = desk_issues.video_folder(desk_issues.check_date(payload.get("date")))
                 if sys.platform != "darwin":
                     raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{d}")
