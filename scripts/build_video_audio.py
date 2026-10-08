@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+一手 AI 日报 · 新闻视频第三步：按镜头配音，拿时间轴（data/video_<date>.json → output/video/<date>/narration.mp3）
+══════════════════════════════════════════════════════════════════════════
+把分镜表每个镜头的旁白**按句**送 TTS，拼成一条音频，并把每镜、每句的起止时间写回分镜表：
+
+  shots[i].start / dur          镜头在成片里的起止（第四步按它切换画面）
+  shots[i].cues[] {text,start,dur}   逐句字幕（文字用 narration 原句，朗读用 tts_text 的对应句）
+  audio {file, duration_sec, provider, voice}
+
+合成单位是「句」而不是「镜」：句子短（通常 ≤ 60 字），字幕按句出就几乎不漂；镜头时长 = 其各句之和。
+两条路径：
+  - doubao_podcast：所有句子作为「轮」一次送播客大模型，模型逐轮回传精确时间戳（最像真人，无拼接感）；
+    某轮出错就整体回退到下面的分句合成，别让这期没声音。
+  - 其它引擎（macos / openai / doubao）：逐句合成 → ffmpeg 探测每句时长 → 句间 / 镜间补一点静音再拼接。
+拼接后用 ffprobe 的总时长把各句时间按比例重标定，保证最后一句恰好结束在音频末尾。
+
+用法：
+  python scripts/build_video_audio.py data/video_2026-10-07.json
+  TTS_PROVIDER=macos TTS_VOICE=Tingting python scripts/build_video_audio.py data/video_...json   # 本机零成本
+环境变量：TTS_PROVIDER / TTS_VOICE（同 build_audio.py）、PODCAST_FALLBACK_PROVIDER（默认 doubao）、
+         VIDEO_OUTPUT_DIR（默认 output/）、VIDEO_GAP_SHOT / VIDEO_GAP_SENT（镜间 / 句间静音秒数，默认 0.45 / 0.15）。
+"""
+
+import os
+import re
+import sys
+import json
+import shutil
+import tempfile
+import argparse
+import datetime
+import subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import tts  # noqa: E402
+from build_shotlist import tts_text  # noqa: E402
+
+OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
+GAP_SHOT = float(os.environ.get("VIDEO_GAP_SHOT") or 0.45)     # 镜头之间的停顿（画面切换的呼吸）
+GAP_SENT = float(os.environ.get("VIDEO_GAP_SENT") or 0.15)     # 句子之间的停顿
+MAX_CUE_CHARS = 22                                              # 单条字幕的可见字数上限（按句内字数比例再切）
+AUDIO_NAME = "narration.mp3"
+
+
+# ─────────────────────────────────────────────────────────
+# 切句 / 字幕
+# ─────────────────────────────────────────────────────────
+def visible_len(s):
+    """朗读时长权重：CJK 一个字记 1，ASCII 字母数字记 0.5，标点空白记 0；下限 1。"""
+    n = 0.0
+    for ch in s or "":
+        if ch.isspace():
+            continue
+        if ord(ch) > 0x2E7F:
+            n += 1.0
+        elif ch.isalnum():
+            n += 0.5
+    return max(n, 1.0)
+
+
+def split_sentences(text):
+    """按句末标点切成「句」（TTS 的最小单位）。保留标点，去空白。"""
+    parts = re.split(r"(?<=[。！？!?；;…])\s*|\n+", (text or "").strip())
+    out = []
+    for p in parts:
+        p = (p or "").strip()
+        if not p:
+            continue
+        if out and visible_len(p) < 4:          # 「吧。」「呢？」这种孤立短尾并回上一句
+            out[-1] += p
+        else:
+            out.append(p)
+    return out
+
+
+def split_cue(sentence, max_chars=MAX_CUE_CHARS):
+    """一句太长时按次级标点切成几条字幕；仍超长按字数硬切。"""
+    if visible_len(sentence) <= max_chars:
+        return [sentence]
+    out, cur = [], ""
+    for sub in re.split(r"(?<=[，、,—：:])", sentence):
+        if not sub:
+            continue
+        if cur and visible_len(cur + sub) > max_chars:
+            out.append(cur)
+            cur = sub
+        else:
+            cur += sub
+    if cur:
+        out.append(cur)
+    final = []
+    for s in out:
+        if visible_len(s) <= max_chars * 1.3:
+            final.append(s)
+        else:
+            step = max(int(max_chars), 8)
+            final += [s[i:i + step] for i in range(0, len(s), step)]
+    return [s.strip() for s in final if s.strip()]
+
+
+def cues_for(sentence, start, dur):
+    """一句 → 若干字幕条，时长在 [start, start+dur] 内按字数比例分配。"""
+    pieces = split_cue(sentence)
+    weights = [visible_len(p) for p in pieces]
+    total_w = sum(weights) or 1.0
+    cues, acc, t = [], 0.0, start
+    for i, p in enumerate(pieces):
+        acc += weights[i]
+        end = start + dur if i == len(pieces) - 1 else start + dur * acc / total_w
+        cues.append({"text": p, "start": round(t, 3), "dur": round(max(end - t, 0.05), 3)})
+        t = end
+    return cues
+
+
+def units_of(shots):
+    """分镜表 → 句单元列表 [{shot, text, tts}]。"""
+    units = []
+    for s in shots:
+        for sent in split_sentences(s.get("narration")):
+            units.append({"shot": s["id"], "text": sent, "tts": tts_text(sent)})
+    return units
+
+
+# ─────────────────────────────────────────────────────────
+# 合成
+# ─────────────────────────────────────────────────────────
+def probe_duration(path):
+    """ffprobe 探测时长，保留毫秒（tts._probe_duration 只留一位小数，51 句累积会差两秒多）。没有 ffprobe → None。"""
+    if not shutil.which("ffprobe"):
+        return None
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                              "-of", "default=noprint_wrappers=1:nokey=1", path],
+                             capture_output=True, text=True, check=True, timeout=60)
+        return round(float(out.stdout.strip()), 3)
+    except (subprocess.SubprocessError, ValueError, OSError):
+        return None
+
+
+def _silence_padded_concat(clips, gaps, out_path):
+    """每段后面补 gaps[i] 秒静音再拼接（ffmpeg apad + concat，统一重编码）。无 ffmpeg → 直接拼、不补静音。"""
+    if not shutil.which("ffmpeg"):
+        tts._concat_mp3(list(clips), out_path)
+        return False
+    cmd = ["ffmpeg", "-y"]
+    for c in clips:
+        cmd += ["-i", c]
+    # 各引擎的采样率 / 声道不一（say 22050 单声道、OpenAI 24000、豆包 24000），concat 滤镜要求一致，先统一
+    chains = "".join(f"[{i}:a]aresample=24000,aformat=sample_fmts=fltp:channel_layouts=mono,"
+                     f"apad=pad_dur={gaps[i]:.3f}[a{i}];" for i in range(len(clips)))
+    fc = chains + "".join(f"[a{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=0:a=1[out]"
+    cmd += ["-filter_complex", fc, "-map", "[out]", "-c:a", "libmp3lame", "-b:a", "128k", out_path]
+    subprocess.run(cmd, capture_output=True, check=True, timeout=1800)
+    return True
+
+
+def synth_by_sentence(units, out_path, provider, voice=None, log=print):
+    """逐句合成 → 实测时长 → 补静音拼接。返回 (timeline, meta)；timeline 与 units 等长：[{start, dur}]。"""
+    tmpdir = tempfile.mkdtemp(prefix="video_tts_")
+    clips, durs, gaps = [], [], []
+    try:
+        for i, u in enumerate(units):
+            clip = os.path.join(tmpdir, f"u_{i:03d}.mp3")
+            meta = tts.synthesize(u["tts"], clip, voice=voice, provider=provider)
+            d = probe_duration(clip) or meta["duration_sec"] or tts._estimate_duration(u["tts"])
+            clips.append(clip)
+            durs.append(float(d))
+            last_of_shot = (i == len(units) - 1) or units[i + 1]["shot"] != u["shot"]
+            gaps.append(0.0 if i == len(units) - 1 else (GAP_SHOT if last_of_shot else GAP_SENT))
+            if (i + 1) % 10 == 0 or i == len(units) - 1:
+                log(f"  已合成 {i + 1}/{len(units)} 句")
+        padded = _silence_padded_concat(clips, gaps, out_path)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    timeline, t = [], 0.0
+    for d, g in zip(durs, gaps):
+        timeline.append({"start": t, "dur": d})
+        t += d + (g if padded else 0.0)
+    return timeline, {"provider": provider, "voice": meta["voice"], "nominal_total": t}
+
+
+def map_rounds(segments, n):
+    """把播客大模型回传的 segments 对回 n 个送入的轮。轮号可能 0 起也可能 1 起（协议文档没写死），
+    按首个轮号自适应；没有轮号时按顺序对。返回长度为 n 的列表，缺席的位置是 None。"""
+    with_id = [s for s in segments if isinstance(s.get("round"), int)]
+    if not with_id:
+        return [segments[i] if i < len(segments) else None for i in range(n)]
+    ids = sorted(s["round"] for s in with_id)
+    offset = 1 if (ids[0] == 1 and ids[-1] == n) else 0
+    by_round = {s["round"] - offset: s for s in with_id}
+    return [by_round.get(i) for i in range(n)]
+
+
+def synth_by_podcast(units, out_path, voice=None, log=print):
+    """所有句子作为「轮」一次送豆包播客大模型；按 round 号对回。任一轮缺席 → 抛错，调用方回退。"""
+    rounds = [u["tts"] for u in units]
+    meta = tts.synthesize_podcast("", out_path, voice=voice, rounds=rounds)
+    timeline = []
+    for i, s in enumerate(map_rounds(meta["segments"], len(units))):
+        if not s:
+            raise RuntimeError(f"播客大模型第 {i + 1} 轮没有返回（共 {len(units)} 轮）")
+        timeline.append({"start": float(s["start"]), "dur": float(s["dur"])})
+    log(f"  播客大模型一次合成 {len(units)} 句")
+    return timeline, {"provider": "doubao_podcast", "voice": meta["voice"], "nominal_total": timeline[-1]["start"] + timeline[-1]["dur"]}
+
+
+def rescale(timeline, nominal_total, actual_total):
+    """拼接 / 编码后的实际总时长与名义值有微小出入时，按比例重标定，让最后一句恰好结束在音频末尾。"""
+    if not timeline or not actual_total or nominal_total <= 0 or abs(actual_total - nominal_total) <= 0.05:
+        return timeline
+    k = actual_total / nominal_total
+    return [{"start": round(t["start"] * k, 3), "dur": round(t["dur"] * k, 3)} for t in timeline]
+
+
+def apply_timeline(sl, units, timeline):
+    """把句时间轴写回分镜表：每镜 start/dur/cues。"""
+    per_shot = {}
+    for u, t in zip(units, timeline):
+        per_shot.setdefault(u["shot"], []).append((u, t))
+    for s in sl["shots"]:
+        items = per_shot.get(s["id"]) or []
+        if not items:
+            s["start"], s["dur"], s["cues"] = None, 0.0, []
+            continue
+        first, last = items[0][1], items[-1][1]
+        s["start"] = round(first["start"], 3)
+        s["dur"] = round(last["start"] + last["dur"] - first["start"], 3)
+        s["cues"] = [c for u, t in items for c in cues_for(u["text"], t["start"], t["dur"])]
+
+
+def build(sl, out_dir, provider=None, voice=None, log=print):
+    """主流程（不含读写文件）。返回 audio 元数据并原地修改 sl。"""
+    provider = (provider or os.environ.get("TTS_PROVIDER") or tts.DEFAULT_PROVIDER).lower()
+    voice = voice or os.environ.get("TTS_VOICE")
+    units = units_of(sl["shots"])
+    if not units:
+        raise ValueError("分镜表没有任何旁白")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, AUDIO_NAME)
+    log(f"配音：{len(sl['shots'])} 镜 / {len(units)} 句 · provider={provider}")
+    if provider in ("doubao_podcast", "podcast"):
+        try:
+            timeline, meta = synth_by_podcast(units, out_path, voice=voice, log=log)
+        except Exception as e:
+            fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
+            log(f"  ⚠️ 播客大模型失败（{str(e)[:120]}）→ 回退 {fb} 逐句合成")
+            timeline, meta = synth_by_sentence(units, out_path, fb, voice=None, log=log)
+    else:
+        timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
+    total = probe_duration(out_path) or round(meta["nominal_total"], 3)
+    timeline = rescale(timeline, meta["nominal_total"], total)
+    apply_timeline(sl, units, timeline)
+    try:
+        rel = os.path.relpath(out_path, ROOT)
+    except ValueError:
+        rel = out_path
+    sl["audio"] = {"file": rel, "duration_sec": round(float(total), 3), "provider": meta["provider"],
+                   "voice": meta["voice"], "units": len(units),
+                   "synthesized_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    return sl["audio"]
+
+
+def hms(sec):
+    sec = int(round(sec or 0))
+    return f"{sec // 60:02d}:{sec % 60:02d}"
+
+
+def main():
+    ap = argparse.ArgumentParser(description="按镜头配音，把时间轴写回分镜表")
+    ap.add_argument("shotlist_path")
+    ap.add_argument("--out-dir", help="音频输出目录（默认 output/video/<date>/）")
+    ap.add_argument("--provider", help="覆盖 TTS_PROVIDER")
+    ap.add_argument("--voice", help="覆盖 TTS_VOICE")
+    args = ap.parse_args()
+
+    with open(args.shotlist_path, encoding="utf-8") as f:
+        sl = json.load(f)
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    out_dir = os.path.abspath(args.out_dir or os.path.join(OUTPUT_BASE, "video", slug))
+    try:
+        audio = build(sl, out_dir, provider=args.provider, voice=args.voice)
+    except Exception as e:
+        print(f"错误：配音失败（{e}）。这期视频不出；分镜表未改动。", file=sys.stderr)
+        sys.exit(3)
+    with open(args.shotlist_path, "w", encoding="utf-8") as f:
+        json.dump(sl, f, ensure_ascii=False, indent=2)
+    print(f"配音完成 ✓ {hms(audio['duration_sec'])} · {audio['units']} 句 · {audio['provider']}/{audio['voice']} → {audio['file']}")
+    print(f"已回填 {args.shotlist_path} 的 start/dur/cues。下一步：ffmpeg 合成（build_news_video.py）")
+
+
+if __name__ == "__main__":
+    main()

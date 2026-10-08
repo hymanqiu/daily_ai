@@ -436,6 +436,7 @@ async def _podcast_ws(appid, token, nlp, fmt):
                     d = json.loads(msg.payload.decode("utf-8") or "{}")
                     if cur and not d.get("is_error") and cur["text"]:
                         segments.append({"speaker": "narrator", "text": cur["text"],
+                                         "round": d.get("round_id"),      # 轮次号：调用方按它对回自己的分句
                                          "start": round(float(d.get("start_time", 0.0)), 3),
                                          "dur": round(float(d.get("audio_duration", 0.0)), 3)})
                     cur = None
@@ -447,10 +448,12 @@ async def _podcast_ws(appid, token, nlp, fmt):
     return bytes(audio), segments
 
 
-def synthesize_podcast(text, out_path, voice=None):
+def synthesize_podcast(text, out_path, voice=None, rounds=None):
     """豆包·播客语音大模型：单人讲述一次性自然生成（最像真人、无拼接空白；segments 用模型回传的
     逐句精确时间戳，字幕完美对齐）。需开通「大模型语音合成-播客」服务（Resource-Id volc.service_type.10050）+
-    VOLC_PODCAST_APPID(默认取 VOLC_TTS_APPID) / VOLC_PODCAST_TOKEN(默认取 VOLC_TTS_TOKEN)。"""
+    VOLC_PODCAST_APPID(默认取 VOLC_TTS_APPID) / VOLC_PODCAST_TOKEN(默认取 VOLC_TTS_TOKEN)。
+    rounds：调用方已切好的「轮」列表（如新闻视频按句切）；给了就不再按 text 自动切，segments 里的
+    round 号与这个列表的下标一一对应（出错的轮会缺席，调用方按 round 号对回）。"""
     import asyncio
     appid = os.environ.get("VOLC_PODCAST_APPID") or os.environ.get("VOLC_TTS_APPID")
     token = os.environ.get("VOLC_PODCAST_TOKEN") or os.environ.get("VOLC_TTS_TOKEN")
@@ -458,7 +461,7 @@ def synthesize_podcast(text, out_path, voice=None):
         raise RuntimeError("doubao_podcast 需要 VOLC_PODCAST_APPID(或 VOLC_TTS_APPID) / "
                            "VOLC_PODCAST_TOKEN(或 VOLC_TTS_TOKEN)。")
     voice = voice or os.environ.get("TTS_VOICE") or _PODCAST_DEFAULT_VOICE
-    rounds = _split_rounds(text)
+    rounds = [r.strip() for r in rounds if (r or "").strip()] if rounds is not None else _split_rounds(text)
     if not rounds:
         raise ValueError("待合成文本为空")
     nlp = [{"speaker": voice, "text": r} for r in rounds]

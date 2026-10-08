@@ -64,6 +64,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_x_thread.py` | digest → **X thread 草稿**（默认中文 `data/x_thread_<date>.md`；`--lang en/both` 或 `X_THREAD_LANG` 另出英文 `.en.md`；逐条标加权字数，**手动发布**、不调 X API）|
 | `scripts/build_shotlist.py` | digest → **新闻视频分镜表** `data/video_<date>.json`（按 `prompts/build-shotlist.md`）。校验闸门：url 必须真实出自 digest，数字 / 引语必须出自该条原文（否则降级成截图镜头），作者判断逐字保留，结构或篇幅不对整篇打回重试一次；另给每镜生成朗读版 `tts_text`（缩写拆字母）。判断未审核时 `take_approved:false`，下游不出片 |
 | `scripts/capture_shots.py` | 分镜表 → **每镜一张画面** `output/video/<date>/shot_NN.png`（回填 `image` / `image_kind` / `image_h`）。截图镜：推文走官方嵌入页截图套黑底外框、网页整页截图（最高 3 屏，吸顶导航放回文档流，cookie 只拒绝不接受，遇人机验证页不绕过）→ 抓不到回退 og:image → 再回退标题卡；其它镜头渲染 `templates/video_card.html` 的卡片（判断 / 章节 / 数字 / 引语 / 收尾）。`--cards-only` 不联网只渲染卡片，`--only 3,7` 重抓指定镜头 |
+| `scripts/build_video_audio.py` | 分镜表 → **按句配音 + 时间轴** `output/video/<date>/narration.mp3`，回填每镜 `start/dur` 和逐句 `cues`（字幕用 narration 原句，朗读用 `tts_text`）。`doubao_podcast` 把所有句子当「轮」一次送播客大模型、按轮号对回精确时间戳，缺轮回退逐句合成；其它引擎逐句合成后用 ffmpeg 补句间 / 镜间静音再拼接，总时长按 ffprobe 重标定 |
 | `scripts/build_xhs.py` | digest → **小红书素材包**：`data/xhs_<date>.md`（标题 ≤20 字 / 正文 / 话题 / 发布清单）+ `output/xhs/<date>/` 下 3:4 图文卡 PNG（封面、每专题一张、我的判断、收尾）；**只在本机跑、手动发布**，不进 Actions、不调接口；未审核的判断不进正文和卡片，卡片文字被截断 / 溢出会告警 |
 | `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 口号 一手信息，打破焦虑 / 域名 neuronxlab.com）：网页、邮件、微信、封面、品牌图都从这里取 |
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
@@ -184,7 +185,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 1887 项，全离线，约十几秒
+python tests/run_all.py          # 1912 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。
