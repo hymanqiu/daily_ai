@@ -694,6 +694,137 @@ def xhs_folder(date, key):
     return d
 
 
+# ─────────────────────────────────────────────────────────
+# 新闻视频：看这期有没有成片、从 Actions 产物下载到本机、补做
+# ─────────────────────────────────────────────────────────
+VIDEO_WORKFLOW = "news-video.yml"
+VIDEO_ARTIFACT = "news-video-{date}"
+
+
+def video_dir(date):
+    return os.path.join(repo(), "output", "video", check_date(date))
+
+
+def video_file_path(date, kind="mp4"):
+    """本机成片 / 字幕的路径；只认 output/video/<date>/<date>.<mp4|srt>，别的一律拒绝。不存在 → DeskError。"""
+    date = check_date(date)
+    if kind not in ("mp4", "srt"):
+        raise DeskError("只能取 mp4 或 srt")
+    p = os.path.join(video_dir(date), f"{date}.{kind}")
+    if not os.path.isfile(p):
+        raise DeskError("这期的成片还没下载到本机" if kind == "mp4" else "这期的字幕文件不在本机")
+    return p
+
+
+def video_state(date):
+    """这期视频的状态：线上分镜表（origin/main 的 data/video_<date>.json）+ 本机有没有成片。"""
+    date = check_date(date)
+    _, raw = _blob(f"data/video_{date}.json")
+    st = {"date": date, "exists": raw is not None, "rendered": False, "take_approved": False, "shots": 0, "narration_chars": 0,
+          "duration_sec": None, "size_mb": None, "rendered_at": "", "youtube": "", "privacy": "",
+          "local": False, "local_srt": False, "local_path": "", "actions_url": actions_url(VIDEO_WORKFLOW)}
+    if raw:
+        try:
+            v = json.loads(raw)
+        except ValueError:
+            v = {}
+        vid = v.get("video") if isinstance(v.get("video"), dict) else {}
+        yt = vid.get("youtube") if isinstance(vid.get("youtube"), dict) else {}
+        st.update({"take_approved": v.get("take_approved") is True, "shots": len(v.get("shots") or []),
+                   "narration_chars": v.get("narration_chars") or 0, "duration_sec": vid.get("duration_sec"),
+                   "size_mb": vid.get("size_mb"), "rendered_at": vid.get("rendered_at") or "",
+                   "rendered": bool(vid.get("file")),
+                   "youtube": yt.get("url") or "", "privacy": yt.get("privacy") or ""})
+    mp4 = os.path.join(video_dir(date), f"{date}.mp4")
+    st["local"] = os.path.isfile(mp4)
+    st["local_srt"] = os.path.isfile(os.path.join(video_dir(date), f"{date}.srt"))
+    st["local_path"] = mp4 if st["local"] else ""
+    if st["local"]:
+        st["size_mb"] = st["size_mb"] or round(os.path.getsize(mp4) / 1e6, 1)
+    return st
+
+
+def _gh(args, runner, timeout):
+    cmd = ["gh"] + args
+    slug = repo_slug()
+    if slug:
+        cmd += ["-R", slug]
+    try:
+        return runner(cmd, capture_output=True, timeout=timeout, cwd=repo())
+    except FileNotFoundError:
+        raise DeskError("没装 gh 命令行工具") from None
+    except subprocess.TimeoutExpired:
+        raise DeskError("gh 命令超时") from None
+
+
+def _out(r):
+    o = r.stdout or b""
+    return o.decode("utf-8", "replace") if isinstance(o, bytes) else str(o)
+
+
+def _err(r):
+    e = r.stderr or r.stdout or b""
+    return (e.decode("utf-8", "replace") if isinstance(e, bytes) else str(e)).strip()[:300]
+
+
+def download_video(date, runner=subprocess.run):
+    """从「新闻视频」工作流的 Actions 产物把这期的成片（mp4 + srt）下载到 output/video/<date>/。
+    产物名 news-video-<date>，最多留 30 天；从最近的运行往前找，找到就停。返回 mp4 路径。"""
+    date = check_date(date)
+    r = _gh(["run", "list", "--workflow", VIDEO_WORKFLOW, "--branch", BRANCH, "--json", "databaseId,conclusion,createdAt",
+             "--limit", "30"], runner, 60)
+    if r.returncode != 0:
+        raise DeskError(f"列不出工作流运行记录：{_err(r)}")
+    try:
+        runs = json.loads(_out(r) or "[]")
+    except ValueError:
+        raise DeskError("gh 返回的运行记录不是 JSON") from None
+    if not runs:
+        raise DeskError("「新闻视频」工作流还没跑过")
+    dest = os.path.join(repo(), "output", "video")
+    os.makedirs(dest, exist_ok=True)
+    name = VIDEO_ARTIFACT.format(date=date)
+    tried = 0
+    for run in runs:
+        rid = str(run.get("databaseId") or "")
+        if not rid.isdigit():
+            continue
+        tried += 1
+        r = _gh(["run", "download", rid, "-n", name, "-D", dest], runner, 600)
+        if r.returncode != 0:
+            continue                      # 这次运行没有这期的产物（或已过期），看下一次
+        mp4 = os.path.join(video_dir(date), f"{date}.mp4")
+        if not os.path.isfile(mp4):      # 产物里的目录层级与预期不同：在下载目录里找一找
+            for root, _, files in os.walk(dest):
+                for f in files:
+                    if f == f"{date}.mp4":
+                        os.makedirs(video_dir(date), exist_ok=True)
+                        for ext in ("mp4", "srt"):
+                            src = os.path.join(root, f"{date}.{ext}")
+                            if os.path.isfile(src) and src != os.path.join(video_dir(date), f"{date}.{ext}"):
+                                shutil.move(src, os.path.join(video_dir(date), f"{date}.{ext}"))
+        if os.path.isfile(mp4):
+            return mp4
+    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的成片产物（产物只留 30 天；或这期还没出片）")
+
+
+def trigger_video(date, runner=subprocess.run):
+    """手动补做这一期：触发 news-video.yml（它自己会核对已发布 + 判断已批准）。返回 (ok, 给作者看的话)。"""
+    date = check_date(date)
+    r = _gh(["workflow", "run", VIDEO_WORKFLOW, "--ref", BRANCH, "-f", f"date={date}",
+             "-f", "youtube=上传（unlisted，看过再手动公开）"], runner, 60)
+    if r.returncode != 0:
+        return False, f"触发失败：{_err(r)}"
+    return True, "已触发「新闻视频」工作流，约 10 分钟出片；出完回这里点「下载到本机」"
+
+
+def video_folder(date):
+    d = video_dir(date)
+    if not os.path.isdir(d):
+        raise DeskError("这期的成片还没下载到本机")
+    return d
+
+
 def serialize(digest, raw):
     """与 generate_brief / set_take 写出的格式一致，保留原文件末尾有没有换行。"""
     return json.dumps(digest, ensure_ascii=False, indent=2) + ("\n" if raw.endswith("\n") else "")
