@@ -3,8 +3,8 @@
 """
 NeuronX · 品牌图生成（字标 logo，HTML → PNG）
 ══════════════════════════════════════════════════════════════════════════
-主品牌 NeuronX 沿用原有的黑白风格：黑底、粗体白字。唯一的颜色是一根金色短横——
-它是「一手」的「一」，也是栏目「一手 AI 日报」的记号，把品牌和栏目连在一起。
+黑白风格：黑底、粗体白字，栏目名「一手 AI 日报」做大字在上，小字 NeuronX 在下。唯一的颜色是一根金色短横——
+它是「一手」的「一」，也是栏目的记号。报头不带口号和英文标语。
 纯字标、不依赖插画，缩到 32px 的头像也认得出；也没有任何生成工具的水印。
 
 产出（assets/brand/）：
@@ -30,7 +30,7 @@ import argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
 
 BLACK, WHITE, GOLD, GREY = "#000000", "#ffffff", "#c9973a", "#9a958c"
 FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87,900&family=Noto+Sans+SC:wght@500;700;900"
@@ -46,17 +46,14 @@ def page(w, h, bg, body):
 .bar{{background:{GOLD};border-radius:999px;flex:none}}</style></head><body>{body}</body></html>"""
 
 
-def wordmark_html(size, fg):
-    """NeuronX 字标：X 前不加空格，保持一个词。"""
-    return f'<div class="wm" style="font-size:{size}px;color:{fg};">{BRAND_ZH}</div>'
-
-
-def column_html(size, fg, text=None):
-    """栏目行：金色短横 + 栏目名（默认「一手 AI 日报 · 口号」，取自 brand.py；周刊卡传自己的文字）。"""
-    text = text or f"{PRODUCT_ZH} · {TAGLINE_ZH}"
-    return (f'<div style="display:flex;align-items:center;gap:{size * 0.5:.0f}px;">'
-            f'<div class="bar" style="width:{size * 1.8:.0f}px;height:{max(4, size * 0.2):.0f}px;"></div>'
-            f'<div class="cn" style="font-size:{size}px;font-weight:700;color:{fg};letter-spacing:.06em;">{text}</div></div>')
+def lockup_html(size, fg, title=None):
+    """报头：栏目名「一手 AI 日报」做大字在上，下面一行金色短横 + 小字 NeuronX（不再带口号和英文标语）。"""
+    title = title or PRODUCT_ZH
+    sub = max(22, round(size * 0.3))
+    return (f'<div class="cn" style="font-size:{size}px;font-weight:900;color:{fg};letter-spacing:-.01em;line-height:1.1;">{title}</div>'
+            f'<div style="display:flex;align-items:center;gap:{sub * 0.5:.0f}px;margin-top:{size * 0.22:.0f}px;">'
+            f'<div class="bar" style="width:{sub * 1.8:.0f}px;height:{max(4, sub * 0.2):.0f}px;"></div>'
+            f'<div class="wm" style="font-size:{sub}px;color:{GREY};letter-spacing:.04em;">{BRAND_ZH}</div></div>')
 
 
 def icon(fg, bg):
@@ -68,15 +65,15 @@ def icon(fg, bg):
 
 def banner():
     body = (f'<div style="width:1500px;height:500px;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 420px;">'
-            f'{wordmark_html(170, WHITE)}<div style="margin-top:30px;">{column_html(34, WHITE)}</div>'
-            f'<div class="cn" style="font-size:24px;font-weight:500;color:{GREY};margin-top:20px;">{BLURB_ZH}</div></div>')
+            f'{lockup_html(120, WHITE)}'
+            f'<div class="cn" style="font-size:24px;font-weight:500;color:{GREY};margin-top:28px;">{BLURB_ZH}</div></div>')
     return page(1500, 500, BLACK, body)
 
 
 def og():
     body = (f'<div style="width:1200px;height:630px;padding:80px 90px;display:flex;flex-direction:column;justify-content:space-between;">'
             f'<div class="mono" style="font-size:22px;color:{GREY};">{DOMAIN}</div>'
-            f'<div>{wordmark_html(190, WHITE)}<div style="margin-top:34px;">{column_html(40, WHITE)}</div></div>'
+            f'<div>{lockup_html(150, WHITE)}</div>'
             f'<div class="cn" style="font-size:25px;font-weight:500;color:{GREY};white-space:nowrap;">{BLURB_ZH}</div></div>')
     return page(1200, 630, BLACK, body)
 
@@ -85,14 +82,14 @@ def og_weekly():
     """周刊分享卡：同一套黑底白字，栏目行换成「一手 AI 周刊」，下面一句话讲清周刊是什么。"""
     body = (f'<div style="width:1200px;height:630px;padding:80px 90px;display:flex;flex-direction:column;justify-content:space-between;">'
             f'<div class="mono" style="font-size:22px;color:{GREY};">{DOMAIN}</div>'
-            f'<div>{wordmark_html(190, WHITE)}<div style="margin-top:34px;">{column_html(46, WHITE, f"{WEEKLY_ZH} · 每周一期")}</div></div>'
+            f'<div>{lockup_html(150, WHITE, WEEKLY_ZH)}</div>'
             f'<div class="cn" style="font-size:27px;font-weight:500;color:{GREY};">{WEEKLY_BLURB_ZH}</div></div>')
     return page(1200, 630, BLACK, body)
 
 
 def wordmark():
-    body = (f'<div style="width:1200px;height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;">'
-            f'{wordmark_html(170, WHITE)}<div style="margin-top:26px;">{column_html(32, WHITE)}</div></div>')
+    body = (f'<div style="width:1200px;height:360px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:120px;">'
+            f'{lockup_html(110, WHITE)}</div>')
     return page(1200, 360, BLACK, body)
 
 

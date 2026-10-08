@@ -2,8 +2,7 @@
 <!--
   NeuronX 封面模板（黑白极简，对齐 NeuronX 的横幅 / icon 风格）。
   被 build_wechat.py 用 Playwright 截图。每期把当天【标题(主角)+日期】放在左侧，
-  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是「NeuronX / 一手 AI 日报 · 一手信息，打破焦虑」报头，
-  底部是 FIRST-HAND SIGNAL · LESS ANXIETY 标语。
+  右侧是从横幅裁出的神经元（黑底，自然融进黑封面），左上是「一手 AI 日报（大）/ NeuronX（小）」报头，不带口号和英文标语。
   占位符（Python 注入）：{{FORMAT}} wide|square、{{NEURON}} 神经元配图 data URI、
                          {{TITLE}} 标题、{{DATE}} 日期、{{TITLE_CLASS}} 长标题缩档。
 -->
@@ -26,13 +25,12 @@
   html[data-format="square"] .neuron{right:-90px;top:30px;width:720px;opacity:.85}
   /* 报头 */
   .mast{position:relative;z-index:2;}
-  .brand{font-weight:900;letter-spacing:-.02em;line-height:1;}
-  html[data-format="wide"]   .brand{font-size:40px}
-  html[data-format="square"] .brand{font-size:54px}
-  .brand .x{color:#fff}
-  .sub{font-family:"Noto Sans SC",sans-serif;font-weight:700;color:#8c8c8c;letter-spacing:.34em;margin-top:8px;}
+  .brand{font-family:"Noto Sans SC",sans-serif;font-weight:900;letter-spacing:-.01em;line-height:1;}
+  html[data-format="wide"]   .brand{font-size:56px}
+  html[data-format="square"] .brand{font-size:72px}
+  .sub{font-weight:800;color:#8c8c8c;letter-spacing:.2em;margin-top:12px;}
   html[data-format="wide"]   .sub{font-size:20px}
-  html[data-format="square"] .sub{font-size:27px}
+  html[data-format="square"] .sub{font-size:26px}
   /* 标题区（主角）*/
   .body{position:relative;z-index:2;margin-top:auto;margin-bottom:auto;}
   html[data-format="wide"]   .body{max-width:64%}
@@ -50,25 +48,20 @@
   html[data-format="square"] .title{font-size:82px;-webkit-line-clamp:3}
   html[data-format="wide"]   .title.long{font-size:52px;-webkit-line-clamp:4}
   html[data-format="square"] .title.long{font-size:66px;-webkit-line-clamp:4}
-  /* 标语 */
-  .tagline{position:relative;z-index:2;font-weight:600;color:#6f6f6f;letter-spacing:.32em;}
-  html[data-format="wide"]   .tagline{font-size:17px}
-  html[data-format="square"] .tagline{font-size:22px}
 </style>
 </head>
 <body>
   <div class="stage">
     <img class="neuron" src="{{NEURON}}" alt="">
     <div class="mast">
-      <div class="brand">Neuron<span class="x">X</span></div>
-      <div class="sub">一手 AI 日报 · 一手信息，打破焦虑</div>
+      <div class="brand">一手 AI 日报</div>
+      <div class="sub">NeuronX</div>
     </div>
     <div class="body">
       <div class="date">{{DATE}}</div>
       <div class="bar"></div>
       <div class="title {{TITLE_CLASS}}">{{TITLE}}</div>
     </div>
-    <div class="tagline">FIRST-HAND SIGNAL · LESS ANXIETY</div>
   </div>
 </body>
 </html>

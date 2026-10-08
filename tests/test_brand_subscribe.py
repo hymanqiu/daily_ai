@@ -73,7 +73,7 @@ check("微信封面卡片的报头由 brand 模块给出", BW.KICKER == "NeuronX
 check("审核提醒主题用新品牌", subj.startswith("[待审核] 一手 AI 日报 · 10月2日"))
 check("邮件主题由 brand 模块拼出（不是写死的字符串）", 'f"{B.PRODUCT_ZH} · {int(m)}月{int(dd)}日' in io.open("scripts/send_email.py", encoding="utf-8").read())
 cover = io.open("templates/cover_branded.html", encoding="utf-8").read()
-check("封面模板报头：NeuronX + 一手 AI 日报 · 一手信息，打破焦虑", 'Neuron<span class="x">X</span>' in cover and "一手 AI 日报 · 一手信息，打破焦虑" in cover and "AI内参日报" not in cover and "THINK" not in cover)
+check("封面模板报头：一手 AI 日报（大）+ NeuronX（小），无口号、无英文标语", '<div class="brand">一手 AI 日报</div>' in cover and '<div class="sub">NeuronX</div>' in cover and "打破焦虑" not in cover and "FIRST-HAND" not in cover and "AI内参日报" not in cover and "THINK" not in cover)
 for f in ("icon_dark_512.png", "icon_light_512.png", "icon_180.png", "x_banner_1500x500.png", "og_default_1200x630.png", "wordmark_1200x360.png"):
     p = os.path.join("assets", "brand", f)
     check(f"品牌图 {f} 已生成且是 PNG", os.path.exists(p) and io.open(p, "rb").read(8) == b"\x89PNG\r\n\x1a\n")

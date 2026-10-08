@@ -28,6 +28,8 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import brand as B                        # 品牌名唯一真源
 SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR", os.path.join(ROOT, "site")))
 AUDIO_DIR = os.path.join(SITE_DIR, "audio")
 OUTPUT_DIR = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
@@ -45,7 +47,6 @@ SUB_FONTSIZE = int(os.environ.get("SUB_FONTSIZE") or 60)
 SUB_MARGIN_V = int(os.environ.get("SUB_MARGIN_V") or 110)
 MAX_CUE_CHARS = 24                                # 单条字幕触发切分的可见字数阈值
 
-KICKER = os.environ.get("PODCAST_VIDEO_KICKER") or "NEURONX · 深度解读"
 NARRATOR_NAME = os.environ.get("PODCAST_NARRATOR_NAME") or "AI内参"
 NARRATOR_ROLE = os.environ.get("PODCAST_NARRATOR_ROLE") or "深度解读 · 单人讲述"
 WAVE_COLOR = os.environ.get("PODCAST_WAVE_COLOR") or "0xf2f2f2"   # 黑底白线（ffmpeg 用 0xRRGGBB）
@@ -207,10 +208,9 @@ BG_TEMPLATE = """<!DOCTYPE html>
   .net .soma{filter:drop-shadow(0 0 10px rgba(255,255,255,.6));}
   .logo{position:absolute;top:54px;left:70px;height:84px;display:flex;align-items:center;gap:18px;}
   .logo img{height:84px;width:auto;display:block;}
-  .logo .wm{font-weight:900;font-size:42px;letter-spacing:-1px;color:#fff;}
-  .kicker{position:absolute;top:72px;left:0;width:100%;text-align:center;
-    font-family:"Spline Sans Mono",monospace;font-weight:700;letter-spacing:.42em;
-    color:var(--muted);font-size:23px;text-transform:uppercase;}
+  .logo .wm{display:flex;flex-direction:column;gap:6px;}
+  .logo .wm b{font-weight:900;font-size:52px;letter-spacing:-1px;color:#fff;line-height:1;}
+  .logo .wm i{font-style:normal;font-weight:800;font-size:22px;letter-spacing:.2em;color:var(--muted);line-height:1;}
   .title{position:absolute;top:188px;left:50%;transform:translateX(-50%);width:1500px;text-align:center;
     font-family:"Noto Sans SC",sans-serif;font-weight:900;font-size:80px;line-height:1.18;
     letter-spacing:-1px;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.6);
@@ -234,11 +234,10 @@ BG_TEMPLATE = """<!DOCTYPE html>
   <div class="stage">
     {{NET}}
     {{LOGO}}
-    <div class="kicker">{{KICKER}}</div>
     <div class="title">{{TITLE}}</div>
     <div class="date">{{DATE}}</div>
     <div class="host">{{AVATAR}}<div class="nm">{{NAME}}</div><div class="ro">{{ROLE}}</div></div>
-    <div class="foot">公开信息梳理 · 每条均附原始链接　·　<b>NeuronX · AI内参日报</b></div>
+    <div class="foot">公开信息梳理 · 每条均附原始链接　·　<b>一手 AI 日报</b> · NeuronX</div>
   </div>
 </body></html>"""
 
@@ -246,15 +245,15 @@ BG_TEMPLATE = """<!DOCTYPE html>
 def build_bg_html(ctx):
     import html as htmlmod
     e = htmlmod.escape
-    logo = (f'<div class="logo"><img src="{ctx["logo"]}"><span class="wm">AI内参日报</span></div>'
-            if ctx.get("logo") else '<div class="logo"><span class="wm">NeuronX · AI内参日报</span></div>')
+    name = f'<span class="wm"><b>{e(B.PRODUCT_ZH)}</b><i>{e(B.BRAND_ZH)}</i></span>'
+    logo = (f'<div class="logo"><img src="{ctx["logo"]}">{name}</div>'
+            if ctx.get("logo") else f'<div class="logo">{name}</div>')
     avatar = (f'<div class="ring"><img src="{ctx["avatar"]}"></div>' if ctx.get("avatar")
               else f'<div class="ring"><div class="ph">{e(NARRATOR_NAME[:1])}</div></div>')
     net = NEURON_SVG.format(cls="tr") + NEURON_SVG.format(cls="bl")
     return (BG_TEMPLATE
             .replace("{{NET}}", net)
             .replace("{{LOGO}}", logo)
-            .replace("{{KICKER}}", e(KICKER))
             .replace("{{TITLE}}", e(ctx["title"]))
             .replace("{{DATE}}", e(ctx["date"]))
             .replace("{{AVATAR}}", avatar)
