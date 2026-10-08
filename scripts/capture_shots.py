@@ -83,6 +83,7 @@ HIDE_BROKEN_MEDIA_JS = """() => {
 OG_RE = re.compile(r"<meta[^>]+(?:property|name)=[\"'](?:og:image|twitter:image)[\"'][^>]*content=[\"']([^\"']+)[\"']", re.I)
 OG_RE2 = re.compile(r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"'](?:og:image|twitter:image)[\"']", re.I)
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+INTRO_NAME = "intro.png"
 
 
 # ─────────────────────────────────────────────────────────
@@ -359,6 +360,15 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
         if "image" not in shot:
             failed += 1
             log(f"  [{shot['id']:02d}] 所有方式都失败，没有画面")
+    # 片头卡（第四步放在正片前 2.5 秒）：今日标题。失败不算失败，第四步没有它就直接从第一镜开始。
+    if not only:
+        try:
+            cap.render_card({"kind": "hook"}, None, os.path.join(out_dir, INTRO_NAME))
+            sl["intro_image"] = INTRO_NAME
+            log(f"  [片头] hook → card")
+        except Exception as e:
+            sl.pop("intro_image", None)
+            log(f"  [片头] 渲染失败（{str(e)[:80]}），第四步将不加片头")
     return failed
 
 

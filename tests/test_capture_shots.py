@@ -81,6 +81,7 @@ check("推文镜 image_kind=tweet、网页镜=page 且带高度", sl["shots"][2]
 check("截图镜记 host", sl["shots"][5]["host"] == "anthropic.com" and sl["shots"][2]["host"] == "x.com")
 check("章节编号 1/2、2/2", (sl["shots"][1]["n"], sl["shots"][1]["total"], sl["shots"][4]["n"]) == (1, 2, 2))
 check("文件真的落盘", os.path.exists(os.path.join(TMP, "shot_06.png")))
+check("顺手渲染片头卡并登记", sl.get("intro_image") == C.INTRO_NAME and os.path.exists(os.path.join(TMP, C.INTRO_NAME)))
 
 print("4. 回退链：推文→og→卡片，网页→og→卡片")
 sl = copy.deepcopy(SL); f = Fake({"tweet": False, "page": False})
