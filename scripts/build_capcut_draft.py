@@ -427,58 +427,103 @@ def find_capcut_dir(explicit=""):
     return ""
 
 
+def app_dirs():
+    """本机装了哪些剪辑软件（草稿目录存在才算）：{"capcut": 路径或 "", "jianying": 路径或 ""}。"""
+    out = {"capcut": "", "jianying": ""}
+    for key, cands in (("capcut", CAPCUT_DIR_CANDIDATES[:2]), ("jianying", CAPCUT_DIR_CANDIDATES[2:])):
+        for c in cands:
+            p = os.path.expanduser(c)
+            if os.path.isdir(p):
+                out[key] = p
+                break
+    return out
+
+
+def unique_dir(parent, name):
+    """parent/name 不存在就用它；存在就 name_2、name_3……绝不覆盖——同名草稿里可能有你在剪辑软件里改过的内容。"""
+    cand, n = name, 1
+    while os.path.exists(os.path.join(parent, cand)):
+        n += 1
+        cand = f"{name}_{n}"
+    return cand
+
+
+def _dump(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False)
+
+
+def export_draft(sl, shots_dir, out_root, name=None, install_dir=""):
+    """生成草稿（先在 out_root 里留一份），install_dir 非空再装进剪辑软件的草稿目录（不覆盖已有同名草稿）。
+    返回 {"draft_dir", "installed", "name", "broll", "segments", "subs", "duration_sec", "copied", "warnings"}。"""
+    date = sl.get("date", "")
+    base_name = name or f"{PRODUCT_ZH} {date}"
+    folder = base_name.replace("/", "-").replace(" ", "_")
+    warnings = []
+    if sl.get("take_approved") is not True:
+        warnings.append("这期的「我的判断」还没批准：第一镜是草稿判断，发出去之前请先批准并重新出素材包。")
+    os.makedirs(out_root, exist_ok=True)
+    draft_dir = os.path.join(out_root, folder)
+    if os.path.isdir(draft_dir):
+        shutil.rmtree(draft_dir)                       # 这是我们自己的暂存目录，可以重做
+    content, meta, copied, broll, subs = build_draft(sl, shots_dir, draft_dir, base_name)
+    for fn in DRAFT_FILES:
+        _dump(os.path.join(draft_dir, fn), content)
+    _dump(os.path.join(draft_dir, "draft_meta_info.json"), meta)
+    with open(os.path.join(draft_dir, "subtitles.srt"), "w", encoding="utf-8") as f:
+        f.write(build_srt(subs))
+    broll_path = os.path.join(out_root, f"broll_{date}.md")
+    with open(broll_path, "w", encoding="utf-8") as f:
+        f.write(broll)
+    res = {"draft_dir": draft_dir, "installed": "", "name": base_name, "broll": broll_path,
+           "segments": len(content["tracks"][0]["segments"]), "subs": len(subs),
+           "duration_sec": round(content["duration"] / US, 1), "copied": copied, "warnings": warnings}
+
+    if install_dir:
+        if not os.path.isdir(install_dir):
+            raise FileNotFoundError(f"剪辑软件的草稿目录不存在：{install_dir}")
+        final = unique_dir(install_dir, folder)        # 同名就加后缀，绝不删你已经在软件里改过的草稿
+        dst = os.path.join(install_dir, final)
+        shutil.copytree(draft_dir, dst)
+        shown = base_name if final == folder else f"{base_name} ({final[len(folder) + 1:]})"
+        content["name"], meta["draft_name"], meta["draft_fold_path"] = shown[:120], final, dst
+        for m in content["materials"]["videos"] + content["materials"]["audios"]:
+            m["path"] = os.path.join(dst, os.path.basename(m["path"]))
+        for fn in DRAFT_FILES:
+            _dump(os.path.join(dst, fn), content)
+        _dump(os.path.join(dst, "draft_meta_info.json"), meta)
+        res["installed"], res["installed_name"] = dst, final
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description="分镜表 → CapCut / 剪映 草稿 + 素材包")
     ap.add_argument("shotlist_path")
     ap.add_argument("--shots-dir", help="画面与配音所在目录（默认分镜表里的 shots_dir 或 output/video/<date>/）")
     ap.add_argument("--out-dir", help="草稿输出目录（默认 output/video/<date>/capcut/）")
     ap.add_argument("--name", help="草稿名（默认「一手 AI 日报 <date>」）")
-    ap.add_argument("--install", action="store_true", help="复制进 CapCut 的草稿目录（打开 CapCut 就能看到）")
-    ap.add_argument("--capcut-dir", default="", help="CapCut 草稿目录（不给就自动找）")
+    ap.add_argument("--install", action="store_true", help="复制进 CapCut 的草稿目录（打开 CapCut 就能看到；已有同名草稿不会被覆盖）")
+    ap.add_argument("--capcut-dir", default="", help="CapCut / 剪映草稿目录（不给就自动找 CapCut 的）")
     args = ap.parse_args()
 
     with open(args.shotlist_path, encoding="utf-8") as f:
         sl = json.load(f)
     date = sl.get("date", "")
     shots_dir = os.path.abspath(args.shots_dir or (os.path.join(ROOT, sl["shots_dir"]) if sl.get("shots_dir") and not os.path.isabs(sl["shots_dir"]) else sl.get("shots_dir") or os.path.join(ROOT, "output", "video", date)))
-    name = args.name or f"{PRODUCT_ZH} {date}"
-    folder = name.replace("/", "-").replace(" ", "_")
     out_root = os.path.abspath(args.out_dir or os.path.join(ROOT, "output", "video", date, "capcut"))
-    draft_dir = os.path.join(out_root, folder)
-    if os.path.isdir(draft_dir):
-        shutil.rmtree(draft_dir)
-
-    content, meta, copied, broll, subs = build_draft(sl, shots_dir, draft_dir, name)
-    for fn in DRAFT_FILES:
-        with open(os.path.join(draft_dir, fn), "w", encoding="utf-8") as f:
-            json.dump(content, f, ensure_ascii=False)
-    with open(os.path.join(draft_dir, "draft_meta_info.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False)
-    with open(os.path.join(draft_dir, "subtitles.srt"), "w", encoding="utf-8") as f:
-        f.write(build_srt(subs))
-    with open(os.path.join(out_root, f"broll_{date}.md"), "w", encoding="utf-8") as f:
-        f.write(broll)
-    print(f"草稿 ✓ {draft_dir}\n  {len(content['tracks'][0]['segments'])} 段画面 · {len(subs)} 条字幕 · {len(copied)} 个素材文件 · 时长 {content['duration'] / US:.1f}s")
-    print(f"  B-roll 清单：{os.path.join(out_root, f'broll_{date}.md')}")
-
+    cdir = ""
     if args.install:
         cdir = find_capcut_dir(args.capcut_dir)
         if not cdir:
             print("  没找到 CapCut 的草稿目录（先打开一次 CapCut 再试，或用 --capcut-dir 指定）。", file=sys.stderr)
             sys.exit(2)
-        dst = os.path.join(cdir, folder)
-        if os.path.isdir(dst):
-            shutil.rmtree(dst)
-        shutil.copytree(draft_dir, dst)
-        meta["draft_fold_path"] = dst
-        for m in content["materials"]["videos"] + content["materials"]["audios"]:
-            m["path"] = os.path.join(dst, os.path.basename(m["path"]))
-        for fn in DRAFT_FILES:
-            with open(os.path.join(dst, fn), "w", encoding="utf-8") as f:
-                json.dump(content, f, ensure_ascii=False)
-        with open(os.path.join(dst, "draft_meta_info.json"), "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False)
-        print(f"  已装进 CapCut：{dst}（打开 CapCut，草稿列表里找「{name}」）")
+    res = export_draft(sl, shots_dir, out_root, args.name, cdir)
+    print(f"草稿 ✓ {res['draft_dir']}\n  {res['segments']} 段画面 · {res['subs']} 条字幕 · {len(res['copied'])} 个素材文件 · 时长 {res['duration_sec']}s")
+    print(f"  B-roll 清单：{res['broll']}")
+    for w in res["warnings"]:
+        print(f"  ⚠ {w}")
+    if res["installed"]:
+        print(f"  已装进：{res['installed']}（打开软件，草稿列表里找「{res['installed_name']}」；已有同名草稿不会被覆盖）")
 
 
 if __name__ == "__main__":

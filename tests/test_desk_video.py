@@ -108,10 +108,10 @@ print("4. 页面与后台接线")
 page = io.open("scripts/desk_page.py", encoding="utf-8").read()
 check("有「视频」视图按钮与面板、setView 接上", 'id="view_video"' in page and 'id="vidv"' in page and "$('vidv').hidden = v !== 'video'" in page)
 check("载入期次时拿到 video 状态并渲染", "VIDEO = j.video || null" in page and "function renderVideo" in page)
-check("下载 / 补做 / 打开文件夹三个动作都有", all(f"data-vact=\"{a}\"" in page for a in ("download", "make", "reveal")) and "/api/video/download" in page and "/api/video/make" in page)
-check("补做要确认框", "confirm(`给 ${DATE} 这一期（重新）出视频？" in page)
+check("下载素材包 / 装进软件 / 补做 / 打开文件夹都有", all(f"data-vact=\"{a}\"" in page for a in ("pack", "install", "make", "reveal")) and all(r in page for r in ("/api/video/pack", "/api/video/install", "/api/video/make")) and 'data-app="capcut"' in page and 'data-app="jianying"' in page)
+check("补做要确认框，说明不上传 YouTube", "confirm(`给 ${DATE} 这一期（重新）出素材包？" in page and "不会上传 YouTube" in page)
 admin = io.open("scripts/admin.py", encoding="utf-8").read()
-check("后台路由齐全且 make 要 confirm", all(r in admin for r in ('"/api/video"', '"/api/video/file"', '"/api/video/download"', '"/api/video/make"', '"/api/video/reveal"'))
+check("后台路由齐全且 make 要 confirm", all(r in admin for r in ('"/api/video"', '"/api/video/file"', '"/api/video/download"', '"/api/video/pack"', '"/api/video/install"', '"/api/video/make"', '"/api/video/reveal"'))
       and 'payload.get("confirm") != date' in admin.split('"/api/video/make"')[1][:400])
 check("/api/issue 带 video 状态和分镜板", '"video": dict(desk_issues.video_state(date)' in admin and "board=desk_issues.video_board(date" in admin)
 
@@ -188,6 +188,72 @@ try:
 except DI.DeskError:
     check("画面名穿越被拒", True)
 DI.clear_video_draft(D)
+
+print("7. 素材包：下载 / 本机检查 / 装进剪辑软件（不覆盖）")
+import build_capcut_draft as CD
+PD = "2026-10-09"
+def pack_runner(cmd, **kw):
+    if cmd[1:3] == ["run", "list"]:
+        return R(0, json.dumps([{"databaseId": 7}]).encode())
+    rid, name, dest = cmd[3], cmd[cmd.index("-n") + 1], cmd[cmd.index("-D") + 1]
+    d = os.path.join(dest, PD); os.makedirs(d, exist_ok=True)
+    for f in ("shot_01.png", "shot_02.png", "intro.png", "narration.mp3"):
+        open(os.path.join(d, f), "wb").write(b"x")
+    calls.append(name); return R(0)
+calls.clear()
+p = DI.download_pack(PD, runner=pack_runner)
+check("下载素材包用产物名 news-pack-<date>、marker 是 narration.mp3", calls == [f"news-pack-{PD}"] and p.endswith("narration.mp3") and DI.pack_local_ok(PD))
+check("没下载时 pack_local_ok 为假", not DI.pack_local_ok("2026-01-01"))
+import struct as _st, zlib as _zl
+def _png(path, w, h):
+    def ch(t, d): return _st.pack(">I", len(d)) + t + d + _st.pack(">I", _zl.crc32(t + d) & 0xffffffff)
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", _st.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + ch(b"IEND", b""))
+for f in ("shot_01.png", "shot_02.png", "intro.png"):
+    _png(os.path.join(DI.video_dir(PD), f), 1920, 1080)
+open(os.path.join(DI.video_dir(PD), "narration.mp3"), "wb").write(b"\xff\xfb" * 50)
+slp = {"date": PD, "headline": "标题", "take_approved": True, "intro_image": "intro.png", "audio": {"duration_sec": 10.0},
+       "stories": [], "shots": [{"id": 1, "kind": "take", "image": "shot_01.png", "image_kind": "card", "image_h": 1080, "start": 0.0, "dur": 5.0, "cues": [{"text": "一句。", "start": 0.0, "dur": 5.0}]},
+                                  {"id": 2, "kind": "outro", "image": "shot_02.png", "image_kind": "card", "image_h": 1080, "start": 5.5, "dur": 4.5, "cues": []}]}
+blobs[f"data/video_{PD}.json"] = slp
+fake_app = tempfile.mkdtemp(prefix="daily_ai_fakeapp_")
+CD.app_dirs = lambda: {"capcut": fake_app, "jianying": ""}
+res = DI.install_draft(PD, "capcut")
+check("装进 CapCut：草稿文件夹在软件目录、含新旧两个主文件、素材路径指向那里", os.path.isdir(res["installed"]) and os.path.dirname(res["installed"]) == fake_app
+      and all(os.path.isfile(os.path.join(res["installed"], f)) for f in ("draft_info.json", "draft_content.json", "draft_meta_info.json", "narration.mp3"))
+      and json.load(open(os.path.join(res["installed"], "draft_info.json")))["materials"]["audios"][0]["path"].startswith(res["installed"]))
+open(os.path.join(res["installed"], "我改过的.txt"), "w").write("keep")
+res2 = DI.install_draft(PD, "capcut")
+check("再装一次不覆盖已有草稿：新草稿加后缀，你改过的文件还在", res2["installed"] != res["installed"] and res2["installed"].endswith("_2")
+      and os.path.isfile(os.path.join(res["installed"], "我改过的.txt")))
+check("草稿名与文件夹名对得上", json.load(open(os.path.join(res2["installed"], "draft_meta_info.json")))["draft_name"] == res2["installed_name"])
+slp["take_approved"] = False
+check("判断没批准：能装但带警告", any("判断" in w for w in DI.install_draft(PD, "capcut")["warnings"]))
+for bad, why in ((("capcut", {"capcut": "", "jianying": ""}), "没找到"), (("jianying", {"capcut": fake_app, "jianying": ""}), "没找到")):
+    CD.app_dirs = lambda d=bad[1]: d
+    try:
+        DI.install_draft(PD, bad[0]); check(f"没装软件 → {why}", False)
+    except DI.DeskError as e:
+        check(f"没装 {bad[0]} → 人话报错", why in str(e))
+CD.app_dirs = lambda: {"capcut": fake_app, "jianying": ""}
+try:
+    DI.install_draft(PD, "evil"); check("app 白名单", False)
+except DI.DeskError:
+    check("app 白名单", True)
+blobs[f"data/video_{PD}.json"] = dict(slp, audio=None)
+try:
+    DI.install_draft(PD, "capcut"); check("没配音没时间轴 → 提示先出素材包", False)
+except DI.DeskError as e:
+    check("没配音没时间轴 → 提示先出素材包", "素材包" in str(e))
+blobs[f"data/video_{PD}.json"] = slp
+shutil_rm = __import__("shutil").rmtree; shutil_rm(DI.video_dir(PD))
+try:
+    DI.install_draft(PD, "capcut"); check("素材包没下载 → 提示先下载", False)
+except DI.DeskError as e:
+    check("素材包没下载 → 提示先下载", "下载素材包" in str(e))
+st = DI.video_state(PD)
+check("状态带素材包 / 软件信息", st["pack_remote"] is True and st["pack_local"] is False and st["apps"].get("capcut") is True)
+ok_run = DI.trigger_video(PD, runner=lambda c, **k: (calls.append(c), R())[1])
+check("补做传的是素材包模式", any(isinstance(a, str) and a == f"mode={DI.PACK_MODE}" for a in calls[-1]))
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

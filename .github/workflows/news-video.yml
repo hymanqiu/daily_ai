@@ -1,12 +1,14 @@
 name: 一手 AI 日报 · 新闻视频（发布后出片）
 
-# 新闻视频：分镜表 → 抓画面 → 按句配音 → ffmpeg 合成 → 上传 YouTube（默认 unlisted）。
+# 新闻视频（方案 2 · 半自动）：分镜表 → 抓画面 → 按句配音 → **素材包**（默认），作者在本机装进 CapCut / 剪映成片。
+# 可选「全自动成片」：再合成 mp4 并上传 YouTube（unlisted）——保留，但默认不用。
 # 触发方式：
-#   · 「审核与发布」表单（review.yml）里把「视频」选成「发布后出视频」，发布成功后自动触发这里；
-#   · 编辑台「发布这期」旁勾「同时出视频」；
-#   · 也可以在这里手动 Run workflow（补做某一期）。
-# 闸门：只给已发布、且「我的判断」已批准的期次出片——分镜表的第一镜就是作者署名的判断，
-#   未批准时 build_shotlist 标 take_approved=false，build_news_video 拒绝出片。
+#   · 「审核与发布」表单（review.yml）里把「视频」选成「发布后出素材包」，发布成功后自动触发这里；
+#   · 编辑台「发布这期」旁勾「出素材包」，或「视频」标签里点「补做素材包」；
+#   · 也可以在这里手动 Run workflow（补做某一期、或选全自动成片）。
+# 素材包 = Actions 产物 news-pack-<日期>：每镜截图 + 片头卡 + 配音 mp3；时间轴在提交回仓库的 data/video_<日期>.json 里。
+#   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
+# 闸门：只给已发布的期次出；「我的判断」没批准也能出，但草稿里第一镜是草稿判断（编辑台会提醒），全自动成片则会拒绝。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
 on:
   workflow_dispatch:
@@ -15,14 +17,14 @@ on:
         description: '日期 YYYY-MM-DD（留空 = 最新一期）'
         required: false
         default: ''
-      youtube:
-        description: '上传 YouTube？'
+      mode:
+        description: '出什么'
         type: choice
         required: true
-        default: '上传（unlisted，看过再手动公开）'
+        default: '素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）'
         options:
-          - '上传（unlisted，看过再手动公开）'
-          - '不上传（只留 Actions 产物）'
+          - '素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）'
+          - '全自动成片（合成 mp4，并上传 YouTube unlisted）'
 
 permissions:
   contents: write
@@ -51,7 +53,7 @@ jobs:
           fc-cache -f >/dev/null 2>&1 || true
 
       # 表单输入只经 env 进脚本，绝不插进 run 的文本里。
-      - name: ① 分镜表（只给已发布 + 判断已批准的期次；否则干净跳过）
+      - name: ① 分镜表（只给已发布的期次；草稿干净跳过；有编辑台改过的就复用）
         id: shotlist
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -80,12 +82,23 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}      # PODCAST_FALLBACK_PROVIDER=openai 时用
         run: python scripts/build_video_audio.py "${{ steps.shotlist.outputs.video_json }}"
 
-      - name: ④ 合成成片（判断未批准会在这里拒绝）
-        id: video
+      - name: 素材包留作 Actions 产物（30 天；编辑台「下载素材包」从这里拉）
         if: steps.shotlist.outputs.shotlist_ok == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-pack-${{ steps.shotlist.outputs.date }}
+          path: |
+            output/video/*/shot_*.png
+            output/video/*/intro.png
+            output/video/*/narration.mp3
+          retention-days: 30
+
+      - name: ④ 全自动成片（仅「全自动」模式；判断未批准会在这里拒绝）
+        id: video
+        if: steps.shotlist.outputs.shotlist_ok == '1' && startsWith(inputs.mode, '全自动')
         run: python scripts/build_news_video.py "${{ steps.shotlist.outputs.video_json }}"
 
-      - name: 成片留作 Actions 产物（30 天；B 站等手动平台从这里下载）
+      - name: 成片留作 Actions 产物（30 天）
         if: steps.video.outputs.video_ok == '1'
         uses: actions/upload-artifact@v4
         with:
@@ -95,9 +108,9 @@ jobs:
             output/video/*/*.srt
           retention-days: 30
 
-      - name: ⑤ 上传 YouTube（默认 unlisted；没配凭证自动跳过）
+      - name: ⑤ 上传 YouTube（仅「全自动」模式；默认 unlisted；没配凭证自动跳过）
         id: yt
-        if: steps.video.outputs.video_ok == '1' && !startsWith(inputs.youtube, '不上传')
+        if: steps.video.outputs.video_ok == '1'
         continue-on-error: true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}

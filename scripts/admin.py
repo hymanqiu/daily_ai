@@ -615,6 +615,20 @@ class Handler(BaseHTTPRequestHandler):
                 p = desk_issues.download_video(date)      # 不占写锁：只写 output/video/，不碰 git；下载可能要一两分钟
                 print(f"   🎬 {datetime.now():%H:%M:%S} {date}：成片已下载 {p}")
                 self._send_json(200, dict(desk_issues.video_state(date), ok=True, message="已下载到本机"))
+            elif path == "/api/video/pack":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                p = desk_issues.download_pack(date)       # 不占写锁：只写 output/video/，不碰 git
+                print(f"   📦 {datetime.now():%H:%M:%S} {date}：素材包已下载 {os.path.dirname(p)}")
+                self._send_json(200, dict(desk_issues.video_state(date), ok=True, message="素材包已下载到本机"))
+            elif path == "/api/video/install":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                res = desk_issues.install_draft(date, payload.get("app"))
+                print(f"   🎞  {datetime.now():%H:%M:%S} {date}：草稿已装进 {res['installed']}")
+                self._send_json(200, dict(desk_issues.video_state(date), ok=True, install=res,
+                                          message=f"已装进 {'CapCut' if payload.get('app') == 'capcut' else '剪映'}：草稿「{res['installed_name']}」"
+                                                  + "".join("\n⚠ " + w for w in res["warnings"])))
             elif path == "/api/video/make":
                 payload = self._read_json_body()
                 date = desk_issues.check_date(payload.get("date"))
