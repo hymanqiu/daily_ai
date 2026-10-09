@@ -378,12 +378,13 @@ class Capturer:
             except Exception:
                 continue
         seen, files = set(), []
+        sid = re.sub(r"[^A-Za-z0-9_-]", "_", str(story.get("id") or "x"))[:24]     # 事件编号来自模型输出，别直接进文件名
         for c in cands:
             key = re.sub(r"[?#].*$", "", c)
             if key in seen or len(files) >= limit:
                 continue
             seen.add(key)
-            name = f"story_{story['id']}_m{len(files) + 1}.png"
+            name = f"story_{sid}_m{len(files) + 1}.png"
             try:
                 self.render_card({"kind": "image", "image_kind": "media", "img": c, "min_w": MEDIA_MIN_W, "plain": True},
                                  story, os.path.join(out_dir, name))

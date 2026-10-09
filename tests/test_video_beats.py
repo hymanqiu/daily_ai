@@ -218,6 +218,17 @@ sl = mk(); cap = Cap()
 C.capture_all(sl, out, cap, cards_only=True, log=lambda m: None)
 check("--cards-only 不做叠层、不收配图", all(s["image_kind"] == "card" for s in sl["shots"]) and not sl["stories"][0].get("media"))
 
+class _CapNoNet(C.Capturer):
+    def __init__(self): pass
+    def render_card(self, shot, story, out_png, transparent=False): open(out_png, "wb").write(b"x")
+_orig = C.http_get
+C.http_get = lambda url, timeout=15: (url, "text/html", '<meta property="og:image" content="https://a.com/p.jpg">')
+try:
+    _files = _CapNoNet().collect_media({"id": "../../etc/x", "url": "https://a.com/post"}, tempfile.mkdtemp(prefix="daily_ai_beats_id_"))
+finally:
+    C.http_get = _orig
+check("事件编号来自模型输出：进文件名前清掉路径字符", _files and all("/" not in f and ".." not in f and f.startswith("story_") for f in _files), _files)
+
 print("8. 配图解析（纯解析，不联网）")
 HTML = '''<html><head><meta property="og:image" content="/img/cover.jpg"></head><body>
 <header><img src="/logo.png" width="40" height="40"></header>
