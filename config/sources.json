@@ -155,6 +155,57 @@
       "note": "HN 150 分以上的新帖，不限 AI 话题（hnrss 的 q= 关键词搜太窄、两天只命中 2 条）；feed 只有标题+链接，非 AI 的由选题步骤按重要性 1 剔除。用途是补「社区在讨论什么」。"
     },
     {
+      "name": "Mistral News",
+      "enabled": true,
+      "method": "html_index",
+      "url": "https://mistral.ai/news",
+      "link_pattern": "href=\"(/news/(?!rss)[a-z0-9-]+)/?\"",
+      "link_base": "https://mistral.ai",
+      "scan": 8,
+      "max_items": 3,
+      "note": "Mistral 官方公告（模型发布、产品）。没有 RSS；索引页服务端渲染，链接带结尾斜杠，页内还有一个 /news/rss 链接要排除；索引页含全部历史文章，靠新鲜度过滤。"
+    },
+    {
+      "name": "Google AI Blog",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://blog.google/technology/ai/rss/",
+      "max_items": 4,
+      "note": "Google 官方 AI 公告（Gemini 之外的产品、研究、政策）；DeepMind 博客另有一条。feed 只有标题 + 摘要，正文靠读原文。"
+    },
+    {
+      "name": "NVIDIA Blog",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://blogs.nvidia.com/feed/",
+      "max_items": 4,
+      "note": "芯片 / 基础设施 / 企业落地。博客也发游戏等非 AI 内容，由选题步骤按重要性剔除。"
+    },
+    {
+      "name": "Y Combinator Blog",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://www.ycombinator.com/blog/rss",
+      "max_items": 3,
+      "note": "YC 官方博客（创业 / 产品视角）。Lightcone 与 Startup School 在 YC 的 YouTube 频道里（见 youtube_channels）。"
+    },
+    {
+      "name": "Sequoia Stories",
+      "enabled": false,
+      "method": "rss",
+      "url": "https://sequoiacap.com/feed/",
+      "max_items": 4,
+      "note": "停用：2026-10-09 核对时最新一篇是 8 月 19 日，一个月只有几篇、多是「Partnering with 某公司」的投资公告，对日报价值低。要看 AI Ascent 之类内容请直接订阅 Sequoia 的 YouTube / Training Data 播客。"
+    },
+    {
+      "name": "Lenny's Newsletter",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://www.lennysnewsletter.com/feed",
+      "max_items": 3,
+      "note": "Lenny Rachitsky：产品 / 增长 / AI 落地。部分文章付费墙，抓到多少用多少。"
+    },
+    {
       "name": "Training Data (Sequoia)",
       "enabled": true,
       "method": "rss",
@@ -280,15 +331,16 @@
       "name": "a16z",
       "handle": "@a16z",
       "url": "https://www.youtube.com/@a16z",
-      "enabled": false,
+      "enabled": true,
       "note": "候选：投资视角、创业者访谈，商业专题用。handle 未核对。"
     },
     {
       "name": "Y Combinator",
       "handle": "@ycombinator",
       "url": "https://www.youtube.com/@ycombinator",
-      "enabled": false,
-      "note": "候选：创业/产品视角的 AI 讨论。handle 未核对。"
+      "enabled": true,
+      "note": "YC 官方：Lightcone 播客、Startup School、创业者访谈。（channel_id 已于 2026-10-09 联网核对：feed 标题 Y Combinator）",
+      "channel_id": "UCcefcZRL2oaA_uBNeo5UOWg"
     }
   ],
   "themes_taxonomy": {

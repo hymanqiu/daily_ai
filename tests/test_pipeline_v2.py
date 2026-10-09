@@ -339,6 +339,9 @@ dg = P.run("2026-10-02", MATERIAL, "", "", llm=llm, data_dir=OUT, fetch=net, log
 check("四段都跑了：1 次选题 + 每条 1 次写作 + 1 次汇编", llm.log[0] == "select" and sorted(l for l in llm.log if l.startswith("write")) == ["write:c1", "write:c2", "write:c3"] and llm.log[-1] == "assemble")
 check("产出 digest：3 条、日期正确、过 quality_gate", sum(len(t["items"]) for t in dg["themes"]) == 3 and dg["date"] == "2026-10-02" and G.quality_gate(dg) == [])
 check("条目链接都在素材或抓取结果里", all(i["url"] in MU | {"https://acme.example.com/blog/foo3", "https://github.com/beta/bar"} for t in dg["themes"] for i in t["items"]))
+ex = [(i["url"], i["extra_urls"]) for t in dg["themes"] for i in t["items"] if i.get("extra_urls")]
+check("端到端：最终日报条目带 extra_urls（{url, source}，都在素材里、不含主链接）", ex and all(isinstance(e, dict) and e["url"] in MU and e["source"] and e["url"] != u for u, es in ex for e in es), ex)
+check("没有其它出处的条目不出现 extra_urls 键", all("extra_urls" not in i or i["extra_urls"] for t in dg["themes"] for i in t["items"]))
 check("pipeline 元数据：版本、条数、读到原文数、待核对数字", dg["pipeline"]["version"] == "v2" and dg["pipeline"]["items"] == 3 and "check_numbers" in dg["pipeline"] and dg["pipeline"]["with_primary_text"] >= 1)
 check("留档：候选 + 抓取日志 + 条目写进 data/raw/（不含原文全文）", os.path.exists(os.path.join(OUT, "raw", "v2_2026-10-02.json"))
       and "primary_text" not in io.open(os.path.join(OUT, "raw", "v2_2026-10-02.json"), encoding="utf-8").read())
@@ -398,6 +401,23 @@ readme, guide = io.open("README.md", encoding="utf-8").read(), io.open("部署�
 check("README 文件表列出新脚本与提示词", all(f"`{n}`" in readme for n in ("scripts/pipeline_v2.py", "scripts/fetch_article.py", "prompts/select-stories.md", "prompts/write-story.md", "prompts/assemble-digest.md")))
 check("部署指南说明 v2 流水线、开关与回落", "pipeline_v2.py" in guide and "DAILY_AI_PIPELINE" in guide and "回落" in guide)
 check("抓取缓存与留档目录在 gitignore 里", "data/raw/" in io.open(".gitignore", encoding="utf-8").read())
+
+# ── 同一件事的多个出处：并入而不是丢掉；日报条目带补充链接 ─────────────────
+print("多出处合并：链接并入靠前的候选，条目保存补充链接")
+dup = cand(title="Acme发布Foo-3", what="重复", importance=5, source_urls=["https://www.latent.space/p/ainews-today", "https://x.com/ann/status/1", "https://evil.example.com/x"],
+           primary_url="")
+cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [dup]}, MATERIAL, PREV)
+acme = next(c for c in cs if c["title"] == "Acme 发布 Foo-3")
+check("后一条的出处链接并进靠前那条（只并素材里真有的、不重复）", acme["source_urls"] == ["https://x.com/ann/status/1", "https://www.latent.space/p/ainews-today"], acme["source_urls"])
+check("并入时记一条说明、带补充数量", any("已并入（补充 1 个出处链接）" in n for n in notes), notes)
+cs2, _ = P.parse_candidates({"candidates": [cand(importance=3), dict(dup, importance=5)] + copy.deepcopy(good[1:])}, MATERIAL, PREV)
+check("重要性取两条里高的", next(c for c in cs2 if c["title"] == "Acme 发布 Foo-3")["importance"] == 5)
+c_multi = dict(c_art, source_urls=["https://www.latent.space/p/ainews-today", "https://github.com/beta/bar", "https://x.com/ann/status/1", "javascript:alert(1)", "https://x.com/ann/status/2"])
+it = P.parse_item({"title": "Beta 开源 Bar 框架", "summary": SUM, "tag": "开源", "facts_from": "primary"}, c_multi, MU, snippet="")
+check("条目的补充链接：去掉主链接本身、只留 http(s)、最多 3 个", it["url"] == "https://github.com/beta/bar" and [e["url"] for e in it["_extra_urls"]] == ["https://www.latent.space/p/ainews-today", "https://x.com/ann/status/1", "https://x.com/ann/status/2"], it["_extra_urls"])
+check("补充链接带来源名", all(e["source"] for e in it["_extra_urls"]))
+it1 = P.parse_item({"title": "Beta 开源 Bar 框架", "summary": SUM, "facts_from": "primary"}, dict(c_art, source_urls=["https://github.com/beta/bar"]), MU, snippet="")
+check("没有其它出处时不带补充链接", it1["_extra_urls"] == [])
 
 shutil.rmtree(DD, ignore_errors=True); shutil.rmtree(OUT, ignore_errors=True); shutil.rmtree(F.CACHE_DIR, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")

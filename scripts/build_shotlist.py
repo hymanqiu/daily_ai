@@ -5,7 +5,7 @@
 ══════════════════════════════════════════════════════════════════════════
 视频流水线的第一步。把当天的 digest 交给模型，按 prompts/build-shotlist.md 写成一张分镜表：
 15~20 个镜头，每个镜头有自己的旁白和画面类型（来源截图 / 数字卡 / 引语卡 / 章节卡 / 判断卡），
-讲 2~4 件事，旁白总量 1200~2200 字（3~5 分钟）。之后：
+讲 2~5 件事，旁白总量 3000~3900 字（8~10 分钟）。之后：
   capture_shots.py   按镜头抓来源截图 / 渲染卡片
   build_video_audio  按镜头配音，拿每镜时长与逐句时间轴
   build_news_video   ffmpeg 合成
@@ -49,16 +49,17 @@ PROMPTS = os.path.join(ROOT, "prompts")
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6.1-sol"
 TIMEOUT = float(os.environ.get("SHOTLIST_TIMEOUT") or "300")
-MAX_TOKENS = int(os.environ.get("SHOTLIST_MAX_TOKENS") or "8000")
+MAX_TOKENS = int(os.environ.get("SHOTLIST_MAX_TOKENS") or "16000")
 
 KINDS = ("take", "hook", "chapter", "screenshot", "number", "quote", "outro")
 STORY_KINDS = ("chapter", "screenshot", "number", "quote")
-MIN_STORIES, MAX_STORIES = 2, 4
+MIN_STORIES, MAX_STORIES = 2, 5
 SHOT_MIN, SHOT_MAX = 30, 90           # 单镜旁白字数（中文字 + 单词）；90 字 ≈ 12 秒，画面该切了
 BROLL = ("官方演示", "概念画面", "保留")   # 每镜的画面建议（给剪辑用）
 VISUAL_PROMPT_MAX = 60
 CONCEPT_MAX = 3                       # 一期里「概念画面」镜头上限（AI 画面只做点缀）
-TOTAL_MIN, TOTAL_MAX = 1200, 2200     # 全片旁白字数
+TOTAL_MIN, TOTAL_MAX = 3000, 3900     # 全片旁白字数目标（豆包约 6.4 字/秒 → 8~10 分钟）；越界只提示
+TOTAL_HARD_MIN, TOTAL_HARD_MAX = 2400, 4600   # 越过这条线才整篇打回 / 推送被拒
 SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
 QUOTE_MAX = 60
 LABEL_MAX = 14
@@ -115,7 +116,11 @@ def story_pool(digest):
             url = (it.get("url") or "").strip()
             if not url.startswith(("http://", "https://")) or url in pool:
                 continue
-            pool[url] = {"title": plain(it.get("title")), "summary": plain(it.get("summary")),
+            extra = [{"url": (e.get("url") or "").strip(), "source": plain(e.get("source"))}
+                     for e in (it.get("extra_urls") or []) if isinstance(e, dict)
+                     and (e.get("url") or "").strip().startswith(("http://", "https://"))][:3]
+            pool[url] = {"extra_urls": extra,
+                         "title": plain(it.get("title")), "summary": plain(it.get("summary")),
                          "source": plain(it.get("source")), "tag": plain(it.get("tag")),
                          "theme": plain(t.get("title")), "analysis": plain(t.get("analysis"))}
     return pool
@@ -163,7 +168,7 @@ def validate(obj, digest):
     take = take_text(digest)
     warnings = []
 
-    # 1) stories：url 必须真实存在；去重；数量 2~4
+    # 1) stories：url 必须真实存在；去重；数量 2~5
     stories, seen = {}, set()
     for s in obj.get("stories") or []:
         if not isinstance(s, dict):
@@ -178,6 +183,8 @@ def validate(obj, digest):
         seen.add(url)
         stories[sid] = {"id": sid, "url": url, "title": pool[url]["title"], "source": pool[url]["source"],
                         "theme": pool[url]["theme"], "why": plain(s.get("why"))}
+        if pool[url].get("extra_urls"):
+            stories[sid]["extra_urls"] = pool[url]["extra_urls"]       # 同一件事的其他出处：素材收集用，不进旁白
     if len(stories) < MIN_STORIES:
         raise ShotlistError(f"有效的 stories 只有 {len(stories)} 件（url 必须原样取自 digest），至少要 {MIN_STORIES} 件")
     if len(stories) > MAX_STORIES:
@@ -298,8 +305,10 @@ def validate(obj, digest):
             raise ShotlistError(f"{s['kind']} 镜头旁白 {n} 字，超过 {SHOT_HARD_MAX}：「{s['narration'][:30]}…」")
         if n < SHOT_MIN or n > SHOT_MAX:
             warnings.append(f"{s['kind']} 镜头旁白 {n} 字，建议 {SHOT_MIN}~{SHOT_MAX}")
+    if total < TOTAL_HARD_MIN or total > TOTAL_HARD_MAX:
+        raise ShotlistError(f"旁白总量 {total} 字，要求 {TOTAL_MIN}~{TOTAL_MAX}（{TOTAL_HARD_MIN} 以下或 {TOTAL_HARD_MAX} 以上不接受）")
     if total < TOTAL_MIN or total > TOTAL_MAX:
-        raise ShotlistError(f"旁白总量 {total} 字，要求 {TOTAL_MIN}~{TOTAL_MAX}")
+        warnings.append(f"旁白总量 {total} 字，目标 {TOTAL_MIN}~{TOTAL_MAX}")
 
     # 5) 编号 + 朗读版。复用旧分镜（作者在编辑台改过）时沿用原编号：删掉一镜后其余编号不变，
     #    编辑台的改动按编号对位才不会串

@@ -51,12 +51,14 @@ content, meta, copied, broll, subs = C.build_draft(SL, SHOTS, draft_dir, "一手
 tracks = {t["type"]: t for t in content["tracks"]}
 check("三条轨：视频 / 音频 / 文本", set(tracks) == {"video", "audio", "text"})
 vs = tracks["video"]["segments"]
-check("视频轨：片头 + 2 镜（第 3 镜没图留空档），首尾相接", len(vs) == 3 and vs[0]["target_timerange"]["start"] == 0
-      and vs[1]["target_timerange"]["start"] == C._us(C.INTRO_SEC) and vs[2]["target_timerange"]["start"] == C._us(C.INTRO_SEC + 8.5))
+check("视频轨：片头 + 判断 1 段 + 长截图 3 段（第 3 镜没图留空档），首尾相接", len(vs) == 5 and vs[0]["target_timerange"]["start"] == 0
+      and vs[1]["target_timerange"]["start"] == C._us(C.INTRO_SEC) and vs[2]["target_timerange"]["start"] == C._us(C.INTRO_SEC + 8.5)
+      and all(vs[i]["target_timerange"]["start"] + vs[i]["target_timerange"]["duration"] == vs[i + 1]["target_timerange"]["start"]
+              for i in range(1, 4)))
 check("片段都带 clip / 关键帧 / 四个伴随素材引用", all(s.get("clip") and s["common_keyframes"] and len(s["extra_material_refs"]) == 4 for s in vs))
 mats = content["materials"]
 check("图片素材 type=photo、3 小时时长、尺寸正确", all(m["type"] == "photo" and m["duration"] == C.PHOTO_DUR_US for m in mats["videos"])
-      and (mats["videos"][2]["width"], mats["videos"][2]["height"]) == (1920, 3240))
+      and (mats["videos"][2]["width"], mats["videos"][2]["height"]) == (1920, 3240) and len(mats["videos"]) == 5)
 check("素材路径指向草稿文件夹里的副本", all(os.path.dirname(m["path"]) == os.path.abspath(draft_dir) and os.path.isfile(m["path"]) for m in mats["videos"] + mats["audios"]))
 a = tracks["audio"]["segments"][0]
 check("音轨从片头之后开始、长度不超过时间线", a["target_timerange"]["start"] == C._us(C.INTRO_SEC) and a["target_timerange"]["duration"] <= content["duration"])

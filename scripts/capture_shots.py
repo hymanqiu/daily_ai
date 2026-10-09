@@ -50,6 +50,8 @@ W, H = 1920, 1080
 MAX_PAGE_H = H * 3                      # 长页面最多留 3 屏给下滚
 TWEET_EMBED = "https://platform.twitter.com/embed/Tweet.html?id={id}&theme=dark&dnt=true&lang=zh-cn&width=550"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"
+ERROR_PAGE_RE = re.compile(r"couldn.t load|could not be loaded|something went wrong|access denied|enable javascript|"
+                           r"are you a (?:human|robot)|page not found|404|not found|unusual traffic|请完成验证|页面不存在", re.I)
 BLOCK_TITLES = re.compile(r"just a moment|attention required|access denied|are you a human|verify you are|请完成验证|403 forbidden", re.I)
 # cookie / 订阅弹窗：先试「拒绝」类按钮（不点接受），再用 CSS 隐藏常见容器
 REJECT_TEXTS = ["Reject all", "Reject All", "Reject", "Decline", "Necessary only", "Only necessary",
@@ -84,6 +86,12 @@ OG_RE = re.compile(r"<meta[^>]+(?:property|name)=[\"'](?:og:image|twitter:image)
 OG_RE2 = re.compile(r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"'](?:og:image|twitter:image)[\"']", re.I)
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 INTRO_NAME = "intro.png"
+OVERLAY_KINDS = ("chapter", "number", "quote")      # 这几类不再是黑底整卡：真实画面做底 + 透明文字叠层
+MEDIA_PER_STORY = 3                                 # 每件事最多收几张配图
+MEDIA_MIN_W = 600                                   # 配图最窄像素（太小放大了糊）
+SYNDICATION = "https://cdn.syndication.twimg.com/tweet-result?id={id}&token={token}&lang=en"
+IMG_SKIP_RE = re.compile(r"logo|icon|avatar|sprite|pixel|tracking|badge|emoji|favicon|button|banner-ad|/ads?/|gravatar|"
+                         r"\.svg(\?|$)|\.gif(\?|$)|data:image|1x1|spacer|subscribe|newsletter-", re.I)
 
 
 # ─────────────────────────────────────────────────────────
@@ -111,6 +119,88 @@ def og_image(html_doc, base_url):
         return ""
     u = _html.unescape(m.group(1).strip())
     return urllib.parse.urljoin(base_url, u) if u else ""
+
+
+def plain_path(png):
+    """shot_03.png → shot_03_plain.png（无品牌字的图片卡，叠层镜头用作底图）。"""
+    return re.sub(r"\.png$", "_plain.png", png)
+
+
+def article_images(html_doc, base_url, limit=6):
+    """文章页里值得做配图的大图地址：og:image 优先，再取 <article>/<main>/<figure> 里的 <img>。
+    跳过 logo / 头像 / 图标 / 追踪像素 / svg / gif，以及标注了很小尺寸的图。纯解析，不联网、不调模型。"""
+    out = []
+
+    def add(u):
+        u = _html.unescape((u or "").strip())
+        if not u or u.startswith("data:"):
+            return
+        full = urllib.parse.urljoin(base_url, u)
+        if not safe_url(full) or IMG_SKIP_RE.search(full) or full in out:
+            return
+        out.append(full)
+
+    add(og_image(html_doc, base_url))
+    doc = html_doc or ""
+    # 正文区：优先 <article>，其次 <main>，都没有就整页
+    m = re.search(r"<article\b.*?</article>", doc, re.S | re.I) or re.search(r"<main\b.*?</main>", doc, re.S | re.I)
+    region = m.group(0) if m else doc
+    for tag in re.findall(r"<img\b[^>]*>", region, re.I):
+        attrs = {k: v for k, v in ((a[0].lower(), a[2]) for a in re.findall(r"([\w:-]+)\s*=\s*([\"'])(.*?)\2", tag, re.S))}
+        alt = (attrs.get("alt") or "") + " " + (attrs.get("class") or "")
+        if IMG_SKIP_RE.search(alt):
+            continue
+        try:
+            wv, hv = int(re.sub(r"\D", "", attrs.get("width", "") or "0") or 0), int(re.sub(r"\D", "", attrs.get("height", "") or "0") or 0)
+        except ValueError:
+            wv = hv = 0
+        if (wv and wv < 300) or (hv and hv < 160):
+            continue
+        src = attrs.get("src") or attrs.get("data-src") or attrs.get("data-lazy-src") or ""
+        if not src and attrs.get("srcset"):
+            cands = [c.strip().split(" ")[0] for c in attrs["srcset"].split(",") if c.strip()]
+            src = cands[-1] if cands else ""        # srcset 里最后一个通常最大
+        add(src)
+        if len(out) >= limit:
+            break
+    return out[:limit]
+
+
+def syndication_token(tid):
+    """推文 syndication 接口要一个由推文 id 算出的 token（和官方嵌入脚本同一算法）。"""
+    n = (int(tid) / 1e15) * 3.141592653589793
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    ip, fp = int(n), n - int(n)
+    s = ""
+    while ip:
+        ip, r = divmod(ip, 36)
+        s = digits[r] + s
+    s = s or "0"
+    frac = ""
+    for _ in range(12):
+        fp *= 36
+        d = int(fp)
+        frac += digits[d]
+        fp -= d
+    return re.sub(r"(0+|\.)", "", s + "." + frac)
+
+
+def tweet_media_urls(data, _depth=0):
+    """syndication JSON → 媒体图地址（推文本身，其次被回复的上级推文、被引用的推文）。视频只取封面图。"""
+    out = []
+    if not isinstance(data, dict) or _depth > 2:
+        return out
+    for m in data.get("mediaDetails") or []:
+        u = (m or {}).get("media_url_https") or ""
+        if u:
+            out.append(u + ("?name=large" if "pbs.twimg.com" in u and "?" not in u else ""))
+    for p in data.get("photos") or []:
+        u = (p or {}).get("url") or ""
+        if u and u not in out and not any(u == o.split("?")[0] for o in out):
+            out.append(u)
+    for key in ("parent", "quoted_tweet"):
+        out += [u for u in tweet_media_urls(data.get(key), _depth + 1) if u not in out]
+    return out
 
 
 def date_display(date_iso):
@@ -178,6 +268,13 @@ def card_body(shot, story, ctx):
         return (f'<div class="body"><div class="kicker">明天见</div><div class="bar"></div>'
                 f'<div class="big">{esc(ctx["product"])}</div>'
                 f'<div class="tag">{esc(ctx["tagline"])}</div><div class="url">{esc(ctx["site"])}</div></div>')
+    if kind == "bg":
+        img = shot.get("img") or ""
+        if not img.startswith("data:image/"):
+            img = safe_url(img)
+        if not img:
+            raise ValueError("底图没有可用的图片地址")
+        return f'<div class="bgimg" style="background-image:url(&quot;{esc(img)}&quot;)"></div><div class="scrim"></div>'
     if kind == "image":
         # img 要么是我们自己截的推文 data URI，要么是第三方页面 meta 里的 og:image 地址——后者是不可信输入，
         # 只放行 http(s)，并转义后再进属性，防止 meta 里带引号 / 括号破坏模板。
@@ -197,8 +294,12 @@ def card_body(shot, story, ctx):
 def card_html(shot, story, ctx, tpl=None):
     tpl = tpl or open(TEMPLATE, encoding="utf-8").read()
     kind = shot.get("kind")
-    body_cls = "image" if kind == "image" else ("title" if kind == "screenshot" else kind)
-    neuron = f'<img class="neuron" src="{ctx["neuron"]}">' if ctx.get("neuron") and kind != "image" else ""
+    body_cls = {"image": "image", "screenshot": "title", "bg": "bgfull"}.get(kind, kind)
+    if shot.get("overlay"):
+        body_cls += " overlay"
+    if shot.get("plain"):
+        body_cls += " plain"
+    neuron = f'<img class="neuron" src="{ctx["neuron"]}">' if ctx.get("neuron") and kind not in ("image", "bg") else ""
     return (tpl.replace("{{KIND}}", body_cls).replace("{{BODY}}", card_body(shot, story, ctx))
             .replace("{{DATE}}", esc(ctx["date"])).replace("{{BRAND}}", esc(ctx["brand"]))
             .replace("{{PRODUCT}}", esc(ctx["product"])).replace("{{TAGLINE}}", esc(ctx["tagline"]))
@@ -218,7 +319,7 @@ class Capturer:
         return self.browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=dsf,
                                      color_scheme="dark", user_agent=UA, locale="zh-CN")
 
-    def render_card(self, shot, story, out_png):
+    def render_card(self, shot, story, out_png, transparent=False):
         page = self._page()
         try:
             try:
@@ -228,14 +329,69 @@ class Capturer:
                 print(f"    提示：卡片等字体超时，按现状截图（{e.__class__.__name__}）", file=sys.stderr)
             if shot.get("kind") == "image":
                 # og:image 可能 404 / 防盗链：图没加载出来就抛错，让调用方回退到标题卡，别截一张空框
-                loaded = page.evaluate("() => { const i = document.querySelector('.frame img');"
-                                       " return !!(i && i.complete && i.naturalWidth > 0); }")
-                if not loaded:
+                size = page.evaluate("() => { const i = document.querySelector('.frame img');"
+                                     " return (i && i.complete) ? [i.naturalWidth, i.naturalHeight] : [0, 0]; }")
+                if not size or size[0] <= 0:
                     raise RuntimeError("图片没有加载出来")
-            page.locator(".stage").screenshot(path=out_png)
+                mw = int(shot.get("min_w") or 0)
+                if mw and (size[0] < mw or not (0.4 <= size[0] / max(size[1], 1) <= 3.6)):
+                    raise RuntimeError(f"图片太小或比例不合适（{size[0]}×{size[1]}）")
+            page.locator(".stage").screenshot(path=out_png, omit_background=transparent)
         finally:
             page.close()
         return "card", H
+
+    def render_overlay(self, shot, story, out_png):
+        """章节 / 数字 / 引语的文字层：透明 PNG，叠在真实画面上。"""
+        self.render_card(dict(shot, overlay=True), story, out_png, transparent=True)
+        return "overlay", H
+
+    def render_bg(self, img, out_png):
+        """叠层的底图：把一张真实画面铺满 + 压暗。img 是 data URI 或 http(s) 地址。"""
+        self.render_card({"kind": "bg", "img": img}, None, out_png)
+        return "bg", H
+
+    def collect_media(self, story, out_dir, limit=MEDIA_PER_STORY):
+        """这件事的配图：推文媒体（含上级推文）/ 文章里的大图 / 其它出处页面的 og:image → story_<id>_mK.png（1920×1080 图片卡）。
+        拿不到就少拿，不抛错。返回文件名列表。"""
+        cands = []
+        url = story.get("url", "")
+        tid = tweet_id(url)
+        try:
+            if tid:
+                _, _, raw = http_get(SYNDICATION.format(id=tid, token=syndication_token(tid)), timeout=15)
+                cands += tweet_media_urls(json.loads(raw))
+            else:
+                final, _, doc = http_get(url, timeout=15)
+                cands += article_images(doc, final or url)
+        except Exception as e:
+            print(f"    提示：{story.get('id')} 取配图候选失败（{str(e)[:60]}）", file=sys.stderr)
+        for eu in (story.get("extra_urls") or [])[:3]:
+            u = eu.get("url") if isinstance(eu, dict) else eu
+            if not u or tweet_id(u):
+                continue
+            try:
+                final, _, doc = http_get(u, timeout=15)
+                og = og_image(doc, final or u)
+                if og:
+                    cands.append(og)
+            except Exception:
+                continue
+        seen, files = set(), []
+        sid = re.sub(r"[^A-Za-z0-9_-]", "_", str(story.get("id") or "x"))[:24]     # 事件编号来自模型输出，别直接进文件名
+        for c in cands:
+            key = re.sub(r"[?#].*$", "", c)
+            if key in seen or len(files) >= limit:
+                continue
+            seen.add(key)
+            name = f"story_{sid}_m{len(files) + 1}.png"
+            try:
+                self.render_card({"kind": "image", "image_kind": "media", "img": c, "min_w": MEDIA_MIN_W, "plain": True},
+                                 story, os.path.join(out_dir, name))
+                files.append(name)
+            except Exception as e:
+                print(f"    提示：配图不可用 {c[:70]}（{str(e)[:50]}）", file=sys.stderr)
+        return files
 
     def capture_page(self, url, out_png):
         page = self._page()
@@ -249,6 +405,12 @@ class Capturer:
                 pass
             if BLOCK_TITLES.search(page.title() or ""):
                 raise RuntimeError(f"拦截页：{page.title()[:40]}")
+            try:                                  # 标题正常但内容是错误页（「This page couldn't load」之类）
+                body_text = (page.evaluate("() => document.body ? document.body.innerText : ''") or "").strip()
+            except Exception:
+                body_text = ""
+            if len(body_text) < 40 or (len(body_text) < 800 and ERROR_PAGE_RE.search(body_text)):
+                raise RuntimeError(f"页面没有正文或是错误页：{body_text[:40]!r}")
             for t in REJECT_TEXTS:                      # 只点「拒绝」，不点「接受」
                 try:
                     btn = page.get_by_role("button", name=t, exact=False).first
@@ -300,6 +462,10 @@ class Capturer:
         try:
             shot = {"kind": "image", "image_kind": "tweet", "img": _data_uri(raw)}
             self.render_card(shot, story, out_png)
+            try:                      # 无品牌字版本：给叠层镜头当底图（失败不影响主图）
+                self.render_card(dict(shot, plain=True), story, plain_path(out_png))
+            except Exception:
+                pass
         finally:
             if os.path.exists(raw):     # 中间文件不留，失败也不留
                 os.remove(raw)
@@ -312,6 +478,10 @@ class Capturer:
             raise RuntimeError("页面没有 og:image")
         shot = {"kind": "image", "image_kind": "og", "img": img}
         self.render_card(shot, story, out_png)
+        try:
+            self.render_card(dict(shot, plain=True), story, plain_path(out_png))
+        except Exception:
+            pass
         return "og", H
 
 
@@ -331,8 +501,12 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
     stories = {s["id"]: s for s in sl.get("stories", [])}
     number_chapters(sl["shots"])
     failed = 0
+    overlay_shots = []
     for shot in sl["shots"]:
         if only and shot["id"] not in only:
+            continue
+        if shot.get("kind") in OVERLAY_KINDS and not cards_only and hasattr(cap, "render_overlay"):
+            overlay_shots.append(shot)          # 第二步统一处理：要等本件事的截图 / 配图都落盘才知道拿哪张做底
             continue
         story = stories.get(shot.get("story"))
         method, url = plan_for(shot, stories)
@@ -360,6 +534,61 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
         if "image" not in shot:
             failed += 1
             log(f"  [{shot['id']:02d}] 所有方式都失败，没有画面")
+    # 配图：每件事的文章大图 / 推文媒体 / 其它出处的 og:image。已经抓过且文件还在就不重抓。
+    if not cards_only and hasattr(cap, "collect_media"):
+        for st in sl.get("stories", []):
+            have = [m for m in (st.get("media") or []) if os.path.isfile(os.path.join(out_dir, m))]
+            if have and (not only or not any(sh.get("story") == st["id"] for sh in sl["shots"] if sh["id"] in only)):
+                st["media"] = have
+                continue
+            try:
+                st["media"] = cap.collect_media(st, out_dir)
+            except Exception as e:
+                st["media"] = []
+                log(f"  [配图] {st['id']} 失败（{str(e)[:80]}）")
+            log(f"  [配图] {st['id']} → {len(st['media'])} 张")
+    # 叠层镜头（章节 / 数字 / 引语）：底图 = 本件事的真实画面（截图顶部 / 配图轮流用），文字另出一张透明 PNG。
+    # 任何一步失败就回退成原来的黑底整卡。
+    pool_used = {}
+    for shot in overlay_shots:
+        story = stories.get(shot.get("story"))
+        fname = f"shot_{shot['id']:02d}.png"
+        out_png = os.path.join(out_dir, fname)
+        ov_name = f"shot_{shot['id']:02d}_overlay.png"
+        sources = []
+        for x in sl["shots"]:                  # 本件事的来源画面：网页截图直接用；推文 / og 用无品牌字版本
+            if x.get("kind") != "screenshot" or x.get("story") != shot.get("story") or not x.get("image"):
+                continue
+            if x.get("image_kind") == "page":
+                sources.append(os.path.join(out_dir, x["image"]))
+            elif x.get("image_kind") in ("tweet", "og"):
+                sources.append(plain_path(os.path.join(out_dir, x["image"])))
+            break
+        sources += [os.path.join(out_dir, m) for m in (story or {}).get("media") or []]
+        sources = [x for x in sources if os.path.isfile(x)]
+        shot.pop("overlay", None)
+        done = False
+        if sources:
+            k = pool_used.get(shot.get("story"), 0)
+            pool_used[shot.get("story")] = k + 1
+            src = sources[k % len(sources)]
+            try:
+                cap.render_bg(_data_uri(src), out_png)
+                cap.render_overlay(shot, story, os.path.join(out_dir, ov_name))
+                shot.update({"image": fname, "image_kind": "bg", "image_h": H, "overlay": ov_name})
+                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → 叠层 · 底图 {os.path.basename(src)}")
+                done = True
+            except Exception as e:
+                log(f"  [{shot['id']:02d}] 叠层失败（{str(e)[:80]}）→ 回退整卡")
+        if not done:
+            try:
+                kind, h = cap.render_card(shot, story, out_png)
+                shot.update({"image": fname, "image_kind": kind, "image_h": int(h)})
+                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → card")
+            except Exception as e:
+                shot.pop("image", None)
+                failed += 1
+                log(f"  [{shot['id']:02d}] 所有方式都失败，没有画面（{str(e)[:60]}）")
     # 片头卡（第四步放在正片前 2.5 秒）：今日标题。失败不算失败，第四步没有它就直接从第一镜开始。
     if not only:
         try:

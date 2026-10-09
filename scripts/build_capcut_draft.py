@@ -37,6 +37,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from brand import PRODUCT_ZH  # noqa: E402
 from build_news_video import shot_windows, INTRO_SEC, TAIL_SEC, W, H  # noqa: E402
+from video_beats import expand  # noqa: E402
 
 US = 1_000_000
 PHOTO_DUR_US = 10_800_000_000           # CapCut 给图片素材的固定时长（3 小时）
@@ -223,15 +224,24 @@ def _base_segment(material_id, target_us, dur_us, extra_refs, source):
 
 
 def motion_for(win, img_w, img_h, dur_us):
-    """(初始 clip, 关键帧列表)。长截图：按宽铺满画布、从页顶滚到页底（最后 HOLD_SEC 停住）；其它：推近 5%。"""
-    if win.get("image_kind") == "page" and img_h > H + 40 and img_w:
+    """(初始 clip, 关键帧列表)。长截图：按宽铺满画布、从页顶滚到页底（最后 HOLD_SEC 停住）；其它：推近 5%（zoom='out' 则拉远）。
+    win 可带 scroll=(f0,f1)：这一段只滚整页路程的哪一截（镜内换画面后接着往下滚）。"""
+    page = win.get("image_kind") == "page" and img_h > H + 40 and img_w
+    scroll = win.get("scroll")
+    if scroll is None and "scroll" not in win and page:
+        scroll = (0.0, 1.0)
+    if scroll is not None and page:
         # CapCut 默认把图「适配」进画布：高图按高适配，显示宽 = W*H/img_h。要铺满宽，scale = img_h/H；
         # 此时显示高 = img_h，可滚动距离 = img_h - H；位置单位是半个画布高，所以端点 = ±(img_h-H)/H。
         # 看页顶要把图往下挪（y 为负），再滚到页底（y 为正）。
+        f0, f1 = scroll
         scale = img_h / H
         y = (img_h - H) / H
-        hold = _us(HOLD_SEC) if dur_us > _us(3) else 0
-        return _clip(scale, -y), [_keyframes("KFTypePositionY", [(0, -y), (max(dur_us - hold, 1), y), (dur_us, y)])]
+        y0, y1 = -y + 2 * y * f0, -y + 2 * y * f1
+        hold = _us(HOLD_SEC) if (f1 >= 0.999 and dur_us > _us(3)) else 0
+        return _clip(scale, y0), [_keyframes("KFTypePositionY", [(0, y0), (max(dur_us - hold, 1), y1), (dur_us, y1)])]
+    if win.get("zoom") == "out":
+        return _clip(ZOOM, 0.0), [_keyframes("UNIFORM_SCALE", [(0, ZOOM), (dur_us, 1.0)])]
     return _clip(1.0, 0.0), [_keyframes("UNIFORM_SCALE", [(0, 1.0), (dur_us, ZOOM)])]
 
 
@@ -275,14 +285,15 @@ def build_draft(sl, shots_dir, draft_dir, name):
         if not os.path.isfile(src):
             return ""
         dst = os.path.join(draft_dir, src_name)
-        shutil.copy2(src, dst)
-        copied.append(src_name)
+        if src_name not in copied:               # 同一张图被多段用到只复制一次
+            shutil.copy2(src, dst)
+            copied.append(src_name)
         return os.path.abspath(dst)
 
     mats = {"videos": [], "audios": [], "texts": [], "speeds": [], "canvases": [], "sound_channel_mappings": [], "vocal_separations": []}
     vseg, aseg, tseg = [], [], []
 
-    def add_photo(src_name, target_us, dur_us, win, label):
+    def add_photo(src_name, target_us, dur_us, win, label, track=None, static=False):
         path = take(src_name)
         if not path:
             return False
@@ -291,8 +302,8 @@ def build_draft(sl, shots_dir, draft_dir, name):
         sid, sm = _speed(); cid, cm = _canvas(); mm_id, mm = _sound_mapping(); vs_id, vs = _vocal_separation()
         mats["videos"].append(m); mats["speeds"].append(sm); mats["canvases"].append(cm)
         mats["sound_channel_mappings"].append(mm); mats["vocal_separations"].append(vs)
-        clip, kfs = motion_for(win, w, h, dur_us)
-        vseg.append(photo_segment(mid, target_us, dur_us, [sid, cid, mm_id, vs_id], clip, kfs))
+        clip, kfs = (_clip(1.0, 0.0), []) if static else motion_for(win, w, h, dur_us)
+        (vseg if track is None else track).append(photo_segment(mid, target_us, dur_us, [sid, cid, mm_id, vs_id], clip, kfs))
         return True
 
     t = 0
@@ -300,12 +311,21 @@ def build_draft(sl, shots_dir, draft_dir, name):
         d = _us(INTRO_SEC)
         if add_photo(sl["intro_image"], 0, d, {"image_kind": "card"}, "片头"):
             t = d
-    for w in wins:
-        d = _us(w["dur"])
-        if not (w.get("image") and add_photo(w["image"], t, d, w, f"{w['id']:02d} {KIND_ZH.get(w['kind'], w['kind'])}")):
-            print(f"  提示：第 {w['id']} 镜没有画面文件，草稿里留空档", file=sys.stderr)
-        t += d
-    total = t
+    segs = expand(wins, sl, exists=lambda n: os.path.isfile(os.path.join(shots_dir, n)))
+    base_us = t                                  # 片头之后；各段起点用分镜时间轴的绝对值，避免逐段取整的累计误差
+    oseg, ov_start = [], None
+    for i, g in enumerate(segs):
+        st = _us(g["start"])
+        en = _us(segs[i + 1]["start"]) if i + 1 < len(segs) else st + _us(g["dur"])
+        label = f"{g['id']:02d}.{g['beat'] + 1} {KIND_ZH.get(g['kind'], g['kind'])}"
+        if not (g.get("image") and add_photo(g["image"], st, en - st, g, label)):
+            print(f"  提示：第 {g['id']} 镜没有画面文件，草稿里留空档", file=sys.stderr)
+        if g["first"]:
+            ov_start = st
+        if g["last"] and g.get("overlay") and ov_start is not None:
+            if not add_photo(g["overlay"], ov_start, en - ov_start, {}, f"{g['id']:02d} 文字层", track=oseg, static=True):
+                print(f"  提示：第 {g['id']} 镜的文字层文件不在，草稿里没有叠层", file=sys.stderr)
+    total = max([base_us] + [_us(g["start"]) + _us(g["dur"]) for g in segs])
 
     audio = sl.get("audio") or {}
     apath = take("narration.mp3") if audio else ""
@@ -329,6 +349,8 @@ def build_draft(sl, shots_dir, draft_dir, name):
             subs.append((st, du, text))
 
     tracks = [_track("video", vseg)]
+    if oseg:
+        tracks.append(_track("video", oseg))     # 文字叠层：压在画面轨上面，不想要可整段删掉
     if aseg:
         tracks.append(_track("audio", aseg))
     if tseg:

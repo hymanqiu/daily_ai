@@ -61,6 +61,28 @@
   .image .frame img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.7);}
   .image .frame img.tweet{width:920px;max-height:100%;object-fit:contain;}
   .image .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(40px) brightness(.28);transform:scale(1.15);}
+  /* 素材版图片卡（配图 / 叠层底图）：不带品牌字，只留图和模糊底 */
+  .plain .mast,.plain .foot,.plain .src,.plain .neuron{display:none}
+  .image.plain .frame{padding:70px 150px}
+  /* 叠层（章节 / 数字 / 引语）：透明底，只有文字块，叠在真实画面上；放左上，避开底部字幕和右上来源角标 */
+  html:has(body.overlay){background:transparent}
+  body.overlay{background:transparent}
+  .overlay .stage{background:transparent;padding:0}
+  .overlay .neuron,.overlay .mast,.overlay .foot{display:none}
+  .overlay .body{position:absolute;left:96px;top:96px;margin:0;max-width:1240px;padding:30px 48px 34px;
+    background:rgba(0,0,0,.68);border-left:8px solid #fff;border-radius:6px;}
+  .overlay .big{text-shadow:none}
+  .overlay.chapter .num{font-size:84px} .overlay.chapter .num span{font-size:36px}
+  .overlay.chapter .big{font-size:58px;margin-top:10px} .overlay.chapter .story{font-size:26px;margin-top:14px}
+  .overlay.number .n{font-size:190px} .overlay.number .n.long{font-size:150px} .overlay.number .n.xlong{font-size:104px}
+  .overlay.number .label{font-size:40px;margin-top:14px}
+  .overlay.quote .mark{font-size:110px;margin-bottom:0} .overlay.quote .big{font-size:46px} .overlay.quote .big.long{font-size:40px}
+  .overlay .src{margin-top:18px;font-size:20px}
+  /* 叠层的底图：真实画面 + 一层压暗，不带品牌字 */
+  .bgfull .stage{padding:0}
+  .bgfull .neuron,.bgfull .mast,.bgfull .foot{display:none}
+  .bgfull .bgimg{position:absolute;inset:0;background-size:cover;background-position:center top}
+  .bgfull .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.50))}
   /* 来源行 / 页脚 */
   .src{position:relative;z-index:2;margin-top:38px;font-family:"Spline Sans Mono",monospace;font-size:24px;color:#8c8c8c;letter-spacing:.04em;}
   .src b{color:#c9c9c9;font-weight:700;}
