@@ -698,7 +698,9 @@ def xhs_folder(date, key):
 # 新闻视频：看这期有没有成片、从 Actions 产物下载到本机、补做
 # ─────────────────────────────────────────────────────────
 VIDEO_WORKFLOW = "news-video.yml"
+PACK_MODE = "素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）"     # 与 news-video.yml 的 mode 选项一致（tests 核对）
 VIDEO_ARTIFACT = "news-video-{date}"
+PACK_ARTIFACT = "news-pack-{date}"
 
 
 def video_dir(date):
@@ -722,7 +724,8 @@ def video_state(date):
     _, raw = _blob(f"data/video_{date}.json")
     st = {"date": date, "exists": raw is not None, "rendered": False, "take_approved": False, "shots": 0, "narration_chars": 0,
           "duration_sec": None, "size_mb": None, "rendered_at": "", "youtube": "", "privacy": "",
-          "local": False, "local_srt": False, "local_path": "", "actions_url": actions_url(VIDEO_WORKFLOW)}
+          "local": False, "local_srt": False, "local_path": "", "actions_url": actions_url(VIDEO_WORKFLOW),
+          "pack_remote": False, "pack_local": False, "apps": {}}
     if raw:
         try:
             v = json.loads(raw)
@@ -730,11 +733,18 @@ def video_state(date):
             v = {}
         vid = v.get("video") if isinstance(v.get("video"), dict) else {}
         yt = vid.get("youtube") if isinstance(vid.get("youtube"), dict) else {}
+        st["pack_remote"] = bool(v.get("audio")) and any(x.get("start") is not None for x in v.get("shots") or [])
         st.update({"take_approved": v.get("take_approved") is True, "shots": len(v.get("shots") or []),
                    "narration_chars": v.get("narration_chars") or 0, "duration_sec": vid.get("duration_sec"),
                    "size_mb": vid.get("size_mb"), "rendered_at": vid.get("rendered_at") or "",
                    "rendered": bool(vid.get("file")),
                    "youtube": yt.get("url") or "", "privacy": yt.get("privacy") or ""})
+    try:
+        import build_capcut_draft as CD
+        st["apps"] = {k: bool(v) for k, v in CD.app_dirs().items()}
+    except Exception:                      # 没有这个模块也别拖垮状态读取
+        st["apps"] = {}
+    st["pack_local"] = pack_local_ok(date)
     mp4 = os.path.join(video_dir(date), f"{date}.mp4")
     st["local"] = os.path.isfile(mp4)
     st["local_srt"] = os.path.isfile(os.path.join(video_dir(date), f"{date}.srt"))
@@ -767,10 +777,9 @@ def _err(r):
     return (e.decode("utf-8", "replace") if isinstance(e, bytes) else str(e)).strip()[:300]
 
 
-def download_video(date, runner=subprocess.run):
-    """从「新闻视频」工作流的 Actions 产物把这期的成片（mp4 + srt）下载到 output/video/<date>/。
-    产物名 news-video-<date>，最多留 30 天；从最近的运行往前找，找到就停。返回 mp4 路径。"""
-    date = check_date(date)
+def _download_artifact(date, artifact, marker, exts, runner):
+    """从「新闻视频」工作流的 Actions 产物 artifact 下载到 output/video/<date>/。产物最多留 30 天；
+    从最近的运行往前找，找到就停。marker 是下载后必须在 output/video/<date>/ 里出现的文件名。返回 marker 的路径。"""
     r = _gh(["run", "list", "--workflow", VIDEO_WORKFLOW, "--branch", BRANCH, "--json", "databaseId,conclusion,createdAt",
              "--limit", "30"], runner, 60)
     if r.returncode != 0:
@@ -783,39 +792,83 @@ def download_video(date, runner=subprocess.run):
         raise DeskError("「新闻视频」工作流还没跑过")
     dest = os.path.join(repo(), "output", "video")
     os.makedirs(dest, exist_ok=True)
-    name = VIDEO_ARTIFACT.format(date=date)
+    target = os.path.join(video_dir(date), marker)
     tried = 0
     for run in runs:
         rid = str(run.get("databaseId") or "")
         if not rid.isdigit():
             continue
         tried += 1
-        r = _gh(["run", "download", rid, "-n", name, "-D", dest], runner, 600)
+        r = _gh(["run", "download", rid, "-n", artifact, "-D", dest], runner, 600)
         if r.returncode != 0:
             continue                      # 这次运行没有这期的产物（或已过期），看下一次
-        mp4 = os.path.join(video_dir(date), f"{date}.mp4")
-        if not os.path.isfile(mp4):      # 产物里的目录层级与预期不同：在下载目录里找一找
+        if not os.path.isfile(target):    # 产物里的目录层级与预期不同：在下载目录里找到 marker，把同目录的同类文件归位
             for root, _, files in os.walk(dest):
-                for f in files:
-                    if f == f"{date}.mp4":
-                        os.makedirs(video_dir(date), exist_ok=True)
-                        for ext in ("mp4", "srt"):
-                            src = os.path.join(root, f"{date}.{ext}")
-                            if os.path.isfile(src) and src != os.path.join(video_dir(date), f"{date}.{ext}"):
-                                shutil.move(src, os.path.join(video_dir(date), f"{date}.{ext}"))
-        if os.path.isfile(mp4):
-            return mp4
-    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的成片产物（产物只留 30 天；或这期还没出片）")
+                if marker in files and root != video_dir(date):
+                    os.makedirs(video_dir(date), exist_ok=True)
+                    for f in files:
+                        if f.lower().endswith(exts):
+                            shutil.move(os.path.join(root, f), os.path.join(video_dir(date), f))
+                    break
+        if os.path.isfile(target):
+            return target
+    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的产物（只留 30 天；或这期还没出）")
+
+
+def download_video(date, runner=subprocess.run):
+    """下载全自动成片（mp4 + srt）。产物名 news-video-<date>。"""
+    date = check_date(date)
+    return _download_artifact(date, VIDEO_ARTIFACT.format(date=date), f"{date}.mp4", (".mp4", ".srt"), runner)
+
+
+def download_pack(date, runner=subprocess.run):
+    """下载素材包（每镜截图 + 片头卡 + 配音）。产物名 news-pack-<date>。"""
+    date = check_date(date)
+    return _download_artifact(date, PACK_ARTIFACT.format(date=date), "narration.mp3", (".png", ".mp3"), runner)
+
+
+def pack_local_ok(date):
+    d = video_dir(date)
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return False
+    return "narration.mp3" in names and any(re.fullmatch(r"shot_\d{2}\.png", n) for n in names)
+
+
+def install_draft(date, app, now=None):
+    """用线上分镜表（含时间轴）+ 已下载的素材包，在本机生成 CapCut / 剪映草稿并装进软件的草稿目录。
+    不联网；已有同名草稿不会被覆盖。返回 {"installed", "name", "segments", "subs", "duration_sec", "broll", "warnings"}。"""
+    import build_capcut_draft as CD
+    date = check_date(date)
+    if app not in ("capcut", "jianying"):
+        raise DeskError("app 只能是 capcut 或 jianying")
+    label = "CapCut" if app == "capcut" else "剪映"
+    target = CD.app_dirs().get(app) or ""
+    if not target:
+        raise DeskError(f"没找到 {label} 的草稿目录：先安装并打开一次 {label}")
+    _, raw = _blob(video_path(date))
+    if raw is None:
+        raise DeskError("这一期还没有分镜表")
+    try:
+        sl = json.loads(raw)
+    except ValueError:
+        raise DeskError("线上的分镜表读不出来") from None
+    if not sl.get("audio") or not any(s.get("start") is not None for s in sl.get("shots") or []):
+        raise DeskError("这期还没出素材包（没有配音和时间轴）：先发布并勾「出素材包」，或点「补做素材包」")
+    if not pack_local_ok(date):
+        raise DeskError("素材包还没下载到本机：先点「下载素材包」")
+    out_root = os.path.join(video_dir(date), "capcut")
+    return CD.export_draft(sl, video_dir(date), out_root, install_dir=target)
 
 
 def trigger_video(date, runner=subprocess.run):
     """手动补做这一期：触发 news-video.yml（它自己会核对已发布 + 判断已批准）。返回 (ok, 给作者看的话)。"""
     date = check_date(date)
-    r = _gh(["workflow", "run", VIDEO_WORKFLOW, "--ref", BRANCH, "-f", f"date={date}",
-             "-f", "youtube=上传（unlisted，看过再手动公开）"], runner, 60)
+    r = _gh(["workflow", "run", VIDEO_WORKFLOW, "--ref", BRANCH, "-f", f"date={date}", "-f", f"mode={PACK_MODE}"], runner, 60)
     if r.returncode != 0:
         return False, f"触发失败：{_err(r)}"
-    return True, "已触发「新闻视频」工作流，约 10 分钟出片；出完回这里点「下载到本机」"
+    return True, "已触发「新闻视频」工作流，约 10 分钟出素材包；出完回这里点「下载素材包」"
 
 
 def video_folder(date):
@@ -1165,7 +1218,7 @@ def repo_slug():
 
 
 # review.yml 的「视频」选项（tests 会核对两边一致）。只在发布时才有意义：出片在发布之后另起工作流跑。
-VIDEO_LABELS = {"不出视频": False, "发布后出视频（上传 YouTube，unlisted）": True}
+VIDEO_LABELS = {"不出视频": False, "发布后出素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）": True}
 
 
 def review_inputs(date, publish, video=False):

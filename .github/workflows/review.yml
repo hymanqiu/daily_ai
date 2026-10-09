@@ -40,13 +40,13 @@ on:
         required: false
         default: ''
       video:
-        description: '新闻视频（只在这一期已发布、判断已批准时才会真的出片）'
+        description: '新闻素材包（只在这一期已发布时才会真的出）'
         type: choice
         required: true
         default: '不出视频'
         options:
           - '不出视频'
-          - '发布后出视频（上传 YouTube，unlisted）'
+          - '发布后出素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）'
 
 permissions:
   contents: write
@@ -169,15 +169,15 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/send_buttondown.py "$DIGEST"
 
-      # 新闻视频：另起一个工作流（news-video.yml）跑，这里只负责触发——出片要装 Chromium / ffmpeg、跑好几分钟，
+      # 新闻素材包：另起一个工作流（news-video.yml）跑，这里只负责触发——出片要装 Chromium / ffmpeg、跑好几分钟，
       # 不该拖住发布；而且 news-video 自己还会再核对「已发布 + 判断已批准」这道闸。
-      - name: 出新闻视频？（发布后另起工作流）
-        if: startsWith(inputs.video, '发布后出视频') && steps.pub.outputs.status == 'published'
+      - name: 出新闻素材包？（发布后另起工作流）
+        if: startsWith(inputs.video, '发布后出素材包') && steps.pub.outputs.status == 'published'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           VIDEO_DATE: ${{ steps.take.outputs.date }}
-        run: gh workflow run news-video.yml --ref "$GITHUB_REF_NAME" -f "date=$VIDEO_DATE" -f "youtube=上传（unlisted，看过再手动公开）"
+        run: gh workflow run news-video.yml --ref "$GITHUB_REF_NAME" -f "date=$VIDEO_DATE" -f "mode=素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）"
 
       # 上一步非阻断：失败了这次运行照样是绿的。所以单独给作者发一封告警，否则没人知道读者没收到。
       - name: 订阅者邮件失败 → 告警作者

@@ -162,7 +162,20 @@ try:
 except S.ShotlistError:
     check("删太多 → 篇幅不合格打回", True)
 
-print("10. 旁白长度统计：中文按字、英文按词")
+print("10. 画面建议：broll 三选一、概念画面带提示词、超过 3 镜降为保留、复用时保留")
+o = good_output()
+o["shots"][2].update({"broll": "官方演示"})
+for i in (3, 4, 6, 7):
+    o["shots"][i].update({"broll": "概念画面", "visual_prompt": "黑色背景里一束光穿过层层方格" + "，很长" * 20})
+o["shots"][8].update({"broll": "随便写"})
+sl = S.validate(o, BASE)
+check("合法的 broll 保留、非法的丢掉", sl["shots"][2]["broll"] == "官方演示" and "broll" not in sl["shots"][8])
+check("提示词截到上限", len(sl["shots"][3]["visual_prompt"]) == S.VISUAL_PROMPT_MAX)
+check("概念画面最多 3 镜，第 4 个降为保留", [s.get("broll") for s in sl["shots"][3:8] if s.get("broll")].count("概念画面") == 3
+      and sl["shots"][7]["broll"] == "保留" and "visual_prompt" not in sl["shots"][7])
+check("复用时 broll / visual_prompt 跟着走", S.revalidate(sl, BASE)["shots"][3].get("visual_prompt") == sl["shots"][3]["visual_prompt"])
+
+print("11. 旁白长度统计：中文按字、英文按词")
 check("混排计数", S.narration_len("OpenAI 公开 722 篇") == 5)
 
 print(f"\n{ok} passed, {fail} failed")

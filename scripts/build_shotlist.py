@@ -54,7 +54,10 @@ MAX_TOKENS = int(os.environ.get("SHOTLIST_MAX_TOKENS") or "8000")
 KINDS = ("take", "hook", "chapter", "screenshot", "number", "quote", "outro")
 STORY_KINDS = ("chapter", "screenshot", "number", "quote")
 MIN_STORIES, MAX_STORIES = 2, 4
-SHOT_MIN, SHOT_MAX = 30, 120          # 单镜旁白字数（中文字 + 单词）
+SHOT_MIN, SHOT_MAX = 30, 90           # 单镜旁白字数（中文字 + 单词）；90 字 ≈ 12 秒，画面该切了
+BROLL = ("官方演示", "概念画面", "保留")   # 每镜的画面建议（给剪辑用）
+VISUAL_PROMPT_MAX = 60
+CONCEPT_MAX = 3                       # 一期里「概念画面」镜头上限（AI 画面只做点缀）
 TOTAL_MIN, TOTAL_MAX = 1200, 2200     # 全片旁白字数
 SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
 QUOTE_MAX = 60
@@ -201,6 +204,13 @@ def validate(obj, digest):
         shot = {"kind": kind, "narration": nar}
         if isinstance(raw.get("id"), int):
             shot["id"] = raw["id"]
+        # 画面建议（可选）：broll 三选一；概念画面再带一句提示词。不合法就丢掉这两个字段，不影响镜头本身
+        broll = plain(raw.get("broll"))
+        if broll in BROLL:
+            shot["broll"] = broll
+        vp = plain(raw.get("visual_prompt"))
+        if vp and shot.get("broll") == "概念画面":
+            shot["visual_prompt"] = vp[:VISUAL_PROMPT_MAX]
         if kind in STORY_KINDS:
             sid = str(raw.get("story") or "").strip()
             if sid not in stories:
@@ -269,6 +279,16 @@ def validate(obj, digest):
         if a["kind"] == b["kind"] and a["kind"] != "screenshot":
             warnings.append(f"第 {shots.index(b) + 1} 镜与前一镜画面类型相同（{b['kind']}）")
 
+    # 3b) 概念画面不超过 CONCEPT_MAX 镜：多出来的降成「保留」
+    n_concept = 0
+    for s in shots:
+        if s.get("broll") == "概念画面":
+            n_concept += 1
+            if n_concept > CONCEPT_MAX:
+                s["broll"] = "保留"
+                s.pop("visual_prompt", None)
+                warnings.append(f"概念画面超过 {CONCEPT_MAX} 镜，第 {s.get('id', '?')} 镜改为保留")
+
     # 4) 篇幅
     total = 0
     for s in shots:
@@ -323,7 +343,7 @@ def from_shotlist(sl):
     shots = []
     for s in sl.get("shots") or []:
         d = {"kind": s.get("kind"), "narration": s.get("narration", "")}
-        for k in ("id", "story", "label", "number", "quote"):
+        for k in ("id", "story", "label", "number", "quote", "broll", "visual_prompt"):
             if s.get(k):
                 d[k] = s[k]
         shots.append(d)

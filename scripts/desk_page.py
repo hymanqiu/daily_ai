@@ -169,7 +169,7 @@ DESK_HTML = r"""<!doctype html>
   <span class="grow"></span>
   <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
   <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
-  <label class="chk" id="videoOpt" hidden title="发布成功后另起工作流出新闻视频并上传 YouTube（unlisted）；判断没批准不会出片"><input type="checkbox" id="chkVideo"> 同时出视频</label>
+  <label class="chk" id="videoOpt" hidden title="发布成功后另起工作流出新闻素材包（每镜截图 + 配音 + 字幕）；回「视频」标签下载并装进 CapCut / 剪映"><input type="checkbox" id="chkVideo"> 出素材包</label>
   <button class="btn primary" id="btnPublish" onclick="push(true)" hidden>发布这期</button>
   <a class="btn" href="/sources">订阅频道</a>
   <button class="btn" onclick="logout()">退出登录</button>
@@ -822,39 +822,41 @@ function renderVideo(){
   if (!v) { setHtml($('vidv'), '<div class="ref">载入中…</div>'); return; }
   const t = curTake();
   const h = [`<h3>新闻视频</h3>
-    <div class="ref" style="margin-bottom:12px">3~5 分钟横版，真实来源截图 + 你的判断开场；发布时勾「同时出视频」自动出片并传 YouTube（unlisted）。
-    成片不进仓库，留在 Actions 产物里 30 天；点「下载到本机」后可以直接拖进微信 / 小红书 / X 发。</div>`];
+    <div class="ref" style="margin-bottom:12px">做法：流水线出分镜、截图、配音、字幕，你在 CapCut / 剪映里换三五镜画面、套模板、导出。
+    发布时勾「出素材包」，约 10 分钟后点下面的「下载素材包」，再「装进 CapCut / 剪映」。</div>`];
   if (VERR) h.push(`<div class="box err" style="margin:0 0 12px">${esc(VERR)}</div>`);
-  if (VMSG) h.push(`<div class="box" style="margin:0 0 12px">${esc(VMSG)}</div>`);
+  if (VMSG) h.push(`<div class="box" style="margin:0 0 12px;white-space:pre-wrap">${esc(VMSG)}</div>`);
   h.push(renderBoard(v.board));
-  if (!v.exists || !v.rendered) {
-    const why = [];
-    if (STATUS === 'draft') why.push('这一期还没发布：先审核、发布，发布时勾「同时出视频」。');
-    else if (!t.approved) why.push('「我的判断」还没批准：视频第一镜就是你的判断，没批准不会出片。');
-    else why.push(v.exists ? '分镜表已生成但没有成片（判断当时没批准，或合成失败），可以补做一次。' : '这一期还没出过视频，可以补做一次（约 10 分钟）。');
-    h.push(`<div class="tw"><div>${esc(why.join(' '))}</div>
-      <div class="row"><button class="btn primary" data-vact="make" ${VBUSY || STATUS === 'draft' || !t.approved ? 'disabled' : ''}>补做这一期的视频</button>
-      ${v.actions_url ? `<a class="btn" href="${esc(v.actions_url)}" target="_blank" rel="noopener">看 Actions 运行</a>` : ''}</div></div>`);
-  } else {
-    h.push(`<div class="tw"><dl>
+  const apps = v.apps || {};
+  const dis = (c) => (c ? 'disabled' : '');
+  const packState = v.pack_local ? '已下载到本机' : (v.pack_remote ? '线上已出，还没下载' : '还没出');
+  const why = [];
+  if (STATUS === 'draft') why.push('这一期还没发布：先审核、发布，发布时勾「出素材包」。');
+  else if (!v.pack_remote) why.push(v.exists ? '分镜表已生成但没有素材包（或还在跑 / 失败了），可以补做一次。' : '这一期还没出过素材包，可以补做（约 10 分钟）。');
+  if (!t.approved && STATUS !== 'draft') why.push('「我的判断」还没批准：草稿里第一镜会是草稿判断，发出去之前请先批准并重新出素材包。');
+  h.push(`<div class="tw"><b>素材包</b> <span style="color:var(--muted);font-size:12px">· ${esc(packState)}${v.local_path || v.pack_local ? '' : ''}</span>
+    ${why.length ? `<div class="ref" style="margin:6px 0">${esc(why.join(' '))}</div>` : ''}
+    <div class="row">
+      <button class="btn ${v.pack_remote && !v.pack_local ? 'primary' : ''}" data-vact="pack" ${dis(VBUSY || !v.pack_remote)}>${VBUSY ? '处理中…' : (v.pack_local ? '重新下载素材包' : '下载素材包')}</button>
+      <button class="btn ${v.pack_local ? 'primary' : ''}" data-vact="install" data-app="capcut" ${dis(VBUSY || !v.pack_local || !apps.capcut)} title="${apps.capcut ? '' : '没找到 CapCut：先安装并打开一次'}">装进 CapCut</button>
+      <button class="btn" data-vact="install" data-app="jianying" ${dis(VBUSY || !v.pack_local || !apps.jianying)} title="${apps.jianying ? '' : '没找到剪映：先安装并打开一次'}">装进剪映</button>
+      <button class="btn" data-vact="reveal" ${dis(!v.pack_local)}>在访达里打开文件夹</button>
+      <button class="btn" data-vact="make" ${dis(VBUSY || STATUS === 'draft')}>${v.pack_remote ? '重新出素材包' : '补做素材包'}</button>
+      ${v.actions_url ? `<a class="btn" href="${esc(v.actions_url)}" target="_blank" rel="noopener">看 Actions 运行</a>` : ''}
+    </div>
+    <div class="ref" style="margin-top:8px">装进软件后，草稿列表里找「一手 AI 日报 ${esc(DATE || '')}」；已有同名草稿不会被覆盖（会自动加后缀）。
+    换画面的建议在 output/video/${esc(DATE || '')}/capcut/broll_${esc(DATE || '')}.md。</div></div>`);
+  if (v.rendered) {                       // 以前全自动合成过 mp4：照旧可下载 / 预览
+    h.push(`<div class="tw"><b>全自动成片</b><dl style="margin-top:6px">
       <dt>时长</dt><dd>${v.duration_sec ? esc(fmtDur(v.duration_sec)) : '—'}</dd>
       <dt>大小</dt><dd>${v.size_mb ? esc(v.size_mb + ' MB') : '—'}</dd>
-      <dt>镜头</dt><dd>${v.shots} 镜 · 旁白 ${v.narration_chars} 字</dd>
-      <dt>出片时间</dt><dd>${esc((v.rendered_at || '').replace('T', ' ').replace('+00:00', ' UTC'))}</dd>
-      <dt>YouTube</dt><dd>${v.youtube ? `<a href="${esc(v.youtube)}" target="_blank" rel="noopener">${esc(v.youtube)}</a>（${esc(v.privacy || '')}）` : '没传（或没配凭证）'}</dd>
+      <dt>YouTube</dt><dd>${v.youtube ? `<a href="${esc(v.youtube)}" target="_blank" rel="noopener">${esc(v.youtube)}</a>（${esc(v.privacy || '')}）` : '没传'}</dd>
       <dt>本机</dt><dd>${v.local ? esc(v.local_path) : '还没下载'}</dd></dl>
       <div class="row">
-        ${v.local ? `<a class="btn primary" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4&dl=1">下载 mp4</a>
-          ${v.local_srt ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=srt&dl=1">下载字幕 srt</a>` : ''}
-          <button class="btn" data-vact="reveal">在访达里打开文件夹</button>
-          <button class="btn" data-vact="download" ${VBUSY ? 'disabled' : ''}>重新从 Actions 下载</button>`
-        : `<button class="btn primary" data-vact="download" ${VBUSY ? 'disabled' : ''}>${VBUSY ? '下载中…（几十秒）' : '下载到本机'}</button>`}
-        <button class="btn" data-vact="make" ${VBUSY ? 'disabled' : ''}>重新出片</button>
-        ${v.actions_url ? `<a class="btn" href="${esc(v.actions_url)}" target="_blank" rel="noopener">看 Actions 运行</a>` : ''}
-      </div>
-      ${v.local ? `<video controls preload="metadata" src="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4"></video>` : ''}
-    </div>`);
-    h.push(`<div class="ref">发到哪里：微信视频号和 X 直接传这条横版；小红书更吃竖版，先用横版试，要竖版再说。</div>`);
+        ${v.local ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4&dl=1">下载 mp4</a>
+          ${v.local_srt ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=srt&dl=1">下载字幕 srt</a>` : ''}`
+        : `<button class="btn" data-vact="download" ${dis(VBUSY)}>下载成片</button>`}</div>
+      ${v.local ? `<video controls preload="metadata" src="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4"></video>` : ''}</div>`);
   }
   setHtml($('vidv'), h.join(''));
 }
@@ -926,13 +928,23 @@ $('vidv').addEventListener('click', async (e) => {
   if (!a || VBUSY) return;
   const act = a.dataset.vact;
   VERR = ''; VMSG = '';
-  if (act === 'download') {
+  if (act === 'pack') {
+    VBUSY = true; renderVideo();
+    try { const j = await api('/api/video/pack', {date: DATE}); if (j.ok) { VIDEO = Object.assign(VIDEO, j); VMSG = j.message || ''; } else VERR = j.error; }
+    catch (err) { VERR = '下载出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'install') {
+    VBUSY = true; renderVideo();
+    try { const j = await api('/api/video/install', {date: DATE, app: a.dataset.app}); if (j.ok) { VIDEO = Object.assign(VIDEO, j); VMSG = j.message || ''; } else VERR = j.error; }
+    catch (err) { VERR = '装草稿出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'download') {
     VBUSY = true; renderVideo();
     try { const j = await api('/api/video/download', {date: DATE}); if (j.ok) { VIDEO = j; VMSG = j.message || ''; } else VERR = j.error; }
     catch (err) { VERR = '下载出错：' + err; }
     finally { VBUSY = false; renderVideo(); }
   } else if (act === 'make') {
-    if (!confirm(`给 ${DATE} 这一期（重新）出视频？\n\n· 会在 GitHub 上跑约 10 分钟，出片后自动传 YouTube（unlisted）\n· 用的是现在线上已批准的判断`)) return;
+    if (!confirm(`给 ${DATE} 这一期（重新）出素材包？\n\n· 会在 GitHub 上跑约 10 分钟：抓画面 + 配音\n· 用的是现在线上的分镜稿（你在分镜板里改过并推送的那版）\n· 不会上传 YouTube`)) return;
     VBUSY = true; renderVideo();
     try { const j = await api('/api/video/make', {date: DATE, confirm: DATE}); if (j.ok) VMSG = j.message; else VERR = j.error; }
     catch (err) { VERR = '触发出错：' + err; }
@@ -1084,7 +1096,7 @@ async function push(publish){
          n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
          `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
          ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
-         ...(video ? [t.approved ? '· 发布后出新闻视频并上传 YouTube（unlisted，看过再公开）' : '· 勾了出视频，但判断没批准：不会出片'] : []),
+         ...(video ? ['· 发布后出新闻素材包（截图 + 配音 + 字幕，约 10 分钟）' + (t.approved ? '' : '；注意判断还没批准，草稿里第一镜会是草稿判断')] : []),
          '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
       : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
     if (Date.now() - TRIGGERED_AT < 180000)

@@ -29,8 +29,11 @@ names = re.findall(r"^      - name: (.+)$", WF, re.M)
 check("五步按顺序", [n[:1] for n in names if n[:1] in "①②③④⑤"] == ["①", "②", "③", "④", "⑤"], names)
 check("① 只给已发布期次（--require-published），日期经 env", "--require-published" in WF and 'VIDEO_DATE: ${{ inputs.date }}' in WF and '--date "$VIDEO_DATE"' in WF)
 check("②③④ 都看 shotlist_ok", WF.count("if: steps.shotlist.outputs.shotlist_ok == '1'") >= 4)
-check("⑤ 上传看 video_ok、可选不上传、非阻断", "steps.video.outputs.video_ok == '1' && !startsWith(inputs.youtube, '不上传')" in WF
-      and WF.index("continue-on-error: true", WF.index("⑤")) > 0)
+check("⑤ 上传只在全自动成片出了片时跑、非阻断", "if: steps.video.outputs.video_ok == '1'" in WF.split("⑤")[1][:200] and WF.index("continue-on-error: true", WF.index("⑤")) > 0)
+check("④ 合成只在「全自动」模式跑；默认模式是素材包", "startsWith(inputs.mode, '全自动')" in WF and "default: '素材包（" in WF)
+check("素材包作为 Actions 产物 news-pack-<日期>，含截图 / 片头 / 配音", "name: news-pack-${{ steps.shotlist.outputs.date }}" in WF
+      and all(x in WF for x in ("output/video/*/shot_*.png", "output/video/*/intro.png", "output/video/*/narration.mp3")))
+check("mode 选项与编辑台的 PACK_MODE 一致", f"'{DI.PACK_MODE}'" in WF)
 check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)
 check("配音默认豆包播客模型", "TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}" in WF)
 check("装了 Chromium / ffmpeg / 中文字体", "playwright install" in WF and "fonts-noto-cjk" in WF and "apt-get install -y -qq ffmpeg" in WF)
@@ -41,12 +44,13 @@ check("不写死日期 / 密钥", "secrets." in WF and "sk-" not in WF)
 
 print("2. review.yml：视频选项与发布后触发")
 check("表单有 video 输入，默认不出视频", re.search(r"^      video:\n", RV, re.M) and "default: '不出视频'" in RV)
-check("触发步骤只在选了出视频且已发布时跑、非阻断、在发布与部署之后",
-      "startsWith(inputs.video, '发布后出视频') && steps.pub.outputs.status == 'published'" in RV
+check("触发步骤只在选了出素材包且已发布时跑、非阻断、在发布与部署之后",
+      "startsWith(inputs.video, '发布后出素材包') && steps.pub.outputs.status == 'published'" in RV
       and "gh workflow run news-video.yml" in RV and RV.index("gh workflow run news-video.yml") > RV.index("vercel deploy"))
 check("有 actions: write 权限", "actions: write" in RV)
 check("review.yml 仍不装 Chromium", "playwright" not in RV.lower())
 check("表单选项与编辑台的 VIDEO_LABELS 一致", all(f"'{k}'" in RV for k in DI.VIDEO_LABELS))
+check("review.yml 触发时传的 mode 正是素材包", f'-f "mode={DI.PACK_MODE}"' in RV)
 
 print("3. daily-ai.yml：旧口播步骤已移除，只留指引")
 check("没有 build_audio / build_podcast_video / publish_youtube 步骤（注释里提到不算）",
@@ -62,7 +66,7 @@ ran = []
 class R:
     returncode, stderr, stdout = 0, b"", b""
 DI.trigger_review("2026-10-07", True, runner=lambda c, **k: (ran.append(c), R())[1], video=True)
-check("gh 命令带 video 输入", any(a.startswith("video=发布后出视频") for a in ran[0]))
+check("gh 命令带 video 输入（出素材包）", any(a.startswith("video=发布后出素材包") for a in ran[0]))
 page = io.open("scripts/desk_page.py", encoding="utf-8").read()
 check("编辑台有「同时出视频」勾选，跟着发布按钮显示，并随推送请求发出", 'id="chkVideo"' in page and "$('videoOpt').hidden = STATUS !== 'draft'" in page
       and "{date: DATE, publish, video, confirm: DATE, base_blob: BLOB}" in page)
