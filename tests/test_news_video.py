@@ -51,7 +51,7 @@ check("窗口有下限", V.shot_windows(sl3)[0][0]["dur"] >= V.MIN_SHOT)
 
 print("2. 动效滤镜")
 f = V.motion_filter(wins[1])
-check("长截图 → 下滚 crop 按 t 求值", "crop=1920:1080:0:'(ih-oh)*min(1,t/" in f)
+check("长截图 → 下滚 crop 按 t 求值", "crop=1920:1080:0:'(ih-oh)*(0.0000+(1.0000-0.0000)*min(1,t/" in f)
 f = V.motion_filter(wins[0])
 check("卡片 → 推近（scale 按帧求值）", "eval=frame" in f and f"1+{V.ZOOM}*t/" in f)
 short = dict(wins[1], image_h=1080)
@@ -86,15 +86,15 @@ calls.clear()
 sl = copy.deepcopy(SL)
 V.probe = lambda p: 33.0
 v = V.build(sl, TMP, TMP, allow_draft=True, keep_clips=True, runner=fake_runner, log=lambda m: None, burn=True)
-check("调用次数 = 片头 + 4 镜 + 1 次拼接", len(calls) == 6, len(calls))
+check("调用次数 = 片头 + 6 段（判断 1、截图 3、引语 1、收尾 1）+ 1 次拼接", len(calls) == 8, len(calls))
 check("片头片段用 intro.png", any("intro.png" in a for a in calls[0]) and calls[0][-1] == "intro.mp4")
-check("缺图镜用黑场", any("color=c=black" in a for a in calls[4]) and calls[4][-1] == "clip_04.mp4")
+check("缺图镜用黑场", any("color=c=black" in a for a in calls[6]) and calls[6][-1] == "clip_04_0.mp4")
 final = calls[-1]
 check("最终拼接：concat + 烧字幕 + 音轨延后片头", "clips.txt" in final and any("ass=2026-10-07.ass" in a for a in final)
       and any("adelay=2500:all=1" in a for a in final) and "-shortest" in final)
 check("片段清单与字幕文件落盘", os.path.exists(os.path.join(TMP, "clips", "clips.txt")) and os.path.exists(os.path.join(TMP, "2026-10-07.srt"))
       and os.path.exists(os.path.join(TMP, "2026-10-07.ass")))
-check("video 元数据", v["file"].endswith("2026-10-07.mp4") and v["duration_sec"] == 33.0 and v["shots"] == 4
+check("video 元数据", v["file"].endswith("2026-10-07.mp4") and v["duration_sec"] == 33.0 and v["shots"] == 4 and v["segments"] == 6
       and v["missing_images"] == 1 and v["intro_sec"] == V.INTRO_SEC and v["subtitles_burned"] is True)
 calls.clear()
 V.build(copy.deepcopy(SL), TMP, TMP, allow_draft=True, runner=fake_runner, log=lambda m: None, burn=False)
@@ -105,7 +105,7 @@ print("6. 片头图登记了但文件不在 → 不加片头，不渲染黑场")
 calls.clear()
 sl = copy.deepcopy(SL); sl["intro_image"] = "missing_intro.png"
 v = V.build(sl, TMP, TMP, allow_draft=True, runner=fake_runner, log=lambda m: None, burn=True)
-check("跳过片头：5 次调用、偏移 0、音轨不延后", len(calls) == 5 and v["intro_sec"] == 0 and any("adelay=0:all=1" in a for a in calls[-1]))
+check("跳过片头：5 次调用、偏移 0、音轨不延后", len(calls) == 7 and v["intro_sec"] == 0 and any("adelay=0:all=1" in a for a in calls[-1]))
 
 print("7. 缺配音 → 报错")
 sl = copy.deepcopy(SL); sl["audio"] = {"file": "/nonexistent/x.mp3"}

@@ -137,6 +137,7 @@ model_out = {"stories": [{"id": "s1", "url": U1, "why": "a"}, {"id": "s2", "url"
                 {"kind": "number", "story": "s1", "number": "372", "label": "组", "narration": para(110)},
                 {"kind": "screenshot", "story": "s1", "narration": para(110)},
                 {"kind": "outro", "narration": "明天见。"}]}
+model_out["shots"][-1:-1] = [{"kind": "screenshot", "story": "s1" if i % 2 else "s2", "narration": para(88)} for i in range(18)]
 BASE_SL = BS.validate(model_out, DIG)
 blobs[f"data/video_{D}.json"] = BASE_SL
 DI.clear_video_draft(D)

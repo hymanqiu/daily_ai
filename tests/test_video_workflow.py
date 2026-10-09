@@ -32,7 +32,7 @@ check("②③④ 都看 shotlist_ok", WF.count("if: steps.shotlist.outputs.shotl
 check("⑤ 上传只在全自动成片出了片时跑、非阻断", "if: steps.video.outputs.video_ok == '1'" in WF.split("⑤")[1][:200] and WF.index("continue-on-error: true", WF.index("⑤")) > 0)
 check("④ 合成只在「全自动」模式跑；默认模式是素材包", "startsWith(inputs.mode, '全自动')" in WF and "default: '素材包（" in WF)
 check("素材包作为 Actions 产物 news-pack-<日期>，含截图 / 片头 / 配音", "name: news-pack-${{ steps.shotlist.outputs.date }}" in WF
-      and all(x in WF for x in ("output/video/*/shot_*.png", "output/video/*/intro.png", "output/video/*/narration.mp3")))
+      and all(x in WF for x in ("output/video/*/shot_*.png", "output/video/*/story_*.png", "output/video/*/intro.png", "output/video/*/narration.mp3")))
 check("mode 选项与编辑台的 PACK_MODE 一致", f"'{DI.PACK_MODE}'" in WF)
 check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)
 check("配音默认豆包播客模型", "TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}" in WF)

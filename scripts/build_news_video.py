@@ -34,6 +34,7 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+from video_beats import expand  # noqa: E402
 
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 W, H, FPS = 1920, 1080, 30
@@ -66,28 +67,39 @@ def shot_windows(sl):
         dur = max(nxt - s["start"], MIN_SHOT)
         wins.append({"id": s["id"], "kind": s.get("kind"), "start": round(intro + s["start"], 3), "dur": round(dur, 3),
                      "image": s.get("image"), "image_kind": s.get("image_kind"), "image_h": int(s.get("image_h") or H),
-                     "host": s.get("host") or ""})
+                     "host": s.get("host") or "", "overlay": s.get("overlay")})
     return wins, intro
 
 
 def motion_filter(win):
-    """按画面类型给动效的 ffmpeg 滤镜串（输入是 -loop 1 的静态图）。"""
+    """按画面类型给动效的 ffmpeg 滤镜串（输入是 -loop 1 的静态图）。win 可带 scroll=(f0,f1)（长截图这一段滚整页路程的哪一截）
+    和 zoom='in'/'out'（静态图推近 / 拉远）；没有这两个键时按旧规则：长截图整页下滚，其它推近。"""
     d = win["dur"]
-    if win["image_kind"] == "page" and win["image_h"] > H + 40:
-        hold = 1.0 if d > 3 else 0.0
+    scroll = win.get("scroll")
+    if scroll is None and "scroll" not in win and win["image_kind"] == "page" and win["image_h"] > H + 40:
+        scroll = (0.0, 1.0)
+    if scroll is not None and win["image_kind"] == "page" and win["image_h"] > H + 40:
+        f0, f1 = scroll
+        # 只有滚到页底的那一段才停 1 秒；中间段连续滚，下一段接着从这里开始
+        hold = 1.0 if (f1 >= 0.999 and d > 3) else 0.0
         travel = max(d - hold, 0.5)
-        # 从页顶缓慢滚到页底，最后 hold 秒停住；图比 1920 宽/窄都先缩到 1920 宽
-        return (f"scale={W}:-2,crop={W}:{H}:0:'(ih-oh)*min(1,t/{travel:.3f})'")
-    # 卡片 / 推文 / og：居中缓慢推近 ZOOM（scale 按帧求值，亚像素缩放，不抖）
+        return (f"scale={W}:-2,crop={W}:{H}:0:'(ih-oh)*({f0:.4f}+({f1:.4f}-{f0:.4f})*min(1,t/{travel:.3f}))'")
+    # 卡片 / 推文 / og / 配图：居中缓慢推近（或拉远）ZOOM（scale 按帧求值，亚像素缩放，不抖）
+    k = (f"(1+{ZOOM}*t/{d:.3f})" if win.get("zoom", "in") != "out" else f"(1+{ZOOM}*(1-t/{d:.3f}))")
     return (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-            f"scale=w='trunc(iw*(1+{ZOOM}*t/{d:.3f})/2)*2':h=-2:eval=frame,crop={W}:{H}")
+            f"scale=w='trunc(iw*{k}/2)*2':h=-2:eval=frame,crop={W}:{H}")
 
 
 def clip_filter(win):
+    """一段画面的滤镜串。淡入只在镜头第一段、淡出只在最后一段（镜内换画面是硬切）。"""
     d = win["dur"]
-    fo = max(d - FADE, 0)
-    return (f"{motion_filter(win)},fade=t=in:st=0:d={FADE},fade=t=out:st={fo:.3f}:d={FADE},"
-            f"fps={FPS},format=yuv420p")
+    parts = [motion_filter(win)]
+    if win.get("first", True):
+        parts.append(f"fade=t=in:st=0:d={FADE}")
+    if win.get("last", True):
+        parts.append(f"fade=t=out:st={max(d - FADE, 0):.3f}:d={FADE}")
+    parts += [f"fps={FPS}", "format=yuv420p"]
+    return ",".join(parts)
 
 
 # ─────────────────────────────────────────────────────────
@@ -134,7 +146,7 @@ def build_subtitles(sl, wins, intro):
             n += 1
             srt.append(f"{n}\n{_srt_time(st)} --> {_srt_time(en)}\n{text}\n")
     for w in wins:
-        if w["image_kind"] in ("page", "tweet", "og") and w["host"]:
+        if w["image_kind"] == "page" and w["host"]:       # 推文 / og 图片卡自带「来源」行，再叠一个会和日期撞
             lines.append(f"Dialogue: 1,{_ass_time(w['start'])},{_ass_time(w['start'] + w['dur'])},Badge,,0,0,0,,"
                          f"来源 · {_esc_ass(w['host'])}")
     return ass_header() + "\n".join(lines) + "\n", "\n".join(srt)
@@ -158,11 +170,20 @@ def has_libass():
         return False
 
 
-def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg):
-    """一镜 → 无声小片段。没有画面文件就用黑场。"""
+def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg, overlay_path=None):
+    """一段画面 → 无声小片段。没有画面文件就用黑场；overlay_path（透明 PNG，章节 / 数字 / 引语的文字层）叠在上面。"""
     d = win["dur"]
     if image_path and os.path.exists(image_path):
         src = ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", image_path]
+        if overlay_path and os.path.exists(overlay_path):
+            src += ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", overlay_path]
+            # clip_filter 的第一段是运动滤镜（含逗号）：整串当作背景链，叠层之后再做淡入淡出 / 帧率
+            base = motion_filter(win)
+            post = clip_filter(dict(win))[len(base) + 1:]
+            fc = f"[0:v]{base}[b];[1:v]format=rgba[o];[b][o]overlay=0:0:format=auto,{post}[v]"
+            runner(src + ["-filter_complex", fc, "-map", "[v]", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+                          "-r", str(FPS), "-pix_fmt", "yuv420p", "-an", out_name], cwd)
+            return
         vf = clip_filter(win)
     else:
         src = ["-f", "lavfi", "-t", f"{d:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}"]
@@ -240,14 +261,17 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         names.append("intro.mp4")
         log(f"  [片头] {INTRO_SEC:.1f}s")
     missing = 0
-    for w in wins:
-        img = os.path.join(shots_dir, w["image"]) if w.get("image") else ""
+    segs = expand(wins, sl, exists=lambda n: os.path.exists(os.path.join(shots_dir, n)))
+    for g in segs:
+        img = os.path.join(shots_dir, g["image"]) if g.get("image") else ""
         if not (img and os.path.exists(img)):
             missing += 1
-        name = f"clip_{w['id']:02d}.mp4"
-        render_clip(img, w, name, work, runner)
+        ov = os.path.join(shots_dir, g["overlay"]) if g.get("overlay") else None
+        name = f"clip_{g['id']:02d}_{g['beat']}.mp4"
+        render_clip(img, g, name, work, runner, overlay_path=ov)
         names.append(name)
-        log(f"  [{w['id']:02d}] {w['kind']:<10} {w['image_kind'] or '黑场':<6} {w['dur']:5.1f}s")
+        log(f"  [{g['id']:02d}.{g['beat'] + 1}/{g['beats']}] {g['kind']:<10} {g['image_kind'] or '黑场':<6} {g['dur']:5.1f}s"
+            + (" +叠层" if ov and os.path.exists(ov) else ""))
 
     ass_text, srt_text = build_subtitles(sl, wins, intro)
     ass_name, srt_name, mp4_name = f"{slug}.ass", f"{slug}.srt", f"{slug}.mp4"
@@ -267,7 +291,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         rel = mp4
     sl["video"] = {"file": rel, "srt": os.path.basename(srt_name), "duration_sec": probe(mp4),
                    "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
-                   "shots": len(wins), "missing_images": missing, "intro_sec": intro, "subtitles_burned": burn,
+                   "shots": len(wins), "segments": len(segs), "missing_images": missing, "intro_sec": intro, "subtitles_burned": burn,
                    "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     return sl["video"]
 
