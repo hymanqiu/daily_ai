@@ -143,6 +143,16 @@ DI.clear_video_draft(D)
 b = DI.video_board(D, DIG)
 check("有线上分镜 → 列出每镜、没改动、不旧", b["exists"] and len(b["shots"]) == len(BASE_SL["shots"]) and b["changes"] == 0 and not b["stale"] and not b["errors"])
 check("没分镜板画面时 image 为空", all(not s["image"] for s in b["shots"]))
+check("分镜板每镜都带 broll / visual_prompt 字段", all("broll" in s and "visual_prompt" in s for s in b["shots"]))
+_vp = dict(BASE_SL)
+_vp["shots"] = [dict(x) for x in BASE_SL["shots"]]
+_vp["shots"][2].update({"broll": "概念画面", "visual_prompt": "数据中心走廊，冷色灯光，缓慢推镜"})
+blobs[f"data/video_{D}.json"] = _vp
+_b2 = DI.video_board(D, DIG)
+check("线上分镜里的画面提示词原样给到分镜板", _b2["shots"][2]["broll"] == "概念画面" and "数据中心" in _b2["shots"][2]["visual_prompt"])
+blobs[f"data/video_{D}.json"] = BASE_SL
+_page = open(os.path.join(os.path.dirname(DI.__file__), "desk_page.py"), encoding="utf-8").read()
+check("编辑台页面：每镜有复制提示词按钮、顶部有复制全部，且「保留」不显示", _page.count("data-vcopy") >= 3 and "s.broll !== '保留'" in _page)
 DI.update_video_draft(D, {"3": "改成这一句旁白。" + para(110), "2": BASE_SL["shots"][1]["narration"]}, [5])
 d = DI.load_video_draft(D)
 check("与线上相同的旁白不算改动；删镜记下来", list(d["set"]) == ["3"] and d["remove"] == [5])

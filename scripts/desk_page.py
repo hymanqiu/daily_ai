@@ -85,6 +85,9 @@ DESK_HTML = r"""<!doctype html>
   #vidv .shot .kind { background: var(--line); color: var(--fg); border-radius: 999px; padding: 1px 8px; font-weight: 600; }
   #vidv .shot textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; line-height: 1.6; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; box-sizing: border-box; }
   #vidv .shot textarea.changed { border-color: var(--accent); }
+  #vidv .shot .vp { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  #vidv .shot .vp .tag { flex: none; background: var(--line); color: var(--fg); border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+  #vidv .shot .vp .txt { flex: 1; line-height: 1.5; word-break: break-all; }
   #vidv .shot .chars { font-size: 12px; color: var(--muted); } #vidv .shot .chars.over { color: var(--err); }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
@@ -875,6 +878,7 @@ function renderBoard(b){
       <b>分镜稿</b><span style="color:var(--muted);font-size:12px">${b.shots.length} 镜 · 旁白 ${b.narration_chars} 字（要求 ${b.total_min}~${b.total_max}）${b.changes ? ` · 本机改了 ${b.changes} 处，推送 / 发布时一起提交` : ''}</span>
       <span class="grow" style="flex:1"></span>
       <button class="btn small" data-vact="board" ${VBUSY ? 'disabled' : ''}>${b.board_images ? '重新生成画面' : '生成分镜画面（约 1 分钟）'}</button>
+      ${b.shots.some(s => s.visual_prompt && s.broll && s.broll !== '保留' && !VREM.includes(s.id)) ? `<button class="btn small" data-vcopy="all">复制全部画面提示词</button>` : ''}
       <button class="btn small" data-vact="regen" ${VBUSY ? 'disabled' : ''}>重新生成分镜</button>
       ${b.changes ? `<button class="btn small danger" data-vact="vdiscard">丢弃分镜改动</button>` : ''}</div>
     ${notes.length ? `<div class="box warn" style="margin:0 0 8px">${esc(notes.join('\n'))}</div>` : ''}
@@ -889,7 +893,9 @@ function renderBoard(b){
         ${s.story ? `<span>${esc(s.story)}</span>` : ''}${s.label ? `<span>· ${esc(s.label)}</span>` : ''}<span class="grow" style="flex:1"></span>
         <span class="chars ${s.chars > b.shot_max ? 'over' : ''}">${s.chars} 字</span>
         ${['take', 'outro', 'hook'].includes(s.kind) ? '' : `<button class="btn small" data-vdel="${s.id}">${gone ? '恢复' : '删掉这镜'}</button>`}</div>
-      <textarea data-vid="${s.id}" ${gone || s.kind === 'take' ? 'disabled' : ''} class="${s.id in VSET ? 'changed' : ''}">${esc(text)}</textarea></div></div>`);
+      <textarea data-vid="${s.id}" ${gone || s.kind === 'take' ? 'disabled' : ''} class="${s.id in VSET ? 'changed' : ''}">${esc(text)}</textarea>
+      ${s.visual_prompt && s.broll && s.broll !== '保留' ? `<div class="vp"><span class="tag">${esc(s.broll)}</span><span class="txt">${esc(s.visual_prompt)}</span>
+        <button class="btn small" data-vcopy="${s.id}">复制提示词</button></div>` : ''}</div></div>`);
   }
   return h.join('');
 }
@@ -969,6 +975,18 @@ $('vidv').addEventListener('click', async (e) => {
     catch (err) { VERR = '' + err; }
     renderVideo();
   }
+});
+$('vidv').addEventListener('click', async (e) => {
+  const c = e.target.closest('[data-vcopy]');
+  if (!c) return;
+  const shots = ((VIDEO || {}).board || {}).shots || [];
+  const want = c.dataset.vcopy === 'all' ? shots.filter(s => s.visual_prompt && s.broll && s.broll !== '保留' && !VREM.includes(s.id))
+                                         : shots.filter(s => String(s.id) === c.dataset.vcopy);
+  const text = want.map((s, i) => (c.dataset.vcopy === 'all' ? `${i + 1}. [第 ${s.id} 镜 · ${s.broll}] ` : '') + s.visual_prompt).join('\n');
+  const old = c.textContent;
+  try { await navigator.clipboard.writeText(text); c.textContent = '已复制'; }
+  catch (err) { c.textContent = '复制失败，请手动选中'; }
+  setTimeout(() => { c.textContent = old; }, 1500);
 });
 $('vidv').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-vdel]');

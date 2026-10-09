@@ -1021,6 +1021,7 @@ def video_board(date, digest):
                       "label": s.get("label") or s.get("number") or s.get("quote") or "",
                       "narration": nar, "chars": BS.narration_len(nar), "removed": sid in removed,
                       "changed": str(sid) in d["set"],
+                      "broll": m.get("broll") or "", "visual_prompt": m.get("visual_prompt") or "",
                       "image": img if img and os.path.isfile(os.path.join(bdir, img)) else ""})
     return {"exists": True, "changes": changes, "errors": errors, "warnings": warnings, "shots": shots,
             "removed": sorted(removed),
