@@ -26,7 +26,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 > 为网页可见字段补内联 `_en` 字段而来；口播/微信仍是中文（口播是中文单人音频，英文页不展示播放器）。
 
 **关于信息源（可退订邮件）**：源 2 默认由 `scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓取
-（AINews、Latent Space、Peter Yang、OpenAI News、Hugging Face、DeepMind、Import AI、播客走 RSS；AI Valley 走 beehiiv 网页；Anthropic 三个站没有 RSS、走 `html_index` 抓索引页），所以你可以**退订这些邮件、邮箱只留我这一份**。
+（AINews、Latent Space、Peter Yang、OpenAI News、Hugging Face、DeepMind、Mistral / Google AI / NVIDIA / YC 官方博客、Lenny's、Import AI、播客走 RSS；AI Valley 走 beehiiv 网页；Anthropic 三个站没有 RSS、走 `html_index` 抓索引页），所以你可以**退订这些邮件、邮箱只留我这一份**。
 唯一例外是 **Every**（every.to 付费墙、无公开 feed）——它的旗舰 AI 内容「AI & I」播客已由 source 1 覆盖；
 若想要 Every 简报全文，保留它的邮件、由 Gmail 连接器补这一个源即可。
 
@@ -187,7 +187,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 2070 项，全离线，约十几秒
+python tests/run_all.py          # 2078 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。

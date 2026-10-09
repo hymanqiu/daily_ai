@@ -38,6 +38,7 @@ ROOT = os.path.dirname(HERE)
 PROMPTS = os.path.join(ROOT, "prompts")
 sys.path.insert(0, HERE)
 import fetch_article  # noqa: E402
+from safe_url import safe_url  # noqa: E402
 
 MAX_ITEMS = int(os.environ.get("DAILY_AI_MAX_ITEMS") or "9")          # 最终收录条数上限
 MIN_IMPORTANCE = 3            # 低于 3 分的（小更新、个人见闻、故障修复）宁可不收，也不拿来凑数
@@ -184,11 +185,18 @@ def parse_candidates(obj, material, prev=()):
             if (specific and all(u in prev_urls for u in specific)) or twin:
                 notes.append(f"候选「{title[:20]}」近三天已报道（{'同一链接' if not twin else '相似标题：' + twin['title'][:16]}）且不是后续，丢弃")
                 continue
-        if any(similarity(title, o["title"]) >= SIMILAR for o in out):
-            notes.append(f"候选「{title[:20]}」与更靠前的候选是同一件事，丢弃")
-            continue
         primary = _clean(c.get("primary_url"))
         primary = primary if primary.rstrip(".,;:!?、。，") in known else ""
+        twin_in = next((o for o in out if similarity(title, o["title"]) >= SIMILAR), None)
+        if twin_in is not None:
+            # 同一件事：别把后一条的链接一起丢了——并进靠前的那条（多个出处正是视频要用的素材），重要性取高的
+            added = [u for u in srcs if u not in twin_in["source_urls"]]
+            twin_in["source_urls"] += added
+            twin_in["importance"] = max(twin_in["importance"], max(1, min(5, imp)))
+            if not twin_in["primary_url"] and primary:
+                twin_in["primary_url"] = primary
+            notes.append(f"候选「{title[:20]}」与更靠前的候选是同一件事，已并入（补充 {len(added)} 个出处链接）")
+            continue
         kind = _clean(c.get("kind")).lower()
         out.append({"id": f"c{len(out) + 1}", "title": title, "what": what, "why": _clean(c.get("why")),
                     "importance": max(1, min(5, imp)), "kind": kind if kind in KINDS else "product",
@@ -358,8 +366,15 @@ def parse_item(obj, cand, material_urls, snippet=""):
     else:
         from_primary = bool(cand.get("primary_text")) and obj.get("facts_from") != "material"
     url = item_url(cand, material_urls, from_primary)
+    # 同一件事的其他出处（最多 3 个）：和 url 不同的、http(s) 的才留；日报页面不展示，视频素材收集用
+    extra = []
+    for u in cand["source_urls"]:
+        u = u.rstrip(".,;:!?、。，")
+        if u != url and safe_url(u) and all(u != e["url"] for e in extra):
+            extra.append({"url": u, "source": source_label(u)})
     return {"id": cand["id"], "title": title, "summary": summary, "source": source_label(url), "url": url,
             "tag": _clean(obj.get("tag"))[:8] or "动态", "kind": cand["kind"], "importance": cand["importance"],
+            "_extra_urls": extra[:3],
             "_facts_from": "primary" if from_primary else "material",
             "_process_removed": removed, "_unverified_numbers": sorted(missing)}
 
@@ -411,7 +426,8 @@ def parse_digest(obj, items, date_iso):
         raise ValueError("汇编输出缺 themes")
     by_id = {it["id"]: it for it in items}
     used, themes, notes = set(), [], []
-    public = lambda it: {k: it[k] for k in ("title", "summary", "source", "url", "tag")}  # noqa: E731
+    public = lambda it: {**{k: it[k] for k in ("title", "summary", "source", "url", "tag")},  # noqa: E731
+                         **({"extra_urls": it["_extra_urls"]} if it.get("_extra_urls") else {})}
     for t in obj["themes"]:
         if not isinstance(t, dict):
             continue
