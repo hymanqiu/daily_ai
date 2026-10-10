@@ -868,7 +868,7 @@ const KIND_ZH = {take: '判断', hook: '开场', chapter: '章节', screenshot: 
 function renderBoard(b){
   if (!b) return '';
   if (!b.exists) {
-    return `<div class="tw"><div>这一期还没有分镜稿（每天出刊时会自动生成一版；也可以现在按当前内容生成）。</div>
+    return `<div class="tw"><div>这一期还没有分镜稿（不再每天自动生成；要出新闻视频就点下面的「生成分镜」，约 20 秒）。</div>
       <div class="row"><button class="btn" data-vact="regen" ${VBUSY ? 'disabled' : ''}>${VBUSY ? '生成中…（约 20 秒）' : '生成分镜'}</button></div></div>`;
   }
   const notes = [];

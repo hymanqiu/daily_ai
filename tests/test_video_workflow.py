@@ -56,6 +56,8 @@ print("3. daily-ai.yml：旧口播步骤已移除，只留指引")
 check("没有 build_audio / build_podcast_video / publish_youtube 步骤（注释里提到不算）",
       not re.search(r"run: python scripts/(build_audio|build_podcast_video|publish_youtube)", DAILY))
 check("仍注明 DAILY_AI_NARRATION 与新闻视频去向", "DAILY_AI_NARRATION" in DAILY and "news-video.yml" in DAILY)
+check("每日出刊不再自动生成分镜草稿（改手动），news-video 里仍会在没有分镜表时生成",
+      not re.search(r"run: python scripts/build_shotlist", DAILY) and "build_shotlist.py" in WF and "--reuse" in WF)
 
 print("4. 编辑台：review_inputs / trigger_review / push_issue 的 video 参数")
 inp = DI.review_inputs("2026-10-07", True, video=True)

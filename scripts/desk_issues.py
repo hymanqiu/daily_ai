@@ -953,7 +953,7 @@ def update_video_draft(date, set_map=None, remove=None):
     d = load_video_draft(date)
     base = d.get("full") or video_base(date)
     if not base:
-        raise DeskError("这一期还没有分镜表（每日出刊时会生成；也可以点「重新生成分镜」）")
+        raise DeskError("这一期还没有分镜表（不再每天自动生成：先点「生成分镜」）")
     orig = {int(s["id"]): s.get("narration", "") for s in base["shots"] if isinstance(s.get("id"), int)}
     for k, v in (set_map or {}).items():
         if not str(k).isdigit() or int(k) not in orig:
