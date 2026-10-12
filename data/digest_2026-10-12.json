@@ -1,0 +1,291 @@
+{
+  "date": "2026-10-12",
+  "edition": "",
+  "headline": "Codex扩至50万默认上下文，GitHub代码审查正式可用",
+  "subhead": "工具开始承担更多审查工作，QGIS却因维护者负担讨论禁止AI辅助贡献。",
+  "tldr": "OpenAI将Codex与Work中GPT-6.1 Sol的默认上下文从27.2万提高至<span class='hl'>50万</span>，订阅额度内不收长上下文费用；Codex的GitHub代码审查也已正式可用。英伟达开放Vera Rubin机架与计算托盘设计，MGX 1.2支持最高250kW机架，并发布4个DSX开源组件。Anthropic据报寻求2万亿美元上市估值，New Constructs只给出1500亿美元估值，争议集中在经营亏损与开源竞争。QGIS讨论全面禁止AI辅助贡献，理由是<span class='hl-d'>贡献数量超出维护者审查能力</span>，但禁令是否会连带限制AI审查和安全审计也引发反对。",
+  "sources_note": "Blog · X · YouTube",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "代码审查：AI是帮手，还是新增负担",
+      "lead": "Codex扩大审查工具能力，QGIS讨论收紧贡献入口。",
+      "items": [
+        {
+          "title": "GPT-6.1 Sol默认上下文增至50万",
+          "summary": "OpenAI 将 Codex 与 Work 中 <span class='term'>GPT-6.1 Sol</span> 的默认上下文从27.2万提高至<span class='term'>50万</span>，增幅约80%。这项调整旨在减少上下文压缩，帮助任务在较长时间内保留大量上下文及细节。在这两个产品中通过订阅额度使用该模型时，不收取长上下文费用。",
+          "source": "X",
+          "url": "https://x.com/thsottiaux/status/2109430343346581527",
+          "tag": "更新",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thsottiaux/status/2109430894604026039",
+              "source": "X"
+            }
+          ],
+          "title_en": "GPT-6.1 Sol's Default Context Window Grows to 500,000",
+          "summary_en": "OpenAI has increased the default context window for <span class='term'>GPT-6.1 Sol</span> in Codex and Work from 272,000 to <span class='term'>500,000</span>, an increase of about 80%. The change is intended to reduce context compaction and help tasks retain substantial context and detail over longer periods. There are no long-context charges when using the model within subscription allowances in these two products.",
+          "tag_en": "Update"
+        },
+        {
+          "title": "Codex 的 GitHub 代码审查正式可用",
+          "summary": "10月12日，Codex 演示代码审查功能，<span class='term'>GitHub 代码审查</span>已正式可用。它将拉取请求、审查反馈和代码私密对话集中到一处，支持跨仓库查找审查、理解变更与风险、应用团队审查规范及起草评论，无需切换工具。<span class='term'>GitLab 支持</span>仍处于预览阶段。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=IZXv6a78NDw",
+          "tag": "发布",
+          "title_en": "Codex's GitHub Code Review Is Now Generally Available",
+          "summary_en": "On October 12, Codex demonstrated its code review feature, with <span class='term'>GitHub code review</span> now generally available. It brings pull requests, review feedback, and private conversations about code into one place, allowing users to find reviews across repositories, understand changes and risks, apply team review guidelines, and draft comments without switching tools. <span class='term'>GitLab support</span> remains in preview.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "QGIS提案拟全面禁止AI辅助贡献",
+          "summary": "QGIS 的 <span class='term'>QEP428</span> 提案（PR #387）拟将此前“人类参与把关”的 AI 政策改为严格禁止，目前处于讨论阶段。支持者认为，AI 辅助贡献的数量超出维护者审查能力，会造成 PR 积压或审查不足，并挤占接纳人类贡献的精力。有参与者反对禁令措辞过宽，担心连用 LLM 辅助代码审查、安全审计和理解代码也被禁止。",
+          "source": "Blog",
+          "url": "https://github.com/qgis/QGIS-Enhancement-Proposals/pull/387",
+          "tag": "治理",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50054751",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "QGIS Proposal Would Ban All AI-Assisted Contributions",
+          "summary_en": "QGIS's <span class='term'>QEP428</span> proposal (PR #387) would replace its previous human-in-the-loop AI policy with a strict ban and is currently under discussion. Supporters argue that the volume of AI-assisted contributions exceeds maintainers' review capacity, creating PR backlogs or insufficient reviews and diverting effort from accepting human contributions. Some participants object to the ban's overly broad wording, concerned that it could also prohibit using LLMs to assist with code reviews, security audits, and understanding code.",
+          "tag_en": "Governance"
+        }
+      ],
+      "analysis": "🔍 深度解读：50万上下文为Codex保留更完整的任务细节提供条件，GitHub代码审查则把这些能力接到团队的审查流程；QGIS的QEP428争论提醒开发者，工具能处理更多代码，不等于维护者能接纳更多贡献。两者的矛盾在于，AI既可能增加待审查的工作量，也可能帮助消化它。对开源项目而言，若禁令同时覆盖AI辅助审查与安全审计，就会在限制贡献入口的同时限制缓解审查负担的工具。",
+      "title_en": "Code Review: Is AI a Helping Hand or an Added Burden?",
+      "lead_en": "Codex is expanding its review capabilities, while QGIS considers tighter restrictions on contributions.",
+      "analysis_en": "🔍 Analysis: A 500,000-token context window gives Codex room to retain more complete task details, while GitHub code review brings those capabilities into teams' review workflows. The debate over QGIS's QEP428 reminds developers that tools being able to handle more code does not mean maintainers can accept more contributions. The tension is that AI can both add to the review workload and help work through it. For open-source projects, a ban that also covers AI-assisted reviews and security audits would restrict both incoming contributions and the tools that could ease the review burden."
+    },
+    {
+      "emoji": "⚙️",
+      "title": "算力基础设施：开放到机架与部署层",
+      "lead": "Vera Rubin设计开放涉及供电、散热接口，也延伸到集群管理软件。",
+      "items": [
+        {
+          "title": "英伟达开放Vera Rubin机架设计",
+          "summary": "英伟达在OCP全球峰会通过MGX开放架构，向OCP贡献了<span class='term'>Vera Rubin</span>机架与计算托盘设计。MGX 1.2支持最高<span class='term'>250kW</span>机架部署，新增盲插液冷、5000A液冷母排及标准化供电和散热接口，让合作伙伴复用设计、构建互操作平台。同时发布4个DSX开源组件，覆盖网络配置、集群验证、机架管理和裸机部署。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/ocp-global-summit-vera-rubin-scale-ai-factories/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://github.com/dsx-ai-factory/nv-config-manager",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/NVIDIA/cluster-readiness-engine",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/dsx-ai-factory/nv-rms",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA Opens Up Vera Rubin Rack Designs",
+          "summary_en": "At the OCP Global Summit, NVIDIA contributed <span class='term'>Vera Rubin</span> rack and compute tray designs to OCP through its MGX open architecture. MGX 1.2 supports rack deployments up to <span class='term'>250 kW</span>, adding blind-mate liquid cooling, 5,000 A liquid-cooled busbars, and standardized power and cooling interfaces so partners can reuse designs and build interoperable platforms. NVIDIA also released four open-source DSX components covering network configuration, cluster validation, rack management, and bare-metal deployment.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Compute Infrastructure: Opening Up Rack Designs and Deployment",
+      "lead_en": "The open Vera Rubin designs cover power and cooling interfaces and extend to cluster management software."
+    },
+    {
+      "emoji": "💰",
+      "title": "Anthropic上市估值之争",
+      "lead": "2万亿美元诉求与1500亿美元估值之间，分歧指向商业模式能否成立。",
+      "items": [
+        {
+          "title": "研究机构质疑Anthropic上市估值",
+          "summary": "Anthropic拟在纳斯达克上市，据报寻求<span class='term'>2万亿美元</span>估值；研究机构New Constructs只给出<span class='term'>1500亿美元</span>估值。该机构认为，持续扩大的经营亏损与开源模型竞争，使其缺乏可行的商业模式，并称此次IPO将考验投资者的轻信程度。不过，该机构的判断基于已报道的财务数据，也曾看错DoorDash的上市表现。",
+          "source": "Blog",
+          "url": "https://www.cnbc.com/2026/10/07/anthropic-will-be-most-ridiculous-ipo-of-year-analyst-says.html",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50051583",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Research Firm Questions Anthropic's IPO Valuation",
+          "summary_en": "Anthropic plans to list on Nasdaq and is reportedly seeking a <span class='term'>$2 trillion</span> valuation; research firm New Constructs values it at just <span class='term'>$150 billion</span>. The firm argues that widening operating losses and competition from open-source models leave Anthropic without a viable business model, and says the IPO will test investors' gullibility. However, its assessment is based on reported financial data, and it has previously misjudged DoorDash's IPO performance.",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "",
+      "title_en": "The Dispute Over Anthropic's IPO Valuation",
+      "lead_en": "The gap between a $2 trillion target and a $150 billion valuation reflects disagreement over whether the business model is viable."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "从聊天入口走向任务界面",
+      "lead": "Muse尝试分层展示任务状态，Karpathy与Aaron Levie讨论用户认知落差。",
+      "items": [
+        {
+          "title": "Meta设计主管详解Muse三层状态界面",
+          "summary": "Meta 设计主管 Alex Cornell 介绍了 <span class='term'>Muse</span> 的三层状态展示：表情供普通用户查看，任务列表展示细节，原始日志供工程师检查。同一活动按需展开，避免所有人都面对复杂信息；主聊天持续保留上下文，侧聊天处理独立任务。其<span class='term'>生成式界面</span>保持结构固定，只动态更新状态表情、个性化建议和小动画，而非每次重建界面。",
+          "source": "Blog",
+          "url": "https://www.lennysnewsletter.com/p/how-i-ai-how-meta-designed-muse-with",
+          "tag": "设计",
+          "extra_urls": [
+            {
+              "url": "https://www.lennysnewsletter.com/p/how-meta-designed-muse-an-ai-agent",
+              "source": "Blog"
+            },
+            {
+              "url": "https://youtu.be/4TOLm1g-gCE",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://www.chatprd.ai/how-i-ai/alex-cornell-meta-muse-workflows",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Meta Design Lead Explains Muse's Three-Layer Status Interface",
+          "summary_en": "Meta design lead Alex Cornell described <span class='term'>Muse</span>'s three layers of status display: expressions for everyday users, task lists for details, and raw logs for engineers to inspect. The same activity expands on demand, avoiding the need to confront everyone with complex information; the main chat retains context, while side chats handle separate tasks. Its <span class='term'>generative interface</span> keeps a fixed structure, dynamically updating only status expressions, personalized suggestions, and small animations rather than rebuilding the interface each time.",
+          "tag_en": "Design"
+        },
+        {
+          "title": "Karpathy称大模型能力认知差距扩大",
+          "summary": "Karpathy认为，人们对大模型能力的认知差距正在扩大；约<span class='term'>10亿至20亿人</span>只是免费版ChatGPT类产品的偶尔用户。Box CEO Aaron Levie认为，这说明AI普及仍处于早期，多数人只用聊天机器人完成类似下一代搜索的简单交互。他认为，这些用途虽有价值，却远未体现AI的全部能力。",
+          "source": "Blog",
+          "url": "https://news.ycombinator.com/item?id=50047422",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://x.com/karpathy/status/2109361546505966046",
+              "source": "X"
+            },
+            {
+              "url": "https://twitter.com/karpathy/status/2109361546505966046",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/levie/status/2109467575025578330",
+              "source": "X"
+            }
+          ],
+          "title_en": "Karpathy Says the Gap in Understanding LLM Capabilities Is Widening",
+          "summary_en": "Karpathy argues that the gap in people's understanding of large language model capabilities is widening; roughly <span class='term'>one to two billion people</span> are only occasional users of free ChatGPT-style products. Box CEO Aaron Levie says this shows that AI adoption is still in its early stages, with most people using chatbots only for simple interactions resembling next-generation search. He argues that while these uses are valuable, they fall far short of demonstrating AI's full capabilities.",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "🔍 深度解读：Karpathy所说的约10亿至20亿偶尔用户，仍主要通过聊天入口认识AI；Muse的表情、任务列表和原始日志，则提供了从简单入口逐层理解任务执行的路径。这种设计的意义不是让所有用户看到更多信息，而是让普通用户与工程师在同一活动中获得不同粒度的解释。对产品团队而言，把任务状态做得可理解，是让用户接触搜索式问答之外能力的一道界面门槛。",
+      "title_en": "From Chat Entry Points to Task Interfaces",
+      "lead_en": "Muse is experimenting with layered task-status displays, while Karpathy and Aaron Levie discuss the gap in users' understanding.",
+      "analysis_en": "🔍 Analysis: The roughly one to two billion occasional users Karpathy describes still encounter AI mainly through chat. Muse's expressions, task lists, and raw logs offer a path from a simple entry point to progressively deeper insight into task execution. The point of this design is not to show everyone more information, but to give everyday users and engineers explanations of the same activity at different levels of detail. For product teams, making task status understandable is an interface hurdle to overcome in introducing users to capabilities beyond search-like question answering."
+    },
+    {
+      "emoji": "🔬",
+      "title": "递归自改进的边界",
+      "lead": "MakerMaker区分AI参与研发与系统负责改进自身。",
+      "items": [
+        {
+          "title": "MakerMaker谈递归自改进闭环",
+          "summary": "10月12日，MakerMaker.AI 联合创始人 Dhaval Adjodah 和 Owen He 在 a16z 访谈中讨论<span class='term'>递归自改进（RSI）</span>。两人认为，用 AI 自动化部分 AI 开发工作，不等于真正的 RSI。他们的目标是让被改进的系统也负责改进自身，形成覆盖模型、运行框架，并最终扩展至更多 AI 技术栈组件的闭环。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=3Q1mdn5ZGvM",
+          "tag": "观点",
+          "title_en": "MakerMaker Discusses the Recursive Self-Improvement Loop",
+          "summary_en": "On October 12, MakerMaker.AI co-founders Dhaval Adjodah and Owen He discussed <span class='term'>recursive self-improvement (RSI)</span> in an a16z interview. They argue that using AI to automate parts of AI development is not the same as true RSI. Their goal is for the system being improved to also be responsible for improving itself, creating a closed loop that covers models and runtime frameworks and eventually extends to more components of the AI technology stack.",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "",
+      "title_en": "The Boundaries of Recursive Self-Improvement",
+      "lead_en": "MakerMaker distinguishes AI-assisted R&D from systems taking responsibility for improving themselves."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "长上下文",
+      "desc": "让模型在任务中保留更多材料与细节，减少因上下文压缩而丢失信息。",
+      "term_en": "Long Context",
+      "desc_en": "Allows a model to retain more material and detail during a task, reducing information loss from context compaction."
+    },
+    {
+      "term": "审查容量",
+      "desc": "维护者能认真处理多少贡献，决定了AI增加的代码量能否被项目真正吸收。",
+      "term_en": "Review Capacity",
+      "desc_en": "How many contributions maintainers can review thoroughly determines whether a project can actually absorb the additional code generated with AI."
+    },
+    {
+      "term": "机架互操作",
+      "desc": "通过标准化供电和散热接口，让合作伙伴复用机架设计并构建可协同的平台。",
+      "term_en": "Rack Interoperability",
+      "desc_en": "Standardized power and cooling interfaces let partners reuse rack designs and build platforms that work together."
+    }
+  ],
+  "watchlist": [
+    "QGIS的QEP428最终如何界定AI辅助贡献，是否区分代码生成、代码审查与安全审计。",
+    "Codex的GitLab代码审查何时结束预览，以及团队审查规范如何进入实际审查流程。",
+    "Anthropic上市估值如何确定，后续财务披露中的经营亏损与开源竞争如何影响估值讨论。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 8,
+    "items": 8,
+    "with_primary_text": 6,
+    "primary_links": 8,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "GPT-6.1 Sol默认上下文增至50万",
+        "numbers": [
+          "27.2"
+        ]
+      },
+      {
+        "title": "研究机构质疑Anthropic上市估值",
+        "numbers": [
+          "1500"
+        ]
+      }
+    ]
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Review Code with Codex Before You Merge",
+      "url": "https://www.youtube.com/watch?v=IZXv6a78NDw",
+      "published": "2026-10-12T16:00:08+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Recursive Self-Improvement and the Future of AI",
+      "url": "https://www.youtube.com/watch?v=3Q1mdn5ZGvM",
+      "published": "2026-10-12T14:30:07+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Codex Expands Default Context to 500,000; GitHub Code Review Now Generally Available",
+  "subhead_en": "Tools are taking on more review work, while QGIS debates banning AI-assisted contributions over the burden on maintainers.",
+  "tldr_en": "OpenAI has increased the default context window for GPT-6.1 Sol in Codex and Work from 272,000 to <span class='hl'>500,000</span>, with no long-context charges when used within subscription allowances; Codex's GitHub code review is also now generally available. NVIDIA has opened up Vera Rubin rack and compute tray designs, with MGX 1.2 supporting racks up to 250 kW, and released four open-source DSX components. Anthropic is reportedly seeking a $2 trillion IPO valuation, while New Constructs values it at just $150 billion, with the dispute centered on operating losses and open-source competition. QGIS is discussing a blanket ban on AI-assisted contributions because <span class='hl-d'>the volume of contributions exceeds maintainers' review capacity</span>, but concerns that the ban could also restrict AI-assisted reviews and security audits have drawn opposition.",
+  "sources_note_en": "Blog · X · YouTube",
+  "watchlist_en": [
+    "How QGIS's QEP428 ultimately defines AI-assisted contributions, and whether it distinguishes code generation, code review, and security audits.",
+    "When Codex's GitLab code review will leave preview, and how team review guidelines will be incorporated into actual review workflows.",
+    "How Anthropic's IPO valuation will be determined, and how operating losses in subsequent financial disclosures and open-source competition will affect the valuation debate."
+  ],
+  "my_take": {
+    "zh": "我更关心审查容量，而不是上下文又变长了多少。Codex上线代码审查、QGIS讨论禁止AI辅助贡献，在我看来指向同一个瓶颈：工具能处理更多代码，不等于维护者能接住更多贡献。",
+    "en": "I care more about review capacity than another jump in context size. To me, Codex launching code review and QGIS debating a ban on AI-assisted contributions point to the same bottleneck: tools handling more code doesn't mean maintainers can absorb more contributions.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-12/wechat_2026-10-12.html",
+    "cover_wide": "wechat/2026-10-12/cover_wide.png",
+    "cover_square": "wechat/2026-10-12/cover_square.png"
+  }
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI has increased the default context window for GPT-6.1 Sol in Codex and Work from 272,000 to 500,000, with no long-context charges when used within subscription allowances; Codex&#x27;s GitHub code re">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-12.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-12.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-12.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Codex Expands Default Context to 500,000; GitHub Code Review Now Generally Available">
+<meta property="og:description" content="OpenAI has increased the default context window for GPT-6.1 Sol in Codex and Work from 272,000 to 500,000, with no long-context charges when used within subscription allowances; Co">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-12.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-12/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 12, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-12.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Codex Expands Default Context to 500,000; GitHub Code Review Now Generally Available<span class="sub">Tools are taking on more review work, while QGIS debates banning AI-assisted contributions over the burden on maintainers.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 12, 2026</b> Monday</span>
+      <span>Sources · Blog · X · YouTube</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>OpenAI has increased the default context window for GPT-6.1 Sol in Codex and Work from 272,000 to <span class="hl">500,000</span>, with no long-context charges when used within subscription allowances; Codex&#x27;s GitHub code review is also now generally available. NVIDIA has opened up Vera Rubin rack and compute tray designs, with MGX 1.2 supporting racks up to 250 kW, and released four open-source DSX components. Anthropic is reportedly seeking a $2 trillion IPO valuation, while New Constructs values it at just $150 billion, with the dispute centered on operating losses and open-source competition. QGIS is discussing a blanket ban on AI-assisted contributions because <span class="hl-d">the volume of contributions exceeds maintainers&#x27; review capacity</span>, but concerns that the ban could also restrict AI-assisted reviews and security audits have drawn opposition.</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>Code Review: Is AI a Helping Hand or an Added Burden?</h2><div class="sec-rule"></div><p class="sec-lead">Codex is expanding its review capabilities, while QGIS considers tighter restrictions on contributions.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GPT-6.1 Sol&#x27;s Default Context Window Grows to 500,000</span><span class="tagchip">Update</span></div><p>OpenAI has increased the default context window for <span class="term">GPT-6.1 Sol</span> in Codex and Work from 272,000 to <span class="term">500,000</span>, an increase of about 80%. The change is intended to reduce context compaction and help tasks retain substantial context and detail over longer periods. There are no long-context charges when using the model within subscription allowances in these two products.</p><a class="more" href="https://x.com/thsottiaux/status/2109430343346581527" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Codex&#x27;s GitHub Code Review Is Now Generally Available</span><span class="tagchip">Launch</span></div><p>On October 12, Codex demonstrated its code review feature, with <span class="term">GitHub code review</span> now generally available. It brings pull requests, review feedback, and private conversations about code into one place, allowing users to find reviews across repositories, understand changes and risks, apply team review guidelines, and draft comments without switching tools. <span class="term">GitLab support</span> remains in preview.</p><a class="more" href="https://www.youtube.com/watch?v=IZXv6a78NDw" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">QGIS Proposal Would Ban All AI-Assisted Contributions</span><span class="tagchip">Governance</span></div><p>QGIS&#x27;s <span class="term">QEP428</span> proposal (PR #387) would replace its previous human-in-the-loop AI policy with a strict ban and is currently under discussion. Supporters argue that the volume of AI-assisted contributions exceeds maintainers&#x27; review capacity, creating PR backlogs or insufficient reviews and diverting effort from accepting human contributions. Some participants object to the ban&#x27;s overly broad wording, concerned that it could also prohibit using LLMs to assist with code reviews, security audits, and understanding code.</p><a class="more" href="https://github.com/qgis/QGIS-Enhancement-Proposals/pull/387" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: A 500,000-token context window gives Codex room to retain more complete task details, while GitHub code review brings those capabilities into teams&#x27; review workflows. The debate over QGIS&#x27;s QEP428 reminds developers that tools being able to handle more code does not mean maintainers can accept more contributions. The tension is that AI can both add to the review workload and help work through it. For open-source projects, a ban that also covers AI-assisted reviews and security audits would restrict both incoming contributions and the tools that could ease the review burden.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>Compute Infrastructure: Opening Up Rack Designs and Deployment</h2><div class="sec-rule"></div><p class="sec-lead">The open Vera Rubin designs cover power and cooling interfaces and extend to cluster management software.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA Opens Up Vera Rubin Rack Designs</span><span class="tagchip">Launch</span></div><p>At the OCP Global Summit, NVIDIA contributed <span class="term">Vera Rubin</span> rack and compute tray designs to OCP through its MGX open architecture. MGX 1.2 supports rack deployments up to <span class="term">250 kW</span>, adding blind-mate liquid cooling, 5,000 A liquid-cooled busbars, and standardized power and cooling interfaces so partners can reuse designs and build interoperable platforms. NVIDIA also released four open-source DSX components covering network configuration, cluster validation, rack management, and bare-metal deployment.</p><a class="more" href="https://blogs.nvidia.com/blog/ocp-global-summit-vera-rubin-scale-ai-factories/" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>The Dispute Over Anthropic&#x27;s IPO Valuation</h2><div class="sec-rule"></div><p class="sec-lead">The gap between a $2 trillion target and a $150 billion valuation reflects disagreement over whether the business model is viable.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Research Firm Questions Anthropic&#x27;s IPO Valuation</span><span class="tagchip">Opinion</span></div><p>Anthropic plans to list on Nasdaq and is reportedly seeking a <span class="term">$2 trillion</span> valuation; research firm New Constructs values it at just <span class="term">$150 billion</span>. The firm argues that widening operating losses and competition from open-source models leave Anthropic without a viable business model, and says the IPO will test investors&#x27; gullibility. However, its assessment is based on reported financial data, and it has previously misjudged DoorDash&#x27;s IPO performance.</p><a class="more" href="https://www.cnbc.com/2026/10/07/anthropic-will-be-most-ridiculous-ipo-of-year-analyst-says.html" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>From Chat Entry Points to Task Interfaces</h2><div class="sec-rule"></div><p class="sec-lead">Muse is experimenting with layered task-status displays, while Karpathy and Aaron Levie discuss the gap in users&#x27; understanding.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta Design Lead Explains Muse&#x27;s Three-Layer Status Interface</span><span class="tagchip">Design</span></div><p>Meta design lead Alex Cornell described <span class="term">Muse</span>&#x27;s three layers of status display: expressions for everyday users, task lists for details, and raw logs for engineers to inspect. The same activity expands on demand, avoiding the need to confront everyone with complex information; the main chat retains context, while side chats handle separate tasks. Its <span class="term">generative interface</span> keeps a fixed structure, dynamically updating only status expressions, personalized suggestions, and small animations rather than rebuilding the interface each time.</p><a class="more" href="https://www.lennysnewsletter.com/p/how-i-ai-how-meta-designed-muse-with" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Karpathy Says the Gap in Understanding LLM Capabilities Is Widening</span><span class="tagchip">Opinion</span></div><p>Karpathy argues that the gap in people&#x27;s understanding of large language model capabilities is widening; roughly <span class="term">one to two billion people</span> are only occasional users of free ChatGPT-style products. Box CEO Aaron Levie says this shows that AI adoption is still in its early stages, with most people using chatbots only for simple interactions resembling next-generation search. He argues that while these uses are valuable, they fall far short of demonstrating AI&#x27;s full capabilities.</p><a class="more" href="https://news.ycombinator.com/item?id=50047422" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The roughly one to two billion occasional users Karpathy describes still encounter AI mainly through chat. Muse&#x27;s expressions, task lists, and raw logs offer a path from a simple entry point to progressively deeper insight into task execution. The point of this design is not to show everyone more information, but to give everyday users and engineers explanations of the same activity at different levels of detail. For product teams, making task status understandable is an interface hurdle to overcome in introducing users to capabilities beyond search-like question answering.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>The Boundaries of Recursive Self-Improvement</h2><div class="sec-rule"></div><p class="sec-lead">MakerMaker distinguishes AI-assisted R&amp;D from systems taking responsibility for improving themselves.</p><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">MakerMaker Discusses the Recursive Self-Improvement Loop</span><span class="tagchip">Opinion</span></div><p>On October 12, MakerMaker.AI co-founders Dhaval Adjodah and Owen He discussed <span class="term">recursive self-improvement (RSI)</span> in an a16z interview. They argue that using AI to automate parts of AI development is not the same as true RSI. Their goal is for the system being improved to also be responsible for improving itself, creating a closed loop that covers models and runtime frameworks and eventually extends to more components of the AI technology stack.</p><a class="more" href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Long Context</div><div class="d">Allows a model to retain more material and detail during a task, reducing information loss from context compaction.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Review Capacity</div><div class="d">How many contributions maintainers can review thoroughly determines whether a project can actually absorb the additional code generated with AI.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Rack Interoperability</div><div class="d">Standardized power and cooling interfaces let partners reuse rack designs and build platforms that work together.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How QGIS&#x27;s QEP428 ultimately defines AI-assisted contributions, and whether it distinguishes code generation, code review, and security audits.</li><li>When Codex&#x27;s GitLab code review will leave preview, and how team review guidelines will be incorporated into actual review workflows.</li><li>How Anthropic&#x27;s IPO valuation will be determined, and how operating losses in subsequent financial disclosures and open-source competition will affect the valuation debate.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=IZXv6a78NDw" target="_blank" rel="noopener">Review Code with Codex Before You Merge</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener">Recursive Self-Improvement and the Future of AI</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · First-hand signal, less anxiety</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 12, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
