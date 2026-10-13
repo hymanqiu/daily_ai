@@ -1,0 +1,345 @@
+{
+  "date": "2026-10-13",
+  "edition": "",
+  "headline": "Gemini 4 Argon提高智能体代码产出，Anthropic用Scion承接日均逾3万次合并",
+  "subhead": "智能体开发的竞争延伸到版本控制、长任务训练与推理算力。",
+  "tldr": "谷歌发布<span class='hl'>Gemini 4 Argon</span>，称内部智能体代码提交量增加超35%、回滚减少近三分之一，API每百万输入、输出token分别为2美元和10美元。Anthropic日均合并代码变更从约2500次升至超过3万次，已将整个单体仓库从Git迁至自研Scion。Meta推出Muse Wonder与Wonder Full，以跨对话记忆和遇阻后尝试替代方案支持智能体持续工作，Wonder已开放API。<span class='hl-d'>Character.AI已申请破产</span>，并同意以2000万美元向Disney出售部分资产。",
+  "sources_note": "Blog · X",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "代码产出增长，协作底座开始重构",
+      "lead": "Gemini 4 Argon展示产出与回滚指标，Scion处理代码变更规模带来的基础设施压力。",
+      "items": [
+        {
+          "title": "谷歌发布 Gemini 4 Argon",
+          "summary": "谷歌发布 <span class='term'>Gemini 4 Argon</span>，通过 AI Studio 等平台向开发者和企业开放 API。谷歌称，内部团队使用该模型后，智能体代码提交量增加超35%，代码回滚减少近三分之一；Chrome 团队将原需数月的架构重构缩短至数周。API 首发价为每百万输入 token 2 美元、输出 10 美元，缓存输入价格优惠95%。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/blog/introducing-gemini-4-argon/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://deepmind.google/blog/gemini-4-argon-for-robotics/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=9PICEmtfpWU",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Google releases Gemini 4 Argon",
+          "summary_en": "Google has released <span class='term'>Gemini 4 Argon</span>, making its API available to developers and enterprises through platforms including AI Studio. Google says internal teams using the model increased agent code commits by over 35% and reduced code rollbacks by nearly a third. The Chrome team shortened an architectural refactor from months to weeks. Launch API pricing is $2 per million input tokens and $10 per million output tokens, with a 95% discount on cached inputs.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Anthropic自研Scion迁出Git",
+          "summary": "Anthropic日均合并代码变更从2026年5月约2500次增至9月超过<span class='term'>3万次</span>。公司用五个月自研版本控制系统<span class='term'>Scion</span>，并将整个单体仓库从Git迁出。与Git支持离线工作的设计不同，Scion面向始终在线的智能体和任务，由服务器执行合并、查询历史，客户端按需取数据。Anthropic强调其负载特殊，预计多数组织短期内不会遇到同样的问题。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/engineering/redesigning-source-control",
+          "tag": "落地",
+          "title_en": "Anthropic builds Scion and moves off Git",
+          "summary_en": "Anthropic's daily code-change merges rose from about 2,500 in May 2026 to over <span class='term'>30,000</span> in September. The company spent five months building its own version control system, <span class='term'>Scion</span>, and moved its entire monorepo off Git. Unlike Git's design, which supports offline work, Scion targets always-online agents and tasks: the server performs merges and history queries, while clients fetch data on demand. Anthropic emphasizes that its workload is unusual and expects most organizations will not face the same problems in the near term.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：Gemini 4 Argon的内部使用数据把代码提交增长超35%与回滚减少近三分之一放在一起，说明衡量智能体产出不能只数提交量；Anthropic从日均约2500次合并增至超过3万次，则把问题推进到版本控制的承载能力。对开发团队而言，模型选型之外还需要衡量协作系统能否消化新增变更，但Scion面向始终在线的特殊负载，不能据此判断普通团队也需要迁出Git。",
+      "title_en": "Rising code output drives changes to collaboration infrastructure",
+      "lead_en": "Gemini 4 Argon reports gains in output and fewer rollbacks, while Scion addresses infrastructure pressure from the growing volume of code changes.",
+      "analysis_en": "🔍 Analysis: Gemini 4 Argon's internal usage figures pair a more than 35% increase in code commits with a nearly one-third reduction in rollbacks, showing that agent output cannot be measured by commit counts alone. Anthropic's rise from about 2,500 daily merges to over 30,000 shifts the question to how much version control systems can handle. Beyond choosing a model, development teams also need to assess whether their collaboration systems can absorb the additional changes. But Scion is designed for a specialized, always-online workload; this does not imply that ordinary teams also need to leave Git."
+    },
+    {
+      "emoji": "🚀",
+      "title": "长任务智能体：运行能力与训练效率",
+      "lead": "Muse Wonder处理任务中的记忆与受阻，QwenGyre处理长轨迹训练中的资源消耗。",
+      "items": [
+        {
+          "title": "Meta发布Muse Wonder双模型",
+          "summary": "Meta发布<span class='term'>Muse Wonder</span>与Wonder Full，面向个人和工作智能体。Active Memory跨对话记住并检索相关信息，Active Focus支持遇阻时尝试替代方案、持续推进任务。Wonder已通过API和Muse Code开放，Full仅供Muse Code订阅者使用。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/muse-wonder",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.latent.space/p/ainews-meta-muse-wonder-and-wonder",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://www.theaivalley.com/p/meta-s-new-100b-ai-muse-wonder",
+              "source": "AI Valley"
+            },
+            {
+              "url": "https://x.com/finkd/status/2109689305073614918",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta releases Muse Wonder and Wonder Full",
+          "summary_en": "Meta has released <span class='term'>Muse Wonder</span> and Wonder Full for personal and workplace agents. Active Memory remembers and retrieves relevant information across conversations, while Active Focus lets agents try alternatives when blocked and keep tasks moving. Wonder is available through the API and Muse Code; Full is available only to Muse Code subscribers.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "QwenGyre提速超长任务智能体训练",
+          "summary": "研究团队提出在线强化学习框架<span class='term'>QwenGyre</span>，相比共置、异步方案最高分别加速1.85倍、1.78倍。它在不中断执行的情况下调配推演与训练的GPU，并对分支轨迹去重、评估部分进展，减少GPU闲置与重复训练。在每次推演70万token的实验中，NL2RepoBench成绩经48步训练从<span class='term'>52.5%升至58.5%</span>。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2609.33848",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/Alibaba_Qwen/status/2109633085658808515",
+              "source": "X"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1x41myz/qwen_released_qwengyre_rl_framework_for_training/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-meta-muse-wonder-and-wonder",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "QwenGyre accelerates training for agents handling extremely long tasks",
+          "summary_en": "A research team has introduced <span class='term'>QwenGyre</span>, an online reinforcement learning framework that achieves speedups of up to 1.85× over colocated approaches and 1.78× over asynchronous approaches. It reallocates GPUs between rollouts and training without interrupting execution, deduplicates branching trajectories, and evaluates partial progress to reduce GPU idle time and redundant training. In experiments with 700,000 tokens per rollout, its NL2RepoBench score rose from <span class='term'>52.5% to 58.5%</span> after 48 training steps.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Muse Wonder的Active Memory与Active Focus着眼于智能体如何持续执行，QwenGyre则处理这种长执行在训练端的成本：每次推演70万token时，重复轨迹和GPU闲置都会放大资源消耗。两者对应长任务的运行端与训练端，意味着开发者评估此类智能体时，既要看它能否接续任务，也要看持续运行带来的计算开销，不能只比较单轮回答。",
+      "title_en": "Long-task agents: execution capabilities and training efficiency",
+      "lead_en": "Muse Wonder addresses memory and obstacles during tasks, while QwenGyre tackles resource consumption in training on long trajectories.",
+      "analysis_en": "🔍 Analysis: Muse Wonder's Active Memory and Active Focus address how agents keep working, while QwenGyre tackles the training costs of such extended execution. At 700,000 tokens per rollout, duplicate trajectories and idle GPUs magnify resource consumption. The two address the execution and training sides of long tasks, respectively. This means developers evaluating these agents need to consider both whether they can carry tasks forward and the compute costs of sustained operation, rather than comparing only single-turn answers."
+    },
+    {
+      "emoji": "⚡",
+      "title": "推理算力以功耗与机架吞吐计量",
+      "lead": "Maia 300以每兆瓦token产出和机架级吞吐量作为性能指标。",
+      "items": [
+        {
+          "title": "微软发布Maia 300推理加速器",
+          "summary": "微软发布新一代加速器 <span class='term'>Maia 300</span>，在 Maia 200 基础上升级。微软称，相比领先的 GPU 系统，其每兆瓦可产出的推理 token 增加 <span class='term'>40%</span>。在机架级规模下，token 吞吐量最高可达 Maia 200 的 <span class='term'>7 倍</span>。",
+          "source": "X",
+          "url": "https://x.com/Microsoft/status/2109634232163471782",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/satyanadella/status/2109631106404487523",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/kimmonismus/status/2109649697677664407",
+              "source": "X"
+            },
+            {
+              "url": "https://www.reuters.com/business/microsoft-plans-huge-deployment-its-own-ai-chips-with-an-eye-saving-costs-2026-10-12/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Microsoft releases Maia 300 inference accelerator",
+          "summary_en": "Microsoft has released its next-generation accelerator, <span class='term'>Maia 300</span>, an upgrade over Maia 200. Microsoft says it produces <span class='term'>40%</span> more inference tokens per megawatt than leading GPU systems. At rack scale, token throughput can reach up to <span class='term'>7 times</span> that of Maia 200.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Inference compute measured by power use and rack-level throughput",
+      "lead_en": "Maia 300 uses tokens per megawatt and rack-level throughput as performance metrics."
+    },
+    {
+      "emoji": "💰",
+      "title": "应用商业：资产出售与订阅整合",
+      "lead": "Character.AI进入破产程序，Cursor加入跨产品共享额度的订阅体系。",
+      "items": [
+        {
+          "title": "Character.AI申请破产并向Disney售资产",
+          "summary": "Character.AI 已申请破产。公司同时同意向 <span class='term'>Disney</span> 出售部分资产，约定金额为 <span class='term'>2000 万美元</span>。此次出售涉及的是部分资产。",
+          "source": "Blog",
+          "url": "https://www.reuters.com/legal/litigation/characterai-files-bankruptcy-agrees-sell-some-assets-disney-20-million-2026-10-13/",
+          "tag": "商业",
+          "extra_urls": [
+            {
+              "url": "https://www.theaivalley.com/p/meta-s-new-100b-ai-muse-wonder",
+              "source": "AI Valley"
+            }
+          ],
+          "title_en": "Character.AI files for bankruptcy and agrees to sell assets to Disney",
+          "summary_en": "Character.AI has filed for bankruptcy. The company has also agreed to sell some assets to <span class='term'>Disney</span> for <span class='term'>$20 million</span>. The sale covers only a portion of its assets.",
+          "tag_en": "Business"
+        },
+        {
+          "title": "Cursor加入X订阅，共享用量池",
+          "summary": "Cursor 宣布加入 <span class='term'>The X Subscription</span>，付费套餐采用共享用量池。这个池覆盖 Cursor、<span class='term'>Grok Build</span> 及其他 Grok 产品，让同一份额度可跨产品使用。现有 Cursor 订阅用户可以保留原套餐，也可以切换到 X 订阅。",
+          "source": "X",
+          "url": "https://x.com/cursor_ai/status/2109783879490191502",
+          "tag": "订阅",
+          "extra_urls": [
+            {
+              "url": "https://www.latent.space/p/ainews-meta-muse-wonder-and-wonder",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Cursor joins X's subscription with a shared usage pool",
+          "summary_en": "Cursor has announced it is joining <span class='term'>The X Subscription</span>, with paid plans using a shared usage pool. The pool covers Cursor, <span class='term'>Grok Build</span>, and other Grok products, allowing the same allowance to be used across products. Existing Cursor subscribers can keep their current plans or switch to the X subscription.",
+          "tag_en": "Subscription"
+        }
+      ],
+      "analysis": "",
+      "title_en": "The app business: asset sales and subscription integration",
+      "lead_en": "Character.AI enters bankruptcy proceedings, while Cursor joins a subscription system with shared usage allowances across products."
+    },
+    {
+      "emoji": "🔬",
+      "title": "行为数据的评估价值与保护边界",
+      "lead": "Arena用实际运行轨迹评估安全可靠性，Anthropic限制完整推理过程被提取。",
+      "items": [
+        {
+          "title": "Arena融资2亿美元并推出对齐指数",
+          "summary": "Arena 上周宣布完成 2 亿美元 B 轮融资，估值为 31 亿美元。同期推出 <span class='term'>Arena Alignment Index</span>（对齐指数），将评估对象放在 AI 的安全性与可靠性上。该指数以真实世界的智能体运行轨迹为基础，用实际行为记录开展评估。",
+          "source": "X",
+          "url": "https://x.com/arena/status/2109677683307340164",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://www.latent.space/p/ainews-meta-muse-wonder-and-wonder",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Arena raises $200 million and launches an alignment index",
+          "summary_en": "Arena announced last week that it had completed a $200 million Series B round at a valuation of $3.1 billion. It also launched the <span class='term'>Arena Alignment Index</span>, which evaluates AI safety and reliability. The index is based on real-world agent execution trajectories, using records of actual behavior for its assessments.",
+          "tag_en": "Funding"
+        },
+        {
+          "title": "Anthropic公布蒸馏防御研究",
+          "summary": "Anthropic公布蒸馏防御研究，称早期证据显示，新措施使攻击者采集的数据量减少约<span class='term'>90%～99%</span>。防御重点是限制完整推理过程的提取，因为这类数据比最终答案更有助于复制模型能力。公司还指称智谱<span class='term'>GLM-5.3</span>蒸馏了美国领先模型的网络安全能力，并称其安全防护容易被绕过。这些措施也有代价：Anthropic拒绝了大量付费流量，部分正常用户需更新集成。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/research/distillation-defenses",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AnthropicAI/status/2109795898909950247",
+              "source": "X"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1x4ii8e/anthropic_is_doing_free_publicity_for_glm_again/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-meta-muse-wonder-and-wonder",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Anthropic publishes research on distillation defenses",
+          "summary_en": "Anthropic has published research on distillation defenses, saying early evidence shows its new measures reduced the amount of data collected by attackers by about <span class='term'>90%–99%</span>. The defenses focus on limiting extraction of full reasoning traces, because this data is more useful than final answers for replicating model capabilities. The company also alleges that Zhipu's <span class='term'>GLM-5.3</span> distilled cybersecurity capabilities from leading U.S. models and says its safeguards are easy to bypass. These measures also have costs: Anthropic has rejected substantial paid traffic, and some legitimate users need to update their integrations.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：Arena Alignment Index把真实智能体运行轨迹作为评估依据，Anthropic的蒸馏防御则强调完整推理过程比最终答案更有助于复制能力：行为数据既能帮助检验系统，也可能暴露能力。两者使用的数据并不等同，但共同把数据开放的边界推到前台；Anthropic拒绝大量付费流量、部分正常用户需更新集成，说明能力保护已经会直接影响API的商业使用。",
+      "title_en": "Behavioral data: evaluation value and protection boundaries",
+      "lead_en": "Arena uses real-world execution trajectories to evaluate safety and reliability, while Anthropic limits extraction of full reasoning traces.",
+      "analysis_en": "🔍 Analysis: Arena Alignment Index bases its evaluations on real-world agent execution trajectories, while Anthropic's distillation defenses emphasize that full reasoning traces are more useful than final answers for replicating capabilities. Behavioral data can both help assess systems and expose their capabilities. The data used in these two cases is not equivalent, but both bring the boundaries of data access to the forefront. Anthropic's rejection of substantial paid traffic, along with integration updates required of some legitimate users, shows that protecting capabilities is already directly affecting commercial API use."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "智能体代码吞吐",
+      "desc": "不只看智能体提交了多少代码，还要看回滚率和版本控制系统能否承接新增变更。",
+      "term_en": "Agent code throughput",
+      "desc_en": "Measures not just how much code agents commit, but also rollback rates and whether version control systems can handle the additional changes."
+    },
+    {
+      "term": "长任务训练",
+      "desc": "智能体一次执行产生很长的轨迹，训练框架需要减少重复计算和GPU闲置。",
+      "term_en": "Long-task training",
+      "desc_en": "A single agent execution produces a long trajectory, requiring training frameworks to reduce redundant computation and GPU idle time."
+    },
+    {
+      "term": "蒸馏防御",
+      "desc": "限制攻击者提取可用于复制模型能力的数据，但也可能增加正常API用户的接入摩擦。",
+      "term_en": "Distillation defenses",
+      "desc_en": "Limit attackers' extraction of data that can be used to replicate model capabilities, but may also create integration friction for legitimate API users."
+    }
+  ],
+  "watchlist": [
+    "Gemini 4 Argon在开发者与企业使用中，代码提交量、回滚率和重构周期是否呈现与谷歌内部相同的变化。",
+    "Maia 300的每兆瓦token产出优势与机架级吞吐增幅，在实际推理负载下如何体现。",
+    "Anthropic蒸馏防御上线后，正常付费流量受影响的范围与集成更新要求如何变化。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [
+      {
+        "title": "Character.AI申请破产并向Disney售资产",
+        "numbers": [
+          "2000"
+        ]
+      }
+    ]
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Code review is no longer the bottleneck",
+      "url": "https://www.youtube.com/watch?v=IZXv6a78NDw",
+      "published": "2026-10-12T16:00:08+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Teaching a humanoid robot to play cornhole with Gemini 4 Argon",
+      "url": "https://www.youtube.com/watch?v=9PICEmtfpWU",
+      "published": "2026-10-13T15:58:20+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Untangling 500-page chemistry patents with Gemini 4",
+      "url": "https://www.youtube.com/watch?v=9jQA7IgPhBE",
+      "published": "2026-10-13T15:58:17+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "AI Explained",
+      "title": "AI Labs Warn Race Makes Breach ‘Inevitable’",
+      "url": "https://www.youtube.com/watch?v=C4Sq3Rot8FU",
+      "published": "2026-10-12T22:52:31+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Recursive Self-Improvement and the Future of AI",
+      "url": "https://www.youtube.com/watch?v=3Q1mdn5ZGvM",
+      "published": "2026-10-12T14:30:07+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Gemini 4 Argon boosts agent code output as Anthropic turns to Scion for over 30,000 daily merges",
+  "subhead_en": "Competition in agent development extends to version control, long-task training, and inference compute.",
+  "tldr_en": "Google has released <span class='hl'>Gemini 4 Argon</span>, saying it increased internal agent code commits by over 35% and reduced rollbacks by nearly a third. API pricing is $2 per million input tokens and $10 per million output tokens. Anthropic's daily code-change merges have risen from about 2,500 to over 30,000, and it has moved its entire monorepo from Git to its in-house Scion system. Meta has introduced Muse Wonder and Wonder Full, supporting sustained agent work with cross-conversation memory and the ability to try alternatives when blocked. Wonder is now available via API. <span class='hl-d'>Character.AI has filed for bankruptcy</span> and agreed to sell some assets to Disney for $20 million.",
+  "sources_note_en": "Blog · X",
+  "watchlist_en": [
+    "Whether developers and enterprises using Gemini 4 Argon see the same changes in code commit volume, rollback rates, and refactoring timelines as Google's internal teams.",
+    "How Maia 300's advantage in tokens per megawatt and gains in rack-level throughput translate to real inference workloads.",
+    "How the extent of disruption to legitimate paid traffic and the requirements for integration updates change after Anthropic's distillation defenses go live."
+  ],
+  "my_take": {
+    "zh": "我更关心的不是智能体多写了多少代码，而是协作系统能否可靠地消化这些变更。谷歌同时报告提交增长和回滚减少，Anthropic则重做版本控制；在我看来，承接产出的能力比单纯的产出数字更值得关注。但Anthropic的特殊负载，并不能证明普通团队也需要迁出Git。",
+    "en": "I care less about how much code agents write than whether collaboration systems can reliably absorb it. Google reports more commits and fewer rollbacks, while Anthropic rebuilt version control; to me, handling the output matters more than the headline volume. But Anthropic’s unusual workload isn’t evidence that ordinary teams need to leave Git.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-13/wechat_2026-10-13.html",
+    "cover_wide": "wechat/2026-10-13/cover_wide.png",
+    "cover_square": "wechat/2026-10-13/cover_square.png"
+  }
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Google has released Gemini 4 Argon, saying it increased internal agent code commits by over 35% and reduced rollbacks by nearly a third. API pricing is $2 per million input tokens and $10 per million ">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-13.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-13.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-13.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Gemini 4 Argon boosts agent code output as Anthropic turns to Scion for over 30,000 daily merges">
+<meta property="og:description" content="Google has released Gemini 4 Argon, saying it increased internal agent code commits by over 35% and reduced rollbacks by nearly a third. API pricing is $2 per million input tokens ">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-13.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-13/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 13, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-13.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Gemini 4 Argon boosts agent code output as Anthropic turns to Scion for over 30,000 daily merges<span class="sub">Competition in agent development extends to version control, long-task training, and inference compute.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 13, 2026</b> Tuesday</span>
+      <span>Sources · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Google has released <span class="hl">Gemini 4 Argon</span>, saying it increased internal agent code commits by over 35% and reduced rollbacks by nearly a third. API pricing is $2 per million input tokens and $10 per million output tokens. Anthropic&#x27;s daily code-change merges have risen from about 2,500 to over 30,000, and it has moved its entire monorepo from Git to its in-house Scion system. Meta has introduced Muse Wonder and Wonder Full, supporting sustained agent work with cross-conversation memory and the ability to try alternatives when blocked. Wonder is now available via API. <span class="hl-d">Character.AI has filed for bankruptcy</span> and agreed to sell some assets to Disney for $20 million.</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>Rising code output drives changes to collaboration infrastructure</h2><div class="sec-rule"></div><p class="sec-lead">Gemini 4 Argon reports gains in output and fewer rollbacks, while Scion addresses infrastructure pressure from the growing volume of code changes.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google releases Gemini 4 Argon</span><span class="tagchip">Launch</span></div><p>Google has released <span class="term">Gemini 4 Argon</span>, making its API available to developers and enterprises through platforms including AI Studio. Google says internal teams using the model increased agent code commits by over 35% and reduced code rollbacks by nearly a third. The Chrome team shortened an architectural refactor from months to weeks. Launch API pricing is $2 per million input tokens and $10 per million output tokens, with a 95% discount on cached inputs.</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic builds Scion and moves off Git</span><span class="tagchip">Deployment</span></div><p>Anthropic&#x27;s daily code-change merges rose from about 2,500 in May 2026 to over <span class="term">30,000</span> in September. The company spent five months building its own version control system, <span class="term">Scion</span>, and moved its entire monorepo off Git. Unlike Git&#x27;s design, which supports offline work, Scion targets always-online agents and tasks: the server performs merges and history queries, while clients fetch data on demand. Anthropic emphasizes that its workload is unusual and expects most organizations will not face the same problems in the near term.</p><a class="more" href="https://www.anthropic.com/engineering/redesigning-source-control" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Gemini 4 Argon&#x27;s internal usage figures pair a more than 35% increase in code commits with a nearly one-third reduction in rollbacks, showing that agent output cannot be measured by commit counts alone. Anthropic&#x27;s rise from about 2,500 daily merges to over 30,000 shifts the question to how much version control systems can handle. Beyond choosing a model, development teams also need to assess whether their collaboration systems can absorb the additional changes. But Scion is designed for a specialized, always-online workload; this does not imply that ordinary teams also need to leave Git.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>Long-task agents: execution capabilities and training efficiency</h2><div class="sec-rule"></div><p class="sec-lead">Muse Wonder addresses memory and obstacles during tasks, while QwenGyre tackles resource consumption in training on long trajectories.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta releases Muse Wonder and Wonder Full</span><span class="tagchip">Launch</span></div><p>Meta has released <span class="term">Muse Wonder</span> and Wonder Full for personal and workplace agents. Active Memory remembers and retrieves relevant information across conversations, while Active Focus lets agents try alternatives when blocked and keep tasks moving. Wonder is available through the API and Muse Code; Full is available only to Muse Code subscribers.</p><a class="more" href="https://research.meta.ai/blog/muse-wonder" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">QwenGyre accelerates training for agents handling extremely long tasks</span><span class="tagchip">Research</span></div><p>A research team has introduced <span class="term">QwenGyre</span>, an online reinforcement learning framework that achieves speedups of up to 1.85× over colocated approaches and 1.78× over asynchronous approaches. It reallocates GPUs between rollouts and training without interrupting execution, deduplicates branching trajectories, and evaluates partial progress to reduce GPU idle time and redundant training. In experiments with 700,000 tokens per rollout, its NL2RepoBench score rose from <span class="term">52.5% to 58.5%</span> after 48 training steps.</p><a class="more" href="https://arxiv.org/abs/2609.33848" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Muse Wonder&#x27;s Active Memory and Active Focus address how agents keep working, while QwenGyre tackles the training costs of such extended execution. At 700,000 tokens per rollout, duplicate trajectories and idle GPUs magnify resource consumption. The two address the execution and training sides of long tasks, respectively. This means developers evaluating these agents need to consider both whether they can carry tasks forward and the compute costs of sustained operation, rather than comparing only single-turn answers.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚡</span>Inference compute measured by power use and rack-level throughput</h2><div class="sec-rule"></div><p class="sec-lead">Maia 300 uses tokens per megawatt and rack-level throughput as performance metrics.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Microsoft releases Maia 300 inference accelerator</span><span class="tagchip">Launch</span></div><p>Microsoft has released its next-generation accelerator, <span class="term">Maia 300</span>, an upgrade over Maia 200. Microsoft says it produces <span class="term">40%</span> more inference tokens per megawatt than leading GPU systems. At rack scale, token throughput can reach up to <span class="term">7 times</span> that of Maia 200.</p><a class="more" href="https://x.com/Microsoft/status/2109634232163471782" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>The app business: asset sales and subscription integration</h2><div class="sec-rule"></div><p class="sec-lead">Character.AI enters bankruptcy proceedings, while Cursor joins a subscription system with shared usage allowances across products.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Character.AI files for bankruptcy and agrees to sell assets to Disney</span><span class="tagchip">Business</span></div><p>Character.AI has filed for bankruptcy. The company has also agreed to sell some assets to <span class="term">Disney</span> for <span class="term">$20 million</span>. The sale covers only a portion of its assets.</p><a class="more" href="https://www.reuters.com/legal/litigation/characterai-files-bankruptcy-agrees-sell-some-assets-disney-20-million-2026-10-13/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Cursor joins X&#x27;s subscription with a shared usage pool</span><span class="tagchip">Subscription</span></div><p>Cursor has announced it is joining <span class="term">The X Subscription</span>, with paid plans using a shared usage pool. The pool covers Cursor, <span class="term">Grok Build</span>, and other Grok products, allowing the same allowance to be used across products. Existing Cursor subscribers can keep their current plans or switch to the X subscription.</p><a class="more" href="https://x.com/cursor_ai/status/2109783879490191502" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Behavioral data: evaluation value and protection boundaries</h2><div class="sec-rule"></div><p class="sec-lead">Arena uses real-world execution trajectories to evaluate safety and reliability, while Anthropic limits extraction of full reasoning traces.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Arena raises $200 million and launches an alignment index</span><span class="tagchip">Funding</span></div><p>Arena announced last week that it had completed a $200 million Series B round at a valuation of $3.1 billion. It also launched the <span class="term">Arena Alignment Index</span>, which evaluates AI safety and reliability. The index is based on real-world agent execution trajectories, using records of actual behavior for its assessments.</p><a class="more" href="https://x.com/arena/status/2109677683307340164" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic publishes research on distillation defenses</span><span class="tagchip">Security</span></div><p>Anthropic has published research on distillation defenses, saying early evidence shows its new measures reduced the amount of data collected by attackers by about <span class="term">90%–99%</span>. The defenses focus on limiting extraction of full reasoning traces, because this data is more useful than final answers for replicating model capabilities. The company also alleges that Zhipu&#x27;s <span class="term">GLM-5.3</span> distilled cybersecurity capabilities from leading U.S. models and says its safeguards are easy to bypass. These measures also have costs: Anthropic has rejected substantial paid traffic, and some legitimate users need to update their integrations.</p><a class="more" href="https://www.anthropic.com/research/distillation-defenses" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Arena Alignment Index bases its evaluations on real-world agent execution trajectories, while Anthropic&#x27;s distillation defenses emphasize that full reasoning traces are more useful than final answers for replicating capabilities. Behavioral data can both help assess systems and expose their capabilities. The data used in these two cases is not equivalent, but both bring the boundaries of data access to the forefront. Anthropic&#x27;s rejection of substantial paid traffic, along with integration updates required of some legitimate users, shows that protecting capabilities is already directly affecting commercial API use.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Agent code throughput</div><div class="d">Measures not just how much code agents commit, but also rollback rates and whether version control systems can handle the additional changes.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Long-task training</div><div class="d">A single agent execution produces a long trajectory, requiring training frameworks to reduce redundant computation and GPU idle time.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Distillation defenses</div><div class="d">Limit attackers&#x27; extraction of data that can be used to replicate model capabilities, but may also create integration friction for legitimate API users.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether developers and enterprises using Gemini 4 Argon see the same changes in code commit volume, rollback rates, and refactoring timelines as Google&#x27;s internal teams.</li><li>How Maia 300&#x27;s advantage in tokens per megawatt and gains in rack-level throughput translate to real inference workloads.</li><li>How the extent of disruption to legitimate paid traffic and the requirements for integration updates change after Anthropic&#x27;s distillation defenses go live.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 5</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=IZXv6a78NDw" target="_blank" rel="noopener">Code review is no longer the bottleneck</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=9PICEmtfpWU" target="_blank" rel="noopener">Teaching a humanoid robot to play cornhole with Gemini 4 Argon</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=9jQA7IgPhBE" target="_blank" rel="noopener">Untangling 500-page chemistry patents with Gemini 4</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=C4Sq3Rot8FU" target="_blank" rel="noopener">AI Labs Warn Race Makes Breach ‘Inevitable’</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener">Recursive Self-Improvement and the Future of AI</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · First-hand signal, less anxiety</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 13, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
