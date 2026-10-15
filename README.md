@@ -71,6 +71,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/fx_clips.py` | **原文划亮片段**（成片与草稿共用）：带 evidence 的截图镜头第一段 → Remotion 渲染 → `fx_NN.mp4`（1920×1080 / 30fps / tv 色域、不带淡入淡出、帧数向上取整不短于段长）+ `fx_NN.json`（输入指纹 key 与帧数）。截图 / 原句坐标 / 段长 / 组件源码任一变了才重渲，否则复用；一次只打一个 Remotion 包，只放要用的截图；失败只跳过不阻断。CI 在配音之后跑，片段随素材包下载 |
 | `video_fx/` | **Remotion 动效工程**（Node，`npm ci --prefix video_fx`）：`ScreenshotEvidence` 组合 = 截图推近到原文 → 逐行划亮 → 其余淡化，动效取自 `stock-long-video` 的推近 / 证据高亮 / 证据淡化组件。`npm run preview --prefix video_fx` 开 Studio 看 demo；`video_fx/tools/locate_quote.py` 可给任意网页 + 原句单独出一份 demo 素材 |
 | `scripts/build_capcut_draft.py` | 前三步产物 → **CapCut / 剪映草稿 + 素材包**（方案 2：你在剪辑软件里换画面、套模板、导出）。视频轨片头卡 + 每镜一张图（长截图按宽铺满、位置关键帧从页顶滚到页底；卡片推近 5%）+ 音频轨旁白 + 文本轨逐句字幕；素材复制进草稿文件夹；另出 `subtitles.srt` 与 `broll_<date>.md`（每镜时间段、旁白、换画面建议、AI 提示词）。带 `evidence` 的截图镜头，第一段放原文划亮**视频素材** `fx_NN.mp4`（素材包里有就用；缺了且本机装有 `video_fx` 依赖就补渲，`--no-fx-render` 不补渲），B-roll 清单注明划的是哪句。`--install` 直接装进 CapCut / 剪映草稿目录（主文件 `draft_info.json`，兼容旧版再写一份 `draft_content.json`；CapCut 9.5 与剪映实测可开）。**已有同名草稿绝不覆盖**（自动加 `_2` 后缀）；`export_draft()` 供编辑台调用 |
+| `scripts/build_podcast_feed.py` | **日播播客源**：旁白 `narration.mp3` → 单声道 64 kbps mp3（约 4~5 MB / 8~10 分钟）→ `site/audio/daily_<date>.mp3`，登记进 `data/podcast_episodes.json`（同一天重跑只替换），重写 `site/podcast.xml`（RSS 2.0 + iTunes 标签，最近 60 期，旧 mp3 自动清掉），并回填 digest 的 `podcast.audio / duration_hms`（网页出播放器）。不调模型。在 Apple Podcasts / 小宇宙 / Overcast 里「通过 URL 添加」`<站点>/podcast.xml` 订阅 |
 | `scripts/build_xhs.py` | digest → **小红书素材包**：`data/xhs_<date>.md`（标题 ≤20 字 / 正文 / 话题 / 发布清单）+ `output/xhs/<date>/` 下 3:4 图文卡 PNG（封面、每专题一张、我的判断、收尾）；**只在本机跑、手动发布**，不进 Actions、不调接口；未审核的判断不进正文和卡片，卡片文字被截断 / 溢出会告警 |
 | `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 口号 一手信息，打破焦虑 / 域名 neuronxlab.com）：网页、邮件、微信、封面、品牌图都从这里取 |
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
@@ -104,7 +105,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `.github/workflows/subscribers.yml` | 手动：检查 Buttondown 接口 / 给某一期建草稿 / 补发给订阅者 |
 | `.github/workflows/email-only.yml` | 手动：只发邮件（给作者那一份），不动网站 |
 | `.github/workflows/republish.yml` | 备用入口：已在 GitHub 上手改过 digest JSON 时，**不重新生成**，只重建网页 / 微信图文 / X thread 并部署 |
-| `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成**草稿**（日报+微信素材+部署 + 给作者发审核提醒 + 失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频/视频暂停）|
+| `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成**草稿**（日报+微信素材+部署 + 给作者发审核提醒 + 失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频暂停；日播由 `news-video.yml` 在发布后出：旁白 mp3 进播客订阅源 + 视频传 YouTube）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`；整站允许收录，仅 `/wechat/` 复制页带 noindex）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |

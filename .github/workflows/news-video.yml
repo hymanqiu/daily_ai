@@ -1,7 +1,9 @@
 name: 一手 AI 日报 · 新闻视频（发布后出片）
 
-# 新闻视频（方案 2 · 半自动）：分镜表 → 抓画面 → 按句配音 → **素材包**（默认），作者在本机装进 CapCut / 剪映成片。
-# 可选「全自动成片」：再合成 mp4 并上传 YouTube（unlisted）——保留，但默认不用。
+# 两种出法（mode）：
+#   · 日播（默认，2026-10-15 起）：分镜表 → 抓画面 → 按句配音 → **合成 mp4 → 旁白 mp3 进播客订阅源（site/podcast.xml）→ 上传 YouTube**。
+#     每天发布后自动跑，作者在播客 App 里订阅 <站点>/podcast.xml 就能听；YouTube 隐私由仓库变量 YOUTUBE_PRIVACY 决定（默认 unlisted）。
+#   · 素材包：只出每镜截图 + 配音 + 字幕，作者在本机装进 CapCut / 剪映精修（做专题视频 / 想换画面时用）。
 # 触发方式：
 #   · 「审核与发布」表单（review.yml）里把「视频」选成「发布后出素材包」，发布成功后自动触发这里；
 #   · 编辑台「发布这期」旁勾「出素材包」，或「视频」标签里点「补做素材包」；
@@ -21,10 +23,10 @@ on:
         description: '出什么'
         type: choice
         required: true
-        default: '素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）'
+        default: '日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）'
         options:
+          - '日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）'
           - '素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）'
-          - '全自动成片（合成 mp4，并上传 YouTube unlisted）'
 
 permissions:
   contents: write
@@ -109,9 +111,9 @@ jobs:
             output/video/*/fx_*.json
           retention-days: 30
 
-      - name: ④ 全自动成片（仅「全自动」模式；判断未批准会在这里拒绝）
+      - name: ④ 合成成片（仅「日播」模式；判断未批准会在这里拒绝）
         id: video
-        if: steps.shotlist.outputs.shotlist_ok == '1' && startsWith(inputs.mode, '全自动')
+        if: steps.shotlist.outputs.shotlist_ok == '1' && startsWith(inputs.mode, '日播')
         run: python scripts/build_news_video.py "${{ steps.shotlist.outputs.video_json }}"
 
       - name: 成片留作 Actions 产物（30 天）
@@ -124,7 +126,7 @@ jobs:
             output/video/*/*.srt
           retention-days: 30
 
-      - name: ⑤ 上传 YouTube（仅「全自动」模式；默认 unlisted；没配凭证自动跳过）
+      - name: ⑤ 上传 YouTube（仅「日播」模式；隐私取仓库变量 YOUTUBE_PRIVACY，默认 unlisted；没配凭证自动跳过）
         id: yt
         if: steps.video.outputs.video_ok == '1'
         continue-on-error: true
@@ -136,13 +138,37 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
-      - name: 把分镜表 / 视频记录提交回仓库（成片本身不进仓库）
+      # 播客：把旁白转成 64 kbps mp3 放进 site/audio/，更新订阅源 site/podcast.xml 和这期 digest 的 podcast 字段。
+      # 只在成片这一步通过（= 已发布 + 判断已批准）时跑；失败不影响视频和 YouTube。
+      - name: ⑥ 播客订阅源（旁白 mp3 → site/podcast.xml）
+        id: podcast
+        if: steps.video.outputs.video_ok == '1'
+        continue-on-error: true
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/build_podcast_feed.py --date "${{ steps.shotlist.outputs.date }}"
+
+      - name: ⑦ 重建这期网页（带上播放器和「有音频」标记）
+        if: steps.podcast.outputs.podcast_ok == '1'
+        continue-on-error: true
+        env:
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}
+          SUBSCRIBE_FORM_ACTION: ${{ vars.SUBSCRIBE_FORM_ACTION }}
+          X_URL: ${{ vars.X_URL }}
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+        run: python scripts/build_site.py "data/digest_${{ steps.shotlist.outputs.date }}.json"
+
+      - name: 把分镜表 / 视频记录 / 播客提交回仓库（成片本身不进仓库）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "data/video_*.json" 2>/dev/null || true
           git add "data/digest_*.json" 2>/dev/null || true
+          if [ "${{ steps.podcast.outputs.podcast_ok }}" = "1" ]; then
+            git add site/ site.manifest.json data/podcast_episodes.json 2>/dev/null || true
+          fi
           if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
           git commit -m "新闻视频：${{ steps.shotlist.outputs.date }}"
           for i in 1 2 3; do
@@ -150,6 +176,17 @@ jobs:
             echo "推送冲突，重试…"; sleep 3
           done
           echo "推送失败。" >&2; exit 1
+
+      - name: 部署到 Vercel（让订阅源和 mp3 上线；非阻断）
+        if: steps.podcast.outputs.podcast_ok == '1'
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
       - name: 失败告警（视频这条线挂了也别静默）
         if: failure()

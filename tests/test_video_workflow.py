@@ -30,7 +30,10 @@ check("五步按顺序", [n[:1] for n in names if n[:1] in "①②③④⑤"] ==
 check("① 只给已发布期次（--require-published），日期经 env", "--require-published" in WF and 'VIDEO_DATE: ${{ inputs.date }}' in WF and '--date "$VIDEO_DATE"' in WF)
 check("②③④ 都看 shotlist_ok", WF.count("if: steps.shotlist.outputs.shotlist_ok == '1'") >= 4)
 check("⑤ 上传只在全自动成片出了片时跑、非阻断", "if: steps.video.outputs.video_ok == '1'" in WF.split("⑤")[1][:200] and WF.index("continue-on-error: true", WF.index("⑤")) > 0)
-check("④ 合成只在「全自动」模式跑；默认模式是素材包", "startsWith(inputs.mode, '全自动')" in WF and "default: '素材包（" in WF)
+check("④ 合成只在「日播」模式跑；默认模式是日播", "startsWith(inputs.mode, '日播')" in WF and "default: '日播（" in WF)
+check("⑥ 播客步骤只在成片出了之后跑、非阻断，并提交 mp3 / 订阅源 / 索引后部署",
+      "build_podcast_feed.py" in WF and "if: steps.video.outputs.video_ok == '1'" in WF.split("⑥")[1][:260]
+      and "site/ site.manifest.json data/podcast_episodes.json" in WF and "vercel deploy --prod" in WF)
 check("素材包作为 Actions 产物 news-pack-<日期>，含截图 / 片头 / 配音", "name: news-pack-${{ steps.shotlist.outputs.date }}" in WF
       and all(x in WF for x in ("output/video/*/shot_*.png", "output/video/*/story_*.png", "output/video/*/intro.png", "output/video/*/narration.mp3")))
 fx_step = WF.split("原文划亮片段（")[1].split("- name:")[0] if "原文划亮片段（" in WF else ""
@@ -56,14 +59,15 @@ check("触发步骤只在选了出素材包且已发布时跑、非阻断、在�
 check("有 actions: write 权限", "actions: write" in RV)
 check("review.yml 仍不装 Chromium", "playwright" not in RV.lower())
 check("表单选项与编辑台的 VIDEO_LABELS 一致", all(f"'{k}'" in RV for k in DI.VIDEO_LABELS))
-check("review.yml 触发时传的 mode 正是素材包", f'-f "mode={DI.PACK_MODE}"' in RV)
+check("review.yml 触发时传的 mode：素材包与日播各一步", f'-f "mode={DI.PACK_MODE}"' in RV and f'-f "mode={DI.DAILY_MODE}"' in RV)
+check("news-video.yml 的 mode 选项含日播且默认日播", f"'{DI.DAILY_MODE}'" in WF and WF.split("default:")[2].lstrip().startswith(f"'{DI.DAILY_MODE}'"))
 
 print("3. daily-ai.yml：旧口播步骤已移除，只留指引")
 check("没有 build_audio / build_podcast_video / publish_youtube 步骤（注释里提到不算）",
       not re.search(r"run: python scripts/(build_audio|build_podcast_video|publish_youtube)", DAILY))
 check("仍注明 DAILY_AI_NARRATION 与新闻视频去向", "DAILY_AI_NARRATION" in DAILY and "news-video.yml" in DAILY)
-check("每日出刊不再自动生成分镜草稿（改手动），news-video 里仍会在没有分镜表时生成",
-      not re.search(r"run: python scripts/build_shotlist", DAILY) and "build_shotlist.py" in WF and "--reuse" in WF)
+check("每日出刊生成分镜草稿（日播旁白可在发布前改），news-video 复用并在缺失时重新生成",
+      "run: python scripts/build_shotlist.py" in DAILY and "--reuse" in WF)
 
 print("4. 编辑台：review_inputs / trigger_review / push_issue 的 video 参数")
 inp = DI.review_inputs("2026-10-07", True, video=True)
@@ -74,7 +78,7 @@ ran = []
 class R:
     returncode, stderr, stdout = 0, b"", b""
 DI.trigger_review("2026-10-07", True, runner=lambda c, **k: (ran.append(c), R())[1], video=True)
-check("gh 命令带 video 输入（出素材包）", any(a.startswith("video=发布后出素材包") for a in ran[0]))
+check("gh 命令带 video 输入（勾选框 = 出日播）", any(a.startswith("video=发布后出日播") for a in ran[0]))
 page = io.open("scripts/desk_page.py", encoding="utf-8").read()
 check("编辑台有「同时出视频」勾选，跟着发布按钮显示，并随推送请求发出", 'id="chkVideo"' in page and "$('videoOpt').hidden = STATUS !== 'draft'" in page
       and "{date: DATE, publish, video, confirm: DATE, base_blob: BLOB}" in page)

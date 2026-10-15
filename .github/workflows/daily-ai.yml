@@ -95,9 +95,15 @@ jobs:
       # 2026-10 起视频走**新闻视频**线：发布后在 review.yml 里勾「发布后出视频」，另起 news-video.yml 出片
       # （分镜表 → 真实来源截图 → 按句配音 → ffmpeg 合成 → YouTube unlisted），不占每日出刊的时间。
 
-      # 2026-10-10 起每日出刊不再自动生成分镜草稿（新闻视频线暂停，精力放专题视频）。
-      # 要出新闻视频时手动来：编辑台「视频」标签点「生成分镜」，或在 review.yml / news-video.yml 里触发，
-      # news-video.yml 的第一步在没有分镜表时会自己生成。
+      # 2026-10-15 起恢复：日播（旁白 mp3 进播客订阅源 + 视频传 YouTube）每天都要出，旁白稿先在这里生成一版草稿，
+      # 作者发布前可以在编辑台「视频」标签里改；发布时勾「同时出日播」，news-video.yml 会复用这份稿。
+      - name: 分镜表草稿（日播的旁白；编辑台里可改；非阻断）
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+        run: python scripts/build_shotlist.py "${{ steps.gen.outputs.digest_path }}"
 
       - name: 生成微信图文 + 封面（先于建站：回填 wechat 块供 og:image；非阻断）
         if: steps.guard.outputs.skip != 'true'

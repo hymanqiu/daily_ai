@@ -699,6 +699,7 @@ def xhs_folder(date, key):
 # ─────────────────────────────────────────────────────────
 VIDEO_WORKFLOW = "news-video.yml"
 PACK_MODE = "素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）"     # 与 news-video.yml 的 mode 选项一致（tests 核对）
+DAILY_MODE = "日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）"        # 同上；发布勾「出日播」时由 review.yml 触发
 VIDEO_ARTIFACT = "news-video-{date}"
 PACK_ARTIFACT = "news-pack-{date}"
 
@@ -1219,7 +1220,10 @@ def repo_slug():
 
 
 # review.yml 的「视频」选项（tests 会核对两边一致）。只在发布时才有意义：出片在发布之后另起工作流跑。
-VIDEO_LABELS = {"不出视频": False, "发布后出素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）": True}
+# True = 编辑台勾选框对应的选项（日播）；"pack" = 只在 GitHub 表单里能选的素材包。
+VIDEO_LABELS = {"不出视频": False,
+                "发布后出日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）": True,
+                "发布后出素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）": "pack"}
 
 
 def review_inputs(date, publish, video=False):

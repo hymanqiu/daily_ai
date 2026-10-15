@@ -40,12 +40,13 @@ on:
         required: false
         default: ''
       video:
-        description: '新闻素材包（只在这一期已发布时才会真的出）'
+        description: '日播 / 新闻素材包（只在这一期已发布时才会真的出）'
         type: choice
         required: true
         default: '不出视频'
         options:
           - '不出视频'
+          - '发布后出日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）'
           - '发布后出素材包（截图 + 配音 + 字幕，本机装进 CapCut / 剪映）'
 
 permissions:
@@ -171,6 +172,14 @@ jobs:
 
       # 新闻素材包：另起一个工作流（news-video.yml）跑，这里只负责触发——出片要装 Chromium / ffmpeg、跑好几分钟，
       # 不该拖住发布；而且 news-video 自己还会再核对「已发布 + 判断已批准」这道闸。
+      - name: 出日播？（发布后另起工作流：播客 mp3 + YouTube）
+        if: startsWith(inputs.video, '发布后出日播') && steps.pub.outputs.status == 'published'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_DATE: ${{ steps.take.outputs.date }}
+        run: gh workflow run news-video.yml --ref "$GITHUB_REF_NAME" -f "date=$VIDEO_DATE" -f "mode=日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）"
+
       - name: 出新闻素材包？（发布后另起工作流）
         if: startsWith(inputs.video, '发布后出素材包') && steps.pub.outputs.status == 'published'
         continue-on-error: true

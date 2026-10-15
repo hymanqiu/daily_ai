@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+一手 AI 日报 · 日播播客源（site/podcast.xml）
+══════════════════════════════════════════════════════════════════════════
+把新闻视频流水线已经出好的旁白（output/video/<date>/narration.mp3）变成一期播客：
+
+  1. 转成适合听的 mp3（单声道 64 kbps，约 4~5 MB / 8~10 分钟）→ site/audio/daily_<date>.mp3
+  2. 把这一期登记进 data/podcast_episodes.json（同一天重跑只替换，不重复）
+  3. 重写 site/podcast.xml（RSS 2.0 + iTunes 标签，最近 60 期）；超出的旧 mp3 从 site/audio/ 里删掉
+  4. 回填 digest 的 podcast.audio / duration，网页上就出播放器和「🎧 有音频」标记（build_site.py 读它）
+
+在 Apple Podcasts / 小宇宙 / Overcast / Pocket Casts 里用「通过 URL 添加节目」订阅 <站点>/podcast.xml。
+不调模型、不联网（ffmpeg 本地转码）。没有 narration.mp3 / 没有 ffmpeg → 跳过，exit 0，不影响别的步骤。
+
+用法：
+  python scripts/build_podcast_feed.py --date 2026-10-15
+  python scripts/build_podcast_feed.py --date 2026-10-15 --audio output/video/2026-10-15/narration.mp3
+环境变量：SITE_BASE_URL（默认 https://<DOMAIN>）、SITE_DIR、DAILY_AI_DATA_DIR；GITHUB_OUTPUT 里写 podcast_ok。
+"""
+
+import os
+import re
+import sys
+import json
+import shutil
+import argparse
+import datetime
+import subprocess
+import email.utils
+import xml.sax.saxutils as su
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, DOMAIN  # noqa: E402
+
+DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
+SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
+OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
+INDEX_NAME = "podcast_episodes.json"
+FEED_NAME = "podcast.xml"
+COVER_NAME = "podcast_cover.png"
+KEEP = 60                                   # 订阅源里保留最近多少期（也是 site/audio 里 daily_*.mp3 的上限）
+BITRATE = "64k"
+EP_FILE_RE = re.compile(r"^daily_(\d{4}-\d{2}-\d{2})\.mp3$")
+
+
+def base_url():
+    return (os.environ.get("SITE_BASE_URL") or f"https://{DOMAIN}").rstrip("/")
+
+
+def hms(sec):
+    sec = int(round(sec or 0))
+    return f"{sec // 3600:02d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
+
+
+def rfc822(date_iso):
+    """日报是北京时间傍晚出的：pubDate 取当天 18:30 +0800，播客 App 里按发布日期排序。"""
+    y, m, d = (int(x) for x in date_iso.split("-"))
+    tz = datetime.timezone(datetime.timedelta(hours=8))
+    return email.utils.format_datetime(datetime.datetime(y, m, d, 18, 30, tzinfo=tz))
+
+
+def probe_duration(path):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                              "-of", "default=noprint_wrappers=1:nokey=1", path],
+                             capture_output=True, text=True, check=True, timeout=60)
+        return round(float(out.stdout.strip()), 1)
+    except Exception:
+        return None
+
+
+def encode_mp3(src, dst, runner=subprocess.run):
+    """旁白 → 单声道 64 kbps mp3（人声够用，一期 4~5 MB）。失败抛 RuntimeError。"""
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    tmp = dst + ".part.mp3"
+    r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-vn", "-ac", "1", "-ar", "44100",
+                "-c:a", "libmp3lame", "-b:a", BITRATE, tmp], capture_output=True, text=True, timeout=600)
+    if r.returncode != 0 or not os.path.exists(tmp):
+        raise RuntimeError((getattr(r, "stderr", "") or "ffmpeg 失败")[-300:])
+    os.replace(tmp, dst)
+    return os.path.getsize(dst)
+
+
+# ─────────────────────────────────────────────────────────
+# 期次索引与 RSS
+# ─────────────────────────────────────────────────────────
+def load_index(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            idx = json.load(f)
+        if isinstance(idx, dict) and isinstance(idx.get("episodes"), list):
+            return idx
+    except (OSError, ValueError):
+        pass
+    return {"episodes": []}
+
+
+def add_episode(idx, ep):
+    """同一天只留一条（重跑替换）；按日期从新到旧；只保留最近 KEEP 期。返回被挤掉的期次（用来删旧 mp3）。"""
+    eps = [e for e in idx["episodes"] if e.get("date") != ep["date"]] + [ep]
+    eps.sort(key=lambda e: e["date"], reverse=True)
+    idx["episodes"], dropped = eps[:KEEP], eps[KEEP:]
+    return dropped
+
+
+def describe(digest, video):
+    """节目简介：速览 + 今天讲的几件事（来自分镜表的 stories）。纯文本。"""
+    parts = []
+    tldr = re.sub(r"<[^>]+>", "", str(digest.get("tldr") or "")).strip()
+    if tldr:
+        parts.append(tldr)
+    titles = [str(s.get("title") or "").strip() for s in (video or {}).get("stories") or []]
+    titles = [t for t in titles if t]
+    if titles:
+        parts.append("今天讲的几件事：" + "；".join(f"{i}. {t}" for i, t in enumerate(titles, 1)))
+    return "\n\n".join(parts)
+
+
+def build_feed(idx, base):
+    """RSS 2.0 + iTunes 标签。所有文本转义；enclosure 用站点绝对地址。"""
+    q = su.escape
+    now = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" '
+           'xmlns:atom="http://www.w3.org/2005/Atom">', "<channel>",
+           f"<title>{q(BRAND_ZH + ' · ' + PRODUCT_ZH)}</title>",
+           f"<link>{q(base)}</link>",
+           f'<atom:link href="{q(base + "/" + FEED_NAME)}" rel="self" type="application/rss+xml"/>',
+           "<language>zh-CN</language>",
+           f"<description>{q(TAGLINE_ZH + '。' + BLURB_ZH)}</description>",
+           f"<lastBuildDate>{now}</lastBuildDate>",
+           f"<itunes:author>{q(BRAND_ZH)}</itunes:author>",
+           f"<itunes:summary>{q(BLURB_ZH)}</itunes:summary>",
+           "<itunes:explicit>false</itunes:explicit>",
+           '<itunes:category text="Technology"/>',
+           f'<itunes:image href="{q(base + "/" + COVER_NAME)}"/>',
+           "<image>"
+           f"<url>{q(base + '/' + COVER_NAME)}</url><title>{q(PRODUCT_ZH)}</title><link>{q(base)}</link></image>"]
+    for e in idx["episodes"]:
+        url = f"{base}/audio/{e['audio']}"
+        link = f"{base}/{e['page']}" if e.get("page") else base
+        out += ["<item>",
+                f"<title>{q(e['title'])}</title>",
+                f"<description>{q(e.get('description') or e['title'])}</description>",
+                f"<link>{q(link)}</link>",
+                f'<guid isPermaLink="false">{q(e["audio"])}</guid>',
+                f"<pubDate>{rfc822(e['date'])}</pubDate>",
+                f'<enclosure url="{q(url)}" length="{int(e.get("bytes") or 0)}" type="audio/mpeg"/>',
+                f"<itunes:duration>{hms(e.get('duration_sec'))}</itunes:duration>",
+                "<itunes:explicit>false</itunes:explicit>",
+                "</item>"]
+    out += ["</channel>", "</rss>"]
+    return "\n".join(out) + "\n"
+
+
+def prune_audio(audio_dir, keep_files):
+    """删掉不在保留名单里的 daily_*.mp3（June 的 digest_*.mp3 不碰）。返回删掉的文件名。"""
+    gone = []
+    try:
+        names = os.listdir(audio_dir)
+    except OSError:
+        return gone
+    for n in names:
+        if EP_FILE_RE.match(n) and n not in keep_files:
+            try:
+                os.remove(os.path.join(audio_dir, n))
+                gone.append(n)
+            except OSError:
+                pass
+    return gone
+
+
+def make_cover(path):
+    """播客封面 1400×1400：黑底 + 居中的 NeuronX 图标。已有就不重画；没有 Pillow 就跳过（RSS 仍可用）。"""
+    if os.path.exists(path):
+        return True
+    try:
+        from PIL import Image
+        icon = Image.open(os.path.join(ROOT, "assets", "neuronx_icon_512.png")).convert("RGBA")
+        icon = icon.resize((820, 820), Image.LANCZOS)
+        cv = Image.new("RGBA", (1400, 1400), (0, 0, 0, 255))
+        cv.alpha_composite(icon, (290, 290))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        cv.convert("RGB").save(path, "PNG", optimize=True)
+        return True
+    except Exception as e:
+        print(f"提示：播客封面没生成（{e.__class__.__name__}）；订阅源仍可用，App 里会没有封面。", file=sys.stderr)
+        return False
+
+
+def _emit(ok):
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            f.write(f"podcast_ok={'1' if ok else '0'}\n")
+
+
+def run(date, audio_src=None, runner=subprocess.run, log=print):
+    """返回 episode 字典；条件不满足返回 None（调用方 exit 0）。"""
+    digest_path = os.path.join(DATA, f"digest_{date}.json")
+    if not os.path.isfile(digest_path):
+        log(f"提示：找不到 {digest_path}，跳过播客。")
+        return None
+    with open(digest_path, encoding="utf-8") as f:
+        digest = json.load(f)
+    video = {}
+    vp = os.path.join(DATA, f"video_{date}.json")
+    if os.path.isfile(vp):
+        try:
+            with open(vp, encoding="utf-8") as f:
+                video = json.load(f)
+        except ValueError:
+            video = {}
+    src = audio_src or os.path.join(OUTPUT_BASE, "video", date, "narration.mp3")
+    if not os.path.isfile(src):
+        log(f"提示：没有旁白音频 {src}，跳过播客。")
+        return None
+    audio_dir = os.path.join(SITE_DIR, "audio")
+    name = f"daily_{date}.mp3"
+    size = encode_mp3(src, os.path.join(audio_dir, name), runner)
+    dur = probe_duration(os.path.join(audio_dir, name)) or float((video.get("audio") or {}).get("duration_sec") or 0)
+    slug = date
+    ep = {"date": date, "title": re.sub(r"<[^>]+>", "", str(digest.get("headline") or f"{PRODUCT_ZH} {date}")).strip(),
+          "description": describe(digest, video), "audio": name, "bytes": size, "duration_sec": dur,
+          "page": f"digests/digest_{slug}.html"}
+    idx_path = os.path.join(DATA, INDEX_NAME)
+    idx = load_index(idx_path)
+    dropped = add_episode(idx, ep)
+    with open(idx_path, "w", encoding="utf-8") as f:
+        json.dump(idx, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    make_cover(os.path.join(SITE_DIR, COVER_NAME))
+    with open(os.path.join(SITE_DIR, FEED_NAME), "w", encoding="utf-8") as f:
+        f.write(build_feed(idx, base_url()))
+    prune_audio(audio_dir, {e["audio"] for e in idx["episodes"]})
+    # 网页：给这一期回填播放器要用的字段（build_site.py 读 podcast.audio / duration_hms）
+    pod = digest.setdefault("podcast", {})
+    pod.update({"audio": name, "duration_sec": dur, "duration_hms": hms(dur)})
+    with open(digest_path, "w", encoding="utf-8") as f:
+        json.dump(digest, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    log(f"播客 ✓ {name} · {hms(dur)} · {size / 1e6:.1f} MB · 订阅源 {len(idx['episodes'])} 期 → {FEED_NAME}"
+        + (f" · 挤掉 {len(dropped)} 期旧音频" if dropped else ""))
+    return ep
+
+
+def main():
+    ap = argparse.ArgumentParser(description="旁白 mp3 → 播客订阅源")
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--audio", help="旁白文件（默认 output/video/<date>/narration.mp3）")
+    args = ap.parse_args()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
+        print("错误：--date 要 YYYY-MM-DD", file=sys.stderr)
+        sys.exit(2)
+    if not shutil.which("ffmpeg"):
+        print("提示：没有 ffmpeg，跳过播客。", file=sys.stderr)
+        _emit(False)
+        sys.exit(0)
+    try:
+        ep = run(args.date, args.audio)
+    except Exception as e:
+        print(f"提示：播客生成失败（{str(e)[:200]}），不影响视频与发布。", file=sys.stderr)
+        _emit(False)
+        sys.exit(0)
+    _emit(ep is not None)
+
+
+if __name__ == "__main__":
+    main()
