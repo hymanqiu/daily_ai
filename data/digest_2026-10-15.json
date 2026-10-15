@@ -1,0 +1,353 @@
+{
+  "date": "2026-10-15",
+  "edition": "",
+  "headline": "Anthropic据报季度收入达168亿美元，每1美元算力带来1.70美元收入",
+  "subhead": "Modal年化收入运行率突破10亿美元，推理硬件实测则显示：算力效率必须结合具体模型衡量。",
+  "tldr": "《金融时报》称，Anthropic第三季度收入达168亿美元、环比增长近50%，调整后营业利润率为11%，但该口径剔除了股权激励成本。Modal宣布<span class='hl'>年化收入运行率突破10亿美元</span>，并完成7.5亿美元D轮融资。AA的推理能效测试中，MI355X运行V4 Pro时领先B200约15%—40%，运行Kimi K3时每兆瓦吞吐量却仅为B200的三分之一。AA-Robotics把模型接入真实机械臂，参测模型整体仍<span class='hl-d'>比人类慢约100倍、贵约10倍</span>。",
+  "sources_note": "X · Blog · YouTube",
+  "themes": [
+    {
+      "emoji": "💰",
+      "title": "收入增长之后，算力账怎么算",
+      "lead": "模型公司与算力平台都在扩张，但收入规模、利润与硬件效率不能混为一谈。",
+      "items": [
+        {
+          "title": "Anthropic据报季收入达168亿美元",
+          "summary": "《金融时报》报道称，Anthropic向投资者披露，第三季度收入达<span class='term'>168亿美元</span>，环比增长近50%。当季每花1美元购买算力，可获得1.70美元收入。其调整后营业利润率为11%，但这一口径剔除了股权激励成本。",
+          "source": "Blog",
+          "url": "https://simonwillison.net/2026/Oct/15/anthropic-tells-investors/",
+          "tag": "财报",
+          "extra_urls": [
+            {
+              "url": "https://www.ft.com/content/11632d03-358c-454b-af95-d06d4072932b?syn-25a6b1a6=1",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/scaling01/status/2110498739580248510",
+              "source": "X"
+            }
+          ],
+          "title_en": "Anthropic reportedly reaches $16.8 billion in quarterly revenue",
+          "summary_en": "The Financial Times reports that Anthropic told investors its third-quarter revenue reached <span class='term'>$16.8 billion</span>, up nearly 50% quarter over quarter. During the quarter, each $1 spent on compute generated $1.70 in revenue. Its adjusted operating margin was 11%, but that measure excludes stock-based compensation costs.",
+          "tag_en": "Financials"
+        },
+        {
+          "title": "Modal获7.5亿美元D轮融资",
+          "summary": "Modal宣布年化收入运行率突破<span class='term'>10亿美元</span>。公司同时完成Accel领投的<span class='term'>7.5亿美元D轮融资</span>，估值达157.5亿美元。增长速度同样突出：Modal称，自C轮融资以来，使用量已增至三倍，并实现超过15倍的同比增长。",
+          "source": "X",
+          "url": "https://x.com/modal/status/2110379972502139213",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://x.com/bernhardsson/status/2110377648572563831",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Modal raises $750 million in Series D funding",
+          "summary_en": "Modal announced that its annualized revenue run rate surpassed <span class='term'>$1 billion</span>. The company also completed a <span class='term'>$750 million Series D</span> led by Accel, at a valuation of $15.75 billion. Growth has also been rapid: Modal says usage has tripled since its Series C and grown more than 15-fold year over year.",
+          "tag_en": "Funding"
+        },
+        {
+          "title": "AA实测英伟达与AMD推理能效",
+          "summary": "AA用<span class='term'>AA-AgentPerf</span>回放智能体编程会话，测试英伟达与AMD硬件。运行DeepSeek V4.1 Flash、每用户100 token/s时，GB300每兆瓦吞吐量最高达<span class='term'>2.61亿token/s</span>。MI355X运行V4 Pro时领先B200约15%—40%，但运行Kimi K3时，每兆瓦吞吐量约800万token/s，低于B200的2400万。",
+          "source": "X",
+          "url": "https://x.com/ArtificialAnlys/status/2110265347396055410",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2110418457833697531",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "AA tests NVIDIA and AMD inference energy efficiency",
+          "summary_en": "AA used <span class='term'>AA-AgentPerf</span> to replay agentic coding sessions and test NVIDIA and AMD hardware. Running DeepSeek V4.1 Flash at 100 tokens/s per user, the GB300 achieved throughput of up to <span class='term'>261 million tokens/s per megawatt</span>. The MI355X outperformed the B200 by roughly 15–40% on V4 Pro, but on Kimi K3 it delivered about 8 million tokens/s per megawatt, below the B200's 24 million.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Modal使用量自C轮以来增至三倍，体现需求扩张；Anthropic每1美元算力带来1.70美元收入，则把问题推进到增长能否留下利润，但这一比值不能当作利润率，其11%的调整后营业利润率也剔除了股权激励成本。AA测试进一步说明，成本端不存在脱离模型的硬件赢家：MI355X在V4 Pro上领先B200，换成Kimi K3却明显落后。对企业而言，收入增长与算力采购需要分开核算，硬件选型应以实际运行的模型和负载为依据。",
+      "title_en": "Beyond revenue growth: the economics of compute",
+      "lead_en": "Model companies and compute platforms are both expanding, but revenue scale, profitability, and hardware efficiency are distinct measures.",
+      "analysis_en": "🔍 Analysis: Modal's usage has tripled since its Series C, reflecting expanding demand. Anthropic's $1.70 in revenue per $1 spent on compute shifts the question toward whether growth translates into profit, but that ratio is not a profit margin, and its 11% adjusted operating margin also excludes stock-based compensation costs. AA's tests further show that there is no hardware winner independent of the model: the MI355X leads the B200 on V4 Pro but falls well behind on Kimi K3. For businesses, revenue growth and compute procurement require separate accounting, and hardware selection should be based on the models and workloads actually being run."
+    },
+    {
+      "emoji": "🚀",
+      "title": "开放模型分化：文档理解、端侧运行与界面生成",
+      "lead": "Nemotron与Ling把模型选择拉向具体任务和部署条件。",
+      "items": [
+        {
+          "title": "英伟达发布Nemotron多模态与端侧模型",
+          "summary": "英伟达发布<span class='term'>1200亿参数</span>的 Nemotron 3.5 Super VL，以及端侧模型 Bolt 74B-A9B。Super VL 可识别网页、PDF中的文字与图表，并开放权重、数据集和训练配方，支持企业自行后训练。Bolt 采用原生2比特量化，可在<span class='term'>24GB内存</span>运行；两款均已可用。4GB版 Bolt E4B 将于10月23日推出。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+              "source": "Blog"
+            },
+            {
+              "url": "https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Bolt-24GB/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA releases multimodal and on-device Nemotron models",
+          "summary_en": "NVIDIA released the <span class='term'>120-billion-parameter</span> Nemotron 3.5 Super VL and the on-device model Bolt 74B-A9B. Super VL can recognize text and charts in web pages and PDFs, with open weights, datasets, and training recipes that let enterprises conduct their own post-training. Bolt uses native 2-bit quantization and can run in <span class='term'>24GB of memory</span>. Both models are available now. Bolt E4B, a 4GB version, is scheduled for release on October 23.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "蚂蚁开源Ling-3.1-flash模型",
+          "summary": "蚂蚁开源 <span class='term'>Ling-3.1-flash</span>，总参数约5600亿，每个 token 激活约250亿参数。模型支持最高<span class='term'>100万上下文</span>，主打实际工作中的界面与原型生成。蚂蚁称，它能把粗略需求转成网页、移动端界面或交互原型，供团队评审和迭代。",
+          "source": "X",
+          "url": "https://x.com/AntLingAGI/status/2110390124743970952",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/vllm_project/status/2110395037997731891",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Ant open-sources Ling-3.1-flash",
+          "summary_en": "Ant open-sourced <span class='term'>Ling-3.1-flash</span>, with about 560 billion total parameters and roughly 25 billion activated per token. The model supports a <span class='term'>context window of up to 1 million tokens</span> and focuses on interface and prototype generation for real-world work. Ant says it can turn rough requirements into web pages, mobile interfaces, or interactive prototypes for team review and iteration.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Nemotron 3.5 Super VL面向网页、PDF的理解，Ling-3.1-flash面向界面与原型生成，两者对应的是工作流中的不同环节，而非仅凭参数量就能互相替代。Ling约5600亿总参数、每token激活约250亿参数，Bolt则给出24GB内存运行条件；激活参数与内存门槛不是同一种部署指标。开发者选型应先区分任务适配与资源约束，不能把稀疏激活直接等同于端侧可运行。",
+      "title_en": "Open models diverge: document understanding, on-device deployment, and UI generation",
+      "lead_en": "Nemotron and Ling put the focus on specific tasks and deployment constraints when choosing models.",
+      "analysis_en": "🔍 Analysis: Nemotron 3.5 Super VL targets web page and PDF understanding, while Ling-3.1-flash focuses on interface and prototype generation. They address different stages of a workflow and are not interchangeable based on parameter count alone. Ling has about 560 billion total parameters, with roughly 25 billion activated per token, while Bolt specifies a 24GB memory requirement. Active parameter counts and memory requirements are different deployment metrics. Developers choosing models need to distinguish task fit from resource constraints: sparse activation does not automatically mean a model can run on-device."
+    },
+    {
+      "emoji": "🔬",
+      "title": "智能体验证：实验闭环与真实机械臂",
+      "lead": "Minos提供可训练的科学模拟，AA-Robotics检验真实行动的效率代价。",
+      "items": [
+        {
+          "title": "Leash发布Minos科学智能体沙箱",
+          "summary": "Leash Bio 发布科学智能体沙箱 <span class='term'>Minos</span>，同步推出预印本、博客和开放数据集。它将团队过去几年收集的蛋白质与小分子相互作用数据，转化为<span class='term'>数万次实验闭环模拟</span>。这些模拟面向智能体的可验证科学推理，可用于科学任务的强化学习。",
+          "source": "Blog",
+          "url": "https://github.com/Leash-Labs/minos-paper/blob/trunk/Minos_Leash.pdf",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://leashbio.substack.com/p/making-reality-replayable",
+              "source": "Blog"
+            },
+            {
+              "url": "https://strelka.leash.bio/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.latent.space/p/lab-in-the-loop-at-compute-speed",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Leash releases Minos sandbox for scientific agents",
+          "summary_en": "Leash Bio released <span class='term'>Minos</span>, a sandbox for scientific agents, alongside a preprint, blog post, and open dataset. It transforms protein–small-molecule interaction data collected by the team over the past several years into <span class='term'>tens of thousands of closed-loop experimental simulations</span>. These simulations support verifiable scientific reasoning by agents and can be used for reinforcement learning on scientific tasks.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "AA-Robotics发布机械臂评测",
+          "summary": "Artificial Analysis 推出 <span class='term'>AA-Robotics v0.1</span> 研究预览，评估前沿语言模型在物理世界中的理解、规划与行动能力。模型通过 HTTP 控制六轴机械臂，并使用四台摄像头。GPT-6 Astra 得69分，GPT-6.1 Sol 得65分；但参测模型整体比人类慢约100倍、贵约10倍。",
+          "source": "X",
+          "url": "https://x.com/ArtificialAnlys/status/2110500262628806787",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2110491232577442279",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "AA-Robotics launches robotic-arm evaluation",
+          "summary_en": "Artificial Analysis introduced the <span class='term'>AA-Robotics v0.1</span> research preview to evaluate frontier language models' ability to understand, plan, and act in the physical world. Models control a six-axis robotic arm over HTTP and use four cameras. GPT-6 Astra scored 69 and GPT-6.1 Sol scored 65, but the tested models were overall about 100 times slower and 10 times more expensive than humans.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Minos把蛋白质与小分子数据转成数万次实验闭环模拟，AA-Robotics则让模型通过HTTP控制六轴机械臂；两者都把检验对象从文字回答推进到行动结果，但一个提供模拟中的训练反馈，一个测量真实设备上的表现。AA-Robotics中模型整体比人类慢约100倍、贵约10倍，说明完成任务与具备实用效率仍是两道门槛。对智能体研发而言，可验证的训练环境之外，还需要把耗时和成本纳入验收标准。",
+      "title_en": "Testing agents: closed-loop experiments and real robotic arms",
+      "lead_en": "Minos provides scientific simulations for training, while AA-Robotics tests the efficiency costs of real-world action.",
+      "analysis_en": "🔍 Analysis: Minos turns protein and small-molecule data into tens of thousands of closed-loop experimental simulations, while AA-Robotics lets models control a six-axis robotic arm over HTTP. Both move evaluation beyond text responses to the outcomes of actions, but one provides training feedback in simulation and the other measures performance on real equipment. In AA-Robotics, models were overall about 100 times slower and 10 times more expensive than humans, showing that task completion and practical efficiency remain separate hurdles. For agent development, verifiable training environments need to be complemented by evaluation criteria that account for time and cost."
+    },
+    {
+      "emoji": "🎙️",
+      "title": "语音客服的性能与单价",
+      "lead": "Grok Voice 3.0以86.9分登顶语音交互榜，输入音频每小时4.80美元。",
+      "items": [
+        {
+          "title": "Grok Voice 3.0登顶语音交互榜",
+          "summary": "SpaceXAI 发布 <span class='term'>Grok Voice 3.0</span> 语音到语音模型，主打客服通话处理。Artificial Analysis 将其语音交互指数评为 <span class='term'>86.9分</span>、位列第一，高于 GPT-Live-1 Astra 的83.2分，首段音频延迟为0.81秒。输入音频价格为<span class='term'>每分钟0.08美元</span>，即每小时4.80美元。",
+          "source": "X",
+          "url": "https://x.com/SpaceXSI/status/2110416580899168305",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2110421964095713743",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Grok Voice 3.0 tops voice interaction ranking",
+          "summary_en": "SpaceXAI released <span class='term'>Grok Voice 3.0</span>, a speech-to-speech model focused on handling customer service calls. Artificial Analysis gave it a Voice Interaction Index score of <span class='term'>86.9</span>, placing it first, above GPT-Live-1 Astra's 83.2. Its time to first audio was 0.81 seconds. Input audio costs <span class='term'>$0.08 per minute</span>, or $4.80 per hour.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Voice customer service: performance and pricing",
+      "lead_en": "Grok Voice 3.0 tops the voice interaction ranking with a score of 86.9, with input audio priced at $4.80 per hour."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "安全逆向的时间压缩",
+      "lead": "SentinelOne研究人员称，OpenAI网络安全能力可将同类逆向工作从4至6周缩至约8小时。",
+      "items": [
+        {
+          "title": "SentinelOne称AI逆向研究缩至八小时",
+          "summary": "SentinelOne 的 Gregor Stewart 表示，OpenAI 的网络安全能力可在约 <span class='term'>8 小时</span>内完成达到人类水平的逆向工程工作。顶尖研究员完成同类工作需要 <span class='term'>4 至 6 周</span>。他认为，这让安全团队能够调查更多恶意软件、关联相关威胁，并更清楚地掌握攻击的演变。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=BOTAeAU5ExQ",
+          "tag": "落地",
+          "title_en": "SentinelOne says AI cuts reverse-engineering research to eight hours",
+          "summary_en": "SentinelOne's Gregor Stewart says OpenAI's cybersecurity capabilities can complete human-level reverse-engineering work in about <span class='term'>8 hours</span>. Top researchers need <span class='term'>4 to 6 weeks</span> for comparable work. He believes this enables security teams to investigate more malware, connect related threats, and gain a clearer picture of how attacks evolve.",
+          "tag_en": "Application"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Compressing reverse-engineering timelines in security",
+      "lead_en": "A SentinelOne researcher says OpenAI's cybersecurity capabilities can cut comparable reverse-engineering work from four to six weeks to about eight hours."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "算力投入产出",
+      "desc": "每花1美元算力能带来多少收入，是经营效率指标，但不能直接当作利润率。",
+      "term_en": "Revenue per dollar of compute",
+      "desc_en": "How much revenue each $1 spent on compute generates: a measure of operating efficiency, but not a profit margin."
+    },
+    {
+      "term": "模型相关能效",
+      "desc": "同一硬件换一个模型，吞吐量排名就可能反转，选型需要贴着实际负载测。",
+      "term_en": "Model-dependent energy efficiency",
+      "desc_en": "Changing the model on the same hardware can reverse throughput rankings, so hardware selection requires testing against actual workloads."
+    },
+    {
+      "term": "可验证行动",
+      "desc": "让智能体的实验或操作产生可检验结果，而不只评价它的文字回答。",
+      "term_en": "Verifiable actions",
+      "desc_en": "Having an agent's experiments or operations produce testable results, rather than evaluating only its text responses."
+    }
+  ],
+  "watchlist": [
+    "Anthropic后续收入与利润披露中，算力投入产出和股权激励成本如何共同影响盈利表现。",
+    "10月23日计划推出的4GB版Bolt E4B，其实际可用性与部署表现。",
+    "AA-Robotics后续评测中，模型与人类之间的耗时、成本差距是否缩小。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 4,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [
+      {
+        "title": "Modal获7.5亿美元D轮融资",
+        "numbers": [
+          "157.5",
+          "7.5"
+        ]
+      },
+      {
+        "title": "英伟达发布Nemotron多模态与端侧模型",
+        "numbers": [
+          "10",
+          "1200"
+        ]
+      },
+      {
+        "title": "蚂蚁开源Ling-3.1-flash模型",
+        "numbers": [
+          "250",
+          "5600"
+        ]
+      },
+      {
+        "title": "AA实测英伟达与AMD推理能效",
+        "numbers": [
+          "2.61",
+          "2400"
+        ]
+      }
+    ]
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Weeks to Hours: SentinelOne on Cybersecurity Research with OpenAI",
+      "url": "https://www.youtube.com/watch?v=BOTAeAU5ExQ",
+      "published": "2026-10-15T14:12:09+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "What Happens When AI Agents Can Spend Your Money?",
+      "url": "https://www.youtube.com/watch?v=q8cb1XL9sXA",
+      "published": "2026-10-15T13:55:19+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Can Open Models Keep Up With OpenAI and Anthropic? | Nathan Lambert",
+      "url": "https://www.youtube.com/watch?v=BKuK0M6oDTI",
+      "published": "2026-10-14T14:30:08+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Anthropic reportedly posts $16.8 billion in quarterly revenue, generating $1.70 per $1 spent on compute",
+  "subhead_en": "Modal's annualized revenue run rate tops $1 billion, while inference hardware tests show that compute efficiency must be measured model by model.",
+  "tldr_en": "The Financial Times reports that Anthropic's third-quarter revenue reached $16.8 billion, up nearly 50% quarter over quarter, with an adjusted operating margin of 11%, excluding stock-based compensation costs. Modal announced that its <span class='hl'>annualized revenue run rate surpassed $1 billion</span> and that it raised $750 million in Series D funding. In AA's inference energy-efficiency tests, the MI355X outperformed the B200 by roughly 15–40% on V4 Pro, but delivered only one-third of the B200's throughput per megawatt on Kimi K3. AA-Robotics connected models to a real robotic arm, but the tested models were still, overall, <span class='hl-d'>about 100 times slower and 10 times more expensive than humans</span>.",
+  "sources_note_en": "X · Blog · YouTube",
+  "watchlist_en": [
+    "How compute spending relative to revenue and stock-based compensation costs jointly affect profitability in Anthropic's subsequent revenue and profit disclosures.",
+    "The actual availability and deployment performance of the 4GB Bolt E4B, scheduled for release on October 23.",
+    "Whether the time and cost gaps between models and humans narrow in subsequent AA-Robotics evaluations."
+  ],
+  "my_take": {
+    "zh": "我认为，Anthropic这条消息里，比收入增长更值得细看的是利润口径。每花1美元算力带来1.70美元收入，不等于赚了0.70美元；报道中的11%调整后营业利润率，也没算股权激励成本。",
+    "en": "My take: Anthropic’s profit figures deserve more scrutiny than its revenue growth. Generating $1.70 in revenue per dollar of compute doesn’t mean making $0.70 in profit. And the reported 11% adjusted operating margin excludes stock-based compensation.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-15/wechat_2026-10-15.html",
+    "cover_wide": "wechat/2026-10-15/cover_wide.png",
+    "cover_square": "wechat/2026-10-15/cover_square.png"
+  }
+}
