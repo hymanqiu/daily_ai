@@ -98,11 +98,13 @@ if shutil.which("ffmpeg"):
     P.run("2026-10-15", log=logs.append)
     n3 = len(json.load(open(os.path.join(TMP, "data", P.INDEX_NAME), encoding="utf-8"))["episodes"])
     check("重跑同一天不产生重复期次", n2 == n3 == 1)
-    try:
-        import PIL  # noqa: F401
-        check("有 Pillow 时生成 1400×1400 封面", os.path.isfile(os.path.join(TMP, "site", P.COVER_NAME)))
-    except ImportError:
-        print("  - 没有 Pillow，跳过封面项")
+    cov = os.path.join(TMP, "site", P.COVER_NAME)
+    check("用 ffmpeg 生成 1400×1400 封面", os.path.isfile(cov) and subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", cov],
+        capture_output=True, text=True).stdout.strip() == "1400,1400")
+    open(cov, "wb").write(b"custom")
+    P.make_cover(cov)
+    check("已有封面不覆盖（作者放了自己的图）", open(cov, "rb").read() == b"custom")
 else:
     print("  - 没有 ffmpeg，跳过转码相关项")
 

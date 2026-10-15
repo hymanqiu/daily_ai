@@ -173,21 +173,21 @@ def prune_audio(audio_dir, keep_files):
     return gone
 
 
-def make_cover(path):
-    """播客封面 1400×1400：黑底 + 居中的 NeuronX 图标。已有就不重画；没有 Pillow 就跳过（RSS 仍可用）。"""
+def make_cover(path, runner=subprocess.run):
+    """播客封面 1400×1400：黑底 + 居中的 NeuronX 图标（ffmpeg 画，CI 里本来就有）。已有就不重画；失败只提示，RSS 仍可用。"""
     if os.path.exists(path):
         return True
+    icon = os.path.join(ROOT, "assets", "neuronx_icon_512.png")
     try:
-        from PIL import Image
-        icon = Image.open(os.path.join(ROOT, "assets", "neuronx_icon_512.png")).convert("RGBA")
-        icon = icon.resize((820, 820), Image.LANCZOS)
-        cv = Image.new("RGBA", (1400, 1400), (0, 0, 0, 255))
-        cv.alpha_composite(icon, (290, 290))
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        cv.convert("RGB").save(path, "PNG", optimize=True)
-        return True
+        r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1400x1400",
+                    "-i", icon, "-filter_complex", "[1:v]scale=820:820:flags=lanczos[i];[0:v][i]overlay=290:290",
+                    "-frames:v", "1", path], capture_output=True, text=True, timeout=120)
+        if r.returncode == 0 and os.path.exists(path):
+            return True
+        raise RuntimeError((r.stderr or "")[-120:])
     except Exception as e:
-        print(f"提示：播客封面没生成（{e.__class__.__name__}）；订阅源仍可用，App 里会没有封面。", file=sys.stderr)
+        print(f"提示：播客封面没生成（{str(e)[:100]}）；订阅源仍可用，App 里会没有封面。", file=sys.stderr)
         return False
 
 

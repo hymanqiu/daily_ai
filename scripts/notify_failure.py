@@ -74,7 +74,8 @@ def video_message(target, run_url):
       <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;">{html.escape(date)} 的新闻视频没出片</h1>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
         日报本身已经发布、读者已收到，只是视频这条线（分镜 / 抓画面 / 配音 / 合成 / 上传）有一步失败了。
-        看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可。
+        最常见的原因是这一期的「我的判断」还没批准（合成会拒绝，也就不会出播客和 YouTube）；
+        其次是抓画面 / 配音 / 合成 / 上传失败。看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可。
       </p>
       <a href="{html.escape(run_url)}" style="display:inline-block;padding:12px 24px;background:#1c2b3a;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">查看 Actions 运行日志 &rarr;</a>
     </td></tr>
