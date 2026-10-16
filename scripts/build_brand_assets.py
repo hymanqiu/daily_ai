@@ -14,6 +14,7 @@ NeuronX · 品牌图生成（字标 logo，HTML → PNG）
   og_default_1200x630.png                  默认分享卡（首页 / 订阅页被分享时显示；没有当日封面的日报页也用它）
   og_weekly_1200x630.png                   周刊分享卡（周刊页被分享时显示；周刊没有每日封面）
   wordmark_1200x360.png                    横版字标（邮件页眉、文档）
+  podcast_cover_1400.png                   播客封面 1400×1400（Apple Podcasts 规格；拷到 site/podcast_cover.png，订阅源引用它）
 
 需要 playwright + chromium（与 build_wechat 的封面渲染同一套依赖）；字体走 Google Fonts，需联网。
 文案取自 scripts/brand.py；改配色改下面的常量后重跑即可。
@@ -30,7 +31,7 @@ import argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
 
 BLACK, WHITE, GOLD, GREY = "#000000", "#ffffff", "#c9973a", "#9a958c"
 FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87,900&family=Noto+Sans+SC:wght@500;700;900"
@@ -93,6 +94,22 @@ def wordmark():
     return page(1200, 360, BLACK, body)
 
 
+def podcast_cover():
+    """播客封面 1400×1400：同一套黑底白字——上面「nX」头像字标 + 金色短横，中间栏目名「一手 AI 日报」+ NeuronX，
+    下面一行口号。播客 App 里会缩到 60~300 像素，所以字都大、留白都宽，不放长句。"""
+    body = (f'<div style="width:1400px;height:1400px;display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'text-align:center;padding:0 110px;">'
+            f'<div class="wm" style="font-size:330px;color:{WHITE};letter-spacing:-.05em;line-height:.9;">nX</div>'
+            f'<div class="bar" style="width:170px;height:26px;margin:34px 0 86px;"></div>'
+            f'<div class="cn" style="font-size:168px;font-weight:900;color:{WHITE};letter-spacing:-.01em;line-height:1.1;white-space:nowrap;">{PRODUCT_ZH}</div>'
+            f'<div style="display:flex;align-items:center;gap:26px;margin-top:38px;">'
+            f'<div class="bar" style="width:92px;height:12px;"></div>'
+            f'<div class="wm" style="font-size:52px;color:{GREY};letter-spacing:.04em;">{BRAND_ZH}</div></div>'
+            f'<div class="cn" style="font-size:56px;font-weight:500;color:{GREY};letter-spacing:.12em;margin-top:96px;white-space:nowrap;">{TAGLINE_ZH}</div>'
+            f'</div>')
+    return page(1400, 1400, BLACK, body)
+
+
 ASSETS = [
     ("icon_dark_512.png", 512, 512, lambda: icon(WHITE, BLACK)),
     ("icon_light_512.png", 512, 512, lambda: icon(BLACK, WHITE)),
@@ -100,6 +117,7 @@ ASSETS = [
     ("og_default_1200x630.png", 1200, 630, og),
     ("og_weekly_1200x630.png", 1200, 630, og_weekly),
     ("wordmark_1200x360.png", 1200, 360, wordmark),
+    ("podcast_cover_1400.png", 1400, 1400, podcast_cover),
 ]
 
 
