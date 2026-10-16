@@ -67,7 +67,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_video_audio.py` | 分镜表 → **按句配音 + 时间轴** `output/video/<date>/narration.mp3`，回填每镜 `start/dur` 和逐句 `cues`（字幕用 narration 原句，朗读用 `tts_text`）。`doubao_podcast` 把所有句子当「轮」一次送播客大模型、按轮号对回精确时间戳，缺轮回退逐句合成；其它引擎逐句合成后用 ffmpeg 补句间 / 镜间静音再拼接，总时长按 ffprobe 重标定 |
 | `scripts/build_news_video.py` | 前三步产物 → **成片** `output/video/<date>/<date>.mp4`（+ `.srt` / `.ass`）。时间线：片头标题卡 2.5s → 每镜窗口到下一镜 start → 片尾停 1.5s；每镜按 ≈5 秒切成多段（`scripts/video_beats.py`：主画面 → 配图轮流 → 推近 / 拉远交替，长截图分段滚动），章节 / 数字 / 引语叠透明文字层，镜头首尾淡入淡出；逐句字幕烧录 + 网页截图镜右上角「来源 · host」角标；两遍编码（每镜小片段 → concat → 烧字幕 + 合音轨）。带 `evidence` 的网页截图镜头，第一段换成原文划亮片段 `fx_NN.mp4`（`scripts/fx_clips.py`；有且最新就复用，缺了且装有 Node 依赖就补渲），裁到段长、加首尾淡入淡出后进 concat；拿不到片段（没依赖 / `VIDEO_FX=0` / 渲染失败）回退下滚。**判断未审核（`take_approved` 不是 true）拒绝出片**，`--allow-draft` 仅本机试片 |
 | `scripts/video_beats.py` | **画面节拍**（合成脚本与草稿导出共用，纯确定性、不调模型）：镜头窗口 → ≤5 秒一段的画面段列表。≤5.75 秒一段、更长按 ≈5 秒切且每段不短于 2 秒；判断 / 开场 / 收尾卡不拆；第 1 段主画面，之后轮流换这件事的配图（每张只用一次），没有配图时推近 / 拉远交替，长截图按主画面段数均分整页滚动；叠层贯穿本镜各段，淡入淡出只在镜头首尾 |
-| `scripts/evidence.py` | **原文划亮的挑句**（纯确定性、不调模型）：网页截图范围内的正文句子 → 与这件事的英文摘要 `summary_en` 比对过门槛 → 按稀有度加权排序，本镜旁白里的数字（中文「18亿」换算成 1.8 billion 再比）对上的优先、标题数字次之 → 输出原句、逐行坐标与黑白底。原文一定是页面上原样存在的句子 |
+| `scripts/evidence.py` | **原文划亮的挑句**（纯确定性、不调模型）：网页截图范围内的正文句子 → 与这件事的英文摘要 `summary_en` 比对过门槛，且必须和本镜旁白对得上（旁白里的数字——中文「18亿」换算成 1.8 billion 再比——或夹的英文词，对不上就不划亮）→ 按稀有度加权排序，旁白数字 / 英文词对上的优先、标题数字次之 → 输出原句、逐行坐标与黑白底。原文一定是页面上原样存在的句子 |
 | `scripts/fx_clips.py` | **原文划亮片段**（成片与草稿共用）：带 evidence 的截图镜头第一段 → Remotion 渲染 → `fx_NN.mp4`（1920×1080 / 30fps / tv 色域、不带淡入淡出、帧数向上取整不短于段长）+ `fx_NN.json`（输入指纹 key 与帧数）。截图 / 原句坐标 / 段长 / 组件源码任一变了才重渲，否则复用；一次只打一个 Remotion 包，只放要用的截图；失败只跳过不阻断。CI 在配音之后跑，片段随素材包下载 |
 | `video_fx/` | **Remotion 动效工程**（Node，`npm ci --prefix video_fx`）：`ScreenshotEvidence` 组合 = 截图推近到原文 → 逐行划亮 → 其余淡化，动效取自 `stock-long-video` 的推近 / 证据高亮 / 证据淡化组件。`npm run preview --prefix video_fx` 开 Studio 看 demo；`video_fx/tools/locate_quote.py` 可给任意网页 + 原句单独出一份 demo 素材 |
 | `scripts/build_capcut_draft.py` | 前三步产物 → **CapCut / 剪映草稿 + 素材包**（方案 2：你在剪辑软件里换画面、套模板、导出）。视频轨片头卡 + 每镜一张图（长截图按宽铺满、位置关键帧从页顶滚到页底；卡片推近 5%）+ 音频轨旁白 + 文本轨逐句字幕；素材复制进草稿文件夹；另出 `subtitles.srt` 与 `broll_<date>.md`（每镜时间段、旁白、换画面建议、AI 提示词）。带 `evidence` 的截图镜头，第一段放原文划亮**视频素材** `fx_NN.mp4`（素材包里有就用；缺了且本机装有 `video_fx` 依赖就补渲，`--no-fx-render` 不补渲），B-roll 清单注明划的是哪句。`--install` 直接装进 CapCut / 剪映草稿目录（主文件 `draft_info.json`，兼容旧版再写一份 `draft_content.json`；CapCut 9.5 与剪映实测可开）。**已有同名草稿绝不覆盖**（自动加 `_2` 后缀）；`export_draft()` 供编辑台调用 |
@@ -191,7 +191,7 @@ gh secret set YOUTUBE_PROXY --body "http://user:pass@host:port"
 ### 改完怎么自测
 
 ```bash
-python tests/run_all.py          # 2225 项，全离线，约十几秒
+python tests/run_all.py          # 2232 项，全离线，约十几秒
 ```
 
 每个 PR 和每次 push 到 `main` 时 CI 也会自动跑一遍（`.github/workflows/tests.yml`）。
