@@ -6,13 +6,15 @@
 第二步（capture_shots.py）截网页整页图时，顺手用 SENTENCES_JS 把截图范围内的正文按句切开，
 每句带逐行矩形（截图像素坐标）。这里纯 Python、确定性地打分挑句：
 
-  门槛     与这件事的英文摘要（digest 条目的 summary_en）相比：共有 ≥1 个数字且 ≥1 个实词（≥3 个字母、非停用词），
-           或者共有 ≥MIN_WORDS 个实词；句长 MIN_CHARS~MAX_CHARS、最多 MAX_LINES 行、整句落在截图内。
-           达不到就不划亮，这一镜照旧滚动截图。
+  门槛     ①与这件事的英文摘要（digest 条目的 summary_en）相比：共有 ≥1 个数字且 ≥1 个实词（≥3 个字母、非停用词），
+           或者共有 ≥MIN_WORDS 个实词；②**和本镜旁白对得上**：句子里至少有 1 个旁白里的数字（中文单位换算后）或
+           旁白里夹的英文词（Bolt、Nemotron、Anthropic…）——旁白全中文又没数字时宁可不划，免得划一句和嘴上讲的无关的话
+           （10-15 实跑：这样去掉的 2 镜正是划偏的，6 镜准的全保留）；③句长 MIN_CHARS~MAX_CHARS、最多 MAX_LINES 行、
+           整句落在截图内。达不到就不划亮，这一镜照旧滚动截图。
   排序     合格的句子按加权分排：共有项按「在本页句子里有多少句出现」加稀有度权重（满页都有的词几乎不算分，
            只有这句有的数字最值钱），摘要实词只占小头（WORD_WEIGHT）；再看「本镜旁白」「这件事标题」里的数字
-           （中文 18亿 / 3000万 换算成 1.8 billion / 30 million 再比），对上的加 NARRATION_BONUS / TITLE_BONUS
-           ——划亮的正好是这一镜嘴上在讲的那句；旁白没数字时退到标题讲的那个事实。
+           （中文 18亿 / 3000万 换算成 1.8 billion / 30 million 再比），对上的加 NARRATION_BONUS / TITLE_BONUS，
+           旁白里的英文词对上的加 NARRATION_WORD_BONUS——划亮的正好是这一镜嘴上在讲的那句。
   分配     同一件事有多个截图镜头时，各镜按自己的旁白排序，已被前面镜头划过的句子跳过（不重复）。
 
 产物写进分镜表的截图镜头：shot["evidence"] = {quote, rect, lines, score, theme}（坐标是 shot_NN.png 的像素；
@@ -28,7 +30,8 @@ import html as _html
 
 WORD_WEIGHT = 0.4        # 摘要实词只做次要参考：同一件事的句子大多共享话题词，主要靠数字区分
 NARRATION_BONUS = 15.0   # 句子里的数字和本镜旁白里的数字对上（按稀有度折算），每个最多加这么多
-TITLE_BONUS = 6.0        # 和这件事标题里的数字对上：没有旁白数字时，优先划标题讲的那个事实
+TITLE_BONUS = 6.0        # 和这件事标题里的数字对上：同样对得上旁白的几句里，优先划标题讲的那个事实
+NARRATION_WORD_BONUS = 5.0   # 句子里的实词和本镜旁白里夹的英文词对上（按稀有度折算），每个最多加这么多
 MIN_WORDS = 4            # 没有共有数字时，至少要共有这么多实词（有共有数字时 1 个实词就够）
 MIN_CHARS, MAX_CHARS = 40, 280
 MAX_LINES = 4
@@ -91,6 +94,19 @@ def words(s):
     return {w.strip("-'") for w in _WORD_RE.findall(_plain(s)) if w.strip("-'") not in STOP and len(w.strip("-'")) >= 3}
 
 
+_LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9\-]*")
+
+
+def narration_words(s):
+    """中文旁白里夹的英文词（产品名 / 公司名 / 术语），按 words() 同样规则归一（小写、去停用词、≥3 个字母）。"""
+    return words(" ".join(_LATIN_RE.findall(str(s or ""))))
+
+
+def anchored(sentence, narration_nums, narration_wds):
+    """句子和本镜旁白对得上：至少共有 1 个数字（旁白数字已含中文单位换算）或 1 个英文词。"""
+    return bool(numbers(sentence) & set(narration_nums) or words(sentence) & set(narration_wds))
+
+
 def overlap(sentence, summary):
     """门槛用：(共有数字数, 共有实词数)。"""
     return len(numbers(sentence) & numbers(summary)), len(words(sentence) & words(summary))
@@ -101,16 +117,18 @@ def relevant(sentence, summary):
     return (n_num >= 1 and n_word >= 1) or n_word >= MIN_WORDS
 
 
-def weighted(sentence, summary, df, n, narration_nums=frozenset(), title_nums=frozenset()):
+def weighted(sentence, summary, df, n, narration_nums=frozenset(), title_nums=frozenset(), narration_wds=frozenset()):
     """排序用的加权分。共有项按稀有度加权（idf = ln(1 + n/df)）：与摘要共有的数字 ×2、实词 ×WORD_WEIGHT；
-    与本镜旁白 / 标题共有的数字另加 NARRATION_BONUS / TITLE_BONUS × (idf / 最大 idf)——整页只有这一句有的数字拿满分。"""
+    与本镜旁白 / 标题共有的数字另加 NARRATION_BONUS / TITLE_BONUS × (idf / 最大 idf)——整页只有这一句有的数字拿满分；
+    与旁白里英文词共有的实词另加 NARRATION_WORD_BONUS × (idf / 最大 idf)。"""
     idf = lambda t: math.log(1 + n / max(1, df.get(t, 1)))
     top = math.log(1 + n)
     nums = numbers(sentence)
     sn, wn = nums & numbers(summary), words(sentence) & words(summary)
     return (sum(2 * idf(t) for t in sn) + WORD_WEIGHT * sum(idf(t) for t in wn)
             + NARRATION_BONUS * sum(idf(t) / top for t in nums & set(narration_nums))
-            + TITLE_BONUS * sum(idf(t) / top for t in nums & set(title_nums)))
+            + TITLE_BONUS * sum(idf(t) / top for t in nums & set(title_nums))
+            + NARRATION_WORD_BONUS * sum(idf(t) / top for t in words(sentence) & set(narration_wds)))
 
 
 def _ok_shape(c, image_h):
@@ -130,7 +148,8 @@ def _ok_shape(c, image_h):
 
 def rank(candidates, summary, image_h, narration="", title=""):
     """候选句 → 按加权分从高到低的合格句子列表（同分时靠前的句子优先）。每项 {text, lines, score}。
-    narration / title：本镜旁白、这件事的标题（中文），只用其中的数字给对上的句子加分。"""
+    narration：本镜旁白（中文），句子必须和它对得上（数字或夹的英文词），并据此加分；没有旁白 → 一句都不挑。
+    title：这件事的标题（中文），只用其中的数字给对上的句子加分。"""
     if not summary:
         return []
     texts = [re.sub(r"\s+", " ", c.get("text") or "").strip() for c in candidates or [] if isinstance(c, dict)]
@@ -139,6 +158,9 @@ def rank(candidates, summary, image_h, narration="", title=""):
         for term in numbers(t) | words(t):
             df[term] = df.get(term, 0) + 1
     n, nar_nums, title_nums = max(1, len(set(texts))), hint_numbers(narration), hint_numbers(title)
+    nar_wds = narration_words(narration)
+    if not (nar_nums or nar_wds):              # 旁白里既没数字也没英文词：没有对得上的依据，这一镜不划亮
+        return []
     out, seen = [], set()
     for i, c in enumerate(candidates or []):
         if not isinstance(c, dict) or not _ok_shape(c, image_h):
@@ -147,9 +169,9 @@ def rank(candidates, summary, image_h, narration="", title=""):
         if text in seen:
             continue
         seen.add(text)
-        if not relevant(text, summary):
+        if not relevant(text, summary) or not anchored(text, nar_nums, nar_wds):
             continue
-        w = round(weighted(text, summary, df, n, nar_nums, title_nums), 2)
+        w = round(weighted(text, summary, df, n, nar_nums, title_nums, nar_wds), 2)
         out.append((-w, i, {"text": text, "lines": c["lines"], "score": w, "dark": bool(c.get("dark"))}))
     out.sort(key=lambda t: (t[0], t[1]))
     return [t[2] for t in out]
@@ -190,13 +212,13 @@ SENTENCES_JS = r"""
     if (text.trim().length < 20) continue;
     const locate = off => { for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k].start <= off) return [nodes[k].n, off - nodes[k].start]; };
     // 句界：英文 . ! ? 后跟空白再跟大写 / 数字 / 引号（$1.8、3.5% 里的点不算）；中文 。！？ 直接算。
-    // 缩写（U.S. / Inc. / Dr. / e.g.）后面不断句。
+    // 缩写（U.S. / Inc. / Dr. / e.g. / 月份 Oct. 23）后面不断句。
     const cuts = [0];
     const bre = /[.!?]+["”’)\]]*(?=\s+["“‘(\[]?[A-Z0-9])|[。！？]+["”’)\]]*/g;
     let b;
     while ((b = bre.exec(text)) !== null) {
       const before = text.slice(Math.max(0, b.index - 6), b.index + 1);
-      if (/(?:^|[\s(])(?:[A-Z]|[A-Z]\.[A-Z]|Mr|Ms|Mrs|Dr|St|Inc|Co|Corp|Ltd|vs|etc|e\.g|i\.e|No)\.$/.test(before)) continue;
+      if (/(?:^|[\s(])(?:[A-Z]|[A-Z]\.[A-Z]|Mr|Ms|Mrs|Dr|St|Inc|Co|Corp|Ltd|vs|etc|e\.g|i\.e|No|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/.test(before)) continue;
       cuts.push(b.index + b[0].length);
     }
     cuts.push(text.length);

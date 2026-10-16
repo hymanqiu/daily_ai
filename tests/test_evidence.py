@@ -56,36 +56,48 @@ check("12.9万 → 129（thousand）/ 129000", {"129", "129000"} <= EV.hint_numb
 check("实词去掉停用词与 million/billion 这类泛词",
       EV.words("The partners will build open datasets worth a billion") == {"partners", "build", "open", "datasets", "worth"})
 
-print("2. 挑句：门槛 + 加权排序 + 旁白数字优先")
-r = EV.rank(CANDS, SUMMARY, 3240)
+print("2. 挑句：门槛 + 必须对得上旁白 + 加权排序")
+NAR = "三笔钱：18亿、5亿和3亿美元。"          # 旁白里的数字能对上 1.8 / 500 / 300 三句
+r = EV.rank(CANDS, SUMMARY, 3240, narration=NAR)
 texts = [x["text"] for x in r]
 check("太短 / 超出截图的句子不入选", not any(t.startswith(("Press", "Biohub will")) for t in texts), texts)
 check("相关的句子入选；只共有 3 个泛实词、没有共有数字的不入选",
       len(texts) == 3 and not any(t.startswith("International") for t in texts), texts)
-r = EV.rank(CANDS, SUMMARY, 3240, narration="还有更多细节。", title="扩至18亿美元")
-check("旁白没数字 → 退到标题讲的事实（1.8 那句排第一）", r and r[0]["text"].startswith("Together"), [x["text"][:20] for x in r])
+check("旁白全中文、没有数字 → 不划亮（宁可滚动，不划一句和嘴上无关的话）",
+      EV.rank(CANDS, SUMMARY, 3240, narration="还有更多细节值得看。", title="扩至18亿美元") == [])
+check("没有旁白 → 不划亮", EV.rank(CANDS, SUMMARY, 3240, title="扩至18亿美元") == [])
+check("旁白里夹的英文词抽出来（小写、去停用词）",
+      EV.narration_words("先看Nemotron 3.5 Super VL和Bolt，还有 the API") == {"nemotron", "super", "bolt", "api"})
+r = EV.rank(CANDS, SUMMARY, 3240, narration="谷歌DeepMind、Isomorphic和Meta也加入了。")
+check("旁白没数字但夹英文词 → 靠英文词对上（划 DeepMind 那句）",
+      [x["text"][:11] for x in r] == ["In addition"], [x["text"][:20] for x in r])
+r = EV.rank(CANDS, SUMMARY, 3240, narration="这一轮的数据由NIH统一协调。")
+check("只对上英文词的句子才入选（NIH 那句，不连带别的）", [x["text"][:3] for x in r] == ["NIH"], [x["text"][:20] for x in r])
 r = EV.rank(CANDS, SUMMARY, 3240, narration="谷歌DeepMind、Isomorphic和Meta合计投入3亿美元。")
 check("旁白讲 3 亿 → 划 $300 million 那句", r and r[0]["text"].startswith("In addition"), [x["text"][:20] for x in r])
 r = EV.rank(CANDS, SUMMARY, 3240, narration="Biohub把计划从5亿美元扩到18亿美元。", title="扩至18亿美元")
 check("旁白讲 18 亿 → 划 $1.8 billion 那句", r and r[0]["text"].startswith("Together"))
-check("没有英文摘要 → 一句都不挑", EV.rank(CANDS, "", 3240) == [])
-check("和摘要毫无关系的句子不入选",
-      EV.rank([{"text": "Cookies help us deliver our services to you every single day of the week.", "lines": [line(300)]}],
-              SUMMARY, 3240) == [])
+check("没有英文摘要 → 一句都不挑", EV.rank(CANDS, "", 3240, narration=NAR) == [])
+check("对得上旁白、但和摘要毫无关系的句子不入选",
+      EV.rank([{"text": "Cookies help us deliver 300 services to you every single day of the week.", "lines": [line(300)]}],
+              SUMMARY, 3240, narration=NAR) == [])
 check("坐标缺失 / 非数字的候选被跳过",
-      EV.rank([{"text": CANDS[1]["text"], "lines": [{"x": "a", "y": 1, "width": 2, "height": 3}]}], SUMMARY, 3240) == [])
+      EV.rank([{"text": CANDS[1]["text"], "lines": [{"x": "a", "y": 1, "width": 2, "height": 3}]}], SUMMARY, 3240, narration=NAR) == [])
 check("行数超过上限不入选",
-      EV.rank([{"text": CANDS[1]["text"], "lines": [line(300 + 30 * i) for i in range(EV.MAX_LINES + 1)]}], SUMMARY, 3240) == [])
+      EV.rank([{"text": CANDS[1]["text"], "lines": [line(300 + 30 * i) for i in range(EV.MAX_LINES + 1)]}], SUMMARY, 3240,
+              narration=NAR) == [])
+check("横向超出截图的句子不入选",
+      EV.rank([{"text": CANDS[1]["text"], "lines": [line(300, x=1500, w=600)]}], SUMMARY, 3240, narration=NAR) == [])
 
 print("3. evidence 字段：留白、外接框、黑白底")
-pick = EV.rank(CANDS, SUMMARY, 3240, title="扩至18亿美元")[0]
+pick = EV.rank(CANDS, SUMMARY, 3240, narration="扩到18亿美元。", title="扩至18亿美元")[0]
 ev = EV.to_evidence(pick)
 check("带原句与分数", ev["quote"] == pick["text"] and ev["score"] == pick["score"])
 check("行框左右留白 6、上下 2", ev["lines"][0] == {"x": 534, "y": 398, "width": 712, "height": 28}, ev["lines"][0])
 check("rect = 所有行的外接框", ev["rect"] == {"x": 534, "y": 398, "width": 712, "height": 88}, ev["rect"])
 check("默认白底", ev["theme"] == "light")
 dark = [dict(c, dark=True) for c in CANDS]
-check("文字是浅色的页面 → theme=dark", EV.to_evidence(EV.rank(dark, SUMMARY, 3240)[0])["theme"] == "dark")
+check("文字是浅色的页面 → theme=dark", EV.to_evidence(EV.rank(dark, SUMMARY, 3240, narration=NAR)[0])["theme"] == "dark")
 
 print("4. capture_all：网页截图镜头写 evidence，同一件事不重复划同一句")
 TMP = tempfile.mkdtemp(prefix="daily_ai_ev_")
@@ -93,7 +105,8 @@ URL = "https://biohub.org/news/x/"
 SL = {"date": "2026-10-08", "stories": [{"id": "s1", "url": URL, "title": "扩至18亿美元", "summary_en": SUMMARY}],
       "shots": [{"id": 1, "kind": "screenshot", "story": "s1", "narration": "从5亿美元扩到18亿美元。"},
                 {"id": 2, "kind": "screenshot", "story": "s1", "narration": "其中三家合计投入3亿美元。"},
-                {"id": 3, "kind": "screenshot", "story": "s1", "narration": "还有更多。"}]}
+                {"id": 3, "kind": "screenshot", "story": "s1", "narration": "NIH也会协调此前超过5亿美元投入形成的数据。"},
+                {"id": 4, "kind": "screenshot", "story": "s1", "narration": "这件事值得接着看。"}]}
 
 class Fake:
     def __init__(self, sentences=CANDS):
@@ -110,10 +123,11 @@ class Fake:
 sl = copy.deepcopy(SL); f = Fake()
 C.capture_all(sl, TMP, f, log=lambda m: None)
 q = [s.get("evidence", {}).get("quote", "") for s in sl["shots"]]
-check("有英文摘要 → 截图时要句子", f.calls == [True, True, True])
+check("有英文摘要 → 截图时要句子", f.calls == [True] * 4)
 check("第 1 镜（讲 18 亿）划 $1.8 billion", q[0].startswith("Together"), q[0][:30])
 check("第 2 镜（讲 3 亿）划 $300 million", q[1].startswith("In addition"), q[1][:30])
-check("第 3 镜不和前两镜重复", q[2] and q[2] not in q[:2], q[2][:30])
+check("第 3 镜（讲 NIH 5 亿）划 NIH 那句，不和前两镜重复", q[2].startswith("NIH") and q[2] not in q[:2], q[2][:30])
+check("第 4 镜旁白对不上任何句子 → 不划亮", "evidence" not in sl["shots"][3])
 check("evidence 坐标就是截图像素", sl["shots"][0]["evidence"]["lines"][0]["y"] == 398)
 
 sl2 = copy.deepcopy(sl); sl2["shots"][1].pop("evidence")
@@ -124,7 +138,7 @@ check("--only 重抓：不会选中别的镜头已经划过的句子",
 sl3 = copy.deepcopy(SL); sl3["stories"][0].pop("summary_en"); f3 = Fake()
 C.capture_all(sl3, TMP, f3, log=lambda m: None)
 check("没有英文摘要 → 照旧只截图、不写 evidence",
-      f3.calls == [False] * 3 and not any("evidence" in s for s in sl3["shots"]))
+      f3.calls == [False] * 4 and not any("evidence" in s for s in sl3["shots"]))
 
 class OldFake(Fake):                       # 旧签名的抓取器（不认 want_sentences）也不出错
     def capture_page(self, url, out_png):
@@ -141,7 +155,7 @@ print("5. fx_clips：选段、props、指纹与缓存")
 for n in ("shot_01.png", "shot_02.png", "intro.png"):
     open(os.path.join(TMP, n), "wb").write(b"png-" + n.encode())
 open(os.path.join(TMP, "narration.mp3"), "wb").write(b"mp3")
-EVD = EV.to_evidence(EV.rank(CANDS, SUMMARY, 3240)[0])
+EVD = EV.to_evidence(EV.rank(CANDS, SUMMARY, 3240, narration="扩到18亿美元。")[0])
 VSL = {"date": "2026-10-08", "take_approved": True, "audio": {"file": os.path.join(TMP, "narration.mp3"), "duration_sec": 20.0},
        "shots": [{"id": 1, "kind": "screenshot", "story": "s1", "image": "shot_01.png", "image_kind": "page", "image_h": 3240,
                   "host": "biohub.org", "start": 0.0, "dur": 12.0, "evidence": EVD, "cues": []},
