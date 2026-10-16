@@ -67,6 +67,10 @@ check("朗读版把 API 拆成字母、字幕保留原文",
 check("朗读版不拆 GPU 这类常念缩写", S.tts_text("GPU 和 OpenAI") == "GPU 和 OpenAI")
 check("未审核 → take_approved=false", sl["take_approved"] is False)
 check("story 带上标题与来源", sl["stories"][0]["title"] == POOL[U1]["title"] and sl["stories"][0]["url"] == U1)
+check("story 带上英文摘要（抓画面时挑原文划亮用），去掉 HTML 标签",
+      bool(POOL[U1]["summary_en"]) and sl["stories"][0]["summary_en"] == POOL[U1]["summary_en"]
+      and "<span" not in sl["stories"][0]["summary_en"])
+check("英文摘要不进分镜表的模型提示（旁白只用中文 digest）", "summary_en" not in json.dumps(S.slim_digest(BASE)))
 check("旁白总字数在区间内", S.TOTAL_MIN <= sl["narration_chars"] <= S.TOTAL_MAX, sl["narration_chars"])
 
 print("2. 已审核判断 → take_approved=true")

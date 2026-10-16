@@ -822,9 +822,9 @@ def download_video(date, runner=subprocess.run):
 
 
 def download_pack(date, runner=subprocess.run):
-    """下载素材包（每镜截图 + 片头卡 + 配音）。产物名 news-pack-<date>。"""
+    """下载素材包（每镜截图 + 片头卡 + 配音 + 原文划亮片段 fx_NN.mp4 / .json）。产物名 news-pack-<date>。"""
     date = check_date(date)
-    return _download_artifact(date, PACK_ARTIFACT.format(date=date), "narration.mp3", (".png", ".mp3"), runner)
+    return _download_artifact(date, PACK_ARTIFACT.format(date=date), "narration.mp3", (".png", ".mp3", ".mp4", ".json"), runner)
 
 
 def pack_local_ok(date):

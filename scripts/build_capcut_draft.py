@@ -5,7 +5,9 @@
 ══════════════════════════════════════════════════════════════════════════
 吃下前三步的产物（每镜画面、配音、每镜 start/dur 与逐句 cues），生成一个 CapCut 能直接打开的草稿文件夹：
 
-  视频轨   片头卡 → 每镜一张图（截图：按宽铺满、从页顶缓慢滚到页底；卡片 / 推文：缓慢推近 5%）→ 片尾停留
+  视频轨   片头卡 → 每镜一张图（截图：按宽铺满、从页顶缓慢滚到页底；卡片 / 推文：缓慢推近 5%）→ 片尾停留；
+           带 evidence 的截图镜头，第一段换成原文划亮视频片段 fx_NN.mp4（推近到原句 → 逐行划亮 → 其余淡化，
+           fx_clips.py；素材包里有就用，缺了且本机装了 video_fx 的 Node 依赖就补渲，否则照旧放截图）
   音频轨   narration.mp3（整体延后片头时长）
   文本轨   逐句字幕（底部居中；样式你在 CapCut 里改一次存成预设即可）
   附件     subtitles.srt（CapCut「文本 → 本地字幕」可重导入）、broll_<date>.md（哪几镜建议换成官方演示片段 / AI 画面，
@@ -20,6 +22,7 @@
   python scripts/build_capcut_draft.py data/video_2026-10-07.json                 # → output/video/<date>/capcut/<草稿名>/
   python scripts/build_capcut_draft.py data/video_...json --install               # 顺手复制进 CapCut 的草稿目录（自动找）
   python scripts/build_capcut_draft.py data/video_...json --install --capcut-dir "~/Movies/CapCut/User Data/Projects/com.lveditor.draft"
+  python scripts/build_capcut_draft.py data/video_...json --no-fx-render          # 原文划亮片段缺了也不在本机补渲（有就照用）
 """
 
 import os
@@ -38,6 +41,7 @@ sys.path.insert(0, HERE)
 from brand import PRODUCT_ZH  # noqa: E402
 from build_news_video import shot_windows, INTRO_SEC, TAIL_SEC, W, H  # noqa: E402
 from video_beats import expand  # noqa: E402
+import fx_clips as FX  # noqa: E402
 
 US = 1_000_000
 PHOTO_DUR_US = 10_800_000_000           # CapCut 给图片素材的固定时长（3 小时）
@@ -132,6 +136,14 @@ def photo_material(path, w, h, name):
         "reverse_path": "", "reverse_intensifies_audio_path": "", "source": 0, "source_platform": 0,
         "aigc_type": "none", "audio_fade_in": None, "audio_fade_out": None,
     }
+
+
+def video_material(path, w, h, dur_us, name):
+    """视频素材（原文划亮片段 fx_NN.mp4）：字段同图片素材，type=video、duration 是真实时长、无音轨。
+    形状沿用 Occam Cut 已在 CapCut 实测能打开的视频素材。"""
+    mid, m = photo_material(path, w, h, name)
+    m.update({"type": "video", "duration": int(dur_us), "has_audio": False})
+    return mid, m
 
 
 def audio_material(path, dur_us, name):
@@ -271,8 +283,10 @@ def _track(kind, segments):
     return {"id": _uid(), "type": kind, "attribute": 0, "flag": 0, "is_default_name": True, "name": "", "segments": segments}
 
 
-def build_draft(sl, shots_dir, draft_dir, name):
-    """返回 (draft_content, draft_meta_info, 已复制进草稿文件夹的文件名列表, B-roll 清单文本)。素材复制进 draft_dir，路径写绝对路径。"""
+def build_draft(sl, shots_dir, draft_dir, name, render_fx=True, fx_renderer=None):
+    """返回 (draft_content, draft_meta_info, 已复制进草稿文件夹的文件名列表, B-roll 清单文本)。素材复制进 draft_dir，路径写绝对路径。
+    原文划亮：带 evidence 的截图镜头，第一段放 fx_NN.mp4 视频素材（素材包里有且最新就用；render_fx=True 时缺了 / 过期了
+    在本机装有 Node 依赖时补渲，fx_renderer 可注入测试替身）；拿不到就照旧放截图。"""
     if sl.get("intro_image") and not os.path.isfile(os.path.join(shots_dir, sl["intro_image"])):
         print("  提示：片头图不在，草稿不加片头", file=sys.stderr)
         sl = dict(sl, intro_image=None)          # 否则字幕 / 音轨会按「有片头」后移、视频轨却从 0 开始，整体错位
@@ -306,19 +320,36 @@ def build_draft(sl, shots_dir, draft_dir, name):
         (vseg if track is None else track).append(photo_segment(mid, target_us, dur_us, [sid, cid, mm_id, vs_id], clip, kfs))
         return True
 
+    def add_video(src_name, target_us, dur_us, mat_us, label):
+        """视频片段：原样铺满画布、不加关键帧；片段时长不超过素材时长（素材按帧向上取整，正常总是够长）。"""
+        path = take(src_name)
+        if not path:
+            return False
+        mid, m = video_material(path, W, H, mat_us, label)
+        sid, sm = _speed(); cid, cm = _canvas(); mm_id, mm = _sound_mapping(); vs_id, vs = _vocal_separation()
+        mats["videos"].append(m); mats["speeds"].append(sm); mats["canvases"].append(cm)
+        mats["sound_channel_mappings"].append(mm); mats["vocal_separations"].append(vs)
+        vseg.append(photo_segment(mid, target_us, min(dur_us, mat_us), [sid, cid, mm_id, vs_id], _clip(1.0, 0.0), []))
+        return True
+
     t = 0
     if intro and sl.get("intro_image"):
         d = _us(INTRO_SEC)
         if add_photo(sl["intro_image"], 0, d, {"image_kind": "card"}, "片头"):
             t = d
     segs = expand(wins, sl, exists=lambda n: os.path.isfile(os.path.join(shots_dir, n)))
+    fx_ready = FX.ensure_clips(sl, segs, shots_dir, render=render_fx, renderer=fx_renderer,
+                               log=lambda m: print(m, file=sys.stderr))
     base_us = t                                  # 片头之后；各段起点用分镜时间轴的绝对值，避免逐段取整的累计误差
     oseg, ov_start = [], None
     for i, g in enumerate(segs):
         st = _us(g["start"])
         en = _us(segs[i + 1]["start"]) if i + 1 < len(segs) else st + _us(g["dur"])
         label = f"{g['id']:02d}.{g['beat'] + 1} {KIND_ZH.get(g['kind'], g['kind'])}"
-        if not (g.get("image") and add_photo(g["image"], st, en - st, g, label)):
+        fx = fx_ready.get(g["id"]) if g["beat"] == 0 else None
+        if fx and add_video(fx["file"], st, en - st, _us(fx["dur_sec"]), label + " 原文划亮"):
+            pass
+        elif not (g.get("image") and add_photo(g["image"], st, en - st, g, label)):
             print(f"  提示：第 {g['id']} 镜没有画面文件，草稿里留空档", file=sys.stderr)
         if g["first"]:
             ov_start = st
@@ -387,7 +418,7 @@ def build_draft(sl, shots_dir, draft_dir, name):
         "draft_virtual_store": [],
         "draft_enterprise_info": {"draft_enterprise_extra": "", "draft_enterprise_id": "", "draft_enterprise_name": "", "enterprise_material": []},
     }
-    return content, meta, copied, broll_list(sl, wins, intro), subs
+    return content, meta, copied, broll_list(sl, wins, intro, fx_ready), subs
 
 
 def _srt_time(us):
@@ -404,8 +435,10 @@ def _mmss(sec):
     return f"{sec // 60:02d}:{sec % 60:02d}"
 
 
-def broll_list(sl, wins, intro):
-    """给你换画面用的清单：每镜时间、类型、旁白，哪些建议换成官方演示片段 / AI 概念画面。"""
+def broll_list(sl, wins, intro, fx_ready=None):
+    """给你换画面用的清单：每镜时间、类型、旁白，哪些建议换成官方演示片段 / AI 概念画面。
+    fx_ready：{镜头号: 划亮片段}，这些镜头注明开头是原文划亮片段与划的是哪句。"""
+    fx_ready = fx_ready or {}
     stories = {s["id"]: s for s in sl.get("stories") or []}
     byid = {s["id"]: s for s in sl.get("shots") or []}
     lines = [f"# B-roll 清单 · {sl.get('date')} · {sl.get('headline', '')}", "",
@@ -432,6 +465,8 @@ def broll_list(sl, wins, intro):
             advice = "保留卡片。"
         lines += [f"## {w['id']:02d} · {kind} · {st}–{en}（{w['dur']:.0f}s）" + (f" · {story.get('title', '')}" if story else ""),
                   f"- 现在的画面：{w.get('image_kind') or '无'}" + (f"（{src}）" if src and w["kind"] == "screenshot" else ""),
+                  *( [f"- 开头 {fx_ready[w['id']]['dur_sec']:.1f}s 是原文划亮片段 {fx_ready[w['id']]['file']}：「{(s.get('evidence') or {}).get('quote', '')}」"]
+                     if w["id"] in fx_ready else [] ),
                   f"- 旁白：{s.get('narration', '')}",
                   f"- {advice}",
                   *( [f"- AI 画面提示词：{s['visual_prompt']}"] if s.get("visual_prompt") else [] ),
@@ -475,9 +510,10 @@ def _dump(path, obj):
         json.dump(obj, f, ensure_ascii=False)
 
 
-def export_draft(sl, shots_dir, out_root, name=None, install_dir=""):
+def export_draft(sl, shots_dir, out_root, name=None, install_dir="", render_fx=True, fx_renderer=None):
     """生成草稿（先在 out_root 里留一份），install_dir 非空再装进剪辑软件的草稿目录（不覆盖已有同名草稿）。
-    返回 {"draft_dir", "installed", "name", "broll", "segments", "subs", "duration_sec", "copied", "warnings"}。"""
+    返回 {"draft_dir", "installed", "name", "broll", "segments", "subs", "duration_sec", "copied", "warnings", "fx_clips"}。
+    render_fx / fx_renderer 见 build_draft（原文划亮片段缺了时是否在本机补渲）。"""
     date = sl.get("date", "")
     base_name = name or f"{PRODUCT_ZH} {date}"
     folder = base_name.replace("/", "-").replace(" ", "_")
@@ -488,7 +524,7 @@ def export_draft(sl, shots_dir, out_root, name=None, install_dir=""):
     draft_dir = os.path.join(out_root, folder)
     if os.path.isdir(draft_dir):
         shutil.rmtree(draft_dir)                       # 这是我们自己的暂存目录，可以重做
-    content, meta, copied, broll, subs = build_draft(sl, shots_dir, draft_dir, base_name)
+    content, meta, copied, broll, subs = build_draft(sl, shots_dir, draft_dir, base_name, render_fx, fx_renderer)
     for fn in DRAFT_FILES:
         _dump(os.path.join(draft_dir, fn), content)
     _dump(os.path.join(draft_dir, "draft_meta_info.json"), meta)
@@ -499,7 +535,8 @@ def export_draft(sl, shots_dir, out_root, name=None, install_dir=""):
         f.write(broll)
     res = {"draft_dir": draft_dir, "installed": "", "name": base_name, "broll": broll_path,
            "segments": len(content["tracks"][0]["segments"]), "subs": len(subs),
-           "duration_sec": round(content["duration"] / US, 1), "copied": copied, "warnings": warnings}
+           "duration_sec": round(content["duration"] / US, 1), "copied": copied, "warnings": warnings,
+           "fx_clips": sum(1 for m in content["materials"]["videos"] if m.get("type") == "video")}
 
     if install_dir:
         if not os.path.isdir(install_dir):
@@ -526,6 +563,7 @@ def main():
     ap.add_argument("--name", help="草稿名（默认「一手 AI 日报 <date>」）")
     ap.add_argument("--install", action="store_true", help="复制进 CapCut 的草稿目录（打开 CapCut 就能看到；已有同名草稿不会被覆盖）")
     ap.add_argument("--capcut-dir", default="", help="CapCut / 剪映草稿目录（不给就自动找 CapCut 的）")
+    ap.add_argument("--no-fx-render", action="store_true", help="原文划亮片段缺了 / 过期了也不在本机补渲（已有的照用）")
     args = ap.parse_args()
 
     with open(args.shotlist_path, encoding="utf-8") as f:
@@ -539,8 +577,9 @@ def main():
         if not cdir:
             print("  没找到 CapCut 的草稿目录（先打开一次 CapCut 再试，或用 --capcut-dir 指定）。", file=sys.stderr)
             sys.exit(2)
-    res = export_draft(sl, shots_dir, out_root, args.name, cdir)
-    print(f"草稿 ✓ {res['draft_dir']}\n  {res['segments']} 段画面 · {res['subs']} 条字幕 · {len(res['copied'])} 个素材文件 · 时长 {res['duration_sec']}s")
+    res = export_draft(sl, shots_dir, out_root, args.name, cdir, render_fx=not args.no_fx_render)
+    print(f"草稿 ✓ {res['draft_dir']}\n  {res['segments']} 段画面 · {res['subs']} 条字幕 · {len(res['copied'])} 个素材文件 · 时长 {res['duration_sec']}s"
+          + (f" · {res['fx_clips']} 段原文划亮" if res["fx_clips"] else ""))
     print(f"  B-roll 清单：{res['broll']}")
     for w in res["warnings"]:
         print(f"  ⚠ {w}")

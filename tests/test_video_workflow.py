@@ -33,6 +33,11 @@ check("⑤ 上传只在全自动成片出了片时跑、非阻断", "if: steps.v
 check("④ 合成只在「全自动」模式跑；默认模式是素材包", "startsWith(inputs.mode, '全自动')" in WF and "default: '素材包（" in WF)
 check("素材包作为 Actions 产物 news-pack-<日期>，含截图 / 片头 / 配音", "name: news-pack-${{ steps.shotlist.outputs.date }}" in WF
       and all(x in WF for x in ("output/video/*/shot_*.png", "output/video/*/story_*.png", "output/video/*/intro.png", "output/video/*/narration.mp3")))
+fx_step = WF.split("原文划亮片段（")[1].split("- name:")[0] if "原文划亮片段（" in WF else ""
+check("原文划亮片段：配音之后、素材包之前；两种模式都跑；失败不阻断",
+      fx_step and WF.index("③ 按句配音") < WF.index("原文划亮片段（") < WF.index("素材包留作") and "inputs.mode" not in fx_step
+      and "continue-on-error: true" in fx_step and "npm ci --prefix video_fx" in fx_step and "scripts/fx_clips.py" in fx_step)
+check("素材包带上划亮片段与指纹", "output/video/*/fx_*.mp4" in WF and "output/video/*/fx_*.json" in WF)
 check("mode 选项与编辑台的 PACK_MODE 一致", f"'{DI.PACK_MODE}'" in WF)
 check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)
 check("配音默认豆包播客模型", "TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}" in WF)

@@ -121,6 +121,7 @@ def story_pool(digest):
                      and (e.get("url") or "").strip().startswith(("http://", "https://"))][:3]
             pool[url] = {"extra_urls": extra,
                          "title": plain(it.get("title")), "summary": plain(it.get("summary")),
+                         "summary_en": plain(it.get("summary_en")),
                          "source": plain(it.get("source")), "tag": plain(it.get("tag")),
                          "theme": plain(t.get("title")), "analysis": plain(t.get("analysis"))}
     return pool
@@ -185,6 +186,8 @@ def validate(obj, digest):
                         "theme": pool[url]["theme"], "why": plain(s.get("why"))}
         if pool[url].get("extra_urls"):
             stories[sid]["extra_urls"] = pool[url]["extra_urls"]       # 同一件事的其他出处：素材收集用，不进旁白
+        if pool[url].get("summary_en"):
+            stories[sid]["summary_en"] = pool[url]["summary_en"]       # 抓画面时在来源页上挑原文划亮用，不进旁白
     if len(stories) < MIN_STORIES:
         raise ShotlistError(f"有效的 stories 只有 {len(stories)} 件（url 必须原样取自 digest），至少要 {MIN_STORIES} 件")
     if len(stories) > MAX_STORIES:

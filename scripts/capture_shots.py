@@ -12,6 +12,10 @@
                       再抓不到 → 标题卡                         card
   take/hook/chapter/number/quote/outro → 卡片（templates/video_card.html）  card
 
+原文划亮：网页截图镜头（page）若这件事带英文摘要 summary_en，截图时顺手取页面句子，挑与摘要最吻合的一句
+写进 shot["evidence"]（原句 + 截图像素坐标，见 scripts/evidence.py）；第四步据此渲染「推近 → 划亮 → 淡化」。
+同一件事的几个截图镜头各划不同的句子；挑不到合格的句子就不写，照旧滚动截图。
+
 画面原则（路线图）：来源画面必须是真实的，推文走官方嵌入页、网页直接截图；不用 AI 生成画面冒充新闻。
 不碰登录墙、不过人机验证：遇到「Just a moment」这类拦截页直接回退到 og:image / 卡片。
 cookie 横幅只「拒绝」或用 CSS 隐藏，不点「接受」。
@@ -40,6 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, DOMAIN  # noqa: E402
+import evidence as EV  # noqa: E402
 from fetch_article import _get as http_get, host_of, TWEET_HOSTS  # noqa: E402
 from safe_url import safe_url  # noqa: E402
 
@@ -393,7 +398,9 @@ class Capturer:
                 print(f"    提示：配图不可用 {c[:70]}（{str(e)[:50]}）", file=sys.stderr)
         return files
 
-    def capture_page(self, url, out_png):
+    def capture_page(self, url, out_png, want_sentences=False):
+        """网页整页截图 → ("page", 高度)。want_sentences=True 时再多返回一项：截图范围内的正文句子及逐行位置
+        （evidence.SENTENCES_JS；取不到就是空列表，不影响截图本身）。"""
         page = self._page()
         try:
             resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
@@ -431,9 +438,15 @@ class Capturer:
             total = page.evaluate("() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
             h = int(max(H, min(total or H, MAX_PAGE_H)))
             page.screenshot(path=out_png, full_page=True, clip={"x": 0, "y": 0, "width": W, "height": h})
+            sentences = []
+            if want_sentences:
+                try:
+                    sentences = page.evaluate(EV.SENTENCES_JS, h) or []
+                except Exception as e:
+                    print(f"    提示：取原文句子失败，这镜不划亮（{str(e)[:60]}）", file=sys.stderr)
         finally:
             page.close()
-        return "page", h
+        return ("page", h, sentences) if want_sentences else ("page", h)
 
     def capture_tweet(self, url, out_png, story):
         tid = tweet_id(url)
@@ -502,6 +515,10 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
     number_chapters(sl["shots"])
     failed = 0
     overlay_shots = []
+    quoted = {}                                 # story_id -> 已经被前面截图镜头划亮过的原句（同一件事不重复划同一句）
+    for shot in sl["shots"]:                    # --only 重抓时，没重抓的镜头已经占用的句子也算
+        if only and shot["id"] not in only and (shot.get("evidence") or {}).get("quote"):
+            quoted.setdefault(shot.get("story"), set()).add(shot["evidence"]["quote"])
     for shot in sl["shots"]:
         if only and shot["id"] not in only:
             continue
@@ -517,17 +534,33 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             chain = [("tweet", lambda: cap.capture_tweet(url, out_png, story)),
                      ("og", lambda: cap.capture_og(url, out_png, story))]
         elif method == "page" and not cards_only:
-            chain = [("page", lambda: cap.capture_page(url, out_png)),
+            # 有英文摘要才取句子挑原文划亮（没有就照旧只截图）
+            summary = (story or {}).get("summary_en") or ""
+            chain = [("page", (lambda: cap.capture_page(url, out_png, want_sentences=True)) if summary
+                      else (lambda: cap.capture_page(url, out_png))),
                      ("og", lambda: cap.capture_og(url, out_png, story))]
         chain.append(("card", lambda: cap.render_card(shot, story, out_png)))
         shot.pop("image", None)
+        shot.pop("evidence", None)
         for name, fn in chain:
             try:
-                kind, h = fn()
+                kind, h, *rest = fn()
                 shot.update({"image": fname, "image_kind": kind, "image_h": int(h)})
                 if url:
                     shot["host"] = host_of(url)
-                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → {kind}{'' if kind == 'card' else ' ' + url[:70]}")
+                note = ""
+                if kind == "page" and rest:
+                    sid = shot.get("story")
+                    picks = [p for p in EV.rank(rest[0], story.get("summary_en"), int(h),
+                                                shot.get("narration") or "", story.get("title") or "")
+                             if p["text"] not in quoted.get(sid, set())]
+                    if picks:
+                        shot["evidence"] = EV.to_evidence(picks[0])
+                        quoted.setdefault(sid, set()).add(picks[0]["text"])
+                        note = f" · 划亮原文（{picks[0]['score']} 分）"
+                    else:
+                        note = " · 没有可划亮的原文"
+                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → {kind}{'' if kind == 'card' else ' ' + url[:70]}{note}")
                 break
             except Exception as e:
                 log(f"  [{shot['id']:02d}] {name} 失败（{str(e)[:90]}）→ 回退")
