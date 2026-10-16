@@ -11,7 +11,11 @@
     （status.containsSyntheticMedia = true：旁白是 TTS）。
   - 上传成功把 {id, url, privacy} 写回分镜表 video.youtube 和 digest.youtube。
 
-诚实边界：没配凭证 / 找不到 mp4 → 打印指引并以 0 退出，绝不阻断发布；上传失败也只告警。
+诚实边界：三种结局退出码都是 0，绝不阻断发布；结局写进 GITHUB_OUTPUT 的 yt_ok 给工作流看：
+  - yt_ok=1        上传成功（另有 youtube_url / youtube_id）
+  - yt_ok=skipped  没配凭证 → 打印指引、跳过（作者自己的选择，不算失败）
+  - yt_ok=0        找不到分镜表 / mp4、上传抛异常（异常前 300 字进 stderr）
+  日播模式下 news-video.yml 看到成片已出但 yt_ok 不是 1 也不是 skipped，会把运行标红并发告警邮件。
 兼容：也可以直接给 digest 路径（老用法），此时 mp4 按 output/video/<date>/<date>.mp4 找。
 
 用法：
@@ -224,6 +228,23 @@ def load_inputs(path):
     return video, digest, mp4, video_path, digest_path
 
 
+def has_credentials():
+    """三个凭证都配了才算；没配 = 作者还没授权，属于「跳过」，不是失败。"""
+    return all(os.environ.get(k) for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"))
+
+
+def _fail(e, what="YouTube 上传失败"):
+    """失败：异常前 300 字进 stderr、GITHUB_OUTPUT 写 yt_ok=0（日播模式下工作流据此标红并发告警）。
+    退出码仍是 0——这一步本来就不阻断发布，标红由工作流里专门那一步来做。"""
+    msg = f"{type(e).__name__}: {e}"[:300]
+    print(f"警告：{what}（{msg}），不影响已发布的日报。", file=sys.stderr)
+    low = msg.lower()
+    if "invalid_grant" in low or "expired" in low or "revoked" in low:
+        print("  多半是 refresh token 过期 / 被撤销（Google OAuth 应用处于「测试」状态时 7 天失效）：本机重新跑 "
+              "`python scripts/publish_youtube.py --auth` 拿新 token，更新 Secret YOUTUBE_REFRESH_TOKEN 后重跑这一期。", file=sys.stderr)
+    _gh_output(yt_ok="0")
+
+
 def main():
     ap = argparse.ArgumentParser(description="把新闻视频上传到 YouTube")
     ap.add_argument("path", nargs="?", help="data/video_<date>.json（或 digest 路径）")
@@ -235,26 +256,35 @@ def main():
         return
     path = args.path or os.environ.get("VIDEO_JSON") or ""
     if not (path and os.path.exists(path)):
-        print(f"提示：找不到分镜表（{path}），跳过 YouTube 上传。", file=sys.stderr)
-        _gh_output(youtube_ok="0")
+        print(f"提示：找不到分镜表（{path}），没法上传 YouTube。", file=sys.stderr)
+        _gh_output(yt_ok="0")
         return
-    video, digest, mp4, video_path, digest_path = load_inputs(path)
-    title, description, tags = build_metadata(digest, video)
+    try:
+        video, digest, mp4, video_path, digest_path = load_inputs(path)
+        title, description, tags = build_metadata(digest, video)
+    except Exception as e:                       # 分镜表坏了 / 读不了：也算失败，别让 yt_ok 空着
+        _fail(e, "读分镜表 / 组元数据失败")
+        return
     print(f"准备上传：{mp4}\n  标题：{title}\n  可见性：{PRIVACY}\n  标签：{' '.join(tags)}")
     if args.dry_run:
         print("\n" + description)
         return
     if not (mp4 and os.path.exists(mp4)):
-        print(f"提示：找不到视频 {mp4}（第四步没出片），跳过 YouTube 上传。", file=sys.stderr)
-        _gh_output(youtube_ok="0")
+        print(f"提示：找不到视频 {mp4}（第四步没出片），没法上传 YouTube。", file=sys.stderr)
+        _gh_output(yt_ok="0")
+        return
+    if not has_credentials():
+        print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
+              "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
+        _gh_output(yt_ok="skipped")
         return
     try:
         video_id = upload(mp4, title, description, tags)
     except Exception as e:
-        print(f"警告：YouTube 上传失败（{e}），不影响已发布的日报。", file=sys.stderr)
-        video_id = None
+        _fail(e)
+        return
     if not video_id:
-        _gh_output(youtube_ok="0")
+        _fail(RuntimeError("YouTube 没有返回视频 id"))
         return
     url = f"https://youtu.be/{video_id}"
     print(f"✅ 已上传 YouTube（{PRIVACY}）：{url}")
@@ -271,7 +301,7 @@ def main():
                 json.dump(obj, f, ensure_ascii=False, indent=2)
         except OSError:
             pass
-    _gh_output(youtube_ok="1", youtube_url=url, youtube_id=video_id)
+    _gh_output(yt_ok="1", youtube_url=url, youtube_id=video_id)
 
 
 def _gh_output(**kv):

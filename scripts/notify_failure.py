@@ -13,6 +13,8 @@ AI内参日报 · 失败告警（由 workflow 的 `if: failure()` 步骤调用�
   python scripts/notify_failure.py                          当天没出刊（daily-ai.yml 的 if: failure()）
   python scripts/notify_failure.py subscribers <期次文件>   这一期已发布，但 Buttondown 群发失败（review.yml / weekly.yml）。
       那一步是非阻断的，失败了工作流照样是绿的——不发这封，作者不会知道读者没收到。
+  python scripts/notify_failure.py video <期次文件>         日播 / 新闻视频没出成（news-video.yml 的 if: failure()）：
+      没出片（最常见：判断没批准），或成片了但 YouTube 没传上（refresh token 过期 / 配额）。
 """
 
 import os
@@ -63,7 +65,7 @@ def subscribers_message(target, run_url):
 def video_message(target, run_url):
     """新闻视频没出片（news-video.yml 的 if: failure()）。日报本身已发布，不影响读者。"""
     date = os.path.basename(target or "").replace("digest_", "").replace(".json", "") or "这一期"
-    subject = f"[失败] 一手 AI 日报 · {date} 的新闻视频没出片"
+    subject = f"[失败] 一手 AI 日报 · {date} 的新闻视频没出成"
     body = f"""\
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="UTF-8"></head>
@@ -71,11 +73,14 @@ def video_message(target, run_url):
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #c0392b;border-radius:12px;">
     <tr><td style="padding:26px 30px;">
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0392b;font-weight:bold;">一手 AI 日报 &middot; 新闻视频失败</div>
-      <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;">{html.escape(date)} 的新闻视频没出片</h1>
+      <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;">{html.escape(date)} 的新闻视频没出成（没出片，或成片了但 YouTube 没传上）</h1>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
-        日报本身已经发布、读者已收到，只是视频这条线（分镜 / 抓画面 / 配音 / 合成 / 上传）有一步失败了。
-        最常见的原因是这一期的「我的判断」还没批准（合成会拒绝，也就不会出播客和 YouTube）；
-        其次是抓画面 / 配音 / 合成 / 上传失败。看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可。
+        日报本身已经发布、读者已收到，只是日播这条线（分镜 / 抓画面 / 配音 / 合成 / 上传 YouTube）有一步失败了。
+        最常见的原因是这一期的「我的判断」还没批准（合成会拒绝，也就不会出播客和 YouTube）；其次是抓画面 / 配音 / 合成失败。
+        <b>如果日志里成片已出、只是 YouTube 上传失败</b>，多半是 refresh token 过期（Google OAuth 应用处于「测试」状态时 7 天失效）或配额用完：
+        本机重新跑 <code>python scripts/publish_youtube.py --auth</code> 拿 token、更新 Secret YOUTUBE_REFRESH_TOKEN（见 部署指南 §5）；
+        播客那一侧不受影响，成片 mp4 在这次运行的产物里留 7 天，也可以下载后手动传。
+        看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可。
       </p>
       <a href="{html.escape(run_url)}" style="display:inline-block;padding:12px 24px;background:#1c2b3a;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">查看 Actions 运行日志 &rarr;</a>
     </td></tr>

@@ -4,7 +4,7 @@ YouTube 元数据（品牌 / unlisted / 章节 / 来源链接 / 合成声音声�
 全部离线，不联网、不需要密钥。
 """
 
-import os, sys, io, re, json, copy, tempfile, subprocess
+import os, sys, io, re, json, copy, tempfile, subprocess, contextlib
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
@@ -50,6 +50,31 @@ check("成片留 Actions 产物、只提交分镜表与 digest", "upload-artifac
 check("失败告警用 video 类型", "notify_failure.py video" in WF and "if: failure()" in WF)
 check("并发组，不取消排队", "group: news-video" in WF and "cancel-in-progress: false" in WF)
 check("不写死日期 / 密钥", "secrets." in WF and "sk-" not in WF)
+
+print("1b. 2026-10-16 加固（经得起每天跑）：超时 60、各步计时、产物 7 天、YouTube 上传失败标红")
+check("job 限时 60 分钟", "timeout-minutes: 60" in WF and "timeout-minutes: 40" not in WF)
+check("合成前后各有一步打印耗时（date +%s）：前一步在 ④ 之前、后一步紧跟 ④ 且失败 / 超时也跑",
+      WF.index("⏱ 合成前") < WF.index("④ 合成成片") < WF.index("⏱ 合成后") and WF.count("date +%s") >= 8
+      and "if: always() && steps.video.outcome != 'skipped'" in WF.split("⏱ 合成后")[1][:200] and "T_PRE_VIDEO" in WF)
+check("装依赖 / ①②③ / 划亮各步末尾把时间戳记进 GITHUB_ENV",
+      all(f'echo "T_{k}=$(date +%s)" >> "$GITHUB_ENV"' in WF for k in ("JOB", "DEPS", "1", "2", "3", "FX")))
+check("两个产物都只留 7 天，注释写明原因（私有仓库产物流量上限、2026-10-16 实测 503）",
+      WF.count("retention-days: 7") == 2 and "retention-days: 30" not in WF and "503" in WF and "2026-10-16" in WF)
+vid_art = WF.split("name: news-video-${{ steps.shotlist.outputs.date }}")[1].split("- name:")[0]
+check("日播成片产物只留 .srt；YouTube 没传上（yt_ok != 1，含跳过）才带 mp4；这一步在 ⑤ 之后",
+      "output/video/*/*.srt" in vid_art and vid_art.count("output/video/*/*.mp4") == 1
+      and "${{ steps.yt.outputs.yt_ok != '1' && 'output/video/*/*.mp4' || '' }}" in vid_art
+      and WF.index("name: news-video-${{") > WF.index("⑤ 上传 YouTube"))
+yt_fail = WF.split("YouTube 上传失败 → 让运行失败")[1].split("- name:")[0] if "YouTube 上传失败 → 让运行失败" in WF else ""
+check("成片已出但 YouTube 上传失败 → 日播模式让运行失败；跳过不算；::error:: 指向 refresh token / 部署指南 §5",
+      yt_fail and "startsWith(inputs.mode, '日播')" in yt_fail and "steps.video.outputs.video_ok == '1'" in yt_fail
+      and "steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'" in yt_fail
+      and "::error::" in yt_fail and "exit 1" in yt_fail and "refresh token" in yt_fail and "部署指南 §5" in yt_fail)
+check("这一步在提交 / 部署之后、失败告警之前（告警邮件才发得出去）",
+      WF.index("git commit -m") < WF.index("YouTube 上传失败 → 让运行失败") < WF.index("失败告警（视频"))
+check("「日播没出成片 → 让运行失败」那一步还在", "日播没出成片 → 让运行失败" in WF)
+check("输出键统一叫 yt_ok（脚本写的和工作流看的是同一个）",
+      "youtube_ok" not in io.open("scripts/publish_youtube.py", encoding="utf-8").read() and WF.count("steps.yt.outputs.yt_ok") >= 3)
 
 print("2. review.yml：视频选项与发布后触发")
 check("表单有 video 输入，默认不出视频", re.search(r"^      video:\n", RV, re.M) and "default: '不出视频'" in RV)
@@ -125,6 +150,64 @@ sys.modules.setdefault("resend", types.ModuleType("resend"))
 import notify_failure as NF
 subj, body = NF.message("video", "data/digest_2026-10-07.json", "https://example.com/run")
 check("主题 / 正文指向这一期与重跑入口", "2026-10-07" in subj and "新闻视频" in subj and "Run workflow" in body and "https://example.com/run" in body)
+check("正文列出「成片已出但 YouTube 上传失败」这一常见原因（refresh token 7 天失效、重新授权、产物里留着 mp4）",
+      "refresh token" in body and "7 天" in body and "--auth" in body and "部署指南" in body and "手动传" in body)
+
+print("8. publish_youtube：三种结局写 GITHUB_OUTPUT yt_ok=1|skipped|0；失败把异常前 300 字打到 stderr")
+tmp8 = tempfile.mkdtemp(prefix="daily_ai_yt_")
+mp4 = os.path.join(tmp8, "2026-10-07.mp4"); io.open(mp4, "wb").write(b"\x00" * 16)
+vj = os.path.join(tmp8, "video_2026-10-07.json")
+json.dump({"date": "2026-10-07", "headline": "开源追平前沿", "shots": [], "stories": [], "video": {"file": mp4}},
+          io.open(vj, "w", encoding="utf-8"), ensure_ascii=False)
+dj = os.path.join(tmp8, "digest_2026-10-07.json")
+json.dump({"date": "2026-10-07", "headline": "开源追平前沿", "status": "published"}, io.open(dj, "w", encoding="utf-8"), ensure_ascii=False)
+Y.DATA = tmp8     # digest 从临时目录找，别碰仓库
+
+def run_yt(upload=None, creds=False, path=vj):
+    """进程内跑 main()（不联网：upload 换成假的）。返回 (GITHUB_OUTPUT 内容, stderr)。"""
+    out = os.path.join(tmp8, "gh_out.txt")
+    if os.path.exists(out): os.remove(out)
+    keys = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN", "GITHUB_OUTPUT")
+    saved = {k: os.environ.get(k) for k in keys}
+    for k in keys[:3]:
+        if creds: os.environ[k] = "x"
+        else: os.environ.pop(k, None)
+    os.environ["GITHUB_OUTPUT"] = out
+    orig_upload, orig_argv = Y.upload, sys.argv
+    if upload is not None: Y.upload = upload
+    err, so = io.StringIO(), io.StringIO()
+    try:
+        sys.argv = ["publish_youtube.py", path]
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(so):
+            Y.main()
+    finally:
+        Y.upload, sys.argv = orig_upload, orig_argv
+        for k, v in saved.items():
+            if v is None: os.environ.pop(k, None)
+            else: os.environ[k] = v
+    return (io.open(out, encoding="utf-8").read() if os.path.exists(out) else ""), err.getvalue()
+
+def boom(*a, **k): raise RuntimeError("invalid_grant: Token has been expired or revoked. " + "x" * 1000)
+got, err = run_yt(creds=False)
+check("没配凭证 → yt_ok=skipped（不算失败）、stderr 给 --auth 指引", "yt_ok=skipped" in got and "yt_ok=0" not in got and "--auth" in err)
+got, err = run_yt(upload=boom, creds=True)
+check("上传抛异常 → yt_ok=0、异常前 300 字进 stderr（截断）", "yt_ok=0" in got and "invalid_grant" in err and "x" * 200 in err and "x" * 400 not in err)
+check("invalid_grant → 提示 refresh token 过期（7 天）与重新授权命令", "refresh token" in err and "7 天" in err and "--auth" in err)
+got, err = run_yt(upload=lambda *a, **k: None, creds=True)
+check("上传没返回 id → 也算失败 yt_ok=0", "yt_ok=0" in got and "没有返回视频 id" in err)
+got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True)
+check("上传成功 → yt_ok=1 + youtube_url / youtube_id", "yt_ok=1" in got and "youtube_url=https://youtu.be/vid123" in got and "youtube_id=vid123" in got and not err)
+v2 = json.load(io.open(vj, encoding="utf-8")); d2 = json.load(io.open(dj, encoding="utf-8"))
+check("成功后回写分镜表 video.youtube 与 digest.youtube", v2["video"]["youtube"]["id"] == "vid123" and d2["youtube"]["url"] == "https://youtu.be/vid123" and d2["youtube"]["privacy"] == "unlisted")
+os.remove(mp4)
+got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True)
+check("找不到 mp4 → yt_ok=0（成片那步过了却没文件 = 失败，不是跳过）", "yt_ok=0" in got and "找不到视频" in err)
+got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True, path=os.path.join(tmp8, "nope.json"))
+check("找不到分镜表 → yt_ok=0", "yt_ok=0" in got and "找不到分镜表" in err)
+io.open(vj, "w", encoding="utf-8").write("{not json")
+got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True)
+check("分镜表读不了 → yt_ok=0（别让 yt_ok 空着）", "yt_ok=0" in got and "读分镜表" in err)
+check("三种结局退出码都不抛（上面全是正常返回）；脚本不再写旧键 youtube_ok", "youtube_ok" not in got)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
