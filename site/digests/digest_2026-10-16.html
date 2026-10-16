@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Meta开放8160亿总参数的Muse Spark Open，Artificial Analysis智力指数得分39、位居美国开放权重模型首位，但在得分最高的九个开放模型中，四项智能体评测排名垫底。微软披露2.8万亿总参数的MAI-Base-2，按缩放规律估算，其达到DeepSeek-V4-Pro-Base同等留出集表现的算力效率为后者的4.2—12.3倍，模型仍在后训练。TypeSafe以75亿">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-16.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-16.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-16.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 一手信息，打破焦虑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Meta开放Muse Spark Open权重，商业授权与智能体表现成为选型门槛">
+<meta property="og:description" content="Meta开放8160亿总参数的Muse Spark Open，Artificial Analysis智力指数得分39、位居美国开放权重模型首位，但在得分最高的九个开放模型中，四项智能体评测排名垫底。微软披露2.8万亿总参数的MAI-Base-2，按缩放规律估算，其达到DeepSeek-V4-Pro-Base同等留出集表现的算力效率为后者的4.2—12.3倍，">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-16.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-16/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月16日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-16.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 一手信息，打破焦虑</div>
+    <h1 class="title">Meta开放Muse Spark Open权重，商业授权与智能体表现成为选型门槛<span class="sub">微软披露MAI-Base-2训练效率估算，TypeSafe以8.7亿美元融资押注低成本决策模型。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月16日</b> 周五</span>
+      <span>来源 · X · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Meta开放8160亿总参数的Muse Spark Open，Artificial Analysis智力指数得分39、位居美国开放权重模型首位，但<span class="hl-d">在得分最高的九个开放模型中，四项智能体评测排名垫底</span>。微软披露2.8万亿总参数的MAI-Base-2，按缩放规律估算，其达到DeepSeek-V4-Pro-Base同等留出集表现的算力效率为后者的4.2—12.3倍，模型仍在后训练。TypeSafe以75亿美元估值完成<span class="hl">8.7亿美元A轮融资</span>，其Jev模型不生成文本，而是在软件内执行经过校准的决策。</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>模型竞争：能力、效率与部署门槛</h2><div class="sec-rule"></div><p class="sec-lead">Meta与Black Forest Labs开放权重，微软披露基础模型训练效率估算。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Meta开放Muse Spark Open权重</span><span class="tagchip">发布</span></div><p>Meta开放 <span class="term">Muse Spark Open</span> 权重，总参数8160亿、激活参数420亿，支持百万token上下文。其Artificial Analysis智力指数得分39，位居美国开放权重模型首位，但在得分最高的九个开放模型中，四项智能体评测排名垫底。许可证要求署名，年收入超过<span class="term">2000万美元</span>的模型即服务企业须另签协议。</p><a class="more" href="https://x.com/AIatMeta/status/2110779754274292212" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">微软披露MAI-Base-2基础模型</span><span class="tagchip">研究</span></div><p>微软完成 <span class="term">MAI-Base-2</span> 预训练：这款MoE模型总参数2.8万亿、激活参数800亿。微软按缩放规律估算，其训练配方达到 DeepSeek-V4-Pro-Base 同等留出集表现的算力效率为后者的 <span class="term">4.2—12.3倍</span>。这一比较中的代码评测使用MAI自有代码库，模型目前仍在后训练。</p><a class="more" href="https://microsoft.ai/news/frontier-pre-training-at-microsoft-ai/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">FLUX 3 Image Klein开放权重</span><span class="tagchip">发布</span></div><p>Black Forest Labs 发布开放权重图像模型 <span class="term">FLUX 3 Image Klein</span>，参数量为 56 亿。模型支持原生 <span class="term">4K</span> 输出、边界框控制和像素级精确编辑，可在单张消费级 GPU 上运行。厂商称其兼具大型前沿模型的画质、可定制性与速度。</p><a class="more" href="https://x.com/bfl_ai/status/2110751201105256925" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Muse Spark Open的综合得分与智能体排名形成反差；MAI-Base-2的4.2—12.3倍效率则来自缩放规律估算，且代码评测使用微软自有代码库，两者都不能直接充当应用效果的保证。FLUX 3 Image Klein把另一项选型条件摆到台前：能否在单张消费级GPU上部署。对开发者而言，这三款模型需要分别核验任务表现、训练比较口径和运行成本，不能用一个榜单名次或效率倍数替代选型。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>TypeSafe押注非文本决策模型</h2><div class="sec-rule"></div><p class="sec-lead">8.7亿美元A轮融资背后，Jev把产品目标放在单位成本下的决策能力。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">TypeSafe获8.7亿美元A轮融资</span><span class="tagchip">融资</span></div><p>TypeSafe以75亿美元估值完成<span class="term">8.7亿美元A轮融资</span>。其决策模型Jev不生成文本，而是在软件内做快速、低成本、经过校准的决策。CEO Diogo Almeida介绍了<span class="term">RLCD</span>（校准决策强化学习）方法，并表示比起用户量等增长数据，他更关注单位成本下的智能，以及开发者能否做出过去因AI太贵而放弃的应用。</p><a class="more" href="https://podcasters.spotify.com/pod/show/firstmark/episodes/Jev-The-AI-That-Makes-Decisions--Not-Text---and-Why-It-Changes-Everything-Diogo-Almeida-e3qhl2u" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体：科研编排与执行隔离</h2><div class="sec-rule"></div><p class="sec-lead">Sakana组织并行科研流程，Perplexity为任务执行提供独立沙箱。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Perplexity开源SPACE智能体沙箱</span><span class="tagchip">安全</span></div><p>Perplexity以Apache 2.0许可开源智能体沙箱平台<span class="term">SPACE</span>。每个任务在独立的Firecracker微虚拟机中运行，凭据和网络出口由虚拟机外部控制。模型在虚拟机内拥有root权限的108次逃逸尝试，均未触达宿主机。SPACE也用于Perplexity内部的强化学习和评估任务。</p><a class="more" href="https://github.com/perplexityai/SPACE?tab=Apache-2.0-1-ov-file" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Sakana第三代科学智能体提升检索率</span><span class="tagchip">研究</span></div><p>Sakana 推出 <span class="term">Agentic Scientist（AI Scientist v3）</span>，在自主运行中将 Doc-to-LoRA 多针检索成绩从 <span class="term">52% 提升至 98%</span>。系统通过元控制器协调并行编码智能体，结合预注册评分标准、共享记忆和自动消融实验，组织科研流程。它也支持人机协作：开发版本在人类指导下参与完成的论文获 ALIFE 2026 接收。</p><a class="more" href="https://x.com/SakanaAILabs/status/2110738746304061491" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Sakana用元控制器、共享记忆和自动消融实验组织并行编码，SPACE则把任务执行放入独立微虚拟机，并将凭据和网络出口控制移到虚拟机外。两者对应自主执行的两道关口：如何组织工作，以及如何约束执行权限。对企业而言，科研成绩提升不能替代运行隔离；SPACE的108次逃逸尝试结果也只能作为其隔离机制的测试证据，不能替代任务效果评估。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>可解释性争论与第三方安全评估</h2><div class="sec-rule"></div><p class="sec-lead">Goodfire与Neel Nanda争论神经元解释，METR获得接近Anthropic内部团队的评估权限。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Goodfire质疑神经元多义性假说</span><span class="tagchip">观点</span></div><p>Goodfire 的 Nick Cammarata 发文主张，万亿参数规模模型中的多数神经元可被解释。他称，部分经典<span class="term">多义性</span>案例经智能体进一步分析后可得到清晰解释；相比之下，他参与的2023年 OpenAI 自动可解释性工作仅发现约<span class="term">2%</span>可解释。Neel Nanda 则认为这未改变其核心判断，仍预期存在表征叠加，且弱激活承载记忆事实。</p><a class="more" href="https://already-clean.goodfire.com/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic向METR开放内部安全评估</span><span class="tagchip">安全</span></div><p>Anthropic已向<span class="term">6名METR员工</span>提供内部工具和系统权限，接近自家风险评估团队的访问水平。这种嵌入式评估不只开放模型，还让评估者了解训练过程和安全措施如何运作。METR可独立发表风险分析，Anthropic<span class="term">不能否决发表</span>，但可要求删去客户数据、模型架构等预定义类别的信息；METR可公开评论删改是否合理。</p><a class="more" href="https://www.anthropic.com/news/an-update-on-independent-evaluators" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>GPT-Live扩展语音覆盖</h2><div class="sec-rule"></div><p class="sec-lead">GPT-Live-1.1新增六语种声音，用户端开始推送，API支持稍后推出。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GPT-Live-1.1新增六语种声音</span><span class="tagchip">发布</span></div><p>OpenAI 推出 <span class="term">GPT-Live-1.1</span> 语音更新，覆盖 ChatGPT、Codex 和 dots。此次新增法语、德语、印地语、墨西哥西班牙语、韩语和日语声音，同时改善口音，减少“checking…”之类的填充语。更新已开始向所有用户推送，<span class="term">API</span> 支持将稍后推出。</p><a class="more" href="https://x.com/OpenAI/status/2110797830361436604" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">开放权重与授权边界</div><div class="d">权重可获取不等于商业使用不受限，Muse Spark Open对年收入超过2000万美元的模型即服务企业要求另签协议。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">校准决策</div><div class="d">TypeSafe的Jev不以生成文本为目标，而是在软件内执行快速、低成本、经过校准的决策。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">嵌入式评估</div><div class="d">METR不仅获得模型访问权，还能接触Anthropic内部工具、训练过程和安全措施，并独立发表风险分析。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>MAI-Base-2完成后训练后的评测结果，与当前基于缩放规律的效率估算如何对应。</li><li>METR独立风险分析的发布，以及是否出现信息删改和对删改合理性的公开评论。</li><li>GPT-Live-1.1的API支持何时推出，六语种声音何时进入开发者可调用范围。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=KJ_7KPKlO_Q" target="_blank" rel="noopener">Build more personal sites with Codex</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=GyO8Ao7yKJc" target="_blank" rel="noopener">GPT-Live-1.1 has new voices and better accents.</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=blkIGLlZePg" target="_blank" rel="noopener">Why AI Can Write Code But Can’t Keep It Running (Yet)</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=q8cb1XL9sXA" target="_blank" rel="noopener">Agentic Commerce: Why Your Wallet Is About to Change</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手信息，打破焦虑</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月16日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

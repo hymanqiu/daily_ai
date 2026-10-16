@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Meta has released the weights for Muse Spark Open, an 816-billion-parameter model that scores 39 on the Artificial Analysis Intelligence Index, leading US open-weight models. However, among the nine h">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-16.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-16.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-16.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Meta releases Muse Spark Open weights as commercial licensing and agent performance become key selection criteria">
+<meta property="og:description" content="Meta has released the weights for Muse Spark Open, an 816-billion-parameter model that scores 39 on the Artificial Analysis Intelligence Index, leading US open-weight models. Howev">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-16.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-16/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 16, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-16.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Meta releases Muse Spark Open weights as commercial licensing and agent performance become key selection criteria<span class="sub">Microsoft discloses MAI-Base-2 training efficiency estimates, while TypeSafe raises $870 million to bet on low-cost decision models.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 16, 2026</b> Friday</span>
+      <span>Sources · X · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Meta has released the weights for Muse Spark Open, an 816-billion-parameter model that scores 39 on the Artificial Analysis Intelligence Index, leading US open-weight models. However, <span class="hl-d">among the nine highest-scoring open models, it ranks last on four agent benchmarks</span>. Microsoft has unveiled MAI-Base-2, with 2.8 trillion total parameters. Scaling-law estimates suggest it is 4.2–12.3 times as compute-efficient as DeepSeek-V4-Pro-Base at matching the latter&#x27;s held-out performance; the model is still undergoing post-training. TypeSafe has raised <span class="hl">$870 million in Series A funding</span> at a $7.5 billion valuation. Its Jev model does not generate text, but instead makes calibrated decisions within software.</p></div>
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Model competition: capability, efficiency, and deployment requirements</h2><div class="sec-rule"></div><p class="sec-lead">Meta and Black Forest Labs release model weights, while Microsoft discloses foundation-model training efficiency estimates.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Meta releases Muse Spark Open weights</span><span class="tagchip">Launch</span></div><p>Meta has released the weights for <span class="term">Muse Spark Open</span>, with 816 billion total parameters, 42 billion active parameters, and a one-million-token context window. It scores 39 on the Artificial Analysis Intelligence Index, leading US open-weight models, but ranks last on four agent benchmarks among the nine highest-scoring open models. The license requires attribution, and model-as-a-service companies with annual revenue above <span class="term">$20 million</span> must sign a separate agreement.</p><a class="more" href="https://x.com/AIatMeta/status/2110779754274292212" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Microsoft unveils the MAI-Base-2 foundation model</span><span class="tagchip">Research</span></div><p>Microsoft has completed pretraining for <span class="term">MAI-Base-2</span>, a mixture-of-experts model with 2.8 trillion total parameters and 80 billion active parameters. Based on scaling-law estimates, Microsoft says its training recipe is <span class="term">4.2–12.3 times</span> as compute-efficient as DeepSeek-V4-Pro-Base at matching the latter&#x27;s held-out performance. The coding evaluation in this comparison uses MAI&#x27;s own codebase. The model is still undergoing post-training.</p><a class="more" href="https://microsoft.ai/news/frontier-pre-training-at-microsoft-ai/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">FLUX 3 Image Klein weights released</span><span class="tagchip">Launch</span></div><p>Black Forest Labs has released <span class="term">FLUX 3 Image Klein</span>, a 5.6-billion-parameter open-weight image model. It supports native <span class="term">4K</span> output, bounding-box control, and pixel-precise editing, and can run on a single consumer GPU. The company says it combines the image quality of large frontier models with customizability and speed.</p><a class="more" href="https://x.com/bfl_ai/status/2110751201105256925" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Muse Spark Open&#x27;s overall score contrasts with its agent benchmark rankings. MAI-Base-2&#x27;s claimed 4.2–12.3-fold efficiency comes from scaling-law estimates, and its coding evaluation uses Microsoft&#x27;s own codebase. Neither directly guarantees application performance. FLUX 3 Image Klein brings another selection criterion to the fore: whether a model can run on a single consumer GPU. For developers, these three models call for separate scrutiny of task performance, the basis of training comparisons, and running costs. A single leaderboard position or efficiency multiple cannot substitute for model selection.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>TypeSafe bets on non-text decision models</h2><div class="sec-rule"></div><p class="sec-lead">Behind its $870 million Series A, Jev focuses on decision-making capability per unit of cost.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">TypeSafe raises $870 million in Series A funding</span><span class="tagchip">Funding</span></div><p>TypeSafe has raised <span class="term">$870 million in Series A funding</span> at a $7.5 billion valuation. Its decision model, Jev, does not generate text; instead, it makes fast, low-cost, calibrated decisions within software. CEO Diogo Almeida introduced <span class="term">RLCD</span> (reinforcement learning for calibrated decisions), saying he focuses less on growth metrics such as user counts and more on intelligence per unit of cost—and on whether developers can build applications they previously abandoned because AI was too expensive.</p><a class="more" href="https://podcasters.spotify.com/pod/show/firstmark/episodes/Jev-The-AI-That-Makes-Decisions--Not-Text---and-Why-It-Changes-Everything-Diogo-Almeida-e3qhl2u" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents: research orchestration and execution isolation</h2><div class="sec-rule"></div><p class="sec-lead">Sakana orchestrates parallel research workflows, while Perplexity provides isolated sandboxes for task execution.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Perplexity open-sources the SPACE agent sandbox</span><span class="tagchip">Security</span></div><p>Perplexity has open-sourced its <span class="term">SPACE</span> agent sandbox platform under the Apache 2.0 license. Each task runs in a separate Firecracker microVM, with credentials and network egress controlled outside the VM. Across 108 escape attempts in which models had root privileges inside the VM, none reached the host. Perplexity also uses SPACE internally for reinforcement learning and evaluation tasks.</p><a class="more" href="https://github.com/perplexityai/SPACE?tab=Apache-2.0-1-ov-file" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Sakana&#x27;s third-generation scientific agent improves retrieval performance</span><span class="tagchip">Research</span></div><p>Sakana has introduced <span class="term">Agentic Scientist (AI Scientist v3)</span>, which autonomously improved Doc-to-LoRA&#x27;s multi-needle retrieval score from <span class="term">52% to 98%</span>. The system uses a meta-controller to coordinate parallel coding agents, combining preregistered scoring criteria, shared memory, and automated ablation experiments to organize research workflows. It also supports human–AI collaboration: a paper produced with contributions from a development version under human guidance was accepted at ALIFE 2026.</p><a class="more" href="https://x.com/SakanaAILabs/status/2110738746304061491" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Sakana uses a meta-controller, shared memory, and automated ablation experiments to organize parallel coding. SPACE puts task execution inside isolated microVMs, with credentials and network egress controlled outside the VM. The two address separate challenges in autonomous execution: how to organize work and how to constrain execution privileges. For enterprises, better research results cannot substitute for runtime isolation. Likewise, the results of SPACE&#x27;s 108 escape attempts provide test evidence for its isolation mechanisms, not a substitute for evaluating task performance.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Interpretability debate and third-party safety evaluations</h2><div class="sec-rule"></div><p class="sec-lead">Goodfire and Neel Nanda debate neuron interpretability, while METR gains evaluation access approaching that of Anthropic&#x27;s internal team.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Goodfire challenges the neuron polysemanticity hypothesis</span><span class="tagchip">Opinion</span></div><p>Goodfire&#x27;s Nick Cammarata argues in a post that most neurons in trillion-parameter-scale models are interpretable. He says some classic examples of <span class="term">polysemanticity</span> yield clear explanations after further analysis by agents. By contrast, the 2023 OpenAI automated interpretability work he contributed to found only about <span class="term">2%</span> to be interpretable. Neel Nanda says this does not change his core view: he still expects representational superposition to exist and weak activations to carry memorized facts.</p><a class="more" href="https://already-clean.goodfire.com/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic opens internal safety evaluation access to METR</span><span class="tagchip">Safety</span></div><p>Anthropic has given <span class="term">six METR staff members</span> access to internal tools and systems approaching the level available to its own risk evaluation team. This embedded evaluation goes beyond model access, allowing evaluators to understand the training process and how safety measures work. METR can publish independent risk analyses, and Anthropic <span class="term">cannot veto publication</span>. It can, however, request redactions of predefined categories of information, such as customer data and model architecture; METR can publicly comment on whether those redactions are justified.</p><a class="more" href="https://www.anthropic.com/news/an-update-on-independent-evaluators" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>GPT-Live expands voice coverage</h2><div class="sec-rule"></div><p class="sec-lead">GPT-Live-1.1 adds voices in six languages, with the user rollout underway and API support to follow.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GPT-Live-1.1 adds voices in six languages</span><span class="tagchip">Launch</span></div><p>OpenAI has released a <span class="term">GPT-Live-1.1</span> voice update for ChatGPT, Codex, and dots. It adds voices in French, German, Hindi, Mexican Spanish, Korean, and Japanese, while improving accents and reducing filler phrases such as “checking…”. The update has begun rolling out to all users, with <span class="term">API</span> support to follow.</p><a class="more" href="https://x.com/OpenAI/status/2110797830361436604" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Open weights and licensing limits</div><div class="d">Access to model weights does not mean unrestricted commercial use. Muse Spark Open requires model-as-a-service companies with annual revenue above $20 million to sign a separate agreement.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Calibrated decisions</div><div class="d">TypeSafe&#x27;s Jev is not designed to generate text, but to make fast, low-cost, calibrated decisions within software.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Embedded evaluation</div><div class="d">METR gains not only model access but also access to Anthropic&#x27;s internal tools, training process, and safety measures, while retaining the ability to publish independent risk analyses.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How MAI-Base-2&#x27;s evaluation results after post-training compare with the current scaling-law-based efficiency estimates.</li><li>The publication of METR&#x27;s independent risk analyses, including whether any information is redacted and whether METR publicly comments on the justification for those redactions.</li><li>When GPT-Live-1.1 API support launches and when developers can access the voices in six languages.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=KJ_7KPKlO_Q" target="_blank" rel="noopener">Build more personal sites with Codex</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=GyO8Ao7yKJc" target="_blank" rel="noopener">GPT-Live-1.1 has new voices and better accents.</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=blkIGLlZePg" target="_blank" rel="noopener">Why AI Can Write Code But Can’t Keep It Running (Yet)</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=q8cb1XL9sXA" target="_blank" rel="noopener">Agentic Commerce: Why Your Wallet Is About to Change</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · First-hand signal, less anxiety</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 16, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
