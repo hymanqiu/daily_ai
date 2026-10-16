@@ -1,0 +1,2337 @@
+{
+  "version": 1,
+  "date": "2026-10-15",
+  "edition": "",
+  "headline": "Anthropic据报季度收入达168亿美元，每1美元算力带来1.70美元收入",
+  "take": "我认为，Anthropic这条消息里，比收入增长更值得细看的是利润口径。每花1美元算力带来1.70美元收入，不等于赚了0.70美元；报道中的11%调整后营业利润率，也没算股权激励成本。",
+  "take_approved": false,
+  "source_hash": "528b8f8d5ce1",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://simonwillison.net/2026/Oct/15/anthropic-tells-investors/",
+      "title": "Anthropic据报季收入达168亿美元",
+      "source": "Blog",
+      "theme": "收入增长之后，算力账怎么算",
+      "why": "收入高速增长与利润口径同时出现，能把算力投入产出和公司盈利分开讲清楚。",
+      "extra_urls": [
+        {
+          "url": "https://www.ft.com/content/11632d03-358c-454b-af95-d06d4072932b?syn-25a6b1a6=1",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/scaling01/status/2110498739580248510",
+          "source": "X"
+        }
+      ],
+      "summary_en": "The Financial Times reports that Anthropic told investors its third-quarter revenue reached $16.8 billion, up nearly 50% quarter over quarter. During the quarter, each $1 spent on compute generated $1.70 in revenue. Its adjusted operating margin was 11%, but that measure excludes stock-based compensation costs.",
+      "media": []
+    },
+    {
+      "id": "s2",
+      "url": "https://x.com/modal/status/2110379972502139213",
+      "title": "Modal获7.5亿美元D轮融资",
+      "source": "X",
+      "theme": "收入增长之后，算力账怎么算",
+      "why": "收入运行率、融资额和使用量都有具体数字，可以观察算力平台的需求扩张。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/bernhardsson/status/2110377648572563831",
+          "source": "X"
+        },
+        {
+          "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "Modal announced that its annualized revenue run rate surpassed $1 billion. The company also completed a $750 million Series D led by Accel, at a valuation of $15.75 billion. Growth has also been rapid: Modal says usage has tripled since its Series C and grown more than 15-fold year over year.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://x.com/ArtificialAnlys/status/2110265347396055410",
+      "title": "AA实测英伟达与AMD推理能效",
+      "source": "X",
+      "theme": "收入增长之后，算力账怎么算",
+      "why": "同一款硬件换一个模型就出现相反表现，直接影响推理部署和算力采购。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2110418457833697531",
+          "source": "X"
+        },
+        {
+          "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "AA used AA-AgentPerf to replay agentic coding sessions and test NVIDIA and AMD hardware. Running DeepSeek V4.1 Flash at 100 tokens/s per user, the GB300 achieved throughput of up to 261 million tokens/s per megawatt. The MI355X outperformed the B200 by roughly 15–40% on V4 Pro, but on Kimi K3 it delivered about 8 million tokens/s per megawatt, below the B200's 24 million.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/",
+      "title": "英伟达发布Nemotron多模态与端侧模型",
+      "source": "Blog",
+      "theme": "开放模型分化：文档理解、端侧运行与界面生成",
+      "why": "文档理解与端侧运行给出不同的产品路线，并提供开放资源和具体内存门槛。",
+      "extra_urls": [
+        {
+          "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-super-vl-powers-specialized-agents-with-multimodal-reasoning/",
+          "source": "Blog"
+        },
+        {
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+          "source": "Blog"
+        },
+        {
+          "url": "https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Bolt-24GB/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "NVIDIA released the 120-billion-parameter Nemotron 3.5 Super VL and the on-device model Bolt 74B-A9B. Super VL can recognize text and charts in web pages and PDFs, with open weights, datasets, and training recipes that let enterprises conduct their own post-training. Bolt uses native 2-bit quantization and can run in 24GB of memory. Both models are available now. Bolt E4B, a 4GB version, is scheduled for release on October 23.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png",
+        "story_s4_m3.png"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://x.com/ArtificialAnlys/status/2110500262628806787",
+      "title": "AA-Robotics发布机械臂评测",
+      "source": "X",
+      "theme": "智能体验证：实验闭环与真实机械臂",
+      "why": "真实机械臂评测同时呈现任务分数、耗时与成本，揭示完成任务和实用效率的差距。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2110491232577442279",
+          "source": "X"
+        },
+        {
+          "url": "https://www.latent.space/p/ainews-modals-1b-arr-16b-series-d",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "Artificial Analysis introduced the AA-Robotics v0.1 research preview to evaluate frontier language models' ability to understand, plan, and act in the physical world. Models control a six-axis robotic arm over HTTP and use four cameras. GPT-6 Astra scored 69 and GPT-6.1 Sol scored 65, but the tested models were overall about 100 times slower and 10 times more expensive than humans.",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "kind": "take",
+      "narration": "我认为，Anthropic这条消息里，比收入增长更值得细看的是利润口径。每花1美元算力带来1.70美元收入，不等于赚了0.70美元；报道中的11%调整后营业利润率，也没算股权激励成本。",
+      "id": 1,
+      "tts_text": "我认为，Anthropic这条消息里，比收入增长更值得细看的是利润口径。每花1美元算力带来1.70美元收入，不等于赚了0.70美元；报道中的11%调整后营业利润率，也没算股权激励成本。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1080,
+      "start": 0.0,
+      "dur": 18.34,
+      "cues": [
+        {
+          "text": "我认为，Anthropic这条消息里，",
+          "start": 0.0,
+          "dur": 3.027
+        },
+        {
+          "text": "比收入增长更值得细看的是利润口径。",
+          "start": 3.027,
+          "dur": 3.549
+        },
+        {
+          "text": "每花1美元算力带来1.70美元收入，",
+          "start": 6.576,
+          "dur": 3.918
+        },
+        {
+          "text": "不等于赚了0.70美元；",
+          "start": 10.494,
+          "dur": 2.481
+        },
+        {
+          "text": "报道中的11%调整后营业利润率，",
+          "start": 12.976,
+          "dur": 3.129
+        },
+        {
+          "text": "也没算股权激励成本。",
+          "start": 16.105,
+          "dur": 2.235
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "Anthropic据报季度收入大增。值得细看的是，算力回报和营业利润用了不同的尺子。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "收入之外看利润口径",
+      "id": 2,
+      "tts_text": "Anthropic据报季度收入大增。值得细看的是，算力回报和营业利润用了不同的尺子。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_02.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_02_overlay.png",
+      "start": 18.339,
+      "dur": 7.685,
+      "cues": [
+        {
+          "text": "Anthropic据报季度收入大增。",
+          "start": 18.339,
+          "dur": 2.938
+        },
+        {
+          "text": "值得细看的是，",
+          "start": 21.277,
+          "dur": 1.385
+        },
+        {
+          "text": "算力回报和营业利润用了不同的尺子。",
+          "start": 22.662,
+          "dur": 3.362
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "《金融时报》报道称，Anthropic向投资者披露了第三季度经营情况。这里同时出现收入、算力投入产出和调整后营业利润率。我会把它们拆开看，因为这3项指标回答的不是同一个问题。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "《金融时报》报道称，Anthropic向投资者披露了第三季度经营情况。这里同时出现收入、算力投入产出和调整后营业利润率。我会把它们拆开看，因为这3项指标回答的不是同一个问题。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 1113,
+      "host": "simonwillison.net",
+      "evidence": {
+        "quote": "Anthropic tells investors quarterly revenue up nearly 50% to $16.8bn ahead of IPO.",
+        "score": 19.61,
+        "lines": [
+          {
+            "x": 484,
+            "y": 107.2,
+            "width": 534.0,
+            "height": 21
+          },
+          {
+            "x": 484,
+            "y": 130.4,
+            "width": 114.2,
+            "height": 21
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 484,
+          "y": 107.2,
+          "width": 534.0,
+          "height": 44.2
+        }
+      },
+      "start": 26.024,
+      "dur": 14.197,
+      "cues": [
+        {
+          "text": "《金融时报》报道称，",
+          "start": 26.024,
+          "dur": 1.63
+        },
+        {
+          "text": "Anthropic向投资者披露了第三季度经营情况。",
+          "start": 27.654,
+          "dur": 3.34
+        },
+        {
+          "text": "这里同时出现收入、",
+          "start": 30.994,
+          "dur": 1.931
+        },
+        {
+          "text": "算力投入产出和调整后营业利润率。",
+          "start": 32.925,
+          "dur": 3.432
+        },
+        {
+          "text": "我会把它们拆开看，",
+          "start": 36.357,
+          "dur": 1.312
+        },
+        {
+          "text": "因为这3项指标回答的不是同一个问题。",
+          "start": 37.669,
+          "dur": 2.552
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "先看规模，第三季度收入达到168亿美元，环比增长近50%。这说明收入比上一季度明显增加。但收入这张成绩单，只告诉你业务做了多大，接下来还得看，为了取得这些收入付出了什么。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "168亿美元",
+      "label": "第三季度收入",
+      "id": 4,
+      "tts_text": "先看规模，第三季度收入达到168亿美元，环比增长近50%。这说明收入比上一季度明显增加。但收入这张成绩单，只告诉你业务做了多大，接下来还得看，为了取得这些收入付出了什么。",
+      "image": "shot_04.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_04_overlay.png",
+      "start": 40.221,
+      "dur": 15.916,
+      "cues": [
+        {
+          "text": "先看规模，第三季度收入达到168亿美元，",
+          "start": 40.221,
+          "dur": 4.028
+        },
+        {
+          "text": "环比增长近50%。",
+          "start": 44.249,
+          "dur": 1.524
+        },
+        {
+          "text": "这说明收入比上一季度明显增加。",
+          "start": 45.773,
+          "dur": 2.495
+        },
+        {
+          "text": "但收入这张成绩单，只告诉你业务做了多大，",
+          "start": 48.268,
+          "dur": 3.839
+        },
+        {
+          "text": "接下来还得看，为了取得这些收入付出了什么。",
+          "start": 52.107,
+          "dur": 4.03
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "再看最容易被误读的那句话：当季每花1美元购买算力，可获得1.70美元收入。你可以把它想成一张只列出算力支出的收支小票，它把这项投入和收入放在一起，并没有列出公司的全部费用。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "再看最容易被误读的那句话：当季每花1美元购买算力，可获得1.70美元收入。你可以把它想成一张只列出算力支出的收支小票，它把这项投入和收入放在一起，并没有列出公司的全部费用。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 1113,
+      "host": "simonwillison.net",
+      "evidence": {
+        "quote": "In Q3: $1.70 in revenue for every $1 spent on \"computing power\"",
+        "score": 23.0,
+        "lines": [
+          {
+            "x": 500,
+            "y": 318.3,
+            "width": 471.6,
+            "height": 21
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 500,
+          "y": 318.3,
+          "width": 471.6,
+          "height": 21.0
+        }
+      },
+      "start": 56.137,
+      "dur": 16.882,
+      "cues": [
+        {
+          "text": "再看最容易被误读的那句话：",
+          "start": 56.137,
+          "dur": 3.024
+        },
+        {
+          "text": "当季每花1美元购买算力，可获得1.70美元收入。",
+          "start": 59.161,
+          "dur": 4.884
+        },
+        {
+          "text": "你可以把它想成一张只列出算力支出的收支小票，",
+          "start": 64.045,
+          "dur": 4.029
+        },
+        {
+          "text": "它把这项投入和收入放在一起，",
+          "start": 68.074,
+          "dur": 2.564
+        },
+        {
+          "text": "并没有列出公司的全部费用。",
+          "start": 70.638,
+          "dur": 2.381
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "所以，这个比值更适合用来观察算力投入和收入之间的关系。如果你做模型产品，它能提醒你关注算力花出去后带来多少收入；但要判断公司最终能留下多少利润，还需要另看对应的利润指标。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "当季每花1美元购买算力，可获得1.70美元收入。",
+      "id": 6,
+      "tts_text": "所以，这个比值更适合用来观察算力投入和收入之间的关系。如果你做模型产品，它能提醒你关注算力花出去后带来多少收入；但要判断公司最终能留下多少利润，还需要另看对应的利润指标。",
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_06_overlay.png",
+      "start": 73.019,
+      "dur": 15.563,
+      "cues": [
+        {
+          "text": "所以，",
+          "start": 73.019,
+          "dur": 0.563
+        },
+        {
+          "text": "这个比值更适合用来观察算力投入和收入之间的关系。",
+          "start": 73.582,
+          "dur": 4.508
+        },
+        {
+          "text": "如果你做模型产品，",
+          "start": 78.089,
+          "dur": 1.616
+        },
+        {
+          "text": "它能提醒你关注算力花出去后带来多少收入；",
+          "start": 79.705,
+          "dur": 3.591
+        },
+        {
+          "text": "但要判断公司最终能留下多少利润，",
+          "start": 83.296,
+          "dur": 2.916
+        },
+        {
+          "text": "还需要另看对应的利润指标。",
+          "start": 86.212,
+          "dur": 2.37
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "报道给出的另一项数字，是11%的调整后营业利润率。关键就在调整后这几个字：这个口径剔除了股权激励成本。读到利润数字时，我会先找清楚哪些成本被放进来，哪些又被拿了出去。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 7,
+      "tts_text": "报道给出的另一项数字，是11%的调整后营业利润率。关键就在调整后这几个字：这个口径剔除了股权激励成本。读到利润数字时，我会先找清楚哪些成本被放进来，哪些又被拿了出去。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 1113,
+      "host": "simonwillison.net",
+      "evidence": {
+        "quote": "Adjusted operating margins (excluding stock-based compensation) were 11%",
+        "score": 26.44,
+        "lines": [
+          {
+            "x": 500,
+            "y": 341.5,
+            "width": 523.4,
+            "height": 21
+          },
+          {
+            "x": 500,
+            "y": 364.7,
+            "width": 42.8,
+            "height": 21
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 500,
+          "y": 341.5,
+          "width": 523.4,
+          "height": 44.2
+        }
+      },
+      "start": 88.582,
+      "dur": 16.597,
+      "cues": [
+        {
+          "text": "报道给出的另一项数字，",
+          "start": 88.582,
+          "dur": 2.302
+        },
+        {
+          "text": "是11%的调整后营业利润率。",
+          "start": 90.884,
+          "dur": 2.512
+        },
+        {
+          "text": "关键就在调整后这几个字：",
+          "start": 93.396,
+          "dur": 2.683
+        },
+        {
+          "text": "这个口径剔除了股权激励成本。",
+          "start": 96.079,
+          "dur": 3.131
+        },
+        {
+          "text": "读到利润数字时，",
+          "start": 99.209,
+          "dur": 1.493
+        },
+        {
+          "text": "我会先找清楚哪些成本被放进来，",
+          "start": 100.702,
+          "dur": 2.798
+        },
+        {
+          "text": "哪些又被拿了出去。",
+          "start": 103.5,
+          "dur": 1.679
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "你如果把11%拿去和别的盈利数字比较，先要对齐成本范围。否则，看起来都叫利润率，实际算的却不是同一本账。对于要判断经营表现的人，口径差异和数字高低一样值得放在眼前。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "11%",
+      "label": "剔除股权激励的调整后营业利润率",
+      "id": 8,
+      "tts_text": "你如果把11%拿去和别的盈利数字比较，先要对齐成本范围。否则，看起来都叫利润率，实际算的却不是同一本账。对于要判断经营表现的人，口径差异和数字高低一样值得放在眼前。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_08_overlay.png",
+      "start": 105.179,
+      "dur": 15.521,
+      "cues": [
+        {
+          "text": "你如果把11%拿去和别的盈利数字比较，",
+          "start": 105.179,
+          "dur": 3.423
+        },
+        {
+          "text": "先要对齐成本范围。",
+          "start": 108.602,
+          "dur": 1.812
+        },
+        {
+          "text": "否则，看起来都叫利润率，",
+          "start": 110.414,
+          "dur": 2.469
+        },
+        {
+          "text": "实际算的却不是同一本账。",
+          "start": 112.883,
+          "dur": 2.469
+        },
+        {
+          "text": "对于要判断经营表现的人，",
+          "start": 115.352,
+          "dur": 2.139
+        },
+        {
+          "text": "口径差异和数字高低一样值得放在眼前。",
+          "start": 117.491,
+          "dur": 3.209
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "对做产品的人，这条消息也提供了一种拆账方式：收入增长单独看，算力采购单独看，营业利润再单独看。业务扩张和成本控制有关，但不能用其中一项的好表现，直接代替另一项的计算。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 9,
+      "tts_text": "对做产品的人，这条消息也提供了一种拆账方式：收入增长单独看，算力采购单独看，营业利润再单独看。业务扩张和成本控制有关，但不能用其中一项的好表现，直接代替另一项的计算。",
+      "image": "shot_09.png",
+      "image_kind": "page",
+      "image_h": 1113,
+      "host": "simonwillison.net",
+      "evidence": {
+        "quote": "The phrase \"told investors\" appears four times in this FT article, which reports on Anthropic's day of hosting investors on Wednesday.",
+        "score": 4.32,
+        "lines": [
+          {
+            "x": 590.4,
+            "y": 130.4,
+            "width": 461.5,
+            "height": 21
+          },
+          {
+            "x": 484,
+            "y": 153.6,
+            "width": 498.3,
+            "height": 21
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 484,
+          "y": 130.4,
+          "width": 567.9,
+          "height": 44.2
+        }
+      },
+      "start": 120.7,
+      "dur": 15.507,
+      "cues": [
+        {
+          "text": "对做产品的人，这条消息也提供了一种拆账方式：",
+          "start": 120.7,
+          "dur": 4.217
+        },
+        {
+          "text": "收入增长单独看，算力采购单独看，",
+          "start": 124.917,
+          "dur": 3.067
+        },
+        {
+          "text": "营业利润再单独看。",
+          "start": 127.984,
+          "dur": 1.725
+        },
+        {
+          "text": "业务扩张和成本控制有关，",
+          "start": 129.709,
+          "dur": 2.166
+        },
+        {
+          "text": "但不能用其中一项的好表现，",
+          "start": 131.875,
+          "dur": 2.346
+        },
+        {
+          "text": "直接代替另一项的计算。",
+          "start": 134.221,
+          "dur": 1.986
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "这就是我把利润口径放在收入增速前面的原因。增长回答客户付了多少钱，算力比值回答一项投入对应多少收入，利润口径回答哪些成本已经计算。把这几个问题分开，才能看清增长留下了什么。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "其调整后营业利润率为11%，但这一口径剔除了股权激励成本。",
+      "id": 10,
+      "tts_text": "这就是我把利润口径放在收入增速前面的原因。增长回答客户付了多少钱，算力比值回答一项投入对应多少收入，利润口径回答哪些成本已经计算。把这几个问题分开，才能看清增长留下了什么。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_10_overlay.png",
+      "start": 136.208,
+      "dur": 15.905,
+      "cues": [
+        {
+          "text": "这就是我把利润口径放在收入增速前面的原因。",
+          "start": 136.208,
+          "dur": 4.017
+        },
+        {
+          "text": "增长回答客户付了多少钱，",
+          "start": 140.225,
+          "dur": 2.229
+        },
+        {
+          "text": "算力比值回答一项投入对应多少收入，",
+          "start": 142.454,
+          "dur": 3.158
+        },
+        {
+          "text": "利润口径回答哪些成本已经计算。",
+          "start": 145.612,
+          "dur": 2.787
+        },
+        {
+          "text": "把这几个问题分开，才能看清增长留下了什么。",
+          "start": 148.399,
+          "dur": 3.714
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "Modal宣布收入运行率突破10亿美元。它值得看，因为使用量也在同步扩张。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "算力平台需求扩张",
+      "id": 11,
+      "tts_text": "Modal宣布收入运行率突破10亿美元。它值得看，因为使用量也在同步扩张。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_11_overlay.png",
+      "start": 152.113,
+      "dur": 6.304,
+      "cues": [
+        {
+          "text": "Modal宣布收入运行率突破10亿美元。",
+          "start": 152.113,
+          "dur": 3.113
+        },
+        {
+          "text": "它值得看，因为使用量也在同步扩张。",
+          "start": 155.226,
+          "dur": 3.191
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Modal这次把业务增长和融资放在同一条公告里：年化收入运行率突破10亿美元，同时完成D轮融资。我会先看业务指标，再看融资消息，避免把公司拿到的钱和客户带来的收入混在一起。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 12,
+      "tts_text": "Modal这次把业务增长和融资放在同一条公告里：年化收入运行率突破10亿美元，同时完成D轮融资。我会先看业务指标，再看融资消息，避免把公司拿到的钱和客户带来的收入混在一起。",
+      "image": "shot_12.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 158.416,
+      "dur": 14.947,
+      "cues": [
+        {
+          "text": "Modal这次把业务增长和融资放在同一条公告里：",
+          "start": 158.416,
+          "dur": 4.203
+        },
+        {
+          "text": "年化收入运行率突破10亿美元，",
+          "start": 162.619,
+          "dur": 2.737
+        },
+        {
+          "text": "同时完成D轮融资。",
+          "start": 165.355,
+          "dur": 1.662
+        },
+        {
+          "text": "我会先看业务指标，再看融资消息，",
+          "start": 167.017,
+          "dur": 2.672
+        },
+        {
+          "text": "避免把公司拿到的钱和客户带来的收入混在一起。",
+          "start": 169.689,
+          "dur": 3.674
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "年化收入运行率，可以把它想成按当前收入节奏换算的一年刻度。它强调的是现在的业务速度，不是已经收齐的一整年收入。因此，把它和前面的季度收入放在一起看，要先认清时间口径。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "10亿美元",
+      "label": "年化收入运行率突破",
+      "id": 13,
+      "tts_text": "年化收入运行率，可以把它想成按当前收入节奏换算的一年刻度。它强调的是现在的业务速度，不是已经收齐的一整年收入。因此，把它和前面的季度收入放在一起看，要先认清时间口径。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_13_overlay.png",
+      "start": 173.363,
+      "dur": 16.033,
+      "cues": [
+        {
+          "text": "年化收入运行率，",
+          "start": 173.363,
+          "dur": 1.567
+        },
+        {
+          "text": "可以把它想成按当前收入节奏换算的一年刻度。",
+          "start": 174.93,
+          "dur": 4.112
+        },
+        {
+          "text": "它强调的是现在的业务速度，",
+          "start": 179.042,
+          "dur": 2.562
+        },
+        {
+          "text": "不是已经收齐的一整年收入。",
+          "start": 181.604,
+          "dur": 2.562
+        },
+        {
+          "text": "因此，把它和前面的季度收入放在一起看，",
+          "start": 184.166,
+          "dur": 3.549
+        },
+        {
+          "text": "要先认清时间口径。",
+          "start": 187.715,
+          "dur": 1.681
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "融资这边，Modal宣布完成Accel领投的7.5亿美元D轮融资，估值达到157.5亿美元。这是另一组信息：它描述融资规模和估值，不直接回答业务赚不赚钱，也不替代收入与使用量的变化。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 14,
+      "tts_text": "融资这边，Modal宣布完成Accel领投的7.5亿美元D轮融资，估值达到157.5亿美元。这是另一组信息：它描述融资规模和估值，不直接回答业务赚不赚钱，也不替代收入与使用量的变化。",
+      "image": "shot_14.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 189.396,
+      "dur": 16.373,
+      "cues": [
+        {
+          "text": "融资这边，",
+          "start": 189.396,
+          "dur": 1.075
+        },
+        {
+          "text": "Modal宣布完成Accel领投的7.5亿美元D轮融资，",
+          "start": 190.471,
+          "dur": 4.408
+        },
+        {
+          "text": "估值达到157.5亿美元。",
+          "start": 194.88,
+          "dur": 2.15
+        },
+        {
+          "text": "这是另一组信息：它描述融资规模和估值，",
+          "start": 197.03,
+          "dur": 3.69
+        },
+        {
+          "text": "不直接回答业务赚不赚钱，",
+          "start": 200.72,
+          "dur": 2.33
+        },
+        {
+          "text": "也不替代收入与使用量的变化。",
+          "start": 203.05,
+          "dur": 2.719
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "如果你在跟踪算力平台，我建议把融资和经营放成两列。融资这一列记录资金与估值，经营这一列记录收入与使用情况。这样，你看到大额融资时，仍然会接着问：平台上的实际需求走到了哪里？",
+      "broll": "保留",
+      "story": "s2",
+      "number": "7.5亿美元",
+      "label": "D轮融资规模",
+      "id": 15,
+      "tts_text": "如果你在跟踪算力平台，我建议把融资和经营放成两列。融资这一列记录资金与估值，经营这一列记录收入与使用情况。这样，你看到大额融资时，仍然会接着问：平台上的实际需求走到了哪里？",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_15_overlay.png",
+      "start": 205.77,
+      "dur": 15.938,
+      "cues": [
+        {
+          "text": "如果你在跟踪算力平台，",
+          "start": 205.77,
+          "dur": 2.054
+        },
+        {
+          "text": "我建议把融资和经营放成两列。",
+          "start": 207.824,
+          "dur": 2.615
+        },
+        {
+          "text": "融资这一列记录资金与估值，",
+          "start": 210.439,
+          "dur": 2.536
+        },
+        {
+          "text": "经营这一列记录收入与使用情况。",
+          "start": 212.975,
+          "dur": 2.926
+        },
+        {
+          "text": "这样，你看到大额融资时，仍然会接着问：",
+          "start": 215.901,
+          "dur": 3.343
+        },
+        {
+          "text": "平台上的实际需求走到了哪里？",
+          "start": 219.244,
+          "dur": 2.464
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Modal给出的需求信号是，自C轮融资以来，使用量已经增至三倍，并实现超过15倍的同比增长。这里值得留意的是两种比较基准：一个从上一轮融资算起，另一个和去年同期比较，别把它们当成同一段变化。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 16,
+      "tts_text": "Modal给出的需求信号是，自C轮融资以来，使用量已经增至三倍，并实现超过15倍的同比增长。这里值得留意的是两种比较基准：一个从上一轮融资算起，另一个和去年同期比较，别把它们当成同一段变化。",
+      "image": "shot_16.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 221.707,
+      "dur": 16.497,
+      "cues": [
+        {
+          "text": "Modal给出的需求信号是，自C轮融资以来，",
+          "start": 221.707,
+          "dur": 3.607
+        },
+        {
+          "text": "使用量已经增至三倍，",
+          "start": 225.314,
+          "dur": 1.899
+        },
+        {
+          "text": "并实现超过15倍的同比增长。",
+          "start": 227.213,
+          "dur": 2.468
+        },
+        {
+          "text": "这里值得留意的是两种比较基准：",
+          "start": 229.681,
+          "dur": 2.609
+        },
+        {
+          "text": "一个从上一轮融资算起，另一个和去年同期比较，",
+          "start": 232.29,
+          "dur": 3.827
+        },
+        {
+          "text": "别把它们当成同一段变化。",
+          "start": 236.117,
+          "dur": 2.087
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "比起只看估值，我更关心这组使用量变化，因为它直接指向平台被使用的程度。但使用量和收入仍然应该并排观察：前者描述需求活动，后者描述业务规模，两项指标各有位置，不必互相代替。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "增长速度同样突出：Modal称，自C轮融资以来，使用量已增至三倍，并实现超过15倍的同比增长。",
+      "id": 17,
+      "tts_text": "比起只看估值，我更关心这组使用量变化，因为它直接指向平台被使用的程度。但使用量和收入仍然应该并排观察：前者描述需求活动，后者描述业务规模，两项指标各有位置，不必互相代替。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_17_overlay.png",
+      "start": 238.204,
+      "dur": 16.485,
+      "cues": [
+        {
+          "text": "比起只看估值，我更关心这组使用量变化，",
+          "start": 238.204,
+          "dur": 3.569
+        },
+        {
+          "text": "因为它直接指向平台被使用的程度。",
+          "start": 241.773,
+          "dur": 3.005
+        },
+        {
+          "text": "但使用量和收入仍然应该并排观察：",
+          "start": 244.779,
+          "dur": 3.171
+        },
+        {
+          "text": "前者描述需求活动，后者描述业务规模，",
+          "start": 247.95,
+          "dur": 3.568
+        },
+        {
+          "text": "两项指标各有位置，不必互相代替。",
+          "start": 251.518,
+          "dur": 3.171
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "对使用算力服务的团队，这条消息的意义是，需求扩张正在平台层面显现。你做预算时，也可以沿用刚才的拆账思路：自己的使用量如何变化，相关支出如何变化，再看产品收入能否跟上。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 18,
+      "tts_text": "对使用算力服务的团队，这条消息的意义是，需求扩张正在平台层面显现。你做预算时，也可以沿用刚才的拆账思路：自己的使用量如何变化，相关支出如何变化，再看产品收入能否跟上。",
+      "image": "shot_18.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 254.689,
+      "dur": 15.21,
+      "cues": [
+        {
+          "text": "对使用算力服务的团队，这条消息的意义是，",
+          "start": 254.689,
+          "dur": 3.81
+        },
+        {
+          "text": "需求扩张正在平台层面显现。",
+          "start": 258.499,
+          "dur": 2.476
+        },
+        {
+          "text": "你做预算时，也可以沿用刚才的拆账思路：",
+          "start": 260.975,
+          "dur": 3.391
+        },
+        {
+          "text": "自己的使用量如何变化，相关支出如何变化，",
+          "start": 264.366,
+          "dur": 3.57
+        },
+        {
+          "text": "再看产品收入能否跟上。",
+          "start": 267.936,
+          "dur": 1.963
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "把这条和Anthropic放在一起，重点就更清楚了：模型公司和算力平台都在扩张，但规模、融资和利润不是同一张成绩单。接下来还要往成本端走，看看同样一份算力，跑不同模型究竟差多少。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "157.5亿美元",
+      "label": "本轮融资估值",
+      "id": 19,
+      "tts_text": "把这条和Anthropic放在一起，重点就更清楚了：模型公司和算力平台都在扩张，但规模、融资和利润不是同一张成绩单。接下来还要往成本端走，看看同样一份算力，跑不同模型究竟差多少。",
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_19_overlay.png",
+      "start": 269.899,
+      "dur": 15.391,
+      "cues": [
+        {
+          "text": "把这条和Anthropic放在一起，重点就更清楚了：",
+          "start": 269.899,
+          "dur": 3.981
+        },
+        {
+          "text": "模型公司和算力平台都在扩张，但规模、",
+          "start": 273.88,
+          "dur": 3.333
+        },
+        {
+          "text": "融资和利润不是同一张成绩单。",
+          "start": 277.213,
+          "dur": 2.592
+        },
+        {
+          "text": "接下来还要往成本端走，看看同样一份算力，",
+          "start": 279.806,
+          "dur": 3.538
+        },
+        {
+          "text": "跑不同模型究竟差多少。",
+          "start": 283.344,
+          "dur": 1.946
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "AA实测不同硬件的推理能效。同一款硬件换个模型，领先就可能变成落后。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "换个模型硬件就翻盘",
+      "id": 20,
+      "tts_text": "A A实测不同硬件的推理能效。同一款硬件换个模型，领先就可能变成落后。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_20.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_20_overlay.png",
+      "start": 285.29,
+      "dur": 5.777,
+      "cues": [
+        {
+          "text": "AA实测不同硬件的推理能效。",
+          "start": 285.29,
+          "dur": 2.797
+        },
+        {
+          "text": "同一款硬件换个模型，领先就可能变成落后。",
+          "start": 288.087,
+          "dur": 2.98
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "AA这次使用AA-AgentPerf，回放智能体编程会话来测试英伟达与AMD硬件。你可以把它理解成让不同设备重跑一段工作过程，而不是只看硬件名字，再比较它们在这段工作里的表现。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 21,
+      "tts_text": "A A这次使用A A-AgentPerf，回放智能体编程会话来测试英伟达与A M D硬件。你可以把它理解成让不同设备重跑一段工作过程，而不是只看硬件名字，再比较它们在这段工作里的表现。",
+      "image": "shot_21.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 291.067,
+      "dur": 13.753,
+      "cues": [
+        {
+          "text": "AA这次使用AA-AgentPerf，",
+          "start": 291.067,
+          "dur": 2.285
+        },
+        {
+          "text": "回放智能体编程会话来测试英伟达与AMD硬件。",
+          "start": 293.352,
+          "dur": 4.072
+        },
+        {
+          "text": "你可以把它理解成让不同设备重跑一段工作过程，",
+          "start": 297.424,
+          "dur": 3.462
+        },
+        {
+          "text": "而不是只看硬件名字，",
+          "start": 300.886,
+          "dur": 1.574
+        },
+        {
+          "text": "再比较它们在这段工作里的表现。",
+          "start": 302.46,
+          "dur": 2.36
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "在运行DeepSeek V4.1 Flash、每用户100 token/s的条件下，GB300每兆瓦吞吐量最高达到2.61亿token/s。这里的每兆瓦很重要：比较的不只是输出快慢，还把功率这一层约束放进了分母。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "2.61亿token/s",
+      "label": "GB300每兆瓦最高吞吐量",
+      "id": 22,
+      "tts_text": "在运行DeepSeek V4.1 Flash、每用户100 token/s的条件下，G B300每兆瓦吞吐量最高达到2.61亿token/s。这里的每兆瓦很重要：比较的不只是输出快慢，还把功率这一层约束放进了分母。",
+      "image": "shot_22.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_22_overlay.png",
+      "start": 304.821,
+      "dur": 17.665,
+      "cues": [
+        {
+          "text": "在运行DeepSeek V4.1 Flash、",
+          "start": 304.821,
+          "dur": 2.872
+        },
+        {
+          "text": "每用户100 token/s的条件下，",
+          "start": 307.693,
+          "dur": 2.992
+        },
+        {
+          "text": "GB300每兆瓦吞吐量最高达到2.61亿token/s。",
+          "start": 310.685,
+          "dur": 4.547
+        },
+        {
+          "text": "这里的每兆瓦很重要：比较的不只是输出快慢，",
+          "start": 315.232,
+          "dur": 4.231
+        },
+        {
+          "text": "还把功率这一层约束放进了分母。",
+          "start": 319.464,
+          "dur": 3.023
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "另一组结果更值得做采购的人停下来：运行V4 Pro时，MI355X领先B200约15%到40%。如果你只看这组数字，很容易把它记成一条硬件排名，但下一组测试马上改变了这个顺序。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 23,
+      "tts_text": "另一组结果更值得做采购的人停下来：运行V4 Pro时，M I355X领先B200约15%到40%。如果你只看这组数字，很容易把它记成一条硬件排名，但下一组测试马上改变了这个顺序。",
+      "image": "shot_23.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 322.485,
+      "dur": 16.447,
+      "cues": [
+        {
+          "text": "另一组结果更值得做采购的人停下来：",
+          "start": 322.485,
+          "dur": 4.508
+        },
+        {
+          "text": "运行V4 Pro时，MI355X领先B200约15%到40%。",
+          "start": 326.993,
+          "dur": 4.906
+        },
+        {
+          "text": "如果你只看这组数字，",
+          "start": 331.899,
+          "dur": 1.758
+        },
+        {
+          "text": "很容易把它记成一条硬件排名，",
+          "start": 333.657,
+          "dur": 2.462
+        },
+        {
+          "text": "但下一组测试马上改变了这个顺序。",
+          "start": 336.119,
+          "dur": 2.813
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "换成Kimi K3，MI355X每兆瓦吞吐量约800万token/s，而B200是2400万。前面领先的硬件，在这里变成对方的三分之一。真正值得记住的不是某个赢家，而是模型一换，比较结果也跟着变。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "800万token/s",
+      "label": "MI355X运行Kimi K3的每兆瓦吞吐量",
+      "id": 24,
+      "tts_text": "换成Kimi K3，M I355X每兆瓦吞吐量约800万token/s，而B200是2400万。前面领先的硬件，在这里变成对方的三分之一。真正值得记住的不是某个赢家，而是模型一换，比较结果也跟着变。",
+      "image": "shot_24.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_24_overlay.png",
+      "start": 338.933,
+      "dur": 17.597,
+      "cues": [
+        {
+          "text": "换成Kimi K3，",
+          "start": 338.933,
+          "dur": 1.701
+        },
+        {
+          "text": "MI355X每兆瓦吞吐量约800万token/s，",
+          "start": 340.634,
+          "dur": 4.679
+        },
+        {
+          "text": "而B200是2400万。",
+          "start": 345.313,
+          "dur": 2.269
+        },
+        {
+          "text": "前面领先的硬件，在这里变成对方的三分之一。",
+          "start": 347.582,
+          "dur": 3.739
+        },
+        {
+          "text": "真正值得记住的不是某个赢家，而是模型一换，",
+          "start": 351.321,
+          "dur": 3.646
+        },
+        {
+          "text": "比较结果也跟着变。",
+          "start": 354.967,
+          "dur": 1.563
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这会直接改变选型的起点。你不是先问哪张卡在所有场景里最好，再把业务塞进去；而是先明确实际要跑哪个模型、承担什么负载，然后去找对应条件下的测试，避免拿别的任务成绩替自己做决定。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 25,
+      "tts_text": "这会直接改变选型的起点。你不是先问哪张卡在所有场景里最好，再把业务塞进去；而是先明确实际要跑哪个模型、承担什么负载，然后去找对应条件下的测试，避免拿别的任务成绩替自己做决定。",
+      "image": "shot_25.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 356.53,
+      "dur": 15.691,
+      "cues": [
+        {
+          "text": "这会直接改变选型的起点。",
+          "start": 356.53,
+          "dur": 2.445
+        },
+        {
+          "text": "你不是先问哪张卡在所有场景里最好，",
+          "start": 358.975,
+          "dur": 3.046
+        },
+        {
+          "text": "再把业务塞进去；",
+          "start": 362.021,
+          "dur": 1.433
+        },
+        {
+          "text": "而是先明确实际要跑哪个模型、承担什么负载，",
+          "start": 363.454,
+          "dur": 3.682
+        },
+        {
+          "text": "然后去找对应条件下的测试，",
+          "start": 367.136,
+          "dur": 2.279
+        },
+        {
+          "text": "避免拿别的任务成绩替自己做决定。",
+          "start": 369.416,
+          "dur": 2.805
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "硬件和模型更像一组需要匹配的组合，而不是各自独立的排行榜。对研究团队，测试时要把模型条件写清楚；对产品团队，评估时要尽量贴近自己的工作负载。离开这些条件，数字就容易失去方向。",
+      "broll": "概念画面",
+      "visual_prompt": "黑白几何模块切换组合，光流随连接方式改变速度，无文字与标识",
+      "story": "s3",
+      "id": 26,
+      "tts_text": "硬件和模型更像一组需要匹配的组合，而不是各自独立的排行榜。对研究团队，测试时要把模型条件写清楚；对产品团队，评估时要尽量贴近自己的工作负载。离开这些条件，数字就容易失去方向。",
+      "image": "shot_26.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 372.221,
+      "dur": 14.983,
+      "cues": [
+        {
+          "text": "硬件和模型更像一组需要匹配的组合，",
+          "start": 372.221,
+          "dur": 2.786
+        },
+        {
+          "text": "而不是各自独立的排行榜。",
+          "start": 375.007,
+          "dur": 1.967
+        },
+        {
+          "text": "对研究团队，测试时要把模型条件写清楚；",
+          "start": 376.974,
+          "dur": 3.263
+        },
+        {
+          "text": "对产品团队，评估时要尽量贴近自己的工作负载。",
+          "start": 380.237,
+          "dur": 3.835
+        },
+        {
+          "text": "离开这些条件，数字就容易失去方向。",
+          "start": 384.072,
+          "dur": 3.132
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "每用户输出速度这个条件也值得保留在画面上。总吞吐量和单个用户拿到结果的速度，是你同时需要关心的两个问题。做服务时，既要看系统能承接多少工作，也要看用户实际得到怎样的响应。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 27,
+      "tts_text": "每用户输出速度这个条件也值得保留在画面上。总吞吐量和单个用户拿到结果的速度，是你同时需要关心的两个问题。做服务时，既要看系统能承接多少工作，也要看用户实际得到怎样的响应。",
+      "image": "shot_27.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 387.204,
+      "dur": 13.979,
+      "cues": [
+        {
+          "text": "每用户输出速度这个条件也值得保留在画面上。",
+          "start": 387.204,
+          "dur": 3.27
+        },
+        {
+          "text": "总吞吐量和单个用户拿到结果的速度，",
+          "start": 390.474,
+          "dur": 2.869
+        },
+        {
+          "text": "是你同时需要关心的两个问题。",
+          "start": 393.343,
+          "dur": 2.363
+        },
+        {
+          "text": "做服务时，既要看系统能承接多少工作，",
+          "start": 395.706,
+          "dur": 2.987
+        },
+        {
+          "text": "也要看用户实际得到怎样的响应。",
+          "start": 398.693,
+          "dur": 2.49
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "回到今天的算力账，成本端并不存在脱离模型的硬件赢家。收入能不能覆盖投入，一头连着业务，另一头连着实际部署。你采用哪种模型、搭配哪种硬件，都应该在同一套工作条件下重新核算。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "2400万",
+      "label": "B200运行Kimi K3的每兆瓦token/s",
+      "id": 28,
+      "tts_text": "回到今天的算力账，成本端并不存在脱离模型的硬件赢家。收入能不能覆盖投入，一头连着业务，另一头连着实际部署。你采用哪种模型、搭配哪种硬件，都应该在同一套工作条件下重新核算。",
+      "image": "shot_28.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_28_overlay.png",
+      "start": 401.183,
+      "dur": 14.559,
+      "cues": [
+        {
+          "text": "回到今天的算力账，",
+          "start": 401.183,
+          "dur": 1.619
+        },
+        {
+          "text": "成本端并不存在脱离模型的硬件赢家。",
+          "start": 402.802,
+          "dur": 3.059
+        },
+        {
+          "text": "收入能不能覆盖投入，一头连着业务，",
+          "start": 405.861,
+          "dur": 2.816
+        },
+        {
+          "text": "另一头连着实际部署。",
+          "start": 408.677,
+          "dur": 1.657
+        },
+        {
+          "text": "你采用哪种模型、搭配哪种硬件，",
+          "start": 410.334,
+          "dur": 2.535
+        },
+        {
+          "text": "都应该在同一套工作条件下重新核算。",
+          "start": 412.869,
+          "dur": 2.873
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "英伟达发布两款不同方向的模型。一个看网页和文档，一个把运行条件落到内存上。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "文档理解与端侧部署",
+      "id": 29,
+      "tts_text": "英伟达发布两款不同方向的模型。一个看网页和文档，一个把运行条件落到内存上。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_29.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_29_overlay.png",
+      "start": 415.743,
+      "dur": 5.806,
+      "cues": [
+        {
+          "text": "英伟达发布两款不同方向的模型。",
+          "start": 415.743,
+          "dur": 2.301
+        },
+        {
+          "text": "一个看网页和文档，一个把运行条件落到内存上。",
+          "start": 418.043,
+          "dur": 3.506
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "先看Nemotron 3.5 Super VL，它有1200亿参数，面向网页和PDF里的文字与图表。对做文档产品的人，重点不只是模型有多大，而是你要处理的内容，是否正好落在它面向的任务范围内。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 30,
+      "tts_text": "先看Nemotron 3.5 Super V L，它有1200亿参数，面向网页和P D F里的文字与图表。对做文档产品的人，重点不只是模型有多大，而是你要处理的内容，是否正好落在它面向的任务范围内。",
+      "image": "shot_30.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "NVIDIA today released Nemotron 3.5 Super VL, an open 120-billion-parameter model that delivers the fastest task completion and highest accuracy for specialized always-on agents.",
+        "score": 34.97,
+        "lines": [
+          {
+            "x": 309,
+            "y": 1150.4,
+            "width": 928,
+            "height": 23
+          },
+          {
+            "x": 309,
+            "y": 1175.4,
+            "width": 370,
+            "height": 23
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 309,
+          "y": 1150.4,
+          "width": 928,
+          "height": 48.0
+        }
+      },
+      "start": 421.549,
+      "dur": 14.615,
+      "cues": [
+        {
+          "text": "先看Nemotron 3.5 Super VL，它有1200亿参数，",
+          "start": 421.549,
+          "dur": 3.766
+        },
+        {
+          "text": "面向网页和PDF里的文字与图表。",
+          "start": 425.315,
+          "dur": 2.8
+        },
+        {
+          "text": "对做文档产品的人，重点不只是模型有多大，",
+          "start": 428.115,
+          "dur": 3.5
+        },
+        {
+          "text": "而是你要处理的内容，",
+          "start": 431.615,
+          "dur": 1.75
+        },
+        {
+          "text": "是否正好落在它面向的任务范围内。",
+          "start": 433.364,
+          "dur": 2.8
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "参数量可以先理解成模型内部可调节部分的规模，但它不是任务适配的替代品。你要做网页或文档理解，就应围绕文字与图表来设计验证，而不是只凭这个数字，判断模型能否进入自己的工作流。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "1200亿",
+      "label": "Super VL参数规模",
+      "id": 31,
+      "tts_text": "参数量可以先理解成模型内部可调节部分的规模，但它不是任务适配的替代品。你要做网页或文档理解，就应围绕文字与图表来设计验证，而不是只凭这个数字，判断模型能否进入自己的工作流。",
+      "image": "shot_31.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_31_overlay.png",
+      "start": 436.164,
+      "dur": 16.373,
+      "cues": [
+        {
+          "text": "参数量可以先理解成模型内部可调节部分的规模，",
+          "start": 436.164,
+          "dur": 4.385
+        },
+        {
+          "text": "但它不是任务适配的替代品。",
+          "start": 440.549,
+          "dur": 2.591
+        },
+        {
+          "text": "你要做网页或文档理解，",
+          "start": 443.14,
+          "dur": 2.027
+        },
+        {
+          "text": "就应围绕文字与图表来设计验证，",
+          "start": 445.167,
+          "dur": 2.764
+        },
+        {
+          "text": "而不是只凭这个数字，",
+          "start": 447.931,
+          "dur": 1.843
+        },
+        {
+          "text": "判断模型能否进入自己的工作流。",
+          "start": 449.773,
+          "dur": 2.764
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这次开放的还不只是权重，也包括数据集和训练配方，并支持企业自行后训练。后训练可以理解成在已有模型基础上继续训练。对企业团队，这意味着选型之后，还可以沿着自己的任务继续调整模型。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 32,
+      "tts_text": "这次开放的还不只是权重，也包括数据集和训练配方，并支持企业自行后训练。后训练可以理解成在已有模型基础上继续训练。对企业团队，这意味着选型之后，还可以沿着自己的任务继续调整模型。",
+      "image": "shot_32.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "Bolt 74B-A9B 24GB is designed to run everyday agentic tasks locally on NVIDIA RTX/DGX Spark, using a native 2-bit quantization to fit in 24GB of memory and run alongside other applications.",
+        "score": 15.15,
+        "lines": [
+          {
+            "x": 309,
+            "y": 2911.3,
+            "width": 959,
+            "height": 23
+          },
+          {
+            "x": 309,
+            "y": 2936.4,
+            "width": 415,
+            "height": 23
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 309,
+          "y": 2911.3,
+          "width": 959,
+          "height": 48.1
+        }
+      },
+      "start": 452.537,
+      "dur": 16.213,
+      "cues": [
+        {
+          "text": "这次开放的还不只是权重，",
+          "start": 452.537,
+          "dur": 2.367
+        },
+        {
+          "text": "也包括数据集和训练配方，",
+          "start": 454.904,
+          "dur": 2.367
+        },
+        {
+          "text": "并支持企业自行后训练。",
+          "start": 457.27,
+          "dur": 2.17
+        },
+        {
+          "text": "后训练可以理解成在已有模型基础上继续训练。",
+          "start": 459.44,
+          "dur": 3.386
+        },
+        {
+          "text": "对企业团队，这意味着选型之后，",
+          "start": 462.825,
+          "dur": 2.777
+        },
+        {
+          "text": "还可以沿着自己的任务继续调整模型。",
+          "start": 465.602,
+          "dur": 3.148
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "我会把这一部分看成工作流适配的问题：先确定要读懂什么，再决定是否需要继续训练。开放权重、数据和配方，提供了不同层面的调整入口；真正做产品时，仍要围绕自己的文档任务逐项验证。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色空间中白色图形分层展开，细光连接各层节点，无文字与标识",
+      "story": "s4",
+      "quote": "Super VL 可识别网页、PDF中的文字与图表，并开放权重、数据集和训练配方，支持企业自行后训练。",
+      "id": 33,
+      "tts_text": "我会把这一部分看成工作流适配的问题：先确定要读懂什么，再决定是否需要继续训练。开放权重、数据和配方，提供了不同层面的调整入口；真正做产品时，仍要围绕自己的文档任务逐项验证。",
+      "image": "shot_33.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_33_overlay.png",
+      "start": 468.75,
+      "dur": 16.509,
+      "cues": [
+        {
+          "text": "我会把这一部分看成工作流适配的问题：",
+          "start": 468.75,
+          "dur": 3.403
+        },
+        {
+          "text": "先确定要读懂什么，再决定是否需要继续训练。",
+          "start": 472.153,
+          "dur": 3.971
+        },
+        {
+          "text": "开放权重、数据和配方，",
+          "start": 476.124,
+          "dur": 2.202
+        },
+        {
+          "text": "提供了不同层面的调整入口；",
+          "start": 478.326,
+          "dur": 2.602
+        },
+        {
+          "text": "真正做产品时，",
+          "start": 480.928,
+          "dur": 1.318
+        },
+        {
+          "text": "仍要围绕自己的文档任务逐项验证。",
+          "start": 482.246,
+          "dur": 3.013
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "再看端侧模型Bolt 74B-A9B。它采用原生2比特量化，可以在24GB内存运行。量化就像用更紧凑的刻度保存模型数值；这条消息把部署问题具体落到了内存条件，而不只是停在模型名称上。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 34,
+      "tts_text": "再看端侧模型Bolt 74B-A9B。它采用原生2比特量化，可以在24G B内存运行。量化就像用更紧凑的刻度保存模型数值；这条消息把部署问题具体落到了内存条件，而不只是停在模型名称上。",
+      "image": "shot_34.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "Joining it are two new edge models: Nemotron 3.5 Bolt 74B-A9B 24GB, optimized to balance intelligence and speed per GB for local agentic workloads, and Nemotron 3.5 Bolt E4B 4GB, optimized for intelligence per GB for fast conversational agents.",
+        "score": 34.36,
+        "lines": [
+          {
+            "x": 309,
+            "y": 1275.5,
+            "width": 937,
+            "height": 23
+          },
+          {
+            "x": 309,
+            "y": 1300.5,
+            "width": 833,
+            "height": 23
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 309,
+          "y": 1275.5,
+          "width": 937,
+          "height": 48.0
+        }
+      },
+      "start": 485.259,
+      "dur": 15.338,
+      "cues": [
+        {
+          "text": "再看端侧模型Bolt 74B-A9B。",
+          "start": 485.259,
+          "dur": 3.206
+        },
+        {
+          "text": "它采用原生2比特量化，可以在24GB内存运行。",
+          "start": 488.465,
+          "dur": 3.864
+        },
+        {
+          "text": "量化就像用更紧凑的刻度保存模型数值；",
+          "start": 492.329,
+          "dur": 3.521
+        },
+        {
+          "text": "这条消息把部署问题具体落到了内存条件，",
+          "start": 495.85,
+          "dur": 2.909
+        },
+        {
+          "text": "而不只是停在模型名称上。",
+          "start": 498.759,
+          "dur": 1.838
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "如果你负责部署，24GB是可以拿来对照设备条件的信息。它和前面的文档理解能力属于两条不同的选型线：一条看任务是否合适，一条看资源是否允许。做决定时，这两张清单需要分别核对。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "24GB",
+      "label": "Bolt运行内存条件",
+      "id": 35,
+      "tts_text": "如果你负责部署，24G B是可以拿来对照设备条件的信息。它和前面的文档理解能力属于两条不同的选型线：一条看任务是否合适，一条看资源是否允许。做决定时，这两张清单需要分别核对。",
+      "image": "shot_35.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_35_overlay.png",
+      "start": 500.597,
+      "dur": 14.405,
+      "cues": [
+        {
+          "text": "如果你负责部署，",
+          "start": 500.597,
+          "dur": 1.431
+        },
+        {
+          "text": "24GB是可以拿来对照设备条件的信息。",
+          "start": 502.028,
+          "dur": 3.04
+        },
+        {
+          "text": "它和前面的文档理解能力属于两条不同的选型线：",
+          "start": 505.068,
+          "dur": 3.612
+        },
+        {
+          "text": "一条看任务是否合适，一条看资源是否允许。",
+          "start": 508.68,
+          "dur": 3.283
+        },
+        {
+          "text": "做决定时，这两张清单需要分别核对。",
+          "start": 511.963,
+          "dur": 3.039
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Super VL和Bolt这两款都已经可用，4GB版Bolt E4B则计划在10月23日推出。这里可以把当前选型和后续观察分开：已经可用的模型围绕实际任务验证，计划中的版本则留到推出后再看部署表现。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 36,
+      "tts_text": "Super V L和Bolt这两款都已经可用，4G B版Bolt E4B则计划在10月23日推出。这里可以把当前选型和后续观察分开：已经可用的模型围绕实际任务验证，计划中的版本则留到推出后再看部署表现。",
+      "image": "shot_36.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "Super VL and Bolt 74B-A9B are available now, with Bolt E4B coming Oct.",
+        "score": 6.52,
+        "lines": [
+          {
+            "x": 309,
+            "y": 1290.6,
+            "width": 520,
+            "height": 23
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 309,
+          "y": 1290.6,
+          "width": 520,
+          "height": 23.0
+        }
+      },
+      "start": 515.002,
+      "dur": 17.014,
+      "cues": [
+        {
+          "text": "Super VL和Bolt这两款都已经可用，",
+          "start": 515.002,
+          "dur": 3.765
+        },
+        {
+          "text": "4GB版Bolt E4B则计划在10月23日推出。",
+          "start": 518.767,
+          "dur": 4.13
+        },
+        {
+          "text": "这里可以把当前选型和后续观察分开：",
+          "start": 522.897,
+          "dur": 2.981
+        },
+        {
+          "text": "已经可用的模型围绕实际任务验证，",
+          "start": 525.878,
+          "dur": 2.806
+        },
+        {
+          "text": "计划中的版本则留到推出后再看部署表现。",
+          "start": 528.684,
+          "dur": 3.332
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "这条消息和前面的硬件测试，其实指向同一个选择方法：先把任务与资源条件写清楚。模型规模、内存要求、文档能力各回答一个问题。你要找的不是数字最大的名字，而是能放进自己系统的组合。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "4GB",
+      "label": "计划推出的Bolt E4B版本",
+      "id": 37,
+      "tts_text": "这条消息和前面的硬件测试，其实指向同一个选择方法：先把任务与资源条件写清楚。模型规模、内存要求、文档能力各回答一个问题。你要找的不是数字最大的名字，而是能放进自己系统的组合。",
+      "image": "shot_37.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_37_overlay.png",
+      "start": 532.015,
+      "dur": 14.511,
+      "cues": [
+        {
+          "text": "这条消息和前面的硬件测试，",
+          "start": 532.015,
+          "dur": 2.241
+        },
+        {
+          "text": "其实指向同一个选择方法：",
+          "start": 534.256,
+          "dur": 2.069
+        },
+        {
+          "text": "先把任务与资源条件写清楚。",
+          "start": 536.325,
+          "dur": 2.241
+        },
+        {
+          "text": "模型规模、内存要求、文档能力各回答一个问题。",
+          "start": 538.566,
+          "dur": 3.438
+        },
+        {
+          "text": "你要找的不是数字最大的名字，",
+          "start": 542.005,
+          "dur": 2.344
+        },
+        {
+          "text": "而是能放进自己系统的组合。",
+          "start": 544.349,
+          "dur": 2.177
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "AA把语言模型接上真实机械臂。任务能不能做成之外，耗时和成本也有了对照。",
+      "broll": "保留",
+      "story": "s5",
+      "label": "机械臂任务之外的账",
+      "id": 38,
+      "tts_text": "A A把语言模型接上真实机械臂。任务能不能做成之外，耗时和成本也有了对照。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_38.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_38_overlay.png",
+      "start": 546.526,
+      "dur": 5.84,
+      "cues": [
+        {
+          "text": "AA把语言模型接上真实机械臂。",
+          "start": 546.526,
+          "dur": 2.577
+        },
+        {
+          "text": "任务能不能做成之外，耗时和成本也有了对照。",
+          "start": 549.103,
+          "dur": 3.263
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Artificial Analysis推出AA-Robotics v0.1研究预览，评估前沿语言模型在物理世界中的理解、规划和行动能力。这次模型面对的不再只是文字回答，而是需要通过真实设备，把行动落实出来。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 39,
+      "tts_text": "Artificial Analysis推出A A-Robotics v0.1研究预览，评估前沿语言模型在物理世界中的理解、规划和行动能力。这次模型面对的不再只是文字回答，而是需要通过真实设备，把行动落实出来。",
+      "image": "shot_39.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 552.366,
+      "dur": 14.572,
+      "cues": [
+        {
+          "text": "Artificial Analysis推出AA-Robotics v0.1研究预览，",
+          "start": 552.366,
+          "dur": 4.042
+        },
+        {
+          "text": "评估前沿语言模型在物理世界中的理解、",
+          "start": 556.408,
+          "dur": 3.234
+        },
+        {
+          "text": "规划和行动能力。",
+          "start": 559.642,
+          "dur": 1.437
+        },
+        {
+          "text": "这次模型面对的不再只是文字回答，",
+          "start": 561.079,
+          "dur": 2.678
+        },
+        {
+          "text": "而是需要通过真实设备，把行动落实出来。",
+          "start": 563.757,
+          "dur": 3.181
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "评测使用四台摄像头，模型通过HTTP控制六轴机械臂。HTTP在这里可以理解成传递操作指令的通道。画面输入、规划和设备动作被连在一起，最后要观察的是模型在物理环境里做出了什么。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "四台摄像头",
+      "label": "机械臂评测的视觉输入",
+      "id": 40,
+      "tts_text": "评测使用四台摄像头，模型通过H T T P控制六轴机械臂。H T T P在这里可以理解成传递操作指令的通道。画面输入、规划和设备动作被连在一起，最后要观察的是模型在物理环境里做出了什么。",
+      "image": "shot_40.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_40_overlay.png",
+      "start": 566.938,
+      "dur": 14.987,
+      "cues": [
+        {
+          "text": "评测使用四台摄像头，",
+          "start": 566.938,
+          "dur": 1.998
+        },
+        {
+          "text": "模型通过HTTP控制六轴机械臂。",
+          "start": 568.936,
+          "dur": 2.798
+        },
+        {
+          "text": "HTTP在这里可以理解成传递操作指令的通道。",
+          "start": 571.735,
+          "dur": 3.654
+        },
+        {
+          "text": "画面输入、规划和设备动作被连在一起，",
+          "start": 575.389,
+          "dur": 3.017
+        },
+        {
+          "text": "最后要观察的是模型在物理环境里做出了什么。",
+          "start": 578.406,
+          "dur": 3.519
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "成绩方面，GPT-6 Astra得到69分，GPT-6.1 Sol得到65分。这些分数呈现了参测模型的任务表现，但今天更值得往下读的是效率对照：当模型真正动手，完成任务只是评价中的一部分。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 41,
+      "tts_text": "成绩方面，G P T-6 Astra得到69分，G P T-6.1 Sol得到65分。这些分数呈现了参测模型的任务表现，但今天更值得往下读的是效率对照：当模型真正动手，完成任务只是评价中的一部分。",
+      "image": "shot_41.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 581.924,
+      "dur": 16.345,
+      "cues": [
+        {
+          "text": "成绩方面，GPT-6 Astra得到69分，",
+          "start": 581.924,
+          "dur": 3.914
+        },
+        {
+          "text": "GPT-6.1 Sol得到65分。",
+          "start": 585.838,
+          "dur": 2.429
+        },
+        {
+          "text": "这些分数呈现了参测模型的任务表现，",
+          "start": 588.267,
+          "dur": 3.092
+        },
+        {
+          "text": "但今天更值得往下读的是效率对照：",
+          "start": 591.359,
+          "dur": 2.91
+        },
+        {
+          "text": "当模型真正动手，完成任务只是评价中的一部分。",
+          "start": 594.268,
+          "dur": 4.001
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "参测模型整体仍比人类慢约100倍。对准备把智能体接入设备的人，这个差距意味着验收不能只看最后有没有做成，还要把从开始到完成的耗时放进来。过程所花的时间，本身就是产品表现。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "100倍",
+      "label": "参测模型整体比人类慢约",
+      "id": 42,
+      "tts_text": "参测模型整体仍比人类慢约100倍。对准备把智能体接入设备的人，这个差距意味着验收不能只看最后有没有做成，还要把从开始到完成的耗时放进来。过程所花的时间，本身就是产品表现。",
+      "image": "shot_42.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_42_overlay.png",
+      "start": 598.269,
+      "dur": 15.924,
+      "cues": [
+        {
+          "text": "参测模型整体仍比人类慢约100倍。",
+          "start": 598.269,
+          "dur": 3.44
+        },
+        {
+          "text": "对准备把智能体接入设备的人，",
+          "start": 601.71,
+          "dur": 2.498
+        },
+        {
+          "text": "这个差距意味着验收不能只看最后有没有做成，",
+          "start": 604.208,
+          "dur": 3.747
+        },
+        {
+          "text": "还要把从开始到完成的耗时放进来。",
+          "start": 607.954,
+          "dur": 2.855
+        },
+        {
+          "text": "过程所花的时间，本身就是产品表现。",
+          "start": 610.809,
+          "dur": 3.384
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "另一个差距是成本：参测模型整体比人类贵约10倍。耗时和成本需要分别记录，因为速度回答任务多久结束，成本回答完成它付出了多少。只保留任务分数，会把这两项重要的代价藏在后面。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 43,
+      "tts_text": "另一个差距是成本：参测模型整体比人类贵约10倍。耗时和成本需要分别记录，因为速度回答任务多久结束，成本回答完成它付出了多少。只保留任务分数，会把这两项重要的代价藏在后面。",
+      "image": "shot_43.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 614.193,
+      "dur": 14.953,
+      "cues": [
+        {
+          "text": "另一个差距是成本：",
+          "start": 614.193,
+          "dur": 1.769
+        },
+        {
+          "text": "参测模型整体比人类贵约10倍。",
+          "start": 615.962,
+          "dur": 2.752
+        },
+        {
+          "text": "耗时和成本需要分别记录，",
+          "start": 618.714,
+          "dur": 2.031
+        },
+        {
+          "text": "因为速度回答任务多久结束，",
+          "start": 620.745,
+          "dur": 2.2
+        },
+        {
+          "text": "成本回答完成它付出了多少。",
+          "start": 622.946,
+          "dur": 2.2
+        },
+        {
+          "text": "只保留任务分数，",
+          "start": 625.146,
+          "dur": 1.391
+        },
+        {
+          "text": "会把这两项重要的代价藏在后面。",
+          "start": 626.537,
+          "dur": 2.609
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "我会把智能体的验收拆成几道门：能理解任务，能规划动作，能完成操作，还要达到可用的时间和成本要求。前面的能力让系统有机会行动，后面的效率才决定它能否适合具体的使用安排。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底白色光点依次穿过数道窄门，末端亮起微弱冷光，无文字",
+      "story": "s5",
+      "quote": "但参测模型整体比人类慢约100倍、贵约10倍。",
+      "id": 44,
+      "tts_text": "我会把智能体的验收拆成几道门：能理解任务，能规划动作，能完成操作，还要达到可用的时间和成本要求。前面的能力让系统有机会行动，后面的效率才决定它能否适合具体的使用安排。",
+      "image": "shot_44.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_44_overlay.png",
+      "start": 629.146,
+      "dur": 15.059,
+      "cues": [
+        {
+          "text": "我会把智能体的验收拆成几道门：能理解任务，",
+          "start": 629.146,
+          "dur": 3.928
+        },
+        {
+          "text": "能规划动作，能完成操作，",
+          "start": 633.074,
+          "dur": 2.245
+        },
+        {
+          "text": "还要达到可用的时间和成本要求。",
+          "start": 635.318,
+          "dur": 2.806
+        },
+        {
+          "text": "前面的能力让系统有机会行动，",
+          "start": 638.124,
+          "dur": 2.432
+        },
+        {
+          "text": "后面的效率才决定它能否适合具体的使用安排。",
+          "start": 640.556,
+          "dur": 3.649
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "对研究团队，真实设备上的结果把评价从回答质量推进到了行动结果。对产品团队，还可以再向前一步，把任务成绩、完成时间和成本并排放进验收表。这样，能力进步和效率差距都能被持续看见。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 45,
+      "tts_text": "对研究团队，真实设备上的结果把评价从回答质量推进到了行动结果。对产品团队，还可以再向前一步，把任务成绩、完成时间和成本并排放进验收表。这样，能力进步和效率差距都能被持续看见。",
+      "image": "shot_45.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 644.204,
+      "dur": 15.654,
+      "cues": [
+        {
+          "text": "对研究团队，",
+          "start": 644.204,
+          "dur": 1.012
+        },
+        {
+          "text": "真实设备上的结果把评价从回答质量推进到了行动结果。",
+          "start": 645.216,
+          "dur": 4.217
+        },
+        {
+          "text": "对产品团队，还可以再向前一步，把任务成绩、",
+          "start": 649.434,
+          "dur": 3.979
+        },
+        {
+          "text": "完成时间和成本并排放进验收表。",
+          "start": 653.413,
+          "dur": 2.842
+        },
+        {
+          "text": "这样，能力进步和效率差距都能被持续看见。",
+          "start": 656.255,
+          "dur": 3.603
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "这也回到了开头的判断：看起来漂亮的一个数字，不能代替整套账。收入之外要看利润口径，任务分数之外要看时间和成本。接下来我会盯住，这些模型和人类之间的效率差距，能否继续缩小。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "10倍",
+      "label": "参测模型整体比人类贵约",
+      "id": 46,
+      "tts_text": "这也回到了开头的判断：看起来漂亮的一个数字，不能代替整套账。收入之外要看利润口径，任务分数之外要看时间和成本。接下来我会盯住，这些模型和人类之间的效率差距，能否继续缩小。",
+      "image": "shot_46.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_46_overlay.png",
+      "start": 659.858,
+      "dur": 16.139,
+      "cues": [
+        {
+          "text": "这也回到了开头的判断：看起来漂亮的一个数字，",
+          "start": 659.858,
+          "dur": 4.254
+        },
+        {
+          "text": "不能代替整套账。",
+          "start": 664.112,
+          "dur": 1.547
+        },
+        {
+          "text": "收入之外要看利润口径，",
+          "start": 665.658,
+          "dur": 1.869
+        },
+        {
+          "text": "任务分数之外要看时间和成本。",
+          "start": 667.527,
+          "dur": 2.379
+        },
+        {
+          "text": "接下来我会盯住，",
+          "start": 669.907,
+          "dur": 1.624
+        },
+        {
+          "text": "这些模型和人类之间的效率差距，能否继续缩小。",
+          "start": 671.531,
+          "dur": 4.466
+        }
+      ]
+    },
+    {
+      "kind": "outro",
+      "narration": "我更关心的仍是完整的成本账，接下来就看Anthropic后续披露如何把算力投入产出和股权激励成本放到一起。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 47,
+      "tts_text": "我更关心的仍是完整的成本账，接下来就看Anthropic后续披露如何把算力投入产出和股权激励成本放到一起。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_47.png",
+      "image_kind": "card",
+      "image_h": 1080,
+      "start": 675.997,
+      "dur": 10.537,
+      "cues": [
+        {
+          "text": "我更关心的仍是完整的成本账，",
+          "start": 675.997,
+          "dur": 2.298
+        },
+        {
+          "text": "接下来就看Anthropic后续披露如何把算",
+          "start": 678.295,
+          "dur": 2.873
+        },
+        {
+          "text": "力投入产出和股权激励成本放到一起。",
+          "start": 681.168,
+          "dur": 2.79
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 683.957,
+          "dur": 2.577
+        }
+      ]
+    }
+  ],
+  "narration_chars": 3276,
+  "warnings": [
+    "quote 卡的引语不是摘要原句或过长 → 降级为截图：'MI355X运行V4 Pro时领先B200约15%—40%，'",
+    "chapter 镜头旁白 29 字，建议 30~90"
+  ],
+  "generated_at": "2026-10-16T15:38:50+00:00",
+  "intro_image": "intro.png",
+  "captured_at": "2026-10-16T15:42:04+00:00",
+  "shots_dir": "output/video/2026-10-15",
+  "audio": {
+    "file": "output/video/2026-10-15/narration.mp3",
+    "duration_sec": 686.534,
+    "provider": "doubao_podcast",
+    "voice": "zh_male_dayixiansheng_v2_saturn_bigtts",
+    "units": 120,
+    "synthesized_at": "2026-10-16T15:46:23+00:00"
+  }
+}
