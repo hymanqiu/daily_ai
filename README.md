@@ -49,7 +49,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `prompts/select-stories.md` / `write-story.md` / `assemble-digest.md` | **内容流水线 v2 的三段提示**：选题（挑 6~12 条、打分、找一手链接、避开近三天已报道）→ 逐条写作（带原文正文，禁止套话）→ 汇编（分专题、写解读、速读）。完整路径：`prompts/select-stories.md`、`prompts/write-story.md`、`prompts/assemble-digest.md` |
 | `prompts/weekly-roundup.md` | 周刊提示：怎么从一周的条目里找跨天线索、挑回头读的、写下周看点；编辑部不表态，署名观点只属于作者 |
 | `prompts/draft-my-take.md` | 起草「我的判断」（2~3 句第一人称观点，中英各一，**草稿**；人审核后才对外）|
-| `prompts/build-shotlist.md` | **新闻视频分镜表**：digest → 40~50 个镜头（判断卡 / 章节卡 / 来源截图 / 数字卡 / 引语卡），讲 3~5 件事、旁白 3000~3900 字（8~10 分钟，低于 2400 或高于 4600 才打回）；画面每 ≈5 秒换一次（`scripts/video_beats.py`） |
+| `prompts/build-shotlist.md` | **新闻视频分镜表**：digest → 32~42 个镜头（判断卡 / 章节卡 / 来源截图 / 数字卡 / 引语卡），讲 3~5 件事、旁白 2300~2900 字（配音实测约 4.7 字/秒 → 8~10 分钟；低于 1800 或高于 3500 才打回）；画面每 ≈5 秒换一次（`scripts/video_beats.py`） |
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报与官方博客（AINews、Latent Space、OpenAI/Anthropic/DeepMind/Hugging Face 官方、Import AI、播客 show notes、AI Valley），无需 Gmail、可退订；`rss` / `beehiiv_web` / `html_index` 三种取法 |

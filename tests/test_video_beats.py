@@ -262,9 +262,9 @@ check("推文媒体：空 / 非字典不报错", C.tweet_media_urls({}) == [] an
 tok = C.syndication_token("1843221234567890123")
 check("syndication token：非空、只含 0-9a-z", bool(tok) and all(c in "0123456789abcdefghijklmnopqrstuvwxyz" for c in tok), tok)
 
-print("9. 篇幅：目标 3000~3900，2400~4600 之间只提示，越线才打回；extra_urls 带进 story")
-check("目标区间 = 8~10 分钟（豆包 ≈6.4 字/秒）", (S.TOTAL_MIN, S.TOTAL_MAX) == (3000, 3900)
-      and 8 * 60 * 6.4 <= S.TOTAL_MIN + 100 and S.TOTAL_MAX / 6.4 / 60 <= 10.2)
+print("9. 篇幅：目标 2300~2900，1800~3500 之间只提示，越线才打回；extra_urls 带进 story")
+check("目标区间 = 8~10 分钟（豆包播客实测 ≈4.7 字/秒）", (S.TOTAL_MIN, S.TOTAL_MAX) == (2300, 2900)
+      and abs(8 * 60 * 4.7 - S.TOTAL_MIN) < 100 and S.TOTAL_MAX / 4.7 / 60 <= 10.3)
 check("硬线在目标之外", S.TOTAL_HARD_MIN < S.TOTAL_MIN and S.TOTAL_HARD_MAX > S.TOTAL_MAX)
 DIG = {"date": "2026-10-09", "headline": "h", "tldr": "t",
        "themes": [{"title": "专题", "lead": "", "analysis": "", "items": [
@@ -285,18 +285,18 @@ def mkout(n_mid):
     shots.append({"kind": "outro", "narration": "我会继续关注。"})
     return {"stories": [{"id": "s1", "url": "https://openai.com/a", "why": "a"}, {"id": "s2", "url": "https://openai.com/b", "why": "b"}],
             "shots": shots}
-sl = S.validate(mkout(30), DIG)       # ≈ 3000
-check("接近目标 → 通过、story 带 extra_urls", sl["narration_chars"] >= 2400 and sl["stories"][0].get("extra_urls")
+sl = S.validate(mkout(25), DIG)       # ≈ 2400
+check("接近目标 → 通过、story 带 extra_urls", sl["narration_chars"] >= S.TOTAL_MIN and sl["stories"][0].get("extra_urls")
       and "extra_urls" not in sl["stories"][1])
-sl = S.validate(mkout(27), DIG)
-check("2400~3000 之间只给 warning 不打回", S.TOTAL_HARD_MIN <= sl["narration_chars"] < S.TOTAL_MIN
+sl = S.validate(mkout(20), DIG)
+check("1800~2300 之间只给 warning 不打回", S.TOTAL_HARD_MIN <= sl["narration_chars"] < S.TOTAL_MIN
       and any("目标" in w for w in sl["warnings"]), sl["narration_chars"])
 try:
     S.validate(mkout(10), DIG); check("低于硬线 → 打回", False)
 except S.ShotlistError:
     check("低于硬线 → 打回", True)
 try:
-    S.validate(mkout(60), DIG); check("高于硬线 → 打回", False)
+    S.validate(mkout(45), DIG); check("高于硬线 → 打回", False)
 except S.ShotlistError:
     check("高于硬线 → 打回", True)
 

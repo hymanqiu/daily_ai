@@ -51,8 +51,8 @@ def good_output():
             {"kind": "outro", "narration": "接下来我会盯着形式化证明的进度。"},
         ],
     }
-    # 8~10 分钟版：总量目标 3000 字以上——在收尾前补 22 个讲细节的截图镜
-    extra = [{"kind": "screenshot", "story": "s1" if i % 2 else "s2", "narration": para(88)} for i in range(22)]
+    # 8~10 分钟版：总量目标 2300~2900 字——在收尾前补 15 个讲细节的截图镜
+    extra = [{"kind": "screenshot", "story": "s1" if i % 2 else "s2", "narration": para(88)} for i in range(15)]
     out["shots"][-1:-1] = extra
     return out
 
