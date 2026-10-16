@@ -10,6 +10,9 @@
   画面节拍 每镜按 ≈5 秒切成多段（scripts/video_beats.py）：主画面 → 这件事的配图轮流 → 推近 / 拉远交替；长截图按段数均分整页滚动。
   叠层     章节 / 数字 / 引语 = 真实画面底图 + 透明文字层 shot_NN_overlay.png，每段都叠上。
   动效     长截图：缓慢下滚（滚到页底的那一段停 1 秒）；其它：缓慢推近或拉远 5%；每镜第一段淡入、最后一段淡出，镜内硬切。
+  原文划亮 网页截图镜头带 evidence（第二步挑出的原句 + 坐标）时，这一镜的第一段换成 fx_clips.py 的划亮片段 fx_NN.mp4
+           「推近到原句 → 逐行划亮 → 其余淡化」（素材包里有且最新就复用，缺了在装有 Node 依赖时补渲），
+           裁到段长、加同样的首尾淡入淡出后进 concat；拿不到片段（没依赖 / VIDEO_FX=0 / 渲染失败）→ 回退原来的下滚。
   字幕     逐句 ASS 烧录（底部居中、黑边描边）+ 来源角标（网页截图镜右上角「来源 · host」）；另出 .srt 供平台 CC。
   编码     两遍：每镜先各自渲染成无声小片段（并行友好、单镜失败可重做），concat 后一次性烧字幕、合音轨。
 
@@ -20,7 +23,8 @@
   python scripts/build_news_video.py data/video_2026-10-07.json
   python scripts/build_news_video.py data/video_...json --allow-draft --keep-clips
 环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SUB_FONT（默认 CI Noto Sans CJK SC / macOS PingFang SC）、
-         VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 medium）、VIDEO_INTRO_SEC（默认 2.5）、VIDEO_TAIL_SEC（默认 1.5）。
+         VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 medium）、VIDEO_INTRO_SEC（默认 2.5）、VIDEO_TAIL_SEC（默认 1.5）、
+         VIDEO_FX（默认 1；设 0 关掉原文划亮，全部走 ffmpeg）。
 """
 
 import os
@@ -37,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from video_beats import expand  # noqa: E402
+import fx_clips as FX  # noqa: E402
 
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 W, H, FPS = 1920, 1080, 30
@@ -194,6 +199,20 @@ def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg, overlay_path=
                   "-pix_fmt", "yuv420p", "-an", out_name], cwd)
 
 
+def render_fx_clip(clip_path, win, out_name, cwd, runner=run_ffmpeg):
+    """原文划亮片段（fx_clips.py 出的 fx_NN.mp4，不带淡入淡出）→ 本段小片段：裁到段长，按与 render_clip 相同的规则
+    在镜头首段淡入、末段淡出，编码参数与其它片段一致（concat 要求）。"""
+    d = win["dur"]
+    vf = [f"fps={FPS}"]
+    if win.get("first", True):
+        vf.append(f"fade=t=in:st=0:d={FADE}")
+    if win.get("last", True):
+        vf.append(f"fade=t=out:st={max(d - FADE, 0):.3f}:d={FADE}")
+    vf.append("format=yuv420p")
+    runner(["-i", clip_path, "-t", f"{d:.3f}", "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+            "-r", str(FPS), "-pix_fmt", "yuv420p", "-an", out_name], cwd)
+
+
 def render_intro(image_path, out_name, cwd, runner=run_ffmpeg):
     win = {"dur": INTRO_SEC, "image_kind": "card", "image_h": H}
     render_clip(image_path, win, out_name, cwd, runner)
@@ -234,8 +253,9 @@ def _emit(ok, video_path=""):
                 f.write(f"video_path={video_path}\n")
 
 
-def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print, runner=run_ffmpeg, burn=None):
-    """主流程。返回 video 元数据并写进 sl['video']。"""
+def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print, runner=run_ffmpeg, burn=None, fx=None):
+    """主流程。返回 video 元数据并写进 sl['video']。
+    fx：原文划亮片段的渲染器（fx_clips.FxRenderer 或测试替身）；None = 需要补渲时环境具备就自动建一个。"""
     if not sl.get("take_approved") and not allow_draft:
         raise PermissionError("作者判断还没审核通过（take_approved 不是 true）→ 不出片。本机试片可加 --allow-draft。")
     audio = sl.get("audio") or {}
@@ -262,18 +282,30 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         render_intro(os.path.join(shots_dir, sl["intro_image"]), "intro.mp4", work, runner)
         names.append("intro.mp4")
         log(f"  [片头] {INTRO_SEC:.1f}s")
-    missing = 0
+    missing = fx_done = 0
     segs = expand(wins, sl, exists=lambda n: os.path.exists(os.path.join(shots_dir, n)))
+    # 原文划亮片段（fx_NN.mp4）：素材包里已有且最新就复用，缺了 / 过期了在环境具备时补渲；拿不到的镜头照旧下滚
+    fx_ready = FX.ensure_clips(sl, segs, shots_dir, renderer=fx, log=log)
     for g in segs:
         img = os.path.join(shots_dir, g["image"]) if g.get("image") else ""
         if not (img and os.path.exists(img)):
             missing += 1
         ov = os.path.join(shots_dir, g["overlay"]) if g.get("overlay") else None
         name = f"clip_{g['id']:02d}_{g['beat']}.mp4"
-        render_clip(img, g, name, work, runner, overlay_path=ov)
+        tag = ""
+        clip = fx_ready.get(g["id"]) if g["beat"] == 0 else None
+        if clip:
+            try:
+                render_fx_clip(os.path.join(shots_dir, clip["file"]), g, name, work, runner)
+                fx_done += 1
+                tag = " +原文划亮"
+            except Exception as e:
+                log(f"  [{g['id']:02d}] 原文划亮片段接入失败（{str(e)[-160:].strip()}）→ 照旧下滚")
+        if not tag:
+            render_clip(img, g, name, work, runner, overlay_path=ov)
         names.append(name)
         log(f"  [{g['id']:02d}.{g['beat'] + 1}/{g['beats']}] {g['kind']:<10} {g['image_kind'] or '黑场':<6} {g['dur']:5.1f}s"
-            + (" +叠层" if ov and os.path.exists(ov) else ""))
+            + (" +叠层" if ov and os.path.exists(ov) else "") + tag)
 
     ass_text, srt_text = build_subtitles(sl, wins, intro)
     ass_name, srt_name, mp4_name = f"{slug}.ass", f"{slug}.srt", f"{slug}.mp4"
@@ -293,7 +325,8 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         rel = mp4
     sl["video"] = {"file": rel, "srt": os.path.basename(srt_name), "duration_sec": probe(mp4),
                    "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
-                   "shots": len(wins), "segments": len(segs), "missing_images": missing, "intro_sec": intro, "subtitles_burned": burn,
+                   "shots": len(wins), "segments": len(segs), "missing_images": missing, "evidence_clips": fx_done,
+                   "intro_sec": intro, "subtitles_burned": burn,
                    "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     return sl["video"]
 
@@ -332,6 +365,7 @@ def main():
     _emit(True, os.path.join(out_dir, os.path.basename(v["file"])))
     print(f"成片 ✓ {v['file']} · {v['duration_sec']}s · {v['size_mb']} MB · {v['shots']} 镜"
           + (f" · {v['missing_images']} 镜黑场" if v["missing_images"] else "")
+          + (f" · {v['evidence_clips']} 镜原文划亮" if v["evidence_clips"] else "")
           + ("" if v["subtitles_burned"] else " · 未烧字幕"))
 
 

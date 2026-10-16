@@ -1,0 +1,43 @@
+{
+  "name": "daily-ai-video-fx",
+  "version": "0.1.0",
+  "private": true,
+  "description": "daily_ai 新闻视频动效 demo（Remotion）。动效源自 stock-long-video 的 paper_push_v1 / evidence_highlight_v1 / evidence_focus_v1。",
+  "scripts": {
+    "preview": "remotion studio src/index.tsx",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.tsx ScreenshotEvidence out/screenshot_evidence_demo.mp4 --codec=h264 --pixel-format=yuv420p --crf=18 --muted"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.450",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.450"
+  },
+  "overrides": {
+    "@remotion/bundler": "4.0.450",
+    "@remotion/compositor-darwin-arm64": "4.0.450",
+    "@remotion/compositor-darwin-x64": "4.0.450",
+    "@remotion/compositor-linux-arm64-gnu": "4.0.450",
+    "@remotion/compositor-linux-arm64-musl": "4.0.450",
+    "@remotion/compositor-linux-x64-gnu": "4.0.450",
+    "@remotion/compositor-linux-x64-musl": "4.0.450",
+    "@remotion/compositor-win32-x64-msvc": "4.0.450",
+    "@remotion/licensing": "4.0.450",
+    "@remotion/media-parser": "4.0.450",
+    "@remotion/media-utils": "4.0.450",
+    "@remotion/player": "4.0.450",
+    "@remotion/renderer": "4.0.450",
+    "@remotion/streaming": "4.0.450",
+    "@remotion/studio": "4.0.450",
+    "@remotion/studio-server": "4.0.450",
+    "@remotion/studio-shared": "4.0.450",
+    "@remotion/web-renderer": "4.0.450",
+    "@remotion/zod-types": "4.0.450",
+    "remotion": "$remotion"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.5.4"
+  }
+}
