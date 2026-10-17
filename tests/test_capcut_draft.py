@@ -36,12 +36,19 @@ SL = {"date": "2026-10-07", "headline": "标题", "intro_image": "intro.png",
                 {"id": 3, "kind": "outro", "image": "", "image_kind": "", "start": 20.0, "dur": 0.0, "cues": []}]}
 
 print("1. PNG 尺寸与动效")
-check("png_size 读 IHDR", C.png_size(os.path.join(SHOTS, "shot_02.png")) == (1920, 3240) and C.png_size("/nonexistent.png") == (1920, 1080))
-clip, kfs = C.motion_for({"image_kind": "page"}, 1920, 3240, C._us(11.5))
+check("png_size 读 IHDR，读不出用画幅", C.png_size(os.path.join(SHOTS, "shot_02.png")) == (1920, 3240) and C.png_size("/nonexistent.png") == (C.W, C.H))
+check("画幅 = 2560×1440（scripts/video_frame.py）", (C.W, C.H) == (2560, 1440))
+clip, kfs = C.motion_for({"image_kind": "page"}, 2560, 4320, C._us(11.5))
 check("长截图：按宽铺满（scale = 3）、从页顶（y=-2）滚到页底（y=+2）、最后 1 秒停住",
       abs(clip["scale"]["x"] - 3.0) < 1e-9 and abs(clip["transform"]["y"] + 2.0) < 1e-9 and kfs[0]["property_type"] == "KFTypePositionY"
       and [round(k["values"][0], 3) for k in kfs[0]["keyframe_list"]] == [-2.0, 2.0, 2.0]
       and kfs[0]["keyframe_list"][1]["time_offset"] == C._us(10.5))
+s_cov, y_cov = C.cover_clip(2560, 4320)
+check("叠层底图：铺满画布、顶部对齐（高图：按高适配后再放大 3 倍，y=-2）", abs(s_cov - 3.0) < 1e-9 and abs(y_cov + 2.0) < 1e-9
+      and C.cover_clip(2560, 1440) == (1.0, 0.0) and abs(C.cover_clip(1600, 900)[0] - 1.0) < 1e-9)
+clip_bg, kfs_bg = C.motion_for({"image_kind": "bg"}, 2560, 4320, C._us(5))
+check("底图镜头：从铺满推近 5%", abs(clip_bg["scale"]["x"] - 3.0) < 1e-9 and kfs_bg[0]["property_type"] == "UNIFORM_SCALE"
+      and abs(kfs_bg[0]["keyframe_list"][-1]["values"][0] - 3.0 * C.ZOOM) < 1e-9)
 clip, kfs = C.motion_for({"image_kind": "card"}, 1920, 1080, C._us(8))
 check("卡片：推近到 1.05", kfs[0]["property_type"] == "UNIFORM_SCALE" and kfs[0]["keyframe_list"][-1]["values"] == [C.ZOOM])
 

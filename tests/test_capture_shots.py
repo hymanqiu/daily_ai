@@ -120,20 +120,81 @@ h = C.card_html(SL["shots"][7], None, ctx, tpl)
 check("收尾卡：网址 + 口号", "yishou.neuronxlab.com" in h and "一手信息，打破焦虑" in h)
 h = C.card_html(SL["shots"][2], stories["s2"], ctx, tpl)
 check("截图兜底 → 标题卡", 'class="title"' in h and "Anthropic 三档准入" in h)
-h = C.card_html({"kind": "image", "image_kind": "og", "img": "https://b.com/t.jpg"}, stories["s2"], ctx, tpl)
-check("图片卡：模糊底图 + 主图", 'class="image"' in h and "background-image:url(&quot;https://b.com/t.jpg&quot;)" in h and '<img class="" src="https://b.com/t.jpg">' in h)
-h = C.card_html({"kind": "image", "image_kind": "tweet", "img": "data:image/png;base64,AA"}, stories["s1"], ctx, tpl)
-check("推文卡：不加模糊底图", 'class="bg"' not in h and 'class="tweet"' in h)
-evil = 'https://b.com/t.jpg")</div><script>alert(1)</script><div x="'
-h = C.card_html({"kind": "image", "image_kind": "og", "img": evil}, stories["s2"], ctx, tpl)
-check("og:image 地址里的引号 / 标签被转义，模板不被破坏", "<script>" not in h and "&quot;" in h and "&lt;script&gt;" in h)
+check("图片卡 / 底图卡已经不存在：推文 / og / 配图存原图，外框与模糊底在合成时做", ".image" not in tpl and ".bgfull" not in tpl)
 try:
-    C.card_html({"kind": "image", "image_kind": "og", "img": "javascript:alert(1)"}, stories["s2"], ctx, tpl)
-    check("非 http(s) 的图片地址被拒绝", False)
+    C.raw_image_html("javascript:alert(1)")
+    check("非 http(s) 的原图地址被拒绝", False)
 except ValueError:
-    check("非 http(s) 的图片地址被拒绝", True)
+    check("非 http(s) 的原图地址被拒绝", True)
+evil = 'https://b.com/t.jpg")</div><script>alert(1)</script><div x="'
+check("og:image 地址里的引号 / 标签被转义，原图页不被破坏", "<script>" not in C.raw_image_html(evil) and "&lt;script&gt;" in C.raw_image_html(evil))
 check("模板没有残留占位符", not re.search(r"\{\{[A-Z]+\}\}", h))
 check("headline 里的标签被转义", "&lt;b&gt;" in C.card_html({"kind": "hook"}, None, ctx, tpl))
+
+print("6b. 视频素材解析（假数据，不联网）")
+TWV = {"mediaDetails": [
+          {"type": "photo", "media_url_https": "https://pbs.twimg.com/media/AAA.jpg"},
+          {"type": "video", "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/c.jpg",
+           "video_info": {"duration_millis": 24500, "variants": [
+               {"content_type": "application/x-mpegURL", "url": "https://video.twimg.com/a.m3u8"},
+               {"bitrate": 832000, "content_type": "video/mp4", "url": "https://video.twimg.com/a_832.mp4"},
+               {"bitrate": 2176000, "content_type": "video/mp4", "url": "https://video.twimg.com/a_2176.mp4"},
+               {"bitrate": 288000, "content_type": "video/mp4", "url": "https://video.twimg.com/a_288.mp4"}]}}],
+       "quoted_tweet": {"mediaDetails": [{"type": "animated_gif", "video_info": {"variants": [
+           {"bitrate": 0, "content_type": "video/mp4", "url": "https://video.twimg.com/gif.mp4"}]}}]}}
+tv = C.tweet_video_urls(TWV)
+check("推文视频：取最高码率的 mp4（跳过 m3u8），带时长；被引用推文的 gif 也收", tv == [{"url": "https://video.twimg.com/a_2176.mp4", "dur_sec": 24.5},
+      {"url": "https://video.twimg.com/gif.mp4", "dur_sec": 0.0}], tv)
+check("推文视频：封面图仍走图片那条路", C.tweet_media_urls(TWV)[0].startswith("https://pbs.twimg.com/media/AAA.jpg"))
+check("推文视频：空 / 非字典不报错", C.tweet_video_urls({}) == [] and C.tweet_video_urls(None) == [])
+VHTML = '''<html><head><meta property="og:video" content="https://cdn.a.com/demo.mp4">
+<meta property="og:video:secure_url" content="https://cdn.a.com/demo.mp4">
+<meta property="og:video" content="https://www.youtube.com/embed/xyz"></head><body>
+<video src="/media/intro.webm" poster="/p.jpg"></video>
+<video controls><source src="https://cdn.a.com/clip2.mp4" type="video/mp4"><source src="javascript:alert(1)"></video>
+<video src="https://player.vimeo.com/video/1"></video></body></html>'''
+av = C.article_videos(VHTML, "https://a.com/post")
+check("文章视频：og:video + <video src> + <source src>，去重、补绝对地址、跳过 YouTube / Vimeo 播放器页与非 http(s)",
+      av == ["https://cdn.a.com/demo.mp4", "https://a.com/media/intro.webm", "https://cdn.a.com/clip2.mp4"], av)
+check("文章视频：空文档不报错、最多 limit 条", C.article_videos("", "https://a.com/") == [] and len(C.article_videos(VHTML, "https://a.com/", limit=1)) == 1)
+check("YouTube 片段默认关（VIDEO_YT_CLIPS=1 才开）", C.is_youtube("https://youtu.be/x") and C.is_youtube("https://www.youtube.com/watch?v=1")
+      and not C.is_youtube("https://a.com/x") and not C.yt_clips_enabled())
+_env = os.environ.pop("VIDEO_YT_CLIPS", None)
+try:
+    C.youtube_clip("https://youtu.be/x", os.path.join(TMP, "yt.mp4"))
+    check("开关关着时 youtube_clip 直接拒绝、不碰网络", False)
+except RuntimeError as e:
+    check("开关关着时 youtube_clip 直接拒绝、不碰网络", "VIDEO_YT_CLIPS" in str(e))
+os.environ["VIDEO_YT_CLIPS"] = "1"
+check("开关打开后才算启用", C.yt_clips_enabled())
+os.environ.pop("VIDEO_YT_CLIPS", None)
+if _env is not None: os.environ["VIDEO_YT_CLIPS"] = _env
+try:
+    C.fetch_video_clip("https://cdn.a.com/long.mp4", os.path.join(TMP, "v.mp4"), dur_hint=45.0)
+    check("原视频超过 30 秒（事先知道时长）→ 不下载直接拒绝", False)
+except RuntimeError as e:
+    check("原视频超过 30 秒（事先知道时长）→ 不下载直接拒绝", "超过" in str(e) and not os.path.exists(os.path.join(TMP, "v.mp4")))
+_tr = []
+def _fake_ff(args): _tr.append(args); return type("R", (), {"returncode": 0, "stderr": ""})()
+d = C.trim_video("/x/src.mp4", "/x/out.mp4", runner=_fake_ff)
+check("截片段：头 15 秒、静音、≤ 画幅宽、30fps、H.264", d == 15.0 and "-an" in _tr[0] and _tr[0][_tr[0].index("-t") + 1] == "15.000"
+      and any(f"min({C.W},iw)" in a for a in _tr[0]) and "libx264" in _tr[0])
+class _CapVid(C.Capturer):
+    def __init__(self): pass
+    def render_raw_image(self, img, out_png, min_w=0, max_w=0): open(out_png, "wb").write(b"x"); return 1200, 630
+_orig = (C.http_get, C.fetch_video_clip, C.video_clips_enabled)
+C.http_get = lambda url, timeout=15: (url, "application/json", json.dumps(TWV))
+C.fetch_video_clip = lambda url, dst, dur_hint=0.0, max_sec=None, keep_sec=None: (open(dst, "wb").write(b"mp4"), 15.0)[1]
+C.video_clips_enabled = lambda: True
+try:
+    _d = tempfile.mkdtemp(prefix="daily_ai_capture_vid_")
+    media = _CapVid().collect_media({"id": "s9", "url": TWEET}, _d)
+finally:
+    C.http_get, C.fetch_video_clip, C.video_clips_enabled = _orig
+check("collect_media：图片是文件名、视频是 {file, kind, dur_sec, src}，视频按 story_<id>_vK.mp4 命名",
+      media[0] == "story_s9_m1.png" and {"file": "story_s9_v1.mp4", "kind": "video", "dur_sec": 15.0, "src": "https://video.twimg.com/a_2176.mp4"} in media
+      and os.path.isfile(os.path.join(_d, "story_s9_v1.mp4")), media)
+check("VIDEO_CLIPS=0 / 没有 ffmpeg → 一段视频都不收", _CapVid().collect_videos([{"url": "https://v/a.mp4"}], _d, "s9") == [] or C.video_clips_enabled())
 
 print("7. 隐私：cookie 只拒绝不接受；拦截页不绕过")
 check("拒绝按钮清单不含 Accept", not any("accept" in t.lower() or "同意" in t for t in C.REJECT_TEXTS))

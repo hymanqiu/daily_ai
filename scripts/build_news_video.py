@@ -58,6 +58,9 @@ INTRO_SEC = float(os.environ.get("VIDEO_INTRO_SEC") or 2.5)
 TAIL_SEC = float(os.environ.get("VIDEO_TAIL_SEC") or 1.5)
 FADE = 0.25
 ZOOM = 0.05                                   # 卡片推近幅度
+# 推近 / 拉远的缩放系数永远不等于 1：系数正好是 1 时 scale 原样透传、后面的 fade 就地改写这帧，ffmpeg 6.1.1 会直接段错误
+# （拉远段的最后一帧 + 淡出，Docker 里稳定复现；只要起止点离开 1 就好，0.2% 肉眼看不出）
+ZOOM_BASE = 1.002
 # 编码只做一遍（每段按成片参数编码、拼接时流复制），所以这组参数就是成片画质。
 CRF = os.environ.get("VIDEO_CRF") or "20"
 PRESET = os.environ.get("VIDEO_PRESET") or "fast"
@@ -116,7 +119,7 @@ def motion_parts(win):
         return (f"scale={W}:-2:flags=lanczos",
                 f"crop={W}:{H}:0:'(ih-oh)*({f0:.4f}+({f1:.4f}-{f0:.4f})*min(1,t/{travel:.3f}))'")
     # 卡片 / 底板：居中缓慢推近（或拉远）ZOOM（scale 按帧求值，亚像素缩放，不抖）
-    k = (f"(1+{ZOOM}*t/{d:.3f})" if win.get("zoom", "in") != "out" else f"(1+{ZOOM}*(1-t/{d:.3f}))")
+    k = (f"({ZOOM_BASE}+{ZOOM}*t/{d:.3f})" if win.get("zoom", "in") != "out" else f"({ZOOM_BASE}+{ZOOM}*(1-t/{d:.3f}))")
     return (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
             f"scale=w='trunc(iw*{k}/2)*2':h=-2:eval=frame,crop={W}:{H}")
 
@@ -145,6 +148,18 @@ def plate_chain(win, src="[0:v]"):
     if kind == BG_KIND:
         return f"{src}{bg_steps(OV_BLUR, OV_DARK)}[plate]", "[plate]"
     return "", src
+
+
+def snap_to_frames(segs, fps=FPS):
+    """把每段的起止时间对齐到整帧：ffmpeg 的输出 -t 只保留「结束时刻 ≤ t」的帧，段长不是整帧数时每段少掉零点几帧，
+    128 段累计能比音轨短 2 秒（10-16 样片实测每段少 0.2~0.9 帧）。按绝对时间的帧号取整，相邻段首尾相接、总帧数 = round(总时长 × fps)。"""
+    out = []
+    for g in segs:
+        f0 = int(round(float(g["start"]) * fps))
+        f1 = int(round((float(g["start"]) + float(g["dur"])) * fps))
+        n = max(f1 - f0, 1)
+        out.append(dict(g, start=round(f0 / fps, 6), dur=round(n / fps, 6)))
+    return out
 
 
 def fade_filters(win):
@@ -418,7 +433,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         names.append("intro.mp4")
         log(f"  [片头] {INTRO_SEC:.1f}s")
     missing = fx_done = 0
-    segs = expand(wins, sl, exists=lambda n: os.path.exists(os.path.join(shots_dir, n)))
+    segs = snap_to_frames(expand(wins, sl, exists=lambda n: os.path.exists(os.path.join(shots_dir, n))))
     # 原文划亮片段（fx_NN.mp4）：素材包里已有且最新就复用，缺了 / 过期了在环境具备时补渲；拿不到的镜头照旧下滚
     fx_ready = FX.ensure_clips(sl, segs, shots_dir, renderer=fx, log=log)
     def one(g):
@@ -469,7 +484,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         names.append(name)
         log(line)
 
-    total = round((INTRO_SEC if intro else 0.0) + sum(float(g["dur"]) for g in segs), 3)
+    total = round((INTRO_SEC if intro else 0.0) + sum(float(g["dur"]) for g in segs), 3)      # 各段已对齐整帧，这就是成片帧数 / FPS
     assemble(names, os.path.abspath(audio_path), intro, os.path.join(out_dir, mp4_name), work, runner, total=total)
     shutil.copy(os.path.join(work, ass_name), os.path.join(out_dir, ass_name))
     if not keep_clips:

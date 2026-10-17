@@ -51,9 +51,11 @@ check("窗口有下限", V.shot_windows(sl3)[0][0]["dur"] >= V.MIN_SHOT)
 
 print("2. 动效滤镜")
 f = V.motion_filter(wins[1])
-check("长截图 → 下滚 crop 按 t 求值", "crop=1920:1080:0:'(ih-oh)*(0.0000+(1.0000-0.0000)*min(1,t/" in f)
+check("长截图 → 下滚 crop 按 t 求值（2560×1440 画幅）", "crop=2560:1440:0:'(ih-oh)*(0.0000+(1.0000-0.0000)*min(1,t/" in f)
+st, dyn = V.motion_parts(wins[1])
+check("动效分成只算一次的静态缩放 + 逐帧的 crop", st.startswith("scale=2560:-2") and dyn.startswith("crop=") and f == st + "," + dyn)
 f = V.motion_filter(wins[0])
-check("卡片 → 推近（scale 按帧求值）", "eval=frame" in f and f"1+{V.ZOOM}*t/" in f)
+check("卡片 → 推近（scale 按帧求值），系数起点离开 1（ffmpeg 6.1 透传帧 + 淡出会段错误）", "eval=frame" in f and f"({V.ZOOM_BASE}+{V.ZOOM}*t/" in f and V.ZOOM_BASE > 1)
 short = dict(wins[1], image_h=1080)
 check("不够高的截图不下滚、按卡片推近", "eval=frame" in V.motion_filter(short))
 cf = V.clip_filter(wins[0])
@@ -90,8 +92,15 @@ check("调用次数 = 片头 + 6 段（判断 1、截图 3、引语 1、收尾 1
 check("片头片段用 intro.png", any("intro.png" in a for a in calls[0]) and calls[0][-1] == "intro.mp4")
 check("缺图镜用黑场", any("color=c=black" in a for a in calls[6]) and calls[6][-1] == "clip_04_0.mp4")
 final = calls[-1]
-check("最终拼接：concat + 烧字幕 + 音轨延后片头", "clips.txt" in final and any("ass=2026-10-07.ass" in a for a in final)
-      and any("adelay=2500:all=1" in a for a in final))
+check("最终拼接：concat 视频流直接复制（不再重编）+ 音轨延后片头", "clips.txt" in final and "copy" in final
+      and final[final.index("-c:v") + 1] == "copy" and "ass=" not in " ".join(final) and any("adelay=2500:all=1" in a for a in final))
+first_clip = calls[1]
+_fc = first_clip[first_clip.index("-filter_complex") + 1]
+check("字幕在每段渲染时烧：pts 先挪到段在成片里的起点、烧 ASS、再挪回 0",
+      f"setpts=PTS+{V.INTRO_SEC:.3f}/TB,ass=2026-10-07.ass,setpts=PTS-STARTPTS" in _fc, _fc)
+check("每段按成片参数编码（fast / CRF 20），段长由输出 -t 决定，静态图不用 -loop 1 而用 loop 滤镜",
+      "-preset" in first_clip and first_clip[first_clip.index("-preset") + 1] == V.PRESET and first_clip[first_clip.index("-crf") + 1] == V.CRF
+      and "-loop" not in first_clip and V.LOOP in _fc and first_clip[first_clip.index("-t") + 1] == f"{wins[0]['dur']:.3f}")
 _t = final[final.index("-t") + 1] if "-t" in final else ""
 _fc = next((a for a in final if "apad" in a), "")
 check("音频补到明确的总时长（apad=whole_dur）并用 -t 截断，不再用 -shortest（ffmpeg 6.1 下会空转报 No space left）",
@@ -131,7 +140,56 @@ _e = V.FfmpegError(1, _err, ["ffmpeg"])
 check("异常信息带退出码和真正的错误", "退出码 1" in str(_e) and "Conversion failed!" in str(_e))
 check("被信号终止写明可能是内存不足", "信号 9" in str(V.FfmpegError(-9, "", ["ffmpeg"])))
 check("没有输出也有一句说明", "没有输出报错" in V.ffmpeg_error_text(""))
-check("默认编码参数：成片 fast / CRF 23，片段 ultrafast", V.PRESET == "fast" and V.CRF == "23" and V.CLIP_PRESET == "ultrafast")
+check("默认编码参数：一遍 fast / CRF 20，画幅 2560×1440", V.PRESET == "fast" and V.CRF == "20" and (V.W, V.H) == (2560, 1440))
+
+print("背景：非满屏画面模糊放大铺满压暗做底（ffmpeg 6.1 可用的 split / scale / gblur / lutyuv / overlay）")
+chain, lab = V.plate_chain({"image_kind": "tweet"})
+check("推文：split 两路，底一路缩小→模糊→压暗→放大，主图一路缩到约 1300 宽居中叠上",
+      chain.startswith("[0:v]split[bg][fg]") and "gblur=sigma=" in chain and "lutyuv=y=16+(val-16)*" in chain
+      and f"scale={V.W}:{V.H}:flags=bicubic[bgd]" in chain and f"scale=w='min({V.TWEET_W},iw*2)'" in chain
+      and f"overlay=({V.W}-w)/2:({V.H}-h)/2" in chain and lab == "[plate]" and 1250 <= V.TWEET_W <= 1350)
+chain_og, _ = V.plate_chain({"image_kind": "og"})
+check("og / 配图：主图最多放大 2 倍、不超过显示框", f"scale=w='min({V.FRAME_W},iw*2)':h='min({V.FRAME_H},ih*2)'" in chain_og
+      and V.FRAME_W < V.W and V.FRAME_H < V.H)
+chain_bg, _ = V.plate_chain({"image_kind": "bg"})
+check("叠层底图：只有模糊压暗底、没有前景、模糊更轻", "split" not in chain_bg and "overlay" not in chain_bg
+      and f"gblur=sigma={V.OV_BLUR}" in chain_bg and V.OV_BLUR < V.BG_BLUR)
+check("底板取景偏上（长页 / 推文看得到头部）", "(ih-oh)*0.25" in chain_bg)
+check("满屏画面（卡片 / 网页截图）不做底板", V.plate_chain({"image_kind": "card"}) == ("", "[0:v]") and V.plate_chain({"image_kind": "page"})[0] == "")
+check("所有滤镜都是 ffmpeg 6.1 有的", all(x in chain for x in ("split", "scale=", "crop=", "gblur", "lutyuv", "overlay")) and "eq=" not in chain)
+
+print("段长对齐整帧：每段 -t 是 1/30 的整数倍、首尾相接、总和 = 音轨 -t")
+_segs = V.snap_to_frames([{"start": 2.5, "dur": 3.881}, {"start": 6.381, "dur": 3.881}, {"start": 10.262, "dur": 3.88}])
+check("按绝对帧号取整：相邻段首尾相接、每段整帧", all(abs(g["dur"] * 30 - round(g["dur"] * 30)) < 1e-4 for g in _segs)
+      and abs(_segs[0]["start"] + _segs[0]["dur"] - _segs[1]["start"]) < 1e-9 and abs(sum(g["dur"] for g in _segs) - (round(14.142 * 30) - 75) / 30) < 1e-6, _segs)
+calls.clear()
+V.build(copy.deepcopy(SL), TMP, TMP, allow_draft=True, runner=fake_runner, log=lambda m: None, burn=True)
+_ts = [float(c[len(c) - c[::-1].index("-t")]) for c in calls[:-1]]          # 每段最后一个 -t（输出选项）
+_tot = float(calls[-1][calls[-1].index("-t") + 1])
+check("整条合成：各段 -t 都是整帧、总和等于音轨截断的 -t", all(abs(t * 30 - round(t * 30)) < 1e-4 for t in _ts) and abs(sum(_ts) - _tot) < 1e-3, (_ts, _tot))
+
+print("视频素材段 / 角标 / 品牌字")
+_calls = []
+def _rec(args, cwd, timeout=0): _calls.append(args)
+open(os.path.join(TMP, "v.mp4"), "wb").write(b"mp4")
+V.render_clip(os.path.join(TMP, "v.mp4"), {"dur": 5.0, "start": 10.0, "image_kind": "video", "offset": 5.0, "first": False, "last": True}, "c.mp4", TMP, _rec, ass_name="x.ass")
+a = _calls[-1]; fcv = a[a.index("-filter_complex") + 1]
+check("视频素材：-ss 从起点截、统一帧率、末尾停帧、模糊底 + 居中、淡出、烧字幕、输出 -t 截到段长",
+      a[a.index("-ss") + 1] == "5.000" and fcv.startswith("[0:v]fps=30,tpad=stop=-1:stop_mode=clone[s0];[s0]split")
+      and "fade=t=out" in fcv and "fade=t=in" not in fcv and "setpts=PTS+10.000/TB,ass=x.ass" in fcv and V.LOOP not in fcv
+      and a[a.index("-t") + 1] == "5.000" and "-an" in a)
+V.render_clip("", {"dur": 3.0, "start": 0.0, "image_kind": "card", "first": True, "last": True}, "c.mp4", TMP, _rec)
+check("缺图 → lavfi 黑场，同样走 -t", any("color=c=black" in x for x in _calls[-1]) and V.LOOP not in _calls[-1][_calls[-1].index("-filter_complex") + 1])
+check("来源角标：截图 / 推文 / og 镜都有", any(",Badge," in ln and "x.com" in ln for ln in V.build_subtitles(
+      {"shots": []}, [{"id": 1, "kind": "screenshot", "start": 0, "dur": 5, "image_kind": "tweet", "host": "x.com"}], 0)[0].splitlines()))
+_wins = [{"id": 1, "kind": "take", "start": 2.5, "dur": 5, "image_kind": "card", "host": ""},
+         {"id": 2, "kind": "chapter", "start": 7.5, "dur": 5, "image_kind": "bg", "host": ""},
+         {"id": 3, "kind": "screenshot", "start": 12.5, "dur": 5, "image_kind": "page", "host": "a.com"},
+         {"id": 4, "kind": "outro", "start": 17.5, "dur": 5, "image_kind": "card", "host": ""}]
+check("品牌角标：只盖在没有品牌字的镜头上，相邻合并成一段", V.brand_spans(_wins) == [(7.5, 17.5)])
+_ass = V.build_subtitles({"shots": []}, _wins, 2.5)[0]
+check("ASS：PlayRes = 画幅、字号按 4/3 放大、Brand 样式在右下", "PlayResX: 2560" in _ass and f"Style: Sub,{V.SUB_FONT},77," in _ass
+      and "Style: Brand," in _ass and ",Brand,,0,0,0,,NeuronX · 一手 AI 日报" in _ass)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

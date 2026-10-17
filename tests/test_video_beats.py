@@ -71,8 +71,7 @@ check("长截图分段滚动：crop 用这一段的起止", "0.0000+(0.3333-0.00
 check("不到页底的段不停住（时间系数 = 整段时长）", f"min(1,t/{wins[1]['dur']:.3f})" in f)
 f_end = V.motion_filter(dict(wins[1], scroll=(2 / 3, 1.0), dur=6.0))
 check("滚到页底的那一段停 1 秒", "min(1,t/5.000)" in f_end)
-check("拉远：缩放系数从 1+ZOOM 降到 1", "1+" in V.motion_filter({"dur": 5, "image_kind": "card", "image_h": 1080, "zoom": "out"})
-      and "(1-t/5.000)" in V.motion_filter({"dur": 5, "image_kind": "card", "image_h": 1080, "zoom": "out"}))
+check("拉远：缩放系数从 ZOOM_BASE+ZOOM 降到 ZOOM_BASE（不到 1）", f"({V.ZOOM_BASE}+{V.ZOOM}*(1-t/5.000))" in V.motion_filter({"dur": 5, "image_kind": "card", "image_h": 1080, "zoom": "out"}))
 mid = V.clip_filter({"dur": 5, "image_kind": "card", "image_h": 1080, "first": False, "last": False})
 check("镜内的段不淡入淡出", "fade=" not in mid)
 first = V.clip_filter({"dur": 5, "image_kind": "card", "image_h": 1080, "first": True, "last": False})
@@ -90,7 +89,8 @@ check("有叠层 → 两路输入 + overlay 滤镜 + 映射 [v]", a.count("-i") 
       and "overlay=0:0:format=auto" in a[a.index("-filter_complex") + 1])
 V.render_clip(os.path.join(tmp, "a.png"), {"dur": 4.0, "image_kind": "bg", "image_h": 1080}, "c.mp4", tmp, runner,
               overlay_path=os.path.join(tmp, "nope.png"))
-check("叠层文件不在 → 当没有叠层，照常出片", calls[-1].count("-i") == 1 and "-vf" in calls[-1])
+check("叠层文件不在 → 当没有叠层，照常出片", calls[-1].count("-i") == 1 and "-filter_complex" in calls[-1]
+      and "overlay=0:0" not in calls[-1][calls[-1].index("-filter_complex") + 1])
 
 print("4. 整条合成：段数、叠层与配图传到 ffmpeg")
 SHOTS = tempfile.mkdtemp(prefix="daily_ai_beats_shots_")
@@ -122,8 +122,8 @@ print("5. CapCut 草稿：叠层独立一条轨道、配图进素材、各段首
 def png(path, w, h):
     def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
     open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IEND", b""))
-for n, (w, h) in {"intro.png": (1920, 1080), "shot_01.png": (1920, 1080), "shot_02.png": (1920, 3240), "shot_03.png": (1920, 1080),
-                  "shot_03_overlay.png": (1920, 1080), "story_s1_m1.png": (1920, 1080), "story_s1_m2.png": (1920, 1080)}.items():
+for n, (w, h) in {"intro.png": (2560, 1440), "shot_01.png": (2560, 1440), "shot_02.png": (2560, 4320), "shot_03.png": (2560, 1440),
+                  "shot_03_overlay.png": (2560, 1440), "story_s1_m1.png": (2560, 1440), "story_s1_m2.png": (2560, 1440)}.items():
     png(os.path.join(SHOTS, n), w, h)
 draft = tempfile.mkdtemp(prefix="daily_ai_beats_draft_")
 content, meta, copied, broll, subs = K.build_draft(copy.deepcopy(SLF), SHOTS, draft, "t")
@@ -141,11 +141,11 @@ check("配图和叠层复制进了草稿文件夹（每张只复制一次）",
 kf = main[2]["common_keyframes"][0]
 check("长截图（其余段换了配图）→ 主画面段滚整页：y 从 -2 到 +2", kf["property_type"] == "KFTypePositionY"
       and abs(kf["keyframe_list"][0]["values"][0] + 2.0) < 1e-6 and abs(kf["keyframe_list"][1]["values"][0] - 2.0) < 1e-6)
-clip3, kfs3 = K.motion_for({"image_kind": "page", "scroll": (0.0, 1 / 3)}, 1920, 3240, K._us(5.0))
+clip3, kfs3 = K.motion_for({"image_kind": "page", "scroll": (0.0, 1 / 3)}, 2560, 4320, K._us(5.0))
 check("分段滚动：只滚前 1/3（-2 → -2/3），不停住", abs(clip3["transform"]["y"] + 2.0) < 1e-6
       and abs(kfs3[0]["keyframe_list"][1]["values"][0] + 2.0 / 3) < 1e-3
       and kfs3[0]["keyframe_list"][1]["time_offset"] == K._us(5.0))
-clip4, kfs4 = K.motion_for({"image_kind": "card", "zoom": "out"}, 1920, 1080, K._us(5.0))
+clip4, kfs4 = K.motion_for({"image_kind": "card", "zoom": "out"}, 2560, 1440, K._us(5.0))
 check("拉远：从 1.05 缩到 1.0", clip4["scale"]["x"] == K.ZOOM and kfs4[0]["keyframe_list"][-1]["values"] == [1.0])
 
 print("6. 叠层卡 / 底图卡的 HTML")
@@ -155,13 +155,17 @@ story = {"id": "s1", "title": "T", "source": "Blog", "url": "https://openai.com/
 h = C.card_html({"kind": "number", "number": "722", "label": "篇", "overlay": True}, story, ctx, tpl)
 check("叠层卡：body 带 overlay + 类型 class", '<body class="number overlay">' in h and "722" in h)
 check("非叠层卡不带 overlay", 'class="number"' in C.card_html({"kind": "number", "number": "7", "label": "x"}, story, ctx, tpl))
-hb = C.card_html({"kind": "bg", "img": "data:image/png;base64,AAAA"}, None, ctx, tpl)
-check("底图卡：bgfull + 背景图 + 压暗层、不带品牌神经元", '<body class="bgfull">' in hb and "bgimg" in hb and "scrim" in hb)
+check("模板里没有图片卡 / 底图卡的残留（原图不再套外框，底在合成时做）", ".image" not in tpl and ".bgfull" not in tpl and ".plain" not in tpl)
+check("标题兜底卡不带品牌字", ".title .mast,.title .foot{display:none}" in tpl)
+hr = C.raw_image_html("data:image/png;base64,AAAA")
+check("原图页：只有一张图、黑底、不带品牌字", 'id="raw"' in hr and "mast" not in hr and "background:#000" in hr)
 try:
-    C.card_html({"kind": "bg", "img": "javascript:alert(1)"}, None, ctx, tpl)
-    check("底图地址不是 http(s) / data:image → 拒绝", False)
+    C.raw_image_html("javascript:alert(1)")
+    check("原图地址不是 http(s) / data:image → 拒绝", False)
 except ValueError:
-    check("底图地址不是 http(s) / data:image → 拒绝", True)
+    check("原图地址不是 http(s) / data:image → 拒绝", True)
+evil = 'https://b.com/t.jpg"><script>alert(1)</script><img x="'
+check("原图地址里的引号 / 标签被转义", "<script>" not in C.raw_image_html(evil) and "&lt;script&gt;" in C.raw_image_html(evil))
 
 print("7. 编排：叠层镜头 = 底图 + 透明文字；失败回退整卡；没有真实画面时回退整卡")
 class Cap:
@@ -178,7 +182,6 @@ class Cap:
     def collect_media(self, story, out_dir, limit=3):
         for m in self.media: self._w(os.path.join(out_dir, m))
         return list(self.media) if story["id"] == "s1" else []
-    def render_bg(self, img, out): self._w(out); self.log.append(("bg", img)); return "bg", 1080
     def render_overlay(self, shot, story, out):
         if not self.overlay_ok: raise RuntimeError("overlay boom")
         self._w(out); self.log.append(("overlay", shot["kind"])); return "overlay", 1080
@@ -202,9 +205,11 @@ check("章节 / 数字 / 引语 = 底图 + 叠层（image_kind=bg，overlay 文�
       all(sh[i]["image_kind"] == "bg" and sh[i]["overlay"] == f"shot_{i:02d}_overlay.png" for i in (2, 4, 5)))
 check("叠层文件真的落盘", all(os.path.isfile(os.path.join(out, sh[i]["overlay"])) for i in (2, 4, 5)))
 check("配图写回 story.media", sl["stories"][0]["media"] == ["story_s1_m1.png"] and sl["stories"][1]["media"] == [])
-import base64
-bgs = [base64.b64decode(e[1].split(",", 1)[1]).decode() for e in cap.log if e[0] == "bg"]
-check("同一件事的叠层镜头轮流换底：截图顶部 → 配图 → 截图顶部", bgs == ["shot_03.png", "story_s1_m1.png", "shot_03.png"], bgs)
+bgs = [sh[i]["image"] for i in (2, 4, 5)]
+check("同一件事的叠层镜头用同一张底图（这件事的来源截图），不再预渲染底图卡", bgs == ["shot_03.png"] * 3 and not any(e[0] == "bg" for e in cap.log), bgs)
+check("底图是来源截图本身，image_h 记成画幅高（合成时模糊铺满）", sh[2]["image_h"] == C.H)
+check("没有截图时底图用第一张配图", C.overlay_source({"shots": [], "stories": [{"id": "s1", "media": ["story_s1_m1.png", {"file": "story_s1_v1.mp4", "kind": "video"}]}]}, "s1", out) == "story_s1_m1.png"
+      and C.overlay_source({"shots": [], "stories": [{"id": "s1", "media": [{"file": "story_s1_v1.mp4", "kind": "video"}]}]}, "s1", out) == "")
 check("没有真实画面可用的事件（s2 无截图无配图）→ 整卡兜底，不带 overlay", sh[6]["image_kind"] == "card" and "overlay" not in sh[6])
 check("判断 / 收尾仍是整卡", sh[1]["image_kind"] == "card" and sh[7]["image_kind"] == "card")
 sl = mk(); cap = Cap(overlay_ok=False)
@@ -220,7 +225,8 @@ check("--cards-only 不做叠层、不收配图", all(s["image_kind"] == "card" 
 
 class _CapNoNet(C.Capturer):
     def __init__(self): pass
-    def render_card(self, shot, story, out_png, transparent=False): open(out_png, "wb").write(b"x")
+    def render_raw_image(self, img, out_png, min_w=0, max_w=0): open(out_png, "wb").write(b"x"); return 1200, 630
+    def collect_videos(self, vcands, out_dir, sid, limit=2): return []
 _orig = C.http_get
 C.http_get = lambda url, timeout=15: (url, "text/html", '<meta property="og:image" content="https://a.com/p.jpg">')
 try:
