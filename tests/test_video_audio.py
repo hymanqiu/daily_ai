@@ -126,5 +126,31 @@ try:
 except ValueError:
     check("空旁白抛错", True)
 
+
+print("配音清洗（clean_mp3）：重编码去掉夹在中间的 ID3 / 坏帧")
+import types, shutil as _sh
+_tmpd = tempfile.mkdtemp()
+_mp3 = os.path.join(_tmpd, "narration.mp3")
+open(_mp3, "wb").write(b"ID3raw")
+_calls = []
+def _ok_runner(cmd, **kw):
+    _calls.append(cmd); open(cmd[-1], "wb").write(b"clean"); return types.SimpleNamespace(returncode=0, stderr="Header missing\nHeader missing\n")
+_logs = []
+_which = A.shutil.which
+A.shutil.which = lambda x: "/usr/bin/" + x
+try:
+    r = A.clean_mp3(_mp3, log=_logs.append, runner=_ok_runner)
+    check("成功：原地替换成清洗后的文件", r is True and open(_mp3, "rb").read() == b"clean" and not os.path.exists(_mp3 + ".clean.mp3"))
+    check("去掉元数据、只取第一条音轨、重编码 libmp3lame", "-map_metadata" in _calls[0] and "0:a:0" in _calls[0] and "libmp3lame" in _calls[0])
+    check("日志报出原文件的解码报错行数", any("解码报错 2 行" in l for l in _logs), _logs)
+    open(_mp3, "wb").write(b"ID3raw")
+    r = A.clean_mp3(_mp3, log=_logs.append, runner=lambda cmd, **kw: types.SimpleNamespace(returncode=1, stderr="boom"))
+    check("失败：保留原文件、返回 False、不留临时文件", r is False and open(_mp3, "rb").read() == b"ID3raw" and not os.path.exists(_mp3 + ".clean.mp3"))
+    A.shutil.which = lambda x: None
+    check("没有 ffmpeg：跳过", A.clean_mp3(_mp3, log=_logs.append, runner=_ok_runner) is False and open(_mp3, "rb").read() == b"ID3raw")
+finally:
+    A.shutil.which = _which
+    _sh.rmtree(_tmpd, ignore_errors=True)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
