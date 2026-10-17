@@ -91,7 +91,11 @@ check("片头片段用 intro.png", any("intro.png" in a for a in calls[0]) and c
 check("缺图镜用黑场", any("color=c=black" in a for a in calls[6]) and calls[6][-1] == "clip_04_0.mp4")
 final = calls[-1]
 check("最终拼接：concat + 烧字幕 + 音轨延后片头", "clips.txt" in final and any("ass=2026-10-07.ass" in a for a in final)
-      and any("adelay=2500:all=1" in a for a in final) and "-shortest" in final)
+      and any("adelay=2500:all=1" in a for a in final))
+_t = final[final.index("-t") + 1] if "-t" in final else ""
+_fc = next((a for a in final if "apad" in a), "")
+check("音频补到明确的总时长（apad=whole_dur）并用 -t 截断，不再用 -shortest（ffmpeg 6.1 下会空转报 No space left）",
+      "-shortest" not in final and _t and f"apad=whole_dur={_t}" in _fc and float(_t) > V.INTRO_SEC, (_t, _fc))
 check("片段清单与字幕文件落盘", os.path.exists(os.path.join(TMP, "clips", "clips.txt")) and os.path.exists(os.path.join(TMP, "2026-10-07.srt"))
       and os.path.exists(os.path.join(TMP, "2026-10-07.ass")))
 check("video 元数据", v["file"].endswith("2026-10-07.mp4") and v["duration_sec"] == 33.0 and v["shots"] == 4 and v["segments"] == 6
