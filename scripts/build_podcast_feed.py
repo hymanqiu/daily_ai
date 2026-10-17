@@ -16,7 +16,8 @@
 用法：
   python scripts/build_podcast_feed.py --date 2026-10-15
   python scripts/build_podcast_feed.py --date 2026-10-15 --audio output/video/2026-10-15/narration.mp3
-环境变量：SITE_BASE_URL（默认 https://<DOMAIN>）、SITE_DIR、DAILY_AI_DATA_DIR；GITHUB_OUTPUT 里写 podcast_ok。
+环境变量：SITE_BASE_URL（默认 https://<DOMAIN>）、SITE_DIR、DAILY_AI_DATA_DIR、PODCAST_OWNER_EMAIL（<itunes:owner> 的邮箱，
+没设就不写 owner）；GITHUB_OUTPUT 里写 podcast_ok。封面 site/podcast_cover.png 由 build_brand_assets.py 出、已提交，缺了才补。
 """
 
 import os
@@ -135,10 +136,16 @@ def build_feed(idx, base):
            f"<itunes:author>{q(BRAND_ZH)}</itunes:author>",
            f"<itunes:summary>{q(BLURB_ZH)}</itunes:summary>",
            "<itunes:explicit>false</itunes:explicit>",
+           "<itunes:type>episodic</itunes:type>",
            '<itunes:category text="Technology"/>',
            f'<itunes:image href="{q(base + "/" + COVER_NAME)}"/>',
            "<image>"
            f"<url>{q(base + '/' + COVER_NAME)}</url><title>{q(PRODUCT_ZH)}</title><link>{q(base)}</link></image>"]
+    # <itunes:owner>：Apple Podcasts 用它联系节目主（审核 / 认领用，不公开展示）。名字取品牌名，邮箱读 PODCAST_OWNER_EMAIL；
+    # 邮箱没设就整个不写——Apple 要求 owner 里必须有 email，只写名字反而会被校验器标为不合格。
+    owner_email = (os.environ.get("PODCAST_OWNER_EMAIL") or "").strip()
+    if owner_email:
+        out.append(f"<itunes:owner><itunes:name>{q(BRAND_ZH)}</itunes:name><itunes:email>{q(owner_email)}</itunes:email></itunes:owner>")
     for e in idx["episodes"]:
         url = f"{base}/audio/{e['audio']}"
         link = f"{base}/{e['page']}" if e.get("page") else base
@@ -173,13 +180,20 @@ def prune_audio(audio_dir, keep_files):
     return gone
 
 
+BRAND_COVER = os.path.join(ROOT, "assets", "brand", "podcast_cover_1400.png")   # build_brand_assets.py 出的正式封面
+
+
 def make_cover(path, runner=subprocess.run):
-    """播客封面 1400×1400：黑底 + 居中的 NeuronX 图标（ffmpeg 画，CI 里本来就有）。已有就不重画；失败只提示，RSS 仍可用。"""
+    """播客封面 1400×1400。已有就不动（site/podcast_cover.png 已提交进仓库，正常情况下这里什么都不做）；
+    缺了就先拷 assets/brand/ 里的正式封面，再没有才用 ffmpeg 画一张黑底 + 居中 NeuronX 图标的应急版。失败只提示，RSS 仍可用。"""
     if os.path.exists(path):
         return True
     icon = os.path.join(ROOT, "assets", "neuronx_icon_512.png")
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        if os.path.isfile(BRAND_COVER):
+            shutil.copyfile(BRAND_COVER, path)
+            return True
         r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1400x1400",
                     "-i", icon, "-filter_complex", "[1:v]scale=820:820:flags=lanczos[i];[0:v][i]overlay=290:290",
                     "-frames:v", "1", path], capture_output=True, text=True, timeout=120)

@@ -386,7 +386,7 @@ check("DAILY_AI_NARRATION=1：恢复生成口播稿", "narration" in calls1 and 
 # 无口播稿的 digest 照常渲染：无播放器/文字稿，不抛错
 pg0 = BS.render_page(d0, d0["date"], "zh")
 check("空口播稿：网页照常渲染且无播放器/文字稿", "<html" in pg0 and "<audio" not in pg0 and "transcript" not in pg0.split("</style>")[-1])
-check("空口播稿：邮件照常渲染且无音频按钮", "收听单人口播" not in SE.render_email(d0, "https://ai.example.com"))
+check("空口播稿：邮件照常渲染且无音频入口", "听音频" not in SE.render_email(d0, "https://ai.example.com"))
 check("daily-ai.yml 注明如何恢复口播稿", "DAILY_AI_NARRATION" in io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read())
 
 skill = io.open(".claude/skills/daily-ai/SKILL.md", encoding="utf-8").read()

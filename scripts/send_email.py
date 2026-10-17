@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AI内参日报 · 邮件发送（速读 + 专题清单 + 频道更新 + 链接 + 音频）
+一手 AI 日报 · 邮件发送（速读 + 专题清单 + 频道更新 + 全文链接 + 日播入口）
 ══════════════════════════════════════════════════════════════════════════
 作用：当天 digest 已生成、网站已构建后，发一封【邮件安全】的日报到你邮箱——
       精致排版留在网页端，邮件只放：今日速读 + 各专题标题/要点 + 「阅读全文」链接 +
-      「收听单人口播」链接。避免 Gmail/Outlook 破坏复杂 CSS。
+      日播入口「▶ 看视频 · 🎧 听音频」（发邮件时已有才加；音频链到网页播放器，不直链 mp3）。避免 Gmail/Outlook 破坏复杂 CSS。
 
 诚实边界：密钥与地址全部从环境变量读取，不硬编码。
 
@@ -125,15 +125,23 @@ def render_email(d, base, for_author=True):
         f'<a href="{esc(sub)}" style="color:#3b5bdb;">在这里订阅</a>。</p>'
     ) if re.match(r"^https?://", sub, re.I) else ""
 
-    audio_btn = ""
+    # 日播入口「▶ 看视频 · 🎧 听音频」：放在「阅读完整日报」按钮下面。
+    # 时序说明：订阅者邮件在发布那一刻发出，而视频 / 播客要 news-video.yml 再跑十几分钟才有，
+    # 所以这一行**只在发邮件时视频 / 音频已经存在**（digest.youtube.url / digest.podcast.audio 已回填）才加，
+    # 自动发布的那封通常没有；补发、重发（或以后把订阅者邮件挪到日播之后）就会带上。不写「视频稍后在这里」的占位。
+    # 音频链到这期网页的播放器锚点（#player），不直链 mp3：把人带回网页和订阅入口，而不是停在一个音频文件上。
+    media = []
+    yt = d.get("youtube") if isinstance(d.get("youtube"), dict) else {}
+    yt_url = safe_url(yt.get("url"))
+    if yt_url:
+        media.append(f'<a href="{esc(yt_url)}" style="color:#3b5bdb;font-weight:bold;text-decoration:none;">▶ 看视频</a>')
     if audio_url:
-        audio_btn = (
-            f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 0;"><tr>'
-            f'<td style="border-radius:8px;border:1.5px solid #3b5bdb;">'
-            f'<a href="{esc(audio_url)}" style="display:inline-block;padding:11px 22px;font-family:Arial,sans-serif;'
-            f'font-size:14px;font-weight:bold;color:#3b5bdb;text-decoration:none;">🎧 收听单人口播'
-            f'{(" · " + esc(dur)) if dur else ""}</a></td></tr></table>'
-        )
+        media.append(f'<a href="{esc(permalink)}#player" style="color:#3b5bdb;font-weight:bold;text-decoration:none;">🎧 听音频'
+                     f'{(" · " + esc(dur)) if dur else ""}</a>')
+    audio_btn = (
+        f'<p style="font-family:Arial,sans-serif;font-size:13.5px;line-height:1.7;color:#4a463f;margin:12px 0 0;">'
+        + " &middot; ".join(media) + "</p>"
+    ) if media else ""
 
     # 封面图（邮件顶部 banner）：有微信宽封面就放，给邮件一个视觉头图
     cover_img = (

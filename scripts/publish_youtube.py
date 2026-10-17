@@ -10,6 +10,11 @@
   - 可见性 YOUTUBE_PRIVACY，**默认 unlisted**（看过再手动公开）；按 YouTube 规则声明「含合成声音」
     （status.containsSyntheticMedia = true：旁白是 TTS）。
   - 上传成功把 {id, url, privacy} 写回分镜表 video.youtube 和 digest.youtube。
+  - 缩略图：第二步 capture_shots.py 渲染的片头标题卡 output/video/<date>/intro.png（1920×1080）用 ffmpeg 缩成
+    1280×720 的 jpg（YouTube 上限 2 MB、推荐 1280×720）后 thumbnails().set；没有 intro.png / 没有 ffmpeg 就不设
+    （YouTube 会自动抽帧），设失败只打印警告、不影响上传结果。
+    权限：按 YouTube Data API 文档，thumbnails.set 接受 youtube.upload 这个 scope（与 videos.insert 同一个），
+    所以不用加 scope、不用重新 --auth。
 
 诚实边界：三种结局退出码都是 0，绝不阻断发布；结局写进 GITHUB_OUTPUT 的 yt_ok 给工作流看：
   - yt_ok=1        上传成功（另有 youtube_url / youtube_id）
@@ -30,7 +35,9 @@ import os
 import re
 import sys
 import json
+import shutil
 import argparse
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -41,7 +48,11 @@ from safe_url import safe_url  # noqa: E402
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 
+# youtube.upload 同时覆盖 videos.insert 与 thumbnails.set（见 API 文档各自的 Authorization 一节），不要为缩略图加别的 scope：
+# 加了 scope，旧 refresh token 刷新时 google-auth 会报「Not all requested scopes were granted」，连上传都会挂。
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+THUMB_NAME = "thumbnail_1280x720.jpg"
+THUMB_MAX_BYTES = 2 * 1024 * 1024          # YouTube 缩略图上限 2 MB
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 PRIVACY = (os.environ.get("YOUTUBE_PRIVACY") or "unlisted").strip().lower()
 if PRIVACY not in ("public", "unlisted", "private"):
@@ -190,23 +201,65 @@ def request_body(title, description, tags):
     }
 
 
-def upload(mp4_path, title, description, tags):
-    creds = get_credentials()
-    if creds is None:
-        print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
-              "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
+def make_thumbnail(intro_png, dst, runner=subprocess.run, which=shutil.which):
+    """片头标题卡（1920×1080 png）→ 1280×720 jpg。返回 jpg 路径；没有图 / 没有 ffmpeg / 失败 / 超 2 MB 都返回 None（不设缩略图）。
+    质量先取 2（最清晰），超过 2 MB 再降到 5 重压一次；标题卡是黑底白字，通常只有一两百 KB。"""
+    if not (intro_png and os.path.isfile(intro_png)):
         return None
-    from googleapiclient.discovery import build
-    from googleapiclient.http import MediaFileUpload
-    youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
-    media = MediaFileUpload(mp4_path, mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
+    if not which("ffmpeg"):
+        print("提示：没有 ffmpeg，缩略图跳过（YouTube 会自动抽帧）。", file=sys.stderr)
+        return None
+    for q in (2, 5):
+        r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", intro_png,
+                    "-vf", "scale=1280:720:flags=lanczos", "-frames:v", "1", "-q:v", str(q), dst],
+                   capture_output=True, text=True, timeout=120)
+        if getattr(r, "returncode", 1) != 0 or not os.path.isfile(dst):
+            print(f"警告：缩略图没生成（{(getattr(r, 'stderr', '') or 'ffmpeg 失败')[-160:]}）。", file=sys.stderr)
+            return None
+        if os.path.getsize(dst) <= THUMB_MAX_BYTES:
+            return dst
+    print("警告：缩略图压不到 2 MB 以内，跳过。", file=sys.stderr)
+    return None
+
+
+def set_thumbnail(youtube, video_id, jpg, media_factory=None):
+    """thumbnails().set。media_factory 便于测试注入；默认用 googleapiclient 的 MediaFileUpload。失败抛异常，由调用方降级成警告。"""
+    if media_factory is None:
+        from googleapiclient.http import MediaFileUpload
+        media_factory = lambda p: MediaFileUpload(p, mimetype="image/jpeg")
+    youtube.thumbnails().set(videoId=video_id, media_body=media_factory(jpg)).execute()
+
+
+def upload(mp4_path, title, description, tags, thumb_jpg=None, client=None, media_factory=None):
+    """上传并（有 thumb_jpg 时）设缩略图。返回 video id；没配凭证返回 None。
+    client / media_factory 只给测试注入假执行器用；缩略图失败只打印警告，不影响已经上传成功的结果。"""
+    youtube = client
+    if youtube is None:
+        creds = get_credentials()
+        if creds is None:
+            print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
+                  "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
+            return None
+        from googleapiclient.discovery import build
+        youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    if media_factory is None:
+        from googleapiclient.http import MediaFileUpload
+        media_factory = lambda p, **kw: MediaFileUpload(p, **kw)
+    media = media_factory(mp4_path, mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
     req = youtube.videos().insert(part="snippet,status", body=request_body(title, description, tags), media_body=media)
     resp = None
     while resp is None:
         status, resp = req.next_chunk()
         if status:
             print(f"  上传中… {int(status.progress() * 100)}%")
-    return resp.get("id")
+    video_id = resp.get("id")
+    if video_id and thumb_jpg:
+        try:
+            set_thumbnail(youtube, video_id, thumb_jpg, media_factory=lambda p: media_factory(p, mimetype="image/jpeg"))
+            print("  缩略图 ✓（片头标题卡）")
+        except Exception as e:
+            print(f"警告：缩略图没设上（{str(e)[:160]}），视频已上传、YouTube 会自动抽帧。", file=sys.stderr)
+    return video_id
 
 
 def load_inputs(path):
@@ -278,8 +331,10 @@ def main():
               "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
         _gh_output(yt_ok="skipped")
         return
+    # 缩略图：片头标题卡与 mp4 同目录（output/video/<date>/intro.png），缩成 1280×720 jpg 放在旁边
+    thumb = make_thumbnail(os.path.join(os.path.dirname(mp4), "intro.png"), os.path.join(os.path.dirname(mp4), THUMB_NAME))
     try:
-        video_id = upload(mp4, title, description, tags)
+        video_id = upload(mp4, title, description, tags, thumb_jpg=thumb)
     except Exception as e:
         _fail(e)
         return

@@ -15,7 +15,7 @@ AI内参日报 · 归档站构建脚本（结构化 JSON → 杂志风 HTML + �
     desc_en} / watchlist_en / sources_note_en），由编排者/翻译步骤回填。
   - 每期渲染两页：中文 `digest_<slug>.html`（路径不变，老链接照常）+ 英文
     `digest_<slug>.en.html`；两页顶部互相切换。英文页不含口播播放器/文字稿
-    （那是中文单人口播音频）。
+    （那是中文单人口播音频），但日播视频（YouTube 嵌入）两版都出。
   - 缺 `_en` 字段（老 digest）→ 只出中文页，完全向后兼容。
 
 输入：data/digest_YYYY-MM-DD.json（schema 见下方 DIGEST_SCHEMA 注释）
@@ -85,10 +85,13 @@ DIGEST_SCHEMA（编排者必须按此产出；build_audio.py 也消费同一文�
      "title": "视频标题", "url": "https://www.youtube.com/watch?v=...",
      "published": "2026-09-29T10:00:00+00:00", "has_transcript": true}
   ],
-  "podcast": {                          # build_audio.py 负责回填 audio/duration（中文口播，英文页不展示）
+  "podcast": {                          # build_podcast_feed.py（日播）/ build_audio.py 回填 audio/duration（中文口播，英文页不展示）
     "script": "单人口播稿全文（纯文本，TTS 用）",
-    "audio": "digest_2026-06-23.mp3",
-    "duration_hms": "00:06:12"
+    "audio": "daily_2026-10-15.mp3",
+    "duration_hms": "00:11:31"
+  },
+  "youtube": {                          # publish_youtube.py 上传成功回写；有 url 就在播放器下方嵌 YouTube（草稿页不出），首页列表标「▶ 有视频」
+    "id": "…", "url": "https://youtu.be/…", "privacy": "unlisted"
   }
 }
 """
@@ -109,6 +112,7 @@ from safe_url import safe_url             # digest 里的 url 进 href 前只放
 
 SITE_DIR = os.environ.get("SITE_DIR", os.path.join(os.path.dirname(__file__), "..", "site"))
 SITE_DIR = os.path.abspath(SITE_DIR)
+DATA_DIR = os.path.abspath(os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(os.path.dirname(__file__), "..", "data"))
 DIGESTS_SUBDIR = "digests"
 AUDIO_SUBDIR = "audio"
 MANIFEST_NAME = "manifest.json"   # 旧位置（曾在 site/ 里随站点公开）；只用于迁移，见 manifest_path()
@@ -175,6 +179,15 @@ PAGE_CSS = """
   .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
   .player audio{ width:300px; max-width:42vw; height:36px; }
   @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
 
   /* 专题 */
   section.theme{margin:42px 0 0;}
@@ -267,6 +280,8 @@ UI = {
         "draft_banner": "预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。",
         "audio_title": "听今天这一期",
         "audio_meta": "单人口播",
+        "video_title": "看今天这一期",
+        "video_link": "在 YouTube 看 →",
         "transcript_summary": "展开口播文字稿",
         "disclaimer": ('<b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。'
                        '每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。'),
@@ -282,6 +297,7 @@ UI = {
         "index_footer": B.FULL_ZH + " · 公开信息梳理 · 每条均附原始链接，请以原文为准",
         "index_empty": "暂无归档，第一期生成后这里会自动出现。",
         "index_audio_chip": "🎧 有音频",
+        "index_video_chip": "▶ 有视频",
         # 我的判断 / 订阅入口
         "take_label": "我的判断",
         "sub_title": B.BRAND_ZH + " · " + B.TAGLINE_ZH,
@@ -320,6 +336,8 @@ UI = {
         "audio_title": "",
         "audio_meta": "",
         "transcript_summary": "",
+        "video_title": "Watch today's issue",
+        "video_link": "Watch on YouTube →",
         "disclaimer": ('<b>About this issue:</b> This brief is automatically compiled, grouped and rewritten '
                        'from public sources (X / podcasts / blogs and newsletters). Every item links to its '
                        'original source — please defer to the original; AI rewriting may contain errors, and '
@@ -336,6 +354,7 @@ UI = {
         "index_footer": B.PRODUCT_EN + " · compiled from public sources · every item links to its original",
         "index_empty": "No issues archived yet. The first English issue will appear here once generated.",
         "index_audio_chip": "🎧 audio",
+        "index_video_chip": "▶ video",
         # My take / subscribe
         "take_label": "My take",
         "sub_title": B.BRAND_EN + " · " + B.TAGLINE_EN,
@@ -525,10 +544,66 @@ def render_player(digest, lang):
     meta = UI[lang]["audio_meta"]
     dur_html = f'<span class="pd">{esc(meta)} · {esc(dur)}</span>' if dur else f'<span class="pd">{esc(meta)}</span>'
     return (
-        '<div class="player">'
+        '<div class="player" id="player">'
         '<span class="pico">🎧</span>'
         f'<span class="pmeta"><span class="pt">{esc(UI[lang]["audio_title"])}</span><br>{dur_html}</span>'
         f'<audio controls preload="none" src="{esc(audio_rel)}"></audio>'
+        '</div>'
+    )
+
+
+YT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,32}$")
+
+
+def youtube_url(digest):
+    """这期的 YouTube 链接：优先 digest.youtube.url（publish_youtube.py 上传成功回写），
+    其次 data/video_<date>.json 的 video.youtube.url（同一步也回写了分镜表；digest 没回填时兜底）。只放行 http(s)。"""
+    yt = digest.get("youtube") if isinstance(digest.get("youtube"), dict) else {}
+    if yt.get("privacy") == "private":        # private 只有频道主能看，嵌进来是一块报错；unlisted / public 才展示
+        return ""
+    url = safe_url(yt.get("url"))
+    if url:
+        return url
+    date_iso = digest.get("date") or ""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_iso) or digest.get("edition"):
+        return ""
+    try:
+        with open(os.path.join(DATA_DIR, f"video_{date_iso}.json"), encoding="utf-8") as f:
+            v = json.load(f)
+        vy = (v.get("video") or {}).get("youtube") or {}
+        return safe_url(vy.get("url")) or ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def youtube_id(url):
+    """从 youtu.be/<id> 或 youtube.com/watch?v=<id> 取视频 id；取不到返回空串（就只给文字链接，不嵌 iframe）。"""
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/embed/|/shorts/)([A-Za-z0-9_-]{6,32})", url or "")
+    vid = m.group(1) if m else ""
+    return vid if YT_ID_RE.match(vid) else ""
+
+
+def render_youtube(digest, lang):
+    """日播视频区块：youtube-nocookie 嵌入（响应式 16:9、懒加载）+ 一条「在 YouTube 看」文字链接。
+    草稿页不渲染（视频只给已发布的期次出，草稿页上也不该引外站）；没有视频的期次返回空串。中英两版都出。"""
+    if is_draft(digest):
+        return ""
+    url = youtube_url(digest)
+    if not url:
+        return ""
+    ui = UI[lang]
+    vid = youtube_id(url)
+    frame = ""
+    if vid:
+        frame = (f'<div class="yframe"><iframe src="https://www.youtube-nocookie.com/embed/{vid}" '
+                 f'title="{esc(ui["video_title"])}" loading="lazy" '
+                 f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+                 f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>')
+    return (
+        '<div class="yt">'
+        f'<div class="yhead"><span class="yt-title">▶ {esc(ui["video_title"])}</span>'
+        f'<a class="yt-link" href="{esc(url)}" target="_blank" rel="noopener">{esc(ui["video_link"])}</a></div>'
+        f'{frame}'
         '</div>'
     )
 
@@ -862,6 +937,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
 
     themes_html = "".join(render_theme(t, lang) for t in digest.get("themes", []) if t.get("title"))
     player_html = render_player(digest, lang)
+    youtube_html = render_youtube(digest, lang)
     transcript_html = render_transcript(digest, lang)
     keywords_html = render_keywords(digest, lang)
     watch_html = render_watchlist(digest, lang)
@@ -962,6 +1038,7 @@ def render_page(digest, slug, lang="zh", site_base=None, has_other=False):
   <div class="tldr"><h2>{esc(wk("tldr_h2"))}</h2><p{dk(digest, "tldr")}>{safe_inline(tldr)}</p></div>
   {take_html}
   {player_html}
+  {youtube_html}
   {transcript_html}
   {themes_html}
   {keywords_html}
@@ -1052,6 +1129,7 @@ def ingest(digest):
         "summary": plain(digest.get("tldr", ""))[:200],
         "path": f"{DIGESTS_SUBDIR}/{zh_fname}",
         "audio": (f"{AUDIO_SUBDIR}/{pod['audio']}" if pod.get("audio") else ""),
+        "youtube": ("" if is_draft(digest) else youtube_url(digest)),
         "themes": [t.get("title", "") for t in digest.get("themes", [])],
         "status": status_of(digest),       # 草稿不进索引 / RSS / sitemap（见 issue_status.py）
     }
@@ -1127,6 +1205,7 @@ def render_index(entries, lang="zh", other_exists=False, site_base=None):
             ed = ed_map.get(e.get("edition", ""), "")
             edtag = (" · " + ed) if ed else ""
             au = f'<span class="au">{esc(ui["index_audio_chip"])}</span>' if e.get("audio") else ""
+            au += f'<span class="au">{esc(ui["index_video_chip"])}</span>' if e.get("youtube") else ""
             wd = WEEKDAYS_EN_SHORT[weekday_idx(e["date"])] if is_en(lang) else weekday_cn(e["date"])
             if is_en(lang):
                 href = e["path_en"]
