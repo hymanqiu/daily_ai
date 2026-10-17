@@ -9,9 +9,12 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   · 编辑台「发布这期」旁勾「出素材包」，或「视频」标签里点「补做素材包」；
 #   · 也可以在这里手动 Run workflow（补做某一期、或选全自动成片）。
 # 素材包 = Actions 产物 news-pack-<日期>：每镜截图 + 片头卡 + 配音 mp3 + 原文划亮片段 fx_NN.mp4；时间轴在提交回仓库的 data/video_<日期>.json 里。
+#   产物只留 7 天：私有仓库的产物下载流量有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
+#   日播成片 mp4 已在 YouTube，产物只留字幕 .srt（YouTube 没传上那次才连 mp4 一起留）。
 #   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
 # 闸门：只给已发布的期次出；「我的判断」没批准也能出，但草稿里第一镜是草稿判断（编辑台会提醒），全自动成片则会拒绝。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
+#   日播模式下「已发布却没出成片」和「成片已出但 YouTube 没传上」（没配凭证的跳过不算）都会主动把运行标红，让告警发得出去。
 on:
   workflow_dispatch:
     inputs:
@@ -39,7 +42,8 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # 60 分钟：素材包模式实测 14.5 分钟（不含合成），日播还要合成 + 传 YouTube；给足余量，真卡住也别拖到小时级。
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -48,11 +52,13 @@ jobs:
 
       - name: 安装依赖（含 Playwright Chromium、ffmpeg、中文字体）
         run: |
+          echo "T_JOB=$(date +%s)" >> "$GITHUB_ENV"      # ⏱ 计时起点；各步耗时在 ④ 合成前后汇总打印
           pip install --quiet -r requirements.txt playwright      # playwright 不在 requirements.txt（日报工作流也是单独装）
           python -m playwright install --with-deps chromium
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
           fc-cache -f >/dev/null 2>&1 || true
+          echo "T_DEPS=$(date +%s)" >> "$GITHUB_ENV"
 
       # 表单输入只经 env 进脚本，绝不插进 run 的文本里。
       - name: ① 分镜表（只给已发布的期次；草稿干净跳过；有编辑台改过的就复用）
@@ -62,13 +68,17 @@ jobs:
           OPENAI_MODEL: gpt-6.1-sol
           VIDEO_DATE: ${{ inputs.date }}
         # --reuse：作者在编辑台生成并推送过分镜（可能改过旁白）→ 复用并按最新内容重新校验；没有或不合格才在这里重新生成
-        run: python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published --reuse
+        run: |
+          python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published --reuse
+          echo "T_1=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: ② 抓画面（推文嵌入页 / 网页整页截图 / 卡片）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
-        run: python scripts/capture_shots.py "${{ steps.shotlist.outputs.video_json }}"
+        run: |
+          python scripts/capture_shots.py "${{ steps.shotlist.outputs.video_json }}"
+          echo "T_2=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: ③ 按句配音（豆包播客大模型；缺轮回退逐句合成）
         if: steps.shotlist.outputs.shotlist_ok == '1'
@@ -82,7 +92,9 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           PODCAST_SPEECH_RATE: ${{ vars.PODCAST_SPEECH_RATE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}      # PODCAST_FALLBACK_PROVIDER=openai 时用
-        run: python scripts/build_video_audio.py "${{ steps.shotlist.outputs.video_json }}"
+        run: |
+          python scripts/build_video_audio.py "${{ steps.shotlist.outputs.video_json }}"
+          echo "T_3=$(date +%s)" >> "$GITHUB_ENV"
 
       # 原文划亮（网页截图镜头推近到原句、逐行划亮）用 Remotion 渲染成 fx_NN.mp4，随素材包下载、装草稿 / 成片时直接用。
       # 任何一步失败都不阻断：草稿里照旧放截图、成片照旧下滚。
@@ -96,8 +108,9 @@ jobs:
         run: |
           npm ci --prefix video_fx --no-audit --no-fund
           python scripts/fx_clips.py "${{ steps.shotlist.outputs.video_json }}"
+          echo "T_FX=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: 素材包留作 Actions 产物（30 天；编辑台「下载素材包」从这里拉）
+      - name: 素材包留作 Actions 产物（7 天；编辑台「下载素材包」从这里拉）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         uses: actions/upload-artifact@v4
         with:
@@ -109,22 +122,33 @@ jobs:
             output/video/*/narration.mp3
             output/video/*/fx_*.mp4
             output/video/*/fx_*.json
-          retention-days: 30
+          retention-days: 7       # 原 30 天；私有仓库产物下载流量有上限（2026-10-16 实测 503），作者当天就会拉，一周够了
+
+      # ⏱ 各步耗时：第一次实跑后回看哪步最慢（Actions 页面也有每步时长，这里是日志里一眼能看的汇总；时间戳来自各步末尾的 date +%s）。
+      - name: ⏱ 合成前：各步耗时
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        run: |
+          now=$(date +%s); fx=${T_FX:-$T_3}        # 原文划亮失败（非阻断）时没有 T_FX
+          echo "装依赖        $(( T_DEPS - T_JOB )) 秒"
+          echo "① 分镜表      $(( T_1 - T_DEPS )) 秒"
+          echo "② 抓画面      $(( T_2 - T_1 )) 秒"
+          echo "③ 配音        $(( T_3 - T_2 )) 秒"
+          echo "原文划亮      $(( fx - T_3 )) 秒"
+          echo "素材包上传    $(( now - fx )) 秒"
+          echo "至此合计      $(( now - T_JOB )) 秒"
+          echo "T_PRE_VIDEO=$now" >> "$GITHUB_ENV"
 
       - name: ④ 合成成片（仅「日播」模式；判断未批准会在这里拒绝）
         id: video
         if: steps.shotlist.outputs.shotlist_ok == '1' && startsWith(inputs.mode, '日播')
         run: python scripts/build_news_video.py "${{ steps.shotlist.outputs.video_json }}"
 
-      - name: 成片留作 Actions 产物（30 天）
-        if: steps.video.outputs.video_ok == '1'
-        uses: actions/upload-artifact@v4
-        with:
-          name: news-video-${{ steps.shotlist.outputs.date }}
-          path: |
-            output/video/*/*.mp4
-            output/video/*/*.srt
-          retention-days: 30
+      - name: ⏱ 合成后：④ 耗时（失败 / 超时也打印）
+        if: always() && steps.video.outcome != 'skipped'
+        run: |
+          now=$(date +%s)
+          echo "④ 合成成片    $(( now - ${T_PRE_VIDEO:-$T_JOB} )) 秒（结果：${{ steps.video.outcome }}）"
+          echo "至此合计      $(( now - T_JOB )) 秒"
 
       - name: ⑤ 上传 YouTube（仅「日播」模式；隐私取仓库变量 YOUTUBE_PRIVACY，默认 unlisted；没配凭证自动跳过）
         id: yt
@@ -138,6 +162,18 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
+      # 成片 mp4 已经传 YouTube，产物只留字幕 .srt；上传没成功（失败 / 没配凭证跳过）那次才连 mp4 一起留，
+      # 作者下载后能手动传，不用整条线重跑。留 7 天：私有仓库产物下载流量有上限（2026-10-16 实测 503），成片每期几十 MB。
+      - name: 成片留作 Actions 产物（7 天；日播只留 .srt，YouTube 没传上才带 mp4）
+        if: steps.video.outputs.video_ok == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-video-${{ steps.shotlist.outputs.date }}
+          path: |
+            output/video/*/*.srt
+            ${{ steps.yt.outputs.yt_ok != '1' && 'output/video/*/*.mp4' || '' }}
+          retention-days: 7
+
       # 播客：把旁白转成 64 kbps mp3 放进 site/audio/，更新订阅源 site/podcast.xml 和这期 digest 的 podcast 字段。
       # 只在成片这一步通过（= 已发布 + 判断已批准）时跑；失败不影响视频和 YouTube。
       - name: ⑥ 播客订阅源（旁白 mp3 → site/podcast.xml）
@@ -146,10 +182,13 @@ jobs:
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          PODCAST_OWNER_EMAIL: ${{ vars.PODCAST_OWNER_EMAIL }}     # 订阅源 <itunes:owner> 的邮箱（Apple Podcasts 认领用）；没设就不写
+          SUBSCRIBE_URL: ${{ vars.SUBSCRIBE_URL }}                 # 节目简介末尾的订阅入口；没设就用站内 subscribe.html
         run: python scripts/build_podcast_feed.py --date "${{ steps.shotlist.outputs.date }}"
 
-      - name: ⑦ 重建这期网页（带上播放器和「有音频」标记）
-        if: steps.podcast.outputs.podcast_ok == '1'
+      # 播客或 YouTube 任一成功都要重建：播放器 /「🎧 有音频」来自 digest.podcast，YouTube 嵌入 /「▶ 有视频」来自 digest.youtube（⑤ 回写）。
+      - name: ⑦ 重建这期网页（带上播放器、YouTube 嵌入和「有音频 / 有视频」标记）
+        if: steps.podcast.outputs.podcast_ok == '1' || steps.yt.outputs.yt_ok == '1'
         continue-on-error: true
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
@@ -166,7 +205,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "data/video_*.json" 2>/dev/null || true
           git add "data/digest_*.json" 2>/dev/null || true
-          if [ "${{ steps.podcast.outputs.podcast_ok }}" = "1" ]; then
+          if [ "${{ steps.podcast.outputs.podcast_ok }}" = "1" ] || [ "${{ steps.yt.outputs.yt_ok }}" = "1" ]; then
             git add site/ site.manifest.json data/podcast_episodes.json 2>/dev/null || true
           fi
           if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
@@ -177,8 +216,8 @@ jobs:
           done
           echo "推送失败。" >&2; exit 1
 
-      - name: 部署到 Vercel（让订阅源和 mp3 上线；非阻断）
-        if: steps.podcast.outputs.podcast_ok == '1'
+      - name: 部署到 Vercel（让订阅源、mp3 和带视频的网页上线；非阻断）
+        if: steps.podcast.outputs.podcast_ok == '1' || steps.yt.outputs.yt_ok == '1'
         continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -194,6 +233,14 @@ jobs:
         if: startsWith(inputs.mode, '日播') && steps.shotlist.outputs.shotlist_ok == '1' && steps.video.outputs.video_ok != '1'
         run: |
           echo "::error::这期已发布但日播没出成片：多半是「我的判断」还没批准（合成拒绝），或抓画面 / 配音 / 合成失败，见上面各步日志。"
+          exit 1
+
+      # 成片出了、YouTube 却没传上：⑤ 是非阻断的，不主动标红的话作者只会在 YouTube 后台发现少了一期。
+      # 没配凭证的「跳过」不算失败；yt_ok 既不是 1 也不是 skipped（含脚本还没写出 yt_ok 就挂了）都算失败。
+      - name: 日播成片已出但 YouTube 上传失败 → 让运行失败（触发告警邮件）
+        if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
+        run: |
+          echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 过期（Google OAuth 应用处于测试状态时 7 天失效）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 7 天），可下载后手动传。"
           exit 1
 
       - name: 失败告警（视频这条线挂了也别静默）

@@ -64,6 +64,17 @@ print("4. 简介：速览 + 今天讲的几件事")
 d = P.describe({"tldr": "今天<b>重点</b>是验证。"}, {"stories": [{"title": "甲"}, {"title": "乙"}, {"title": ""}]})
 check("去标签、编号、跳过空标题", d == "今天重点是验证。\n\n今天讲的几件事：1. 甲；2. 乙", repr(d))
 check("什么都没有 → 空串", P.describe({}, None) == "")
+d = P.describe({"tldr": "x"}, None, page_url="https://s/digests/digest_2026-10-15.html", subscribe_url="https://s/subscribe.html")
+check("给了链接 → 末尾两行「全文 / 订阅邮件版」（兑现旁白结尾的「入口在简介里」）",
+      d == "x\n\n全文：https://s/digests/digest_2026-10-15.html\n订阅邮件版：https://s/subscribe.html", repr(d))
+_env = os.environ.get("SUBSCRIBE_URL"); os.environ.pop("SUBSCRIBE_URL", None)
+check("订阅入口默认站内 subscribe.html", P.subscribe_link() == P.base_url() + "/subscribe.html")
+os.environ["SUBSCRIBE_URL"] = "https://buttondown.com/neuronx"
+check("设了 SUBSCRIBE_URL 就用它", P.subscribe_link() == "https://buttondown.com/neuronx")
+os.environ["SUBSCRIBE_URL"] = "not a url"
+check("SUBSCRIBE_URL 不是网址 → 回到站内页", P.subscribe_link() == P.base_url() + "/subscribe.html")
+os.environ.pop("SUBSCRIBE_URL", None)
+if _env is not None: os.environ["SUBSCRIBE_URL"] = _env
 
 print("5. 清理旧音频：只删不在名单里的 daily_*.mp3")
 ad = os.path.join(TMP, "site", "audio"); os.makedirs(ad, exist_ok=True)

@@ -10,8 +10,17 @@
   - 可见性 YOUTUBE_PRIVACY，**默认 unlisted**（看过再手动公开）；按 YouTube 规则声明「含合成声音」
     （status.containsSyntheticMedia = true：旁白是 TTS）。
   - 上传成功把 {id, url, privacy} 写回分镜表 video.youtube 和 digest.youtube。
+  - 缩略图：第二步 capture_shots.py 渲染的片头标题卡 output/video/<date>/intro.png（1920×1080）用 ffmpeg 缩成
+    1280×720 的 jpg（YouTube 上限 2 MB、推荐 1280×720）后 thumbnails().set；没有 intro.png / 没有 ffmpeg 就不设
+    （YouTube 会自动抽帧），设失败只打印警告、不影响上传结果。
+    权限：按 YouTube Data API 文档，thumbnails.set 接受 youtube.upload 这个 scope（与 videos.insert 同一个），
+    所以不用加 scope、不用重新 --auth。
 
-诚实边界：没配凭证 / 找不到 mp4 → 打印指引并以 0 退出，绝不阻断发布；上传失败也只告警。
+诚实边界：三种结局退出码都是 0，绝不阻断发布；结局写进 GITHUB_OUTPUT 的 yt_ok 给工作流看：
+  - yt_ok=1        上传成功（另有 youtube_url / youtube_id）
+  - yt_ok=skipped  没配凭证 → 打印指引、跳过（作者自己的选择，不算失败）
+  - yt_ok=0        找不到分镜表 / mp4、上传抛异常（异常前 300 字进 stderr）
+  日播模式下 news-video.yml 看到成片已出但 yt_ok 不是 1 也不是 skipped，会把运行标红并发告警邮件。
 兼容：也可以直接给 digest 路径（老用法），此时 mp4 按 output/video/<date>/<date>.mp4 找。
 
 用法：
@@ -26,7 +35,9 @@ import os
 import re
 import sys
 import json
+import shutil
 import argparse
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -37,7 +48,11 @@ from safe_url import safe_url  # noqa: E402
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 
+# youtube.upload 同时覆盖 videos.insert 与 thumbnails.set（见 API 文档各自的 Authorization 一节），不要为缩略图加别的 scope：
+# 加了 scope，旧 refresh token 刷新时 google-auth 会报「Not all requested scopes were granted」，连上传都会挂。
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+THUMB_NAME = "thumbnail_1280x720.jpg"
+THUMB_MAX_BYTES = 2 * 1024 * 1024          # YouTube 缩略图上限 2 MB
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 PRIVACY = (os.environ.get("YOUTUBE_PRIVACY") or "unlisted").strip().lower()
 if PRIVACY not in ("public", "unlisted", "private"):
@@ -186,23 +201,65 @@ def request_body(title, description, tags):
     }
 
 
-def upload(mp4_path, title, description, tags):
-    creds = get_credentials()
-    if creds is None:
-        print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
-              "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
+def make_thumbnail(intro_png, dst, runner=subprocess.run, which=shutil.which):
+    """片头标题卡（1920×1080 png）→ 1280×720 jpg。返回 jpg 路径；没有图 / 没有 ffmpeg / 失败 / 超 2 MB 都返回 None（不设缩略图）。
+    质量先取 2（最清晰），超过 2 MB 再降到 5 重压一次；标题卡是黑底白字，通常只有一两百 KB。"""
+    if not (intro_png and os.path.isfile(intro_png)):
         return None
-    from googleapiclient.discovery import build
-    from googleapiclient.http import MediaFileUpload
-    youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
-    media = MediaFileUpload(mp4_path, mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
+    if not which("ffmpeg"):
+        print("提示：没有 ffmpeg，缩略图跳过（YouTube 会自动抽帧）。", file=sys.stderr)
+        return None
+    for q in (2, 5):
+        r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", intro_png,
+                    "-vf", "scale=1280:720:flags=lanczos", "-frames:v", "1", "-q:v", str(q), dst],
+                   capture_output=True, text=True, timeout=120)
+        if getattr(r, "returncode", 1) != 0 or not os.path.isfile(dst):
+            print(f"警告：缩略图没生成（{(getattr(r, 'stderr', '') or 'ffmpeg 失败')[-160:]}）。", file=sys.stderr)
+            return None
+        if os.path.getsize(dst) <= THUMB_MAX_BYTES:
+            return dst
+    print("警告：缩略图压不到 2 MB 以内，跳过。", file=sys.stderr)
+    return None
+
+
+def set_thumbnail(youtube, video_id, jpg, media_factory=None):
+    """thumbnails().set。media_factory 便于测试注入；默认用 googleapiclient 的 MediaFileUpload。失败抛异常，由调用方降级成警告。"""
+    if media_factory is None:
+        from googleapiclient.http import MediaFileUpload
+        media_factory = lambda p: MediaFileUpload(p, mimetype="image/jpeg")
+    youtube.thumbnails().set(videoId=video_id, media_body=media_factory(jpg)).execute()
+
+
+def upload(mp4_path, title, description, tags, thumb_jpg=None, client=None, media_factory=None):
+    """上传并（有 thumb_jpg 时）设缩略图。返回 video id；没配凭证返回 None。
+    client / media_factory 只给测试注入假执行器用；缩略图失败只打印警告，不影响已经上传成功的结果。"""
+    youtube = client
+    if youtube is None:
+        creds = get_credentials()
+        if creds is None:
+            print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
+                  "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
+            return None
+        from googleapiclient.discovery import build
+        youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    if media_factory is None:
+        from googleapiclient.http import MediaFileUpload
+        media_factory = lambda p, **kw: MediaFileUpload(p, **kw)
+    media = media_factory(mp4_path, mimetype="video/mp4", resumable=True, chunksize=8 * 1024 * 1024)
     req = youtube.videos().insert(part="snippet,status", body=request_body(title, description, tags), media_body=media)
     resp = None
     while resp is None:
         status, resp = req.next_chunk()
         if status:
             print(f"  上传中… {int(status.progress() * 100)}%")
-    return resp.get("id")
+    video_id = resp.get("id")
+    if video_id and thumb_jpg:
+        try:
+            set_thumbnail(youtube, video_id, thumb_jpg, media_factory=lambda p: media_factory(p, mimetype="image/jpeg"))
+            print("  缩略图 ✓（片头标题卡）")
+        except Exception as e:
+            print(f"警告：缩略图没设上（{str(e)[:160]}），视频已上传、YouTube 会自动抽帧。", file=sys.stderr)
+    return video_id
 
 
 def load_inputs(path):
@@ -224,6 +281,23 @@ def load_inputs(path):
     return video, digest, mp4, video_path, digest_path
 
 
+def has_credentials():
+    """三个凭证都配了才算；没配 = 作者还没授权，属于「跳过」，不是失败。"""
+    return all(os.environ.get(k) for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"))
+
+
+def _fail(e, what="YouTube 上传失败"):
+    """失败：异常前 300 字进 stderr、GITHUB_OUTPUT 写 yt_ok=0（日播模式下工作流据此标红并发告警）。
+    退出码仍是 0——这一步本来就不阻断发布，标红由工作流里专门那一步来做。"""
+    msg = f"{type(e).__name__}: {e}"[:300]
+    print(f"警告：{what}（{msg}），不影响已发布的日报。", file=sys.stderr)
+    low = msg.lower()
+    if "invalid_grant" in low or "expired" in low or "revoked" in low:
+        print("  多半是 refresh token 过期 / 被撤销（Google OAuth 应用处于「测试」状态时 7 天失效）：本机重新跑 "
+              "`python scripts/publish_youtube.py --auth` 拿新 token，更新 Secret YOUTUBE_REFRESH_TOKEN 后重跑这一期。", file=sys.stderr)
+    _gh_output(yt_ok="0")
+
+
 def main():
     ap = argparse.ArgumentParser(description="把新闻视频上传到 YouTube")
     ap.add_argument("path", nargs="?", help="data/video_<date>.json（或 digest 路径）")
@@ -235,26 +309,37 @@ def main():
         return
     path = args.path or os.environ.get("VIDEO_JSON") or ""
     if not (path and os.path.exists(path)):
-        print(f"提示：找不到分镜表（{path}），跳过 YouTube 上传。", file=sys.stderr)
-        _gh_output(youtube_ok="0")
+        print(f"提示：找不到分镜表（{path}），没法上传 YouTube。", file=sys.stderr)
+        _gh_output(yt_ok="0")
         return
-    video, digest, mp4, video_path, digest_path = load_inputs(path)
-    title, description, tags = build_metadata(digest, video)
+    try:
+        video, digest, mp4, video_path, digest_path = load_inputs(path)
+        title, description, tags = build_metadata(digest, video)
+    except Exception as e:                       # 分镜表坏了 / 读不了：也算失败，别让 yt_ok 空着
+        _fail(e, "读分镜表 / 组元数据失败")
+        return
     print(f"准备上传：{mp4}\n  标题：{title}\n  可见性：{PRIVACY}\n  标签：{' '.join(tags)}")
     if args.dry_run:
         print("\n" + description)
         return
     if not (mp4 and os.path.exists(mp4)):
-        print(f"提示：找不到视频 {mp4}（第四步没出片），跳过 YouTube 上传。", file=sys.stderr)
-        _gh_output(youtube_ok="0")
+        print(f"提示：找不到视频 {mp4}（第四步没出片），没法上传 YouTube。", file=sys.stderr)
+        _gh_output(yt_ok="0")
         return
+    if not has_credentials():
+        print("未配置 YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN → 跳过 YouTube 上传。"
+              "（一次性授权见 `python scripts/publish_youtube.py --auth`，详见 部署指南.md。）", file=sys.stderr)
+        _gh_output(yt_ok="skipped")
+        return
+    # 缩略图：片头标题卡与 mp4 同目录（output/video/<date>/intro.png），缩成 1280×720 jpg 放在旁边
+    thumb = make_thumbnail(os.path.join(os.path.dirname(mp4), "intro.png"), os.path.join(os.path.dirname(mp4), THUMB_NAME))
     try:
-        video_id = upload(mp4, title, description, tags)
+        video_id = upload(mp4, title, description, tags, thumb_jpg=thumb)
     except Exception as e:
-        print(f"警告：YouTube 上传失败（{e}），不影响已发布的日报。", file=sys.stderr)
-        video_id = None
+        _fail(e)
+        return
     if not video_id:
-        _gh_output(youtube_ok="0")
+        _fail(RuntimeError("YouTube 没有返回视频 id"))
         return
     url = f"https://youtu.be/{video_id}"
     print(f"✅ 已上传 YouTube（{PRIVACY}）：{url}")
@@ -271,7 +356,7 @@ def main():
                 json.dump(obj, f, ensure_ascii=False, indent=2)
         except OSError:
             pass
-    _gh_output(youtube_ok="1", youtube_url=url, youtube_id=video_id)
+    _gh_output(yt_ok="1", youtube_url=url, youtube_id=video_id)
 
 
 def _gh_output(**kv):

@@ -17,8 +17,17 @@
        - number 卡的数字必须出现在该条的标题/摘要里，否则降级成截图镜头；
        - quote 卡的引语必须逐字出自该条摘要，否则降级成截图镜头；
        - take 镜头的旁白必须逐字包含作者判断，不含就替换成判断原文；
+       - number 卡的 number 必须含阿拉伯数字；label 必须是名词短语（「参测模型整体比人类慢约」这种半句
+         换成这件事章节卡的 label 兜底，没有才用条目标题）；
+       - 大写缩写（AA、FT）全片首次出现前没给全称的，从 digest 文本里找到全称补成「全称（缩写）」，找不到提示；
+       - outro 结尾固定两句：行动号召（CTA）+ 结束语（CLOSING），缺了补、多了删；
+       - 同一个 2~4 字词全片出现超过 REPEAT_MAX 次只提示（「口径」「成绩单」这类框架词反复出现）；
        - 篇幅越界、结构不对（没有 take/hook 开场、没有 outro、某件事没有截图镜头）→ 整篇打回，重试一次。
   3. 给每个镜头生成朗读版 tts_text（缩写拆字母：API → A P I），字幕仍用原文。
+
+--reuse（news-video.yml）：已有 data/video_<date>.json 就复用并重新校验（revalidate，不重写旁白）。
+但分镜若是按旧内容写的（source_hash 与现在的日报不一致）而作者又没在编辑台改过（edited 不为 true），
+就不复用、重新生成；作者改过的照旧复用，只提示「按旧内容写的」。
 
 审核门控：作者判断未 approved 时也会生成（用草稿），但文件里 take_approved=false，
 下游合成脚本据此拒绝出片；发布时若判断有改动需重跑本脚本。
@@ -28,7 +37,9 @@
   python scripts/build_shotlist.py data/digest_...json --out /tmp/v.json
   python scripts/build_shotlist.py data/digest_...json --dry-run             # 只打印 prompt
   python scripts/build_shotlist.py data/digest_...json --from-json out.json  # 校验一份现成的模型输出，不调模型
-环境变量：OPENAI_API_KEY、OPENAI_MODEL（默认 gpt-6.1-sol）、SHOTLIST_TIMEOUT（默认 300 秒）。
+环境变量：OPENAI_API_KEY、OPENAI_MODEL（默认 gpt-6.1-sol）、SHOTLIST_TIMEOUT（默认 300 秒）、
+  SHOTLIST_CONCEPT_MAX（一期里「概念画面」镜头上限，默认 3；多出来的降成「保留」。日播全自动模式没人去生成
+  AI 画面，「概念画面」等于就是截图，应设 0——在工作流里给这个环境变量即可，脚本本身不区分模式）。
 """
 
 import os
@@ -57,14 +68,46 @@ MIN_STORIES, MAX_STORIES = 2, 5
 SHOT_MIN, SHOT_MAX = 30, 90           # 单镜旁白字数（中文字 + 单词）；90 字 ≈ 12 秒，画面该切了
 BROLL = ("官方演示", "概念画面", "保留")   # 每镜的画面建议（给剪辑用）
 VISUAL_PROMPT_MAX = 60
-CONCEPT_MAX = 3                       # 一期里「概念画面」镜头上限（AI 画面只做点缀）
+# 一期里「概念画面」镜头上限（AI 画面只做点缀）。日播全自动模式应设 SHOTLIST_CONCEPT_MAX=0：没人去画，标了也只是截图
+CONCEPT_MAX = int(os.environ.get("SHOTLIST_CONCEPT_MAX") or "3")
 # 全片旁白字数目标。豆包播客大模型实测约 4.7 字/秒（10-15 那期 3276 字 = 691 秒 = 11.5 分钟），所以 8~10 分钟 ≈ 2300~2900 字；越界只提示
 TOTAL_MIN, TOTAL_MAX = 2300, 2900
 TOTAL_HARD_MIN, TOTAL_HARD_MAX = 1800, 3500   # 越过这条线才整篇打回 / 推送被拒
 SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
 QUOTE_MAX = 60
 LABEL_MAX = 14
+CTA = "全文和订阅入口在简介里。"          # 收尾行动号召：北极星指标是邮件订阅，入口在视频简介
 CLOSING = f"以上就是今天的{PRODUCT_ZH}，我们明天见。"
+CTA_RE = re.compile(re.escape(CTA.rstrip("。")) + r"[。！!]?")
+REPEAT_MAX = 5                        # 同一个 2~4 字词全片最多出现次数，超过只提示（比喻 / 框架词别反复用）
+REPEAT_RATIO = 3                      # 旁白里的次数超过它在所选条目原文里次数的这么多倍才算「模型自己的框架词」（「收入」原文就有 13 次，不算）
+# 数片段时跳过的纯虚词、单位和 AI 日报里绕不开的通名
+REPEAT_STOP = {"这个", "这些", "那个", "那些", "我们", "你们", "他们", "它们", "可以", "不是", "就是", "也是", "还是", "但是",
+               "因为", "所以", "如果", "这里", "那里", "一个", "一种", "一样", "什么", "没有", "已经", "现在", "这件", "这条",
+               "这次", "这是", "自己", "不能", "不要", "还有", "以及", "或者", "而是", "而且", "其中", "之后", "之前", "今天",
+               "明天", "这样", "那样", "怎么", "为什么", "多少", "以上", "接下来", "也就是", "不只", "不仅", "同时", "另外",
+               "其实", "真正", "仍然", "只是", "还要", "需要", "应该", "可能", "能够", "是否", "一下", "一次", "一起", "一边",
+               "美元", "亿美元", "万美元", "分钟", "小时", "模型", "公司", "美国", "中国"}
+# 新闻旁白里绕不开的通名：报出来作者也无从下手（10-15 实跑报的是「业务 / 数字 / 产品 / 团队 / 投入」），不算框架词
+REPEAT_STOP |= {"业务", "数字", "产品", "团队", "投入", "前面", "后面", "另一", "值得", "方面", "问题", "情况", "结果", "信息",
+                "消息", "内容", "重点", "关键", "意义", "能力", "用户", "数据", "系统", "工具", "服务", "市场", "行业", "技术",
+                "研究", "版本", "功能", "成本", "发布", "宣布", "表示", "认为", "来看", "来说", "一点", "一些", "部分", "整个",
+                "全部", "所有", "每个", "各个", "其他", "更多", "很多", "不少", "最大", "最新", "第一", "第二", "第三"}
+# 片段以这些字开头 / 结尾多半是跨词碎片（「的人」「要看」「在这」），不算一个词
+REPEAT_EDGE = set("的了是在和与把被对就也都不要会能可这那个们你我它他其之所有没很更最及或者从到着过让给亿万千百十")
+# 缩写到全称：这些家喻户晓，不用先给全称（朗读拆不拆字母另看 ACRONYM_KEEP）
+ACRONYM_COMMON = {"AI", "API", "APP", "AGI", "AMD", "AR", "ARM", "AWS", "CDN", "CEO", "CFO", "CLI", "COO", "CPU", "CSS", "CTO",
+                  "DNS", "EU", "FBI", "GDP", "GPT", "GPU", "GUI", "HBM", "HTML", "HTTP", "HTTPS", "IBM", "ID", "IDE", "IP",
+                  "IPO", "JSON", "LLM", "ML", "MIT", "NASA", "NLP", "NPU", "OCR", "OK", "OS", "PC", "PDF", "RAM", "RL", "RLHF",
+                  "SDK", "SQL", "SSD", "TPU", "TV", "UI", "UK", "URL", "US", "USB", "USD", "UX", "VPN", "VR", "NVIDIA", "ASCII",
+                  "CUDA", "TSMC", "SEC", "FTC", "DOJ", "NIST", "ISO", "IEEE", "FDA", "GDPR", "DARPA", "SOTA", "RAG", "MCP", "YC", "VC",
+                  "WSJ", "NYT", "BBC", "CNN", "CNBC", "NYSE"}
+# 独立成词的缩写：前后都不是字母 / 数字 / 连字符（「AA-Robotics」「GB300」「GPT-6」里的不算）
+ACRONYM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9\-])([A-Z]{2,6})(?![A-Za-z0-9\-])")
+# 数字卡 label 必须是名词短语：结尾悬着等数字接上的半句（「比人类慢约」「运行率突破」）、没有主语的比较句（「比人类贵约 10 倍」）都不行；
+# 「占比 / 性价比 / 对比」是名词、「比特 / 比亚迪」不是比较，放过
+LABEL_TAIL_RE = re.compile(r"(约|(?<![占价对])比|慢|快|贵|多|少|达|到|为|是|有|了|的|和|与|及|或|超|超过|突破|达到|增至|降至|升至|增长|下降|提升|增加|减少|环比|同比)$")
+LABEL_CMP_RE = re.compile(r"^(?:整体|总体|平均|大约|大概|约|仍然|仍|还|都|比)*比(?![特亚])")
 
 TAG_RE = re.compile(r"<[^>]+>")
 # 流程说明 / 免责句。「不构成」只拦「不构成投资建议」这类，别误伤「不构成威胁」这种正常表述。
@@ -99,6 +142,130 @@ def tts_text(s):
 
 def _norm(s):
     return re.sub(r"[\s　]+", "", plain(s)).replace("“", "\"").replace("”", "\"").replace("’", "'").replace("‘", "'")
+
+
+def repeated_words(text, source="", limit=REPEAT_MAX, ratio=REPEAT_RATIO):
+    """旁白里反复出现的中文词 → [(词, 次数)]。只数连续中文字的片段（2 字起），以虚词开头 / 结尾的碎片、纯虚词和单位不算；
+    短片段被同样次数的长片段盖住时只报长的（「每兆瓦吞吐量」6 次时不再报「吞吐」「兆瓦」）。
+    给了 source（所选条目的原文）就只报「旁白里比原文多得多」的词：原文本来就有的事实名词（「收入」「算力」）不算，
+    「口径」「成绩单」「值得」这种模型自己带进来的框架词才报，并按倍数排序。软检查：调用方只写 warnings，不打回。"""
+    counts = {}
+    for run in re.findall(r"[㐀-鿿]+", text or ""):
+        for n in range(2, 9):
+            for i in range(len(run) - n + 1):
+                g = run[i:i + n]
+                if g[0] in REPEAT_EDGE or g[-1] in REPEAT_EDGE or g in REPEAT_STOP:
+                    continue
+                counts[g] = counts.get(g, 0) + 1
+    hits = [(g, c) for g, c in counts.items() if c > limit and (not source or c > ratio * source.count(g))]
+    hits.sort(key=lambda x: (-x[1], -len(x[0]), x[0]))
+    out = []
+    for g, c in hits:
+        if any(g in h and c == hc for h, hc in out):
+            continue
+        out.append((g, c))
+    if source:
+        out.sort(key=lambda x: (-x[1] / (source.count(x[0]) + 1), -x[1], x[0]))
+    return out
+
+
+def digest_segments(digest, pool=None):
+    """digest 里能找全称的文字，按段：每个条目一段（标题 / 摘要 / 英文摘要 / 解读），标题导语一段，每个关键词一段。"""
+    pool = pool if pool is not None else story_pool(digest)
+    segs = [" ".join(p for p in (plain(digest.get("headline")), plain(digest.get("tldr"))) if p)]
+    for k in digest.get("keywords") or []:
+        if isinstance(k, dict):
+            segs.append(" ".join(p for p in (plain(k.get("term")), plain(k.get("term_en")), plain(k.get("desc")), plain(k.get("desc_en"))) if p))
+    for info in pool.values():
+        segs.append(" ".join(p for p in (info["title"], info["summary"], info["summary_en"], info["analysis"], info["source"]) if p))
+    return [s for s in segs if s]
+
+
+def digest_text(digest, pool=None):
+    return " ".join(digest_segments(digest, pool))
+
+
+_CONNECT = {"o": "of", "a": "and", "f": "for", "t": "the", "i": "in", "d": "de"}
+
+
+def full_name_of(acr, hay):
+    """在 hay 里找首字母拼成 acr 的词组（AA → Artificial Analysis、FT → Financial Times、DOE → Department of Energy）。
+    每个字母对应一个大写开头的词，或（非首字母时）of / and 这类小写连词；不计入缩写的连词可以跳过。找不到返回 ''。"""
+    if not acr or not hay:
+        return ""
+    sep = r"[\s\-]+(?:(?:of|and|for|the|in|on|to|de|du|von|der)[\s\-]+)?"
+    parts = []
+    for i, ch in enumerate(acr):
+        word = re.escape(ch) + r"[a-z][A-Za-z]*"
+        c = _CONNECT.get(ch.lower()) if 0 < i < len(acr) - 1 else None     # 连词只能顶中间的字母（「April and」不是 AA）
+        parts.append(f"(?:{word}|{c})" if c else word)
+    m = re.search(r"(?<![A-Za-z])" + sep.join(parts) + r"(?![A-Za-z])", hay)
+    return " ".join(m.group(0).split()) if m else ""
+
+
+def find_full_name(acr, segments):
+    """在多段文本里找全称。首字母能拼上的词组可能不止一个（AA 也能拼上「Astra Agent」），
+    所以优先取本身也提到这个缩写的那一段（「Artificial Analysis 推出 AA-Robotics」），其次取出现次数最多的写法。"""
+    acr_re = re.compile(r"(?<![A-Za-z])" + re.escape(acr) + r"(?![a-z])")
+    scores = {}
+    for seg in segments:
+        full = full_name_of(acr, seg)
+        if full:
+            scores[full] = scores.get(full, 0) + (10 if acr_re.search(seg) else 1)
+    return max(scores, key=scores.get) if scores else ""
+
+
+def _mentions(full, text):
+    return re.sub(r"\s+", "", full).lower() in re.sub(r"\s+", "", text or "").lower()
+
+
+def expand_acronyms(shots, segments, context=""):
+    """缩写先全称：2~6 位大写缩写全片首次出现时，前文（context + 之前的镜头）没有全称 → 从 segments（digest 文本，
+    其次旁白本身）里找全称，改成「全称（缩写）」；找不到只提示。take 镜头是作者原话：只当前文、不改。返回 warnings。"""
+    warnings, seen = [], set()
+    narrations = [s["narration"] for s in shots]
+    before = context or ""
+    for pos, s in enumerate(shots, 1):
+        nar = s["narration"]
+        if s["kind"] == "take":
+            before += "\n" + nar
+            continue
+        edits = []
+        for m in ACRONYM_TOKEN_RE.finditer(nar):
+            acr = m.group(1)
+            if acr in seen or acr in ACRONYM_KEEP or acr in ACRONYM_COMMON:
+                continue
+            if re.search(r"[A-Z][a-z]+\s*$", nar[:m.start()]):      # 「Super VL」「Qwen VL」：产品名的一部分，不是缩写
+                continue
+            seen.add(acr)
+            full = find_full_name(acr, segments) or find_full_name(acr, narrations)
+            if not full:
+                warnings.append(f"缩写 {acr}（第 {pos} 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母")
+            elif not _mentions(full, before + nar[:m.start()]):
+                edits.append((m.start(), m.end(), f"{full}（{acr}）"))
+                warnings.append(f"缩写 {acr} 第 {pos} 镜首次出现时前文没有全称 → 改为「{full}（{acr}）」")
+        for a, b, txt in reversed(edits):
+            nar = nar[:a] + txt + nar[b:]
+        s["narration"] = nar
+        before += "\n" + nar
+    return warnings
+
+
+def label_problem(label):
+    """数字卡 label 不是名词短语时返回原因，是就返回 ''。"""
+    if not label:
+        return "空"
+    if LABEL_TAIL_RE.search(label):
+        return "半句（结尾悬着等数字接上）"
+    if LABEL_CMP_RE.match(label):
+        return "没有主语的比较句"
+    return ""
+
+
+def fallback_label(chapter_label, title):
+    """label 不合格时的兜底：先用这件事章节卡的 label（本来就是 6~14 字的名词短语），没有才用条目标题前 LABEL_MAX 字。
+    不带数字：大数字已经单独占一行，label 里再出现另一个数字（「10亿美元 · Modal获7.5亿美元D轮」）只会让人看错。"""
+    return (plain(chapter_label) or plain(title) or "")[:LABEL_MAX]
 
 
 # ─────────────────────────────────────────────────────────
@@ -238,9 +405,19 @@ def validate(obj, digest):
                 if not num or num.replace(",", "") not in hay.replace(",", ""):
                     warnings.append(f"number 卡的数字 {num!r} 不在该条原文里 → 降级为截图")
                     shot["kind"] = "screenshot"
+                elif not re.search(r"\d", num):
+                    warnings.append(f"number 卡的 {num!r} 没有阿拉伯数字 → 降级为截图")
+                    shot["kind"] = "screenshot"
                 else:
                     shot["number"] = num
-                    shot["label"] = plain(raw.get("label"))[:40]
+                    label = plain(raw.get("label"))[:40]
+                    chap = next((s.get("label") for s in shots if s.get("kind") == "chapter" and s.get("story") == sid), "")
+                    fb = fallback_label(chap, info["title"])
+                    why = label_problem(label) if label != fb else ""
+                    if why:
+                        warnings.append(f"number 卡的 label {label!r} 不是名词短语（{why}）→ 改为「{fb}」")
+                        label = fb
+                    shot["label"] = label
             elif kind == "quote":
                 q = plain(raw.get("quote")).strip("“”\"'「」 ")
                 if not q or len(q) > QUOTE_MAX or _norm(q) not in _norm(info["summary"]):
@@ -267,14 +444,25 @@ def validate(obj, digest):
         raise ShotlistError("有作者判断时第 1 镜必须是 take")
     if shots[-1]["kind"] != "outro":
         raise ShotlistError("最后一镜必须是 outro")
-    if not shots[-1]["narration"].endswith(CLOSING):
+    nar = shots[-1]["narration"]
+    if nar.endswith(CLOSING):
+        head = nar[:-len(CLOSING)]
+    else:
         # 模型常把结束语写得差一两个字（「明天见！」「一手AI日报」）：从「以上就是」起整句换成标准结束语，
         # 而不是在后面再接一句，否则会念两遍。
-        nar = shots[-1]["narration"]
         cut = nar.rfind("以上就是")
         head = nar[:cut] if cut > 0 else nar.rstrip("。！!") + "。"
-        shots[-1]["narration"] = head + CLOSING
         warnings.append("outro 没有以固定结束语收尾，已改成标准结束语")
+    # 结束语前固定一句行动号召（CTA）：有且只有一次，位置就在结束语前
+    n_cta = len(CTA_RE.findall(head))
+    head = CTA_RE.sub("", head).strip()
+    if head and not head.endswith(("。", "！", "？", "!", "?", "…")):
+        head += "。"
+    if n_cta == 0:
+        warnings.append("outro 缺少行动号召句，已在结束语前补上")
+    elif n_cta > 1:
+        warnings.append("outro 的行动号召句重复，只保留一句")
+    shots[-1]["narration"] = head + CTA + CLOSING
     used = {s["story"] for s in shots if s.get("story")}
     for sid in list(stories):
         if sid not in used:
@@ -290,15 +478,32 @@ def validate(obj, digest):
         if a["kind"] == b["kind"] and a["kind"] != "screenshot":
             warnings.append(f"第 {shots.index(b) + 1} 镜与前一镜画面类型相同（{b['kind']}）")
 
-    # 3b) 概念画面不超过 CONCEPT_MAX 镜：多出来的降成「保留」
-    n_concept = 0
-    for s in shots:
+    # 3b) 概念画面不超过 CONCEPT_MAX 镜：多出来的降成「保留」（日播全自动 SHOTLIST_CONCEPT_MAX=0 → 全部降级）
+    n_concept, over = 0, []
+    for pos, s in enumerate(shots, 1):
         if s.get("broll") == "概念画面":
             n_concept += 1
             if n_concept > CONCEPT_MAX:
                 s["broll"] = "保留"
                 s.pop("visual_prompt", None)
-                warnings.append(f"概念画面超过 {CONCEPT_MAX} 镜，第 {s.get('id', '?')} 镜改为保留")
+                over.append(str(pos))
+    if over:
+        warnings.append(f"概念画面超过 {CONCEPT_MAX} 镜，第 {'、'.join(over)} 镜改为保留"
+                        + ("（没人去生成 AI 画面，标了也只是截图）" if CONCEPT_MAX == 0 else ""))
+
+    # 3c) 缩写先全称：首次出现前没给全称的，从 digest 文本里找全称补上（改旁白，所以放在算篇幅之前）
+    warnings += expand_acronyms(shots, digest_segments(digest, pool))
+
+    # 3d) 软检查：同一个词反复出现（「口径」「成绩单」「拆账」这类框架词），只提示。
+    #     take 是作者原话不算；和所选条目的原文比，原文本来就有的事实名词不算
+    body = "\n".join(s["narration"] for s in shots if s["kind"] != "take").replace(CTA, "").replace(CLOSING, "")
+    src_text = " ".join(pool[st["url"]]["title"] + pool[st["url"]]["summary"] + pool[st["url"]]["analysis"] + pool[st["url"]]["theme"]
+                        for st in stories.values())
+    rep_words = repeated_words(body, src_text)
+    if rep_words:
+        warnings.append("同一个词反复出现（上限 " + str(REPEAT_MAX) + " 次）："
+                        + "、".join(f"「{w}」×{c}" for w, c in rep_words[:8])
+                        + ("…" if len(rep_words) > 8 else "") + "；换个说法，或把纯评论的镜头删掉")
 
     # 4) 篇幅
     total = 0
@@ -369,9 +574,23 @@ def revalidate(sl, digest):
     new = validate(from_shotlist(sl), digest)
     new["reused"] = True
     new["edited"] = bool(sl.get("edited"))
+    old_hash = sl.get("source_hash")
+    if old_hash and old_hash != new["source_hash"]:
+        new["warnings"].append("分镜是按旧内容写的：日报正文 / 判断在分镜生成后改过，旁白可能对不上"
+                               + ("（作者改过的稿，照旧复用）" if new["edited"] else ""))
     # 指纹保留「旁白当初依据的内容」：编辑台靠它判断分镜是不是按旧内容写的；重新校验不等于重新写
-    new["source_hash"] = sl.get("source_hash") or new["source_hash"]
+    new["source_hash"] = old_hash or new["source_hash"]
     return new
+
+
+def reuse_blocker(old, digest):
+    """--reuse 时已有分镜能不能直接复用。按旧内容写的（指纹对不上）、而且作者没在编辑台手改过 → 返回原因，
+    调用方该重新生成；作者改过的（edited）照旧复用，只在 revalidate 里提示。没有指纹的老文件也复用。"""
+    old_hash = str(old.get("source_hash") or "")
+    now = source_hash(digest)
+    if old_hash and old_hash != now and not old.get("edited"):
+        return f"是按旧内容写的（指纹 {old_hash} ≠ 现在 {now}），作者也没改过旁白"
+    return ""
 
 
 # ─────────────────────────────────────────────────────────
@@ -457,9 +676,13 @@ def main():
         try:
             with open(out, encoding="utf-8") as f:
                 old = json.load(f)
-            sl = revalidate(old, digest)
-            sl["generated_at"] = old.get("generated_at") or ""
-            print(f"复用已有分镜表{'（作者改过）' if sl['edited'] else ''}，按现在的日报重新校验通过")
+            why = reuse_blocker(old, digest)
+            if why:
+                print(f"  已有分镜表{why} → 不复用，重新生成", file=sys.stderr)
+            else:
+                sl = revalidate(old, digest)
+                sl["generated_at"] = old.get("generated_at") or ""
+                print(f"复用已有分镜表{'（作者改过）' if sl['edited'] else ''}，按现在的日报重新校验通过")
         except (ShotlistError, ValueError, OSError) as e:
             print(f"  已有分镜表不能复用（{str(e)[:120]}）→ 重新生成", file=sys.stderr)
             sl = None

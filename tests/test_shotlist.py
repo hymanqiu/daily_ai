@@ -186,5 +186,205 @@ check("复用时 broll / visual_prompt 跟着走", S.revalidate(sl, BASE)["shots
 print("11. 旁白长度统计：中文按字、英文按词")
 check("混排计数", S.narration_len("OpenAI 公开 722 篇") == 5)
 
+
+def with_summary(d, url, extra):
+    """digest 副本，把 extra 接在 url 那条的摘要后面（给数字 / 缩写检查造原文）。"""
+    d = copy.deepcopy(d)
+    for t in d["themes"]:
+        for it in t["items"]:
+            if (it.get("url") or "").strip() == url:
+                it["summary"] = (it.get("summary") or "") + extra
+    return d
+
+def warn_of(sl, key):
+    return [w for w in sl["warnings"] if key in w]
+
+print("12. 数字卡：number 要有阿拉伯数字；label 要是名词短语，不是就兜底成这件事章节卡的 label")
+d = with_summary(BASE, U1, "现场用了四台摄像头。")
+o = good_output(); o["shots"][3]["number"] = "四台摄像头"
+sl = S.validate(o, d)
+check("原文里有但没有阿拉伯数字 → 降级为截图", sl["shots"][3]["kind"] == "screenshot" and "number" not in sl["shots"][3]
+      and warn_of(sl, "没有阿拉伯数字"))
+FB = S.fallback_label("数学研究稿公开", POOL[U1]["title"])      # good_output 里 s1 的章节 label
+for bad, why in (("参测模型整体比人类慢约", "半句"), ("年化收入运行率突破", "半句"), ("比人类贵约 10 倍", "没有主语"),
+                 ("整体比人类慢 100 倍", "没有主语"), ("剔除股权激励的", "半句"), ("", "空")):
+    o = good_output(); o["shots"][3]["label"] = bad
+    sl = S.validate(o, BASE)
+    check(f"label {bad!r} → 兜底", sl["shots"][3]["label"] == FB and sl["shots"][3]["kind"] == "number" and warn_of(sl, "不是名词短语"),
+          sl["shots"][3]["label"])
+    check(f"  原因：{why}", why in S.label_problem(bad), S.label_problem(bad))
+for good in ("第三季度收入", "D 轮融资估值", "GB300 每兆瓦最高吞吐量", "机械臂任务耗时相对人类的倍数", "剔除股权激励的调整后营业利润率",
+             "算力支出占比", "性价比", "两种硬件对比", "比特量化位宽"):      # 后四个：「比」结尾 / 开头的正常名词，不能误伤
+    o = good_output(); o["shots"][3]["label"] = good
+    sl = S.validate(o, BASE)
+    check(f"label {good!r} 保留", sl["shots"][3]["label"] == good and not warn_of(sl, "不是名词短语"))
+check("兜底用这件事章节卡的 label，不带数字", FB == "数学研究稿公开")
+check("没有章节 label 才用条目标题前 14 字", S.fallback_label("", POOL[U1]["title"]) == POOL[U1]["title"][:14])
+o = good_output(); o["shots"][3]["label"] = FB
+check("兜底 label 再校验不再报", not warn_of(S.validate(o, BASE), "不是名词短语"))
+
+print("13. 收尾：结束语前固定一句行动号召，有且只有一次")
+sl = S.validate(good_output(), BASE)
+n = sl["shots"][-1]["narration"]
+check("缺 CTA → 补在结束语前", n == "接下来我会盯着形式化证明的进度。" + S.CTA + S.CLOSING and warn_of(sl, "行动号召"))
+o = good_output(); o["shots"][-1]["narration"] = "接下来看验证。" + S.CTA + S.CLOSING
+sl = S.validate(o, BASE)
+check("已有且位置对 → 原样、不提示", sl["shots"][-1]["narration"] == "接下来看验证。" + S.CTA + S.CLOSING and not warn_of(sl, "行动号召"))
+o = good_output(); o["shots"][-1]["narration"] = S.CTA + "接下来看验证。" + S.CTA + S.CLOSING
+sl = S.validate(o, BASE)
+check("写了两遍 → 只留一句", sl["shots"][-1]["narration"] == "接下来看验证。" + S.CTA + S.CLOSING and warn_of(sl, "重复"))
+o = good_output(); o["shots"][-1]["narration"] = "全文和订阅入口在简介里！接下来看验证。以上就是今天的一手AI日报，明天见"
+sl = S.validate(o, BASE)
+check("CTA 写在中间、结束语差几个字 → 都归位", sl["shots"][-1]["narration"] == "接下来看验证。" + S.CTA + S.CLOSING
+      and sl["shots"][-1]["narration"].count("简介里") == 1)
+check("prompt 里的固定结尾是两句", (S.CTA + S.CLOSING) in S.load_prompt())
+
+print("14. 缩写先全称：首次出现前没给全称 → 从 digest 找全称补上；前文有了不改；take 不改；找不到提示")
+d = with_summary(BASE, U1, " Artificial Analysis 发布了 AA-Robotics 评测。")
+o = good_output()
+o["shots"][2]["narration"] = "AA 公布了结果，AA-Robotics 是它的新评测。" + para(80)
+o["shots"][4]["narration"] = "AA 还提到 API 和 HTTP。" + para(90)
+sl = S.validate(o, d)
+check("首次出现改成「全称（缩写）」", sl["shots"][2]["narration"].startswith("Artificial Analysis（AA） 公布了结果，AA-Robotics 是它的新评测。"),
+      sl["shots"][2]["narration"][:50])
+check("同一镜里 AA-Robotics 这种产品名不动、之后的 AA 不动", "AA-Robotics 是" in sl["shots"][2]["narration"]
+      and sl["shots"][4]["narration"].startswith("AA 还提到 API 和 HTTP。"))
+check("朗读版跟着变", sl["shots"][2]["tts_text"].startswith("Artificial Analysis（A A）"))
+check("提示写明补了什么", any("AA" in w and "Artificial Analysis" in w for w in warn_of(sl, "缩写")))
+check("API / HTTP 这类常见缩写不管", not any("API" in w or "HTTP" in w for w in warn_of(sl, "缩写")))
+o = good_output()
+o["shots"][2]["narration"] = "Artificial Analysis 这家机构公布了结果。" + para(80)
+o["shots"][4]["narration"] = "AA 还提到新评测。" + para(90)
+sl = S.validate(o, d)
+check("前文已有全称 → 不改、不提示", sl["shots"][4]["narration"].startswith("AA 还提到") and not warn_of(sl, "缩写"))
+o = good_output()
+o["shots"][2]["narration"] = "XQZ 发布了新东西。" + para(80)
+sl = S.validate(o, d)
+check("找不到全称 → 不改，只提示", sl["shots"][2]["narration"].startswith("XQZ 发布") and any("XQZ" in w and "找不到" in w for w in warn_of(sl, "缩写")))
+o = good_output()
+o["shots"][2]["narration"] = "Nemotron 3.5 Super VL 可以读 PDF，GB300 和 GPT-6 也在。" + para(80)
+sl = S.validate(o, d)
+check("「Super VL」「GB300」「GPT-6」不算独立缩写", not warn_of(sl, "缩写"), sl["warnings"])
+o = good_output()
+o["shots"][2]["narration"] = "后面 AA 会再讲。" + para(80)
+o["shots"][4]["narration"] = "Artificial Analysis 的全称这里才出现。" + para(80)
+sl = S.validate(o, with_summary(BASE, U1, ""))
+check("digest 没有、旁白后面才有全称 → 也补到首次出现处", sl["shots"][2]["narration"].startswith("后面 Artificial Analysis（AA） 会再讲。"))
+d2 = copy.deepcopy(d); d2["my_take"]["zh"] = "AA 的数据我先不信。"
+o = good_output(); o["shots"][0]["narration"] = "先说我的看法。AA 的数据我先不信。"
+o["shots"][2]["narration"] = "AA公布了结果。" + para(80)
+sl = S.validate(o, d2)
+check("take 里的缩写是作者原话，不动；后面第一个 AA 照补", sl["shots"][0]["narration"] == "先说我的看法。AA 的数据我先不信。"
+      and sl["shots"][2]["narration"].startswith("Artificial Analysis（AA）公布了结果。"))
+check("full_name_of：连词、连字符、找不到", S.full_name_of("FT", "据 Financial Times 报道") == "Financial Times"
+      and S.full_name_of("DOE", "the Department of Energy said") == "Department of Energy"
+      and S.full_name_of("HF", "Hugging-Face 发布") == "Hugging-Face" and S.full_name_of("AA", "AA AA 不算") == ""
+      and S.full_name_of("AA", "April and May") == "")
+check("find_full_name：优先本身提到这个缩写的那段", S.find_full_name("AA", ["Astra Agent 上线", "Artificial Analysis 推出 AA-Robotics", "Astra Agent 更新"])
+      == "Artificial Analysis" and S.find_full_name("AA", ["Astra Agent 上线", "Astra Agent 更新", "Alpha Arena 开赛"]) == "Astra Agent")
+r = S.revalidate(sl, d2)
+check("复用时已补过的不再补第二遍", r["shots"][2]["narration"].count("Artificial Analysis") == 1)
+
+print("15. 软检查：同一个词反复出现（框架词）只提示；原文本来就有的事实名词不算")
+T6 = "成绩单发了。成绩单亮眼。成绩单出炉。成绩单难看。成绩单公布。成绩单更新。"
+check("超过 5 次才报", S.repeated_words(T6) == [("成绩单", 6)] and S.repeated_words(T6[:-6]) == [])
+R6 = "收入很好。收入不错。收入上升。收入翻倍。收入增加。收入创新高。"
+check("原文里本来就多的词不算（收入原文 2 次、旁白 6 次 → 不到 3 倍）", S.repeated_words(R6, source="收入 收入") == [])
+check("原文只有 1 次、旁白 6 次 → 报", S.repeated_words(R6, source="收入") == [("收入", 6)])
+check("虚词和跨词碎片不算", S.repeated_words("我们看到了。我们听到了。我们想到了。我们做到了。我们拿到了。我们得到了。我们说到了。"
+                                "好的人来了。坏的人走了。高的人站着。矮的人坐着。老的人笑了。小的人哭了。") == [])
+check("长词盖住短词", S.repeated_words("每兆瓦吞吐量高。每兆瓦吞吐量低。每兆瓦吞吐量升。每兆瓦吞吐量降。每兆瓦吞吐量变。每兆瓦吞吐量稳。")
+      == [("每兆瓦吞吐量", 6)])
+check("单位 / 通名不算", S.repeated_words("模型花了 3 亿美元。模型用了 2 亿美元。模型赚了 5 亿美元。模型省了 1 亿美元。模型要了 4 亿美元。模型借了 6 亿美元。") == [])
+check("按「比原文多几倍」排序", [w for w, _ in S.repeated_words(T6 + R6, source="收入")] == ["成绩单", "收入"])
+_seq = [0]
+def uniq(n):
+    """n 个互不重复的汉字（每 15 字一个句号），凑篇幅但不制造重复词。"""
+    out = []
+    for i in range(n):
+        out.append(chr(0x4E00 + _seq[0] % 3000)); _seq[0] += 1
+        if i % 15 == 14:
+            out.append("。")
+    return "".join(out) + "。"
+o = good_output()
+for s in o["shots"][1:-1]:
+    s["narration"] = uniq(S.narration_len(s["narration"]))
+for i, head in zip((2, 4, 6, 8, 10, 12), ("成绩单亮眼，口径不同。", "成绩单出炉，口径一致。", "成绩单难看，口径对齐。",
+                                         "成绩单公布，口径有别。", "成绩单更新，口径统一。", "成绩单发了，口径变了。")):
+    o["shots"][i]["narration"] = head + o["shots"][i]["narration"]
+sl = S.validate(o, BASE)
+w = warn_of(sl, "反复出现")
+check("validate 写进 warnings、不打回", len(w) == 1 and "「成绩单」×6" in w[0] and "「口径」×6" in w[0], w)
+o = good_output()
+for s in o["shots"][1:-1]:
+    s["narration"] = uniq(S.narration_len(s["narration"]))
+check("没有反复的词 → 不提示", not warn_of(S.validate(o, BASE), "反复出现"))
+o = good_output(); o["shots"][0]["narration"] = "先说我的看法。" + TAKE
+check("take 是作者原话，不参与计数；结束语不算", "一手" not in "".join(warn_of(S.validate(o, BASE), "反复出现")))
+
+print("16. --reuse：按旧内容写的且作者没改 → 不复用重新生成；改过的照旧复用并提示")
+sl = S.validate(good_output(), BASE)
+d = copy.deepcopy(BASE); d["my_take"]["zh"] = "改过的判断。"; d["my_take"]["approved"] = True
+stale = copy.deepcopy(sl)
+check("指纹不一致、没改过 → 给出原因", "按旧内容写的" in S.reuse_blocker(stale, d) and S.source_hash(BASE) in S.reuse_blocker(stale, d))
+stale_edited = copy.deepcopy(sl); stale_edited["edited"] = True
+check("指纹不一致、改过 → 可复用", S.reuse_blocker(stale_edited, d) == "")
+check("指纹一致 → 可复用", S.reuse_blocker(sl, BASE) == "")
+nohash = copy.deepcopy(sl); nohash.pop("source_hash")
+check("老文件没指纹 → 可复用", S.reuse_blocker(nohash, d) == "")
+r = S.revalidate(stale_edited, d)
+check("复用旧稿时提示「按旧内容写的」、指纹仍是旧的", warn_of(r, "按旧内容写的") and r["source_hash"] == sl["source_hash"])
+check("指纹一致时不提示", not warn_of(S.revalidate(sl, BASE), "按旧内容写的"))
+
+tmp = tempfile.mkdtemp(prefix="daily_ai_shotlist_")
+dpath = os.path.join(tmp, "digest_x.json"); out = os.path.join(tmp, "video_x.json")
+json.dump(d, io.open(dpath, "w", encoding="utf-8"), ensure_ascii=False)
+calls = []
+_generate, _argv, _stderr, _stdout = S.generate, sys.argv, sys.stderr, sys.stdout
+def fake_generate(digest, llm=None, retries=1):
+    calls.append(1)
+    return S.validate(good_output(), digest)
+S.generate = fake_generate
+def run_reuse(old):
+    json.dump(old, io.open(out, "w", encoding="utf-8"), ensure_ascii=False)
+    calls.clear()
+    sys.argv = ["build_shotlist.py", dpath, "--out", out, "--reuse"]
+    sys.stderr, sys.stdout = io.StringIO(), io.StringIO()
+    try:
+        S.main()
+        return json.load(io.open(out, encoding="utf-8")), sys.stderr.getvalue()
+    finally:
+        sys.stderr, sys.stdout = _stderr, _stdout
+try:
+    res, err = run_reuse(stale)
+    check("main --reuse：按旧内容写的、没改过 → 重新生成，stderr 说明原因", calls == [1] and not res.get("reused")
+          and "按旧内容写的" in err and "重新生成" in err, err)
+    res, err = run_reuse(stale_edited)
+    check("main --reuse：改过的照旧复用、带提示、不调模型", calls == [] and res.get("reused") and res.get("edited")
+          and any("按旧内容写的" in w for w in res["warnings"]))
+    fresh = S.validate(good_output(), d)
+    res, err = run_reuse(fresh)
+    check("main --reuse：指纹一致 → 直接复用", calls == [] and res.get("reused") and not any("按旧内容写的" in w for w in res["warnings"]))
+finally:
+    S.generate, sys.argv = _generate, _argv
+
+print("17. 概念画面上限读环境变量 SHOTLIST_CONCEPT_MAX（日播全自动设 0）")
+import importlib
+check("默认 3", S.CONCEPT_MAX == 3)
+os.environ["SHOTLIST_CONCEPT_MAX"] = "0"
+try:
+    importlib.reload(S)
+    o = good_output()
+    for i in (3, 6):
+        o["shots"][i].update({"broll": "概念画面", "visual_prompt": "黑色背景里一束光"})
+    sl = S.validate(o, BASE)
+    check("设 0 → 概念画面全部降为保留、提示词去掉、只提示一条", S.CONCEPT_MAX == 0
+          and all(s.get("broll") != "概念画面" and "visual_prompt" not in s for s in sl["shots"])
+          and len(warn_of(sl, "概念画面超过 0 镜")) == 1 and "第 4、7 镜" in warn_of(sl, "概念画面超过 0 镜")[0], sl["warnings"])
+finally:
+    os.environ.pop("SHOTLIST_CONCEPT_MAX", None)
+    importlib.reload(S)
+check("去掉环境变量后恢复默认", S.CONCEPT_MAX == 3)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
