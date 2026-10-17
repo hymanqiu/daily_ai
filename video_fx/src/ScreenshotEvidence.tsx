@@ -27,9 +27,12 @@ export type ScreenshotEvidenceProps = {
   fadeOut: boolean;
   showSource: boolean;  // 来源角标：成片里由 ASS 字幕统一叠，这里默认不画，免得重复
   maxScale?: number;
+  width?: number;       // 画幅（scripts/video_frame.py：2560×1440）；不传按 1920×1080（demo）
+  height?: number;
 };
 
-const W = 1920, H = 1080, FPS = 30;
+export const DEFAULT_W = 1920, DEFAULT_H = 1080;
+const FPS = 30;
 const FADE = 0.25;           // 与 build_news_video.py 的 FADE 一致
 const BASE = 4.6;            // 下列节拍按 4.6 秒设计；段更短时整体等比压缩
 const ease = Easing.bezier(0.4, 0, 0.2, 1);
@@ -59,17 +62,19 @@ export const timingFor = (durSec: number, fadeIn: boolean, fadeOut: boolean): Ti
 const ramp = (frame: number, cue: Cue, from = 0, to = 1) =>
   interpolate(frame, [cue.start, cue.end], [from, to], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
 
-/** 推近终点的比例：原文占画面宽度约 75%，最多放大 maxScale 倍。 */
-const targetScale = (ev: Evidence, maxScale: number) => Math.max(1, Math.min(maxScale, (W * 0.75) / ev.rect.width));
+/** 推近终点的比例：原文占画面宽度约 75%，最多放大 maxScale 倍（maxScale 按截图像素算，截图比画幅窄时先补到铺满宽）。 */
+const targetScale = (ev: Evidence, maxScale: number, W: number) =>
+  Math.max(W / ev.width, Math.min(maxScale * (W / ev.width), (W * 0.75) / ev.rect.width));
 
 const clamp = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(v, lo), hi));
 
 /** 某帧的镜头：比例 + 截图上对准画面中心的点。起点整页铺满宽度、纵向对准原文；终点对准原文中心。
  *  任何比例下都不让截图露出边（原文贴边时宁可不居中）。 */
-export const camera = (ev: Evidence, cue: Cue, frame: number, maxScale = 2) => {
+export const camera = (ev: Evidence, cue: Cue, frame: number, maxScale = 2, W = DEFAULT_W, H = DEFAULT_H) => {
   const p = ramp(frame, cue);
   const cx = ev.rect.x + ev.rect.width / 2, cy = ev.rect.y + ev.rect.height / 2;
-  const scale = 1 + (targetScale(ev, maxScale) - 1) * p;
+  const base = W / ev.width;                       // 起点：截图铺满画幅宽度（截图与画幅同宽时就是 1）
+  const scale = base + (targetScale(ev, maxScale, W) - base) * p;
   const hw = W / 2 / scale, hh = H / 2 / scale;
   const fx = clamp(ev.width / 2 + (cx - ev.width / 2) * p, hw, ev.width - hw);
   const fy = clamp(cy, hh, ev.height - hh);
@@ -93,16 +98,17 @@ const host = (url: string) => {
 };
 
 export const ScreenshotEvidence: React.FC<ScreenshotEvidenceProps> = ({
-  evidence: ev, durSec, fadeIn, fadeOut, showSource, maxScale = 2,
+  evidence: ev, durSec, fadeIn, fadeOut, showSource, maxScale = 2, width, height,
 }) => {
   const frame = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
+  const {durationInFrames, width: cfgW, height: cfgH} = useVideoConfig();
+  const W = width || cfgW || DEFAULT_W, H = height || cfgH || DEFAULT_H;
   if (!ev.lines.length || ev.lines.some(l => !(l.width > 0 && l.height > 0))) {
     throw new Error('evidence.lines 至少一行，且每行宽高都要大于 0');
   }
   const t = timingFor(durSec, fadeIn, fadeOut);
   if (t.fadeOut && t.fadeOut.end >= durationInFrames) throw new Error('淡出必须在段尾之前完成');
-  const cam = camera(ev, t.push, frame, maxScale);
+  const cam = camera(ev, t.push, frame, maxScale, W, H);
   const progress = lineProgress(ev.lines, t.highlight, frame);
   const dim = ramp(frame, t.focus, 0, 0.62);
   const opacity = Math.min(t.fadeIn ? ramp(frame, t.fadeIn) : 1, t.fadeOut ? 1 - ramp(frame, t.fadeOut) : 1);

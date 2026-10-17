@@ -3,14 +3,24 @@
 """
 一手 AI 日报 · 新闻视频第二步：按分镜表抓画面（data/video_<date>.json → output/video/<date>/shot_NN.png）
 ══════════════════════════════════════════════════════════════════════════
-每个镜头落一张 1920 宽的 PNG，并把文件名 / 画面来源 / 高度写回分镜表（供第四步 ffmpeg 合成）：
+每个镜头落一张 PNG，并把文件名 / 画面来源 / 高度写回分镜表（供第四步 ffmpeg 合成）。成片 2560×1440（scripts/video_frame.py）：
+卡片与网页仍按 1920 宽的设计稿排版，用 device_scale_factor=4/3 截成 2560 宽；推文嵌入页按 5 倍截（显示约 1300 宽，保持 2 倍清晰度）。
 
-  镜头类型            画面                                   image_kind
-  screenshot          推文 → 嵌入页截图套黑底外框              tweet
-                      其它 → 来源页面截图（最高 3 屏，供下滚）   page
-                      抓不到 → og:image 套外框                  og
-                      再抓不到 → 标题卡                         card
-  take/hook/chapter/number/quote/outro → 卡片（templates/video_card.html）  card
+  镜头类型            画面                                                    image_kind
+  screenshot          推文 → 官方嵌入页里推文本体的截图（原图，不套外框）          tweet
+                      其它 → 来源页面截图（最高 3 屏，供下滚）                    page
+                      抓不到 → og:image 原图                                     og
+                      再抓不到 → 标题卡                                          card
+  chapter/number/quote → 底图 = 这件事的来源截图 / 推文 / 配图（同一件事同一张，合成时模糊压暗铺满）   bg
+                         + 透明文字层 shot_NN_overlay.png；没有底图可用时回退整张黑底卡          card
+  take/hook/outro     → 卡片（templates/video_card.html）                           card
+  推文 / og / 配图都存原图，黑底外框不再预渲染：第四步用画面本身模糊放大铺满做背景、主图居中。
+
+配图与视频素材（story["media"]）：推文媒体图 / 文章大图 / 其它出处的 og:image 存原图 story_<id>_mK.png；
+推文 syndication JSON 里的视频取最高码率 mp4、文章页的 <video src> / og:video 直链也收，只要 ≤ VIDEO_SRC_MAX_SEC（30 秒）的，
+截头 VIDEO_CLIP_SEC（15 秒）、静音、重编成 story_<id>_vK.mp4（media 里记 {"file","kind":"video","dur_sec"}），
+第四步轮换画面时优先用它。YouTube 页面的视频默认**不**下载（违反 YouTube 条款、有 Content ID 风险）；
+设 VIDEO_YT_CLIPS=1 且本机装了 yt-dlp 才截前 15 秒，自担风险。
 
 原文划亮：网页截图镜头（page）若这件事带英文摘要 summary_en，截图时顺手取页面句子，挑与摘要最吻合的一句
 写进 shot["evidence"]（原句 + 截图像素坐标，见 scripts/evidence.py）；第四步据此渲染「推近 → 划亮 → 淡化」。
@@ -27,7 +37,8 @@ cookie 横幅只「拒绝」或用 CSS 隐藏，不点「接受」。
   python scripts/capture_shots.py data/video_2026-10-07.json
   python scripts/capture_shots.py data/video_...json --only 3,7      # 只重抓这几镜
   python scripts/capture_shots.py data/video_...json --cards-only    # 不联网，只渲染卡片（排版调试）
-环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SITE_BASE_URL（收尾卡的网址）。
+环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SITE_BASE_URL（收尾卡的网址）、VIDEO_YT_CLIPS（默认 0，设 1 才下载 YouTube 片段）、
+         VIDEO_CLIPS（默认 1；设 0 不收任何视频素材）。
 """
 
 import os
@@ -36,9 +47,13 @@ import sys
 import json
 import base64
 import html as _html
+import shutil
 import argparse
 import datetime
+import tempfile
+import subprocess
 import urllib.parse
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -47,12 +62,16 @@ from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, DOMAIN  # noqa: E402
 import evidence as EV  # noqa: E402
 from fetch_article import _get as http_get, host_of, TWEET_HOSTS  # noqa: E402
 from safe_url import safe_url  # noqa: E402
+from video_frame import W, H, DESIGN_W, DESIGN_H, SCALE  # noqa: E402
 
 TEMPLATE = os.path.join(ROOT, "templates", "video_card.html")
 ASSETS = os.path.join(ROOT, "assets")
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
-W, H = 1920, 1080
-MAX_PAGE_H = H * 3                      # 长页面最多留 3 屏给下滚
+VIEW_W, VIEW_H = DESIGN_W, DESIGN_H     # 卡片 / 网页的视口（CSS 像素）：排版不变，按 DSF 截成成片像素
+DSF = SCALE                             # device_scale_factor：1920 → 2560
+MAX_PAGE_H = VIEW_H * 3                 # 长页面最多留 3 屏给下滚（CSS 像素）
+TWEET_DSF = 5                           # 推文嵌入页 550 CSS 宽 × 5 ≈ 2750 像素，显示约 1300 宽 → 2 倍清晰度
+MEDIA_MAX_W = 2600                      # 原图最宽存这么多像素（够 2560 画幅）
 TWEET_EMBED = "https://platform.twitter.com/embed/Tweet.html?id={id}&theme=dark&dnt=true&lang=zh-cn&width=550"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36"
 ERROR_PAGE_RE = re.compile(r"couldn.t load|could not be loaded|something went wrong|access denied|enable javascript|"
@@ -94,6 +113,14 @@ INTRO_NAME = "intro.png"
 OVERLAY_KINDS = ("chapter", "number", "quote")      # 这几类不再是黑底整卡：真实画面做底 + 透明文字叠层
 MEDIA_PER_STORY = 3                                 # 每件事最多收几张配图
 MEDIA_MIN_W = 600                                   # 配图最窄像素（太小放大了糊）
+VIDEO_PER_STORY = 2                                 # 每件事最多收几段视频素材
+VIDEO_CLIP_SEC = float(os.environ.get("VIDEO_CLIP_SEC") or 15)        # 只截头这么多秒
+VIDEO_SRC_MAX_SEC = float(os.environ.get("VIDEO_SRC_MAX_SEC") or 30)  # 原视频长过这个就不要（多半是整场演讲，不是演示）
+VIDEO_MAX_BYTES = 80 * 1024 * 1024                  # 原视频下载上限
+VIDEO_HOSTS_YT = ("youtube.com", "m.youtube.com", "youtu.be", "music.youtube.com")
+VIDEO_EXT_RE = re.compile(r"\.(mp4|m4v|mov|webm)(\?|$)", re.I)
+OG_VIDEO_RE = re.compile(r"<meta[^>]+(?:property|name)=[\"'](?:og:video(?::url|:secure_url)?|twitter:player:stream)[\"'][^>]*content=[\"']([^\"']+)[\"']", re.I)
+OG_VIDEO_RE2 = re.compile(r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"'](?:og:video(?::url|:secure_url)?|twitter:player:stream)[\"']", re.I)
 SYNDICATION = "https://cdn.syndication.twimg.com/tweet-result?id={id}&token={token}&lang=en"
 IMG_SKIP_RE = re.compile(r"logo|icon|avatar|sprite|pixel|tracking|badge|emoji|favicon|button|banner-ad|/ads?/|gravatar|"
                          r"\.svg(\?|$)|\.gif(\?|$)|data:image|1x1|spacer|subscribe|newsletter-", re.I)
@@ -124,11 +151,6 @@ def og_image(html_doc, base_url):
         return ""
     u = _html.unescape(m.group(1).strip())
     return urllib.parse.urljoin(base_url, u) if u else ""
-
-
-def plain_path(png):
-    """shot_03.png → shot_03_plain.png（无品牌字的图片卡，叠层镜头用作底图）。"""
-    return re.sub(r"\.png$", "_plain.png", png)
 
 
 def article_images(html_doc, base_url, limit=6):
@@ -191,7 +213,8 @@ def syndication_token(tid):
 
 
 def tweet_media_urls(data, _depth=0):
-    """syndication JSON → 媒体图地址（推文本身，其次被回复的上级推文、被引用的推文）。视频只取封面图。"""
+    """syndication JSON → 媒体图地址（推文本身，其次被回复的上级推文、被引用的推文）。视频在这里只取封面图，
+    视频本身见 tweet_video_urls。"""
     out = []
     if not isinstance(data, dict) or _depth > 2:
         return out
@@ -205,6 +228,190 @@ def tweet_media_urls(data, _depth=0):
             out.append(u)
     for key in ("parent", "quoted_tweet"):
         out += [u for u in tweet_media_urls(data.get(key), _depth + 1) if u not in out]
+    return out
+
+
+def tweet_video_urls(data, _depth=0):
+    """syndication JSON → 视频：每条 {url, dur_sec}（mediaDetails 里 type=video / animated_gif 的 video_info.variants 取最高码率的 mp4；
+    推文本身，其次上级 / 被引用推文）。dur_sec 没有就是 0（下载后再量）。"""
+    out = []
+    if not isinstance(data, dict) or _depth > 2:
+        return out
+    for m in data.get("mediaDetails") or []:
+        if not isinstance(m, dict) or m.get("type") not in ("video", "animated_gif"):
+            continue
+        info = m.get("video_info") or {}
+        best, best_br = "", -1
+        for v in info.get("variants") or []:
+            if not isinstance(v, dict) or "mp4" not in (v.get("content_type") or ""):
+                continue
+            try:
+                br = int(v.get("bitrate") or 0)
+            except (TypeError, ValueError):
+                br = 0
+            u = v.get("url") or ""
+            if u and br > best_br and safe_url(u):
+                best, best_br = u, br
+        if best and best not in [o["url"] for o in out]:
+            try:
+                dur = float(info.get("duration_millis") or info.get("durationMillis") or 0) / 1000
+            except (TypeError, ValueError):
+                dur = 0.0
+            out.append({"url": best, "dur_sec": round(dur, 2)})
+    for key in ("parent", "quoted_tweet"):
+        out += [v for v in tweet_video_urls(data.get(key), _depth + 1) if v["url"] not in [o["url"] for o in out]]
+    return out
+
+
+def article_videos(html_doc, base_url, limit=3):
+    """文章页里的视频直链：og:video / og:video:url / og:video:secure_url / twitter:player:stream，以及 <video src> / <video><source src>。
+    只收 http(s) 且看起来是文件（.mp4 / .webm / .mov，或 og:video:type 说是 video/*）的地址；YouTube / Vimeo 这类播放器页不算
+    （YouTube 由 youtube_clip 单独处理，默认关）。纯解析，不联网。"""
+    out = []
+    doc = html_doc or ""
+
+    def add(u):
+        u = _html.unescape((u or "").strip())
+        if not u or u.startswith("data:"):
+            return
+        full = urllib.parse.urljoin(base_url, u)
+        if not safe_url(full) or full in out or host_of(full) in VIDEO_HOSTS_YT or "vimeo.com" in host_of(full):
+            return
+        if not VIDEO_EXT_RE.search(full) and "video" not in full.lower():
+            return
+        out.append(full)
+
+    for m in list(OG_VIDEO_RE.finditer(doc)) + list(OG_VIDEO_RE2.finditer(doc)):
+        add(m.group(1))
+    for tag in re.findall(r"<video\b[^>]*>", doc, re.I):
+        m = re.search(r"\bsrc\s*=\s*([\"'])(.*?)\1", tag, re.S | re.I)
+        if m:
+            add(m.group(2))
+    for block in re.findall(r"<video\b.*?</video>", doc, re.S | re.I):
+        for m in re.finditer(r"<source\b[^>]*\bsrc\s*=\s*([\"'])(.*?)\1", block, re.S | re.I):
+            add(m.group(2))
+    return out[:limit]
+
+
+def is_youtube(url):
+    return host_of(url) in VIDEO_HOSTS_YT
+
+
+def yt_clips_enabled():
+    """YouTube 片段下载开关：默认关（下载违反 YouTube 服务条款，上传后可能被 Content ID 认领）。"""
+    return os.environ.get("VIDEO_YT_CLIPS", "0") == "1"
+
+
+def video_clips_enabled():
+    return os.environ.get("VIDEO_CLIPS", "1") != "0" and bool(shutil.which("ffmpeg")) and bool(shutil.which("ffprobe"))
+
+
+def download_file(url, dst, max_bytes=VIDEO_MAX_BYTES, timeout=30):
+    """把一个 http(s) 文件流式下到 dst（超过 max_bytes 就停并抛错）。"""
+    if not safe_url(url):
+        raise ValueError("不是可用的 http(s) 地址")
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    got = 0
+    with urllib.request.urlopen(req, timeout=timeout) as r, open(dst, "wb") as f:
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk:
+                break
+            got += len(chunk)
+            if got > max_bytes:
+                raise RuntimeError(f"文件超过 {max_bytes >> 20} MB")
+            f.write(chunk)
+    return got
+
+
+def probe_duration(path):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                              "-of", "default=noprint_wrappers=1:nokey=1", path], capture_output=True, text=True, timeout=60)
+        return float(out.stdout.strip())
+    except Exception:
+        return 0.0
+
+
+def trim_video(src, dst, keep_sec=None, runner=None):
+    """原视频 → 头 keep_sec 秒、静音、≤ 画幅宽、30fps、H.264（合成时还会按段重编，这里只求小而干净）。返回成片里能用的秒数。"""
+    keep = float(keep_sec or VIDEO_CLIP_SEC)
+    run = runner or (lambda args: subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"] + args,
+                                                 capture_output=True, text=True, timeout=600))
+    r = run(["-i", src, "-t", f"{keep:.3f}", "-an", "-vf", f"scale='min({W},iw)':-2,fps=30", "-c:v", "libx264",
+             "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", dst])
+    if getattr(r, "returncode", 0) != 0:
+        raise RuntimeError((getattr(r, "stderr", "") or "ffmpeg 失败")[-200:])
+    dur = probe_duration(dst) if runner is None else keep
+    if not dur:
+        raise RuntimeError("截出来的片段读不出时长")
+    return round(min(dur, keep), 2)
+
+
+def fetch_video_clip(url, dst, dur_hint=0.0, max_sec=None, keep_sec=None):
+    """一个视频直链 → dst（story_<id>_vK.mp4）。原视频比 max_sec 长（事先知道或下载后量出）就不要。返回片段秒数；不合格抛错。"""
+    max_sec = float(max_sec or VIDEO_SRC_MAX_SEC)
+    if dur_hint and dur_hint > max_sec:
+        raise RuntimeError(f"原视频 {dur_hint:.0f}s，超过 {max_sec:.0f}s 不收")
+    tmp = dst + ".src.tmp"
+    try:
+        download_file(url, tmp)
+        dur = probe_duration(tmp)
+        if not dur:
+            raise RuntimeError("下载的文件不是可读的视频")
+        if dur > max_sec + 0.5:
+            raise RuntimeError(f"原视频 {dur:.0f}s，超过 {max_sec:.0f}s 不收")
+        return trim_video(tmp, dst, keep_sec)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def youtube_clip(url, dst, keep_sec=None):
+    """VIDEO_YT_CLIPS=1 时用 yt-dlp 截 YouTube 视频前 keep_sec 秒（≤1440p、无声）。默认不启用：
+    下载 YouTube 视频违反其服务条款，把片段放进成片上传后可能被 Content ID 认领 / 下架，作者自担风险。"""
+    if not yt_clips_enabled():
+        raise RuntimeError("YouTube 片段下载默认关闭（VIDEO_YT_CLIPS=1 才开）")
+    if not shutil.which("yt-dlp"):
+        raise RuntimeError("没有 yt-dlp")
+    keep = float(keep_sec or VIDEO_CLIP_SEC)
+    tmp = dst + ".yt.mp4"
+    r = subprocess.run(["yt-dlp", "--no-playlist", "--quiet", "--no-warnings", "-f", "bv*[height<=1440][ext=mp4]/bv*[ext=mp4]/bv*",
+                        "--download-sections", f"*0-{int(keep)}", "--force-keyframes-at-cuts", "-o", tmp, url],
+                       capture_output=True, text=True, timeout=600)
+    if r.returncode != 0 or not os.path.exists(tmp):
+        raise RuntimeError((r.stderr or "yt-dlp 失败")[-200:])
+    try:
+        return trim_video(tmp, dst, keep)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def raw_image_html(img):
+    """原图页：只放一张图（不套外框、不带品牌字），由 render_raw_image 截这张图本身。img 是 data URI 或 http(s) 地址——
+    后者来自第三方页面 meta / 正文，是不可信输入，只放行 http(s) 并转义。"""
+    if not img.startswith("data:image/"):
+        img = safe_url(img)
+    if not img:
+        raise ValueError("没有可用的图片地址")
+    return ('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0}html,body{background:#000}'
+            'img{display:block}</style></head><body>'
+            f'<img id="raw" src="{esc(img)}"></body></html>')
+
+
+def scale_sentences(sentences, k):
+    """SENTENCES_JS 给的是 CSS 像素坐标；截图按 device_scale_factor=k 截，坐标也按 k 放大成截图像素。"""
+    if not k or abs(k - 1) < 1e-9:
+        return sentences
+    out = []
+    for c in sentences or []:
+        if not isinstance(c, dict):
+            continue
+        d = dict(c)
+        d["lines"] = [{**l, "x": l["x"] * k, "y": l["y"] * k, "width": l["width"] * k, "height": l["height"] * k}
+                      for l in (c.get("lines") or []) if isinstance(l, dict)]
+        out.append(d)
     return out
 
 
@@ -273,24 +480,6 @@ def card_body(shot, story, ctx):
         return (f'<div class="body"><div class="kicker">明天见</div><div class="bar"></div>'
                 f'<div class="big">{esc(ctx["product"])}</div>'
                 f'<div class="tag">{esc(ctx["tagline"])}</div><div class="url">{esc(ctx["site"])}</div></div>')
-    if kind == "bg":
-        img = shot.get("img") or ""
-        if not img.startswith("data:image/"):
-            img = safe_url(img)
-        if not img:
-            raise ValueError("底图没有可用的图片地址")
-        return f'<div class="bgimg" style="background-image:url(&quot;{esc(img)}&quot;)"></div><div class="scrim"></div>'
-    if kind == "image":
-        # img 要么是我们自己截的推文 data URI，要么是第三方页面 meta 里的 og:image 地址——后者是不可信输入，
-        # 只放行 http(s)，并转义后再进属性，防止 meta 里带引号 / 括号破坏模板。
-        img = shot.get("img") or ""
-        if not img.startswith("data:image/"):
-            img = safe_url(img)
-        if not img:
-            raise ValueError("图片卡没有可用的图片地址")
-        cls = "tweet" if shot.get("image_kind") == "tweet" else ""
-        bg = "" if cls else f'<div class="bg" style="background-image:url(&quot;{esc(img)}&quot;)"></div>'
-        return f'{bg}<div class="frame"><img class="{cls}" src="{esc(img)}"></div>{src}'
     # title：截图兜底
     return (f'<div class="body"><div class="kicker">{esc((story or {}).get("source") or "来源")}</div><div class="bar"></div>'
             f'<div class="big">{esc((story or {}).get("title"))}</div>{src}</div>')
@@ -299,12 +488,10 @@ def card_body(shot, story, ctx):
 def card_html(shot, story, ctx, tpl=None):
     tpl = tpl or open(TEMPLATE, encoding="utf-8").read()
     kind = shot.get("kind")
-    body_cls = {"image": "image", "screenshot": "title", "bg": "bgfull"}.get(kind, kind)
+    body_cls = {"screenshot": "title"}.get(kind, kind)
     if shot.get("overlay"):
         body_cls += " overlay"
-    if shot.get("plain"):
-        body_cls += " plain"
-    neuron = f'<img class="neuron" src="{ctx["neuron"]}">' if ctx.get("neuron") and kind not in ("image", "bg") else ""
+    neuron = f'<img class="neuron" src="{ctx["neuron"]}">' if ctx.get("neuron") else ""
     return (tpl.replace("{{KIND}}", body_cls).replace("{{BODY}}", card_body(shot, story, ctx))
             .replace("{{DATE}}", esc(ctx["date"])).replace("{{BRAND}}", esc(ctx["brand"]))
             .replace("{{PRODUCT}}", esc(ctx["product"])).replace("{{TAGLINE}}", esc(ctx["tagline"]))
@@ -320,11 +507,12 @@ class Capturer:
     def __init__(self, browser, ctx, tpl):
         self.browser, self.ctx, self.tpl = browser, ctx, tpl
 
-    def _page(self, w=W, h=H, dsf=1):
+    def _page(self, w=VIEW_W, h=VIEW_H, dsf=DSF):
         return self.browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=dsf,
                                      color_scheme="dark", user_agent=UA, locale="zh-CN")
 
     def render_card(self, shot, story, out_png, transparent=False):
+        """卡片：模板按 1920×1080 排版，dsf=4/3 截成 2560×1440（文字层透明 PNG 同一条路，口号 / 字号完全一致）。"""
         page = self._page()
         try:
             try:
@@ -332,15 +520,6 @@ class Capturer:
                 page.evaluate("() => document.fonts.ready")
             except Exception as e:      # 字体 / 网络慢：按现状截
                 print(f"    提示：卡片等字体超时，按现状截图（{e.__class__.__name__}）", file=sys.stderr)
-            if shot.get("kind") == "image":
-                # og:image 可能 404 / 防盗链：图没加载出来就抛错，让调用方回退到标题卡，别截一张空框
-                size = page.evaluate("() => { const i = document.querySelector('.frame img');"
-                                     " return (i && i.complete) ? [i.naturalWidth, i.naturalHeight] : [0, 0]; }")
-                if not size or size[0] <= 0:
-                    raise RuntimeError("图片没有加载出来")
-                mw = int(shot.get("min_w") or 0)
-                if mw and (size[0] < mw or not (0.4 <= size[0] / max(size[1], 1) <= 3.6)):
-                    raise RuntimeError(f"图片太小或比例不合适（{size[0]}×{size[1]}）")
             page.locator(".stage").screenshot(path=out_png, omit_background=transparent)
         finally:
             page.close()
@@ -351,24 +530,51 @@ class Capturer:
         self.render_card(dict(shot, overlay=True), story, out_png, transparent=True)
         return "overlay", H
 
-    def render_bg(self, img, out_png):
-        """叠层的底图：把一张真实画面铺满 + 压暗。img 是 data URI 或 http(s) 地址。"""
-        self.render_card({"kind": "bg", "img": img}, None, out_png)
-        return "bg", H
+    def render_raw_image(self, img, out_png, min_w=0, max_w=MEDIA_MAX_W):
+        """一张图（http(s) 地址或 data URI）→ 原图 PNG（不套外框、不带品牌字；合成时再做模糊底 + 居中）。
+        宽超过 max_w 的按比例缩到 max_w；比 min_w 窄或比例离谱的抛错（让调用方回退）。返回 (宽, 高) 像素。"""
+        page = self._page(VIEW_W, VIEW_H, dsf=1)
+        try:
+            page.set_content(raw_image_html(img), wait_until="load", timeout=20000)
+            try:
+                page.wait_for_function("() => { const i = document.getElementById('raw'); return i && i.complete; }", timeout=15000)
+            except Exception:
+                pass
+            size = page.evaluate("() => { const i = document.getElementById('raw');"
+                                 " return (i && i.complete) ? [i.naturalWidth, i.naturalHeight] : [0, 0]; }")
+            if not size or size[0] <= 0 or size[1] <= 0:
+                raise RuntimeError("图片没有加载出来")
+            nw, nh = int(size[0]), int(size[1])
+            if min_w and (nw < min_w or not (0.4 <= nw / max(nh, 1) <= 3.6)):
+                raise RuntimeError(f"图片太小或比例不合适（{nw}×{nh}）")
+            w = min(nw, max_w)
+            h = max(1, int(round(nh * w / nw)))
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("([w, h]) => { const i = document.getElementById('raw'); i.width = w; i.height = h; }", [w, h])
+            page.locator("#raw").screenshot(path=out_png)
+        finally:
+            page.close()
+        return w, h
 
     def collect_media(self, story, out_dir, limit=MEDIA_PER_STORY):
-        """这件事的配图：推文媒体（含上级推文）/ 文章里的大图 / 其它出处页面的 og:image → story_<id>_mK.png（1920×1080 图片卡）。
-        拿不到就少拿，不抛错。返回文件名列表。"""
-        cands = []
+        """这件事的素材：配图（推文媒体含上级推文 / 文章里的大图 / 其它出处页面的 og:image → story_<id>_mK.png 原图）
+        和视频片段（推文视频 / 文章页 <video> / og:video 直链 → story_<id>_vK.mp4，头 15 秒、静音；YouTube 只在 VIDEO_YT_CLIPS=1 时）。
+        拿不到就少拿，不抛错。返回 media 列表：图片是文件名，视频是 {file, kind, dur_sec, src}。"""
+        cands, vcands = [], []
         url = story.get("url", "")
         tid = tweet_id(url)
         try:
             if tid:
                 _, _, raw = http_get(SYNDICATION.format(id=tid, token=syndication_token(tid)), timeout=15)
-                cands += tweet_media_urls(json.loads(raw))
+                data = json.loads(raw)
+                cands += tweet_media_urls(data)
+                vcands += tweet_video_urls(data)
+            elif is_youtube(url):
+                vcands.append({"url": url, "dur_sec": 0.0, "youtube": True})
             else:
                 final, _, doc = http_get(url, timeout=15)
                 cands += article_images(doc, final or url)
+                vcands += [{"url": v, "dur_sec": 0.0} for v in article_videos(doc, final or url)]
         except Exception as e:
             print(f"    提示：{story.get('id')} 取配图候选失败（{str(e)[:60]}）", file=sys.stderr)
         for eu in (story.get("extra_urls") or [])[:3]:
@@ -391,12 +597,38 @@ class Capturer:
             seen.add(key)
             name = f"story_{sid}_m{len(files) + 1}.png"
             try:
-                self.render_card({"kind": "image", "image_kind": "media", "img": c, "min_w": MEDIA_MIN_W, "plain": True},
-                                 story, os.path.join(out_dir, name))
+                self.render_raw_image(c, os.path.join(out_dir, name), min_w=MEDIA_MIN_W)
                 files.append(name)
             except Exception as e:
                 print(f"    提示：配图不可用 {c[:70]}（{str(e)[:50]}）", file=sys.stderr)
+        files += self.collect_videos(vcands, out_dir, sid)
         return files
+
+    def collect_videos(self, vcands, out_dir, sid, limit=VIDEO_PER_STORY):
+        """视频候选 → story_<id>_vK.mp4。没有 ffmpeg / VIDEO_CLIPS=0 → 一个不收。YouTube 候选只在 VIDEO_YT_CLIPS=1 时处理。"""
+        out = []
+        if not vcands or not video_clips_enabled():
+            return out
+        seen = set()
+        for v in vcands:
+            u = v.get("url") or ""
+            key = re.sub(r"[?#].*$", "", u)
+            if not u or key in seen or len(out) >= limit:
+                continue
+            seen.add(key)
+            if v.get("youtube") and not yt_clips_enabled():
+                print(f"    提示：{sid} 是 YouTube 页面，视频片段默认不下载（VIDEO_YT_CLIPS=1 才开；见部署指南）", file=sys.stderr)
+                continue
+            name = f"story_{sid}_v{len(out) + 1}.mp4"
+            dst = os.path.join(out_dir, name)
+            try:
+                dur = youtube_clip(u, dst) if v.get("youtube") else fetch_video_clip(u, dst, dur_hint=float(v.get("dur_sec") or 0))
+                out.append({"file": name, "kind": "video", "dur_sec": dur, "src": u})
+            except Exception as e:
+                if os.path.exists(dst):
+                    os.remove(dst)
+                print(f"    提示：视频素材不可用 {u[:70]}（{str(e)[:60]}）", file=sys.stderr)
+        return out
 
     def capture_page(self, url, out_png, want_sentences=False):
         """网页整页截图 → ("page", 高度)。want_sentences=True 时再多返回一项：截图范围内的正文句子及逐行位置
@@ -436,12 +668,13 @@ class Capturer:
             # 把它们放回文档流：fixed → absolute（留在页顶原位），sticky → static。
             page.evaluate(UNSTICK_JS)
             total = page.evaluate("() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
-            h = int(max(H, min(total or H, MAX_PAGE_H)))
-            page.screenshot(path=out_png, full_page=True, clip={"x": 0, "y": 0, "width": W, "height": h})
+            h_css = int(max(VIEW_H, min(total or VIEW_H, MAX_PAGE_H)))
+            page.screenshot(path=out_png, full_page=True, clip={"x": 0, "y": 0, "width": VIEW_W, "height": h_css})
+            h = int(round(h_css * DSF))                     # 分镜表 / 合成 / 划亮片段都用截图像素
             sentences = []
             if want_sentences:
                 try:
-                    sentences = page.evaluate(EV.SENTENCES_JS, h) or []
+                    sentences = scale_sentences(page.evaluate(EV.SENTENCES_JS, h_css) or [], DSF)
                 except Exception as e:
                     print(f"    提示：取原文句子失败，这镜不划亮（{str(e)[:60]}）", file=sys.stderr)
         finally:
@@ -449,9 +682,9 @@ class Capturer:
         return ("page", h, sentences) if want_sentences else ("page", h)
 
     def capture_tweet(self, url, out_png, story):
+        """官方嵌入页里推文本体（article）的截图，存原图（约 2750 像素宽；合成时居中显示约 1300 宽，模糊底）。"""
         tid = tweet_id(url)
-        page = self._page(640, 1400, dsf=2)      # 两倍清晰度：卡片要放大到 1000 宽显示
-        raw = out_png + ".tweet.png"
+        page = self._page(640, 1400, dsf=TWEET_DSF)
         try:
             page.goto(TWEET_EMBED.format(id=tid), wait_until="domcontentloaded", timeout=30000)
             el = page.locator("article").first
@@ -469,33 +702,20 @@ class Capturer:
                     page.wait_for_timeout(300)
             except Exception:
                 pass
-            el.screenshot(path=raw)
+            box = el.bounding_box() or {}
+            el.screenshot(path=out_png)
         finally:
             page.close()
-        try:
-            shot = {"kind": "image", "image_kind": "tweet", "img": _data_uri(raw)}
-            self.render_card(shot, story, out_png)
-            try:                      # 无品牌字版本：给叠层镜头当底图（失败不影响主图）
-                self.render_card(dict(shot, plain=True), story, plain_path(out_png))
-            except Exception:
-                pass
-        finally:
-            if os.path.exists(raw):     # 中间文件不留，失败也不留
-                os.remove(raw)
-        return "tweet", H
+        return "tweet", int(round(float(box.get("height") or VIEW_H) * TWEET_DSF))
 
     def capture_og(self, url, out_png, story):
+        """og:image 原图（不套外框；合成时模糊底 + 居中）。"""
         final, ctype, doc = http_get(url, timeout=15)
         img = og_image(doc, final or url)
         if not img:
             raise RuntimeError("页面没有 og:image")
-        shot = {"kind": "image", "image_kind": "og", "img": img}
-        self.render_card(shot, story, out_png)
-        try:
-            self.render_card(dict(shot, plain=True), story, plain_path(out_png))
-        except Exception:
-            pass
-        return "og", H
+        _, h = self.render_raw_image(img, out_png, min_w=MEDIA_MIN_W)
+        return "og", int(h)
 
 
 # ─────────────────────────────────────────────────────────
@@ -552,10 +772,10 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
                 if kind == "page" and rest:
                     sid = shot.get("story")
                     picks = [p for p in EV.rank(rest[0], story.get("summary_en"), int(h),
-                                                shot.get("narration") or "", story.get("title") or "")
+                                                shot.get("narration") or "", story.get("title") or "", image_w=W)
                              if p["text"] not in quoted.get(sid, set())]
                     if picks:
-                        shot["evidence"] = EV.to_evidence(picks[0])
+                        shot["evidence"] = dict(EV.to_evidence(picks[0]), image_w=W)
                         quoted.setdefault(sid, set()).add(picks[0]["text"])
                         note = f" · 划亮原文（{picks[0]['score']} 分）"
                     else:
@@ -567,10 +787,10 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
         if "image" not in shot:
             failed += 1
             log(f"  [{shot['id']:02d}] 所有方式都失败，没有画面")
-    # 配图：每件事的文章大图 / 推文媒体 / 其它出处的 og:image。已经抓过且文件还在就不重抓。
+    # 配图 / 视频素材：每件事的文章大图 / 推文媒体 / 其它出处的 og:image / 视频片段。已经抓过且文件还在就不重抓。
     if not cards_only and hasattr(cap, "collect_media"):
         for st in sl.get("stories", []):
-            have = [m for m in (st.get("media") or []) if os.path.isfile(os.path.join(out_dir, m))]
+            have = [m for m in (st.get("media") or []) if media_file(m) and os.path.isfile(os.path.join(out_dir, media_file(m)))]
             if have and (not only or not any(sh.get("story") == st["id"] for sh in sl["shots"] if sh["id"] in only)):
                 st["media"] = have
                 continue
@@ -579,37 +799,24 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             except Exception as e:
                 st["media"] = []
                 log(f"  [配图] {st['id']} 失败（{str(e)[:80]}）")
-            log(f"  [配图] {st['id']} → {len(st['media'])} 张")
-    # 叠层镜头（章节 / 数字 / 引语）：底图 = 本件事的真实画面（截图顶部 / 配图轮流用），文字另出一张透明 PNG。
-    # 任何一步失败就回退成原来的黑底整卡。
-    pool_used = {}
+            nv = sum(1 for m in st["media"] if isinstance(m, dict) and m.get("kind") == "video")
+            log(f"  [配图] {st['id']} → {len(st['media']) - nv} 张" + (f" + {nv} 段视频" if nv else ""))
+    # 叠层镜头（章节 / 数字 / 引语）：底图 = 本件事的来源画面（网页截图 / 推文原图 / og 原图，其次第一张配图），
+    # 同一件事的几张卡用同一张底图（不同事件自然换色调）；合成时模糊压暗铺满，文字另出一张透明 PNG。
+    # 没有底图可用或文字层失败 → 回退成原来的黑底整卡。
     for shot in overlay_shots:
         story = stories.get(shot.get("story"))
         fname = f"shot_{shot['id']:02d}.png"
         out_png = os.path.join(out_dir, fname)
         ov_name = f"shot_{shot['id']:02d}_overlay.png"
-        sources = []
-        for x in sl["shots"]:                  # 本件事的来源画面：网页截图直接用；推文 / og 用无品牌字版本
-            if x.get("kind") != "screenshot" or x.get("story") != shot.get("story") or not x.get("image"):
-                continue
-            if x.get("image_kind") == "page":
-                sources.append(os.path.join(out_dir, x["image"]))
-            elif x.get("image_kind") in ("tweet", "og"):
-                sources.append(plain_path(os.path.join(out_dir, x["image"])))
-            break
-        sources += [os.path.join(out_dir, m) for m in (story or {}).get("media") or []]
-        sources = [x for x in sources if os.path.isfile(x)]
+        src = overlay_source(sl, shot.get("story"), out_dir)
         shot.pop("overlay", None)
         done = False
-        if sources:
-            k = pool_used.get(shot.get("story"), 0)
-            pool_used[shot.get("story")] = k + 1
-            src = sources[k % len(sources)]
+        if src:
             try:
-                cap.render_bg(_data_uri(src), out_png)
                 cap.render_overlay(shot, story, os.path.join(out_dir, ov_name))
-                shot.update({"image": fname, "image_kind": "bg", "image_h": H, "overlay": ov_name})
-                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → 叠层 · 底图 {os.path.basename(src)}")
+                shot.update({"image": src, "image_kind": "bg", "image_h": H, "overlay": ov_name})
+                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → 叠层 · 底图 {src}")
                 done = True
             except Exception as e:
                 log(f"  [{shot['id']:02d}] 叠层失败（{str(e)[:80]}）→ 回退整卡")
@@ -632,6 +839,31 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             sl.pop("intro_image", None)
             log(f"  [片头] 渲染失败（{str(e)[:80]}），第四步将不加片头")
     return failed
+
+
+def media_file(m):
+    """media 里的一项 → 文件名（图片是 str，视频是 {file,…}）。"""
+    if isinstance(m, str):
+        return m
+    if isinstance(m, dict) and isinstance(m.get("file"), str):
+        return m["file"]
+    return ""
+
+
+def overlay_source(sl, story_id, out_dir):
+    """章节 / 数字 / 引语卡的底图文件名：这件事第一个有画面的截图镜头（网页截图 / 推文原图 / og 原图），
+    其次第一张配图（视频不算）。同一件事每张卡都拿到同一张。没有就返回 ''。"""
+    for x in sl.get("shots") or []:
+        if x.get("kind") == "screenshot" and x.get("story") == story_id and x.get("image") \
+                and x.get("image_kind") in ("page", "tweet", "og") and os.path.isfile(os.path.join(out_dir, x["image"])):
+            return x["image"]
+    for st in sl.get("stories") or []:
+        if st.get("id") != story_id:
+            continue
+        for m in st.get("media") or []:
+            if isinstance(m, str) and os.path.isfile(os.path.join(out_dir, m)):
+                return m
+    return ""
 
 
 def build_ctx(sl):

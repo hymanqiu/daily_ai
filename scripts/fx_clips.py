@@ -6,7 +6,7 @@
 带 evidence 的网页截图镜头（第二步 capture_shots.py 挑出的原句 + 坐标），它的**第一段画面**换成一段视频：
 整页 → 推近到原句 → 逐行划亮 → 其余淡化（video_fx/ 的 ScreenshotEvidence 组合）。
 
-  产物     画面目录里的 fx_NN.mp4（NN = 镜头号）：1920×1080、30fps、H.264、tv 色域 yuv420p、无音轨、**不带淡入淡出**
+  产物     画面目录里的 fx_NN.mp4（NN = 镜头号）：成片画幅（scripts/video_frame.py，2560×1440）、30fps、H.264、tv 色域 yuv420p、无音轨、**不带淡入淡出**
            （全自动成片在拼接前自己加；草稿里由作者决定），帧数 = ceil(段长 × 30)，不短于这一段。
            旁边的 fx_NN.json = {key, frames, dur_sec}：key 是「截图内容 + 原句坐标 + 段长」的指纹，
            输入没变就直接复用，变了（重抓截图 / 改旁白导致时间轴变）才重渲。
@@ -33,7 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FX_DIR = os.path.join(ROOT, "video_fx")       # Remotion 动效工程
 FX_COMP = "ScreenshotEvidence"
-W, H, FPS = 1920, 1080, 30
+sys.path.insert(0, HERE)
+from video_frame import W, H, FPS  # noqa: E402     # 片段按成片画幅渲染（2560×1440）；旧的 1080p 片段合成时 lanczos 放大
 
 
 def clip_name(shot_id):
@@ -91,10 +92,11 @@ def plan(sl, segs):
 
 def fx_props(seg, ev):
     """一段画面 → ScreenshotEvidence 的 props。不带淡入淡出（成片拼接时再加）；来源角标交给字幕 / 草稿，不重复画。"""
-    return {"evidence": {"image": os.path.basename(seg["image"]), "width": W, "height": int(seg.get("image_h") or H),
+    return {"evidence": {"image": os.path.basename(seg["image"]), "width": int(ev.get("image_w") or W), "height": int(seg.get("image_h") or H),
                          "url": f"https://{seg.get('host') or ''}", "quote": ev["quote"],
                          "rect": ev["rect"], "lines": ev["lines"],
                          "theme": "dark" if ev.get("theme") == "dark" else "light"},
+            "width": W, "height": H,
             "durSec": round(float(seg["dur"]), 3), "fadeIn": False, "fadeOut": False, "showSource": False}
 
 

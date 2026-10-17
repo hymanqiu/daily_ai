@@ -175,7 +175,8 @@ check("只挑带 evidence 的截图镜头第一段", [(g["id"], g["beat"]) for g
 check("帧数向上取整、不短于段长", FX.frames_for(5.0) == 150 and FX.frames_for(5.01) == 151 and FX.frames_for(0.001) == 1)
 seg = dict(pl[0][0])
 p = FX.fx_props(seg, dict(EVD, theme="dark"))
-check("props：图、尺寸、坐标、时长、主题", p["evidence"]["image"] == "shot_01.png" and p["evidence"]["width"] == 1920
+check("props：图、尺寸、坐标、时长、主题、画幅", p["evidence"]["image"] == "shot_01.png" and p["evidence"]["width"] == FX.W
+      and (p["width"], p["height"]) == (FX.W, FX.H) and FX.fx_props(seg, dict(EVD, image_w=1920))["evidence"]["width"] == 1920
       and p["evidence"]["height"] == 3240 and p["evidence"]["lines"] == EVD["lines"] and p["durSec"] == round(seg["dur"], 3)
       and p["evidence"]["theme"] == "dark")
 check("片段不带淡入淡出、不画来源角标", p["fadeIn"] is False and p["fadeOut"] is False and p["showSource"] is False)
@@ -294,7 +295,7 @@ for n in ("shot_01.png", "shot_02.png", "narration.mp3"):
 sl8 = copy.deepcopy(VSL); sl8["audio"]["file"] = os.path.join(D8, "narration.mp3")
 v = V.build(sl8, D8, tempfile.mkdtemp(), runner=fake_runner, log=lambda m: None, burn=False, fx=FakeRenderer(boom=True))
 check("片段渲染失败 → 回退 ffmpeg 下滚，成片照出", v["evidence_clips"] == 0
-      and any(a[-1] == "clip_01_0.mp4" and "-loop" in a for a in calls))
+      and any(a[-1] == "clip_01_0.mp4" and "-framerate" in a and V.LOOP in a[a.index("-filter_complex") + 1] for a in calls))
 
 print("8. CapCut 草稿：第一段放划亮视频素材")
 out_root = tempfile.mkdtemp(prefix="daily_ai_cd_")
@@ -305,8 +306,8 @@ check("有 1 个视频素材 fx_01.mp4（复用第 7 节渲好的）", res["fx_c
       and os.path.basename(vids[0]["path"]) == "fx_01.mp4", [m["type"] for m in content["materials"]["videos"]])
 check("片段文件复制进草稿文件夹", os.path.isfile(os.path.join(res["draft_dir"], "fx_01.mp4")))
 meta7 = json.load(open(os.path.join(D7, "fx_01.json")))
-check("视频素材：真实时长、1920×1080、无音轨", vids[0]["duration"] == round(meta7["frames"] / 30 * 1_000_000)
-      and vids[0]["width"] == 1920 and vids[0]["height"] == 1080 and vids[0]["has_audio"] is False)
+check("视频素材：真实时长、画幅尺寸、无音轨", vids[0]["duration"] == round(meta7["frames"] / 30 * 1_000_000)
+      and (vids[0]["width"], vids[0]["height"]) == (CD.W, CD.H) and vids[0]["has_audio"] is False)
 track = content["tracks"][0]["segments"]
 first = next(sg for sg in track if sg["material_id"] == vids[0]["id"])
 seg0 = segs_of(sl7, D7)[0]

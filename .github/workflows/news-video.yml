@@ -8,7 +8,7 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   · 「审核与发布」表单（review.yml）里把「视频」选成「发布后出素材包」，发布成功后自动触发这里；
 #   · 编辑台「发布这期」旁勾「出素材包」，或「视频」标签里点「补做素材包」；
 #   · 也可以在这里手动 Run workflow（补做某一期、或选全自动成片）。
-# 素材包 = Actions 产物 news-pack-<日期>：每镜截图 + 片头卡 + 配音 mp3 + 原文划亮片段 fx_NN.mp4；时间轴在提交回仓库的 data/video_<日期>.json 里。
+# 素材包 = Actions 产物 news-pack-<日期>：每镜截图 + 配图 / 视频片段 story_* + 片头卡 + 配音 mp3 + 原文划亮片段 fx_NN.mp4；时间轴在提交回仓库的 data/video_<日期>.json 里。
 #   产物只留 7 天：私有仓库的产物下载流量有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
 #   日播成片 mp4 已在 YouTube，产物只留字幕 .srt（YouTube 没传上那次才连 mp4 一起留）。
 #   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
@@ -118,6 +118,7 @@ jobs:
           path: |
             output/video/*/shot_*.png
             output/video/*/story_*.png
+            output/video/*/story_*.mp4
             output/video/*/intro.png
             output/video/*/narration.mp3
             output/video/*/fx_*.mp4
