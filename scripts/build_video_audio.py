@@ -232,6 +232,31 @@ def apply_timeline(sl, units, timeline):
         s["cues"] = [c for u, t in items for c in cues_for(u["text"], t["start"], t["dur"])]
 
 
+CLEAN_BITRATE = os.environ.get("NARRATION_BITRATE") or "128k"
+
+
+def clean_mp3(path, log=print, runner=subprocess.run):
+    """配音出厂前清洗：重编码成一条干净的 mp3（去掉中间夹的 ID3 标签 / 坏帧，补 Xing 头让时长可靠）。
+    豆包播客大模型按轮返回的 mp3 是直接首尾相接的，每轮自带 ID3 头——10-16 那期一个文件里夹了 103 个 ID3、
+    完整解码报 204 处「Header missing」；本地 ffmpeg 只当警告，CI 上的合成却在混音那一步失败。
+    没有 ffmpeg / 失败 → 保留原文件并返回 False（不阻断）；成功原地替换并返回 True。"""
+    if not shutil.which("ffmpeg"):
+        return False
+    tmp = path + ".clean.mp3"
+    r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-err_detect", "ignore_err", "-i", path,
+                "-map", "0:a:0", "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", CLEAN_BITRATE, tmp],
+               capture_output=True, text=True, timeout=600)
+    noise = len([ln for ln in (getattr(r, "stderr", "") or "").splitlines() if ln.strip()])
+    if getattr(r, "returncode", 1) != 0 or not os.path.isfile(tmp) or os.path.getsize(tmp) == 0:
+        log(f"  ⚠️ 配音清洗失败，保留原文件（{(getattr(r, 'stderr', '') or '')[-200:].strip()}）")
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        return False
+    os.replace(tmp, path)
+    log(f"  配音已清洗重编码（{CLEAN_BITRATE}）" + (f"：原文件解码报错 {noise} 行" if noise else ""))
+    return True
+
+
 def build(sl, out_dir, provider=None, voice=None, log=print):
     """主流程（不含读写文件）。返回 audio 元数据并原地修改 sl。"""
     provider = (provider or os.environ.get("TTS_PROVIDER") or tts.DEFAULT_PROVIDER).lower()
@@ -251,6 +276,7 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
             timeline, meta = synth_by_sentence(units, out_path, fb, voice=None, log=log)
     else:
         timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
+    clean_mp3(out_path, log=log)                     # 先清洗再量时长：时间轴按清洗后的文件重标定
     total = probe_duration(out_path) or round(meta["nominal_total"], 3)
     timeline = rescale(timeline, meta["nominal_total"], total)
     apply_timeline(sl, units, timeline)

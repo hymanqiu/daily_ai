@@ -49,8 +49,13 @@ INTRO_SEC = float(os.environ.get("VIDEO_INTRO_SEC") or 2.5)
 TAIL_SEC = float(os.environ.get("VIDEO_TAIL_SEC") or 1.5)
 FADE = 0.25
 ZOOM = 0.05                                   # 卡片推近幅度
-CRF = os.environ.get("VIDEO_CRF") or "20"
-PRESET = os.environ.get("VIDEO_PRESET") or "medium"
+# 最终编码（全片一遍）：10-17 第一次 CI 实跑，medium / CRF 20 加上中间片段 fast 编码，合成一步就跑了 34 分钟。
+CRF = os.environ.get("VIDEO_CRF") or "23"
+PRESET = os.environ.get("VIDEO_PRESET") or "fast"
+# 中间小片段最后还要整片重编码一次，只求快：ultrafast + 低 CRF（画质留给最终那一遍）；按 CPU 数并行渲染
+CLIP_PRESET = os.environ.get("VIDEO_CLIP_PRESET") or "ultrafast"
+CLIP_CRF = os.environ.get("VIDEO_CLIP_CRF") or "18"
+JOBS = max(1, int(os.environ.get("VIDEO_JOBS") or (os.cpu_count() or 2)))
 SUB_FONT = os.environ.get("SUB_FONT") or ("PingFang SC" if platform.system() == "Darwin" else "Noto Sans CJK SC")
 SUB_SIZE = int(os.environ.get("SUB_FONTSIZE") or 58)
 BADGE_SIZE = 30
@@ -162,11 +167,38 @@ def build_subtitles(sl, wins, intro):
 # ─────────────────────────────────────────────────────────
 # ffmpeg
 # ─────────────────────────────────────────────────────────
+# 解码器对坏帧的逐包报错：同一句会刷上百行，把真正的错误挤出截取窗口（10-17 那次只看见这些，没看见致命原因）
+NOISE_RE = re.compile(r"Header missing|Error submitting packet to decoder|Invalid data found when processing input|"
+                      r"invalid new backstep|big_values too big|overread|Error while decoding stream")
+
+
+def ffmpeg_error_text(stderr, limit=4000):
+    """ffmpeg 报错去噪：重复的解码坏帧行折叠成一行计数，其余原样保留，取末尾 limit 字。"""
+    keep, noise = [], 0
+    for ln in (stderr or "").splitlines():
+        if NOISE_RE.search(ln):
+            noise += 1
+        elif ln.strip():
+            keep.append(ln)
+    head = [f"（另有 {noise} 行解码坏帧警告已折叠）"] if noise else []
+    return "\n".join(head + keep)[-limit:] or "（ffmpeg 没有输出报错）"
+
+
+class FfmpegError(RuntimeError):
+    def __init__(self, returncode, stderr, cmd):
+        self.returncode, self.cmd = returncode, cmd
+        sig = f"（被信号 {-returncode} 终止，可能是内存不足或被 kill）" if returncode < 0 else ""
+        super().__init__(f"ffmpeg 退出码 {returncode}{sig}\n{ffmpeg_error_text(stderr)}")
+
+
 def run_ffmpeg(args, cwd, timeout=3600):
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"] + args
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        raise FfmpegError(-9, f"超时 {timeout} 秒\n" + (e.stderr or "" if isinstance(e.stderr, str) else ""), cmd)
     if r.returncode != 0:
-        raise RuntimeError((r.stderr or "")[-600:])
+        raise FfmpegError(r.returncode, r.stderr, cmd)
 
 
 def has_libass():
@@ -188,14 +220,14 @@ def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg, overlay_path=
             base = motion_filter(win)
             post = clip_filter(dict(win))[len(base) + 1:]
             fc = f"[0:v]{base}[b];[1:v]format=rgba[o];[b][o]overlay=0:0:format=auto,{post}[v]"
-            runner(src + ["-filter_complex", fc, "-map", "[v]", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+            runner(src + ["-filter_complex", fc, "-map", "[v]", "-c:v", "libx264", "-preset", CLIP_PRESET, "-crf", CLIP_CRF,
                           "-r", str(FPS), "-pix_fmt", "yuv420p", "-an", out_name], cwd)
             return
         vf = clip_filter(win)
     else:
         src = ["-f", "lavfi", "-t", f"{d:.3f}", "-i", f"color=c=black:s={W}x{H}:r={FPS}"]
         vf = f"fps={FPS},format=yuv420p"
-    runner(src + ["-vf", vf, "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-r", str(FPS),
+    runner(src + ["-vf", vf, "-c:v", "libx264", "-preset", CLIP_PRESET, "-crf", CLIP_CRF, "-r", str(FPS),
                   "-pix_fmt", "yuv420p", "-an", out_name], cwd)
 
 
@@ -209,7 +241,7 @@ def render_fx_clip(clip_path, win, out_name, cwd, runner=run_ffmpeg):
     if win.get("last", True):
         vf.append(f"fade=t=out:st={max(d - FADE, 0):.3f}:d={FADE}")
     vf.append("format=yuv420p")
-    runner(["-i", clip_path, "-t", f"{d:.3f}", "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+    runner(["-i", clip_path, "-t", f"{d:.3f}", "-vf", ",".join(vf), "-c:v", "libx264", "-preset", CLIP_PRESET, "-crf", CLIP_CRF,
             "-r", str(FPS), "-pix_fmt", "yuv420p", "-an", out_name], cwd)
 
 
@@ -286,26 +318,44 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
     segs = expand(wins, sl, exists=lambda n: os.path.exists(os.path.join(shots_dir, n)))
     # 原文划亮片段（fx_NN.mp4）：素材包里已有且最新就复用，缺了 / 过期了在环境具备时补渲；拿不到的镜头照旧下滚
     fx_ready = FX.ensure_clips(sl, segs, shots_dir, renderer=fx, log=log)
-    for g in segs:
+    def one(g):
+        """渲染一段，返回 (片段名, 是否用了划亮片段, 日志行, 划亮失败提示)。各段互不依赖，可以并行。"""
         img = os.path.join(shots_dir, g["image"]) if g.get("image") else ""
-        if not (img and os.path.exists(img)):
-            missing += 1
         ov = os.path.join(shots_dir, g["overlay"]) if g.get("overlay") else None
         name = f"clip_{g['id']:02d}_{g['beat']}.mp4"
-        tag = ""
+        tag, warn = "", ""
         clip = fx_ready.get(g["id"]) if g["beat"] == 0 else None
         if clip:
             try:
                 render_fx_clip(os.path.join(shots_dir, clip["file"]), g, name, work, runner)
-                fx_done += 1
                 tag = " +原文划亮"
             except Exception as e:
-                log(f"  [{g['id']:02d}] 原文划亮片段接入失败（{str(e)[-160:].strip()}）→ 照旧下滚")
+                warn = f"  [{g['id']:02d}] 原文划亮片段接入失败（{str(e)[-160:].strip()}）→ 照旧下滚"
         if not tag:
             render_clip(img, g, name, work, runner, overlay_path=ov)
+        line = (f"  [{g['id']:02d}.{g['beat'] + 1}/{g['beats']}] {g['kind']:<10} {g['image_kind'] or '黑场':<6} {g['dur']:5.1f}s"
+                + (" +叠层" if ov and os.path.exists(ov) else "") + tag)
+        return name, bool(tag), line, warn
+
+    for g in segs:
+        img = os.path.join(shots_dir, g["image"]) if g.get("image") else ""
+        if not (img and os.path.exists(img)):
+            missing += 1
+    # 真 ffmpeg 才并行（测试注入的假执行器按顺序跑，断言稳定）；片段名按 segs 顺序，concat 顺序不受并行影响
+    jobs = JOBS if runner is run_ffmpeg else 1
+    if jobs > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        log(f"  并行渲染 {len(segs)} 段 · {jobs} 路 · 片段 {CLIP_PRESET}/CRF {CLIP_CRF} · 成片 {PRESET}/CRF {CRF}")
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            results = list(pool.map(one, segs))
+    else:
+        results = [one(g) for g in segs]
+    for name, used_fx, line, warn in results:
+        if warn:
+            log(warn)
+        fx_done += used_fx
         names.append(name)
-        log(f"  [{g['id']:02d}.{g['beat'] + 1}/{g['beats']}] {g['kind']:<10} {g['image_kind'] or '黑场':<6} {g['dur']:5.1f}s"
-            + (" +叠层" if ov and os.path.exists(ov) else "") + tag)
+        log(line)
 
     ass_text, srt_text = build_subtitles(sl, wins, intro)
     ass_name, srt_name, mp4_name = f"{slug}.ass", f"{slug}.srt", f"{slug}.mp4"
@@ -357,7 +407,7 @@ def main():
         _emit(False)
         sys.exit(0)
     except Exception as e:
-        print(f"错误：合成失败（{str(e)[:400]}）", file=sys.stderr)
+        print(f"错误：合成失败：{type(e).__name__}\n{e}", file=sys.stderr)
         _emit(False)
         sys.exit(3)
     with open(args.shotlist_path, "w", encoding="utf-8") as f:

@@ -116,5 +116,18 @@ try:
 except FileNotFoundError:
     check("找不到配音抛错", True)
 
+
+print("ffmpeg 报错：坏帧噪音折叠、真正的错误留下、返回码 / 信号写清楚")
+_err = "\n".join(["[mp3float @ 0x1] Header missing", "[aist#1:0/mp3 @ 0x2] Error submitting packet to decoder: Invalid data found when processing input"] * 150
+                 + ["[out#0/mp4 @ 0x3] Error opening output files: No space left on device", "Conversion failed!"])
+_t = V.ffmpeg_error_text(_err)
+check("噪音折叠成一行计数", "另有 300 行解码坏帧警告已折叠" in _t and "Header missing" not in _t, _t[:200])
+check("真正的错误保留", "No space left on device" in _t and "Conversion failed!" in _t)
+_e = V.FfmpegError(1, _err, ["ffmpeg"])
+check("异常信息带退出码和真正的错误", "退出码 1" in str(_e) and "Conversion failed!" in str(_e))
+check("被信号终止写明可能是内存不足", "信号 9" in str(V.FfmpegError(-9, "", ["ffmpeg"])))
+check("没有输出也有一句说明", "没有输出报错" in V.ffmpeg_error_text(""))
+check("默认编码参数：成片 fast / CRF 23，片段 ultrafast", V.PRESET == "fast" and V.CRF == "23" and V.CLIP_PRESET == "ultrafast")
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
