@@ -113,6 +113,17 @@ for o, want in [("http://127.0.0.1:8787", True), ("http://localhost:8787", True)
                 ("https://127.0.0.1:8787", False), ("http://evil.test", False), ("null", False),
                 ("http://127.0.0.1:8787.evil.test", False), ("http://127.0.0.1:3000", False)]:
     check(f"Origin {o!r} → {'放行' if want else '拒绝'}", DA.origin_ok(o, AL) is want)
+# tailscale serve 转进来的 HTTPS 地址：Host / Origin 认登记过的，别的照拒
+TS = "cut.example.ts.net:8443"
+ALT = DA.allowed_hosts("127.0.0.1", 8787, [TS])
+check("登记的代理 Host 放行", DA.host_ok(TS, ALT) and DA.host_ok(TS.upper(), ALT))
+check("没登记时代理 Host 拒绝", not DA.host_ok(TS, AL) and not DA.host_ok("other.ts.net:8443", ALT))
+check("代理 Origin https://登记地址 放行", DA.origin_ok("https://" + TS, ALT, [TS]))
+check("代理 Origin 不带 https_hosts 拒绝（本机回环仍不认 https）", not DA.origin_ok("https://" + TS, ALT)
+      and not DA.origin_ok("https://127.0.0.1:8787", ALT, [TS]))
+check("别的站冒充 https Origin 拒绝", not DA.origin_ok("https://evil.test", ALT, [TS]))
+check("Secure 标记仅在代理时加", "; Secure" in DA.session_cookie("T", 60, secure=True)
+      and "Secure" not in DA.session_cookie("T", 60) and "; Secure" in DA.clear_cookie(secure=True))
 check("JSON Content-Type 判定", DA.is_json_content_type("application/json; charset=utf-8")
       and not DA.is_json_content_type("text/plain") and not DA.is_json_content_type(None)
       and not DA.is_json_content_type("application/x-www-form-urlencoded"))
