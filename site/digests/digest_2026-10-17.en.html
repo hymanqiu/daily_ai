@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="GPT-6 Astra Pro now supports multiple agents working on tasks in parallel. The Claude Code team reports that Claude writes about 90% of its code; merged PRs more than doubled while the rollback rate f">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-17.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-17.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-17.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="GPT-6 Astra Pro adds parallel agents; Claude Code embeds review throughout development">
+<meta property="og:description" content="GPT-6 Astra Pro now supports multiple agents working on tasks in parallel. The Claude Code team reports that Claude writes about 90% of its code; merged PRs more than doubled while">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-17.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-17/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 17, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-17.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">GPT-6 Astra Pro adds parallel agents; Claude Code embeds review throughout development<span class="sub">Agent collaboration and continuous review take center stage in workflows; Beam and Step 5 both offer million-token context windows, but differ on commercial licensing.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 17, 2026</b> Saturday</span>
+      <span>Sources · X · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>GPT-6 Astra Pro now supports multiple agents working on tasks in parallel. The Claude Code team reports that Claude writes about 90% of its code; merged PRs more than doubled while the rollback rate fell by over 40%. Reflection has released Beam 1.0 and its training tools, offering <span class="hl">a 1-million-token context window under the Apache 2.0 license</span>; Step-5-Preview, which also targets long-context tasks, uses a non-commercial license. The Ministry of Commerce and the Ministry of Science and Technology propose adding 23 AI technologies to export controls. <span class="hl-d">Exports of the listed technologies must be registered before proceeding, effective from the announcement&#x27;s publication</span>, but API and SaaS services fall outside the scope of large-model technology export controls.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents work in parallel; review runs continuously</h2><div class="sec-rule"></div><p class="sec-lead">Dividing tasks boosts output, while continuous review keeps the risks of growing code changes in check.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GPT-6 Astra Pro adds parallel agents</span><span class="tagchip">Launch</span></div><p>OpenAI has upgraded <span class="term">GPT-6 Astra Pro</span> in ChatGPT to let multiple agents work on different parts of the same task in parallel. Users can track each agent&#x27;s progress and open completed tasks to view the results. The upgrade also speeds up responses and improves the use of plugins and tools.</p><a class="more" href="https://x.com/OpenAI/status/2111192259073094035" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Code shares results from continuous code review</span><span class="tagchip">In Practice</span></div><p>The Claude Code team reports that Claude writes about <span class="term">90%</span> of its code. From June to September, merged PRs more than doubled, while the rollback rate fell by <span class="term">over 40%</span>. Review has shifted from a manual checkpoint after submission to a continuous process: Claude reviews every PR first, and most changes have been checked and fixed at least once before a human gets involved. The team uses rollback and incident rates as guardrails to avoid turning time saved on reviews into time spent fixing failures.</p><a class="more" href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: GPT-6 Astra Pro divides a single task among multiple agents, while Claude Code&#x27;s experience addresses another question: can checks keep pace as generation capacity grows? The Claude Code team more than doubled merged PRs while reducing its rollback rate by over 40%, showing that higher output did not come at the cost of more rollbacks. When evaluating parallel agents, enterprises should measure validation and remediation capabilities alongside task throughput, rather than simply counting how many agents can run at once.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>A million tokens does not mean the same thing in every offering</h2><div class="sec-rule"></div><p class="sec-lead">The long windows in Beam, Step 5, and Gemini 4 Argon need to be assessed separately for usage rights and capacity limits.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Reflection releases Beam model and training tools</span><span class="tagchip">Launch</span></div><p>Reflection has released <span class="term">Beam 1.0</span>, an MoE model with 501 billion total parameters, 23 billion active parameters, and a 1-million-token context window. The model is available under the <span class="term">Apache 2.0</span> license, alongside weights in three precision formats, the Mirror CLI tool used during training, and a safety report. Safety training addresses both harmful requests and excessive refusals, aiming to reduce harmful assistance while preserving the ability to answer legitimate questions on sensitive topics.</p><a class="more" href="https://x.com/reflection_ai/status/2111079965529968798" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">StepFun releases Step 5 preview weights</span><span class="tagchip">Launch</span></div><p>StepFun has released open weights for Step-5-Preview, which uses an <span class="term">MoE architecture</span> with 600B total parameters and 27B active parameters. The model accepts text and image inputs and produces text output, with context and output limits of up to 1M tokens, targeting repository-level software engineering and long-horizon tool use. Unlike the earlier StepFun Flash model, which used Apache 2.0, this preview uses a <span class="term">non-commercial license</span>.</p><a class="more" href="https://x.com/togethercompute/status/2110956869015449732" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Gemini 4 Argon opens to Pro subscribers</span><span class="tagchip">Launch</span></div><p>Google AI Pro subscribers can now use <span class="term">Gemini 4 Argon</span> in AI Studio&#x27;s Build and Playground. This expanded access raises the output limit from 64K to <span class="term">1 million tokens</span>, removing the previous 64K cap. However, input and output share the same window: the million tokens are not an additional allowance separate from the input.</p><a class="more" href="https://x.com/_philschmid/status/2110974303927701565" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Beam&#x27;s 1-million-token context window, Step-5-Preview&#x27;s 1M-token context and output limits, and Gemini 4 Argon&#x27;s increased output limit cannot simply be treated as equivalent capacities for long tasks. Argon shares a window between input and output, so long inputs leave less room for generation. Deployment choices face another constraint: Beam uses Apache 2.0, while Step-5-Preview uses a non-commercial license. For enterprises, a sufficiently long window does not mean the models can be put to commercial use in the same way.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>Lower-cost inference moves toward task specialization</h2><div class="sec-rule"></div><p class="sec-lead">From adjustable reasoning to recurrent visual computation, shrinking models is no longer the only route to lower costs.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Haiku 5.5 launches with average costs down about 75%</span><span class="tagchip">Launch</span></div><p>Anthropic has released <span class="term">Claude Haiku 5.5</span>, saying its average running cost is about <span class="term">75%</span> lower than Haiku 4.5&#x27;s, targeting high-frequency tasks such as summarization and database queries. It introduces adjustable reasoning effort to the Haiku series for the first time, allowing users to balance cost and capability, and can also serve as a coding subagent alongside Opus 5.5 and Sonnet 5.5. It is now available on Claude Platform, AWS, Google Cloud, and Azure.</p><a class="more" href="https://www.anthropic.com/claude-haiku-5-5" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Elorian releases Glimpse visual reasoning model</span><span class="tagchip">Launch</span></div><p>Elorian has released the vision-language model <span class="term">Glimpse</span>, which is now available to try. Rather than relying on a text-only chain of thought, it performs recurrent computation over <span class="term">latent visual states</span>. Elorian says the model matches or exceeds Astra on 5 of 12 benchmarks, with token pricing at roughly <span class="term">1/17</span> of Astra&#x27;s, and was trained using hundreds of GPUs.</p><a class="more" href="https://x.com/dustinvtran/status/2111140655678501343" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Perplexity updates its open-weight decision model</span><span class="tagchip">Launch</span></div><p>Perplexity has released the open-weight decision model <span class="term">pplx-decider v1.2</span> in 27B and 4B Flash versions. The update increases training compute and dataset size, and adds reranking and multi-question reasoning in a single pass, with the latter offering speedups of up to <span class="term">5×</span>. The two models cost <span class="term">2 cents and 1 cent</span> per million tokens, respectively.</p><a class="more" href="https://x.com/denisyarats/status/2111171780249317798" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Haiku 5.5 matches adjustable reasoning effort to task difficulty, Glimpse performs recurrent computation over latent visual states, and pplx-decider v1.2 offers specialized capabilities for decision-making, reranking, and multi-question reasoning. Together, they point toward allocating inference resources by task rather than using the same model tier for every request. Their cost figures cannot be ranked directly, either: Haiku&#x27;s roughly 75% figure is an average running-cost reduction versus its predecessor, Glimpse&#x27;s roughly 1/17 figure compares its token price with Astra&#x27;s, and pplx-decider quotes prices per million tokens. For developers, model selection should come down to performance and completion cost on specific tasks, not just the size of the price cut.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💼</span>Delivery method defines technology export boundaries</h2><div class="sec-rule"></div><p class="sec-lead">Local deployments overseas and API or SaaS services fall on different sides of the regulatory boundary.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Ministry of Commerce proposes export controls on 23 AI technologies</span><span class="tagchip">Policy</span></div><p>On October 16, 2026, the Ministry of Commerce and the Ministry of Science and Technology sought public comment on revisions to the technology export catalogue, proposing to add <span class="term">23 AI technologies</span>, including large models, agents, and computing clusters. Exports of the listed technologies must be registered before proceeding, effective from the announcement&#x27;s publication. The proposed rules cover local overseas deployments of restricted technologies, but services such as APIs and SaaS fall outside the scope of large-model technology export controls. Technologies that have entered the public domain through open source or published papers would be excluded from controls, and exports of open-source technologies could qualify for facilitation measures such as automatic licensing.</p><a class="more" href="https://m.bjnews.com.cn/detail/1792137269129878.html" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The proposed rules bring local overseas deployments of restricted technologies within scope, while excluding APIs and SaaS from large-model technology export controls. This means the way a capability is delivered affects the regulatory process that applies. For companies expanding overseas, technology delivery and service delivery cannot be assessed as one category. Meanwhile, the catalogue revision covering 23 technologies is still open for public comment, while the prior-registration requirement took effect upon publication of the announcement, creating a separate timeline from the rules&#x27; eventual finalization.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Continuous code review</div><div class="d">Embedding checks and fixes into the development process, rather than relying solely on a manual checkpoint after submission.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Shared input-output window</div><div class="d">Input and generated content share the same capacity. A stated million-token window does not mean a model can read lengthy material and then output another million tokens.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Technology exports and service delivery</div><div class="d">The proposed rules distinguish local overseas deployments from APIs and SaaS, making the delivery method an important factor in determining regulatory scope.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether GPT-6 Astra Pro&#x27;s parallel-task progress tracking and results viewing can connect with checking and remediation to form a continuous workflow.</li><li>How different reasoning-effort levels affect performance and task completion costs for Haiku 5.5 in summarization, database queries, and coding-subagent tasks.</li><li>How the boundaries for local overseas deployments, public-domain technologies, and automatic licensing of open-source exports are finalized after the technology export catalogue consultation.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=GBOZIRK1ujw" target="_blank" rel="noopener">Put your dot on call</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=OMxEUdIgsQc" target="_blank" rel="noopener">Put ChatGPT to work on shared team tasks</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=blkIGLlZePg" target="_blank" rel="noopener">Why AI Can Write Code But Can’t Keep It Running (Yet)</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=X7oI4Umt3DU" target="_blank" rel="noopener">AI Safety Fact vs. Fiction | YC Paper Club</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · First-hand signal, less anxiety</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 17, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

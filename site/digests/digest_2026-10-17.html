@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="GPT-6 Astra Pro开始支持多个智能体并行处理任务；Claude Code团队披露，约90%的代码由Claude编写，合并PR翻倍以上的同时，回滚占比下降超过40%。Reflection开放Beam 1.0模型与训练工具，提供100万token上下文与Apache 2.0许可；同样面向长上下文的Step-5-Preview则采用非商业许可。商务部、科技部拟将23项AI技术纳入出口管制，公">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-17.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-17.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-17.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 一手信息，打破焦虑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="GPT-6 Astra Pro引入并行智能体，Claude Code把审查嵌入开发全程">
+<meta property="og:description" content="GPT-6 Astra Pro开始支持多个智能体并行处理任务；Claude Code团队披露，约90%的代码由Claude编写，合并PR翻倍以上的同时，回滚占比下降超过40%。Reflection开放Beam 1.0模型与训练工具，提供100万token上下文与Apache 2.0许可；同样面向长上下文的Step-5-Preview则采用非商业许可。商务部、">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-17.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-17/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月17日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-17.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 一手信息，打破焦虑</div>
+    <h1 class="title">GPT-6 Astra Pro引入并行智能体，Claude Code把审查嵌入开发全程<span class="sub">智能体分工与持续审查成为工作流重点；Beam与Step 5同达百万级上下文，商用许可却不同。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月17日</b> 周六</span>
+      <span>来源 · X · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>GPT-6 Astra Pro开始支持多个智能体并行处理任务；Claude Code团队披露，约90%的代码由Claude编写，合并PR翻倍以上的同时，回滚占比下降超过40%。Reflection开放Beam 1.0模型与训练工具，提供<span class="hl">100万token上下文与Apache 2.0许可</span>；同样面向长上下文的Step-5-Preview则采用非商业许可。商务部、科技部拟将23项AI技术纳入出口管制，<span class="hl-d">公告发布起，所列技术出口须先登记</span>，但API、SaaS服务不属于大模型技术出口管理范围。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体并行工作，审查持续运行</h2><div class="sec-rule"></div><p class="sec-lead">任务拆分提升产出，持续审查负责约束代码增量的风险。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GPT-6 Astra Pro新增并行智能体</span><span class="tagchip">发布</span></div><p>OpenAI 为 ChatGPT 中的 <span class="term">GPT-6 Astra Pro</span> 推出升级，支持多个智能体并行处理同一任务的不同部分。用户可以跟踪各智能体的进度，并打开已完成的任务查看其工作结果。此次升级还加快了响应速度，改善了插件和工具的使用。</p><a class="more" href="https://x.com/OpenAI/status/2111192259073094035" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Code披露持续代码审查成效</span><span class="tagchip">实践</span></div><p>Claude Code团队披露，约<span class="term">90%</span>的代码由Claude编写；6月至9月，合并PR数量增至两倍以上，回滚占比下降<span class="term">超过40%</span>。审查从提交后的人工关卡改为持续运行，每个PR都先经Claude审查，多数改动在人工介入前已被检查并修复至少一次。团队以回滚和事故率为护栏，避免把省下的审查时间转移到故障修复上。</p><a class="more" href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：GPT-6 Astra Pro把同一任务拆给多个智能体，Claude Code的实践则回答了另一个问题：生成能力放大后，检查能否跟上。Claude Code团队在合并PR翻倍以上时仍将回滚占比压低超过40%，说明其产出增长并未以回滚增加为代价；企业评估并行智能体时，验收与修复能力应和任务吞吐量一起衡量，而不能只看同时启动了多少个智能体。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>百万token不是同一种交付</h2><div class="sec-rule"></div><p class="sec-lead">Beam、Step 5与Gemini 4 Argon的长窗口，需要分别看权限与容量边界。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Reflection开放Beam模型与训练工具</span><span class="tagchip">发布</span></div><p>Reflection发布 <span class="term">Beam 1.0</span>，采用5010亿总参数、230亿激活参数的MoE架构，支持100万token上下文。模型以 <span class="term">Apache 2.0</span> 许可开放，并提供三种精度的权重、训练时使用的Mirror CLI工具及安全报告。安全训练同时针对有害请求和过度拒答，目标是在减少有害协助的同时，保留对合法敏感问题的回答能力。</p><a class="more" href="https://x.com/reflection_ai/status/2111079965529968798" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">StepFun开放Step 5预览版权重</span><span class="tagchip">发布</span></div><p>StepFun 发布 Step-5-Preview 开放权重，采用总参数600B、激活参数27B的<span class="term">MoE架构</span>。模型支持文本和图像输入、文本输出，上下文及输出最高1M token，面向仓库级软件工程与长程工具调用。与此前采用 Apache 2.0 的 StepFun Flash 模型不同，这次预览版使用<span class="term">非商业许可</span>。</p><a class="more" href="https://x.com/togethercompute/status/2110956869015449732" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Gemini 4 Argon向Pro订阅者开放</span><span class="tagchip">发布</span></div><p>Google AI Pro 订阅者现可在 AI Studio 的 Build 和 Playground 中使用 <span class="term">Gemini 4 Argon</span>。此次扩大开放将输出上限从 64K 提升至 <span class="term">100万 token</span>，不再局限于此前的 64K。但输入与输出共享同一窗口，百万 token 并非独立于输入的额外额度。</p><a class="more" href="https://x.com/_philschmid/status/2110974303927701565" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Beam的100万token上下文、Step-5-Preview的1M上下文及输出上限，以及Gemini 4 Argon提升后的输出上限，不能直接当成相同的长任务容量：Argon的输入与输出共享窗口，长输入会挤占生成空间。部署选择还受另一条边界约束——Beam采用Apache 2.0，Step-5-Preview采用非商业许可；对企业而言，窗口够长并不等于能按同样方式投入商用。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>推理降本走向任务专用化</h2><div class="sec-rule"></div><p class="sec-lead">从可调推理到视觉循环计算，低成本不再只有缩小模型一种路径。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Haiku 5.5发布，平均成本降约75%</span><span class="tagchip">发布</span></div><p>Anthropic 发布 <span class="term">Claude Haiku 5.5</span>，称其平均运行成本较 Haiku 4.5 降低约 <span class="term">75%</span>，面向摘要、数据库查询等高频任务。它首次为 Haiku 系列加入可调推理强度，让用户权衡成本与能力，也可作为编程子代理搭配 Opus 5.5、Sonnet 5.5。目前已在 Claude Platform、AWS、Google Cloud 和 Azure 上线。</p><a class="more" href="https://www.anthropic.com/claude-haiku-5-5" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Elorian发布Glimpse视觉推理模型</span><span class="tagchip">发布</span></div><p>Elorian 发布视觉语言模型 <span class="term">Glimpse</span>，现已可试用。它不依赖纯文本思维链，而是在<span class="term">潜在视觉状态</span>上执行循环计算。Elorian 称，该模型在 12 项基准中的 5 项达到或超过 Astra，token 价格约为后者的 <span class="term">1/17</span>，训练使用了数百块 GPU。</p><a class="more" href="https://x.com/dustinvtran/status/2111140655678501343" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Perplexity更新开放权重决策模型</span><span class="tagchip">发布</span></div><p>Perplexity发布开放权重决策模型 <span class="term">pplx-decider v1.2</span>，包括27B版和4B Flash版。此次增加了训练算力与数据集规模，并新增重排序、单次多问题推理，后者最高可提速<span class="term">5倍</span>。两款模型每百万token价格分别为<span class="term">2美分和1美分</span>。</p><a class="more" href="https://x.com/denisyarats/status/2111171780249317798" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Haiku 5.5用可调推理强度匹配任务难度，Glimpse改用潜在视觉状态循环计算，pplx-decider v1.2则把决策、重排序和多问题推理做成专用能力，它们共同指向按任务配置推理资源，而非让所有请求使用同一档模型。成本数字也不能直接排榜：Haiku的约75%是相对前代的平均运行成本降幅，Glimpse的约1/17是相对Astra的token价格，pplx-decider给出的是每百万token报价。对开发者而言，选型应落到具体任务的效果与完成成本，而非只比较降价幅度。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💼</span>技术出海按交付形态划界</h2><div class="sec-rule"></div><p class="sec-lead">海外本地化部署与API、SaaS服务，被放在不同的管理边界内。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">商务部拟将23项AI技术纳入出口管制</span><span class="tagchip">政策</span></div><p>2026年10月16日，商务部、科技部就出口技术目录修订征求意见，拟增列大模型、智能体、算力集群等<span class="term">23项AI技术</span>。公告发布起，所列技术出口须先登记。拟议规则将限制类技术的海外本地化部署纳入管理，但API、SaaS等服务不属于大模型技术出口管理范围。已通过开源、论文进入公共领域的技术拟不纳管，开源技术出口可适用自动许可等便利措施。</p><a class="more" href="https://m.bjnews.com.cn/detail/1792137269129878.html" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：这次拟议规则把限制类技术的海外本地化部署纳入管理，却将API、SaaS排除在大模型技术出口管理范围之外，意味着同一项能力以何种方式交付，会影响其适用的管理路径。对出海企业而言，技术交付与服务交付不能合并判断；同时，23项技术的目录修订仍在征求意见，公告起须先登记的要求已与后续规则定稿形成不同时间节点。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">持续代码审查</div><div class="d">把检查与修复嵌入开发过程，而不只依赖提交后的人工关卡。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">共享输入输出窗口</div><div class="d">输入和生成内容共用容量，标称百万token不意味着读入长材料后还能额外输出百万token。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">技术出口与服务交付</div><div class="d">拟议规则区分海外本地化部署与API、SaaS，交付方式成为判断管理范围的重要条件。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>GPT-6 Astra Pro的并行任务进度与结果查看，能否与检查、修复形成连续工作流。</li><li>Haiku 5.5在摘要、数据库查询和编程子代理任务中，不同推理强度对应的效果与完成成本。</li><li>出口技术目录征求意见后，海外本地化部署、公共领域技术和开源自动许可的适用边界如何定稿。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=GBOZIRK1ujw" target="_blank" rel="noopener">Put your dot on call</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=OMxEUdIgsQc" target="_blank" rel="noopener">Put ChatGPT to work on shared team tasks</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=blkIGLlZePg" target="_blank" rel="noopener">Why AI Can Write Code But Can’t Keep It Running (Yet)</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=X7oI4Umt3DU" target="_blank" rel="noopener">AI Safety Fact vs. Fiction | YC Paper Club</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手信息，打破焦虑</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月17日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

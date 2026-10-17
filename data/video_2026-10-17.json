@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "date": "2026-10-17",
+  "edition": "",
+  "headline": "GPT-6 Astra Pro引入并行智能体，Claude Code把审查嵌入开发全程",
+  "take": "比起同时开多少个智能体，我更关心产出增加后，检查和修复能不能跟上。Claude Code团队披露的回滚占比下降更有分量，但在我看来，这还不能直接当成并行智能体可靠性的证明。",
+  "take_approved": false,
+  "source_hash": "52f2443a57a2",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "title": "Claude Code披露持续代码审查成效",
+      "source": "Blog",
+      "theme": "智能体并行工作，审查持续运行",
+      "why": "同时披露代码生成占比、合并增长和回滚变化，能具体讨论产出增加后检查是否跟得上。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/ClaudeDevs/status/2111168901723906176",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/bcherny/status/2111158313463525518",
+          "source": "X"
+        },
+        {
+          "url": "https://simonwillison.net/2026/Oct/16/code-review/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "The Claude Code team reports that Claude writes about 90% of its code. From June to September, merged PRs more than doubled, while the rollback rate fell by over 40%. Review has shifted from a manual checkpoint after submission to a continuous process: Claude reviews every PR first, and most changes have been checked and fixed at least once before a human gets involved. The team uses rollback and incident rates as guardrails to avoid turning time saved on reviews into time spent fixing failures."
+    },
+    {
+      "id": "s2",
+      "url": "https://x.com/reflection_ai/status/2111079965529968798",
+      "title": "Reflection开放Beam模型与训练工具",
+      "source": "X",
+      "theme": "百万token不是同一种交付",
+      "why": "模型参数、长上下文、开放许可和训练工具同时公布，交付内容具体且完整。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/brandondamos/status/2111083376299880881",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/nayshins/status/2111189152117186956",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2111087606759030831",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Reflection has released Beam 1.0, an MoE model with 501 billion total parameters, 23 billion active parameters, and a 1-million-token context window. The model is available under the Apache 2.0 license, alongside weights in three precision formats, the Mirror CLI tool used during training, and a safety report. Safety training addresses both harmful requests and excessive refusals, aiming to reduce harmful assistance while preserving the ability to answer legitimate questions on sensitive topics."
+    },
+    {
+      "id": "s3",
+      "url": "https://www.anthropic.com/claude-haiku-5-5",
+      "title": "Haiku 5.5发布，平均成本降约75%",
+      "source": "Blog",
+      "theme": "推理降本走向任务专用化",
+      "why": "平均运行成本下降约75%，并首次加入可调推理强度，直接影响高频任务的资源分配。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/dl_weekly/status/2111245902635528478",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Anthropic has released Claude Haiku 5.5, saying its average running cost is about 75% lower than Haiku 4.5's, targeting high-frequency tasks such as summarization and database queries. It introduces adjustable reasoning effort to the Haiku series for the first time, allowing users to balance cost and capability, and can also serve as a coding subagent alongside Opus 5.5 and Sonnet 5.5. It is now available on Claude Platform, AWS, Google Cloud, and Azure."
+    },
+    {
+      "id": "s4",
+      "url": "https://m.bjnews.com.cn/detail/1792137269129878.html",
+      "title": "商务部拟将23项AI技术纳入出口管制",
+      "source": "Blog",
+      "theme": "技术出海按交付形态划界",
+      "why": "23项技术的拟议管理范围区分本地化部署与服务交付，并涉及公告起登记的时间要求。",
+      "extra_urls": [
+        {
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1x7g3zq/china_proposes_export_controls_on_23_ai/",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/zephyr_z9/status/2111071903469478291",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/eliebakouch/status/2111101966483063044",
+          "source": "X"
+        }
+      ],
+      "summary_en": "On October 16, 2026, the Ministry of Commerce and the Ministry of Science and Technology sought public comment on revisions to the technology export catalogue, proposing to add 23 AI technologies, including large models, agents, and computing clusters. Exports of the listed technologies must be registered before proceeding, effective from the announcement's publication. The proposed rules cover local overseas deployments of restricted technologies, but services such as APIs and SaaS fall outside the scope of large-model technology export controls. Technologies that have entered the public domain through open source or published papers would be excluded from controls, and exports of open-source technologies could qualify for facilitation measures such as automatic licensing."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "take",
+      "narration": "比起同时开多少个智能体，我更关心产出增加后，检查和修复能不能跟上。Claude Code团队披露的回滚占比下降更有分量，但在我看来，这还不能直接当成并行智能体可靠性的证明。",
+      "id": 1,
+      "tts_text": "比起同时开多少个智能体，我更关心产出增加后，检查和修复能不能跟上。Claude Code团队披露的回滚占比下降更有分量，但在我看来，这还不能直接当成并行智能体可靠性的证明。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "Claude Code公布了持续代码审查的结果。产出增长和回滚变化，值得放在一起看。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "代码增产之后的检查",
+      "id": 2,
+      "tts_text": "Claude Code公布了持续代码审查的结果。产出增长和回滚变化，值得放在一起看。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Claude Code团队在博客里披露，约90%的代码由Claude编写。这里说的是团队自己的开发实践：生成代码已经占了很大一部分，审查面对的不是偶尔出现的机器产出，而是日常开发的主体。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "Claude Code团队在博客里披露，约90%的代码由Claude编写。这里说的是团队自己的开发实践：生成代码已经占了很大一部分，审查面对的不是偶尔出现的机器产出，而是日常开发的主体。"
+    },
+    {
+      "kind": "number",
+      "narration": "从6月到9月，团队合并的拉取请求（PR）数量增至两倍以上。你可以把它理解成等待合入代码库的一份变更。这次增长说的是已经合并的变更数量，不是生成了多少段代码，也不是启动了多少个任务。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "6月至9月",
+      "label": "合并代码变更统计时段",
+      "id": 4,
+      "tts_text": "从6月到9月，团队合并的拉取请求（P R）数量增至两倍以上。你可以把它理解成等待合入代码库的一份变更。这次增长说的是已经合并的变更数量，不是生成了多少段代码，也不是启动了多少个任务。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "同一时期，团队的回滚占比下降超过40%。回滚就是把已经合入的改动撤回去。这里下降的是占比，不是回滚总次数；它和合并量增长放在一起，才说明更多改动进入代码库时，撤回的比例没有跟着上升。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "同一时期，团队的回滚占比下降超过40%。回滚就是把已经合入的改动撤回去。这里下降的是占比，不是回滚总次数；它和合并量增长放在一起，才说明更多改动进入代码库时，撤回的比例没有跟着上升。"
+    },
+    {
+      "kind": "quote",
+      "narration": "做法上的变化，是把提交后的人工关卡改成持续运行的审查。检查不再只等到人接手时才发生，而是进入开发过程本身。代码生成得更快，检查也向前移动，这才是这份实践里值得拆开理解的变化。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "审查从提交后的人工关卡改为持续运行",
+      "id": 6,
+      "tts_text": "做法上的变化，是把提交后的人工关卡改成持续运行的审查。检查不再只等到人接手时才发生，而是进入开发过程本身。代码生成得更快，检查也向前移动，这才是这份实践里值得拆开理解的变化。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "具体到每一份拉取请求，团队都先让Claude审查。这里的关键词是每一份，而不是只挑风险高或者规模大的改动。人工审查之前有了共同的检查步骤，新增代码也就不必全部堆到人工环节才开始处理。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 7,
+      "tts_text": "具体到每一份拉取请求，团队都先让Claude审查。这里的关键词是每一份，而不是只挑风险高或者规模大的改动。人工审查之前有了共同的检查步骤，新增代码也就不必全部堆到人工环节才开始处理。"
+    },
+    {
+      "kind": "quote",
+      "narration": "多数改动在人工介入前，已经被检查并修复至少一次。这个细节比单纯生成一份审查意见更进一步：发现问题之后，还发生了修改。生成、检查、修复连起来，才有机会减少人工接手时留下的处理量。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底白色方块穿过环形光路，暗点被逐个修复点亮",
+      "story": "s1",
+      "quote": "多数改动在人工介入前已被检查并修复至少一次。",
+      "id": 8,
+      "tts_text": "多数改动在人工介入前，已经被检查并修复至少一次。这个细节比单纯生成一份审查意见更进一步：发现问题之后，还发生了修改。生成、检查、修复连起来，才有机会减少人工接手时留下的处理量。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "团队还把回滚和事故率作为护栏，避免把省下的审查时间转移到故障修复上。我更看重这一点：开发阶段少花时间，不该换成运行阶段多收拾问题。这份结果支持持续审查的价值，讨论对象仍是这套开发实践。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 9,
+      "tts_text": "团队还把回滚和事故率作为护栏，避免把省下的审查时间转移到故障修复上。我更看重这一点：开发阶段少花时间，不该换成运行阶段多收拾问题。这份结果支持持续审查的价值，讨论对象仍是这套开发实践。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "Reflection开放了Beam 1.0。除了模型大小，许可和配套工具也决定它怎么被使用。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "模型开放不只有权重",
+      "id": 10,
+      "tts_text": "Reflection开放了Beam 1.0。除了模型大小，许可和配套工具也决定它怎么被使用。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Reflection发布的Beam 1.0采用混合专家（MoE）架构，像按任务调动不同小组。总参数是5010亿，激活参数是230亿。模型全部拥有多少参数，和处理任务时激活多少参数，是这里同时给出的两个数字。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 11,
+      "tts_text": "Reflection发布的Beam 1.0采用混合专家（MoE）架构，像按任务调动不同小组。总参数是5010亿，激活参数是230亿。模型全部拥有多少参数，和处理任务时激活多少参数，是这里同时给出的两个数字。"
+    },
+    {
+      "kind": "number",
+      "narration": "Beam支持100万token上下文。token可以理解成模型处理文本时使用的小单位。这个数字描述一次处理的信息容量，和刚才的参数规模不是一回事；前者关乎能装入多少内容，后者描述模型本身的结构。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "100万",
+      "label": "上下文容量的token数",
+      "id": 12,
+      "tts_text": "Beam支持100万token上下文。token可以理解成模型处理文本时使用的小单位。这个数字描述一次处理的信息容量，和刚才的参数规模不是一回事；前者关乎能装入多少内容，后者描述模型本身的结构。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Reflection为模型选择了Apache 2.0许可。长上下文回答容量问题，许可回答使用权限问题。把模型拿到手和按什么条件使用，是两件不同的事；这次发布把许可名称直接列了出来，不只公布一个容量数字。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 13,
+      "tts_text": "Reflection为模型选择了Apache 2.0许可。长上下文回答容量问题，许可回答使用权限问题。把模型拿到手和按什么条件使用，是两件不同的事；这次发布把许可名称直接列了出来，不只公布一个容量数字。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这次还提供三种精度的权重，也就是模型保存下来的参数。交付物并非只有单一版本。精度选项关系到部署时如何选择模型文件，所以开放发布的具体内容，除了有没有权重，也包括提供哪些权重版本。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "并提供三种精度的权重",
+      "id": 14,
+      "tts_text": "这次还提供三种精度的权重，也就是模型保存下来的参数。交付物并非只有单一版本。精度选项关系到部署时如何选择模型文件，所以开放发布的具体内容，除了有没有权重，也包括提供哪些权重版本。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "配套开放的还有训练时使用的Mirror命令行工具（CLI）。命令行工具就是通过输入指令操作的软件。它让这次发布从模型文件延伸到训练工具，使用者拿到的不只是训练结果，还能接触相关工具本身。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 15,
+      "tts_text": "配套开放的还有训练时使用的Mirror命令行工具（C L I）。命令行工具就是通过输入指令操作的软件。它让这次发布从模型文件延伸到训练工具，使用者拿到的不只是训练结果，还能接触相关工具本身。"
+    },
+    {
+      "kind": "quote",
+      "narration": "安全训练同时针对有害请求和过度拒答。后者指本来可以正常回答的问题也被拒绝。这里的训练目标不是一味增加拒绝，而是同时处理两个方向：减少有害协助，也减少把正常问题挡在外面的情况。",
+      "broll": "概念画面",
+      "visual_prompt": "黑白光流经过半透明筛网，少量红光被拦下，白光继续前行",
+      "story": "s2",
+      "quote": "安全训练同时针对有害请求和过度拒答",
+      "id": 16,
+      "tts_text": "安全训练同时针对有害请求和过度拒答。后者指本来可以正常回答的问题也被拒绝。这里的训练目标不是一味增加拒绝，而是同时处理两个方向：减少有害协助，也减少把正常问题挡在外面的情况。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Reflection还提供了安全报告，并明确要保留对合法敏感问题的回答能力。这让安全部分有了更具体的讨论对象。我关注的不是模型愿不愿意回答更多问题，而是它如何区分有害协助与合法的敏感问题。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 17,
+      "tts_text": "Reflection还提供了安全报告，并明确要保留对合法敏感问题的回答能力。这让安全部分有了更具体的讨论对象。我关注的不是模型愿不愿意回答更多问题，而是它如何区分有害协助与合法的敏感问题。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "Anthropic发布Haiku 5.5。它把降本和可调推理放在了一次更新里。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "高频任务的推理成本",
+      "id": 18,
+      "tts_text": "Anthropic发布Haiku 5.5。它把降本和可调推理放在了一次更新里。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic在官方产品页发布Claude Haiku 5.5，并把Haiku 4.5作为成本比较对象。这次更新讨论的是同一系列前后两代的变化。先把比较对象说清楚，后面的降幅才不会被听成对所有模型都成立。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 19,
+      "tts_text": "Anthropic在官方产品页发布Claude Haiku 5.5，并把Haiku 4.5作为成本比较对象。这次更新讨论的是同一系列前后两代的变化。先把比较对象说清楚，后面的降幅才不会被听成对所有模型都成立。"
+    },
+    {
+      "kind": "number",
+      "narration": "Anthropic称，Haiku 5.5的平均运行成本较Haiku 4.5降低约75%。这里给出的是平均运行成本变化，不是每一种任务的固定降价幅度。对高频使用来说，值得关注的是完成任务花费的资源如何变化。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "75%",
+      "label": "相对前代的平均运行成本降幅",
+      "id": 20,
+      "tts_text": "Anthropic称，Haiku 5.5的平均运行成本较Haiku 4.5降低约75%。这里给出的是平均运行成本变化，不是每一种任务的固定降价幅度。对高频使用来说，值得关注的是完成任务花费的资源如何变化。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Haiku 5.5加入了可调推理强度，可以理解成给思考过程调节用力程度。用户能在成本与能力之间作选择。降本因此不只来自更换模型，也可以来自同一个模型在不同任务上采用不同的推理强度。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 21,
+      "tts_text": "Haiku 5.5加入了可调推理强度，可以理解成给思考过程调节用力程度。用户能在成本与能力之间作选择。降本因此不只来自更换模型，也可以来自同一个模型在不同任务上采用不同的推理强度。"
+    },
+    {
+      "kind": "quote",
+      "narration": "官方列出的任务包括摘要和数据库查询。这些都是会反复调用的工作，不是只展示一次的复杂演示。把使用场景落到这些具体任务上，成本变化才有了实际对象：每次调用省下的资源，会在重复执行中累积。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "面向摘要、数据库查询等高频任务。",
+      "id": 22,
+      "tts_text": "官方列出的任务包括摘要和数据库查询。这些都是会反复调用的工作，不是只展示一次的复杂演示。把使用场景落到这些具体任务上，成本变化才有了实际对象：每次调用省下的资源，会在重复执行中累积。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "它还可以作为编程子代理，搭配Opus 5.5和Sonnet 5.5。子代理就像承接部分工作的协作者。这使Haiku的定位不只是独立回答问题，也包括进入编程协作，把一部分工作交给成本更低的模型处理。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 23,
+      "tts_text": "它还可以作为编程子代理，搭配Opus 5.5和Sonnet 5.5。子代理就像承接部分工作的协作者。这使Haiku的定位不只是独立回答问题，也包括进入编程协作，把一部分工作交给成本更低的模型处理。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这还是Haiku系列第一次提供可调推理强度。新变化不只是模型换了版本，而是用户多了一种控制资源投入的方式。同一个系列开始允许按任务调节，模型选择之外，又多了一层执行时的资源配置。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "它首次为 Haiku 系列加入可调推理强度",
+      "id": 24,
+      "tts_text": "这还是Haiku系列第一次提供可调推理强度。新变化不只是模型换了版本，而是用户多了一种控制资源投入的方式。同一个系列开始允许按任务调节，模型选择之外，又多了一层执行时的资源配置。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "目前它已经在Claude Platform、亚马逊云服务（AWS）、Google Cloud和Azure上线。发布同时覆盖这些平台，让这次更新不只停留在功能介绍。我接下来更关心，不同推理强度在具体任务上能换来怎样的完成成本。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 25,
+      "tts_text": "目前它已经在Claude Platform、亚马逊云服务（A W S）、Google Cloud和Azure上线。发布同时覆盖这些平台，让这次更新不只停留在功能介绍。我接下来更关心，不同推理强度在具体任务上能换来怎样的完成成本。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "两部门就出口技术目录修订征求意见。技术部署和在线服务，被放进不同的管理范围。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "技术出海的交付边界",
+      "id": 26,
+      "tts_text": "两部门就出口技术目录修订征求意见。技术部署和在线服务，被放进不同的管理范围。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据新京报报道，2026年10月16日，商务部、科技部就出口技术目录修订征求意见。这件事的时间状态很重要：目录修订仍处在征求意见阶段，讨论的是拟议管理安排，不是所有条款已经完成定稿。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 27,
+      "tts_text": "据新京报报道，2026年10月16日，商务部、科技部就出口技术目录修订征求意见。这件事的时间状态很重要：目录修订仍处在征求意见阶段，讨论的是拟议管理安排，不是所有条款已经完成定稿。"
+    },
+    {
+      "kind": "number",
+      "narration": "这次拟增列23项人工智能技术，其中包括大模型、智能体和算力集群。它覆盖的不只是单个模型产品，也涉及智能体和支撑计算的集群技术。管理对象延伸到不同技术环节，是这次目录变化值得注意的地方。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "23",
+      "label": "拟增列的人工智能技术项数",
+      "id": 28,
+      "tts_text": "这次拟增列23项人工智能技术，其中包括大模型、智能体和算力集群。它覆盖的不只是单个模型产品，也涉及智能体和支撑计算的集群技术。管理对象延伸到不同技术环节，是这次目录变化值得注意的地方。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "报道还提到，从公告发布起，所列技术出口须先登记。这里有两个不同时间节点：目录修订在征求意见，先登记的要求则从公告发布开始。不能把等待规则定稿，理解成所有相关安排都还没有开始。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 29,
+      "tts_text": "报道还提到，从公告发布起，所列技术出口须先登记。这里有两个不同时间节点：目录修订在征求意见，先登记的要求则从公告发布开始。不能把等待规则定稿，理解成所有相关安排都还没有开始。"
+    },
+    {
+      "kind": "quote",
+      "narration": "拟议规则把限制类技术的海外本地化部署纳入管理。也就是说，讨论范围包括把技术部署到海外当地，而不只是远程提供一个使用入口。同样是向海外交付能力，技术放在哪里、怎样交付，会影响管理路径。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "拟议规则将限制类技术的海外本地化部署纳入管理",
+      "id": 30,
+      "tts_text": "拟议规则把限制类技术的海外本地化部署纳入管理。也就是说，讨论范围包括把技术部署到海外当地，而不只是远程提供一个使用入口。同样是向海外交付能力，技术放在哪里、怎样交付，会影响管理路径。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "应用程序编程接口（API）和软件即服务（SaaS）等服务，则不属于大模型技术出口管理范围。前者像提供调用入口，后者是在线交付软件服务。这个区分直接说明，技术本地化部署与远程服务没有被合并处理。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 31,
+      "tts_text": "应用程序编程接口（A P I）和软件即服务（SaaS）等服务，则不属于大模型技术出口管理范围。前者像提供调用入口，后者是在线交付软件服务。这个区分直接说明，技术本地化部署与远程服务没有被合并处理。"
+    },
+    {
+      "kind": "quote",
+      "narration": "已经通过开源、论文进入公共领域的技术，拟不纳管。这一条关注的是技术是否已经进入公共领域，而不是只看它属于哪个技术类别。目录列出了管理对象，公共领域技术的安排又补充了另一项适用条件。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "已通过开源、论文进入公共领域的技术拟不纳管",
+      "id": 32,
+      "tts_text": "已经通过开源、论文进入公共领域的技术，拟不纳管。这一条关注的是技术是否已经进入公共领域，而不是只看它属于哪个技术类别。目录列出了管理对象，公共领域技术的安排又补充了另一项适用条件。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "开源技术出口还可以适用自动许可等便利措施。它与公共领域技术拟不纳管，是报道里分别列出的安排。我接下来会关注这些条款如何定稿，尤其是海外本地化部署、公共领域技术与开源便利措施之间的具体边界。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 33,
+      "tts_text": "开源技术出口还可以适用自动许可等便利措施。它与公共领域技术拟不纳管，是报道里分别列出的安排。我接下来会关注这些条款如何定稿，尤其是海外本地化部署、公共领域技术与开源便利措施之间的具体边界。"
+    },
+    {
+      "kind": "outro",
+      "narration": "我更关心的仍是产出增加后，检查和修复能否跟上。接下来就看并行任务的进度与结果查看，能否接上连续的检查、修复流程。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 34,
+      "tts_text": "我更关心的仍是产出增加后，检查和修复能否跟上。接下来就看并行任务的进度与结果查看，能否接上连续的检查、修复流程。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 2478,
+  "warnings": [
+    "缩写 PR（第 4 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "同一个词反复出现（上限 5 次）：「变化」×9、「处理」×8、「使用」×9、「具体」×6、「提供」×6、「代码」×8、「检查」×7；换个说法，或把纯评论的镜头删掉",
+    "chapter 镜头旁白 28 字，建议 30~90",
+    "chapter 镜头旁白 22 字，建议 30~90"
+  ],
+  "generated_at": "2026-10-17T16:36:16+00:00"
+}
