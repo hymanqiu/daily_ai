@@ -250,19 +250,23 @@ def render_intro(image_path, out_name, cwd, runner=run_ffmpeg):
     render_clip(image_path, win, out_name, cwd, runner)
 
 
-def assemble(clip_names, audio_path, intro, ass_name, out_name, cwd, burn=True, runner=run_ffmpeg):
-    """concat 所有片段 → 烧字幕 → 合音轨（延后片头时长，补静音到片尾）。"""
+def assemble(clip_names, audio_path, intro, ass_name, out_name, cwd, burn=True, runner=run_ffmpeg, total=None):
+    """concat 所有片段 → 烧字幕 → 合音轨（延后片头时长，补静音到片尾）。
+    total = 成片总时长（片头 + 各段之和）：音频用 apad=whole_dur 补到正好这么长、输出用 -t 截断。
+    不能用「apad 无限补静音 + -shortest」：CI 的 ffmpeg 6.1.1 在滤镜图里不认这个截断，空转后报
+    「Error while filtering: No space left on device」（退出码 228）——10-16 两次实跑都死在这里，Docker 里 10 秒的小样也能复现。"""
     listf = os.path.join(cwd, "clips.txt")
     with open(listf, "w", encoding="utf-8") as f:
         for c in clip_names:
             f.write(f"file '{c}'\n")
     vchain = f"[0:v]ass={ass_name},format=yuv420p[v]" if burn else "[0:v]format=yuv420p[v]"
     delay_ms = int(round(intro * 1000))
-    achain = f"[1:a]adelay={delay_ms}:all=1,apad[a]"
+    achain = f"[1:a]adelay={delay_ms}:all=1,apad" + (f"=whole_dur={total:.3f}" if total else "") + "[a]"
+    stop = ["-t", f"{total:.3f}"] if total else ["-shortest"]
     args = ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", audio_path,
             "-filter_complex", f"{vchain};{achain}", "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-pix_fmt", "yuv420p", "-r", str(FPS),
-            "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out_name]
+            "-c:a", "aac", "-b:a", "160k", "-ar", "48000"] + stop + ["-movflags", "+faststart", out_name]
     runner(args, cwd)
 
 
@@ -363,7 +367,8 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         f.write(ass_text)
     with open(os.path.join(out_dir, srt_name), "w", encoding="utf-8") as f:
         f.write(srt_text)
-    assemble(names, os.path.abspath(audio_path), intro, ass_name, os.path.join(out_dir, mp4_name), work, burn, runner)
+    total = round((INTRO_SEC if intro else 0.0) + sum(float(g["dur"]) for g in segs), 3)
+    assemble(names, os.path.abspath(audio_path), intro, ass_name, os.path.join(out_dir, mp4_name), work, burn, runner, total=total)
     shutil.copy(os.path.join(work, ass_name), os.path.join(out_dir, ass_name))
     if not keep_clips:
         shutil.rmtree(work, ignore_errors=True)
