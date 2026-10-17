@@ -193,12 +193,13 @@ class LoginGate:
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 
-def allowed_hosts(bind_host, port):
-    """后台认的 Host 头：本机回环地址 + 启动时指定的监听地址，都带端口。"""
+def allowed_hosts(bind_host, port, extra=()):
+    """后台认的 Host 头：本机回环地址 + 启动时指定的监听地址，都带端口。
+    extra：经 `tailscale serve` 之类的 HTTPS 代理转进来的完整 Host（带端口，如 cut.xxx.ts.net:8443）。"""
     names = set(LOOPBACK_HOSTS)
     if bind_host and bind_host not in ("0.0.0.0", "::"):
         names.add(f"[{bind_host}]" if ":" in bind_host and not bind_host.startswith("[") else bind_host)
-    return {f"{n}:{port}".lower() for n in names}
+    return {f"{n}:{port}".lower() for n in names} | {h.strip().lower() for h in extra if h and h.strip()}
 
 
 def host_ok(host_header, allowed):
@@ -207,12 +208,15 @@ def host_ok(host_header, allowed):
     return (host_header or "").strip().lower() in allowed
 
 
-def origin_ok(origin_header, allowed):
+def origin_ok(origin_header, allowed, https_hosts=()):
     """写操作的 Origin：浏览器发起的 POST 一定带 Origin，必须是后台自己。
-    没有 Origin = 不是浏览器的跨站请求（比如本机 curl），放行，后面还有会话检查。"""
+    没有 Origin = 不是浏览器的跨站请求（比如本机 curl），放行，后面还有会话检查。
+    https:// 只认 https_hosts（经 HTTPS 代理转进来的那几个 Host）；本机回环地址仍只认 http://。"""
     origin = (origin_header or "").strip().lower()
     if not origin:
         return True
+    if origin.startswith("https://"):
+        return origin[len("https://"):] in {h.lower() for h in https_hosts}
     return origin.startswith("http://") and origin[len("http://"):] in allowed
 
 
@@ -228,12 +232,12 @@ def cookie_token(cookie_header, name=COOKIE_NAME):
     return ""
 
 
-def session_cookie(token, ttl, name=COOKIE_NAME):
-    return f"{name}={token}; Path=/; Max-Age={int(ttl)}; HttpOnly; SameSite=Strict"
+def session_cookie(token, ttl, name=COOKIE_NAME, secure=False):
+    return f"{name}={token}; Path=/; Max-Age={int(ttl)}; HttpOnly; SameSite=Strict" + ("; Secure" if secure else "")
 
 
-def clear_cookie(name=COOKIE_NAME):
-    return f"{name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"
+def clear_cookie(name=COOKIE_NAME, secure=False):
+    return f"{name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict" + ("; Secure" if secure else "")
 
 
 # ────────────────────────────── 登录页 ──────────────────────────────

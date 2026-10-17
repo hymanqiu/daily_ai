@@ -357,6 +357,10 @@ class Handler(BaseHTTPRequestHandler):
     def _logged_in(self):
         return self.server.sessions.valid(self._token())
 
+    def _via_https(self):
+        """这个请求是不是经 HTTPS 代理（tailscale serve）转进来的：Host 是登记过的代理地址。"""
+        return (self.headers.get("Host") or "").strip().lower() in self.server.https_hosts
+
     def _host_guard(self):
         if desk_auth.host_ok(self.headers.get("Host"), self.server.allowed_hosts):
             return True
@@ -559,7 +563,8 @@ class Handler(BaseHTTPRequestHandler):
             token = self.server.sessions.create()
             print(f"   🔓 {datetime.now():%H:%M:%S} 管理员登录")
             self._send_json(200, {"ok": True},
-                            headers=[("Set-Cookie", desk_auth.session_cookie(token, self.server.sessions.ttl))])
+                            headers=[("Set-Cookie", desk_auth.session_cookie(
+                                token, self.server.sessions.ttl, secure=self._via_https()))])
         elif wait:
             print(f"   🔒 {datetime.now():%H:%M:%S} 密码连续输错，锁定中（还剩 {wait} 秒）")
             self._send_json(429, {"ok": False, "error": f"密码输错次数过多，请 {wait} 秒后再试"})
@@ -571,7 +576,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_guard():
             return
         # 别的网页借你的浏览器发来的请求：Origin 不是后台自己，或发不出 application/json（会先被浏览器拦下）
-        if not desk_auth.origin_ok(self.headers.get("Origin"), self.server.allowed_hosts):
+        if not desk_auth.origin_ok(self.headers.get("Origin"), self.server.allowed_hosts,
+                                       self.server.https_hosts):
             self._send_json(403, {"ok": False, "error": "拒绝跨站请求"})
             return
         if not desk_auth.is_json_content_type(self.headers.get("Content-Type")):
@@ -588,7 +594,7 @@ class Handler(BaseHTTPRequestHandler):
 
             if path == "/api/logout":
                 self.server.sessions.drop(self._token())
-                self._send_json(200, {"ok": True}, headers=[("Set-Cookie", desk_auth.clear_cookie())])
+                self._send_json(200, {"ok": True}, headers=[("Set-Cookie", desk_auth.clear_cookie(secure=self._via_https()))])
             elif path == "/api/save":
                 payload = self._read_json_body()
                 with _WRITE_LOCK:  # 串行化写文件，避免并发保存互相覆盖
@@ -686,13 +692,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(500, {"ok": False, "error": str(e)})
 
 
-def make_server(host, port, auth_rec):
-    """起 HTTP 服务并挂上登录状态（会话表、限速、认可的 Host）。port=0 时由系统分配（测试用）。"""
+def make_server(host, port, auth_rec, https_hosts=()):
+    """起 HTTP 服务并挂上登录状态（会话表、限速、认可的 Host）。port=0 时由系统分配（测试用）。
+    https_hosts：经 `tailscale serve` 等 HTTPS 代理转进来的完整 Host（带端口）；仍只监听 host。"""
     server = ThreadingHTTPServer((host, port), Handler)
     server.auth_rec = auth_rec
     server.sessions = desk_auth.Sessions()
     server.gate = desk_auth.LoginGate()
-    server.allowed_hosts = desk_auth.allowed_hosts(host, server.server_address[1])
+    server.https_hosts = {h.strip().lower() for h in https_hosts if h and h.strip()}
+    server.allowed_hosts = desk_auth.allowed_hosts(host, server.server_address[1], server.https_hosts)
     return server
 
 
@@ -1059,6 +1067,9 @@ def main():
                     help="监听地址，默认 127.0.0.1（仅本机可访问 = admin-only）。改成 0.0.0.0 会暴露到局域网，不建议。")
     ap.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
     ap.add_argument("--open", action="store_true", help="起好后自动打开浏览器")
+    ap.add_argument("--allow-host", action="append", default=[], metavar="HOST:PORT",
+                    help="再认一个经 HTTPS 代理（tailscale serve）转进来的 Host，带端口，如 cut.xxx.ts.net:8443；"
+                         "可重复，也可用环境变量 DESK_ALLOW_HOSTS（逗号分隔）。后台仍只监听 --host。")
     ap.add_argument("--set-password", action="store_true",
                     help="设 / 改管理员密码后退出（终端里输入，不回显；只存加盐哈希到 config/.admin_auth.json）")
     ap.add_argument("--protected-branches", default="main,master",
@@ -1080,11 +1091,14 @@ def main():
                          "   先运行：python scripts/admin.py --set-password")
 
     url = f"http://{args.host}:{args.port}"
+    https_hosts = args.allow_host + [h for h in os.environ.get("DESK_ALLOW_HOSTS", "").split(",") if h.strip()]
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         print(f"⚠️  正监听 {args.host} —— 非本机地址，局域网内他人能打开登录页，"
               "而且密码是明文 HTTP 传输（同一网络里可被截获）。确认无误再用。")
     print(f"✅ 本地后台已启动（仅本机可访问，需管理员密码登录）：{url}")
     print(f"   编辑台 {url}/ ：改稿存在本机 .desk/，点推送 / 发布才会动 origin/main。")
+    for h in https_hosts:
+        print(f"   也认 https://{h}/ （经代理转进来；登录 cookie 带 Secure）")
     print(f"   订阅频道 {url}/sources ：管理 config/sources.json；改动会先备份到 config/.backups/ 再写回。")
     if PROTECTED_BRANCHES:
         print(f"   「保存并 push」拒绝直接推到受保护分支：{', '.join(sorted(PROTECTED_BRANCHES))}")
@@ -1092,7 +1106,7 @@ def main():
         print("   ⚠️  受保护分支保护已关闭（--protected-branches 为空），push 会直接推到当前分支。")
     print("   Ctrl+C 结束。")
     try:
-        server = make_server(args.host, args.port, auth_rec)
+        server = make_server(args.host, args.port, auth_rec, https_hosts)
     except OSError as e:
         raise SystemExit(f"❌ 无法在 {args.host}:{args.port} 起服务：{e}\n   换个端口试试：python scripts/admin.py --port <其它端口>")
     if args.open:               # 端口已经在听了再开浏览器，免得浏览器先到、看到「无法连接」
