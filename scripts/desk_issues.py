@@ -1017,7 +1017,7 @@ def video_board(date, digest):
         sid = s.get("id")
         m = merged.get(sid, s)
         nar = d["set"].get(str(sid), m.get("narration", ""))
-        img = f"shot_{sid:02d}.png" if isinstance(sid, int) else ""
+        img = (m.get("image") if BOARD_FILE.fullmatch(str(m.get("image") or "")) else "") or (f"shot_{sid:02d}.png" if isinstance(sid, int) else "")
         shots.append({"id": sid, "kind": s.get("kind"), "story": titles.get(s.get("story"), ""),
                       "label": s.get("label") or s.get("number") or s.get("quote") or "",
                       "narration": nar, "chars": BS.narration_len(nar), "removed": sid in removed,
@@ -1090,7 +1090,7 @@ def render_board(date, digest, capturer=None):
                 C.capture_all(sl, bdir, C.Capturer(browser, ctx, tpl), log=lambda m: None)
             finally:
                 browser.close()
-    return [s["id"] for s in sl["shots"] if os.path.isfile(os.path.join(bdir, f"shot_{s['id']:02d}.png"))]
+    return [s["id"] for s in sl["shots"] if os.path.isfile(os.path.join(bdir, s.get("image") or f"shot_{s['id']:02d}.png"))]
 
 
 def board_image_path(date, name):

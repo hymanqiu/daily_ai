@@ -40,7 +40,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from brand import PRODUCT_ZH  # noqa: E402
 from build_news_video import shot_windows, INTRO_SEC, TAIL_SEC, W, H  # noqa: E402
-from video_beats import expand  # noqa: E402
+from video_beats import expand, media_entry  # noqa: E402
 import fx_clips as FX  # noqa: E402
 
 US = 1_000_000
@@ -235,9 +235,27 @@ def _base_segment(material_id, target_us, dur_us, extra_refs, source):
     }
 
 
+def cover_clip(img_w, img_h):
+    """叠层底图（这件事的来源截图 / 推文原图 / 配图）：CapCut 默认把图「适配」进画布，这里改成铺满画布、对齐顶部。
+    返回 (scale, y)：适配时显示尺寸 (dw, dh)，铺满要再放大 max(W/dw, H/dh)；位置单位是半个画布高，顶部对齐 = 往下挪 (显示高-H)/H。"""
+    if not (img_w and img_h):
+        return 1.0, 0.0
+    if img_w / img_h >= W / H:
+        dw, dh = W, W * img_h / img_w
+    else:
+        dw, dh = H * img_w / img_h, H
+    s = max(W / dw, H / dh)
+    return s, -max(dh * s - H, 0) / H
+
+
 def motion_for(win, img_w, img_h, dur_us):
-    """(初始 clip, 关键帧列表)。长截图：按宽铺满画布、从页顶滚到页底（最后 HOLD_SEC 停住）；其它：推近 5%（zoom='out' 则拉远）。
-    win 可带 scroll=(f0,f1)：这一段只滚整页路程的哪一截（镜内换画面后接着往下滚）。"""
+    """(初始 clip, 关键帧列表)。长截图：按宽铺满画布、从页顶滚到页底（最后 HOLD_SEC 停住）；叠层底图：铺满画布、顶部对齐、推近；
+    其它：推近 5%（zoom='out' 则拉远）。win 可带 scroll=(f0,f1)：这一段只滚整页路程的哪一截（镜内换画面后接着往下滚）。"""
+    if win.get("image_kind") == "bg":
+        s, y = cover_clip(img_w, img_h)
+        if win.get("zoom") == "out":
+            return _clip(s * ZOOM, y), [_keyframes("UNIFORM_SCALE", [(0, s * ZOOM), (dur_us, s)])]
+        return _clip(s, y), [_keyframes("UNIFORM_SCALE", [(0, s), (dur_us, s * ZOOM)])]
     page = win.get("image_kind") == "page" and img_h > H + 40 and img_w
     scroll = win.get("scroll")
     if scroll is None and "scroll" not in win and page:
@@ -337,7 +355,11 @@ def build_draft(sl, shots_dir, draft_dir, name, render_fx=True, fx_renderer=None
         d = _us(INTRO_SEC)
         if add_photo(sl["intro_image"], 0, d, {"image_kind": "card"}, "片头"):
             t = d
-    segs = expand(wins, sl, exists=lambda n: os.path.isfile(os.path.join(shots_dir, n)))
+    # 视频素材（story_<id>_vK.mp4）不排进时间线：复制进草稿文件夹、写进素材清单，由作者决定放哪一镜
+    segs = expand(wins, sl, exists=lambda n: os.path.isfile(os.path.join(shots_dir, n)), videos=False)
+    videos = story_videos(sl, shots_dir)
+    for v in videos:
+        take(v["file"])
     fx_ready = FX.ensure_clips(sl, segs, shots_dir, render=render_fx, renderer=fx_renderer,
                                log=lambda m: print(m, file=sys.stderr))
     base_us = t                                  # 片头之后；各段起点用分镜时间轴的绝对值，避免逐段取整的累计误差
@@ -418,7 +440,19 @@ def build_draft(sl, shots_dir, draft_dir, name, render_fx=True, fx_renderer=None
         "draft_virtual_store": [],
         "draft_enterprise_info": {"draft_enterprise_extra": "", "draft_enterprise_id": "", "draft_enterprise_name": "", "enterprise_material": []},
     }
-    return content, meta, copied, broll_list(sl, wins, intro, fx_ready), subs
+    return content, meta, copied, broll_list(sl, wins, intro, fx_ready, videos), subs
+
+
+def story_videos(sl, shots_dir):
+    """每件事的视频素材：[{story, file, dur_sec, src}]，只收文件真在的。"""
+    out = []
+    for st in sl.get("stories") or []:
+        for m in st.get("media") or []:
+            e = media_entry(m)
+            if e and e["kind"] == "video" and os.path.isfile(os.path.join(shots_dir, e["file"])):
+                out.append({"story": st.get("id"), "title": st.get("title", ""), "file": e["file"], "dur_sec": e["dur_sec"],
+                            "src": (m.get("src") if isinstance(m, dict) else "") or ""})
+    return out
 
 
 def _srt_time(us):
@@ -435,15 +469,20 @@ def _mmss(sec):
     return f"{sec // 60:02d}:{sec % 60:02d}"
 
 
-def broll_list(sl, wins, intro, fx_ready=None):
+def broll_list(sl, wins, intro, fx_ready=None, videos=None):
     """给你换画面用的清单：每镜时间、类型、旁白，哪些建议换成官方演示片段 / AI 概念画面。
-    fx_ready：{镜头号: 划亮片段}，这些镜头注明开头是原文划亮片段与划的是哪句。"""
+    fx_ready：{镜头号: 划亮片段}，这些镜头注明开头是原文划亮片段与划的是哪句。
+    videos：流水线自动截下的视频素材（已复制进草稿文件夹、没上时间线），列在清单开头。"""
     fx_ready = fx_ready or {}
     stories = {s["id"]: s for s in sl.get("stories") or []}
     byid = {s["id"]: s for s in sl.get("shots") or []}
     lines = [f"# B-roll 清单 · {sl.get('date')} · {sl.get('headline', '')}", "",
              f"草稿时间线：片头 {INTRO_SEC:.1f}s → {len(wins)} 镜 → 片尾停 {TAIL_SEC:.1f}s。下面每镜给出草稿里的时间段、现在的画面和建议。",
              "「建议换」的镜头优先用来源方的官方演示片段（5~15 秒、静音、标出处），其次用 AI 生成的抽象概念画面（不冒充新闻画面）。", ""]
+    if videos:
+        lines += ["## 视频素材（已在草稿文件夹里，没上时间线；拖到对应镜头上即可）"]
+        lines += [f"- {v['file']} · {v['dur_sec']:.0f}s · {v['title'] or v['story']}" + (f" · {v['src']}" if v["src"] else "") for v in videos]
+        lines.append("")
     for w in wins:
         s = byid.get(w["id"], {})
         st = _mmss(w["start"]); en = _mmss(w["start"] + w["dur"])

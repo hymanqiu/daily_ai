@@ -36,7 +36,7 @@ MIN_WORDS = 4            # 没有共有数字时，至少要共有这么多实�
 MIN_CHARS, MAX_CHARS = 40, 280
 MAX_LINES = 4
 EDGE = 8                 # 句子离截图四边至少这么多像素（推近时不贴边）
-IMAGE_W = 1920           # 截图宽（capture_shots.py 的视口宽，device_scale_factor=1）
+IMAGE_W = 1920           # 截图宽的默认值（capture_shots.py 现在按成片画幅截，调 rank 时传 image_w）
 
 STOP = set("""
 the and for with that this from have has had are was were will would could should can may might not but
@@ -131,7 +131,7 @@ def weighted(sentence, summary, df, n, narration_nums=frozenset(), title_nums=fr
             + NARRATION_WORD_BONUS * sum(idf(t) / top for t in words(sentence) & set(narration_wds)))
 
 
-def _ok_shape(c, image_h):
+def _ok_shape(c, image_h, image_w=None):
     text = (c.get("text") or "").strip()
     lines = c.get("lines") or []
     if not (MIN_CHARS <= len(text) <= MAX_CHARS) or not (1 <= len(lines) <= MAX_LINES):
@@ -141,12 +141,12 @@ def _ok_shape(c, image_h):
             return False
         if l["width"] <= 2 or l["height"] <= 2 or l["y"] < EDGE or l["y"] + l["height"] > image_h - EDGE:
             return False
-        if l["x"] < EDGE or l["x"] + l["width"] > IMAGE_W - EDGE:     # 页面横向溢出：句子跑到截图外面
+        if l["x"] < EDGE or l["x"] + l["width"] > (image_w or IMAGE_W) - EDGE:     # 页面横向溢出：句子跑到截图外面
             return False
     return True
 
 
-def rank(candidates, summary, image_h, narration="", title=""):
+def rank(candidates, summary, image_h, narration="", title="", image_w=None):
     """候选句 → 按加权分从高到低的合格句子列表（同分时靠前的句子优先）。每项 {text, lines, score}。
     narration：本镜旁白（中文），句子必须和它对得上（数字或夹的英文词），并据此加分；没有旁白 → 一句都不挑。
     title：这件事的标题（中文），只用其中的数字给对上的句子加分。"""
@@ -163,7 +163,7 @@ def rank(candidates, summary, image_h, narration="", title=""):
         return []
     out, seen = [], set()
     for i, c in enumerate(candidates or []):
-        if not isinstance(c, dict) or not _ok_shape(c, image_h):
+        if not isinstance(c, dict) or not _ok_shape(c, image_h, image_w):
             continue
         text = re.sub(r"\s+", " ", c["text"]).strip()
         if text in seen:

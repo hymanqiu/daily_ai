@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
-  新闻视频 · 卡片模板（1920×1080，NeuronX 黑白风，对齐 cover_branded.html）。
-  被 scripts/capture_shots.py 用 Playwright 截图：判断卡 / 钩子卡 / 章节卡 / 数字卡 / 引语卡 / 收尾卡 /
-  标题卡（截图抓不到时的兜底）/ 图片卡（og:image 或推文截图的外框）。
+  新闻视频 · 卡片模板（按 1920×1080 排版，NeuronX 黑白风，对齐 cover_branded.html；
+  scripts/capture_shots.py 用 Playwright 以 device_scale_factor=4/3 截成成片画幅 2560×1440，整卡与透明文字层走同一条路）。
+  卡片：判断卡 / 钩子卡 / 收尾卡（带品牌字）、章节 / 数字 / 引语（正常是透明文字层叠在真实画面上，底图可用时才这样；
+  否则整张黑底卡兜底）、标题卡（截图抓不到时的兜底，不带品牌字）。推文 / og 图 / 配图不再在这里套外框：存原图，合成时做模糊底。
   占位符（Python 注入）：{{KIND}} 卡片类型（body 的 class）、{{BODY}} 卡片主体 HTML、{{DATE}} 日期、
                          {{BRAND}} / {{PRODUCT}} / {{TAGLINE}} 品牌字、{{NEURON}} 神经元配图 data URI（可空）。
 -->
@@ -54,16 +55,8 @@
   .outro .big{font-size:76px;-webkit-line-clamp:2;}
   .outro .tag{margin-top:36px;font-size:30px;color:#9a9a9a;font-weight:600;letter-spacing:.2em;}
   .outro .url{margin-top:18px;font-family:"Spline Sans Mono",monospace;font-size:34px;color:#fff;font-weight:700;}
-  /* 图片卡（og:image / 推文截图外框）*/
-  .image{padding:0}
-  .image .mast{position:absolute;left:96px;right:96px;top:72px;}
-  .image .frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:175px 160px 135px;}
-  .image .frame img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.7);}
-  .image .frame img.tweet{width:920px;max-height:100%;object-fit:contain;}
-  .image .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(40px) brightness(.28);transform:scale(1.15);}
-  /* 素材版图片卡（配图 / 叠层底图）：不带品牌字，只留图和模糊底 */
-  .plain .mast,.plain .foot,.plain .src,.plain .neuron{display:none}
-  .image.plain .frame{padding:70px 150px}
+  /* 标题兜底卡：品牌字只留片头 / 片尾 / 角标 */
+  .title .mast,.title .foot{display:none}
   /* 叠层（章节 / 数字 / 引语）：透明底，只有文字块，叠在真实画面上；放左上，避开底部字幕和右上来源角标 */
   html:has(body.overlay){background:transparent}
   body.overlay{background:transparent}
@@ -78,17 +71,10 @@
   .overlay.number .label{font-size:40px;margin-top:14px}
   .overlay.quote .mark{font-size:110px;margin-bottom:0} .overlay.quote .big{font-size:46px} .overlay.quote .big.long{font-size:40px}
   .overlay .src{margin-top:18px;font-size:20px}
-  /* 叠层的底图：真实画面 + 一层压暗，不带品牌字 */
-  .bgfull .stage{padding:0}
-  .bgfull .neuron,.bgfull .mast,.bgfull .foot{display:none}
-  .bgfull .bgimg{position:absolute;inset:0;background-size:cover;background-position:center top}
-  .bgfull .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.50))}
   /* 来源行 / 页脚 */
   .src{position:relative;z-index:2;margin-top:38px;font-family:"Spline Sans Mono",monospace;font-size:24px;color:#8c8c8c;letter-spacing:.04em;}
   .src b{color:#c9c9c9;font-weight:700;}
   .foot{position:relative;z-index:2;font-weight:600;color:#6f6f6f;letter-spacing:.32em;font-size:17px;}
-  .image .foot{position:absolute;left:96px;bottom:72px;}
-  .image .src{position:absolute;right:96px;bottom:72px;margin:0;}
 </style>
 </head>
 <body class="{{KIND}}">
