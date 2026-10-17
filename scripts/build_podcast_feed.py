@@ -17,7 +17,7 @@
   python scripts/build_podcast_feed.py --date 2026-10-15
   python scripts/build_podcast_feed.py --date 2026-10-15 --audio output/video/2026-10-15/narration.mp3
 环境变量：SITE_BASE_URL（默认 https://<DOMAIN>）、SITE_DIR、DAILY_AI_DATA_DIR、PODCAST_OWNER_EMAIL（<itunes:owner> 的邮箱，
-没设就不写 owner）；GITHUB_OUTPUT 里写 podcast_ok。封面 site/podcast_cover.png 由 build_brand_assets.py 出、已提交，缺了才补。
+没设就不写 owner）、SUBSCRIBE_URL（简介末尾的订阅入口，没设用站内 subscribe.html）；GITHUB_OUTPUT 里写 podcast_ok。封面 site/podcast_cover.png 由 build_brand_assets.py 出、已提交，缺了才补。
 """
 
 import os
@@ -107,8 +107,15 @@ def add_episode(idx, ep):
     return dropped
 
 
-def describe(digest, video):
-    """节目简介：速览 + 今天讲的几件事（来自分镜表的 stories）。纯文本。"""
+def subscribe_link():
+    """订阅入口：环境变量 SUBSCRIBE_URL（托管表单页），没设就用站内订阅页 subscribe.html（build_site.py 出的）。"""
+    u = (os.environ.get("SUBSCRIBE_URL") or "").strip()
+    return u if re.match(r"^https?://", u, re.I) else f"{base_url()}/subscribe.html"
+
+
+def describe(digest, video, page_url="", subscribe_url=""):
+    """节目简介：速览 + 今天讲的几件事（来自分镜表的 stories）+ 全文 / 订阅链接。纯文本。
+    旁白结尾固定说「全文和订阅入口在简介里」（build_shotlist.CTA），播客这边靠这两行链接兑现；播客 App 会把网址变成可点的链接。"""
     parts = []
     tldr = re.sub(r"<[^>]+>", "", str(digest.get("tldr") or "")).strip()
     if tldr:
@@ -117,6 +124,11 @@ def describe(digest, video):
     titles = [t for t in titles if t]
     if titles:
         parts.append("今天讲的几件事：" + "；".join(f"{i}. {t}" for i, t in enumerate(titles, 1)))
+    links = [f"全文：{page_url}"] if page_url else []
+    if subscribe_url:
+        links.append(f"订阅邮件版：{subscribe_url}")
+    if links:
+        parts.append("\n".join(links))
     return "\n\n".join(parts)
 
 
@@ -238,7 +250,8 @@ def run(date, audio_src=None, runner=subprocess.run, log=print):
     dur = probe_duration(os.path.join(audio_dir, name)) or float((video.get("audio") or {}).get("duration_sec") or 0)
     slug = date
     ep = {"date": date, "title": re.sub(r"<[^>]+>", "", str(digest.get("headline") or f"{PRODUCT_ZH} {date}")).strip(),
-          "description": describe(digest, video), "audio": name, "bytes": size, "duration_sec": dur,
+          "description": describe(digest, video, page_url=f"{base_url()}/digests/digest_{slug}.html", subscribe_url=subscribe_link()),
+          "audio": name, "bytes": size, "duration_sec": dur,
           "page": f"digests/digest_{slug}.html"}
     idx_path = os.path.join(DATA, INDEX_NAME)
     idx = load_index(idx_path)

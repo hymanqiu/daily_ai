@@ -199,12 +199,13 @@ json.dump({"date": "2026-10-15", "status": "published", "headline": "h"}, io.ope
 vjson = os.path.join(TMP, "data", "video_2026-10-15.json")
 json.dump({"date": "2026-10-15", "headline": "h", "shots": [], "stories": [], "video": {"file": mp4}}, io.open(vjson, "w", encoding="utf-8"))
 seen = {}
-_mk, _up = Y.make_thumbnail, Y.upload
+_mk, _up, _hc = Y.make_thumbnail, Y.upload, Y.has_credentials
+Y.has_credentials = lambda: True          # 凭证检查在 upload 之前；这里只测 main() 的拼装与回写，不测凭证
 Y.make_thumbnail = lambda src, d, **kw: seen.update(src=src, dst=d) or "/tmp/fake.jpg"
 Y.upload = lambda *a, **kw: seen.update(thumb=kw.get("thumb_jpg")) or "vid999"
 out = io.StringIO(); so, argv = sys.stdout, sys.argv; sys.stdout, sys.argv = out, ["publish_youtube.py", vjson]
 try: Y.main()
-finally: sys.stdout, sys.argv = so, argv; Y.make_thumbnail, Y.upload = _mk, _up
+finally: sys.stdout, sys.argv = so, argv; Y.make_thumbnail, Y.upload, Y.has_credentials = _mk, _up, _hc
 check("片头图 = 成片同目录的 intro.png，jpg 放旁边", seen.get("src") == os.path.join(vdir, "intro.png") and seen.get("dst") == dst)
 check("jpg 传给 upload", seen.get("thumb") == "/tmp/fake.jpg")
 dgj = json.load(io.open(os.path.join(TMP, "data", "digest_2026-10-15.json"), encoding="utf-8"))
@@ -249,8 +250,9 @@ check("已有封面不覆盖", io.open(tmp_cover, "rb").read() == b"custom" and 
 print("5. 工作流与文档")
 WF = io.open(".github/workflows/news-video.yml", encoding="utf-8").read()
 step7 = WF[WF.index("⑦"):WF.index("⑦") + 400]
-check("⑦ 重建网页：播客或 YouTube 任一成功都跑", "steps.podcast.outputs.podcast_ok == '1' || steps.yt.outputs.youtube_ok == '1'" in step7)
-check("提交 site/ 与部署也看 youtube_ok", WF.count("steps.yt.outputs.youtube_ok") >= 3 and 'steps.yt.outputs.youtube_ok }}" = "1"' in WF)
+check("⑦ 重建网页：播客或 YouTube 任一成功都跑（读 publish_youtube.py 写的 yt_ok）", "steps.podcast.outputs.podcast_ok == '1' || steps.yt.outputs.yt_ok == '1'" in step7)
+check("提交 site/ 与部署也看 yt_ok；旧名 youtube_ok 不再出现", WF.count("steps.yt.outputs.yt_ok == '1'") >= 2 and 'steps.yt.outputs.yt_ok }}" = "1"' in WF
+      and "youtube_ok" not in WF)
 check("⑥ 把 PODCAST_OWNER_EMAIL（仓库变量）传给播客脚本", "PODCAST_OWNER_EMAIL: ${{ vars.PODCAST_OWNER_EMAIL }}" in WF)
 guide = io.open("部署指南.md", encoding="utf-8").read()
 check("部署指南：缩略图与 scope 说明、PODCAST_OWNER_EMAIL、网页 / 邮件入口", all(x in guide for x in ("缩略图", "PODCAST_OWNER_EMAIL", "youtube.upload", "看视频")))

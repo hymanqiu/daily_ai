@@ -199,13 +199,13 @@ def with_summary(d, url, extra):
 def warn_of(sl, key):
     return [w for w in sl["warnings"] if key in w]
 
-print("12. 数字卡：number 要有阿拉伯数字；label 要是名词短语，不是就兜底成「数字 · 标题」")
+print("12. 数字卡：number 要有阿拉伯数字；label 要是名词短语，不是就兜底成这件事章节卡的 label")
 d = with_summary(BASE, U1, "现场用了四台摄像头。")
 o = good_output(); o["shots"][3]["number"] = "四台摄像头"
 sl = S.validate(o, d)
 check("原文里有但没有阿拉伯数字 → 降级为截图", sl["shots"][3]["kind"] == "screenshot" and "number" not in sl["shots"][3]
       and warn_of(sl, "没有阿拉伯数字"))
-FB = S.fallback_label("722", POOL[U1]["title"])
+FB = S.fallback_label("数学研究稿公开", POOL[U1]["title"])      # good_output 里 s1 的章节 label
 for bad, why in (("参测模型整体比人类慢约", "半句"), ("年化收入运行率突破", "半句"), ("比人类贵约 10 倍", "没有主语"),
                  ("整体比人类慢 100 倍", "没有主语"), ("剔除股权激励的", "半句"), ("", "空")):
     o = good_output(); o["shots"][3]["label"] = bad
@@ -213,11 +213,13 @@ for bad, why in (("参测模型整体比人类慢约", "半句"), ("年化收入
     check(f"label {bad!r} → 兜底", sl["shots"][3]["label"] == FB and sl["shots"][3]["kind"] == "number" and warn_of(sl, "不是名词短语"),
           sl["shots"][3]["label"])
     check(f"  原因：{why}", why in S.label_problem(bad), S.label_problem(bad))
-for good in ("第三季度收入", "D 轮融资估值", "GB300 每兆瓦最高吞吐量", "机械臂任务耗时相对人类的倍数", "剔除股权激励的调整后营业利润率"):
+for good in ("第三季度收入", "D 轮融资估值", "GB300 每兆瓦最高吞吐量", "机械臂任务耗时相对人类的倍数", "剔除股权激励的调整后营业利润率",
+             "算力支出占比", "性价比", "两种硬件对比", "比特量化位宽"):      # 后四个：「比」结尾 / 开头的正常名词，不能误伤
     o = good_output(); o["shots"][3]["label"] = good
     sl = S.validate(o, BASE)
     check(f"label {good!r} 保留", sl["shots"][3]["label"] == good and not warn_of(sl, "不是名词短语"))
-check("兜底标题取 story 标题前 14 字", FB == "722 · " + POOL[U1]["title"][:14])
+check("兜底用这件事章节卡的 label，不带数字", FB == "数学研究稿公开")
+check("没有章节 label 才用条目标题前 14 字", S.fallback_label("", POOL[U1]["title"]) == POOL[U1]["title"][:14])
 o = good_output(); o["shots"][3]["label"] = FB
 check("兜底 label 再校验不再报", not warn_of(S.validate(o, BASE), "不是名词短语"))
 
