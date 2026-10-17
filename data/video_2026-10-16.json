@@ -1,0 +1,1899 @@
+{
+  "version": 1,
+  "date": "2026-10-16",
+  "edition": "",
+  "headline": "Meta开放Muse Spark Open权重，商业授权与智能体表现成为选型门槛",
+  "take": "我认为，今天最有分量的不是榜单第一，而是高分与实际执行能力之间的落差。Muse Spark Open的智力指数位居美国开放权重模型首位，却在得分最高的九个开放模型中四项智能体评测垫底，这让我更看重具体任务表现，而不是综合排名。",
+  "take_approved": true,
+  "source_hash": "b9d56c4eba32",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://x.com/AIatMeta/status/2110779754274292212",
+      "title": "Meta开放Muse Spark Open权重",
+      "source": "X",
+      "theme": "模型竞争：能力、效率与部署门槛",
+      "why": "综合排名与智能体任务表现形成鲜明反差，开放权重之外还有明确的商业授权条件。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/alexandr_wang/status/2110778736434184611",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2110893784422908225",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/AIatMeta/status/2110779756828557356",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Meta has released the weights for Muse Spark Open, with 816 billion total parameters, 42 billion active parameters, and a one-million-token context window. It scores 39 on the Artificial Analysis Intelligence Index, leading US open-weight models, but ranks last on four agent benchmarks among the nine highest-scoring open models. The license requires attribution, and model-as-a-service companies with annual revenue above $20 million must sign a separate agreement.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
+    },
+    {
+      "id": "s2",
+      "url": "https://microsoft.ai/news/frontier-pre-training-at-microsoft-ai/",
+      "title": "微软披露MAI-Base-2基础模型",
+      "source": "Blog",
+      "theme": "模型竞争：能力、效率与部署门槛",
+      "why": "万亿参数基础模型披露训练效率估算，比较方法和后训练进度直接影响数字的含义。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/mustafasuleyman/status/2110766651344146564",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/mustafasuleyman/status/2110766654863167694",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/eliebakouch/status/2110779696296472999",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Microsoft has completed pretraining for MAI-Base-2, a mixture-of-experts model with 2.8 trillion total parameters and 80 billion active parameters. Based on scaling-law estimates, Microsoft says its training recipe is 4.2–12.3 times as compute-efficient as DeepSeek-V4-Pro-Base at matching the latter's held-out performance. The coding evaluation in this comparison uses MAI's own codebase. The model is still undergoing post-training.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png",
+        "story_s2_m3.png"
+      ]
+    },
+    {
+      "id": "s3",
+      "url": "https://podcasters.spotify.com/pod/show/firstmark/episodes/Jev-The-AI-That-Makes-Decisions--Not-Text---and-Why-It-Changes-Everything-Diogo-Almeida-e3qhl2u",
+      "title": "TypeSafe获8.7亿美元A轮融资",
+      "source": "Blog",
+      "theme": "TypeSafe押注非文本决策模型",
+      "why": "大额融资支持不生成文本的决策模型，把关注点转向单位成本下能完成什么。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/mattturck/status/2110799882952831302",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/mattturck/status/2110799887239365012",
+          "source": "X"
+        },
+        {
+          "url": "https://www.youtube.com/@DataDrivenNYC/videos",
+          "source": "YouTube"
+        }
+      ],
+      "summary_en": "TypeSafe has raised $870 million in Series A funding at a $7.5 billion valuation. Its decision model, Jev, does not generate text; instead, it makes fast, low-cost, calibrated decisions within software. CEO Diogo Almeida introduced RLCD (reinforcement learning for calibrated decisions), saying he focuses less on growth metrics such as user counts and more on intelligence per unit of cost—and on whether developers can build applications they previously abandoned because AI was too expensive.",
+      "media": [
+        "story_s3_m1.png"
+      ]
+    },
+    {
+      "id": "s4",
+      "url": "https://github.com/perplexityai/SPACE?tab=Apache-2.0-1-ov-file",
+      "title": "Perplexity开源SPACE智能体沙箱",
+      "source": "Blog",
+      "theme": "智能体：科研编排与执行隔离",
+      "why": "开源沙箱披露具体隔离设计和逃逸测试结果，为智能体实际执行补上权限控制这一环。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/perplexity_ai/status/2110778478312481167",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/perplexity_ai/status/2110778513871839717",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/denisyarats/status/2110791712813592860",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Perplexity has open-sourced its SPACE agent sandbox platform under the Apache 2.0 license. Each task runs in a separate Firecracker microVM, with credentials and network egress controlled outside the VM. Across 108 escape attempts in which models had root privileges inside the VM, none reached the host. Perplexity also uses SPACE internally for reinforcement learning and evaluation tasks.",
+      "media": [
+        "story_s4_m1.png"
+      ]
+    },
+    {
+      "id": "s5",
+      "url": "https://www.anthropic.com/news/an-update-on-independent-evaluators",
+      "title": "Anthropic向METR开放内部安全评估",
+      "source": "Blog",
+      "theme": "可解释性争论与第三方安全评估",
+      "why": "外部评估者获得接近内部团队的权限，独立发表权及信息删改规则都有具体安排。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/AnthropicAI/status/2110784662071398807",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/CFGeek/status/2110552843736469775",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Anthropic has given six METR staff members access to internal tools and systems approaching the level available to its own risk evaluation team. This embedded evaluation goes beyond model access, allowing evaluators to understand the training process and how safety measures work. METR can publish independent risk analyses, and Anthropic cannot veto publication. It can, however, request redactions of predefined categories of information, such as customer data and model architecture; METR can publicly comment on whether those redactions are justified.",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "kind": "take",
+      "narration": "我认为，今天最有分量的不是榜单第一，而是高分与实际执行能力之间的落差。Muse Spark Open的智力指数位居美国开放权重模型首位，却在得分最高的九个开放模型中四项智能体评测垫底，这让我更看重具体任务表现，而不是综合排名。",
+      "id": 1,
+      "tts_text": "我认为，今天最有分量的不是榜单第一，而是高分与实际执行能力之间的落差。Muse Spark Open的智力指数位居美国开放权重模型首位，却在得分最高的九个开放模型中四项智能体评测垫底，这让我更看重具体任务表现，而不是综合排名。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1080,
+      "start": 0.0,
+      "dur": 20.343,
+      "cues": [
+        {
+          "text": "我认为，今天最有分量的不是榜单第一，",
+          "start": 0.0,
+          "dur": 3.596
+        },
+        {
+          "text": "而是高分与实际执行能力之间的落差。",
+          "start": 3.596,
+          "dur": 3.397
+        },
+        {
+          "text": "Muse Spark Open的智力指数位居美国开放权重模型首位，",
+          "start": 6.993,
+          "dur": 4.706
+        },
+        {
+          "text": "却在得分最高的九个开放模型中四项智能体评测垫底，",
+          "start": 11.699,
+          "dur": 4.61
+        },
+        {
+          "text": "这让我更看重具体任务表现，而不是综合排名。",
+          "start": 16.309,
+          "dur": 4.034
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "Meta开放了新模型权重。值得看的是，综合高分没有换来同样靠前的执行表现。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "开放模型的能力反差",
+      "id": 2,
+      "tts_text": "Meta开放了新模型权重。值得看的是，综合高分没有换来同样靠前的执行表现。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_02.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_02_overlay.png",
+      "start": 20.344,
+      "dur": 6.997,
+      "cues": [
+        {
+          "text": "Meta开放了新模型权重。",
+          "start": 20.344,
+          "dur": 2.247
+        },
+        {
+          "text": "值得看的是，",
+          "start": 22.591,
+          "dur": 1.188
+        },
+        {
+          "text": "综合高分没有换来同样靠前的执行表现。",
+          "start": 23.779,
+          "dur": 3.562
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Meta这次开放的Muse Spark Open，总参数达到8160亿。开放的是模型权重，也就是模型学到的参数。模型规模很大，但参数总量回答的是它有多大，还不是它能把具体工作做得多好。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "Meta这次开放的Muse Spark Open，总参数达到8160亿。开放的是模型权重，也就是模型学到的参数。模型规模很大，但参数总量回答的是它有多大，还不是它能把具体工作做得多好。",
+      "image": "shot_03.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 27.341,
+      "dur": 14.87,
+      "cues": [
+        {
+          "text": "Meta这次开放的Muse Spark Open，",
+          "start": 27.341,
+          "dur": 3.28
+        },
+        {
+          "text": "总参数达到8160亿。",
+          "start": 30.621,
+          "dur": 2.036
+        },
+        {
+          "text": "开放的是模型权重，也就是模型学到的参数。",
+          "start": 32.657,
+          "dur": 2.97
+        },
+        {
+          "text": "模型规模很大，但参数总量回答的是它有多大，",
+          "start": 35.627,
+          "dur": 3.841
+        },
+        {
+          "text": "还不是它能把具体工作做得多好。",
+          "start": 39.468,
+          "dur": 2.743
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "另一个数字是420亿，这是激活参数量。它与8160亿总参数说的不是同一件事：一个描述整体规模，一个描述参与计算的部分。把这两个数字分开，才不会把模型全部参数都当成每次计算的用量。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "420亿",
+      "label": "模型激活参数量",
+      "id": 4,
+      "tts_text": "另一个数字是420亿，这是激活参数量。它与8160亿总参数说的不是同一件事：一个描述整体规模，一个描述参与计算的部分。把这两个数字分开，才不会把模型全部参数都当成每次计算的用量。",
+      "image": "shot_04.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_04_overlay.png",
+      "start": 42.211,
+      "dur": 16.291,
+      "cues": [
+        {
+          "text": "另一个数字是420亿，这是激活参数量。",
+          "start": 42.211,
+          "dur": 3.904
+        },
+        {
+          "text": "它与8160亿总参数说的不是同一件事：",
+          "start": 46.116,
+          "dur": 3.163
+        },
+        {
+          "text": "一个描述整体规模，一个描述参与计算的部分。",
+          "start": 49.279,
+          "dur": 3.907
+        },
+        {
+          "text": "把这两个数字分开，",
+          "start": 53.185,
+          "dur": 1.595
+        },
+        {
+          "text": "才不会把模型全部参数都当成每次计算的用量。",
+          "start": 54.78,
+          "dur": 3.722
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这款模型还支持百万token上下文。你可以把上下文理解成模型一次能放在手边的材料。这个规格关乎能容纳多少输入；而接到材料之后，能否正确规划、调用工具和完成任务，仍是另一种能力。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "这款模型还支持百万token上下文。你可以把上下文理解成模型一次能放在手边的材料。这个规格关乎能容纳多少输入；而接到材料之后，能否正确规划、调用工具和完成任务，仍是另一种能力。",
+      "image": "shot_05.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 58.502,
+      "dur": 15.523,
+      "cues": [
+        {
+          "text": "这款模型还支持百万token上下文。",
+          "start": 58.502,
+          "dur": 2.518
+        },
+        {
+          "text": "你可以把上下文理解成模型一次能放在手边的材料。",
+          "start": 61.021,
+          "dur": 3.523
+        },
+        {
+          "text": "这个规格关乎能容纳多少输入；",
+          "start": 64.543,
+          "dur": 2.967
+        },
+        {
+          "text": "而接到材料之后，能否正确规划、",
+          "start": 67.511,
+          "dur": 2.961
+        },
+        {
+          "text": "调用工具和完成任务，仍是另一种能力。",
+          "start": 70.472,
+          "dur": 3.553
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "Artificial Analysis给出的智力指数得分是39。它对应美国开放权重模型首位，但在得分最高的9个开放模型中，4项智能体评测却排在最后。我在意的落差就在这里：综合分数和执行任务的排序并不一致。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "39",
+      "label": "Artificial Analysis智力指数得分",
+      "id": 6,
+      "tts_text": "Artificial Analysis给出的智力指数得分是39。它对应美国开放权重模型首位，但在得分最高的9个开放模型中，4项智能体评测却排在最后。我在意的落差就在这里：综合分数和执行任务的排序并不一致。",
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_06_overlay.png",
+      "start": 74.025,
+      "dur": 17.522,
+      "cues": [
+        {
+          "text": "Artificial Analysis给出的智力指数得分是39。",
+          "start": 74.025,
+          "dur": 3.785
+        },
+        {
+          "text": "它对应美国开放权重模型首位，",
+          "start": 77.809,
+          "dur": 3.034
+        },
+        {
+          "text": "但在得分最高的9个开放模型中，",
+          "start": 80.843,
+          "dur": 3.142
+        },
+        {
+          "text": "4项智能体评测却排在最后。",
+          "start": 83.984,
+          "dur": 2.709
+        },
+        {
+          "text": "我在意的落差就在这里：",
+          "start": 86.693,
+          "dur": 1.907
+        },
+        {
+          "text": "综合分数和执行任务的排序并不一致。",
+          "start": 88.6,
+          "dur": 2.947
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "商业使用还有一道具体门槛：年收入超过2000万美元的模型即服务企业，需要另签协议。模型即服务，就是把模型能力作为服务提供出去。这里的条件同时涉及企业类型和收入，不是开放权重就没有后续授权要求。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 7,
+      "tts_text": "商业使用还有一道具体门槛：年收入超过2000万美元的模型即服务企业，需要另签协议。模型即服务，就是把模型能力作为服务提供出去。这里的条件同时涉及企业类型和收入，不是开放权重就没有后续授权要求。",
+      "image": "shot_07.png",
+      "image_kind": "tweet",
+      "image_h": 1080,
+      "host": "x.com",
+      "start": 91.547,
+      "dur": 16.891,
+      "cues": [
+        {
+          "text": "商业使用还有一道具体门槛：",
+          "start": 91.547,
+          "dur": 2.347
+        },
+        {
+          "text": "年收入超过2000万美元的模型即服务企业，",
+          "start": 93.894,
+          "dur": 3.43
+        },
+        {
+          "text": "需要另签协议。",
+          "start": 97.323,
+          "dur": 1.264
+        },
+        {
+          "text": "模型即服务，就是把模型能力作为服务提供出去。",
+          "start": 98.587,
+          "dur": 3.715
+        },
+        {
+          "text": "这里的条件同时涉及企业类型和收入，",
+          "start": 102.302,
+          "dur": 3.161
+        },
+        {
+          "text": "不是开放权重就没有后续授权要求。",
+          "start": 105.463,
+          "dur": 2.975
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "许可证还要求署名。这是除了收入门槛之外的另一项使用条件。于是，这次发布需要分别理解3件事：权重能否获得，具体任务表现如何，商业使用需要履行什么义务。综合排名只回答了其中的一部分。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "许可证要求署名，年收入超过2000万美元的模型即服务企业须另签协议。",
+      "id": 8,
+      "tts_text": "许可证还要求署名。这是除了收入门槛之外的另一项使用条件。于是，这次发布需要分别理解3件事：权重能否获得，具体任务表现如何，商业使用需要履行什么义务。综合排名只回答了其中的一部分。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_08_overlay.png",
+      "start": 108.438,
+      "dur": 14.367,
+      "cues": [
+        {
+          "text": "许可证还要求署名。",
+          "start": 108.438,
+          "dur": 1.411
+        },
+        {
+          "text": "这是除了收入门槛之外的另一项使用条件。",
+          "start": 109.848,
+          "dur": 2.92
+        },
+        {
+          "text": "于是，这次发布需要分别理解3件事：",
+          "start": 112.768,
+          "dur": 2.946
+        },
+        {
+          "text": "权重能否获得，具体任务表现如何，",
+          "start": 115.714,
+          "dur": 2.857
+        },
+        {
+          "text": "商业使用需要履行什么义务。",
+          "start": 118.572,
+          "dur": 2.321
+        },
+        {
+          "text": "综合排名只回答了其中的一部分。",
+          "start": 120.893,
+          "dur": 1.912
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "微软完成了新基础模型的预训练。效率倍数很醒目，比较方法更值得细读。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "微软训练效率估算",
+      "id": 9,
+      "tts_text": "微软完成了新基础模型的预训练。效率倍数很醒目，比较方法更值得细读。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_09_overlay.png",
+      "start": 122.805,
+      "dur": 6.134,
+      "cues": [
+        {
+          "text": "微软完成了新基础模型的预训练。",
+          "start": 122.805,
+          "dur": 2.707
+        },
+        {
+          "text": "效率倍数很醒目，比较方法更值得细读。",
+          "start": 125.513,
+          "dur": 3.426
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "微软官方博客披露，MAI-Base-2已经完成预训练，采用混合专家结构，也就是MoE。可以把它理解成由不同专家分工处理输入。这里公布的是基础模型训练进展，后面还要区分整体规模与实际激活的参数。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 10,
+      "tts_text": "微软官方博客披露，M A I-Base-2已经完成预训练，采用混合专家结构，也就是MoE。可以把它理解成由不同专家分工处理输入。这里公布的是基础模型训练进展，后面还要区分整体规模与实际激活的参数。",
+      "image": "shot_10.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "microsoft.ai",
+      "evidence": {
+        "quote": "We’ve recently completed pre-training our new state-of-the-art model, MAI-Base-2, an MoE foundation model with 80 billion active and 2.8 trillion total parameters.",
+        "score": 23.95,
+        "lines": [
+          {
+            "x": 1266.4,
+            "y": 683.6,
+            "width": 72.8,
+            "height": 33
+          },
+          {
+            "x": 544,
+            "y": 713.6,
+            "width": 821.3,
+            "height": 33
+          },
+          {
+            "x": 544,
+            "y": 743.6,
+            "width": 806.3,
+            "height": 33
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 544,
+          "y": 683.6,
+          "width": 821.3,
+          "height": 93.0
+        }
+      },
+      "start": 128.939,
+      "dur": 16.971,
+      "cues": [
+        {
+          "text": "微软官方博客披露，MAI-Base-2已经完成预训练，",
+          "start": 128.939,
+          "dur": 4.266
+        },
+        {
+          "text": "采用混合专家结构，也就是MoE。",
+          "start": 133.205,
+          "dur": 2.945
+        },
+        {
+          "text": "可以把它理解成由不同专家分工处理输入。",
+          "start": 136.15,
+          "dur": 3.573
+        },
+        {
+          "text": "这里公布的是基础模型训练进展，",
+          "start": 139.723,
+          "dur": 2.73
+        },
+        {
+          "text": "后面还要区分整体规模与实际激活的参数。",
+          "start": 142.453,
+          "dur": 3.457
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "这款模型的总参数是2.8万亿。这个数字描述模型整体规模，并不是每次处理输入都动用的参数数量。微软把它放在基础模型预训练的讨论里，关注的是训练配方怎样把计算投入转成模型能力。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "2.8万亿",
+      "label": "MAI-Base-2总参数量",
+      "id": 11,
+      "tts_text": "这款模型的总参数是2.8万亿。这个数字描述模型整体规模，并不是每次处理输入都动用的参数数量。微软把它放在基础模型预训练的讨论里，关注的是训练配方怎样把计算投入转成模型能力。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_11_overlay.png",
+      "start": 145.91,
+      "dur": 14.956,
+      "cues": [
+        {
+          "text": "这款模型的总参数是2.8万亿。",
+          "start": 145.91,
+          "dur": 2.718
+        },
+        {
+          "text": "这个数字描述模型整体规模，",
+          "start": 148.628,
+          "dur": 2.319
+        },
+        {
+          "text": "并不是每次处理输入都动用的参数数量。",
+          "start": 150.947,
+          "dur": 3.21
+        },
+        {
+          "text": "微软把它放在基础模型预训练的讨论里，",
+          "start": 154.158,
+          "dur": 3.019
+        },
+        {
+          "text": "关注的是训练配方怎样把计算投入转成模型能力。",
+          "start": 157.177,
+          "dur": 3.689
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "与总参数对应，微软披露的激活参数是800亿。两组数字一起看，才有这款混合专家模型的基本轮廓。这里也出现了和Meta类似的区别：模型拥有多少参数，与处理输入时激活多少参数，需要分别描述。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 12,
+      "tts_text": "与总参数对应，微软披露的激活参数是800亿。两组数字一起看，才有这款混合专家模型的基本轮廓。这里也出现了和Meta类似的区别：模型拥有多少参数，与处理输入时激活多少参数，需要分别描述。",
+      "image": "shot_12.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "microsoft.ai",
+      "start": 160.866,
+      "dur": 17.455,
+      "cues": [
+        {
+          "text": "与总参数对应，微软披露的激活参数是800亿。",
+          "start": 160.866,
+          "dur": 4.301
+        },
+        {
+          "text": "两组数字一起看，",
+          "start": 165.167,
+          "dur": 1.572
+        },
+        {
+          "text": "才有这款混合专家模型的基本轮廓。",
+          "start": 166.739,
+          "dur": 3.145
+        },
+        {
+          "text": "这里也出现了和Meta类似的区别：",
+          "start": 169.884,
+          "dur": 2.876
+        },
+        {
+          "text": "模型拥有多少参数，与处理输入时激活多少参数，",
+          "start": 172.76,
+          "dur": 4.219
+        },
+        {
+          "text": "需要分别描述。",
+          "start": 176.979,
+          "dur": 1.342
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "微软按缩放规律估算，达到DeepSeek-V4-Pro-Base同等留出集表现，算力效率是后者的4.2到12.3倍。缩放规律像一条投入与表现的趋势线；这里比较的是训练配方的估算效率，不是软件运行速度。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上两束白光沿不同路径汇向同一亮点，少量银色高光",
+      "story": "s2",
+      "number": "4.2—12.3倍",
+      "label": "同等留出集表现的估算算力效率",
+      "id": 13,
+      "tts_text": "微软按缩放规律估算，达到DeepSeek-V4-Pro-Base同等留出集表现，算力效率是后者的4.2到12.3倍。缩放规律像一条投入与表现的趋势线；这里比较的是训练配方的估算效率，不是软件运行速度。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_13_overlay.png",
+      "start": 178.321,
+      "dur": 17.807,
+      "cues": [
+        {
+          "text": "微软按缩放规律估算，",
+          "start": 178.321,
+          "dur": 2.29
+        },
+        {
+          "text": "达到DeepSeek-V4-Pro-Base同等留出集表现，",
+          "start": 180.611,
+          "dur": 4.237
+        },
+        {
+          "text": "算力效率是后者的4.2到12.3倍。",
+          "start": 184.848,
+          "dur": 3.092
+        },
+        {
+          "text": "缩放规律像一条投入与表现的趋势线；",
+          "start": 187.941,
+          "dur": 3.603
+        },
+        {
+          "text": "这里比较的是训练配方的估算效率，",
+          "start": 191.544,
+          "dur": 2.934
+        },
+        {
+          "text": "不是软件运行速度。",
+          "start": 194.478,
+          "dur": 1.65
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这项比较还有一个关键细节：代码评测使用微软人工智能团队自己的代码库。测试材料是什么，会影响我们怎样理解结果。效率倍数必须和同等留出集表现、自有代码库这些具体条件放在一起读，才保留原本含义。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 14,
+      "tts_text": "这项比较还有一个关键细节：代码评测使用微软人工智能团队自己的代码库。测试材料是什么，会影响我们怎样理解结果。效率倍数必须和同等留出集表现、自有代码库这些具体条件放在一起读，才保留原本含义。",
+      "image": "shot_14.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "microsoft.ai",
+      "start": 196.128,
+      "dur": 16.491,
+      "cues": [
+        {
+          "text": "这项比较还有一个关键细节：",
+          "start": 196.128,
+          "dur": 2.027
+        },
+        {
+          "text": "代码评测使用微软人工智能团队自己的代码库。",
+          "start": 198.155,
+          "dur": 3.275
+        },
+        {
+          "text": "测试材料是什么，会影响我们怎样理解结果。",
+          "start": 201.43,
+          "dur": 3.19
+        },
+        {
+          "text": "效率倍数必须和同等留出集表现、",
+          "start": 204.62,
+          "dur": 3.0
+        },
+        {
+          "text": "自有代码库这些具体条件放在一起读，",
+          "start": 207.62,
+          "dur": 3.4
+        },
+        {
+          "text": "才保留原本含义。",
+          "start": 211.019,
+          "dur": 1.6
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "模型目前仍在后训练，也就是预训练之后继续调整能力的阶段。我接下来关注的是，这一步完成后的评测结果，怎样对应现在的效率估算。今天披露的重点是训练进展，最终任务表现还要由后续结果来回答。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "模型目前仍在后训练。",
+      "id": 15,
+      "tts_text": "模型目前仍在后训练，也就是预训练之后继续调整能力的阶段。我接下来关注的是，这一步完成后的评测结果，怎样对应现在的效率估算。今天披露的重点是训练进展，最终任务表现还要由后续结果来回答。",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_15_overlay.png",
+      "start": 212.619,
+      "dur": 15.132,
+      "cues": [
+        {
+          "text": "模型目前仍在后训练，",
+          "start": 212.619,
+          "dur": 1.594
+        },
+        {
+          "text": "也就是预训练之后继续调整能力的阶段。",
+          "start": 214.213,
+          "dur": 2.869
+        },
+        {
+          "text": "我接下来关注的是，这一步完成后的评测结果，",
+          "start": 217.082,
+          "dur": 3.781
+        },
+        {
+          "text": "怎样对应现在的效率估算。",
+          "start": 220.863,
+          "dur": 2.16
+        },
+        {
+          "text": "今天披露的重点是训练进展，",
+          "start": 223.023,
+          "dur": 2.049
+        },
+        {
+          "text": "最终任务表现还要由后续结果来回答。",
+          "start": 225.072,
+          "dur": 2.679
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "TypeSafe为决策模型拿到新融资。它要卖的不是更会说话，而是更便宜地做决定。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "不生成文本的模型",
+      "id": 16,
+      "tts_text": "TypeSafe为决策模型拿到新融资。它要卖的不是更会说话，而是更便宜地做决定。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_16_overlay.png",
+      "start": 227.751,
+      "dur": 6.142,
+      "cues": [
+        {
+          "text": "TypeSafe为决策模型拿到新融资。",
+          "start": 227.751,
+          "dur": 2.486
+        },
+        {
+          "text": "它要卖的不是更会说话，而是更便宜地做决定。",
+          "start": 230.237,
+          "dur": 3.656
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这期播客介绍，TypeSafe以75亿美元估值完成A轮融资。公司把产品方向放在决策模型上，而不是继续围绕生成文本展开。融资对应的是一家公司的估值；理解它的业务，还得往下看模型具体做什么。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 17,
+      "tts_text": "这期播客介绍，TypeSafe以75亿美元估值完成A轮融资。公司把产品方向放在决策模型上，而不是继续围绕生成文本展开。融资对应的是一家公司的估值；理解它的业务，还得往下看模型具体做什么。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "podcasters.spotify.com",
+      "start": 233.893,
+      "dur": 14.54,
+      "cues": [
+        {
+          "text": "这期播客介绍，",
+          "start": 233.893,
+          "dur": 1.31
+        },
+        {
+          "text": "TypeSafe以75亿美元估值完成A轮融资。",
+          "start": 235.203,
+          "dur": 3.274
+        },
+        {
+          "text": "公司把产品方向放在决策模型上，",
+          "start": 238.477,
+          "dur": 2.647
+        },
+        {
+          "text": "而不是继续围绕生成文本展开。",
+          "start": 241.124,
+          "dur": 2.47
+        },
+        {
+          "text": "融资对应的是一家公司的估值；",
+          "start": 243.594,
+          "dur": 1.92
+        },
+        {
+          "text": "理解它的业务，还得往下看模型具体做什么。",
+          "start": 245.514,
+          "dur": 2.919
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "本轮实际融资金额是8.7亿美元，和75亿美元估值要分开。前者是这轮筹集的资金，后者是公司的估值。如此大的一笔A轮融资，所支持的产品方向却不是多写一些内容，而是在软件里完成决策。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "8.7亿美元",
+      "label": "TypeSafe本轮融资金额",
+      "id": 18,
+      "tts_text": "本轮实际融资金额是8.7亿美元，和75亿美元估值要分开。前者是这轮筹集的资金，后者是公司的估值。如此大的一笔A轮融资，所支持的产品方向却不是多写一些内容，而是在软件里完成决策。",
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_18_overlay.png",
+      "start": 248.433,
+      "dur": 17.089,
+      "cues": [
+        {
+          "text": "本轮实际融资金额是8.7亿美元，",
+          "start": 248.433,
+          "dur": 3.204
+        },
+        {
+          "text": "和75亿美元估值要分开。",
+          "start": 251.637,
+          "dur": 2.518
+        },
+        {
+          "text": "前者是这轮筹集的资金，后者是公司的估值。",
+          "start": 254.154,
+          "dur": 3.936
+        },
+        {
+          "text": "如此大的一笔A轮融资，",
+          "start": 258.09,
+          "dur": 1.976
+        },
+        {
+          "text": "所支持的产品方向却不是多写一些内容，",
+          "start": 260.066,
+          "dur": 3.387
+        },
+        {
+          "text": "而是在软件里完成决策。",
+          "start": 263.452,
+          "dur": 2.07
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "TypeSafe把这款模型叫作Jev，它不生成文本，而是在软件内做决定。区别很直接：产品交付的不是一段可以阅读的回答，而是决策本身。这也让评价重点从表达是否顺畅，转到了决定做得怎样。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 19,
+      "tts_text": "TypeSafe把这款模型叫作Jev，它不生成文本，而是在软件内做决定。区别很直接：产品交付的不是一段可以阅读的回答，而是决策本身。这也让评价重点从表达是否顺畅，转到了决定做得怎样。",
+      "image": "shot_19.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "podcasters.spotify.com",
+      "evidence": {
+        "quote": "Jev: The AI That Makes Decisions, Not Text - and Why It Changes Everything (Diogo Almeida)",
+        "score": 9.81,
+        "lines": [
+          {
+            "x": 679,
+            "y": 923,
+            "width": 487,
+            "height": 26
+          },
+          {
+            "x": 679,
+            "y": 945,
+            "width": 218,
+            "height": 26
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 679,
+          "y": 923,
+          "width": 487,
+          "height": 48
+        }
+      },
+      "start": 265.522,
+      "dur": 15.17,
+      "cues": [
+        {
+          "text": "TypeSafe把这款模型叫作Jev，它不生成文本，",
+          "start": 265.522,
+          "dur": 3.572
+        },
+        {
+          "text": "而是在软件内做决定。",
+          "start": 269.094,
+          "dur": 1.742
+        },
+        {
+          "text": "区别很直接：",
+          "start": 270.836,
+          "dur": 1.064
+        },
+        {
+          "text": "产品交付的不是一段可以阅读的回答，",
+          "start": 271.9,
+          "dur": 3.015
+        },
+        {
+          "text": "而是决策本身。",
+          "start": 274.915,
+          "dur": 1.242
+        },
+        {
+          "text": "这也让评价重点从表达是否顺畅，",
+          "start": 276.157,
+          "dur": 2.721
+        },
+        {
+          "text": "转到了决定做得怎样。",
+          "start": 278.878,
+          "dur": 1.814
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "Jev强调的另外3个特征，是快速、低成本和经过校准。校准可以理解为，让表达出的把握与实际可靠程度相匹配。这样一来，速度、花费和决策可靠性需要一起考虑，不能只追求更快给出一个选择。",
+      "broll": "概念画面",
+      "visual_prompt": "黑白几何节点逐级分流，一条细小高光路径稳定亮起，无文字",
+      "story": "s3",
+      "quote": "而是在软件内做快速、低成本、经过校准的决策。",
+      "id": 20,
+      "tts_text": "Jev强调的另外3个特征，是快速、低成本和经过校准。校准可以理解为，让表达出的把握与实际可靠程度相匹配。这样一来，速度、花费和决策可靠性需要一起考虑，不能只追求更快给出一个选择。",
+      "image": "shot_20.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_20_overlay.png",
+      "start": 280.692,
+      "dur": 17.89,
+      "cues": [
+        {
+          "text": "Jev强调的另外3个特征，是快速、",
+          "start": 280.692,
+          "dur": 3.026
+        },
+        {
+          "text": "低成本和经过校准。",
+          "start": 283.718,
+          "dur": 1.816
+        },
+        {
+          "text": "校准可以理解为，",
+          "start": 285.534,
+          "dur": 1.757
+        },
+        {
+          "text": "让表达出的把握与实际可靠程度相匹配。",
+          "start": 287.291,
+          "dur": 3.953
+        },
+        {
+          "text": "这样一来，速度、",
+          "start": 291.244,
+          "dur": 1.587
+        },
+        {
+          "text": "花费和决策可靠性需要一起考虑，",
+          "start": 292.831,
+          "dur": 2.975
+        },
+        {
+          "text": "不能只追求更快给出一个选择。",
+          "start": 295.805,
+          "dur": 2.777
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "首席执行官Diogo Almeida还介绍了校准决策强化学习，简称RLCD。这是他解释Jev时提出的方法名称。产品目标与训练方法在这里连起来了：他们关注的不是让回答更长，而是让模型在软件里作出经过校准的决定。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 21,
+      "tts_text": "首席执行官Diogo Almeida还介绍了校准决策强化学习，简称R L C D。这是他解释Jev时提出的方法名称。产品目标与训练方法在这里连起来了：他们关注的不是让回答更长，而是让模型在软件里作出经过校准的决定。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "podcasters.spotify.com",
+      "evidence": {
+        "quote": "Jev: The AI That Makes Decisions, Not Text - an…",
+        "score": 7.5,
+        "lines": [
+          {
+            "x": 727,
+            "y": 729,
+            "width": 525,
+            "height": 33
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 727,
+          "y": 729,
+          "width": 525,
+          "height": 33
+        }
+      },
+      "start": 298.581,
+      "dur": 17.297,
+      "cues": [
+        {
+          "text": "首席执行官Diogo Almeida还介绍了校准决策强化学习，",
+          "start": 298.581,
+          "dur": 5.124
+        },
+        {
+          "text": "简称RLCD。",
+          "start": 303.705,
+          "dur": 1.068
+        },
+        {
+          "text": "这是他解释Jev时提出的方法名称。",
+          "start": 304.773,
+          "dur": 2.693
+        },
+        {
+          "text": "产品目标与训练方法在这里连起来了：",
+          "start": 307.467,
+          "dur": 2.918
+        },
+        {
+          "text": "他们关注的不是让回答更长，",
+          "start": 310.385,
+          "dur": 2.231
+        },
+        {
+          "text": "而是让模型在软件里作出经过校准的决定。",
+          "start": 312.617,
+          "dur": 3.261
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "Almeida明确把单位成本下的智能，放在用户量等增长数据之前。他还关注那些过去因为人工智能太贵而放弃的应用。我觉得这让商业目标变得具体：不是只问模型更聪明没有，还要问同样的成本能完成什么。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "他更关注单位成本下的智能，以及开发者能否做出过去因AI太贵而放弃的应用。",
+      "id": 22,
+      "tts_text": "Almeida明确把单位成本下的智能，放在用户量等增长数据之前。他还关注那些过去因为人工智能太贵而放弃的应用。我觉得这让商业目标变得具体：不是只问模型更聪明没有，还要问同样的成本能完成什么。",
+      "image": "shot_22.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_22_overlay.png",
+      "start": 315.878,
+      "dur": 15.049,
+      "cues": [
+        {
+          "text": "Almeida明确把单位成本下的智能，",
+          "start": 315.878,
+          "dur": 2.962
+        },
+        {
+          "text": "放在用户量等增长数据之前。",
+          "start": 318.84,
+          "dur": 2.485
+        },
+        {
+          "text": "他还关注那些过去因为人工智能太贵而放弃的应用。",
+          "start": 321.325,
+          "dur": 3.496
+        },
+        {
+          "text": "我觉得这让商业目标变得具体：",
+          "start": 324.82,
+          "dur": 2.137
+        },
+        {
+          "text": "不是只问模型更聪明没有，",
+          "start": 326.957,
+          "dur": 1.832
+        },
+        {
+          "text": "还要问同样的成本能完成什么。",
+          "start": 328.79,
+          "dur": 2.137
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "Perplexity开源了智能体沙箱。模型可以执行任务之后，权限放在哪里就变得重要。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "智能体的执行隔离",
+      "id": 23,
+      "tts_text": "Perplexity开源了智能体沙箱。模型可以执行任务之后，权限放在哪里就变得重要。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_23_overlay.png",
+      "start": 330.928,
+      "dur": 6.108,
+      "cues": [
+        {
+          "text": "Perplexity开源了智能体沙箱。",
+          "start": 330.928,
+          "dur": 2.392
+        },
+        {
+          "text": "模型可以执行任务之后，",
+          "start": 333.32,
+          "dur": 1.777
+        },
+        {
+          "text": "权限放在哪里就变得重要。",
+          "start": 335.097,
+          "dur": 1.939
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Perplexity在代码仓库开源了SPACE，采用Apache 2.0许可证。它是智能体沙箱平台，沙箱可以理解成给执行过程划出的独立空间。这里关注的不是模型会不会回答，而是任务真正运行时，活动范围怎样被约束。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 24,
+      "tts_text": "Perplexity在代码仓库开源了S P A C E，采用Apache 2.0许可证。它是智能体沙箱平台，沙箱可以理解成给执行过程划出的独立空间。这里关注的不是模型会不会回答，而是任务真正运行时，活动范围怎样被约束。",
+      "image": "shot_24.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "github.com",
+      "start": 337.036,
+      "dur": 17.696,
+      "cues": [
+        {
+          "text": "Perplexity在代码仓库开源了SPACE，",
+          "start": 337.036,
+          "dur": 3.385
+        },
+        {
+          "text": "采用Apache 2.0许可证。",
+          "start": 340.421,
+          "dur": 2.051
+        },
+        {
+          "text": "它是智能体沙箱平台，",
+          "start": 342.472,
+          "dur": 1.884
+        },
+        {
+          "text": "沙箱可以理解成给执行过程划出的独立空间。",
+          "start": 344.356,
+          "dur": 3.767
+        },
+        {
+          "text": "这里关注的不是模型会不会回答，",
+          "start": 348.123,
+          "dur": 2.832
+        },
+        {
+          "text": "而是任务真正运行时，活动范围怎样被约束。",
+          "start": 350.955,
+          "dur": 3.777
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "仓库披露了108次模型逃逸尝试。所谓逃逸，就是试着越出任务所在的隔离环境。这个数字对应的是对隔离机制的测试次数，所检验的问题很明确：执行任务的模型，能否突破为它设置的运行边界。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "108次",
+      "label": "模型逃逸尝试次数",
+      "id": 25,
+      "tts_text": "仓库披露了108次模型逃逸尝试。所谓逃逸，就是试着越出任务所在的隔离环境。这个数字对应的是对隔离机制的测试次数，所检验的问题很明确：执行任务的模型，能否突破为它设置的运行边界。",
+      "image": "shot_25.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_25_overlay.png",
+      "start": 354.732,
+      "dur": 16.156,
+      "cues": [
+        {
+          "text": "仓库披露了108次模型逃逸尝试。",
+          "start": 354.732,
+          "dur": 3.167
+        },
+        {
+          "text": "所谓逃逸，就是试着越出任务所在的隔离环境。",
+          "start": 357.899,
+          "dur": 3.571
+        },
+        {
+          "text": "这个数字对应的是对隔离机制的测试次数，",
+          "start": 361.471,
+          "dur": 3.508
+        },
+        {
+          "text": "所检验的问题很明确：执行任务的模型，",
+          "start": 364.979,
+          "dur": 3.324
+        },
+        {
+          "text": "能否突破为它设置的运行边界。",
+          "start": 368.303,
+          "dur": 2.585
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "具体做法是，每个任务都在独立的Firecracker微虚拟机里运行。不是把所有任务直接放在同一个执行空间，而是按任务安排独立环境。这个设计把隔离落实到任务这一层，也是理解逃逸测试时的重要背景。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 26,
+      "tts_text": "具体做法是，每个任务都在独立的Firecracker微虚拟机里运行。不是把所有任务直接放在同一个执行空间，而是按任务安排独立环境。这个设计把隔离落实到任务这一层，也是理解逃逸测试时的重要背景。",
+      "image": "shot_26.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "github.com",
+      "start": 370.887,
+      "dur": 14.66,
+      "cues": [
+        {
+          "text": "具体做法是，",
+          "start": 370.887,
+          "dur": 0.979
+        },
+        {
+          "text": "每个任务都在独立的Firecracker微虚拟机里运行。",
+          "start": 371.866,
+          "dur": 3.673
+        },
+        {
+          "text": "不是把所有任务直接放在同一个执行空间，",
+          "start": 375.539,
+          "dur": 3.153
+        },
+        {
+          "text": "而是按任务安排独立环境。",
+          "start": 378.692,
+          "dur": 1.991
+        },
+        {
+          "text": "这个设计把隔离落实到任务这一层，",
+          "start": 380.683,
+          "dur": 2.51
+        },
+        {
+          "text": "也是理解逃逸测试时的重要背景。",
+          "start": 383.193,
+          "dur": 2.354
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "测试中，模型在虚拟机内拥有管理员级别的root权限，108次尝试都没有触达宿主机，也就是承载这些虚拟机的主机。这个结果说的是，在给出较高内部权限后，模型仍没有越过虚拟机与宿主机之间的边界。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "模型在虚拟机内拥有root权限的108次逃逸尝试，均未触达宿主机。",
+      "id": 27,
+      "tts_text": "测试中，模型在虚拟机内拥有管理员级别的root权限，108次尝试都没有触达宿主机，也就是承载这些虚拟机的主机。这个结果说的是，在给出较高内部权限后，模型仍没有越过虚拟机与宿主机之间的边界。",
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_27_overlay.png",
+      "start": 385.547,
+      "dur": 16.831,
+      "cues": [
+        {
+          "text": "测试中，",
+          "start": 385.547,
+          "dur": 0.738
+        },
+        {
+          "text": "模型在虚拟机内拥有管理员级别的root权限，",
+          "start": 386.285,
+          "dur": 3.69
+        },
+        {
+          "text": "108次尝试都没有触达宿主机，",
+          "start": 389.976,
+          "dur": 2.491
+        },
+        {
+          "text": "也就是承载这些虚拟机的主机。",
+          "start": 392.467,
+          "dur": 2.583
+        },
+        {
+          "text": "这个结果说的是，在给出较高内部权限后，",
+          "start": 395.05,
+          "dur": 3.57
+        },
+        {
+          "text": "模型仍没有越过虚拟机与宿主机之间的边界。",
+          "start": 398.62,
+          "dur": 3.758
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "SPACE还把凭据和网络出口放在虚拟机外部控制。凭据就是访问服务需要的身份信息。这意味着，模型在内部拥有较高权限，与它能拿到哪些身份、通过网络连接哪里，是分开安排的，不由内部权限一并决定。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底透明方盒内白色光点移动，盒外两道银色闸门控制光线",
+      "story": "s4",
+      "id": 28,
+      "tts_text": "S P A C E还把凭据和网络出口放在虚拟机外部控制。凭据就是访问服务需要的身份信息。这意味着，模型在内部拥有较高权限，与它能拿到哪些身份、通过网络连接哪里，是分开安排的，不由内部权限一并决定。",
+      "image": "shot_28.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "github.com",
+      "start": 402.378,
+      "dur": 18.352,
+      "cues": [
+        {
+          "text": "SPACE还把凭据和网络出口放在虚拟机外部控制。",
+          "start": 402.378,
+          "dur": 4.731
+        },
+        {
+          "text": "凭据就是访问服务需要的身份信息。",
+          "start": 407.109,
+          "dur": 2.769
+        },
+        {
+          "text": "这意味着，模型在内部拥有较高权限，",
+          "start": 409.878,
+          "dur": 3.416
+        },
+        {
+          "text": "与它能拿到哪些身份、通过网络连接哪里，",
+          "start": 413.294,
+          "dur": 3.818
+        },
+        {
+          "text": "是分开安排的，不由内部权限一并决定。",
+          "start": 417.113,
+          "dur": 3.617
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "SPACE也已经用于Perplexity内部的强化学习和评估任务。它的用途不只在展示隔离测试，还进入了内部工作流程。和前面的模型能力放在一起看，自主执行至少涉及两件不同的事：能把工作做好，也要把执行权限管好。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "SPACE也用于Perplexity内部的强化学习和评估任务。",
+      "id": 29,
+      "tts_text": "S P A C E也已经用于Perplexity内部的强化学习和评估任务。它的用途不只在展示隔离测试，还进入了内部工作流程。和前面的模型能力放在一起看，自主执行至少涉及两件不同的事：能把工作做好，也要把执行权限管好。",
+      "image": "shot_29.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_29_overlay.png",
+      "start": 420.729,
+      "dur": 18.419,
+      "cues": [
+        {
+          "text": "SPACE也已经用于Perplexity内部的强化学习和评估任务。",
+          "start": 420.729,
+          "dur": 5.542
+        },
+        {
+          "text": "它的用途不只在展示隔离测试，",
+          "start": 426.271,
+          "dur": 2.538
+        },
+        {
+          "text": "还进入了内部工作流程。",
+          "start": 428.809,
+          "dur": 1.994
+        },
+        {
+          "text": "和前面的模型能力放在一起看，",
+          "start": 430.802,
+          "dur": 2.54
+        },
+        {
+          "text": "自主执行至少涉及两件不同的事：能把工作做好，",
+          "start": 433.342,
+          "dur": 3.992
+        },
+        {
+          "text": "也要把执行权限管好。",
+          "start": 437.334,
+          "dur": 1.814
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "narration": "Anthropic扩大了外部评估权限。评估者开始接触内部过程，而不只是拿到模型。",
+      "broll": "保留",
+      "story": "s5",
+      "label": "外部评估走进内部",
+      "id": 30,
+      "tts_text": "Anthropic扩大了外部评估权限。评估者开始接触内部过程，而不只是拿到模型。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_30.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_30_overlay.png",
+      "start": 439.148,
+      "dur": 7.668,
+      "cues": [
+        {
+          "text": "Anthropic扩大了外部评估权限。",
+          "start": 439.148,
+          "dur": 3.529
+        },
+        {
+          "text": "评估者开始接触内部过程，而不只是拿到模型。",
+          "start": 442.677,
+          "dur": 4.139
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic官方公告说，外部评估机构METR获得了内部工具和系统权限，访问水平接近自家的风险评估团队。这个变化不只是多提供一个模型入口，而是让外部评估者接触内部团队工作时使用的工具与系统。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 31,
+      "tts_text": "Anthropic官方公告说，外部评估机构M E T R获得了内部工具和系统权限，访问水平接近自家的风险评估团队。这个变化不只是多提供一个模型入口，而是让外部评估者接触内部团队工作时使用的工具与系统。",
+      "image": "shot_31.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "anthropic.com",
+      "evidence": {
+        "quote": "(Anthropic ultimately decides what information does and does not fall into these categories, although METR reserves the right to make certain statements about the level of access and information it received.)2",
+        "score": 11.45,
+        "lines": [
+          {
+            "x": 634,
+            "y": 2702.6,
+            "width": 618,
+            "height": 25
+          },
+          {
+            "x": 634,
+            "y": 2728.9,
+            "width": 568,
+            "height": 25
+          },
+          {
+            "x": 634,
+            "y": 2752.3,
+            "width": 551.2,
+            "height": 28.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 634,
+          "y": 2702.6,
+          "width": 618,
+          "height": 78.4
+        }
+      },
+      "start": 446.816,
+      "dur": 18.83,
+      "cues": [
+        {
+          "text": "Anthropic官方公告说，",
+          "start": 446.816,
+          "dur": 2.362
+        },
+        {
+          "text": "外部评估机构METR获得了内部工具和系统权限，",
+          "start": 449.178,
+          "dur": 4.725
+        },
+        {
+          "text": "访问水平接近自家的风险评估团队。",
+          "start": 453.903,
+          "dur": 3.6
+        },
+        {
+          "text": "这个变化不只是多提供一个模型入口，",
+          "start": 457.503,
+          "dur": 3.219
+        },
+        {
+          "text": "而是让外部评估者接触内部团队工作时使用的工具与系统。",
+          "start": 460.722,
+          "dur": 4.924
+        }
+      ]
+    },
+    {
+      "kind": "number",
+      "narration": "目前获得这些权限的是6名METR员工。人数明确了这项安排的具体范围：外部机构中的这些评估者，被允许进入更接近内部团队的工作环境。它不是泛泛宣布支持评估，而是已经把权限交给了具体人员。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "6名",
+      "label": "获内部访问权限的METR员工人数",
+      "id": 32,
+      "tts_text": "目前获得这些权限的是6名M E T R员工。人数明确了这项安排的具体范围：外部机构中的这些评估者，被允许进入更接近内部团队的工作环境。它不是泛泛宣布支持评估，而是已经把权限交给了具体人员。",
+      "image": "shot_32.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_32_overlay.png",
+      "start": 465.647,
+      "dur": 15.223,
+      "cues": [
+        {
+          "text": "目前获得这些权限的是6名METR员工。",
+          "start": 465.647,
+          "dur": 3.429
+        },
+        {
+          "text": "人数明确了这项安排的具体范围：",
+          "start": 469.076,
+          "dur": 2.624
+        },
+        {
+          "text": "外部机构中的这些评估者，",
+          "start": 471.7,
+          "dur": 2.099
+        },
+        {
+          "text": "被允许进入更接近内部团队的工作环境。",
+          "start": 473.799,
+          "dur": 3.149
+        },
+        {
+          "text": "它不是泛泛宣布支持评估，",
+          "start": 476.948,
+          "dur": 1.743
+        },
+        {
+          "text": "而是已经把权限交给了具体人员。",
+          "start": 478.691,
+          "dur": 2.179
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这种嵌入式评估，还让评估者了解训练过程，以及安全措施如何运作。所谓嵌入式，可以理解为进入内部工作环境再做检查。这样获得的信息，不只是模型最终给出什么答案，还包括训练和安全机制怎样运行。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 33,
+      "tts_text": "这种嵌入式评估，还让评估者了解训练过程，以及安全措施如何运作。所谓嵌入式，可以理解为进入内部工作环境再做检查。这样获得的信息，不只是模型最终给出什么答案，还包括训练和安全机制怎样运行。",
+      "image": "shot_33.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "anthropic.com",
+      "start": 480.87,
+      "dur": 15.414,
+      "cues": [
+        {
+          "text": "这种嵌入式评估，还让评估者了解训练过程，",
+          "start": 480.87,
+          "dur": 3.555
+        },
+        {
+          "text": "以及安全措施如何运作。",
+          "start": 484.425,
+          "dur": 1.956
+        },
+        {
+          "text": "所谓嵌入式，",
+          "start": 486.381,
+          "dur": 0.955
+        },
+        {
+          "text": "可以理解为进入内部工作环境再做检查。",
+          "start": 487.336,
+          "dur": 2.866
+        },
+        {
+          "text": "这样获得的信息，不只是模型最终给出什么答案，",
+          "start": 490.202,
+          "dur": 3.616
+        },
+        {
+          "text": "还包括训练和安全机制怎样运行。",
+          "start": 493.818,
+          "dur": 2.466
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "发表权也有明确安排：METR可以独立发布风险分析，Anthropic不能否决发表。接近内部团队的访问权限，与独立公开结论的权利，在这里同时出现。评估者不仅能够接触信息，也保留了把风险判断对外发表的权利。",
+      "broll": "保留",
+      "story": "s5",
+      "quote": "METR可独立发表风险分析，Anthropic不能否决发表",
+      "id": 34,
+      "tts_text": "发表权也有明确安排：M E T R可以独立发布风险分析，Anthropic不能否决发表。接近内部团队的访问权限，与独立公开结论的权利，在这里同时出现。评估者不仅能够接触信息，也保留了把风险判断对外发表的权利。",
+      "image": "shot_34.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_34_overlay.png",
+      "start": 496.284,
+      "dur": 18.531,
+      "cues": [
+        {
+          "text": "发表权也有明确安排：",
+          "start": 496.284,
+          "dur": 1.758
+        },
+        {
+          "text": "METR可以独立发布风险分析，",
+          "start": 498.042,
+          "dur": 2.285
+        },
+        {
+          "text": "Anthropic不能否决发表。",
+          "start": 500.327,
+          "dur": 2.021
+        },
+        {
+          "text": "接近内部团队的访问权限，",
+          "start": 502.348,
+          "dur": 2.508
+        },
+        {
+          "text": "与独立公开结论的权利，在这里同时出现。",
+          "start": 504.856,
+          "dur": 3.97
+        },
+        {
+          "text": "评估者不仅能够接触信息，",
+          "start": 508.826,
+          "dur": 2.478
+        },
+        {
+          "text": "也保留了把风险判断对外发表的权利。",
+          "start": 511.304,
+          "dur": 3.511
+        }
+      ]
+    },
+    {
+      "kind": "screenshot",
+      "narration": "不过，公告也列出了可以要求删去的信息类别，包括客户数据和模型架构等预先定义的内容。这和否决整份分析不同：安排中保留独立发表权，同时为特定信息设定删改规则，两部分都属于这次开放的具体条件。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 35,
+      "tts_text": "不过，公告也列出了可以要求删去的信息类别，包括客户数据和模型架构等预先定义的内容。这和否决整份分析不同：安排中保留独立发表权，同时为特定信息设定删改规则，两部分都属于这次开放的具体条件。",
+      "image": "shot_35.png",
+      "image_kind": "page",
+      "image_h": 3240,
+      "host": "anthropic.com",
+      "start": 514.815,
+      "dur": 19.44,
+      "cues": [
+        {
+          "text": "不过，公告也列出了可以要求删去的信息类别，",
+          "start": 514.815,
+          "dur": 4.194
+        },
+        {
+          "text": "包括客户数据和模型架构等预先定义的内容。",
+          "start": 519.009,
+          "dur": 3.995
+        },
+        {
+          "text": "这和否决整份分析不同：安排中保留独立发表权，",
+          "start": 523.004,
+          "dur": 4.76
+        },
+        {
+          "text": "同时为特定信息设定删改规则，",
+          "start": 527.764,
+          "dur": 3.029
+        },
+        {
+          "text": "两部分都属于这次开放的具体条件。",
+          "start": 530.793,
+          "dur": 3.462
+        }
+      ]
+    },
+    {
+      "kind": "quote",
+      "narration": "还有一项重要权利：METR可以公开评论这些删改是否合理。因此，接下来除了风险分析本身，还可以关注是否发生信息删改，以及评估者怎样评价删改。我更在意的，是这种深入访问最终带来了哪些可公开讨论的判断。",
+      "broll": "保留",
+      "story": "s5",
+      "quote": "METR可公开评论删改是否合理。",
+      "id": 36,
+      "tts_text": "还有一项重要权利：M E T R可以公开评论这些删改是否合理。因此，接下来除了风险分析本身，还可以关注是否发生信息删改，以及评估者怎样评价删改。我更在意的，是这种深入访问最终带来了哪些可公开讨论的判断。",
+      "image": "shot_36.png",
+      "image_kind": "bg",
+      "image_h": 1080,
+      "overlay": "shot_36_overlay.png",
+      "start": 534.256,
+      "dur": 20.173,
+      "cues": [
+        {
+          "text": "还有一项重要权利：",
+          "start": 534.256,
+          "dur": 2.027
+        },
+        {
+          "text": "METR可以公开评论这些删改是否合理。",
+          "start": 536.283,
+          "dur": 3.83
+        },
+        {
+          "text": "因此，接下来除了风险分析本身，",
+          "start": 540.112,
+          "dur": 2.921
+        },
+        {
+          "text": "还可以关注是否发生信息删改，",
+          "start": 543.033,
+          "dur": 2.726
+        },
+        {
+          "text": "以及评估者怎样评价删改。",
+          "start": 545.759,
+          "dur": 2.336
+        },
+        {
+          "text": "我更在意的，",
+          "start": 548.095,
+          "dur": 1.31
+        },
+        {
+          "text": "是这种深入访问最终带来了哪些可公开讨论的判断。",
+          "start": 549.405,
+          "dur": 5.024
+        }
+      ]
+    },
+    {
+      "kind": "outro",
+      "narration": "我仍然更看重具体任务表现，而不是综合排名。接下来就看微软完成后训练后，实际评测怎样对应效率估算。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 37,
+      "tts_text": "我仍然更看重具体任务表现，而不是综合排名。接下来就看微软完成后训练后，实际评测怎样对应效率估算。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_37.png",
+      "image_kind": "card",
+      "image_h": 1080,
+      "start": 554.429,
+      "dur": 13.987,
+      "cues": [
+        {
+          "text": "我仍然更看重具体任务表现，而不是综合排名。",
+          "start": 554.429,
+          "dur": 3.6
+        },
+        {
+          "text": "接下来就看微软完成后训练后，",
+          "start": 558.03,
+          "dur": 2.654
+        },
+        {
+          "text": "实际评测怎样对应效率估算。",
+          "start": 560.684,
+          "dur": 2.465
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 563.148,
+          "dur": 2.167
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 565.315,
+          "dur": 3.101
+        }
+      ]
+    }
+  ],
+  "narration_chars": 2718,
+  "warnings": [
+    "缩写 RLCD（第 21 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "缩写 SPACE（第 24 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "缩写 METR（第 31 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "同一个词反复出现（上限 5 次）：「具体」×11、「理解」×9、「怎样」×8、「回答」×6、「关注」×6、「工作」×6、「内部」×11、「权限」×11…；换个说法，或把纯评论的镜头删掉",
+    "take 镜头旁白 94 字，建议 30~90",
+    "chapter 镜头旁白 29 字，建议 30~90"
+  ],
+  "generated_at": "2026-10-17T11:06:09+00:00",
+  "intro_image": "intro.png",
+  "captured_at": "2026-10-17T11:08:12+00:00",
+  "shots_dir": "output/video/2026-10-16",
+  "audio": {
+    "file": "output/video/2026-10-16/narration.mp3",
+    "duration_sec": 568.416,
+    "provider": "doubao_podcast",
+    "voice": "zh_male_dayixiansheng_v2_saturn_bigtts",
+    "units": 106,
+    "synthesized_at": "2026-10-17T11:12:30+00:00"
+  },
+  "video": {
+    "file": "output/video/2026-10-16/2026-10-16.mp4",
+    "srt": "2026-10-16.srt",
+    "duration_sec": 572.42,
+    "size_mb": 95.0,
+    "shots": 37,
+    "segments": 128,
+    "missing_images": 0,
+    "evidence_clips": 4,
+    "intro_sec": 2.5,
+    "subtitles_burned": true,
+    "rendered_at": "2026-10-17T11:28:13+00:00",
+    "youtube": {
+      "id": "zAXB4H5KPRI",
+      "url": "https://youtu.be/zAXB4H5KPRI",
+      "privacy": "unlisted"
+    }
+  }
+}
