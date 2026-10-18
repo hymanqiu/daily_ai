@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Mistral has raised €3 billion in a Series D led by Samsung, with funding earmarked for frontier research, training compute, infrastructure and commercialization. NVIDIA RTX Spark laptops are now avail">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-18.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-18.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-18.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Samsung leads Mistral’s €3 billion Series D, valuing the company at over €21 billion">
+<meta property="og:description" content="Mistral has raised €3 billion in a Series D led by Samsung, with funding earmarked for frontier research, training compute, infrastructure and commercialization. NVIDIA RTX Spark l">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-18.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-18/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 18, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-18.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Samsung leads Mistral’s €3 billion Series D, valuing the company at over €21 billion<span class="sub">Mistral bets on control over models and compute, while NVIDIA brings 128GB of unified memory to AI laptops.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 18, 2026</b> Sunday</span>
+      <span>Sources · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Mistral has raised <span class="hl">€3 billion in a Series D led by Samsung</span>, with funding earmarked for frontier research, training compute, infrastructure and commercialization. NVIDIA RTX Spark laptops are now available, offering up to 128GB of unified memory and 1 petaflop of FP4 AI compute to run local models alongside creative projects. DeepSeek’s Search and Fetch APIs cost $0.75 per 1,000 successful requests, with no charges for failures, empty searches or timeouts. <span class="hl-d">OpenCode Console was breached, exposing users’ own model-service credentials</span>; users who only use the coding agent or desktop app are unaffected.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">💰</span>Control over models and compute</h2><div class="sec-rule"></div><p class="sec-lead">Mistral is expanding its training infrastructure, while RTX Spark brings local AI capabilities to laptops.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral raises €3 billion Series D led by Samsung</span><span class="tagchip">Funding</span></div><p>Mistral announced a <span class="term">€3 billion Series D</span> led by Samsung Electronics, at a post-money valuation of over €21 billion. The funding will support frontier research, expanded training compute and infrastructure, and faster commercialization and international growth. Following its ASML-led Series C, Mistral has once again secured an industrial technology company as its lead investor. The company says enterprise and government demand is shifting from pursuing the strongest model to balancing performance with control over data, models and compute.</p><a class="more" href="https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA RTX Spark laptops go on sale</span><span class="tagchip">Launch</span></div><p>NVIDIA announced the availability of <span class="term">RTX Spark</span> Windows laptops from six manufacturers, including ASUS and Dell. They integrate a Blackwell RTX GPU and a Grace CPU into a single superchip, offering up to <span class="term">128GB of unified memory</span> and up to 1 petaflop of FP4 AI compute. Shared memory allows local models and creative projects to run simultaneously. Agents such as Hermes and OpenClaw offer guided installation with no command line required.</p><a class="more" href="https://nvidianews.nvidia.com/news/nvidia-rtx-spark-pcs-available-today-a-new-beginning-for-windows-pcs" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Mistral’s emphasis on control over data, models and compute, and RTX Spark’s 128GB of unified memory, point to the same technology-selection question: which capabilities need to remain in your own hands? They operate at different levels: the €3 billion funding round supports a model developer’s expansion, while local hardware gives users another place to run models. For enterprises, deployment location and control over resources need to be procurement criteria in their own right, alongside model performance. The ability to run a model locally does not, by itself, mean having control over the model itself.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Choosing an agent means more than choosing a model</h2><div class="sec-rule"></div><p class="sec-lead">Replit names its preferred partner, DeepSeek adds retrieval APIs, and Sphinx makes code comprehension a prerequisite for pushing changes.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek search and fetch cost $0.75 per 1,000 requests</span><span class="tagchip">Launch</span></div><p>DeepSeek’s Search and Fetch APIs target agents and RAG applications, charging <span class="term">$0.75</span> per 1,000 successful requests. Search uses an in-house engine and returns structured results, while Fetch converts a single webpage into Markdown. Billing is based on neither tokens nor the number of results returned, and failures, empty searches and timeouts are free. Webpage fetching is subject to the target site’s availability and access policies.</p><a class="more" href="https://api-docs.deepseek.com/guides/search/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Replit names OpenAI as its preferred partner for Agent</span><span class="tagchip">Partnership</span></div><p>Replit CEO Amjad Masad clarified that <span class="term">OpenAI</span> has become its preferred partner for powering Agent. He explained that his remarks at TC Disrupt reflected model performance, cost and the relationship between the two companies. Replit remains model-neutral: users can choose <span class="term">Anthropic</span> and other supported models. Preferred-partner status does not mean exclusive use.</p><a class="more" href="https://x.com/amasad/status/2111494912562888939" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Sphinx checks code comprehension with a pre-push quiz</span><span class="tagchip">Launch</span></div><p>Sphinx is a <span class="term">Git hook</span> for agent-assisted development that pauses pushes to protected branches and asks questions to check whether developers understand the code. The review model does not read the preceding chat; instead, it asks follow-up questions about edge cases based on the code diff. Wrong answers trigger an explanation and a new question, while correct answers allow the push to proceed. It works with tools including Codex, Claude Code and Cursor. Answers are not passed to the coding agent, and it does not read .env files or secrets. Checks can be skipped with <span class="term">sphinx yolo</span>, but every bypass is logged.</p><a class="more" href="https://sphinx-six-theta.vercel.app/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Replit favors OpenAI while retaining other model options, and Sphinx works across Codex, Claude Code and Cursor. This suggests that model partnerships and control over development workflows do not have to be tied together. DeepSeek’s retrieval APIs, priced at $0.75 per 1,000 successful requests, also make the cost of accessing external information separately measurable. For development teams, model performance, retrieval costs and responsibility for code delivery should be evaluated separately. Choosing a preferred model cannot substitute for validating the entire agent workflow.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔐</span>Credential risks in hosted inference gateways</h2><div class="sec-rule"></div><p class="sec-lead">The scope of the OpenCode Console breach must be assessed separately from the coding agent itself.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenCode Console users’ credentials exposed</span><span class="tagchip">Security</span></div><p><span class="term">OpenCode Console</span> was breached, exposing model-service credentials supplied by users. Console is a hosted inference gateway similar to OpenRouter, not the same product as the OpenCode coding agent. This incident affects Console; users who only use the CLI/TUI coding agent or desktop app are unaffected.</p><a class="more" href="https://news.ycombinator.com/item?id=50133401" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>AI enters employee relations management</h2><div class="sec-rule"></div><p class="sec-lead">Atlas turns potential warehouse worker actions into risk scores; Amazon denies monitoring individuals.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Amazon accused of using Atlas to predict warehouse unionization risk</span><span class="tagchip">Security</span></div><p>Internal Amazon documents show that its in-house AI tool, <span class="term">Atlas</span>, is used to predict the likelihood of warehouse workers in the US, Canada and the UK taking actions such as organizing unions or staging sit-ins. The tool aggregates hundreds of data inputs, including Reddit posts and employee feedback surveys, to assign warehouses risk scores from <span class="term">100 to 900</span>, with lower scores indicating a greater likelihood of action. Amazon denies monitoring individuals, saying the analysis is conducted only at the warehouse level and does not track individual opinions or union membership. It says the aim is to understand what support employees need.</p><a class="more" href="https://www.opendemocracy.net/amazon-ai-surveillance-monitor-union-activity-uk-warehouses-birmingham-coventry-atlas-sutton-coldfield/" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>What models plan before producing output</h2><div class="sec-rule"></div><p class="sec-lead">An Anthropic researcher uses conceptual representations and implicit planning to explain the limits of describing models as “next-token predictors.”</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic researcher discusses implicit planning in models</span><span class="tagchip">Opinion</span></div><p>In an interview with Lenny, Anthropic interpretability researcher Emmanuel Ameisen discussed the internal mechanisms of models such as Claude and their connection to AI safety. He explained that models develop general conceptual representations and can plan multiple tokens ahead without explicitly writing out those plans. In his view, describing a model simply as a <span class="term">“next-token predictor”</span> understates how it actually plans and thinks.</p><a class="more" href="https://www.lennysnewsletter.com/p/a-mind-expanding-conversation-on" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Control over resources</div><div class="d">Enterprises compare not only model performance but also who controls their data, models and compute.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Billing per successful request</div><div class="d">DeepSeek charges for search and fetching by successful request, rather than by token or number of results returned.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Bring-your-own credentials</div><div class="d">Users provide their own model-service credentials to a hosted gateway; a breach of that gateway can also expose those credentials.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How Mistral allocates this funding to training compute, infrastructure and commercialization, and which deployment arrangements reflect control over its own resources.</li><li>Progress in responding to the OpenCode Console credential breach, and whether the scope of affected users becomes clearer.</li><li>How Atlas’s warehouse-level scores inform management decisions, and the boundaries of Amazon’s stated policy of not tracking individual opinions or union membership.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 1</b><ul><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=X7oI4Umt3DU" target="_blank" rel="noopener">AI Safety Fact vs. Fiction | YC Paper Club</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · First-hand signal, less anxiety</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 18, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
