@@ -2,6 +2,7 @@ name: AI内参日报 · 发给订阅者（Buttondown）
 
 # 手动触发，三种用法：
 #   check  只检查 Buttondown 密钥和接口是否可用、现在有多少订阅者。不创建任何邮件。
+#   list   只读：按状态统计订阅者，列出最近的订阅者（邮箱打码）。查「订了没收到确认邮件」用。
 #   draft  把某一期在 Buttondown 里建成草稿（不发出），用来先看排版。
 #   send   把某一期立即群发给全部订阅者（补发用；正常情况下由「审核与发布」在发布时自动完成）。
 # 草稿期次（还没发布的）一律不发。
@@ -15,10 +16,11 @@ on:
         default: 'check'
         options:
           - 'check'
+          - 'list'
           - 'draft'
           - 'send'
       date:
-        description: '日期 YYYY-MM-DD（留空 = 最新一期；check 模式不用填）'
+        description: '日期 YYYY-MM-DD（留空 = 最新一期；check / list 模式不用填）'
         required: false
         default: ''
 
@@ -60,8 +62,8 @@ jobs:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: |
-          if [ "$MODE" = "check" ]; then
-            python scripts/send_buttondown.py --mode check
+          if [ "$MODE" = "check" ] || [ "$MODE" = "list" ]; then
+            python scripts/send_buttondown.py --mode "$MODE"
           else
             python scripts/send_buttondown.py "$DIGEST" --mode "$MODE"
           fi

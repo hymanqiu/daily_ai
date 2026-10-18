@@ -91,7 +91,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/desk_auth.py` | **后台 / 编辑台的登录层**：管理员密码（只存加盐 PBKDF2 哈希到 `config/.admin_auth.json`，权限 600、不入库）、会话 cookie（HttpOnly + SameSite=Strict，12 小时过期，后台重启即失效）、来源检查（Host 必须是本机、写请求的 Origin 必须是后台自己且为 JSON——别的网页没法借你的浏览器调后台接口）、连续输错 5 次锁 60 秒 |
 | `scripts/publish_x.py` | **把 X thread 发出去**：与手动版 thread 内容一致，用 X API v2 逐条回复串成一串。默认只演练；草稿 / 缺 `SITE_BASE_URL` / 超字数拒绝；同一期同一语言只发一次，中途失败可从断点续发；需 `tweepy` 与四个 X 密钥 |
 | `scripts/build_weekly.py` | **周刊**：把一周已发布的日报合成一期草稿（跨天线索 / 最值得回头读 / 本周的判断原文照录 / 下周看什么）。数据 `data/weekly/<ISO 周>.json`，页面 `digests/digest_<周日日期>_weekly.html`，复用日报的建站、草稿闸门、邮件、发布；条目与链接由脚本注入，数字找不到出处的列给作者核对 |
-| `scripts/send_buttondown.py` | **发给订阅者**：把已发布的一期交给 Buttondown 群发（`check` 只检查 / `draft` 建草稿 / `send` 群发）；草稿期次不发。正文复用 `send_email` 的渲染，Buttondown 负责信纸与退订链接 |
+| `scripts/send_buttondown.py` | **发给订阅者**：把已发布的一期交给 Buttondown 群发（`check` 只检查 / `list` 按状态列订阅者 / `draft` 建草稿 / `send` 群发）；草稿期次不发。正文复用 `send_email` 的渲染，Buttondown 负责信纸与退订链接 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」读者邮件；草稿期次拒发（`ALLOW_DRAFT_EMAIL=1` 放行） |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |

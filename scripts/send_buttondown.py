@@ -10,8 +10,9 @@ send_email.py（Resend → TO_EMAIL）仍保留，作为发给作者自己的那
 正文复用 send_email.render_email 的内容，只取 <body> 里面的部分：Buttondown 会套上它自己的信纸，
 并在末尾加退订链接（这是合规要求，不能自己省掉）。
 
-三种模式（--mode / BUTTONDOWN_MODE）：
+四种模式（--mode / BUTTONDOWN_MODE）：
   check   只检查：密钥是否有效、接口是否可用、现在有多少订阅者。不创建任何邮件。
+  list    只读：按状态（已订阅 / 待确认 / 已退订 …）统计订阅者，并列出最近的订阅者（邮箱打码）。用来查「订了却没收到确认邮件」。
   draft   在 Buttondown 里建一封**草稿**，不发出。你可以去它的后台看排版，满意了手动点发送。（默认）
   send    建好并立即群发给全部订阅者。
 
@@ -19,6 +20,7 @@ send_email.py（Resend → TO_EMAIL）仍保留，作为发给作者自己的那
 
 用法：
   python scripts/send_buttondown.py --mode check
+  python scripts/send_buttondown.py --mode list
   python scripts/send_buttondown.py data/digest_<date>.json                 # 建草稿
   python scripts/send_buttondown.py data/digest_<date>.json --mode send     # 群发
   环境变量：BUTTONDOWN_API_KEY（必填）/ SITE_BASE_URL（正文里的全文链接）/ BUTTONDOWN_MODE（可代替 --mode）
@@ -38,7 +40,8 @@ from issue_status import is_draft  # noqa: E402
 import brand as B  # noqa: E402
 
 API = "https://api.buttondown.com/v1"
-MODES = ("check", "draft", "send")
+MODES = ("check", "list", "draft", "send")
+LIST_LIMIT = 200      # list 模式最多翻这么多位订阅者，再多就只报总数
 STATUS = {"draft": "draft", "send": "about_to_send"}
 
 
@@ -107,11 +110,47 @@ def check(key):
     return 0
 
 
+def mask_email(addr):
+    """邮箱打码：名字只留首尾字符。日志在仓库的 Actions 里，不要把读者邮箱整个摊开。"""
+    name, _, dom = str(addr or "").partition("@")
+    if not dom:
+        return "（无邮箱）"
+    return (name[:1] + "***" + name[-1:] if len(name) > 2 else name[:1] + "***") + "@" + dom
+
+
+def list_subscribers(key):
+    """只读：各状态的订阅者数量 + 最近的订阅者（打码）。订阅者接口默认按创建时间倒序。"""
+    rows, path, total = [], "/subscribers?page_size=100", None
+    while path and len(rows) < LIST_LIMIT:
+        code, body = call("GET", path, key)
+        if code != 200 or not isinstance(body, dict):
+            print(f"订阅者接口不可用：{explain(code, body)}", file=sys.stderr)
+            return 1
+        total = body.get("count", total)
+        rows += [r for r in body.get("results") or [] if isinstance(r, dict)]
+        nxt = body.get("next")
+        path = nxt[len(API):] if isinstance(nxt, str) and nxt.startswith(API) else None
+    by = {}
+    for r in rows:
+        t = str(r.get("type") or r.get("subscriber_type") or "?")
+        by[t] = by.get(t, 0) + 1
+    print(f"订阅者总数（接口给的）：{total if total is not None else '?'}；本次读到 {len(rows)} 位")
+    for t, n in sorted(by.items(), key=lambda kv: -kv[1]):
+        print(f"  {t}: {n}")
+    print("最近的订阅者（新→旧）：")
+    for r in rows[:20]:
+        when = str(r.get("creation_date") or r.get("created") or "")[:19]
+        print(f"  {mask_email(r.get('email_address') or r.get('email'))}  {r.get('type') or r.get('subscriber_type') or '?'}  {when}")
+    if len(rows) < (total or 0):
+        print(f"（只读了前 {len(rows)} 位，还有更多没列出）")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="把一期日报发给 Buttondown 的订阅者")
     ap.add_argument("digest_path", nargs="?", help="data/digest_<date>.json（check 模式不需要）")
     ap.add_argument("--mode", default=(os.environ.get("BUTTONDOWN_MODE") or "").strip().lower() or "draft",
-                    help="check / draft（默认）/ send")
+                    help="check / list / draft（默认）/ send")
     args = ap.parse_args()
     if args.mode not in MODES:
         print(f"mode 只能是 {' / '.join(MODES)}", file=sys.stderr)
@@ -119,10 +158,12 @@ def main():
     key = (os.environ.get("BUTTONDOWN_API_KEY") or "").strip()
     if not key:
         print("没有 BUTTONDOWN_API_KEY，跳过发给订阅者这一步。", file=sys.stderr)
-        return 0 if args.mode != "check" else 1
+        return 0 if args.mode not in ("check", "list") else 1
     try:
         if args.mode == "check":
             return check(key)
+        if args.mode == "list":
+            return list_subscribers(key)
         if not args.digest_path:
             print("用法：python scripts/send_buttondown.py data/digest_<date>.json [--mode draft|send]", file=sys.stderr)
             return 1

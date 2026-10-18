@@ -68,6 +68,22 @@ check("密钥无效 → 非 0，说人话", code == 1 and "密钥无效" in err 
 code, out, err, sent = run(["--mode", "check"], {}, OK)
 check("没有密钥：check 报错且不发请求", code == 1 and not sent)
 
+print("1b. list 模式")
+def LST(req):
+    if "page=2" in req.full_url: return (200, {"count": 3, "next": None, "results": [{"email_address": "ab@x.com", "type": "unactivated", "creation_date": "2026-10-17T12:00:00Z"}]})
+    return (200, {"count": 3, "next": "https://api.buttondown.com/v1/subscribers?page_size=100&page=2", "results": [
+        {"email_address": "alice@qq.com", "type": "regular", "creation_date": "2026-10-18T01:00:00Z"},
+        {"email_address": "bob.long@gmail.com", "type": "unactivated", "creation_date": "2026-10-17T13:00:00Z"}]})
+code, out, err, sent = run(["--mode", "list"], {"BUTTONDOWN_API_KEY": KEY}, LST)
+check("只发 GET，翻页读完；不带群发确认头", code == 0 and [s["method"] for s in sent] == ["GET", "GET"] and all(s["live"] is None for s in sent))
+check("按状态统计", "regular: 1" in out and "unactivated: 2" in out and "总数（接口给的）：3" in out)
+check("邮箱打码，不出现完整地址", "a***e@qq.com" in out and "b***g@gmail.com" in out and "a***@x.com" in out and "alice@qq.com" not in out and "bob.long" not in out)
+code, out, err, sent = run(["--mode", "list"], {"BUTTONDOWN_API_KEY": KEY}, lambda r: (401, {"detail": "Invalid token"}))
+check("list：密钥无效 → 非 0", code == 1 and "401" in err)
+code, out, err, sent = run(["--mode", "list"], {}, OK)
+check("list：没有密钥 → 非 0 且不发请求", code == 1 and not sent)
+check("工作流里 list 与 check 一样不需要期次文件", 'MODE" = "list"' in io.open(".github/workflows/subscribers.yml", encoding="utf-8").read())
+
 print("2. 建草稿 / 群发")
 p = digest_file(dict(BASE, status="published"))
 code, out, err, sent = run([p], {"BUTTONDOWN_API_KEY": KEY, "SITE_BASE_URL": "https://neuronxlab.com"}, OK)
@@ -119,7 +135,7 @@ guide, readme = io.open("部署指南.md", encoding="utf-8").read(), io.open("RE
 check("部署指南说明 BUTTONDOWN_MODE 的两个取值与切换方法", "### 发给订阅者（Buttondown）" in guide and "BUTTONDOWN_MODE" in guide and "gh variable set BUTTONDOWN_MODE --body send" in guide)
 check("README 列出脚本与工作流", "`scripts/send_buttondown.py`" in readme and "`.github/workflows/subscribers.yml`" in readme)
 doc = SB.__doc__
-check("脚本 docstring 列出三种模式", all(m in doc for m in SB.MODES))
+check("脚本 docstring 列出各模式", all(m in doc for m in SB.MODES))
 
 # ── 群发失败要让作者知道 ──
 print("群发失败 → 告警作者（那一步非阻断，工作流不会变红）")
