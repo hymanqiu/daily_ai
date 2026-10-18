@@ -27,6 +27,7 @@ AI内参日报 · 无人值守生成脚本（Option B：headless，给 GitHub Ac
 import os
 import re
 import sys
+import glob
 import json
 import time
 import subprocess
@@ -205,6 +206,14 @@ YT_TOTAL_TRANSCRIPT_BUDGET = int(os.environ.get("YOUTUBE_TOTAL_TRANSCRIPT_BUDGET
 # 一段截断到毫无意义的「字幕」，却仍把 has_transcript 标成 true —— 对下游是撒谎。
 YT_MIN_USEFUL_TRANSCRIPT = int(os.environ.get("YOUTUBE_MIN_USEFUL_TRANSCRIPT") or "500")
 
+# 往回看几期来给视频去重。30h 的新鲜度窗口 × 24h 的出刊节奏必然重叠约 6 小时：发布在
+# 那段里的视频会被连续两天各收一次。实测 2026-09-30~10-16 的 17 期，32 个视频里有 7 个
+# 重复出现（约两成），全部发布于当天 13:55–17:20 UTC，正落在重叠区。
+# 窗口不能收窄到 24h —— 出刊一旦延迟就会漏掉视频，漏报比重复更糟；所以改为按链接去重。
+# 看 3 期而不是 1 期，是为了扛住「某天没出刊」：昨天断更时，前天那期仍能挡住重复。
+# 设 0 关闭。
+VIDEO_DEDUPE_DAYS = int(os.environ.get("DAILY_AI_VIDEO_DEDUPE_DAYS") or "3")
+
 # 没拿到字幕时给模型的硬提醒。日报的诚实铁律要求：只有标题和简介，就只能说「某频道发了一期讲 X 的视频」，
 # 绝不能顺着标题把视频内容编出来。
 _NO_TRANSCRIPT_HINT = {
@@ -217,8 +226,53 @@ _NO_TRANSCRIPT_HINT = {
 }
 
 
-def fetch_source3_text(cutoff=None):
+def published_urls(date_iso, days=None):
+    """date_iso **之前**最近 days 期**已发布**日报里已经登过的链接集合（正文条目 + 频道更新清单）。
+
+    用 `< date_iso` 而不是 `<=`：同一天重新生成/重新发布时（仓库里有「重新发布」这类提交），
+    当期自己的旧版本不能算「已报道」，否则一重跑就把当天内容全删光。
+
+    只算已发布的期次：草稿过了审核闸门才对外，没发布（甚至永远不发布）的草稿读者没看过，
+    它里面的视频不能因此被后面几期当成「已报道」而永远漏掉。代价是前一天还没审核发布时，
+    重复可能再出现一次——漏报比重复更糟，所以取这一边。草稿不占「回看 days 期」的名额。
+
+    正文条目的链接也算在内：某个视频昨天被写进专题正文了，今天就不该再出现在清单里。
+    """
+    days = VIDEO_DEDUPE_DAYS if days is None else days
+    if days <= 0:
+        return set()
+    files = []
+    for f in glob.glob(os.path.join(DATA, "digest_*.json")):
+        m = re.search(r"digest_(\d{4}-\d{2}-\d{2})\.json$", f)
+        if m and m.group(1) < date_iso:
+            files.append((m.group(1), f))
+    urls, taken = set(), 0
+    for _, f in sorted(files, reverse=True):      # 从最近的往前找，凑够 days 期已发布的就停
+        if taken >= days:
+            break
+        try:
+            with open(f, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue                      # 坏掉的旧文件不该让今天断更，顶多是少挡住几条
+        if not isinstance(d, dict) or status_of(d) != STATUS_PUBLISHED:
+            continue
+        taken += 1
+        for t in d.get("themes") or []:
+            for it in t.get("items") or []:
+                if it.get("url"):
+                    urls.add(it["url"])
+        for v in d.get("video_updates") or []:
+            if v.get("url"):
+                urls.add(v["url"])
+    return urls
+
+
+def fetch_source3_text(cutoff=None, seen_urls=()):
     """订阅的 YouTube 频道今天更新了什么。返回 (喂给 LLM 的文本, video_updates 清单)。
+
+    seen_urls 里的视频（前几期已经登过的）整条剔除：既不进清单，也不进 prompt——
+    既然读者已经看过，就没必要再占一次版面，更没必要为它再付一次 input token。
 
     video_updates 是纯元数据（频道/标题/链接/时间），**不经过 LLM**——它确定性、零幻觉风险、
     不烧 token，由 main() 直接写进 digest，供网页和邮件渲染「今日频道更新」清单。
@@ -249,8 +303,16 @@ def fetch_source3_text(cutoff=None):
     parts, updates = [], []
     budget = YT_TOTAL_TRANSCRIPT_BUDGET
     trimmed = 0
+    seen = set(seen_urls)
+    repeats = 0
     for ch in data.get("channels", []):
         vids = ch.get("videos") or []
+        if seen:
+            # 必须在写频道标题之前筛掉，否则某频道的视频全是旧的时，prompt 里会留下
+            # 一个「## YOUTUBE 频道: X」的空壳标题，模型看了会以为这频道更新了却没给内容。
+            kept = [v for v in vids if v.get("url") not in seen]
+            repeats += len(vids) - len(kept)
+            vids = kept
         if not vids:
             continue
         title = ch.get("resolved_title") or ch.get("name")
@@ -284,6 +346,10 @@ def fetch_source3_text(cutoff=None):
     if trimmed:
         print(f"  源3 字幕总量超预算（{YT_TOTAL_TRANSCRIPT_BUDGET} 字符），"
               f"{trimmed} 条退化为标题+简介", file=sys.stderr)
+    if repeats:
+        # 出个声：否则「这条视频昨天有今天怎么没了」会变成一个无从排查的问题
+        print(f"  源3 跳过 {repeats} 条前 {VIDEO_DEDUPE_DAYS} 期已登过的视频（新鲜度窗口重叠）",
+              file=sys.stderr)
     if data.get("errors"):
         parts.append(f"[source3 部分频道无更新/失败(忽略): {data['errors']}]")
     return "\n".join(parts), updates
@@ -531,7 +597,7 @@ def main():
           f"新鲜度窗口={f'{hours}h' if hours else '不过滤'}")
     src1 = fetch_source1_text(cutoff)
     src2 = fetch_source2_text()
-    src3, video_updates = fetch_source3_text(cutoff)
+    src3, video_updates = fetch_source3_text(cutoff, published_urls(today))
     print(f"  源1 {len(src1)} 字 · 源2 {len(src2)} 字 · 源3 {len(src3)} 字"
           f"（{len(video_updates)} 个新视频，其中 {sum(1 for v in video_updates if v['has_transcript'])} 个取到字幕）")
 

@@ -77,7 +77,7 @@ def _run_generate(out_dir, pre=None):
         raise AssertionError("unexpected " + label)
     saved = (G.call_openai, G.fetch_source1_text, G.fetch_source2_text, G.fetch_source3_text, G.DATA, G.NARRATION_ENABLED)
     G.call_openai = fake; G.DATA = out_dir; G.NARRATION_ENABLED = False
-    G.fetch_source1_text = lambda c=None: "s1"; G.fetch_source2_text = lambda: "s2"; G.fetch_source3_text = lambda c=None: ("s3", [])
+    G.fetch_source1_text = lambda c=None: "s1"; G.fetch_source2_text = lambda: "s2"; G.fetch_source3_text = lambda c=None, seen=(): ("s3", [])
     os.environ["OPENAI_API_KEY"] = "fake"
     _stdout = sys.stdout; sys.stdout = io.StringIO()
     try: G.main()

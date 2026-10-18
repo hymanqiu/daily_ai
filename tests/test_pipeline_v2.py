@@ -354,7 +354,7 @@ def run_main(pipeline, llm):
     out_dir = os.path.join(_TMP, "v2_gb"); shutil.rmtree(out_dir, ignore_errors=True)
     saved = (G.call_openai, G.fetch_source1_text, G.fetch_source2_text, G.fetch_source3_text, G.DATA, G.NARRATION_ENABLED, G.PIPELINE, G.TRANSLATE_ENABLED, P.enrich)
     G.call_openai = llm; G.DATA = out_dir; G.NARRATION_ENABLED = False; G.PIPELINE = pipeline; G.TRANSLATE_ENABLED = False
-    G.fetch_source1_text = lambda c=None: MATERIAL; G.fetch_source2_text = lambda: ""; G.fetch_source3_text = lambda c=None: ("", [])
+    G.fetch_source1_text = lambda c=None: MATERIAL; G.fetch_source2_text = lambda: ""; G.fetch_source3_text = lambda c=None, seen=(): ("", [])
     P.enrich = lambda cands, fetch=None, workers=6: [P.enrich_one(c, net) for c in cands]
     os.environ["OPENAI_API_KEY"] = "fake"
     _o, _e = sys.stdout, sys.stderr; sys.stdout, sys.stderr = io.StringIO(), io.StringIO()
