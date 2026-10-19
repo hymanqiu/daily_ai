@@ -223,7 +223,7 @@ docstring 对不上就会红（这套代码前后改了五轮，注释脱节是�
 | `YOUTUBE_LANG_PREF` | `zh,zh-Hans,zh-CN,en,en-US` | 字幕语言优先级。同一语言下**人工字幕优先于自动生成**。想只要英文字幕就设成 `en,en-US` |
 | `YOUTUBE_MIN_USEFUL_TRANSCRIPT` | `500` 字符 | 一段字幕至少多长才值得喂给模型。预算余额低于它时该条直接退化成标题+简介，避免塞进一段截断到没意义的「字幕」却宣称取到了 |
 | `YOUTUBE_MAX_TRANSCRIPT_CHARS` | `8000` 字符 | 抓取阶段单集字幕的保存上限（`YOUTUBE_TRANSCRIPT_IN_PROMPT` 是再往下喂给模型时的上限）|
-| `YOUTUBE_DESC_IN_PROMPT` | `600` 字符 | 视频简介喂进 prompt 的上限 |
+| `YOUTUBE_DESC_IN_PROMPT` | `1500` 字符 | 视频简介喂进 prompt 的上限。**2026-10-19 从 600 提到 1500**：长视频的简介是编辑写的摘要 + 完整章节表，而章节表普遍起始于第 600~1100 字符，600 恰好把最值钱的部分切掉（实测 30 条正片里 15 条带章节表，12 条被 600 切没，a16z 的 9 条全军覆没）。在字幕长期取不到的现状下，章节表是唯一能拿到的「整集讲了什么」。代价约 +8200 input token/月。1500 就是下面 `YOUTUBE_MAX_DESC_CHARS` 存着的量，不多发请求 |
 | `YOUTUBE_MAX_DESC_CHARS` | `1500` 字符 | 抓取阶段视频简介的保存上限（同理，`YOUTUBE_DESC_IN_PROMPT` 是再往下喂给模型时的上限）|
 | `DAILY_AI_VIDEO_DEDUPE_DAYS` | `3` 期 | 往回看几期来给视频去重：出现在这几期日报里（「今日频道更新」清单或专题正文）的链接，今天不再收。30h 的新鲜度窗口 × 24h 的出刊节奏必然重叠约 6 小时，发布在重叠区的视频否则会连着两天各登一次（实测 17 期里 32 个视频重复了 7 个）。看 3 期而不是 1 期是为了扛住「某天断更」。设 `0` 关闭 |
 | `YOUTUBE_CACHE_PATH` | `data/youtube_channel_ids.json` | handle→频道 ID 缓存的位置。**给测试用的**：默认那个文件被 git 跟踪、且由 CI 提交回仓库，测试若直接往它写，`git add -A` 可能把测试造的假 ID 一并提交 |

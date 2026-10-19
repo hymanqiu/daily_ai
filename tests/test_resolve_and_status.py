@@ -116,6 +116,25 @@ check("parse_error 条目在 prompt 里被翻译成人话",
 check("parse_error 条目仍受铁律 F 约束", "不得据此推演或杜撰视频内容" in txt)
 check("parse_error 的 has_transcript=False", ups[0]["has_transcript"] is False)
 
+# 简介喂进 prompt 的上限：长视频的章节表普遍起始于第 600~1100 字符，600 会把它整段切掉。
+# 这里用一条「章节表在第 700 字符处」的简介守住这个下限。
+_CH_DESC = ("A" * 700) + "\nChapters:\n00:00 开场\n07:23 正题\n42:16 收尾\n"
+fake2 = {"channels": [{"name": "CH", "resolved_title": "CH", "videos": [
+    {"video_id": "V", "title": "t", "url": "https://youtu.be/V", "published": "p",
+     "description": _CH_DESC, "transcript": "", "transcript_status": "none"}]}], "errors": []}
+st2 = tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8")
+st2.write("import json\nprint(json.dumps(%s))\n" % json.dumps(fake2)); st2.close()
+G.subprocess.run = lambda c, **k: real([sys.executable, st2.name], **k)
+_saved_cap = G.YT_DESC_IN_PROMPT
+txt2, _ = G.fetch_source3_text(None)
+G.YT_DESC_IN_PROMPT = 600
+txt600, _ = G.fetch_source3_text(None)
+G.YT_DESC_IN_PROMPT = _saved_cap
+G.subprocess.run = real; os.unlink(st2.name)
+check("默认上限能放下起始于 700 字符处的章节表", G.YT_DESC_IN_PROMPT >= 1100, G.YT_DESC_IN_PROMPT)
+check("章节表完整进了 prompt", "42:16 收尾" in txt2, txt2[-200:])
+check("对照：上限 600 时章节表确实会被切掉（证明这条断言不是摆设）", "Chapters:" not in txt600)
+
 print("\nR6 · 标注只陈述依据，不对正文是否收录下断言")
 V = [{"channel": "AI Explained", "title": "t", "url": "https://youtu.be/B", "has_transcript": False},
      {"channel": "Anthropic", "title": "t2", "url": "https://youtu.be/A", "has_transcript": True}]
