@@ -11,6 +11,7 @@ NeuronX · 品牌图生成（字标 logo，HTML → PNG）
   icon_dark_512.png / icon_light_512.png   方形头像「nX」两个配色（X / YouTube / 公众号头像）
   icon_180.png                             站点 favicon（深色版）
   x_banner_1500x500.png                    X 个人主页横幅
+  youtube_banner_2048x1152.png             YouTube 频道横幅（内容居中、全在 1235×338 安全区里）
   og_default_1200x630.png                  默认分享卡（首页 / 订阅页被分享时显示；没有当日封面的日报页也用它）
   og_weekly_1200x630.png                   周刊分享卡（周刊页被分享时显示；周刊没有每日封面）
   wordmark_1200x360.png                    横版字标（邮件页眉、文档）
@@ -71,6 +72,14 @@ def banner():
     return page(1500, 500, BLACK, body)
 
 
+def youtube_banner():
+    """YouTube 横幅 2048×1152：电视 / 电脑 / 手机裁得不一样，只有中间 1235×338 一定看得见，所以整块内容居中放在这个区域里。"""
+    body = (f'<div style="width:2048px;height:1152px;display:flex;flex-direction:column;justify-content:center;align-items:center;">'
+            f'<div>{lockup_html(130, WHITE)}'
+            f'<div class="cn" style="font-size:44px;font-weight:500;color:{GREY};margin-top:34px;letter-spacing:.06em;white-space:nowrap;">{TAGLINE_ZH}</div></div></div>')
+    return page(2048, 1152, BLACK, body)
+
+
 def og():
     body = (f'<div style="width:1200px;height:630px;padding:80px 90px;display:flex;flex-direction:column;justify-content:space-between;">'
             f'<div class="mono" style="font-size:22px;color:{GREY};">{DOMAIN}</div>'
@@ -114,6 +123,7 @@ ASSETS = [
     ("icon_dark_512.png", 512, 512, lambda: icon(WHITE, BLACK)),
     ("icon_light_512.png", 512, 512, lambda: icon(BLACK, WHITE)),
     ("x_banner_1500x500.png", 1500, 500, banner),
+    ("youtube_banner_2048x1152.png", 2048, 1152, youtube_banner),
     ("og_default_1200x630.png", 1200, 630, og),
     ("og_weekly_1200x630.png", 1200, 630, og_weekly),
     ("wordmark_1200x360.png", 1200, 360, wordmark),
