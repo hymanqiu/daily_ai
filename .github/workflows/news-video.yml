@@ -9,8 +9,8 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   · 编辑台「发布这期」旁勾「出素材包」，或「视频」标签里点「补做素材包」；
 #   · 也可以在这里手动 Run workflow（补做某一期、或选全自动成片）。
 # 素材包 = Actions 产物 news-pack-<日期>：每镜截图 + 配图 / 视频片段 story_* + 片头卡 + 配音 mp3 + 原文划亮片段 fx_NN.mp4；时间轴在提交回仓库的 data/video_<日期>.json 里。
-#   产物只留 7 天：私有仓库的产物下载流量有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
-#   日播成片 mp4 已在 YouTube，产物只留字幕 .srt（YouTube 没传上那次才连 mp4 一起留）。
+#   产物只留 3 天：私有仓库的产物下载流量和存储都有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
+#   日播成片 mp4 每次都留（2026-10-19 起，作者要本机也有一份；本机 scripts/pull_videos.py 每小时自动拉最近几期）。
 #   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
 # 闸门：只给已发布的期次出。视频不放「我的判断」（2026-10-19 起），判断批没批准都不影响；只有旧分镜（第一镜是判断）判断没批准时合成仍会拒绝。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
@@ -110,7 +110,7 @@ jobs:
           python scripts/fx_clips.py "${{ steps.shotlist.outputs.video_json }}"
           echo "T_FX=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: 素材包留作 Actions 产物（7 天；编辑台「下载素材包」从这里拉）
+      - name: 素材包留作 Actions 产物（3 天；编辑台「下载素材包」从这里拉）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         uses: actions/upload-artifact@v4
         with:
@@ -123,7 +123,7 @@ jobs:
             output/video/*/narration.mp3
             output/video/*/fx_*.mp4
             output/video/*/fx_*.json
-          retention-days: 7       # 原 30 天；私有仓库产物下载流量有上限（2026-10-16 实测 503），作者当天就会拉，一周够了
+          retention-days: 3       # 原 30 → 7 天；私有仓库产物下载流量 / 存储有上限（2026-10-16 实测 503），成片也要留了，再缩到 3 天
 
       # ⏱ 各步耗时：第一次实跑后回看哪步最慢（Actions 页面也有每步时长，这里是日志里一眼能看的汇总；时间戳来自各步末尾的 date +%s）。
       - name: ⏱ 合成前：各步耗时
@@ -163,17 +163,17 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
-      # 成片 mp4 已经传 YouTube，产物只留字幕 .srt；上传没成功（失败 / 没配凭证跳过）那次才连 mp4 一起留，
-      # 作者下载后能手动传，不用整条线重跑。留 7 天：私有仓库产物下载流量有上限（2026-10-16 实测 503），成片每期几十 MB。
-      - name: 成片留作 Actions 产物（7 天；日播只留 .srt，YouTube 没传上才带 mp4）
+      # 成片 mp4 + 字幕每次都留：作者本机要一份（scripts/pull_videos.py 自动拉、编辑台「下载 mp4」也从这里取），
+      # YouTube 没传上时也能下载后手动传。留 3 天：私有仓库产物下载流量 / 存储有上限（2026-10-16 实测 503），成片每期 100 多 MB。
+      - name: 成片留作 Actions 产物（3 天；mp4 + 字幕）
         if: steps.video.outputs.video_ok == '1'
         uses: actions/upload-artifact@v4
         with:
           name: news-video-${{ steps.shotlist.outputs.date }}
           path: |
             output/video/*/*.srt
-            ${{ steps.yt.outputs.yt_ok != '1' && 'output/video/*/*.mp4' || '' }}
-          retention-days: 7
+            output/video/*/*.mp4
+          retention-days: 3
 
       # 播客：把旁白转成 64 kbps mp3 放进 site/audio/，更新订阅源 site/podcast.xml 和这期 digest 的 podcast 字段。
       # 只在成片这一步通过（= 已发布 + 判断已批准）时跑；失败不影响视频和 YouTube。
@@ -241,7 +241,7 @@ jobs:
       - name: 日播成片已出但 YouTube 上传失败 → 让运行失败（触发告警邮件）
         if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
         run: |
-          echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 过期（Google OAuth 应用处于测试状态时 7 天失效）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 7 天），可下载后手动传。"
+          echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 过期（Google OAuth 应用处于测试状态时 7 天失效）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 3 天），可下载后手动传。"
           exit 1
 
       - name: 失败告警（视频这条线挂了也别静默）
