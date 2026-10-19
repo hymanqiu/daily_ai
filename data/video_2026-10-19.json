@@ -13,7 +13,11 @@
       "source": "Blog",
       "theme": "Anthropic的公益分配与监管边界",
       "why": "公益基金涉及5%公司股权，并明确了追加条件、资金用途和政治活动限制。",
-      "summary_en": "Anthropic announced plans to establish a charitable fund with 5% of the company's equity, subject to shareholder approval. For every 50% increase in company value above a set baseline, the board could allocate an additional 2% equity stake at its discretion, allowing the charitable stake to grow with the company. Structured as a wholly owned LLC, the fund could explore large grants to nonprofits or direct payments to specific groups of people. Its equity holdings may not be used for lobbying or political donations."
+      "summary_en": "Anthropic announced plans to establish a charitable fund with 5% of the company's equity, subject to shareholder approval. For every 50% increase in company value above a set baseline, the board could allocate an additional 2% equity stake at its discretion, allowing the charitable stake to grow with the company. Structured as a wholly owned LLC, the fund could explore large grants to nonprofits or direct payments to specific groups of people. Its equity holdings may not be used for lobbying or political donations.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
     },
     {
       "id": "s2",
@@ -36,7 +40,11 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "A research team introduced HybridAgent, which lets agents reason in latent space and call tools through text. It uses a lightweight HybridLink to switch between the two modes and continuous working memory to retain mixed context across multiple turns. Evaluated at three model scales across 11 benchmarks, the paper reports a 10.4% performance improvement, a 35.5%–54.7% reduction in token usage, and inference speeds 1.8–2.6 times those of the comparison methods."
+      "summary_en": "A research team introduced HybridAgent, which lets agents reason in latent space and call tools through text. It uses a lightweight HybridLink to switch between the two modes and continuous working memory to retain mixed context across multiple turns. Evaluated at three model scales across 11 benchmarks, the paper reports a 10.4% performance improvement, a 35.5%–54.7% reduction in token usage, and inference speeds 1.8–2.6 times those of the comparison methods.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png"
+      ]
     },
     {
       "id": "s3",
@@ -51,7 +59,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Mistral released its first time-series foundation model family, Timestral, in four sizes ranging from 5 million to 209 million parameters, supporting multivariate probabilistic forecasting and both past and known future covariates. Pretraining enables zero-shot forecasting across domains without training from scratch for each dataset. Mistral says the largest version ranks first among pretrained zero-shot models on GIFT-Eval, TIME, and fev-bench. Inference requires no GPU; the smallest version takes 10 milliseconds for a specified forecasting task on an eight-thread server CPU."
+      "summary_en": "Mistral released its first time-series foundation model family, Timestral, in four sizes ranging from 5 million to 209 million parameters, supporting multivariate probabilistic forecasting and both past and known future covariates. Pretraining enables zero-shot forecasting across domains without training from scratch for each dataset. Mistral says the largest version ranks first among pretrained zero-shot models on GIFT-Eval, TIME, and fev-bench. Inference requires no GPU; the smallest version takes 10 milliseconds for a specified forecasting task on an eight-thread server CPU.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png",
+        "story_s3_m3.png"
+      ]
     },
     {
       "id": "s4",
@@ -74,7 +87,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Claire Vo tested Meta's Muse Wonder on nearly 20 tasks spanning agent workflows, coding, writing, and prototyping. She found it most useful in four agent tests, including inbox triage and batch email processing, with strengths in long-running tasks and usable back-end coding. But its front-end prototypes often had broken buttons and incorrect themes. When rebuilding the ChatPRD website, it also ignored brand guidelines and broke images, leading her to explicitly rule it out for front-end design."
+      "summary_en": "Claire Vo tested Meta's Muse Wonder on nearly 20 tasks spanning agent workflows, coding, writing, and prototyping. She found it most useful in four agent tests, including inbox triage and batch email processing, with strengths in long-running tasks and usable back-end coding. But its front-end prototypes often had broken buttons and incorrect themes. When rebuilding the ChatPRD website, it also ignored brand guidelines and broke images, leading her to explicitly rule it out for front-end design.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png",
+        "story_s4_m3.png"
+      ]
     },
     {
       "id": "s5",
@@ -83,7 +101,11 @@
       "source": "Blog",
       "theme": "智能体提效之后，可靠性仍需分层验收",
       "why": "约93%的权限批准率和跨产品隔离措施，提供了智能体运行安全的具体案例。",
-      "summary_en": "Anthropic detailed isolation measures across Claude products: Claude is now routinely granted permissions broad enough to take internal services offline, shifting the engineering focus toward limiting the blast radius of failures. Claude Code users approve roughly 93% of permission requests, and repeated confirmations can cause approval fatigue. The company uses sandboxes, virtual machines, and network egress controls to constrain what agents can access, rather than merely monitoring their behavior. Model-level safeguards still miss some threats and cannot serve as the sole security measure."
+      "summary_en": "Anthropic detailed isolation measures across Claude products: Claude is now routinely granted permissions broad enough to take internal services offline, shifting the engineering focus toward limiting the blast radius of failures. Claude Code users approve roughly 93% of permission requests, and repeated confirmations can cause approval fatigue. The company uses sandboxes, virtual machines, and network egress controls to constrain what agents can access, rather than merely monitoring their behavior. Model-level safeguards still miss some threats and cannot serve as the sole security measure.",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png"
+      ]
     }
   ],
   "shots": [
@@ -91,356 +113,1780 @@
       "kind": "hook",
       "narration": "Anthropic拟投入5%公司股权设立公益基金。此外，智能体研究报告提效，Mistral发布时序模型，Muse Wonder公布实测，Claude披露权限隔离措施。",
       "id": 1,
-      "tts_text": "Anthropic拟投入5%公司股权设立公益基金。此外，智能体研究报告提效，Mistral发布时序模型，Muse Wonder公布实测，Claude披露权限隔离措施。"
+      "tts_text": "Anthropic拟投入5%公司股权设立公益基金。此外，智能体研究报告提效，Mistral发布时序模型，Muse Wonder公布实测，Claude披露权限隔离措施。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 13.045,
+      "cues": [
+        {
+          "text": "Anthropic拟投入5%公司股权设立公益基金。",
+          "start": 0.0,
+          "dur": 4.307
+        },
+        {
+          "text": "此外，智能体研究报告提效，",
+          "start": 4.307,
+          "dur": 2.497
+        },
+        {
+          "text": "Mistral发布时序模型，Muse Wonder公布实测，",
+          "start": 6.804,
+          "dur": 3.937
+        },
+        {
+          "text": "Claude披露权限隔离措施。",
+          "start": 10.74,
+          "dur": 2.305
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Anthropic宣布设立公益基金，计划让部分公司股权用于公益。",
+      "id": 2,
       "story": "s1",
       "label": "公益基金股权安排",
-      "id": 2,
-      "tts_text": "首先，Anthropic宣布设立公益基金，计划让部分公司股权用于公益。"
+      "tts_text": "首先，Anthropic宣布设立公益基金，计划让部分公司股权用于公益。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 13.045,
+      "dur": 6.256,
+      "cues": [
+        {
+          "text": "首先，Anthropic宣布设立公益基金，",
+          "start": 13.846,
+          "dur": 2.951
+        },
+        {
+          "text": "计划让部分公司股权用于公益。",
+          "start": 16.797,
+          "dur": 2.504
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic在公告中表示，这项股权投入仍须经过股东批准。公司提出的是以股权设立基金的安排，初始投入比例之外，公告还列出了后续追加股份的条件。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "Anthropic在公告中表示，这项股权投入仍须经过股东批准。公司提出的是以股权设立基金的安排，初始投入比例之外，公告还列出了后续追加股份的条件。"
+      "tts_text": "Anthropic在公告中表示，这项股权投入仍须经过股东批准。公司提出的是以股权设立基金的安排，初始投入比例之外，公告还列出了后续追加股份的条件。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "evidence": {
+        "quote": "Subject to stockholder approval, 5% of Anthropic’s shares will be committed today, with an additional 2% added at the board’s discretion for every 50% increase in the company’s value above a set baseline.",
+        "score": 23.73,
+        "lines": [
+          {
+            "x": 1070.0,
+            "y": 1380.5,
+            "width": 642.7,
+            "height": 32.0
+          },
+          {
+            "x": 847.3,
+            "y": 1415.6,
+            "width": 857.3,
+            "height": 32.0
+          },
+          {
+            "x": 847.3,
+            "y": 1450.8,
+            "width": 741.3,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 847.3,
+          "y": 1380.5,
+          "width": 865.4,
+          "height": 102.3
+        },
+        "image_w": 2560
+      },
+      "start": 19.3,
+      "dur": 13.204,
+      "cues": [
+        {
+          "text": "Anthropic在公告中表示，",
+          "start": 19.3,
+          "dur": 2.26
+        },
+        {
+          "text": "这项股权投入仍须经过股东批准。",
+          "start": 21.56,
+          "dur": 2.947
+        },
+        {
+          "text": "公司提出的是以股权设立基金的安排，",
+          "start": 24.507,
+          "dur": 3.237
+        },
+        {
+          "text": "初始投入比例之外，",
+          "start": 27.744,
+          "dur": 1.714
+        },
+        {
+          "text": "公告还列出了后续追加股份的条件。",
+          "start": 29.458,
+          "dur": 3.046
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "按照这项安排，公司价值相对于设定基准每增长50%，就会达到一次可以追加公益股权的条件。后续公益份额的变化，由公司价值相对基准的增长幅度触发。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "50%",
       "label": "追加股权所需的公司价值增幅",
-      "id": 4,
-      "tts_text": "按照这项安排，公司价值相对于设定基准每增长50%，就会达到一次可以追加公益股权的条件。后续公益份额的变化，由公司价值相对基准的增长幅度触发。"
+      "tts_text": "按照这项安排，公司价值相对于设定基准每增长50%，就会达到一次可以追加公益股权的条件。后续公益份额的变化，由公司价值相对基准的增长幅度触发。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 32.504,
+      "dur": 14.322,
+      "cues": [
+        {
+          "text": "按照这项安排，",
+          "start": 32.504,
+          "dur": 1.504
+        },
+        {
+          "text": "公司价值相对于设定基准每增长50%，",
+          "start": 34.008,
+          "dur": 3.437
+        },
+        {
+          "text": "就会达到一次可以追加公益股权的条件。",
+          "start": 37.445,
+          "dur": 3.866
+        },
+        {
+          "text": "后续公益份额的变化，",
+          "start": 41.311,
+          "dur": 2.043
+        },
+        {
+          "text": "由公司价值相对基准的增长幅度触发。",
+          "start": 43.354,
+          "dur": 3.472
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "达到增长条件后，董事会可以酌情追加2%的公司股权。公告把追加决定交给董事会，因此，公司价值达到相应增幅后，是否增加股份仍由董事会决定。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "达到增长条件后，董事会可以酌情追加2%的公司股权。公告把追加决定交给董事会，因此，公司价值达到相应增幅后，是否增加股份仍由董事会决定。"
+      "tts_text": "达到增长条件后，董事会可以酌情追加2%的公司股权。公告把追加决定交给董事会，因此，公司价值达到相应增幅后，是否增加股份仍由董事会决定。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 46.825,
+      "dur": 12.605,
+      "cues": [
+        {
+          "text": "达到增长条件后，",
+          "start": 46.825,
+          "dur": 1.68
+        },
+        {
+          "text": "董事会可以酌情追加2%的公司股权。",
+          "start": 48.505,
+          "dur": 3.255
+        },
+        {
+          "text": "公告把追加决定交给董事会，因此，",
+          "start": 51.761,
+          "dur": 2.922
+        },
+        {
+          "text": "公司价值达到相应增幅后，",
+          "start": 54.683,
+          "dur": 2.191
+        },
+        {
+          "text": "是否增加股份仍由董事会决定。",
+          "start": 56.874,
+          "dur": 2.556
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "在组织形式上，基金采用全资有限责任公司结构。有限责任公司通常缩写为LLC。公告同时列出了这一结构下可以探索的资金分配方式，以及所持股权的使用限制。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "quote": "基金采用全资LLC结构",
-      "id": 6,
-      "tts_text": "在组织形式上，基金采用全资有限责任公司结构。有限责任公司通常缩写为L L C。公告同时列出了这一结构下可以探索的资金分配方式，以及所持股权的使用限制。"
+      "tts_text": "在组织形式上，基金采用全资有限责任公司结构。有限责任公司通常缩写为L L C。公告同时列出了这一结构下可以探索的资金分配方式，以及所持股权的使用限制。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 59.43,
+      "dur": 13.922,
+      "cues": [
+        {
+          "text": "在组织形式上，基金采用全资有限责任公司结构。",
+          "start": 59.43,
+          "dur": 4.096
+        },
+        {
+          "text": "有限责任公司通常缩写为LLC。",
+          "start": 63.526,
+          "dur": 2.716
+        },
+        {
+          "text": "公告同时列出了这一结构下可以探索的资金分配方式，",
+          "start": 66.242,
+          "dur": 4.74
+        },
+        {
+          "text": "以及所持股权的使用限制。",
+          "start": 70.982,
+          "dur": 2.37
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "其中一种资金去向，是向非营利机构提供大额捐赠。基金可以探索通过这些机构开展公益分配；这项用途与公司拟投入的股权安排，一同写进了本次公告。",
+      "id": 7,
       "broll": "保留",
       "story": "s1",
-      "id": 7,
-      "tts_text": "其中一种资金去向，是向非营利机构提供大额捐赠。基金可以探索通过这些机构开展公益分配；这项用途与公司拟投入的股权安排，一同写进了本次公告。"
+      "tts_text": "其中一种资金去向，是向非营利机构提供大额捐赠。基金可以探索通过这些机构开展公益分配；这项用途与公司拟投入的股权安排，一同写进了本次公告。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 73.352,
+      "dur": 13.5,
+      "cues": [
+        {
+          "text": "其中一种资金去向，",
+          "start": 73.352,
+          "dur": 1.859
+        },
+        {
+          "text": "是向非营利机构提供大额捐赠。",
+          "start": 75.211,
+          "dur": 2.892
+        },
+        {
+          "text": "基金可以探索通过这些机构开展公益分配；",
+          "start": 78.103,
+          "dur": 3.651
+        },
+        {
+          "text": "这项用途与公司拟投入的股权安排，",
+          "start": 81.754,
+          "dur": 3.137
+        },
+        {
+          "text": "一同写进了本次公告。",
+          "start": 84.891,
+          "dur": 1.961
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "另一种可探索的方式，是直接向特定人群分配资金。按公告列出的选项，基金既可以向非营利机构捐赠，也可以将特定人群作为直接接受资金的对象。",
+      "id": 8,
       "broll": "保留",
       "story": "s1",
       "quote": "可探索向非营利机构大额捐赠或向特定人群直接分配资金",
-      "id": 8,
-      "tts_text": "另一种可探索的方式，是直接向特定人群分配资金。按公告列出的选项，基金既可以向非营利机构捐赠，也可以将特定人群作为直接接受资金的对象。"
+      "tts_text": "另一种可探索的方式，是直接向特定人群分配资金。按公告列出的选项，基金既可以向非营利机构捐赠，也可以将特定人群作为直接接受资金的对象。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 86.853,
+      "dur": 12.772,
+      "cues": [
+        {
+          "text": "另一种可探索的方式，",
+          "start": 86.853,
+          "dur": 2.077
+        },
+        {
+          "text": "是直接向特定人群分配资金。",
+          "start": 88.93,
+          "dur": 2.699
+        },
+        {
+          "text": "按公告列出的选项，",
+          "start": 91.628,
+          "dur": 1.674
+        },
+        {
+          "text": "基金既可以向非营利机构捐赠，",
+          "start": 93.302,
+          "dur": 2.604
+        },
+        {
+          "text": "也可以将特定人群作为直接接受资金的对象。",
+          "start": 95.905,
+          "dur": 3.72
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "与此同时，基金所持股权不得用于游说或政治捐赠。这项限制约束的是股权用途。接下来，这份公益安排仍需完成股东批准，初始股权投入才能按计划推进。",
+      "id": 9,
       "broll": "保留",
       "story": "s1",
-      "id": 9,
-      "tts_text": "与此同时，基金所持股权不得用于游说或政治捐赠。这项限制约束的是股权用途。接下来，这份公益安排仍需完成股东批准，初始股权投入才能按计划推进。"
+      "tts_text": "与此同时，基金所持股权不得用于游说或政治捐赠。这项限制约束的是股权用途。接下来，这份公益安排仍需完成股东批准，初始股权投入才能按计划推进。",
+      "image": "shot_09.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 99.625,
+      "dur": 13.089,
+      "cues": [
+        {
+          "text": "与此同时，",
+          "start": 99.625,
+          "dur": 0.969
+        },
+        {
+          "text": "基金所持股权不得用于游说或政治捐赠。",
+          "start": 100.594,
+          "dur": 3.488
+        },
+        {
+          "text": "这项限制约束的是股权用途。",
+          "start": 104.082,
+          "dur": 2.079
+        },
+        {
+          "text": "接下来，这份公益安排仍需完成股东批准，",
+          "start": 106.162,
+          "dur": 3.772
+        },
+        {
+          "text": "初始股权投入才能按计划推进。",
+          "start": 109.934,
+          "dur": 2.78
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，研究团队提出HybridAgent，让智能体结合潜空间推理与文本行动。",
+      "id": 10,
       "story": "s2",
       "label": "混合推理智能体研究",
-      "id": 10,
-      "tts_text": "接下来，研究团队提出HybridAgent，让智能体结合潜空间推理与文本行动。"
+      "tts_text": "接下来，研究团队提出HybridAgent，让智能体结合潜空间推理与文本行动。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 112.714,
+      "dur": 6.665,
+      "cues": [
+        {
+          "text": "接下来，研究团队提出HybridAgent，",
+          "start": 113.514,
+          "dur": 2.889
+        },
+        {
+          "text": "让智能体结合潜空间推理与文本行动。",
+          "start": 116.403,
+          "dur": 2.976
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "论文介绍，HybridAgent在潜空间中推理，再通过文本调用工具。潜空间可以类比为模型内部的工作区，推理过程保留在内部表示中，调用工具时则使用文本。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
-      "id": 11,
-      "tts_text": "论文介绍，HybridAgent在潜空间中推理，再通过文本调用工具。潜空间可以类比为模型内部的工作区，推理过程保留在内部表示中，调用工具时则使用文本。"
+      "tts_text": "论文介绍，HybridAgent在潜空间中推理，再通过文本调用工具。潜空间可以类比为模型内部的工作区，推理过程保留在内部表示中，调用工具时则使用文本。",
+      "image": "shot_11.png",
+      "image_kind": "page",
+      "image_h": 1440,
+      "host": "arxiv.org",
+      "evidence": {
+        "quote": "Compared with frontier LLM Agents and agentic frameworks spanning both text-based and latent methods, HybridAgent consistently improves performance by 10.4%, while delivering 35.5%-54.7% token reduction, 1.8x-2.6x faster inference, and 2.7x-3.7x cost savings.",
+        "score": 42.08,
+        "lines": [
+          {
+            "x": 1890.4,
+            "y": 360.5,
+            "width": 235.7,
+            "height": 24.0
+          },
+          {
+            "x": 47.3,
+            "y": 388.6,
+            "width": 1930.3,
+            "height": 24.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 47.3,
+          "y": 360.5,
+          "width": 2078.8,
+          "height": 52.1
+        },
+        "image_w": 2560
+      },
+      "start": 119.379,
+      "dur": 12.203,
+      "cues": [
+        {
+          "text": "论文介绍，HybridAgent在潜空间中推理，",
+          "start": 119.379,
+          "dur": 3.121
+        },
+        {
+          "text": "再通过文本调用工具。",
+          "start": 122.5,
+          "dur": 1.687
+        },
+        {
+          "text": "潜空间可以类比为模型内部的工作区，",
+          "start": 124.187,
+          "dur": 3.066
+        },
+        {
+          "text": "推理过程保留在内部表示中，",
+          "start": 127.253,
+          "dur": 2.345
+        },
+        {
+          "text": "调用工具时则使用文本。",
+          "start": 129.598,
+          "dur": 1.984
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "研究团队报告，这套方法的性能提升了10.4%。这项结果来自论文中的基准评估；研究还同时比较了文本用量和推理速度，检验混合推理方式带来的变化。",
+      "id": 12,
       "broll": "保留",
       "story": "s2",
       "number": "10.4%",
       "label": "论文报告的性能提升幅度",
-      "id": 12,
-      "tts_text": "研究团队报告，这套方法的性能提升了10.4%。这项结果来自论文中的基准评估；研究还同时比较了文本用量和推理速度，检验混合推理方式带来的变化。"
+      "tts_text": "研究团队报告，这套方法的性能提升了10.4%。这项结果来自论文中的基准评估；研究还同时比较了文本用量和推理速度，检验混合推理方式带来的变化。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 131.581,
+      "dur": 12.726,
+      "cues": [
+        {
+          "text": "研究团队报告，这套方法的性能提升了10.4%。",
+          "start": 131.581,
+          "dur": 4.001
+        },
+        {
+          "text": "这项结果来自论文中的基准评估；",
+          "start": 135.583,
+          "dur": 2.888
+        },
+        {
+          "text": "研究还同时比较了文本用量和推理速度，",
+          "start": 138.471,
+          "dur": 3.283
+        },
+        {
+          "text": "检验混合推理方式带来的变化。",
+          "start": 141.754,
+          "dur": 2.553
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "为了连接内部推理与外部行动，团队设计了轻量级组件HybridLink。它负责在潜空间和文本两种模式之间切换，让同一个智能体能够衔接推理与工具调用。",
+      "id": 13,
       "broll": "保留",
       "story": "s2",
-      "id": 13,
-      "tts_text": "为了连接内部推理与外部行动，团队设计了轻量级组件HybridLink。它负责在潜空间和文本两种模式之间切换，让同一个智能体能够衔接推理与工具调用。"
+      "tts_text": "为了连接内部推理与外部行动，团队设计了轻量级组件HybridLink。它负责在潜空间和文本两种模式之间切换，让同一个智能体能够衔接推理与工具调用。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 1440,
+      "host": "arxiv.org",
+      "evidence": {
+        "quote": "Architecturally, a lightweight HybridLink enables seamless transitions between text and latent modes, while the agent's continuous working memory preserves lossless hybrid context across multiple turns.",
+        "score": 16.5,
+        "lines": [
+          {
+            "x": 1885.4,
+            "y": 276.1,
+            "width": 235.3,
+            "height": 24.0
+          },
+          {
+            "x": 47.3,
+            "y": 304.2,
+            "width": 1410.8,
+            "height": 24.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 47.3,
+          "y": 276.1,
+          "width": 2073.4,
+          "height": 52.1
+        },
+        "image_w": 2560
+      },
+      "start": 144.307,
+      "dur": 13.165,
+      "cues": [
+        {
+          "text": "为了连接内部推理与外部行动，",
+          "start": 144.307,
+          "dur": 2.571
+        },
+        {
+          "text": "团队设计了轻量级组件HybridLink。",
+          "start": 146.878,
+          "dur": 2.938
+        },
+        {
+          "text": "它负责在潜空间和文本两种模式之间切换，",
+          "start": 149.816,
+          "dur": 3.828
+        },
+        {
+          "text": "让同一个智能体能够衔接推理与工具调用。",
+          "start": 153.644,
+          "dur": 3.828
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "多轮任务中的信息则交给连续工作记忆保存。论文用这一机制保留混合上下文，让前面轮次的推理和行动信息，在后续轮次中仍能作为任务上下文的一部分。",
+      "id": 14,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中多层半透明光片依次连接，白色光点沿连接持续流动",
       "story": "s2",
       "quote": "并以连续工作记忆保留多轮混合上下文",
-      "id": 14,
-      "tts_text": "多轮任务中的信息则交给连续工作记忆保存。论文用这一机制保留混合上下文，让前面轮次的推理和行动信息，在后续轮次中仍能作为任务上下文的一部分。"
+      "tts_text": "多轮任务中的信息则交给连续工作记忆保存。论文用这一机制保留混合上下文，让前面轮次的推理和行动信息，在后续轮次中仍能作为任务上下文的一部分。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 157.472,
+      "dur": 13.352,
+      "cues": [
+        {
+          "text": "多轮任务中的信息则交给连续工作记忆保存。",
+          "start": 157.472,
+          "dur": 3.897
+        },
+        {
+          "text": "论文用这一机制保留混合上下文，",
+          "start": 161.37,
+          "dur": 2.894
+        },
+        {
+          "text": "让前面轮次的推理和行动信息，",
+          "start": 164.264,
+          "dur": 2.701
+        },
+        {
+          "text": "在后续轮次中仍能作为任务上下文的一部分。",
+          "start": 166.965,
+          "dur": 3.859
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在实验设置上，研究团队评估了3种模型规模。论文因此同时考察了不同规模下的表现，比较范围包括任务性能、文本消耗，以及完成推理所需要的速度。",
+      "id": 15,
       "broll": "保留",
       "story": "s2",
-      "id": 15,
-      "tts_text": "在实验设置上，研究团队评估了3种模型规模。论文因此同时考察了不同规模下的表现，比较范围包括任务性能、文本消耗，以及完成推理所需要的速度。"
+      "tts_text": "在实验设置上，研究团队评估了3种模型规模。论文因此同时考察了不同规模下的表现，比较范围包括任务性能、文本消耗，以及完成推理所需要的速度。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 1440,
+      "host": "arxiv.org",
+      "start": 170.824,
+      "dur": 12.862,
+      "cues": [
+        {
+          "text": "在实验设置上，研究团队评估了3种模型规模。",
+          "start": 170.824,
+          "dur": 3.85
+        },
+        {
+          "text": "论文因此同时考察了不同规模下的表现，",
+          "start": 174.674,
+          "dur": 3.451
+        },
+        {
+          "text": "比较范围包括任务性能、文本消耗，",
+          "start": 178.125,
+          "dur": 3.068
+        },
+        {
+          "text": "以及完成推理所需要的速度。",
+          "start": 181.193,
+          "dur": 2.493
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "论文报告，文本词元用量减少了35.5%到54.7%。词元是模型处理文本时使用的基本片段。这项指标记录文本处理量，与前面报告的任务性能分别列出。",
+      "id": 16,
       "broll": "保留",
       "story": "s2",
       "number": "35.5%–54.7%",
       "label": "文本词元用量降幅",
-      "id": 16,
-      "tts_text": "论文报告，文本词元用量减少了35.5%到54.7%。词元是模型处理文本时使用的基本片段。这项指标记录文本处理量，与前面报告的任务性能分别列出。"
+      "tts_text": "论文报告，文本词元用量减少了35.5%到54.7%。词元是模型处理文本时使用的基本片段。这项指标记录文本处理量，与前面报告的任务性能分别列出。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "start": 183.686,
+      "dur": 14.897,
+      "cues": [
+        {
+          "text": "论文报告，文本词元用量减少了35.5%到54.7%。",
+          "start": 183.686,
+          "dur": 6.268
+        },
+        {
+          "text": "词元是模型处理文本时使用的基本片段。",
+          "start": 189.954,
+          "dur": 3.5
+        },
+        {
+          "text": "这项指标记录文本处理量，",
+          "start": 193.454,
+          "dur": 2.28
+        },
+        {
+          "text": "与前面报告的任务性能分别列出。",
+          "start": 195.734,
+          "dur": 2.849
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "整项评估覆盖11项基准，推理速度达到对比方法的1.8到2.6倍。后续需要跟进的是，减少文本用量的结果，能否在更多工具调用和长任务场景中复现。",
+      "id": 17,
       "broll": "保留",
       "story": "s2",
-      "id": 17,
-      "tts_text": "整项评估覆盖11项基准，推理速度达到对比方法的1.8到2.6倍。后续需要跟进的是，减少文本用量的结果，能否在更多工具调用和长任务场景中复现。"
+      "tts_text": "整项评估覆盖11项基准，推理速度达到对比方法的1.8到2.6倍。后续需要跟进的是，减少文本用量的结果，能否在更多工具调用和长任务场景中复现。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 1440,
+      "host": "arxiv.org",
+      "evidence": {
+        "quote": "We evaluate HybridAgent at 3 model scales across 11 benchmarks covering mathematics, science, medicine, search, and agentic reasoning.",
+        "score": 25.27,
+        "lines": [
+          {
+            "x": 754.6,
+            "y": 360.5,
+            "width": 1142.7,
+            "height": 24.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 754.6,
+          "y": 360.5,
+          "width": 1142.7,
+          "height": 24.0
+        },
+        "image_w": 2560
+      },
+      "start": 198.583,
+      "dur": 12.87,
+      "cues": [
+        {
+          "text": "整项评估覆盖11项基准，",
+          "start": 198.583,
+          "dur": 2.327
+        },
+        {
+          "text": "推理速度达到对比方法的1.8到2.6倍。",
+          "start": 200.91,
+          "dur": 3.385
+        },
+        {
+          "text": "后续需要跟进的是，减少文本用量的结果，",
+          "start": 204.296,
+          "dur": 3.578
+        },
+        {
+          "text": "能否在更多工具调用和长任务场景中复现。",
+          "start": 207.874,
+          "dur": 3.579
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看Mistral。公司发布首个时间序列基础模型系列Timestral。",
+      "id": 18,
       "story": "s3",
       "label": "时间序列模型发布",
-      "id": 18,
-      "tts_text": "再来看Mistral。公司发布首个时间序列基础模型系列Timestral。"
+      "tts_text": "再来看Mistral。公司发布首个时间序列基础模型系列Timestral。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "start": 211.453,
+      "dur": 6.438,
+      "cues": [
+        {
+          "text": "再来看Mistral。",
+          "start": 212.252,
+          "dur": 1.307
+        },
+        {
+          "text": "公司发布首个时间序列基础模型系列Timestral。",
+          "start": 213.56,
+          "dur": 4.331
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Timestral面向时间序列预测。时间序列可以类比为按时间排列的记录，模型依据这些记录预测后续变化。Mistral此次发布的是覆盖不同参数规模的模型系列。",
+      "id": 19,
       "broll": "保留",
       "story": "s3",
-      "id": 19,
-      "tts_text": "Timestral面向时间序列预测。时间序列可以类比为按时间排列的记录，模型依据这些记录预测后续变化。Mistral此次发布的是覆盖不同参数规模的模型系列。"
+      "tts_text": "Timestral面向时间序列预测。时间序列可以类比为按时间排列的记录，模型依据这些记录预测后续变化。Mistral此次发布的是覆盖不同参数规模的模型系列。",
+      "image": "shot_19.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "evidence": {
+        "quote": "Timestral, Mistral’s first family of time-series foundation models, delivers state-of-the-art probabilistic, multivariate forecasts with just 209M parameters, outperforming larger models on key benchmarks while supporting past and future covariates.",
+        "score": 24.23,
+        "lines": [
+          {
+            "x": 523.3,
+            "y": 1143.3,
+            "width": 870.8,
+            "height": 30.7
+          },
+          {
+            "x": 523.3,
+            "y": 1175.3,
+            "width": 938.4,
+            "height": 30.7
+          },
+          {
+            "x": 523.3,
+            "y": 1207.3,
+            "width": 603.4,
+            "height": 30.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 523.3,
+          "y": 1143.3,
+          "width": 938.4,
+          "height": 94.7
+        },
+        "image_w": 2560
+      },
+      "start": 217.891,
+      "dur": 12.92,
+      "cues": [
+        {
+          "text": "Timestral面向时间序列预测。",
+          "start": 217.891,
+          "dur": 2.645
+        },
+        {
+          "text": "时间序列可以类比为按时间排列的记录，",
+          "start": 220.536,
+          "dur": 3.204
+        },
+        {
+          "text": "模型依据这些记录预测后续变化。",
+          "start": 223.74,
+          "dur": 2.67
+        },
+        {
+          "text": "Mistral此次发布的是覆盖不同参数规模的模型系列。",
+          "start": 226.41,
+          "dur": 4.401
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这个系列提供4种规格，参数量从500万到2.09亿。最小版和最大版之间形成了不同规模的选择；Mistral还分别披露了最大版的评测表现与最小版的推理耗时。",
+      "id": 20,
       "broll": "保留",
       "story": "s3",
       "number": "500万至2.09亿",
       "label": "Timestral模型参数范围",
-      "id": 20,
-      "tts_text": "这个系列提供4种规格，参数量从500万到2.09亿。最小版和最大版之间形成了不同规模的选择；Mistral还分别披露了最大版的评测表现与最小版的推理耗时。"
+      "tts_text": "这个系列提供4种规格，参数量从500万到2.09亿。最小版和最大版之间形成了不同规模的选择；Mistral还分别披露了最大版的评测表现与最小版的推理耗时。",
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 230.811,
+      "dur": 12.7,
+      "cues": [
+        {
+          "text": "这个系列提供4种规格，参数量从500万到2.09亿。",
+          "start": 230.811,
+          "dur": 4.377
+        },
+        {
+          "text": "最小版和最大版之间形成了不同规模的选择；",
+          "start": 235.189,
+          "dur": 3.416
+        },
+        {
+          "text": "Mistral还分别披露了最大版的评测表现与最小版的推理耗时。",
+          "start": 238.605,
+          "dur": 4.906
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在预测能力上，Timestral支持多变量概率预测。它可以同时处理多个随时间变化的变量，并以概率形式给出预测结果，而非只处理单独一条变量记录。",
+      "id": 21,
       "broll": "保留",
       "story": "s3",
-      "id": 21,
-      "tts_text": "在预测能力上，Timestral支持多变量概率预测。它可以同时处理多个随时间变化的变量，并以概率形式给出预测结果，而非只处理单独一条变量记录。"
+      "tts_text": "在预测能力上，Timestral支持多变量概率预测。它可以同时处理多个随时间变化的变量，并以概率形式给出预测结果，而非只处理单独一条变量记录。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "evidence": {
+        "quote": "Today, we’re releasing Timestral, our first family of time-series foundation models.",
+        "score": 7.36,
+        "lines": [
+          {
+            "x": 447.3,
+            "y": 1459.3,
+            "width": 968.5,
+            "height": 36.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 447.3,
+          "y": 1459.3,
+          "width": 968.5,
+          "height": 36.0
+        },
+        "image_w": 2560
+      },
+      "start": 243.511,
+      "dur": 12.526,
+      "cues": [
+        {
+          "text": "在预测能力上，Timestral支持多变量概率预测。",
+          "start": 243.511,
+          "dur": 4.051
+        },
+        {
+          "text": "它可以同时处理多个随时间变化的变量，",
+          "start": 247.562,
+          "dur": 3.39
+        },
+        {
+          "text": "并以概率形式给出预测结果，",
+          "start": 250.952,
+          "dur": 2.448
+        },
+        {
+          "text": "而非只处理单独一条变量记录。",
+          "start": 253.4,
+          "dur": 2.637
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "模型还支持过去的协变量，以及已经知道的未来协变量。协变量是与预测目标相关的其他信息，Timestral可以将这些信息与时间序列一起用于预测。",
+      "id": 22,
       "broll": "保留",
       "story": "s3",
       "quote": "支持多变量概率预测及过去、已知未来的协变量",
-      "id": 22,
-      "tts_text": "模型还支持过去的协变量，以及已经知道的未来协变量。协变量是与预测目标相关的其他信息，Timestral可以将这些信息与时间序列一起用于预测。"
+      "tts_text": "模型还支持过去的协变量，以及已经知道的未来协变量。协变量是与预测目标相关的其他信息，Timestral可以将这些信息与时间序列一起用于预测。",
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 256.037,
+      "dur": 11.309,
+      "cues": [
+        {
+          "text": "模型还支持过去的协变量，",
+          "start": 256.037,
+          "dur": 2.102
+        },
+        {
+          "text": "以及已经知道的未来协变量。",
+          "start": 258.139,
+          "dur": 2.277
+        },
+        {
+          "text": "协变量是与预测目标相关的其他信息，",
+          "start": 260.418,
+          "dur": 2.908
+        },
+        {
+          "text": "Timestral可以将这些信息与时间序列一起用于预测。",
+          "start": 263.326,
+          "dur": 4.02
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Mistral表示，模型通过预训练实现跨领域零样本预测，无需为每个数据集从头训练。零样本预测指模型面对新的数据集时，可以直接开展预测任务。",
+      "id": 23,
       "broll": "保留",
       "story": "s3",
-      "id": 23,
-      "tts_text": "Mistral表示，模型通过预训练实现跨领域零样本预测，无需为每个数据集从头训练。零样本预测指模型面对新的数据集时，可以直接开展预测任务。"
+      "tts_text": "Mistral表示，模型通过预训练实现跨领域零样本预测，无需为每个数据集从头训练。零样本预测指模型面对新的数据集时，可以直接开展预测任务。",
+      "image": "shot_23.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "start": 267.345,
+      "dur": 11.042,
+      "cues": [
+        {
+          "text": "Mistral表示，",
+          "start": 267.345,
+          "dur": 1.164
+        },
+        {
+          "text": "模型通过预训练实现跨领域零样本预测，",
+          "start": 268.509,
+          "dur": 3.225
+        },
+        {
+          "text": "无需为每个数据集从头训练。",
+          "start": 271.734,
+          "dur": 2.329
+        },
+        {
+          "text": "零样本预测指模型面对新的数据集时，",
+          "start": 274.063,
+          "dur": 2.625
+        },
+        {
+          "text": "可以直接开展预测任务。",
+          "start": 276.688,
+          "dur": 1.699
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "在评测方面，Mistral称，最大版在GIFT-Eval、TIME和fev-bench上均排名第一。这项排名比较的是预训练零样本模型，对应的是系列中的最大规格。",
+      "id": 24,
       "broll": "保留",
       "story": "s3",
       "quote": "Mistral称最大版在GIFT-Eval、TIME和fev-bench的预训练零样本模型中均居首。",
-      "id": 24,
-      "tts_text": "在评测方面，Mistral称，最大版在G I F T-Eval、T I M E和fev-bench上均排名第一。这项排名比较的是预训练零样本模型，对应的是系列中的最大规格。"
+      "tts_text": "在评测方面，Mistral称，最大版在G I F T-Eval、T I M E和fev-bench上均排名第一。这项排名比较的是预训练零样本模型，对应的是系列中的最大规格。",
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_24_overlay.png",
+      "start": 278.388,
+      "dur": 11.862,
+      "cues": [
+        {
+          "text": "在评测方面，Mistral称，最大版在GIFT-Eval、",
+          "start": 278.388,
+          "dur": 4.403
+        },
+        {
+          "text": "TIME和fev-bench上均排名第一。",
+          "start": 282.791,
+          "dur": 3.007
+        },
+        {
+          "text": "这项排名比较的是预训练零样本模型，",
+          "start": 285.797,
+          "dur": 2.523
+        },
+        {
+          "text": "对应的是系列中的最大规格。",
+          "start": 288.32,
+          "dur": 1.93
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "推理方面，Timestral无需图形处理器。最小版在8线程服务器中央处理器上，完成指定预测任务耗时10毫秒；这一耗时对应公告列出的硬件和任务条件。",
+      "id": 25,
       "broll": "保留",
       "story": "s3",
-      "id": 25,
-      "tts_text": "推理方面，Timestral无需图形处理器。最小版在8线程服务器中央处理器上，完成指定预测任务耗时10毫秒；这一耗时对应公告列出的硬件和任务条件。"
+      "tts_text": "推理方面，Timestral无需图形处理器。最小版在8线程服务器中央处理器上，完成指定预测任务耗时10毫秒；这一耗时对应公告列出的硬件和任务条件。",
+      "image": "shot_25.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "evidence": {
+        "quote": "We evaluated Timestral on the three main public forecasting benchmarks: GIFT-Eval, TIME and fev-bench.",
+        "score": 6.71,
+        "lines": [
+          {
+            "x": 447.3,
+            "y": 3040.7,
+            "width": 1070.9,
+            "height": 36.0
+          },
+          {
+            "x": 447.3,
+            "y": 3078.0,
+            "width": 191.2,
+            "height": 36.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 447.3,
+          "y": 3040.7,
+          "width": 1070.9,
+          "height": 73.3
+        },
+        "image_w": 2560
+      },
+      "start": 290.251,
+      "dur": 12.551,
+      "cues": [
+        {
+          "text": "推理方面，Timestral无需图形处理器。",
+          "start": 290.251,
+          "dur": 3.321
+        },
+        {
+          "text": "最小版在8线程服务器中央处理器上，",
+          "start": 293.573,
+          "dur": 3.17
+        },
+        {
+          "text": "完成指定预测任务耗时10毫秒；",
+          "start": 296.743,
+          "dur": 2.69
+        },
+        {
+          "text": "这一耗时对应公告列出的硬件和任务条件。",
+          "start": 299.433,
+          "dur": 3.369
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，Claire Vo公布Meta旗下Muse Wonder的任务测试，记录了不同工作的表现。",
+      "id": 26,
       "story": "s4",
       "label": "智能体与前端实测",
-      "id": 26,
-      "tts_text": "另外，Claire Vo公布Meta旗下Muse Wonder的任务测试，记录了不同工作的表现。"
+      "tts_text": "另外，Claire Vo公布Meta旗下Muse Wonder的任务测试，记录了不同工作的表现。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_26_overlay.png",
+      "start": 302.802,
+      "dur": 6.854,
+      "cues": [
+        {
+          "text": "另外，",
+          "start": 303.602,
+          "dur": 0.519
+        },
+        {
+          "text": "Claire Vo公布Meta旗下Muse Wonder的任务测试，",
+          "start": 304.121,
+          "dur": 3.632
+        },
+        {
+          "text": "记录了不同工作的表现。",
+          "start": 307.753,
+          "dur": 1.903
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Claire Vo在自己的文章中介绍，测试覆盖智能体、编码、写作和原型设计。她把不同类型的任务分别交给Muse Wonder，再根据实际完成情况记录使用感受。",
+      "id": 27,
       "broll": "保留",
       "story": "s4",
-      "id": 27,
-      "tts_text": "Claire Vo在自己的文章中介绍，测试覆盖智能体、编码、写作和原型设计。她把不同类型的任务分别交给Muse Wonder，再根据实际完成情况记录使用感受。"
+      "tts_text": "Claire Vo在自己的文章中介绍，测试覆盖智能体、编码、写作和原型设计。她把不同类型的任务分别交给Muse Wonder，再根据实际完成情况记录使用感受。",
+      "image": "shot_27.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "chatprd.ai",
+      "start": 309.656,
+      "dur": 11.259,
+      "cues": [
+        {
+          "text": "Claire Vo在自己的文章中介绍，测试覆盖智能体、",
+          "start": 309.656,
+          "dur": 3.999
+        },
+        {
+          "text": "编码、写作和原型设计。",
+          "start": 313.655,
+          "dur": 2.0
+        },
+        {
+          "text": "她把不同类型的任务分别交给Muse Wonder，",
+          "start": 315.656,
+          "dur": 2.855
+        },
+        {
+          "text": "再根据实际完成情况记录使用感受。",
+          "start": 318.511,
+          "dur": 2.404
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这轮测试包含近20项任务。文章既记录了她认为表现合意的工作，也列出了交付中出现的问题，测试范围从处理收件箱一直延伸到重新制作网站。",
+      "id": 28,
       "broll": "保留",
       "story": "s4",
       "number": "20",
       "label": "实测任务数量的接近值",
-      "id": 28,
-      "tts_text": "这轮测试包含近20项任务。文章既记录了她认为表现合意的工作，也列出了交付中出现的问题，测试范围从处理收件箱一直延伸到重新制作网站。"
+      "tts_text": "这轮测试包含近20项任务。文章既记录了她认为表现合意的工作，也列出了交付中出现的问题，测试范围从处理收件箱一直延伸到重新制作网站。",
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_28_overlay.png",
+      "start": 320.914,
+      "dur": 11.029,
+      "cues": [
+        {
+          "text": "这轮测试包含近20项任务。",
+          "start": 320.914,
+          "dur": 1.961
+        },
+        {
+          "text": "文章既记录了她认为表现合意的工作，",
+          "start": 322.876,
+          "dur": 2.964
+        },
+        {
+          "text": "也列出了交付中出现的问题，",
+          "start": 325.84,
+          "dur": 2.267
+        },
+        {
+          "text": "测试范围从处理收件箱一直延伸到重新制作网站。",
+          "start": 328.107,
+          "dur": 3.836
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "其中，收件箱分流和邮件批处理等4项智能体测试最合她的心意。这些任务都属于她实际交给模型执行的工作，她对这部分表现的评价明显高于前端原型设计。",
+      "id": 29,
       "broll": "保留",
       "story": "s4",
-      "id": 29,
-      "tts_text": "其中，收件箱分流和邮件批处理等4项智能体测试最合她的心意。这些任务都属于她实际交给模型执行的工作，她对这部分表现的评价明显高于前端原型设计。"
+      "tts_text": "其中，收件箱分流和邮件批处理等4项智能体测试最合她的心意。这些任务都属于她实际交给模型执行的工作，她对这部分表现的评价明显高于前端原型设计。",
+      "image": "shot_29.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "chatprd.ai",
+      "start": 331.943,
+      "dur": 12.972,
+      "cues": [
+        {
+          "text": "其中，",
+          "start": 331.943,
+          "dur": 0.595
+        },
+        {
+          "text": "收件箱分流和邮件批处理等4项智能体测试最合她的心意。",
+          "start": 332.538,
+          "dur": 5.058
+        },
+        {
+          "text": "这些任务都属于她实际交给模型执行的工作，",
+          "start": 337.595,
+          "dur": 3.571
+        },
+        {
+          "text": "她对这部分表现的评价明显高于前端原型设计。",
+          "start": 341.166,
+          "dur": 3.749
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "对于持续执行的能力，Claire Vo认为，Muse Wonder擅长长任务，后端编码也可用。她把这一评价与前端设计的结果分别记录，没有给不同任务相同的结论。",
+      "id": 30,
       "broll": "保留",
       "story": "s4",
       "quote": "擅长长任务，后端编码也可用",
-      "id": 30,
-      "tts_text": "对于持续执行的能力，Claire Vo认为，Muse Wonder擅长长任务，后端编码也可用。她把这一评价与前端设计的结果分别记录，没有给不同任务相同的结论。"
+      "tts_text": "对于持续执行的能力，Claire Vo认为，Muse Wonder擅长长任务，后端编码也可用。她把这一评价与前端设计的结果分别记录，没有给不同任务相同的结论。",
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_30_overlay.png",
+      "start": 344.915,
+      "dur": 11.587,
+      "cues": [
+        {
+          "text": "对于持续执行的能力，Claire Vo认为，",
+          "start": 344.915,
+          "dur": 3.025
+        },
+        {
+          "text": "Muse Wonder擅长长任务，后端编码也可用。",
+          "start": 347.94,
+          "dur": 3.381
+        },
+        {
+          "text": "她把这一评价与前端设计的结果分别记录，",
+          "start": 351.321,
+          "dur": 3.076
+        },
+        {
+          "text": "没有给不同任务相同的结论。",
+          "start": 354.397,
+          "dur": 2.105
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "前端原型暴露的问题则更具体。Claire Vo记录，生成的页面常有按钮失效和主题错误。问题涉及交互是否能够使用，也涉及页面主题是否符合任务要求。",
+      "id": 31,
       "broll": "保留",
       "story": "s4",
-      "id": 31,
-      "tts_text": "前端原型暴露的问题则更具体。Claire Vo记录，生成的页面常有按钮失效和主题错误。问题涉及交互是否能够使用，也涉及页面主题是否符合任务要求。"
+      "tts_text": "前端原型暴露的问题则更具体。Claire Vo记录，生成的页面常有按钮失效和主题错误。问题涉及交互是否能够使用，也涉及页面主题是否符合任务要求。",
+      "image": "shot_31.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "chatprd.ai",
+      "start": 356.501,
+      "dur": 12.494,
+      "cues": [
+        {
+          "text": "前端原型暴露的问题则更具体。",
+          "start": 356.501,
+          "dur": 2.437
+        },
+        {
+          "text": "Claire Vo记录，",
+          "start": 358.94,
+          "dur": 1.35
+        },
+        {
+          "text": "生成的页面常有按钮失效和主题错误。",
+          "start": 360.29,
+          "dur": 3.278
+        },
+        {
+          "text": "问题涉及交互是否能够使用，",
+          "start": 363.567,
+          "dur": 2.433
+        },
+        {
+          "text": "也涉及页面主题是否符合任务要求。",
+          "start": 366.0,
+          "dur": 2.995
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "在重新制作ChatPRD网站时，模型还忽略了品牌规范，并弄坏了图片。这次网站任务因此同时出现了规范执行和图片处理问题，成为她评价前端能力的具体依据。",
+      "id": 32,
       "broll": "保留",
       "story": "s4",
       "quote": "重做 ChatPRD 网站时还忽略品牌规范、弄坏图片",
-      "id": 32,
-      "tts_text": "在重新制作ChatPRD网站时，模型还忽略了品牌规范，并弄坏了图片。这次网站任务因此同时出现了规范执行和图片处理问题，成为她评价前端能力的具体依据。"
+      "tts_text": "在重新制作ChatPRD网站时，模型还忽略了品牌规范，并弄坏了图片。这次网站任务因此同时出现了规范执行和图片处理问题，成为她评价前端能力的具体依据。",
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_32_overlay.png",
+      "start": 368.995,
+      "dur": 13.716,
+      "cues": [
+        {
+          "text": "在重新制作ChatPRD网站时，",
+          "start": 368.995,
+          "dur": 2.567
+        },
+        {
+          "text": "模型还忽略了品牌规范，并弄坏了图片。",
+          "start": 371.562,
+          "dur": 3.697
+        },
+        {
+          "text": "这次网站任务因此同时出现了规范执行和图片处理问题，",
+          "start": 375.258,
+          "dur": 4.658
+        },
+        {
+          "text": "成为她评价前端能力的具体依据。",
+          "start": 379.916,
+          "dur": 2.795
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "基于这些前端任务的结果，Claire Vo明确表示，不愿使用Muse Wonder做前端设计。她对收件箱处理、长任务和后端编码的肯定，与这一使用选择同时保留在评测中。",
+      "id": 33,
       "broll": "保留",
       "story": "s4",
-      "id": 33,
-      "tts_text": "基于这些前端任务的结果，Claire Vo明确表示，不愿使用Muse Wonder做前端设计。她对收件箱处理、长任务和后端编码的肯定，与这一使用选择同时保留在评测中。"
+      "tts_text": "基于这些前端任务的结果，Claire Vo明确表示，不愿使用Muse Wonder做前端设计。她对收件箱处理、长任务和后端编码的肯定，与这一使用选择同时保留在评测中。",
+      "image": "shot_33.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "chatprd.ai",
+      "start": 382.711,
+      "dur": 14.055,
+      "cues": [
+        {
+          "text": "基于这些前端任务的结果，Claire Vo明确表示，",
+          "start": 382.711,
+          "dur": 3.921
+        },
+        {
+          "text": "不愿使用Muse Wonder做前端设计。",
+          "start": 386.632,
+          "dur": 2.8
+        },
+        {
+          "text": "她对收件箱处理、长任务和后端编码的肯定，",
+          "start": 389.433,
+          "dur": 4.074
+        },
+        {
+          "text": "与这一使用选择同时保留在评测中。",
+          "start": 393.507,
+          "dur": 3.259
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Anthropic详解Claude跨产品隔离，披露权限审批和运行环境的防护措施。",
+      "id": 34,
       "story": "s5",
       "label": "智能体运行权限隔离",
-      "id": 34,
-      "tts_text": "最后，Anthropic详解Claude跨产品隔离，披露权限审批和运行环境的防护措施。"
+      "tts_text": "最后，Anthropic详解Claude跨产品隔离，披露权限审批和运行环境的防护措施。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_35.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_34_overlay.png",
+      "start": 396.766,
+      "dur": 7.844,
+      "cues": [
+        {
+          "text": "最后，Anthropic详解Claude跨产品隔离，",
+          "start": 397.566,
+          "dur": 3.671
+        },
+        {
+          "text": "披露权限审批和运行环境的防护措施。",
+          "start": 401.237,
+          "dur": 3.373
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic在工程文章中表示，如今已常规授予Claude足以使内部服务下线的权限。随着模型获得这类操作能力，工程团队把限制故障波及范围作为重点。",
+      "id": 35,
       "broll": "保留",
       "story": "s5",
-      "id": 35,
-      "tts_text": "Anthropic在工程文章中表示，如今已常规授予Claude足以使内部服务下线的权限。随着模型获得这类操作能力，工程团队把限制故障波及范围作为重点。"
+      "tts_text": "Anthropic在工程文章中表示，如今已常规授予Claude足以使内部服务下线的权限。随着模型获得这类操作能力，工程团队把限制故障波及范围作为重点。",
+      "image": "shot_35.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "evidence": {
+        "quote": "Twelve months ago, we'd have rejected out of hand the idea of granting Claude access sufficient to take down an internal Anthropic service.",
+        "score": 11.65,
+        "lines": [
+          {
+            "x": 847.3,
+            "y": 861.5,
+            "width": 865.3,
+            "height": 32.0
+          },
+          {
+            "x": 847.3,
+            "y": 896.6,
+            "width": 662.7,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 847.3,
+          "y": 861.5,
+          "width": 865.3,
+          "height": 67.1
+        },
+        "image_w": 2560
+      },
+      "start": 404.61,
+      "dur": 12.356,
+      "cues": [
+        {
+          "text": "Anthropic在工程文章中表示，",
+          "start": 404.61,
+          "dur": 2.492
+        },
+        {
+          "text": "如今已常规授予Claude足以使内部服务下线的权限。",
+          "start": 407.102,
+          "dur": 4.246
+        },
+        {
+          "text": "随着模型获得这类操作能力，",
+          "start": 411.348,
+          "dur": 2.356
+        },
+        {
+          "text": "工程团队把限制故障波及范围作为重点。",
+          "start": 413.704,
+          "dur": 3.262
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "公司披露，Claude Code用户会批准约93%的权限请求。这个比例对应用户面对权限申请时的批准行为；文章同时讨论了频繁出现确认请求带来的安全问题。",
+      "id": 36,
       "broll": "保留",
       "story": "s5",
       "number": "93%",
       "label": "Claude Code用户权限请求批准率",
-      "id": 36,
-      "tts_text": "公司披露，Claude Code用户会批准约93%的权限请求。这个比例对应用户面对权限申请时的批准行为；文章同时讨论了频繁出现确认请求带来的安全问题。"
+      "tts_text": "公司披露，Claude Code用户会批准约93%的权限请求。这个比例对应用户面对权限申请时的批准行为；文章同时讨论了频繁出现确认请求带来的安全问题。",
+      "image": "shot_35.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_36_overlay.png",
+      "start": 416.966,
+      "dur": 13.279,
+      "cues": [
+        {
+          "text": "公司披露，",
+          "start": 416.966,
+          "dur": 1.102
+        },
+        {
+          "text": "Claude Code用户会批准约93%的权限请求。",
+          "start": 418.068,
+          "dur": 3.965
+        },
+        {
+          "text": "这个比例对应用户面对权限申请时的批准行为；",
+          "start": 422.033,
+          "dur": 4.233
+        },
+        {
+          "text": "文章同时讨论了频繁出现确认请求带来的安全问题。",
+          "start": 426.267,
+          "dur": 3.978
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic指出，反复确认容易造成审批疲劳。当权限申请持续出现，人工确认难以独自承担安全保障，因此公司的防护措施还包括对实际访问范围的约束。",
+      "id": 37,
       "broll": "保留",
       "story": "s5",
-      "id": 37,
-      "tts_text": "Anthropic指出，反复确认容易造成审批疲劳。当权限申请持续出现，人工确认难以独自承担安全保障，因此公司的防护措施还包括对实际访问范围的约束。"
+      "tts_text": "Anthropic指出，反复确认容易造成审批疲劳。当权限申请持续出现，人工确认难以独自承担安全保障，因此公司的防护措施还包括对实际访问范围的约束。",
+      "image": "shot_37.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "evidence": {
+        "quote": "This is where Anthropic engineering has devoted the most effort, and also where many of the most surprising security failures have occurred.",
+        "score": 8.26,
+        "lines": [
+          {
+            "x": 1492.7,
+            "y": 2485.2,
+            "width": 156.0,
+            "height": 32.0
+          },
+          {
+            "x": 847.3,
+            "y": 2520.3,
+            "width": 836.0,
+            "height": 32.0
+          },
+          {
+            "x": 847.3,
+            "y": 2555.4,
+            "width": 576.0,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 847.3,
+          "y": 2485.2,
+          "width": 836.0,
+          "height": 102.2
+        },
+        "image_w": 2560
+      },
+      "start": 430.245,
+      "dur": 13.466,
+      "cues": [
+        {
+          "text": "Anthropic指出，反复确认容易造成审批疲劳。",
+          "start": 430.245,
+          "dur": 3.857
+        },
+        {
+          "text": "当权限申请持续出现，",
+          "start": 434.103,
+          "dur": 2.002
+        },
+        {
+          "text": "人工确认难以独自承担安全保障，",
+          "start": 436.105,
+          "dur": 3.002
+        },
+        {
+          "text": "因此公司的防护措施还包括对实际访问范围的约束。",
+          "start": 439.107,
+          "dur": 4.604
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "与此同时，模型层面的防护仍然存在漏判。Anthropic表示，这类防护不能单独承担安全保障，工程措施还需要处理模型获得权限后，能够接触哪些资源的问题。",
+      "id": 38,
       "broll": "保留",
       "story": "s5",
       "quote": "模型层防护仍有漏判，不能单独承担安全保障。",
-      "id": 38,
-      "tts_text": "与此同时，模型层面的防护仍然存在漏判。Anthropic表示，这类防护不能单独承担安全保障，工程措施还需要处理模型获得权限后，能够接触哪些资源的问题。"
+      "tts_text": "与此同时，模型层面的防护仍然存在漏判。Anthropic表示，这类防护不能单独承担安全保障，工程措施还需要处理模型获得权限后，能够接触哪些资源的问题。",
+      "image": "shot_35.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_38_overlay.png",
+      "start": 443.711,
+      "dur": 13.949,
+      "cues": [
+        {
+          "text": "与此同时，模型层面的防护仍然存在漏判。",
+          "start": 443.711,
+          "dur": 3.593
+        },
+        {
+          "text": "Anthropic表示，",
+          "start": 447.304,
+          "dur": 1.508
+        },
+        {
+          "text": "这类防护不能单独承担安全保障，",
+          "start": 448.812,
+          "dur": 3.016
+        },
+        {
+          "text": "工程措施还需要处理模型获得权限后，",
+          "start": 451.828,
+          "dur": 3.418
+        },
+        {
+          "text": "能够接触哪些资源的问题。",
+          "start": 455.247,
+          "dur": 2.413
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "公司采用的措施包括沙箱。沙箱可以类比为划定边界的工作间，用来约束智能体的访问范围。防护由此落实到运行环境，对智能体实际能够访问的对象施加限制。",
+      "id": 39,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中白色几何体被透明边界包围，少量光线在边界处停止",
       "story": "s5",
-      "id": 39,
-      "tts_text": "公司采用的措施包括沙箱。沙箱可以类比为划定边界的工作间，用来约束智能体的访问范围。防护由此落实到运行环境，对智能体实际能够访问的对象施加限制。"
+      "tts_text": "公司采用的措施包括沙箱。沙箱可以类比为划定边界的工作间，用来约束智能体的访问范围。防护由此落实到运行环境，对智能体实际能够访问的对象施加限制。",
+      "image": "shot_39.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 457.66,
+      "dur": 13.862,
+      "cues": [
+        {
+          "text": "公司采用的措施包括沙箱。",
+          "start": 457.66,
+          "dur": 2.366
+        },
+        {
+          "text": "沙箱可以类比为划定边界的工作间，",
+          "start": 460.027,
+          "dur": 2.97
+        },
+        {
+          "text": "用来约束智能体的访问范围。",
+          "start": 462.997,
+          "dur": 2.414
+        },
+        {
+          "text": "防护由此落实到运行环境，",
+          "start": 465.41,
+          "dur": 2.445
+        },
+        {
+          "text": "对智能体实际能够访问的对象施加限制。",
+          "start": 467.855,
+          "dur": 3.667
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "除沙箱外，Anthropic还使用虚拟机进行隔离。虚拟机提供隔开的运行环境，与其他措施一起约束智能体访问资源的范围，减少故障向其他环境扩散的机会。",
+      "id": 40,
       "broll": "保留",
       "story": "s5",
       "quote": "公司通过沙箱、虚拟机和网络出口控制约束智能体的访问范围",
-      "id": 40,
-      "tts_text": "除沙箱外，Anthropic还使用虚拟机进行隔离。虚拟机提供隔开的运行环境，与其他措施一起约束智能体访问资源的范围，减少故障向其他环境扩散的机会。"
+      "tts_text": "除沙箱外，Anthropic还使用虚拟机进行隔离。虚拟机提供隔开的运行环境，与其他措施一起约束智能体访问资源的范围，减少故障向其他环境扩散的机会。",
+      "image": "shot_35.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_40_overlay.png",
+      "start": 471.522,
+      "dur": 12.686,
+      "cues": [
+        {
+          "text": "除沙箱外，Anthropic还使用虚拟机进行隔离。",
+          "start": 471.522,
+          "dur": 3.453
+        },
+        {
+          "text": "虚拟机提供隔开的运行环境，",
+          "start": 474.975,
+          "dur": 2.501
+        },
+        {
+          "text": "与其他措施一起约束智能体访问资源的范围，",
+          "start": 477.476,
+          "dur": 3.847
+        },
+        {
+          "text": "减少故障向其他环境扩散的机会。",
+          "start": 481.323,
+          "dur": 2.885
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "另一项措施是网络出口控制，用来限制智能体向外部网络发起访问。Anthropic把这些环境限制与模型层防护结合，工程重点是约束访问范围，并限制故障波及范围。",
+      "id": 41,
       "broll": "保留",
       "story": "s5",
-      "id": 41,
-      "tts_text": "另一项措施是网络出口控制，用来限制智能体向外部网络发起访问。Anthropic把这些环境限制与模型层防护结合，工程重点是约束访问范围，并限制故障波及范围。"
+      "tts_text": "另一项措施是网络出口控制，用来限制智能体向外部网络发起访问。Anthropic把这些环境限制与模型层防护结合，工程重点是约束访问范围，并限制故障波及范围。",
+      "image": "shot_41.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 484.208,
+      "dur": 14.546,
+      "cues": [
+        {
+          "text": "另一项措施是网络出口控制，",
+          "start": 484.208,
+          "dur": 2.395
+        },
+        {
+          "text": "用来限制智能体向外部网络发起访问。",
+          "start": 486.603,
+          "dur": 3.133
+        },
+        {
+          "text": "Anthropic把这些环境限制与模型层防护结合，",
+          "start": 489.737,
+          "dur": 4.349
+        },
+        {
+          "text": "工程重点是约束访问范围，并限制故障波及范围。",
+          "start": 494.086,
+          "dur": 4.668
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续将跟进Anthropic公益基金的股东批准进展。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 42,
-      "tts_text": "后续将跟进Anthropic公益基金的股东批准进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续将跟进Anthropic公益基金的股东批准进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_42.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 498.754,
+      "dur": 9.446,
+      "cues": [
+        {
+          "text": "后续将跟进Anthropic公益基金的股东批准进展。",
+          "start": 498.754,
+          "dur": 4.105
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 502.859,
+          "dur": 2.366
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 505.226,
+          "dur": 2.974
+        }
+      ]
     }
   ],
   "narration_chars": 2335,
@@ -454,5 +1900,40 @@
     "chapter 镜头旁白 26 字，建议 30~90",
     "chapter 镜头旁白 27 字，建议 30~90"
   ],
-  "generated_at": "2026-10-19T16:36:07+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-10-19T16:36:07+00:00",
+  "intro_image": "intro.png",
+  "captured_at": "2026-10-19T19:37:19+00:00",
+  "shots_dir": "output/video/2026-10-19",
+  "audio": {
+    "file": "output/video/2026-10-19/narration.mp3",
+    "duration_sec": 508.2,
+    "provider": "doubao_podcast",
+    "voice": "zh_male_dayixiansheng_v2_saturn_bigtts",
+    "units": 92,
+    "voice_fixed": [],
+    "synthesized_at": "2026-10-19T19:40:26+00:00"
+  },
+  "video": {
+    "file": "output/video/2026-10-19/2026-10-19.mp4",
+    "srt": "2026-10-19.srt",
+    "duration_sec": 512.2,
+    "size_mb": 163.3,
+    "width": 2560,
+    "height": 1440,
+    "shots": 42,
+    "segments": 117,
+    "missing_images": 0,
+    "evidence_clips": 9,
+    "video_clips": 0,
+    "intro_sec": 2.5,
+    "subtitles_burned": true,
+    "rendered_at": "2026-10-19T20:08:34+00:00",
+    "youtube": {
+      "id": "G21Z-hT_hcU",
+      "url": "https://youtu.be/G21Z-hT_hcU",
+      "privacy": "public"
+    }
+  }
 }
