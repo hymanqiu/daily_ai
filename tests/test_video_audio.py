@@ -104,7 +104,7 @@ _polish = A.polish_podcast
 polished = []
 def fake_polish(units, timeline, path, voice=None, log=print):
     polished.append(voice)
-    return timeline, [1]
+    return timeline, [1], None
 A.polish_podcast = fake_polish
 sl = copy.deepcopy(SL)
 audio = A.build(sl, TMP, provider="doubao_podcast", log=lambda m: None)
@@ -193,15 +193,18 @@ if np is not None:
         f = os.path.join(TMP, "p.mp3"); open(f, "wb").write(b"orig")
         us = [{"shot": 1 if i < 4 else 2, "kind": "hook" if i < 4 else "chapter", "text": t, "tts": t} for i, t in enumerate("abcdef")]
         logs = []
-        tl3, fixed = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
+        tl3, fixed, tot3 = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
         check("polish：只把 220Hz 那句送去重配，带原音色", fixed == [1] and asked == [("b", "V")], (fixed, asked))
         check("polish：章节句前插停顿、原文件被替换", abs(tl3[4]["start"] - (4.8 + A.GAP_STORY)) < 1e-3 and open(f, "rb").read() == b"x"
-              and "pcm" in written and any("重配 1 句" in m for m in logs), tl3)
+              and "pcm" in written and any("重配 1 句" in m for m in logs) and abs(tot3 - len(written["pcm"]) / sr) < 1e-3, tl3)
         A.resynth_one = lambda text, voice, limit, log=print: None
-        tl4, fixed = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
+        tl4, fixed, _ = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
         check("polish：重配失败 → 保留原句，停顿照插", fixed == [] and abs(tl4[4]["start"] - (4.8 + A.GAP_STORY)) < 1e-3)
         A.shutil.which = lambda x: None
-        check("polish：没有 ffmpeg → 原样返回", A.polish_podcast(us, tl6, f, voice="V", log=logs.append) == (tl6, []))
+        check("polish：没有 ffmpeg → 原样返回", A.polish_podcast(us, tl6, f, voice="V", log=logs.append) == (tl6, [], None))
+        padded = np.concatenate([np.zeros(sr), tone(130, 0.5), np.zeros(sr)]).astype(np.float32)
+        check("重配的句子裁掉首尾静音，各留 0.05 秒", abs(len(A.trim_silence(padded)) / sr - 0.6) < 0.01, len(A.trim_silence(padded)) / sr)
+        check("全静音不裁", len(A.trim_silence(np.zeros(100, dtype=np.float32))) == 100)
     finally:
         A.shutil.which, A.decode_pcm, A.encode_mp3, A.resynth_one = _which, _dec, _enc, _re
 

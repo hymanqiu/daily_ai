@@ -232,9 +232,21 @@ def synth_by_podcast(units, out_path, voice=None, log=print):
 def decode_pcm(path, sr=PCM_SR):
     """ffmpeg 解成单声道 float 数组（-1~1）。"""
     import numpy as np
-    out = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
-                         capture_output=True, check=True, timeout=600).stdout
-    return np.frombuffer(out, dtype=np.int16).astype(np.float32) / 32768.0
+    r = subprocess.run(["ffmpeg", "-v", "error", "-err_detect", "ignore_err", "-i", path,
+                        "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True, timeout=600)
+    if not r.stdout:
+        raise RuntimeError(f"解码失败：{(r.stderr or b'').decode('utf-8', 'ignore')[-200:]}")
+    return np.frombuffer(r.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+
+
+def trim_silence(pcm, sr=PCM_SR, keep=0.05, floor=0.01):
+    """裁掉一段配音首尾的静音，各留 keep 秒。单独重配的一句常带较长的首尾空白，拼回去会多出一截停顿。"""
+    import numpy as np
+    loud = np.flatnonzero(np.abs(pcm) > floor)
+    if not len(loud):
+        return pcm
+    pad = int(keep * sr)
+    return pcm[max(int(loud[0]) - pad, 0):min(int(loud[-1]) + pad + 1, len(pcm))]
 
 
 def encode_mp3(pcm, path, sr=PCM_SR):
@@ -307,7 +319,7 @@ def resynth_one(text, voice, limit, log=print):
         for _ in range(VOICE_RETRIES):
             try:
                 tts.synthesize_podcast("", clip, voice=voice, rounds=[text])
-                pcm = decode_pcm(clip)
+                pcm = trim_silence(decode_pcm(clip))
                 p = median_pitch(pcm)
                 if 0 < p <= limit:
                     return pcm
@@ -318,7 +330,7 @@ def resynth_one(text, voice, limit, log=print):
         try:
             tts.synthesize(text, clip, provider=fb)
             log(f"    改用 {fb} 念这一句")
-            return decode_pcm(clip)
+            return trim_silence(decode_pcm(clip))
         except Exception as e:
             log(f"    ⚠️ {fb} 也失败（{str(e)[:80]}），保留原句")
             return None
@@ -328,16 +340,17 @@ def resynth_one(text, voice, limit, log=print):
 
 def polish_podcast(units, timeline, path, voice=None, log=print):
     """播客大模型出来的整条配音再过一遍：串成别的音色的句子单独重配换回；换下一件新闻前插 GAP_STORY 秒停顿。
-    原地改写 path，返回 (新 timeline, 重配了的句子下标)。缺 numpy / ffmpeg → 原样返回。"""
+    path 要是清洗过的 mp3（clean_mp3 之后、时间轴也已按它重标定）：原始的按轮拼接文件夹着 ID3 和坏帧，按时间切句会错位。
+    原地改写 path，返回 (新 timeline, 重配了的句子下标, 新总长秒数；没改动为 None)。缺 numpy / ffmpeg → 原样返回。"""
     gaps = {i: GAP_STORY for i in range(len(units)) if story_break(units, i)}
     try:
         import numpy  # noqa: F401
     except ImportError:
         log("  ⚠️ 没装 numpy：跳过串音检查和新闻间停顿")
-        return timeline, []
+        return timeline, [], None
     if not shutil.which("ffmpeg"):
         log("  ⚠️ 没有 ffmpeg：跳过串音检查和新闻间停顿")
-        return timeline, []
+        return timeline, [], None
     pcm = decode_pcm(path)
     replace = {}
     if VOICE_GUARD:
@@ -350,7 +363,7 @@ def polish_podcast(units, timeline, path, voice=None, log=print):
             if clip is not None:
                 replace[i] = clip
     if not replace and not gaps:
-        return timeline, []
+        return timeline, [], None
     out, tl = splice(pcm, timeline, replace, gaps)
     tmp = path + ".polish.mp3"
     try:
@@ -360,7 +373,7 @@ def polish_podcast(units, timeline, path, voice=None, log=print):
         if os.path.exists(tmp):
             os.remove(tmp)
     log(f"  后处理：重配 {len(replace)} 句、{len(gaps)} 处新闻间停顿")
-    return tl, sorted(replace)
+    return tl, sorted(replace), round(len(out) / PCM_SR, 3)
 
 
 def absorb_story_pauses(shots):
@@ -436,25 +449,28 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, AUDIO_NAME)
     log(f"配音：{len(sl['shots'])} 镜 / {len(units)} 句 · provider={provider}")
-    fixed = []
+    fixed, podcast = [], False
     if provider in ("doubao_podcast", "podcast"):
         try:
             timeline, meta = synth_by_podcast(units, out_path, voice=voice, log=log)
+            podcast = True
         except Exception as e:
             fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
             log(f"  ⚠️ 播客大模型失败（{str(e)[:120]}）→ 回退 {fb} 逐句合成")
             timeline, meta = synth_by_sentence(units, out_path, fb, voice=None, log=log)
-        else:
-            try:
-                timeline, fixed = polish_podcast(units, timeline, out_path, voice=meta["voice"], log=log)
-                meta["nominal_total"] = timeline[-1]["start"] + timeline[-1]["dur"]
-            except Exception as e:                   # 后处理只是锦上添花：失败就用原配音，别让这期没声音
-                log(f"  ⚠️ 配音后处理失败（{str(e)[:120]}），用原配音")
     else:
         timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
     clean_mp3(out_path, log=log)                     # 先清洗再量时长：时间轴按清洗后的文件重标定
     total = probe_duration(out_path) or round(meta["nominal_total"], 3)
     timeline = rescale(timeline, meta["nominal_total"], total)
+    if podcast:                                      # 在清洗过、时间轴对齐的文件上做串音检查和新闻间停顿
+        try:
+            timeline, fixed, new_total = polish_podcast(units, timeline, out_path, voice=meta["voice"], log=log)
+            if new_total:
+                total = probe_duration(out_path) or new_total
+                timeline = rescale(timeline, new_total, total)
+        except Exception as e:                       # 后处理只是锦上添花：失败就用原配音，别让这期没声音
+            log(f"  ⚠️ 配音后处理失败（{str(e)[:120]}），用原配音")
     apply_timeline(sl, units, timeline)
     absorb_story_pauses(sl["shots"])
     try:
