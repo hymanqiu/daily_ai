@@ -217,6 +217,17 @@ guide, readme = io.open("部署指南.md", encoding="utf-8").read(), io.open("RE
 check("部署指南有品牌一节与订阅页变量说明", "### 品牌：NeuronX" in guide and "neuronxlab.com" in guide and "SUBSCRIBE_FORM_ACTION" in guide and "embed-subscribe" in guide and "X_URL" in guide and "即将开放" in guide)
 check("README 文件表列出 brand.py 与 build_brand_assets.py", "`scripts/brand.py`" in readme and "`scripts/build_brand_assets.py`" in readme and "subscribe.html" in readme)
 
+print("隐私政策页（Google OAuth 品牌页要填的链接）")
+pz = BS.render_privacy_page("zh", site_base="https://ai.example.com")
+pe = BS.render_privacy_page("en", site_base="https://ai.example.com")
+check("中文版：写明 Buttondown / Cloudflare / Vercel / 只申请 youtube.upload / 联系方式",
+      all(k in pz for k in ("Buttondown", "Cloudflare Web Analytics", "Vercel", "youtube.upload", "@NeuronXlab", BS.PRIVACY_UPDATED)))
+check("英文版：同样几项，且互链", all(k in pe for k in ("Buttondown", "youtube.upload", "Privacy Policy")) and 'href="privacy.html"' in pe
+      and 'href="privacy.en.html"' in pz)
+check("不暴露个人邮箱", "@gmail.com" not in pz + pe)
+check("订阅页和首页页脚都链到隐私政策", 'href="privacy.html"' in BS.render_subscribe_page(ENTRIES, "zh", site_base="https://ai.example.com")
+      and 'href="privacy.en.html"' in BS.render_index(ENTRIES, "en", other_exists=True, site_base="https://ai.example.com"))
+
 env(); reset_site()
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

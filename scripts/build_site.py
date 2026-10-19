@@ -797,6 +797,82 @@ def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None
     {('<div class="alt">' + "".join(alt) + '</div>') if alt else ''}
   </section>
   {('<h2 class="recent">' + esc(ui["subpage_recent"]) + '</h2><ul class="list">' + recent + '</ul>') if recent else ''}
+  <footer>{esc(ui["index_footer"])} · <a href="{privacy_filename(lang)}">{esc(PRIVACY["en" if en else "zh"]["title"])}</a></footer>
+</div>
+{analytics_snippet(site_base)}</body>
+</html>
+"""
+
+
+def privacy_filename(lang):
+    return "privacy.en.html" if is_en(lang) else "privacy.html"
+
+
+PRIVACY_UPDATED = "2026-10-19"
+PRIVACY_X = "https://x.com/NeuronXlab"
+# 隐私政策：Google OAuth 应用发布成「正式」要求品牌页填隐私政策链接；内容只写站点真实在用的服务，改了服务要同步改这里
+PRIVACY = {
+    "zh": {"title": "隐私政策", "updated": "更新日期",
+           "intro": f"{B.FULL_ZH}是个人运营的 AI 新闻日报，包括本网站、邮件订阅和 YouTube 频道「{B.PRODUCT_ZH} / {B.BRAND_EN}」。这里说明我们收集哪些信息、怎么用。",
+           "sections": [
+               ("邮件订阅", "你订阅时只需要填写邮箱地址。邮箱由邮件服务商 Buttondown 保存，只用来给你发送日报，不出售、不转给任何第三方。"
+                         "每封邮件底部都能一键退订，退订后不再给你发送。"),
+               ("访问统计", "网站使用 Cloudflare Web Analytics 统计访问量。它不使用 Cookie，也不识别你的个人身份。"),
+               ("网站托管", "网站由 Vercel 托管。和多数网站一样，服务器会记录常规的访问日志（例如 IP 地址、浏览器类型），只用于网站的安全和正常运行。"),
+               ("网页里的视频", "日报网页里的 YouTube 视频通过 youtube-nocookie.com 嵌入，你点播放之前不会加载；点播放之后适用 Google 的隐私政策。"),
+               ("Google / YouTube 授权", "我们的自动化程序通过 YouTube Data API，把我们自己制作的日报视频上传到我们自己的 YouTube 频道。"
+                                       "它只申请上传视频的权限（youtube.upload），不读取、不保存任何观众或其他用户的 Google 账号数据。"
+                                       "使用 YouTube 服务受 YouTube 服务条款（https://www.youtube.com/t/terms）和 Google 隐私政策（https://policies.google.com/privacy）约束。"),
+               ("联系我们", f"对隐私有任何问题，可以在 X 上联系 @NeuronXlab（{PRIVACY_X}），或直接回复任意一封日报邮件。"),
+           ]},
+    "en": {"title": "Privacy Policy", "updated": "Last updated",
+           "intro": f"{B.PRODUCT_EN} is an independently run AI news daily: this website, the email newsletter and the YouTube channel "
+                    f"“{B.PRODUCT_ZH} / {B.BRAND_EN}”. This page explains what we collect and how we use it.",
+           "sections": [
+               ("Email newsletter", "To subscribe you only provide an email address. It is stored by our email provider, Buttondown, and used only to send "
+                                    "you the daily. We never sell it or share it with anyone else. Every email has a one-click unsubscribe link; after "
+                                    "you unsubscribe we stop sending to you."),
+               ("Analytics", "The site uses Cloudflare Web Analytics to count visits. It sets no cookies and does not identify you."),
+               ("Hosting", "The site is hosted on Vercel. Like most websites, the server keeps routine access logs (such as IP address and browser type), "
+                           "used only for security and keeping the site running."),
+               ("Embedded videos", "YouTube videos on issue pages are embedded via youtube-nocookie.com and do not load until you press play; "
+                                   "after that, Google's privacy policy applies."),
+               ("Google / YouTube authorization", "Our automation uses the YouTube Data API to upload the videos we produce to our own YouTube channel. "
+                                                  "It requests only the upload scope (youtube.upload) and does not read or store Google account data of "
+                                                  "viewers or any other users. Use of YouTube is subject to the YouTube Terms of Service "
+                                                  "(https://www.youtube.com/t/terms) and the Google Privacy Policy (https://policies.google.com/privacy)."),
+               ("Contact", f"For any privacy question, reach us on X at @NeuronXlab ({PRIVACY_X}) or simply reply to any newsletter email."),
+           ]},
+}
+
+
+def render_privacy_page(lang="zh", site_base=None):
+    """隐私政策页（privacy.html / privacy.en.html）：两种语言都出，Google OAuth 品牌页填的就是这个链接。"""
+    ui, pv = UI[lang], PRIVACY["en" if is_en(lang) else "zh"]
+    other = privacy_filename("zh" if is_en(lang) else "en")
+    body = "".join(f"<h2>{esc(h)}</h2><p>{esc(t)}</p>" for h, t in pv["sections"])
+    return f"""<!DOCTYPE html>
+<html lang="{ui['html_lang']}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{render_head_seo(lang, site_base, privacy_filename(lang), alt_path=other, description=pv["intro"])}<link rel="icon" type="image/png" href="favicon.png">
+<title>{esc(pv["title"])} · {esc(B.BRAND_EN)}</title>
+<style>{INDEX_CSS}
+  .policy{{max-width:66ch;padding:40px 0 10px;}} .policy h1{{font-family:'Noto Serif SC',serif;font-weight:900;font-size:clamp(28px,5vw,40px);margin:0 0 6px;}}
+  .policy .upd{{font-size:13px;color:var(--muted);margin:0 0 18px;}} .policy h2{{font-size:17px;margin:26px 0 6px;}}
+  .policy p{{font-size:15.5px;line-height:1.75;color:#2b2722;margin:0;overflow-wrap:anywhere;}}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="{other}">{esc(ui["lang_switch"])}</a> · <a href="{index_filename(lang)}">{esc(ui["subpage_back"])}</a></div>
+<div class="wrap">
+  <section class="policy">
+    <h1>{esc(pv["title"])}</h1>
+    <p class="upd">{esc(pv["updated"])}：{PRIVACY_UPDATED}</p>
+    <p>{esc(pv["intro"])}</p>
+    {body}
+  </section>
   <footer>{esc(ui["index_footer"])}</footer>
 </div>
 {analytics_snippet(site_base)}</body>
@@ -1263,7 +1339,7 @@ def render_index(entries, lang="zh", other_exists=False, site_base=None):
   </header>
   {render_subscribe(lang, site_base)}
   {body}
-  <footer>{esc(ui['index_footer'])}</footer>
+  <footer>{esc(ui['index_footer'])} · <a href="{privacy_filename(lang)}">{esc(PRIVACY["en" if is_en(lang) else "zh"]["title"])}</a></footer>
 </div>
 {analytics_snippet(site_base)}</body>
 </html>
@@ -1404,6 +1480,11 @@ def main():
             f.write(render_subscribe_page(entries, "en", other_exists=True, site_base=site_base))
     else:
         _remove_if_exists(os.path.join(SITE_DIR, subscribe_filename("en")), label="旧英文订阅页")
+
+    # 隐私政策：两种语言都出（Google OAuth 品牌页要填这个链接，审核看英文版）
+    for lg in ("zh", "en"):
+        with open(os.path.join(SITE_DIR, privacy_filename(lg)), "w", encoding="utf-8") as f:
+            f.write(render_privacy_page(lg, site_base=site_base))
 
     # RSS + sitemap + robots：需要绝对地址，没设 SITE_BASE_URL 就跳过（并清掉残留，避免指向旧域名）
     if site_base:
