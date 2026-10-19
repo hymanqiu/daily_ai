@@ -779,8 +779,11 @@ def _err(r):
 
 
 def _download_artifact(date, artifact, marker, exts, runner):
-    """从「新闻视频」工作流的 Actions 产物 artifact 下载到 output/video/<date>/。产物最多留 30 天；
-    从最近的运行往前找，找到就停。marker 是下载后必须在 output/video/<date>/ 里出现的文件名。返回 marker 的路径。"""
+    """从「新闻视频」工作流的 Actions 产物 artifact 下载到 output/video/<date>/。产物只留 3 天；
+    从最近的运行往前找，找到就停。marker 是下载后必须在 output/video/<date>/ 里出现的文件名。返回 marker 的路径。
+    每次先下到 output/video/ 下一个新建的临时目录，只在这次下来的文件里找 marker，再把同目录的同类文件挪进
+    output/video/<date>/——不能在整个 output/video/ 里找：10-19 曾把本机另一个目录里同名的试听版成片当成了下载结果。"""
+    import tempfile
     r = _gh(["run", "list", "--workflow", VIDEO_WORKFLOW, "--branch", BRANCH, "--json", "databaseId,conclusion,createdAt",
              "--limit", "30"], runner, 60)
     if r.returncode != 0:
@@ -800,20 +803,21 @@ def _download_artifact(date, artifact, marker, exts, runner):
         if not rid.isdigit():
             continue
         tried += 1
-        r = _gh(["run", "download", rid, "-n", artifact, "-D", dest], runner, 600)
-        if r.returncode != 0:
-            continue                      # 这次运行没有这期的产物（或已过期），看下一次
-        if not os.path.isfile(target):    # 产物里的目录层级与预期不同：在下载目录里找到 marker，把同目录的同类文件归位
-            for root, _, files in os.walk(dest):
-                if marker in files and root != video_dir(date):
+        tmp = tempfile.mkdtemp(prefix=".dl_", dir=dest)
+        try:
+            r = _gh(["run", "download", rid, "-n", artifact, "-D", tmp], runner, 600)
+            if r.returncode != 0:
+                continue                      # 这次运行没有这期的产物（或已过期），看下一次
+            for root, _, files in os.walk(tmp):
+                if marker in files:
                     os.makedirs(video_dir(date), exist_ok=True)
                     for f in files:
                         if f.lower().endswith(exts):
                             shutil.move(os.path.join(root, f), os.path.join(video_dir(date), f))
-                    break
-        if os.path.isfile(target):
-            return target
-    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的产物（只留 30 天；或这期还没出）")
+                    return target
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的产物（只留 3 天；或这期还没出）")
 
 
 def download_video(date, runner=subprocess.run):

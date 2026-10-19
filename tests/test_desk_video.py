@@ -75,7 +75,25 @@ calls.clear()
 try:
     DI.download_video(D, runner=make_runner("none")); check("都没有 → 人话报错", False)
 except DI.DeskError as e:
-    check("都没有 → 人话报错", "30 天" in str(e) and "3 次" in str(e), str(e))
+    check("都没有 → 人话报错", "3 天" in str(e) and "3 次" in str(e), str(e))
+decoy = os.path.join(DI.repo(), "output", "video", f"{D}_试听", f"{D}.mp4")
+os.makedirs(os.path.dirname(decoy), exist_ok=True); open(decoy, "wb").write(b"decoy")
+for f in (f"{D}.mp4", f"{D}.srt"):
+    fp = os.path.join(DI.video_dir(D), f)
+    if os.path.exists(fp): os.remove(fp)
+def srt_only(cmd, **kw):
+    if cmd[1:3] == ["run", "list"]:
+        return R(0, json.dumps([{"databaseId": 1}]).encode())
+    d = os.path.join(cmd[cmd.index("-D") + 1], D); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, f"{D}.srt"), "w").write("1\n")       # 10-19 之前的日播产物：只有字幕
+    return R(0)
+try:
+    DI.download_video(D, runner=srt_only); check("产物里没有 mp4 → 报错，不拿本机别的目录里同名文件充数", False)
+except DI.DeskError:
+    check("产物里没有 mp4 → 报错，不拿本机别的目录里同名文件充数", open(decoy, "rb").read() == b"decoy"
+          and not os.path.exists(os.path.join(DI.video_dir(D), f"{D}.mp4")))
+check("临时下载目录用完就删", not [x for x in os.listdir(os.path.join(DI.repo(), "output", "video")) if x.startswith(".dl_")])
+import shutil as _shd; _shd.rmtree(os.path.dirname(decoy))
 def flat_runner(cmd, **kw):
     if cmd[1:3] == ["run", "list"]:
         return R(0, json.dumps([{"databaseId": 1}]).encode())
