@@ -110,7 +110,12 @@ def _scrub(text):
 INCLUDE_SHORTS = bool(os.environ.get("YOUTUBE_INCLUDE_SHORTS"))
 
 MAX_TRANSCRIPT_CHARS = int(os.environ.get("YOUTUBE_MAX_TRANSCRIPT_CHARS") or "8000")
-MAX_DESC_CHARS = int(os.environ.get("YOUTUBE_MAX_DESC_CHARS") or "1500")
+# 简介保存上限。2500 而不是 1500：带章节表的长视频里，章节表最远结束在第 1717 字符
+# （YC「AI Safety Fact vs. Fiction」，实测 2026-10-19 的 32 条正片）。1500 会把它切掉。
+# 2000 就够覆盖当前全部 17 条带章节表的视频，取 2500 是留一点余量 —— 章节表只会越写越长。
+# 再往上没意义：超出部分几乎全是参考链接清单（AI Explained 的简介 4000~4500 字符，
+# 章节表在第 700 字符前就结束了，后面全是链接）。
+MAX_DESC_CHARS = int(os.environ.get("YOUTUBE_MAX_DESC_CHARS") or "2500")
 # 字幕语言优先级：先中文再英文（日报是中文的，有官方中文字幕当然更好），最后才是别的语种。
 LANG_PREF = [s.strip() for s in (os.environ.get("YOUTUBE_LANG_PREF") or "zh,zh-Hans,zh-CN,en,en-US").split(",") if s.strip()]
 

@@ -202,9 +202,10 @@ YT_TRANSCRIPT_IN_PROMPT = int(os.environ.get("YOUTUBE_TRANSCRIPT_IN_PROMPT") or 
 # 其中 12 条的章节表被 600 切掉（a16z 的 9 条全军覆没，章节表起始于 615~1080）。
 # 章节表是整集的目录，比正文开头两段客套有用得多——尤其在字幕一直取不到的现状下，
 # 它是我们唯一能拿到的「整集讲了什么」。代价约 +8200 input token/月。
-# 注：AI Explained 和 YC 的章节表更长，抓取阶段的 YOUTUBE_MAX_DESC_CHARS(1500) 还会再切一次；
-# 要连它们也拿全，得把那个上限一起抬高，另算一笔账。
-YT_DESC_IN_PROMPT = int(os.environ.get("YOUTUBE_DESC_IN_PROMPT") or "1500")
+# 2026-10-19 再抬到 2500，与抓取阶段的 YOUTUBE_MAX_DESC_CHARS 对齐：带章节表的视频里，
+# 章节表最远结束在第 1717 字符（YC 那条），1500 会把它切掉。两个上限必须一起抬 ——
+# 只抬抓取端，这里仍按 1500 切，等于没改。再 +约 5800 input token/月。
+YT_DESC_IN_PROMPT = int(os.environ.get("YOUTUBE_DESC_IN_PROMPT") or "2500")
 # 源3 所有字幕加起来的总预算（字符）。单集已按 4000 字符截过，但赶上「6 个频道同一天各发 2 条
 # 且字幕都取到了」的高峰，12 × 4000 = 48000 字符会让当天的 input token 翻一倍还多。
 # 日报只需要「今天这些视频讲了什么」，不需要把每集都读完——超预算的视频退化成标题+简介，
