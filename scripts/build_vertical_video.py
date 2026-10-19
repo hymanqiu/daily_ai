@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+一手 AI 日报 · 新闻视频竖屏试水版（data/video_<date>.json → output/video/<date>/vertical/）
+══════════════════════════════════════════════════════════════════════════
+给小红书 / TikTok 试水用的快速版：不重写旁白、不重新配音，把横屏成片原样放进 1080×1920 的竖屏里——
+
+  ┌────────────────┐  y 0~200    留空（平台顶部状态栏 / 返回键）
+  │ NeuronX · 一手…│  y ≈210     品牌小字 + 日期
+  │ 这件事的标题    │  y ≈270~    大标题（换到哪件事就换哪件的标题；片头 / 开场 / 收尾用整期标题），最多 2 行
+  │┌──────────────┐│  y 540~1148 横屏画面（1080×608，不带字幕的干净版）
+  │└──────────────┘│
+  │       来源 · x  │             截图 / 推文 / og 镜的来源角标
+  │   逐句大字幕     │  y ≈1220~   最多 3 行，顶对齐往下长
+  │                │  y >1560    留空（平台底部的文案 / 按钮区，右侧按钮列也避开）
+  └────────────────┘
+
+步骤：
+  1. 干净横屏：build_news_video.build(burn=False) 用素材包重渲一遍不烧字幕的横屏（缓存在 vertical/clean.mp4，
+     分镜表 / 素材没变就复用；横屏成片本身不动，分镜表也不回写）。
+  2. 竖屏合成：黑底 + 横屏缩放居中 + ASS（标题 / 字幕 / 角标，中文按字数手动折行，libass 不会给中文断行）。
+  --story s2 只出这一件事那几镜（从它的章节镜到最后一镜；旁白开头的「接下来」照旧在）。
+
+依赖：素材包（编辑台「下载素材包」，或 gh run download -n news-pack-<date>）落在 output/video/<date>/；
+     ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
+
+用法：
+  python scripts/build_vertical_video.py data/video_2026-10-18.json               # 整期 → <date>_vertical.mp4
+  python scripts/build_vertical_video.py data/video_2026-10-18.json --story s1    # 单件 → <date>_s1_vertical.mp4
+  python scripts/build_vertical_video.py data/video_...json --story all           # 每件事各出一条
+"""
+
+import os
+import re
+import sys
+import copy
+import json
+import hashlib
+import argparse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import build_news_video as V  # noqa: E402
+from brand import FULL_ZH  # noqa: E402
+
+VW, VH = 1080, 1920
+VID_Y = 540                                   # 横屏画面顶边
+VID_H = VW * V.H // V.W                       # 608
+TITLE_Y, TITLE_SIZE, TITLE_LINES = 270, 84, 2
+TOP_SIZE = 34
+SUB_Y, SUB_SIZE, SUB_LINES = 1220, 72, 3
+BADGE_SIZE = 30
+SIDE = 64                                     # 左右边距（右侧再让出平台按钮列）
+GLYPH = 0.72                                  # 中文字实际占宽 / 字号（PingFang、思源黑体实测约 0.72）
+CRF = os.environ.get("VERTICAL_CRF") or "20"
+
+PUNCT_HEAD = set("，。、；：！？）》」』”’,.;:!?)%")    # 不能出现在行首的标点
+
+
+# ─────────────────────────────────────────────────────────
+# 折行
+# ─────────────────────────────────────────────────────────
+def _tokens(text):
+    """中文逐字、英文 / 数字整词（不拆单词），每个 token 带显示宽度（中文 1、半角 0.5）。"""
+    out = []
+    for m in re.finditer(r"[A-Za-z0-9][A-Za-z0-9.\-_+/']*|\s+|.", text):
+        t = m.group(0)
+        if t.isspace():
+            out.append((" ", 0.3))
+        else:
+            out.append((t, sum(1.0 if ord(ch) > 0x2E7F else 0.5 for ch in t)))
+    return out
+
+
+def wrap(text, per_line, max_lines):
+    """按显示宽度折成均衡的几行（不是贪心填满第一行），标点不落行首；超出 max_lines 就在最后一行截断加省略号。"""
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    toks = _tokens(text)
+    total = sum(w for _, w in toks)
+    if total <= per_line:
+        return [text]
+    n = min(int(-(-total // per_line)), max_lines)
+    target = total / n
+    lines, cur, cw = [], [], 0.0
+    for t, w in toks:
+        if cur and cw + w > target + 0.5 and len(lines) < n - 1 and t not in PUNCT_HEAD:
+            lines.append("".join(cur).strip())
+            cur, cw = [], 0.0
+        cur.append(t)
+        cw += w
+        if t in "，；：、" and cw >= target - 3 and len(lines) < n - 1:      # 目标宽度附近有逗号就在逗号后断，不拆词
+            lines.append("".join(cur).strip())
+            cur, cw = [], 0.0
+    lines.append("".join(cur).strip())
+    if sum(w for t, w in _tokens(lines[-1])) > per_line + 0.5:       # 最后一行装不下（超过 max_lines）→ 截断
+        keep, acc = [], 0.0
+        for t, w in _tokens(lines[-1]):
+            if acc + w > per_line - 1:
+                break
+            keep.append(t)
+            acc += w
+        lines[-1] = "".join(keep).rstrip("，、；： ") + "…"
+    return [ln for ln in lines if ln]
+
+
+# ─────────────────────────────────────────────────────────
+# 字幕 / 标题
+# ─────────────────────────────────────────────────────────
+def ass_header():
+    font = V.SUB_FONT
+    return (
+        f"[Script Info]\nScriptType: v4.00+\nPlayResX: {VW}\nPlayResY: {VH}\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        # 全部顶对齐（7 左上 / 8 中上 / 9 右上），MarginV = 顶边 y，多行往下长
+        f"Style: Top,{font},{TOP_SIZE},&H00AAAAAA,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,1,0,1,0,0,7,{SIDE},{SIDE},210,1\n"
+        f"Style: Title,{font},{TITLE_SIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,7,"
+        f"{SIDE},{SIDE + 40},{TITLE_Y},1\n"
+        f"Style: Sub,{font},{SUB_SIZE},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,3,0,8,"
+        f"{SIDE},{SIDE + 40},{SUB_Y},1\n"
+        f"Style: Badge,{font},{BADGE_SIZE},&H00BBBBBB,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,1,0,1,0,0,9,"
+        f"{SIDE},{SIDE + 40},{VID_Y + VID_H + 14},1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+
+
+def title_spans(sl, wins, intro):
+    """每个时间段顶部显示的标题：片头 / 开场 / 收尾 = 整期标题，各件事的镜头 = 这件事的标题；相邻同标题合并。"""
+    titles = {s["id"]: s.get("title") or "" for s in sl.get("stories") or []}
+    head = sl.get("headline") or ""
+    spans = [[0.0, intro, head]] if intro else []
+    for w, s in zip(wins, [s for s in sl["shots"] if s.get("start") is not None]):
+        t = titles.get(s.get("story")) or head
+        st, en = w["start"], w["start"] + w["dur"]
+        if spans and spans[-1][2] == t and abs(spans[-1][1] - st) < 1e-3:
+            spans[-1][1] = en
+        else:
+            spans.append([st, en, t])
+    return spans
+
+
+def build_ass(sl, wins, intro, t0=0.0, t1=None):
+    """竖屏 ASS：顶部品牌 + 标题、横屏画面下方的来源角标与逐句大字幕。只保留 [t0, t1) 内的事件，时间减去 t0。"""
+    t1 = float("inf") if t1 is None else t1
+    ev = []
+
+    def add(layer, st, en, style, text):
+        st, en = max(st, t0), min(en, t1)
+        if en - st > 0.05 and text:
+            ev.append(f"Dialogue: {layer},{V._ass_time(st - t0)},{V._ass_time(en - t0)},{style},,0,0,0,,{text}")
+
+    date = (sl.get("date") or "").replace("-", ".")[5:]
+    end = max(w["start"] + w["dur"] for w in wins)
+    add(0, 0.0, end, "Top", V._esc_ass(f"{FULL_ZH}  {date}"))
+    per_title = (VW - 2 * SIDE - 40) / (TITLE_SIZE * GLYPH)
+    for st, en, t in title_spans(sl, wins, intro):
+        add(0, st, en, "Title", r"\N".join(V._esc_ass(x) for x in wrap(t, per_title, TITLE_LINES)))
+    for w in wins:
+        if w["host"] and w["image_kind"] in ("page", "tweet", "og"):
+            add(1, w["start"], w["start"] + w["dur"], "Badge", "来源 · " + V._esc_ass(w["host"]))
+    per_sub = (VW - 2 * SIDE - 40) / (SUB_SIZE * GLYPH)
+    for s in sl.get("shots", []):
+        for c in s.get("cues") or []:
+            text = V._esc_ass(c["text"]).rstrip("，、；")
+            st = intro + c["start"]
+            add(2, st, st + c["dur"], "Sub", r"\N".join(wrap(text, per_sub, SUB_LINES)))
+    return ass_header() + "\n".join(ev) + "\n"
+
+
+def story_range(sl, wins, sid):
+    """这件事在成片里的时间段：它第一镜的起点 → 最后一镜的终点。"""
+    ws = [w for w, s in zip(wins, [s for s in sl["shots"] if s.get("start") is not None]) if s.get("story") == sid]
+    if not ws:
+        raise ValueError(f"分镜表里没有 {sid} 的镜头")
+    return ws[0]["start"], ws[-1]["start"] + ws[-1]["dur"]
+
+
+# ─────────────────────────────────────────────────────────
+# 渲染
+# ─────────────────────────────────────────────────────────
+def clean_key(sl, shots_dir):
+    """干净横屏的缓存指纹：分镜表（去掉回写的 video 字段）+ 素材文件的大小 / 修改时间。"""
+    h = hashlib.sha1(json.dumps({k: v for k, v in sl.items() if k != "video"}, sort_keys=True, ensure_ascii=False).encode())
+    for n in sorted(os.listdir(shots_dir)):
+        p = os.path.join(shots_dir, n)
+        if os.path.isfile(p):
+            st = os.stat(p)
+            h.update(f"{n}:{st.st_size}:{int(st.st_mtime)}".encode())
+    return h.hexdigest()[:16]
+
+
+def ensure_clean(sl, shots_dir, out_dir, log=print, runner=V.run_ffmpeg):
+    """不烧字幕的横屏（缓存）。返回 mp4 路径。"""
+    work = os.path.join(out_dir, "clean")
+    mp4, meta = os.path.join(out_dir, "clean.mp4"), os.path.join(out_dir, "clean.json")
+    key = clean_key(sl, shots_dir)
+    if os.path.exists(mp4) and os.path.exists(meta):
+        with open(meta, encoding="utf-8") as f:
+            if json.load(f).get("key") == key:
+                log("干净横屏：复用缓存")
+                return mp4
+    log("干净横屏：重渲（不烧字幕）…")
+    os.makedirs(work, exist_ok=True)
+    v = V.build(copy.deepcopy(sl), shots_dir, work, allow_draft=True, log=log, runner=runner, burn=False)
+    os.replace(os.path.join(work, os.path.basename(v["file"])), mp4)
+    with open(meta, "w", encoding="utf-8") as f:      # 渲完再算一次指纹：渲染中补渲的划亮片段会改素材目录
+        json.dump({"key": clean_key(sl, shots_dir), "duration_sec": v["duration_sec"]}, f)
+    return mp4
+
+
+def compose(clean_mp4, ass_name, out_name, cwd, t0=0.0, dur=None, runner=V.run_ffmpeg):
+    """黑底竖屏 + 横屏缩放放在 VID_Y + 烧 ASS；音轨跟着截。"""
+    seek = ["-ss", f"{t0:.3f}"] + (["-t", f"{dur:.3f}"] if dur else []) if (t0 or dur) else []
+    vf = (f"color=c=black:s={VW}x{VH}:r={V.FPS}[bg];"
+          f"[0:v]scale={VW}:{VID_H}:flags=lanczos,setsar=1[fg];"
+          f"[bg][fg]overlay=0:{VID_Y}:shortest=1,ass={ass_name},format=yuv420p[v]")
+    fade = []
+    if t0 or dur:                                  # 单件截出来的：首尾 0.3 秒淡入淡出，不硬切进旁白
+        d = dur or 0
+        fade = ["-af", f"afade=t=in:d=0.3" + (f",afade=t=out:st={max(d - 0.4, 0):.3f}:d=0.4" if d else "")]
+        vf = vf.replace("format=yuv420p[v]", f"fade=t=in:d=0.3" + (f",fade=t=out:st={max(d - 0.4, 0):.3f}:d=0.4" if d else "")
+                        + ",format=yuv420p[v]")
+    args = seek + ["-i", clean_mp4, "-filter_complex", vf, "-map", "[v]", "-map", "0:a?",
+                   "-c:v", "libx264", "-preset", V.PRESET, "-crf", CRF, "-r", str(V.FPS), "-pix_fmt", "yuv420p",
+                   "-c:a", "aac", "-b:a", "160k", "-ar", "48000"] + fade + ["-movflags", "+faststart", out_name]
+    runner(args, cwd)
+
+
+def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpeg):
+    """出竖屏。stories：None = 整期，其余是 story id。返回输出的 mp4 路径列表。"""
+    os.makedirs(out_dir, exist_ok=True)
+    clean = ensure_clean(sl, shots_dir, out_dir, log=log, runner=runner)
+    s2 = copy.deepcopy(sl)
+    if s2.get("intro_image") and not os.path.exists(os.path.join(shots_dir, s2["intro_image"])):
+        s2["intro_image"] = None                       # 与 build_news_video 一致：片头图不在就没有片头
+    wins, intro = V.shot_windows(s2)
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    outs = []
+    for sid in stories:
+        if sid:
+            t0, t1 = story_range(s2, wins, sid)
+            name = f"{slug}_{sid}_vertical"
+        else:
+            t0, t1, name = 0.0, None, f"{slug}_vertical"
+        ass = f"{name}.ass"
+        with open(os.path.join(out_dir, ass), "w", encoding="utf-8") as f:
+            f.write(build_ass(s2, wins, intro, t0, t1))
+        compose(clean, ass, f"{name}.mp4", out_dir, t0=t0, dur=(t1 - t0) if t1 else None, runner=runner)
+        mp4 = os.path.join(out_dir, f"{name}.mp4")
+        log(f"竖屏 ✓ {os.path.relpath(mp4, ROOT)} · {V.probe(mp4)}s")
+        outs.append(mp4)
+    return outs
+
+
+def main():
+    ap = argparse.ArgumentParser(description="新闻视频 → 竖屏试水版（小红书 / TikTok）")
+    ap.add_argument("shotlist_path")
+    ap.add_argument("--story", help="只出某件事（s1…）；all = 每件事各一条；不填 = 整期")
+    ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
+    args = ap.parse_args()
+    with open(args.shotlist_path, encoding="utf-8") as f:
+        sl = json.load(f)
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    shots_dir = os.path.abspath(args.shots_dir or os.path.join(V.OUTPUT_BASE, "video", slug))
+    if not os.path.exists(os.path.join(shots_dir, "narration.mp3")):
+        sys.exit(f"错误：{shots_dir} 里没有素材包（先在编辑台「下载素材包」，或 gh run download -n news-pack-{slug}）")
+    if not V.has_libass():
+        sys.exit("错误：ffmpeg 没有 libass，烧不了字幕（macOS：PATH 里放 /opt/homebrew/opt/ffmpeg-full/bin）")
+    if args.story == "all":
+        stories = [s["id"] for s in sl.get("stories") or []]
+    else:
+        stories = [args.story or None]
+    build(sl, shots_dir, os.path.join(shots_dir, "vertical"), stories=stories)
+
+
+if __name__ == "__main__":
+    main()
