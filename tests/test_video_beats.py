@@ -288,7 +288,7 @@ def mkout(n_mid):
              {"kind": "chapter", "story": "s2", "label": "乙", "narration": para(40)},
              {"kind": "screenshot", "story": "s2", "narration": para(80)}]
     shots += [{"kind": "screenshot", "story": "s1", "narration": para(88)} for _ in range(n_mid)]
-    shots.append({"kind": "outro", "narration": "我会继续关注。"})
+    shots.append({"kind": "outro", "narration": "接下来继续关注。"})
     return {"stories": [{"id": "s1", "url": "https://openai.com/a", "why": "a"}, {"id": "s2", "url": "https://openai.com/b", "why": "b"}],
             "shots": shots}
 sl = S.validate(mkout(25), DIG)       # ≈ 2400

@@ -12,7 +12,7 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   产物只留 7 天：私有仓库的产物下载流量有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
 #   日播成片 mp4 已在 YouTube，产物只留字幕 .srt（YouTube 没传上那次才连 mp4 一起留）。
 #   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
-# 闸门：只给已发布的期次出；「我的判断」没批准也能出，但草稿里第一镜是草稿判断（编辑台会提醒），全自动成片则会拒绝。
+# 闸门：只给已发布的期次出。视频不放「我的判断」（2026-10-19 起），判断批没批准都不影响；只有旧分镜（第一镜是判断）判断没批准时合成仍会拒绝。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
 #   日播模式下「已发布却没出成片」和「成片已出但 YouTube 没传上」（没配凭证的跳过不算）都会主动把运行标红，让告警发得出去。
 on:
@@ -139,7 +139,7 @@ jobs:
           echo "至此合计      $(( now - T_JOB )) 秒"
           echo "T_PRE_VIDEO=$now" >> "$GITHUB_ENV"
 
-      - name: ④ 合成成片（仅「日播」模式；判断未批准会在这里拒绝）
+      - name: ④ 合成成片（仅「日播」模式；旧分镜的判断未批准会在这里拒绝）
         id: video
         if: steps.shotlist.outputs.shotlist_ok == '1' && startsWith(inputs.mode, '日播')
         run: python scripts/build_news_video.py "${{ steps.shotlist.outputs.video_json }}"
@@ -228,12 +228,12 @@ jobs:
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
-      # 「已发布 + 日播模式」却没出成片 = 一定哪里不对（最常见：「我的判断」还没批准，合成会拒绝）。
+      # 「已发布 + 日播模式」却没出成片 = 一定哪里不对（抓画面 / 配音 / 合成失败，或旧分镜的判断没批准）。
       # 不能静默跳过：这里主动让这次运行失败，下面的告警邮件就会发出去。
       - name: 日播没出成片 → 让运行失败（触发告警邮件）
         if: startsWith(inputs.mode, '日播') && steps.shotlist.outputs.shotlist_ok == '1' && steps.video.outputs.video_ok != '1'
         run: |
-          echo "::error::这期已发布但日播没出成片：多半是「我的判断」还没批准（合成拒绝），或抓画面 / 配音 / 合成失败，见上面各步日志。"
+          echo "::error::这期已发布但日播没出成片：抓画面 / 配音 / 合成失败（或旧分镜的「我的判断」没批准，合成拒绝），见上面各步日志。"
           exit 1
 
       # 成片出了、YouTube 却没传上：⑤ 是非阻断的，不主动标红的话作者只会在 YouTube 后台发现少了一期。

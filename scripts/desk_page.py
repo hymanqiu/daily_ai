@@ -836,7 +836,6 @@ function renderVideo(){
   const why = [];
   if (STATUS === 'draft') why.push('这一期还没发布：先审核、发布，发布时勾「出素材包」。');
   else if (!v.pack_remote) why.push(v.exists ? '分镜表已生成但没有素材包（或还在跑 / 失败了），可以补做一次。' : '这一期还没出过素材包，可以补做（约 10 分钟）。');
-  if (!t.approved && STATUS !== 'draft') why.push('「我的判断」还没批准：草稿里第一镜会是草稿判断，发出去之前请先批准并重新出素材包。');
   h.push(`<div class="tw"><b>素材包</b> <span style="color:var(--muted);font-size:12px">· ${esc(packState)}${v.local_path || v.pack_local ? '' : ''}</span>
     ${why.length ? `<div class="ref" style="margin:6px 0">${esc(why.join(' '))}</div>` : ''}
     <div class="row">
@@ -873,7 +872,7 @@ function renderBoard(b){
   }
   const notes = [];
   if (b.stale) notes.push('分镜是按旧内容写的（日报正文或判断之后改过）。可以照用，也可以「重新生成分镜」。');
-  if (!b.take_approved) notes.push('「我的判断」还没批准：发布时第一镜会自动换成你批准的那版原文。');
+  if (!b.take_approved) notes.push('这是旧格式的分镜（第一镜是「我的判断」）：视频不再放判断，点「重新生成分镜」换成新闻播报版。');
   const h = [`<div class="tw"><div class="top" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
       <b>分镜稿</b><span style="color:var(--muted);font-size:12px">${b.shots.length} 镜 · 旁白 ${b.narration_chars} 字（要求 ${b.total_min}~${b.total_max}）${b.changes ? ` · 本机改了 ${b.changes} 处，推送 / 发布时一起提交` : ''}</span>
       <span class="grow" style="flex:1"></span>
@@ -883,7 +882,7 @@ function renderBoard(b){
       ${b.changes ? `<button class="btn small danger" data-vact="vdiscard">丢弃分镜改动</button>` : ''}</div>
     ${notes.length ? `<div class="box warn" style="margin:0 0 8px">${esc(notes.join('\n'))}</div>` : ''}
     <div id="vErr">${(b.errors || []).length ? `<div class="box err" style="margin:0 0 8px">不合格，推送会被拒绝：\n${esc(b.errors.join('\n'))}</div>` : ''}</div>
-    <div class="ref">每镜 ${b.shot_min}~${b.shot_max} 字最合适；改旁白只改文字，画面类型和来源不变；「我的判断」那一镜的文字请在左边的判断栏里改。</div></div>`];
+    <div class="ref">每镜 ${b.shot_min}~${b.shot_max} 字最合适；改旁白只改文字，画面类型和来源不变；旁白是第三人称新闻播报，不写「我」。</div></div>`];
   for (const s of b.shots) {
     const gone = VREM.includes(s.id);
     const text = s.id in VSET ? VSET[s.id] : s.narration;
@@ -1114,7 +1113,7 @@ async function push(publish){
          n ? `· 本机 ${n} 处改动会推到 main` : '· 没有本机改动，按线上现在的内容发布',
          `· 我的判断：${t.approved ? '已批准，会署名显示' : '没批准，读者看不到'}`,
          ...(LAST.stale_en ? [`· 有 ${LAST.stale_en} 处中文改了、英文没改`] : []),
-         ...(video ? ['· 发布后出新闻素材包（截图 + 配音 + 字幕，约 10 分钟）' + (t.approved ? '' : '；注意判断还没批准，草稿里第一镜会是草稿判断')] : []),
+         ...(video ? ['· 发布后出新闻素材包（截图 + 配音 + 字幕，约 10 分钟）'] : []),
          '· 发布后进归档和 RSS，并给读者发邮件——发出去就收不回来。']
       : [`把 ${DATE} 的 ${n} 处改动推到 main？`, '', '· 线上页面会重建；不会发布、不会发邮件。'];
     if (Date.now() - TRIGGERED_AT < 180000)

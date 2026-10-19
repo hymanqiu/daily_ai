@@ -4,33 +4,35 @@
 一手 AI 日报 · 新闻视频分镜表（digest → data/video_<date>.json）
 ══════════════════════════════════════════════════════════════════════════
 视频流水线的第一步。把当天的 digest 交给模型，按 prompts/build-shotlist.md 写成一张分镜表：
-15~20 个镜头，每个镜头有自己的旁白和画面类型（来源截图 / 数字卡 / 引语卡 / 章节卡 / 判断卡），
-讲 2~5 件事，旁白总量 2300~2900 字（8~10 分钟）。之后：
+15~20 个镜头，每个镜头有自己的旁白和画面类型（来源截图 / 数字卡 / 引语卡 / 章节卡），
+讲 2~5 件事，旁白总量 2300~2900 字（8~10 分钟）。旁白是第三人称的新闻播报，不放作者判断（2026-10-19 起）。之后：
   capture_shots.py   按镜头抓来源截图 / 渲染卡片
   build_video_audio  按镜头配音，拿每镜时长与逐句时间轴
   build_news_video   ffmpeg 合成
 
 本脚本做三件事：
-  1. 组 prompt（digest 精简版 + 作者判断 + 安全约束），调模型；
+  1. 组 prompt（digest 精简版 + 安全约束），调模型；
   2. **校验与修正**模型输出——这是「不编造」的最后一道闸：
        - 每件事的 url 必须是 digest 里真实存在的条目 url，否则丢掉；
        - number 卡的数字必须出现在该条的标题/摘要里，否则降级成截图镜头；
        - quote 卡的引语必须逐字出自该条摘要，否则降级成截图镜头；
-       - take 镜头的旁白必须逐字包含作者判断，不含就替换成判断原文；
+       - 不用第一人称：旁白里出现「我」（「我们」除外）→ 整篇打回重写；复用作者改过的稿时只提示；
+       - 旧分镜里的 take（作者判断卡）丢掉——视频不再放作者判断；
+       - 章节镜头（换下一件新闻）开头没有过渡语 →按位置补「首先 / 接下来 / 最后」；
        - number 卡的 number 必须含阿拉伯数字；label 必须是名词短语（「参测模型整体比人类慢约」这种半句
          换成这件事章节卡的 label 兜底，没有才用条目标题）；
        - 大写缩写（AA、FT）全片首次出现前没给全称的，从 digest 文本里找到全称补成「全称（缩写）」，找不到提示；
        - outro 结尾固定两句：行动号召（CTA）+ 结束语（CLOSING），缺了补、多了删；
        - 同一个 2~4 字词全片出现超过 REPEAT_MAX 次只提示（「口径」「成绩单」这类框架词反复出现）；
-       - 篇幅越界、结构不对（没有 take/hook 开场、没有 outro、某件事没有截图镜头）→ 整篇打回，重试一次。
+       - 篇幅越界、结构不对（没有 hook 开场、没有 outro、某件事没有截图镜头）→ 整篇打回，重试一次。
   3. 给每个镜头生成朗读版 tts_text（缩写拆字母：API → A P I），字幕仍用原文。
 
 --reuse（news-video.yml）：已有 data/video_<date>.json 就复用并重新校验（revalidate，不重写旁白）。
 但分镜若是按旧内容写的（source_hash 与现在的日报不一致）而作者又没在编辑台改过（edited 不为 true），
 就不复用、重新生成；作者改过的照旧复用，只提示「按旧内容写的」。
 
-审核门控：作者判断未 approved 时也会生成（用草稿），但文件里 take_approved=false，
-下游合成脚本据此拒绝出片；发布时若判断有改动需重跑本脚本。
+审核门控：视频里没有作者判断了，分镜表的 take_approved 恒为 true（下游合成 / 剪映草稿的判断门控对新分镜不再拦）；
+出片只看这一期是否已发布（--require-published）。老分镜（带 take、take_approved=false）下游照旧拦。
 
 用法：
   python scripts/build_shotlist.py data/digest_2026-10-07.json              # → data/video_2026-10-07.json
@@ -53,7 +55,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from brand import PRODUCT_ZH  # noqa: E402
-from digest_take import approved_take, draft_take, is_approved  # noqa: E402
 from pipeline_v2 import GUARD, extract_json  # noqa: E402
 
 PROMPTS = os.path.join(ROOT, "prompts")
@@ -62,7 +63,7 @@ MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6.1-sol"
 TIMEOUT = float(os.environ.get("SHOTLIST_TIMEOUT") or "300")
 MAX_TOKENS = int(os.environ.get("SHOTLIST_MAX_TOKENS") or "16000")
 
-KINDS = ("take", "hook", "chapter", "screenshot", "number", "quote", "outro")
+KINDS = ("hook", "chapter", "screenshot", "number", "quote", "outro")
 STORY_KINDS = ("chapter", "screenshot", "number", "quote")
 MIN_STORIES, MAX_STORIES = 2, 5
 SHOT_MIN, SHOT_MAX = 30, 90           # 单镜旁白字数（中文字 + 单词）；90 字 ≈ 12 秒，画面该切了
@@ -115,6 +116,11 @@ PROCESS_RE = re.compile(r"素材(没有|未)|不能据此|仅据(简介|标题)|
 ACRONYM_RE = re.compile(r"(?<![A-Za-z])([A-Z]{2,6})(?![a-z])")
 # 这些照常念，不拆字母（拆了反而怪）
 ACRONYM_KEEP = {"OK", "CEO", "CTO", "GPU", "CPU", "NASA", "ASCII"}
+# 第一人称：新闻播报不发表个人看法。「我们明天见」「自我」「敌我」不算
+FIRST_PERSON_RE = re.compile(r"(?<![自敌])我(?!们)")
+# 章节镜头开头的过渡语（换下一件新闻要说出来）；没有就按位置补
+TRANSITION_RE = re.compile(r"^(首先|先看|先来看|第[一二三四五六七八九十\d]+[件条]|接下来|接着|下面|再来看|再看|然后|另外|此外|同时|与此同时|"
+                           r"还有|转向|回到|说完|最后|最后一件|最后一条)")
 
 
 # ─────────────────────────────────────────────────────────
@@ -221,15 +227,12 @@ def _mentions(full, text):
 
 def expand_acronyms(shots, segments, context=""):
     """缩写先全称：2~6 位大写缩写全片首次出现时，前文（context + 之前的镜头）没有全称 → 从 segments（digest 文本，
-    其次旁白本身）里找全称，改成「全称（缩写）」；找不到只提示。take 镜头是作者原话：只当前文、不改。返回 warnings。"""
+    其次旁白本身）里找全称，改成「全称（缩写）」；找不到只提示。返回 warnings。"""
     warnings, seen = [], set()
     narrations = [s["narration"] for s in shots]
     before = context or ""
     for pos, s in enumerate(shots, 1):
         nar = s["narration"]
-        if s["kind"] == "take":
-            before += "\n" + nar
-            continue
         edits = []
         for m in ACRONYM_TOKEN_RE.finditer(nar):
             acr = m.group(1)
@@ -310,16 +313,15 @@ def slim_digest(digest):
             "watchlist": [plain(w) for w in (digest.get("watchlist") or [])]}
 
 
-def take_text(digest):
-    return approved_take(digest) or draft_take(digest)
-
-
 def build_prompt(digest, feedback=""):
-    take = take_text(digest)
     fb = f"\n\n上一版输出被打回，原因：{feedback}\n请修正后重新输出完整 JSON。" if feedback else ""
     return (f"{load_prompt()}\n\n{GUARD}========\n今天日期：{digest.get('date')}\n"
-            f"<take>\n{take}\n</take>\n\n"
             f"<digest>\n{json.dumps(slim_digest(digest), ensure_ascii=False, indent=1)}\n</digest>{fb}")
+
+
+def transition_for(pos, total):
+    """第 pos 件（0 起，共 total 件）新闻的过渡语。"""
+    return "首先，" if pos == 0 else ("最后，" if pos == total - 1 else "接下来，")
 
 
 # ─────────────────────────────────────────────────────────
@@ -329,12 +331,12 @@ class ShotlistError(ValueError):
     """整篇打回（结构或篇幅问题），调用方可带着错误信息重试一次。"""
 
 
-def validate(obj, digest):
-    """模型输出 → 规范化分镜表。能修的修（记 warnings），修不了的抛 ShotlistError。"""
+def validate(obj, digest, strict=True):
+    """模型输出 → 规范化分镜表。能修的修（记 warnings），修不了的抛 ShotlistError。
+    strict=False（复用作者在编辑台改过的稿）：第一人称、开场不是导语只提示、不打回——那是作者自己定的稿。"""
     if not isinstance(obj, dict):
         raise ShotlistError("输出不是 JSON 对象")
     pool = story_pool(digest)
-    take = take_text(digest)
     warnings = []
 
     # 1) stories：url 必须真实存在；去重；数量 2~5
@@ -371,6 +373,9 @@ def validate(obj, digest):
             continue
         kind = str(raw.get("kind") or "").strip().lower()
         nar = plain(raw.get("narration"))
+        if kind == "take":
+            warnings.append("视频不再放作者判断，丢掉 take 镜头")
+            continue
         if kind not in KINDS:
             warnings.append(f"未知镜头类型 {kind!r}，丢弃")
             continue
@@ -425,23 +430,17 @@ def validate(obj, digest):
                     shot["kind"] = "screenshot"
                 else:
                     shot["quote"] = q
-        elif kind == "take":
-            if not take:
-                warnings.append("没有作者判断却出现 take 镜头 → 改为 hook")
-                shot["kind"] = "hook"
-            elif _norm(take) not in _norm(nar):
-                warnings.append("take 镜头没有逐字包含作者判断 → 旁白替换为判断原文")
-                shot["narration"] = take
         shots.append(shot)
 
     if not shots:
         raise ShotlistError("没有任何有效镜头")
 
     # 3) 结构：开场、收尾、每件事至少一个截图、相邻镜头类型不同
-    if shots[0]["kind"] not in ("take", "hook"):
-        raise ShotlistError(f"第 1 镜必须是 take（有判断时）或 hook，现在是 {shots[0]['kind']}")
-    if take and shots[0]["kind"] != "take":
-        raise ShotlistError("有作者判断时第 1 镜必须是 take")
+    if shots[0]["kind"] != "hook":
+        msg = f"第 1 镜必须是 hook（导语），现在是 {shots[0]['kind']}"
+        if strict:
+            raise ShotlistError(msg)
+        warnings.append(msg)          # 老分镜去掉判断卡后第一镜是章节：作者改过的稿照样能用
     if shots[-1]["kind"] != "outro":
         raise ShotlistError("最后一镜必须是 outro")
     nar = shots[-1]["narration"]
@@ -473,6 +472,19 @@ def validate(obj, digest):
     for sid in stories:
         if not any(s["kind"] == "screenshot" and s.get("story") == sid for s in shots):
             raise ShotlistError(f"story {sid} 没有 screenshot 镜头（每件事至少一个，否则没画面可抓）")
+    # 换下一件新闻要说出来：章节镜头开头没有过渡语 → 按位置补（模型偶尔漏，补一个词比整篇打回划算）
+    chapters = [s for s in shots if s["kind"] == "chapter"]
+    for pos, s in enumerate(chapters):
+        if not TRANSITION_RE.match(s["narration"]):
+            s["narration"] = transition_for(pos, len(chapters)) + s["narration"]
+            warnings.append(f"第 {pos + 1} 件新闻的章节旁白没有过渡语 → 补「{s['narration'][:3]}」")
+    # 新闻播报不用第一人称（结束语「我们明天见」不算）
+    fp = [i for i, s in enumerate(shots, 1) if FIRST_PERSON_RE.search(s["narration"].replace(CLOSING, ""))]
+    if fp:
+        msg = f"第 {'、'.join(map(str, fp))} 镜旁白用了第一人称「我」：新闻播报不发表个人看法，改成第三人称陈述"
+        if strict:
+            raise ShotlistError(msg)
+        warnings.append(msg)
     # 相邻两镜画面类型相同只提示、不合并：作者在编辑台删掉中间一镜时会出现这种相邻，合并会把两段旁白拼成超长一镜
     for a, b in zip(shots, shots[1:]):
         if a["kind"] == b["kind"] and a["kind"] != "screenshot":
@@ -495,8 +507,8 @@ def validate(obj, digest):
     warnings += expand_acronyms(shots, digest_segments(digest, pool))
 
     # 3d) 软检查：同一个词反复出现（「口径」「成绩单」「拆账」这类框架词），只提示。
-    #     take 是作者原话不算；和所选条目的原文比，原文本来就有的事实名词不算
-    body = "\n".join(s["narration"] for s in shots if s["kind"] != "take").replace(CTA, "").replace(CLOSING, "")
+    #     和所选条目的原文比，原文本来就有的事实名词不算
+    body = "\n".join(s["narration"] for s in shots).replace(CTA, "").replace(CLOSING, "")
     src_text = " ".join(pool[st["url"]]["title"] + pool[st["url"]]["summary"] + pool[st["url"]]["analysis"] + pool[st["url"]]["theme"]
                         for st in stories.values())
     rep_words = repeated_words(body, src_text)
@@ -538,8 +550,7 @@ def validate(obj, digest):
         "date": digest.get("date"),
         "edition": digest.get("edition", ""),
         "headline": plain(digest.get("headline")),
-        "take": take,
-        "take_approved": is_approved(digest),
+        "take_approved": True,          # 视频里没有作者判断，没有要审核的东西；字段留着给下游的门控（老分镜仍是 false）
         "source_hash": source_hash(digest),
         "stories": list(stories.values()),
         "shots": shots,
@@ -549,9 +560,9 @@ def validate(obj, digest):
 
 
 def source_hash(digest):
-    """分镜依据的内容指纹（日报精简版 + 判断文字）。编辑台用它判断「分镜是按旧内容写的」。"""
+    """分镜依据的内容指纹（日报精简版）。编辑台用它判断「分镜是按旧内容写的」。"""
     import hashlib
-    payload = json.dumps(slim_digest(digest), ensure_ascii=False, sort_keys=True) + "\n" + take_text(digest)
+    payload = json.dumps(slim_digest(digest), ensure_ascii=False, sort_keys=True)
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
 
 
@@ -569,14 +580,14 @@ def from_shotlist(sl):
 
 
 def revalidate(sl, digest):
-    """复用已有分镜（作者可能改过旁白、删过镜头）：按现在的日报重新过一遍校验——判断换成最新批准的原文、
-    url / 数字 / 引语重查、篇幅重算；编号沿用。不合格抛 ShotlistError。"""
-    new = validate(from_shotlist(sl), digest)
+    """复用已有分镜（作者可能改过旁白、删过镜头）：按现在的日报重新过一遍校验——url / 数字 / 引语重查、
+    篇幅重算；编号沿用。作者写的第一人称只提示。不合格抛 ShotlistError。"""
+    new = validate(from_shotlist(sl), digest, strict=False)
     new["reused"] = True
     new["edited"] = bool(sl.get("edited"))
     old_hash = sl.get("source_hash")
     if old_hash and old_hash != new["source_hash"]:
-        new["warnings"].append("分镜是按旧内容写的：日报正文 / 判断在分镜生成后改过，旁白可能对不上"
+        new["warnings"].append("分镜是按旧内容写的：日报正文在分镜生成后改过，旁白可能对不上"
                                + ("（作者改过的稿，照旧复用）" if new["edited"] else ""))
     # 指纹保留「旁白当初依据的内容」：编辑台靠它判断分镜是不是按旧内容写的；重新校验不等于重新写
     new["source_hash"] = old_hash or new["source_hash"]
@@ -693,13 +704,10 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         json.dump(sl, f, ensure_ascii=False, indent=2)
     kinds = [s["kind"] for s in sl["shots"]]
-    print(f"分镜表 ✓ {len(sl['stories'])} 件事 · {len(kinds)} 镜 · 旁白 {sl['narration_chars']} 字 · "
-          f"判断{'已审核' if sl['take_approved'] else '未审核（草稿）'} → {out}")
+    print(f"分镜表 ✓ {len(sl['stories'])} 件事 · {len(kinds)} 镜 · 旁白 {sl['narration_chars']} 字 → {out}")
     print("  镜头：" + " → ".join(kinds))
     for w in sl["warnings"]:
         print(f"  ⚠ {w}")
-    if not sl["take_approved"]:
-        print("  ⚠ 判断未审核：后面的合成步骤会拒绝出片（本机试片加 --allow-draft）")
     _gh_output(shotlist_ok="1", video_json=out, date=str(digest.get("date") or ""))
 
 

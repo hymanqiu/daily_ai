@@ -3,6 +3,7 @@
 
 全部离线：用假的 TTS（写一个空文件、按字数算时长）替代真实引擎，验证切句、字幕切分、
 时间轴单调且与镜头对齐、播客大模型按轮对回与缺轮回退、写回字段。不联网、不需要密钥、不需要 ffmpeg。
+串音检查（测音高、拼接）要 numpy：没装就跳过那几条（CI 的测试环境不装第三方库）。
 """
 
 import os, sys, json, copy, tempfile
@@ -25,7 +26,7 @@ SL = {
     "date": "2026-10-07", "headline": "x",
     "stories": [{"id": "s1", "url": "https://a.com/1", "title": "t", "source": "Blog"}],
     "shots": [
-        {"id": 1, "kind": "take", "narration": "我更关心验证。而不是 722 篇这个数字！"},
+        {"id": 1, "kind": "hook", "narration": "我更关心验证。而不是 722 篇这个数字！"},
         {"id": 2, "kind": "chapter", "story": "s1", "narration": "第 1 件事，OpenAI 公开了数学研究稿，把 API 评估扩展到开放研究问题，这一句很长，需要按次级标点切成两条字幕才放得下。"},
         {"id": 3, "kind": "screenshot", "story": "s1", "narration": "仓库里有 Lean 证明；部分已经形式化…还会更新吧。"},
         {"id": 4, "kind": "outro", "narration": "以上就是今天的一手 AI 日报，我们明天见。"},
@@ -71,10 +72,13 @@ sl = copy.deepcopy(SL)
 audio = A.build(sl, TMP, provider="macos", voice="Tingting", log=lambda m: None)
 shots = sl["shots"]
 check("每镜有 start/dur/cues", all(s.get("start") is not None and s["dur"] > 0 and s["cues"] for s in shots))
-check("镜头首尾相接且留镜间停顿", all(shots[i + 1]["start"] > shots[i]["start"] + shots[i]["dur"] for i in range(3)))
+check("普通镜头之间留镜间停顿", all(shots[i + 1]["start"] > shots[i]["start"] + shots[i]["dur"] for i in (1, 2)))
 check("镜间停顿 ≈ GAP_SHOT，句间 ≈ GAP_SENT",
-      abs((shots[1]["start"] - shots[0]["start"] - shots[0]["dur"]) - A.GAP_SHOT) < 0.02
+      abs((shots[2]["start"] - shots[1]["start"] - shots[1]["dur"]) - A.GAP_SHOT) < 0.02
       and abs((shots[0]["cues"][1]["start"] - shots[0]["cues"][0]["start"] - shots[0]["cues"][0]["dur"]) - A.GAP_SENT) < 0.02)
+check("换下一件新闻前停 GAP_STORY，章节镜头从停顿开始（画面先切到章节卡）",
+      abs(shots[1]["start"] - (shots[0]["start"] + shots[0]["dur"])) < 1e-6
+      and abs(shots[1]["cues"][0]["start"] - shots[1]["start"] - A.GAP_STORY) < 0.02, (shots[0], shots[1]["start"], shots[1]["cues"][0]))
 check("第一镜从 0 开始", shots[0]["start"] == 0.0)
 check("audio 元数据：相对路径 + 时长 + 引擎", audio["file"].endswith(A.AUDIO_NAME) and not os.path.isabs(audio["file"])
       and audio["duration_sec"] > 0 and audio["provider"] == "macos" and audio["voice"] == "Tingting" and audio["units"] == 7)
@@ -96,10 +100,25 @@ def fake_podcast(text, out_path, voice=None, rounds=None):
         t += d
     return {"segments": segs, "voice": voice or "PodVoice", "provider": "doubao_podcast", "duration_sec": t}
 tts.synthesize_podcast = fake_podcast
+_polish = A.polish_podcast
+polished = []
+def fake_polish(units, timeline, path, voice=None, log=print):
+    polished.append(voice)
+    return timeline, [1]
+A.polish_podcast = fake_polish
 sl = copy.deepcopy(SL)
 audio = A.build(sl, TMP, provider="doubao_podcast", log=lambda m: None)
 check("播客路径：引擎标 doubao_podcast、无镜间静音", audio["provider"] == "doubao_podcast"
-      and abs(sl["shots"][1]["start"] - (sl["shots"][0]["start"] + sl["shots"][0]["dur"])) < 1e-6)
+      and abs(sl["shots"][2]["start"] - (sl["shots"][1]["start"] + sl["shots"][1]["dur"])) < 1e-6)
+check("播客路径会过一遍后处理，重配过的句子记进 voice_fixed（1 起）", polished == ["PodVoice"] and audio["voice_fixed"] == [2])
+def boom_polish(*a, **kw):
+    raise RuntimeError("ffmpeg 挂了")
+A.polish_podcast = boom_polish
+logs = []
+audio = A.build(copy.deepcopy(SL), TMP, provider="doubao_podcast", log=logs.append)
+check("后处理失败 → 用原配音、不报错", audio["provider"] == "doubao_podcast" and audio["voice_fixed"] == []
+      and any("后处理失败" in m for m in logs))
+A.polish_podcast = _polish
 def broken_podcast(text, out_path, voice=None, rounds=None):
     m = fake_podcast(text, out_path, voice, rounds); m["segments"].pop(2); return m
 tts.synthesize_podcast = broken_podcast
@@ -126,6 +145,65 @@ try:
 except ValueError:
     check("空旁白抛错", True)
 
+
+print("9. 换下一件新闻：章节镜头的第一句（第一镜不算）")
+us = A.units_of(SL["shots"])
+check("只有章节镜头的第一句算", [i for i in range(len(us)) if A.story_break(us, i)] == [2])
+check("第 0 句不算", not A.story_break([{"shot": 1, "kind": "chapter"}], 0))
+
+print("10. 串音判定：超过 max(PITCH_MAX_HZ, 中位数×1.3) 才算；测不出的不参与")
+P = [130, 125, 140, 0, 135, 128, 214, 174, 241]
+bad, lim = A.voice_outliers(P)
+check("10-18 实测：214 / 241Hz 判串音，174Hz 不算", bad == [6, 8] and lim == max(A.PITCH_MAX_HZ, 140 * A.PITCH_RATIO), (bad, lim))
+check("整体偏高的音色按中位数×1.3 算上限", A.pitch_limit([200, 210, 205, 198, 202]) == 202 * A.PITCH_RATIO)
+check("有声句太少 → 不判", A.voice_outliers([0, 0, 250, 130]) == ([], None))
+
+try:
+    import numpy as np
+except ImportError:
+    np = None
+    print("  （没装 numpy：跳过测音高 / 拼接）")
+if np is not None:
+    print("11. 测音高 / 拼接（numpy）")
+    sr = A.PCM_SR
+    def tone(hz, sec):
+        t = np.arange(int(sr * sec)) / sr
+        return (0.3 * np.sin(2 * np.pi * hz * t)).astype(np.float32)
+    check("130Hz 测出 ≈130", abs(A.median_pitch(tone(130, 1.0)) - 130) < 4, A.median_pitch(tone(130, 1.0)))
+    check("220Hz 测出 ≈220", abs(A.median_pitch(tone(220, 1.0)) - 220) < 6, A.median_pitch(tone(220, 1.0)))
+    check("静音 → 0", A.median_pitch(np.zeros(sr, dtype=np.float32)) == 0.0)
+    gap = np.zeros(int(sr * 0.2), dtype=np.float32)
+    pcm = np.concatenate([tone(130, 1.0), gap, tone(220, 1.0), gap, tone(130, 1.0)])
+    tl = [{"start": 0.0, "dur": 1.0}, {"start": 1.2, "dur": 1.0}, {"start": 2.4, "dur": 1.0}]
+    # polish 用：6 句（有声句够 5 句才判串音），第 2 句是 220Hz、第 5 句是下一件新闻的章节
+    pcm6 = np.concatenate([np.concatenate([tone(220 if i == 1 else 130, 1.0), gap]) for i in range(6)])
+    tl6 = [{"start": round(i * 1.2, 3), "dur": 1.0} for i in range(6)]
+    out, tl2 = A.splice(pcm, tl, replace={1: tone(130, 1.5)}, gaps={2: 0.8})
+    check("换掉一句、插一段停顿：总长 = 原长 + 0.5 + 0.8", abs(len(out) / sr - (len(pcm) / sr + 1.3)) < 1e-3, len(out) / sr)
+    check("新时间轴：被换的句子时长变、后面整体后移", tl2[1] == {"start": 1.2, "dur": 1.5} and tl2[2] == {"start": 1.2 + 1.5 + 0.2 + 0.8, "dur": 1.0}, tl2)
+    check("拼完那一句回到男声音高", abs(A.median_pitch(out[int(1.2 * sr):int(2.7 * sr)]) - 130) < 4)
+    check("原有的句间间隙保留", float(np.abs(out[int(2.75 * sr):int(2.85 * sr)]).max()) == 0.0)
+    _which, _dec, _enc, _re = A.shutil.which, A.decode_pcm, A.encode_mp3, A.resynth_one
+    written, asked = {}, []
+    A.shutil.which = lambda x: "/usr/bin/" + x
+    A.decode_pcm = lambda path, sr=sr: pcm6
+    A.encode_mp3 = lambda data, path, sr=sr: (written.update(pcm=data), open(path, "wb").write(b"x"))
+    A.resynth_one = lambda text, voice, limit, log=print: (asked.append((text, voice)), tone(130, 1.0))[1]
+    try:
+        f = os.path.join(TMP, "p.mp3"); open(f, "wb").write(b"orig")
+        us = [{"shot": 1 if i < 4 else 2, "kind": "hook" if i < 4 else "chapter", "text": t, "tts": t} for i, t in enumerate("abcdef")]
+        logs = []
+        tl3, fixed = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
+        check("polish：只把 220Hz 那句送去重配，带原音色", fixed == [1] and asked == [("b", "V")], (fixed, asked))
+        check("polish：章节句前插停顿、原文件被替换", abs(tl3[4]["start"] - (4.8 + A.GAP_STORY)) < 1e-3 and open(f, "rb").read() == b"x"
+              and "pcm" in written and any("重配 1 句" in m for m in logs), tl3)
+        A.resynth_one = lambda text, voice, limit, log=print: None
+        tl4, fixed = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
+        check("polish：重配失败 → 保留原句，停顿照插", fixed == [] and abs(tl4[4]["start"] - (4.8 + A.GAP_STORY)) < 1e-3)
+        A.shutil.which = lambda x: None
+        check("polish：没有 ffmpeg → 原样返回", A.polish_podcast(us, tl6, f, voice="V", log=logs.append) == (tl6, []))
+    finally:
+        A.shutil.which, A.decode_pcm, A.encode_mp3, A.resynth_one = _which, _dec, _enc, _re
 
 print("配音清洗（clean_mp3）：重编码去掉夹在中间的 ID3 / 坏帧")
 import types, shutil as _sh

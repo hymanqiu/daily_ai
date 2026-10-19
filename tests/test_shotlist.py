@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """新闻视频分镜表（build_shotlist.py）· 校验闸门。
 
-核心不变量：分镜表里的每个 url、数字、引语都必须真实出自 digest；作者判断逐字保留；
-未审核的判断 take_approved=false。全部离线，用假模型输出，不联网、不需要密钥。
+核心不变量：分镜表里的每个 url、数字、引语都必须真实出自 digest；旁白是第三人称新闻播报，
+不放作者判断、不用「我」；换下一件新闻有过渡语。全部离线，用假模型输出，不联网、不需要密钥。
 """
 
 import os, sys, json, io, copy, tempfile
@@ -35,12 +35,12 @@ def good_output():
     out = {
         "stories": [{"id": "s1", "url": U1, "why": "影响最大"}, {"id": "s2", "url": U2, "why": "有具体数字"}],
         "shots": [
-            {"kind": "take", "narration": "先说我的看法。" + TAKE},
-            {"kind": "chapter", "story": "s1", "label": "数学研究稿公开", "narration": para(85)},
+            {"kind": "hook", "narration": "OpenAI 一次公开了 722 篇由模型写出的数学研究稿。此外，安全能力开始分三档准入。" + para(20)},
+            {"kind": "chapter", "story": "s1", "label": "数学研究稿公开", "narration": "首先来看 OpenAI。" + para(75)},
             {"kind": "screenshot", "story": "s1", "narration": "OpenAI 公开了 API 文档和 722 篇稿件。" + para(100)},
             {"kind": "number", "story": "s1", "number": "722", "label": "篇数学研究稿", "narration": para(110)},
             {"kind": "screenshot", "story": "s1", "narration": para(115)},
-            {"kind": "chapter", "story": "s2", "label": "安全能力三档准入", "narration": para(95)},
+            {"kind": "chapter", "story": "s2", "label": "安全能力三档准入", "narration": "最后，" + para(92)},
             {"kind": "screenshot", "story": "s2", "narration": para(110)},
             {"kind": "quote", "story": "s2", "quote": POOL[U2]["summary"].split("。")[0][:50], "narration": para(115)},
             {"kind": "screenshot", "story": "s2", "narration": para(110)},
@@ -48,7 +48,7 @@ def good_output():
             {"kind": "screenshot", "story": "s2", "narration": para(110)},
             {"kind": "number", "story": "s1", "number": "372", "label": "组相关结果", "narration": para(115)},
             {"kind": "screenshot", "story": "s1", "narration": para(110)},
-            {"kind": "outro", "narration": "接下来我会盯着形式化证明的进度。"},
+            {"kind": "outro", "narration": "接下来关注形式化证明的进度。"},
         ],
     }
     # 8~10 分钟版：总量目标 2300~2900 字——在收尾前补 15 个讲细节的截图镜
@@ -60,12 +60,13 @@ print("1. 合格输出通过，并补齐编号 / 朗读版 / 结束语")
 sl = S.validate(good_output(), BASE)
 check("两件事都保留", [s["id"] for s in sl["stories"]] == ["s1", "s2"])
 check("镜头按顺序编号", [s["id"] for s in sl["shots"]] == list(range(1, len(sl["shots"]) + 1)))
-check("第一镜是 take 且逐字含判断", sl["shots"][0]["kind"] == "take" and TAKE in sl["shots"][0]["narration"])
+check("第一镜是 hook 导语，作者判断不进视频", sl["shots"][0]["kind"] == "hook" and TAKE not in json.dumps(sl, ensure_ascii=False))
 check("outro 补上固定结束语", sl["shots"][-1]["narration"].endswith(S.CLOSING))
 check("朗读版把 API 拆成字母、字幕保留原文",
       "A P I" in sl["shots"][2]["tts_text"] and "API" in sl["shots"][2]["narration"])
 check("朗读版不拆 GPU 这类常念缩写", S.tts_text("GPU 和 OpenAI") == "GPU 和 OpenAI")
-check("未审核 → take_approved=false", sl["take_approved"] is False)
+check("没有要审核的判断：take_approved 恒为 true、不带 take 字段", sl["take_approved"] is True and "take" not in sl)
+check("过渡语齐全时不提示", not [w for w in sl["warnings"] if "过渡语" in w])
 check("story 带上标题与来源", sl["stories"][0]["title"] == POOL[U1]["title"] and sl["stories"][0]["url"] == U1)
 check("story 带上英文摘要（抓画面时挑原文划亮用），去掉 HTML 标签",
       bool(POOL[U1]["summary_en"]) and sl["stories"][0]["summary_en"] == POOL[U1]["summary_en"]
@@ -73,9 +74,10 @@ check("story 带上英文摘要（抓画面时挑原文划亮用），去掉 HTM
 check("英文摘要不进分镜表的模型提示（旁白只用中文 digest）", "summary_en" not in json.dumps(S.slim_digest(BASE)))
 check("旁白总字数在区间内", S.TOTAL_MIN <= sl["narration_chars"] <= S.TOTAL_MAX, sl["narration_chars"])
 
-print("2. 已审核判断 → take_approved=true")
-d = copy.deepcopy(BASE); d["my_take"]["approved"] = True
-check("approved:true 透传", S.validate(good_output(), d)["take_approved"] is True)
+print("2. 判断审没审、改没改，都不影响分镜")
+d = copy.deepcopy(BASE); d["my_take"] = {"zh": "完全不同的判断。", "en": "x", "approved": True}
+check("take_approved 仍为 true、内容指纹不变", S.validate(good_output(), d)["take_approved"] is True
+      and S.source_hash(d) == S.source_hash(BASE))
 
 print("3. 编造的 url / 数字 / 引语被拦下")
 o = good_output(); o["stories"].append({"id": "s3", "url": "https://example.com/made-up", "why": "x"})
@@ -89,9 +91,11 @@ check("原文里没有的数字 → 降级为截图", sl["shots"][3]["kind"] == 
 o = good_output(); o["shots"][7]["quote"] = "这句话不在摘要里。"
 sl = S.validate(o, BASE)
 check("不是摘要原句的引语 → 降级为截图", sl["shots"][7]["kind"] == "screenshot" and "quote" not in sl["shots"][7])
-o = good_output(); o["shots"][0]["narration"] = "我觉得这批稿子数量不重要。" + para(40)
+o = good_output(); o["shots"][0] = {"kind": "take", "narration": "先说我的看法。" + TAKE}
+o["shots"].insert(1, {"kind": "hook", "narration": "OpenAI 一次公开了 722 篇由模型写出的数学研究稿。" + para(30)})
 sl = S.validate(o, BASE)
-check("take 镜头改写了判断 → 替换回原文", sl["shots"][0]["narration"] == TAKE)
+check("模型照旧写了 take 镜头 → 丢掉并提示，判断不进视频", sl["shots"][0]["kind"] == "hook"
+      and TAKE not in json.dumps(sl["shots"], ensure_ascii=False) and [w for w in sl["warnings"] if "take" in w])
 
 print("4. 结构与篇幅问题整篇打回")
 def rejected(mutate, name):
@@ -100,7 +104,8 @@ def rejected(mutate, name):
         S.validate(o, BASE); check(name, False, "没有打回")
     except S.ShotlistError as e:
         check(name, True, str(e))
-rejected(lambda o: o["shots"].pop(0), "有判断时第一镜不是 take")
+rejected(lambda o: o["shots"].pop(0), "第一镜不是 hook 导语")
+rejected(lambda o: o["shots"][4].__setitem__("narration", "我更在意这批稿子能不能验证。" + para(90)), "旁白用了第一人称「我」")
 rejected(lambda o: o["shots"].pop(-1), "缺 outro")
 rejected(lambda o: o["shots"].__setitem__(3, {"kind": "screenshot", "story": "s1", "narration": "素材没有给出原因。" + para(40)}),
          "旁白带流程说明句")
@@ -111,17 +116,28 @@ def no_shot(o):
     o["shots"] = [s for s in o["shots"] if not (s["kind"] == "screenshot" and s["story"] == "s2")]
 rejected(no_shot, "某件事没有截图镜头")
 
-print("5. 没有作者判断时用 hook 开场")
-d = copy.deepcopy(BASE); d.pop("my_take")
-o = good_output(); o["shots"][0] = {"kind": "hook", "narration": "OpenAI 一次公开了 722 篇由模型写出的数学研究稿。" + para(30)}
-sl = S.validate(o, d)
-check("hook 开场通过且 take 为空", sl["shots"][0]["kind"] == "hook" and sl["take"] == "")
-o = good_output(); o["shots"][0] = {"kind": "take", "narration": "先说我的看法。" + para(40)}
-check("没有判断却写 take → 改为 hook", S.validate(o, d)["shots"][0]["kind"] == "hook")
+print("5. 第一人称 / 过渡语")
+check("「我们明天见」「自我」不算第一人称", not S.FIRST_PERSON_RE.search("自我更新。") and not S.FIRST_PERSON_RE.search("我们明天见"))
+o = good_output(); o["shots"][-1]["narration"] = "接下来关注验证进度。" + S.CTA + S.CLOSING
+check("结束语里的「我们」不打回", S.validate(o, BASE)["shots"][-1]["narration"].endswith(S.CLOSING))
+o = good_output(); o["shots"][1]["narration"] = para(85); o["shots"][5]["narration"] = para(95)
+sl = S.validate(o, BASE)
+chs = [s["narration"] for s in sl["shots"] if s["kind"] == "chapter"]
+check("章节没有过渡语 → 第一件补「首先，」、最后一件补「最后，」", chs[0].startswith("首先，") and chs[1].startswith("最后，")
+      and len([w for w in sl["warnings"] if "过渡语" in w]) == 2, chs)
+check("中间几件补「接下来，」", [S.transition_for(i, 4) for i in range(4)] == ["首先，", "接下来，", "接下来，", "最后，"])
+check("已有过渡语不重复补", not S.validate(good_output(), BASE)["shots"][1]["narration"].startswith("首先，首先"))
+legacy = S.validate(good_output(), BASE)
+legacy["shots"][0] = {"id": 1, "kind": "take", "narration": "先说我的看法。" + TAKE}
+legacy["shots"][4]["narration"] = "我改过的这一镜。" + para(100)
+r = S.revalidate(legacy, BASE)
+check("复用老分镜：判断卡丢掉、第一镜不是导语和作者写的「我」只提示，不打回", r["shots"][0]["kind"] == "chapter"
+      and [w for w in r["warnings"] if "hook" in w] and [w for w in r["warnings"] if "第一人称" in w])
 
 print("6. prompt 组装：带安全约束、判断、真实 url，不带 HTML")
 p = S.build_prompt(BASE)
-check("含安全约束与 take 标签", "安全约束" in p and f"<take>\n{TAKE}\n</take>" in p)
+check("含安全约束、不再带作者判断", "安全约束" in p and "<take>" not in p and TAKE not in p)
+check("提示词要求第三人称播报、换新闻说过渡语", "不用第一人称" in S.load_prompt() and "过渡语" in S.load_prompt())
 check("含 digest 的 url", U1 in p and U2 in p)
 check("摘要里的 <span> 已去掉", "<span" not in p)
 check("品牌名替换进结束语", S.PRODUCT_ZH in p and "{{PRODUCT}}" not in p)
@@ -143,26 +159,25 @@ except S.ShotlistError:
     check("两次都坏 → 抛错", True)
 
 print("8. 结束语差几个字 → 整句替换，不重复念；「不构成威胁」不算免责句")
-o = good_output(); o["shots"][-1]["narration"] = "我会继续盯着验证进度。以上就是今天的一手AI日报，明天见！"
+o = good_output(); o["shots"][-1]["narration"] = "接下来继续关注验证进度。以上就是今天的一手AI日报，明天见！"
 n = S.validate(o, BASE)["shots"][-1]["narration"]
-check("结束语只出现一次且为标准句", n.count("以上就是") == 1 and n.endswith(S.CLOSING) and n.startswith("我会继续盯着验证进度。"))
+check("结束语只出现一次且为标准句", n.count("以上就是") == 1 and n.endswith(S.CLOSING) and n.startswith("接下来继续关注验证进度。"))
 o = good_output(); o["shots"][2]["narration"] = "基金会说这些请求不构成威胁，但加剧了负载。" + para(70)
 check("「不构成威胁」不被当成免责句打回", S.validate(o, BASE)["shots"][2]["narration"].startswith("基金会说"))
 
-print("9. 复用已有分镜：编号沿用、改过的旁白保留、判断换成最新、内容指纹")
+print("9. 复用已有分镜：编号沿用、改过的旁白保留、内容指纹")
 sl = S.validate(good_output(), BASE)
-sl["shots"][2]["narration"] = "我改过的这一镜旁白。" + para(100)
+sl["shots"][2]["narration"] = "改过的这一镜旁白。" + para(100)
 sl["shots"][6]["narration"] = para(155); sl["shots"][8]["narration"] = para(155)   # 补足篇幅，下面删一镜后仍 ≥ 下限
 del sl["shots"][4]                                    # 删掉第 5 镜
 sl["edited"] = True
-d = copy.deepcopy(BASE); d["my_take"]["zh"] = "这是作者改过并批准的判断。"; d["my_take"]["approved"] = True
+d = copy.deepcopy(BASE); d["headline"] = "改过的标题"
 r = S.revalidate(sl, d)
 ids = [s["id"] for s in r["shots"]]
 check("编号沿用、删掉的号空出来", ids[:6] == [1, 2, 3, 4, 6, 7], ids)
-check("改过的旁白保留", r["shots"][2]["narration"].startswith("我改过的这一镜旁白。"))
-check("判断那一镜换成最新批准的原文", r["shots"][0]["narration"] == "这是作者改过并批准的判断。" and r["take_approved"])
+check("改过的旁白保留", r["shots"][2]["narration"].startswith("改过的这一镜旁白。"))
 check("reused / edited 标记", r["reused"] and r["edited"])
-check("内容指纹随判断 / 正文变化", S.source_hash(BASE) != S.source_hash(d) and S.source_hash(BASE) == S.source_hash(copy.deepcopy(BASE)))
+check("内容指纹随正文变化", S.source_hash(BASE) != S.source_hash(d) and S.source_hash(BASE) == S.source_hash(copy.deepcopy(BASE)))
 check("from_shotlist 只留模型形态的字段", set(S.from_shotlist(sl)["shots"][3]) <= {"id", "kind", "story", "label", "number", "quote", "narration"})
 bad = copy.deepcopy(sl); bad["shots"] = bad["shots"][:3]
 try:
@@ -226,7 +241,7 @@ check("兜底 label 再校验不再报", not warn_of(S.validate(o, BASE), "不�
 print("13. 收尾：结束语前固定一句行动号召，有且只有一次")
 sl = S.validate(good_output(), BASE)
 n = sl["shots"][-1]["narration"]
-check("缺 CTA → 补在结束语前", n == "接下来我会盯着形式化证明的进度。" + S.CTA + S.CLOSING and warn_of(sl, "行动号召"))
+check("缺 CTA → 补在结束语前", n == "接下来关注形式化证明的进度。" + S.CTA + S.CLOSING and warn_of(sl, "行动号召"))
 o = good_output(); o["shots"][-1]["narration"] = "接下来看验证。" + S.CTA + S.CLOSING
 sl = S.validate(o, BASE)
 check("已有且位置对 → 原样、不提示", sl["shots"][-1]["narration"] == "接下来看验证。" + S.CTA + S.CLOSING and not warn_of(sl, "行动号召"))
@@ -239,7 +254,7 @@ check("CTA 写在中间、结束语差几个字 → 都归位", sl["shots"][-1][
       and sl["shots"][-1]["narration"].count("简介里") == 1)
 check("prompt 里的固定结尾是两句", (S.CTA + S.CLOSING) in S.load_prompt())
 
-print("14. 缩写先全称：首次出现前没给全称 → 从 digest 找全称补上；前文有了不改；take 不改；找不到提示")
+print("14. 缩写先全称：首次出现前没给全称 → 从 digest 找全称补上；前文有了不改；找不到提示")
 d = with_summary(BASE, U1, " Artificial Analysis 发布了 AA-Robotics 评测。")
 o = good_output()
 o["shots"][2]["narration"] = "AA 公布了结果，AA-Robotics 是它的新评测。" + para(80)
@@ -270,12 +285,10 @@ o["shots"][2]["narration"] = "后面 AA 会再讲。" + para(80)
 o["shots"][4]["narration"] = "Artificial Analysis 的全称这里才出现。" + para(80)
 sl = S.validate(o, with_summary(BASE, U1, ""))
 check("digest 没有、旁白后面才有全称 → 也补到首次出现处", sl["shots"][2]["narration"].startswith("后面 Artificial Analysis（AA） 会再讲。"))
-d2 = copy.deepcopy(d); d2["my_take"]["zh"] = "AA 的数据我先不信。"
-o = good_output(); o["shots"][0]["narration"] = "先说我的看法。AA 的数据我先不信。"
-o["shots"][2]["narration"] = "AA公布了结果。" + para(80)
+d2 = d
+o = good_output(); o["shots"][2]["narration"] = "AA公布了结果。" + para(80)
 sl = S.validate(o, d2)
-check("take 里的缩写是作者原话，不动；后面第一个 AA 照补", sl["shots"][0]["narration"] == "先说我的看法。AA 的数据我先不信。"
-      and sl["shots"][2]["narration"].startswith("Artificial Analysis（AA）公布了结果。"))
+check("没空格的 AA 也补", sl["shots"][2]["narration"].startswith("Artificial Analysis（AA）公布了结果。"))
 check("full_name_of：连词、连字符、找不到", S.full_name_of("FT", "据 Financial Times 报道") == "Financial Times"
       and S.full_name_of("DOE", "the Department of Energy said") == "Department of Energy"
       and S.full_name_of("HF", "Hugging-Face 发布") == "Hugging-Face" and S.full_name_of("AA", "AA AA 不算") == ""
@@ -319,12 +332,11 @@ o = good_output()
 for s in o["shots"][1:-1]:
     s["narration"] = uniq(S.narration_len(s["narration"]))
 check("没有反复的词 → 不提示", not warn_of(S.validate(o, BASE), "反复出现"))
-o = good_output(); o["shots"][0]["narration"] = "先说我的看法。" + TAKE
-check("take 是作者原话，不参与计数；结束语不算", "一手" not in "".join(warn_of(S.validate(o, BASE), "反复出现")))
+check("结束语不参与计数", "一手" not in "".join(warn_of(S.validate(good_output(), BASE), "反复出现")))
 
 print("16. --reuse：按旧内容写的且作者没改 → 不复用重新生成；改过的照旧复用并提示")
 sl = S.validate(good_output(), BASE)
-d = copy.deepcopy(BASE); d["my_take"]["zh"] = "改过的判断。"; d["my_take"]["approved"] = True
+d = copy.deepcopy(BASE); d["headline"] = "改过的标题"
 stale = copy.deepcopy(sl)
 check("指纹不一致、没改过 → 给出原因", "按旧内容写的" in S.reuse_blocker(stale, d) and S.source_hash(BASE) in S.reuse_blocker(stale, d))
 stale_edited = copy.deepcopy(sl); stale_edited["edited"] = True

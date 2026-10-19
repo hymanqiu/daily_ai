@@ -13,6 +13,8 @@
 两条路径：
   - doubao_podcast：所有句子作为「轮」一次送播客大模型，模型逐轮回传精确时间戳（最像真人，无拼接感）；
     某轮出错就整体回退到下面的分句合成，别让这期没声音。
+    之后再过一遍（polish_podcast）：这个模型是为双人对话做的，偶尔会把某一轮念成另一位（女声）主播——
+    10-16 那期 4 句、10-18 那期 2 句。逐句测音高，明显偏高的句子单独重配、拼回原位；换下一件新闻前插一段停顿。
   - 其它引擎（macos / openai / doubao）：逐句合成 → ffmpeg 探测每句时长 → 句间 / 镜间补一点静音再拼接。
 拼接后用 ffprobe 的总时长把各句时间按比例重标定，保证最后一句恰好结束在音频末尾。
 
@@ -20,7 +22,10 @@
   python scripts/build_video_audio.py data/video_2026-10-07.json
   TTS_PROVIDER=macos TTS_VOICE=Tingting python scripts/build_video_audio.py data/video_...json   # 本机零成本
 环境变量：TTS_PROVIDER / TTS_VOICE（同 build_audio.py）、PODCAST_FALLBACK_PROVIDER（默认 doubao）、
-         VIDEO_OUTPUT_DIR（默认 output/）、VIDEO_GAP_SHOT / VIDEO_GAP_SENT（镜间 / 句间静音秒数，默认 0.45 / 0.15）。
+         VIDEO_OUTPUT_DIR（默认 output/）、VIDEO_GAP_SHOT / VIDEO_GAP_SENT（镜间 / 句间静音秒数，默认 0.45 / 0.15）、
+         VIDEO_GAP_STORY（换下一件新闻前的停顿，默认 0.8）、VIDEO_VOICE_GUARD（=0 关掉串音检查）、
+         VIDEO_PITCH_MAX_HZ（句子音高超过它、且超过全片中位数 1.3 倍才算串音，默认 180）。
+串音检查要 numpy + ffmpeg（news-video.yml 会装）；缺了就跳过，只在日志里说一声。
 """
 
 import os
@@ -42,6 +47,13 @@ from build_shotlist import tts_text  # noqa: E402
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 GAP_SHOT = float(os.environ.get("VIDEO_GAP_SHOT") or 0.45)     # 镜头之间的停顿（画面切换的呼吸）
 GAP_SENT = float(os.environ.get("VIDEO_GAP_SENT") or 0.15)     # 句子之间的停顿
+GAP_STORY = float(os.environ.get("VIDEO_GAP_STORY") or 0.8)    # 换下一件新闻（章节镜头）前的停顿：听得出「这件讲完了」
+VOICE_GUARD = (os.environ.get("VIDEO_VOICE_GUARD") or "1") != "0"
+# 男声旁白实测 100~160Hz（10-18 全片中位 130），串进来的女声 200~250Hz；两条都超才算，免得把一句激动的男声误判
+PITCH_MAX_HZ = float(os.environ.get("VIDEO_PITCH_MAX_HZ") or 180)
+PITCH_RATIO = 1.3
+PCM_SR = 24000                                                  # 播客大模型出 24kHz，拼接就按这个采样率
+VOICE_RETRIES = 2                                               # 串音的句子单独重配几次，仍不对就换回退引擎
 MAX_CUE_CHARS = 22                                              # 单条字幕的可见字数上限（按句内字数比例再切）
 AUDIO_NAME = "narration.mp3"
 
@@ -117,12 +129,17 @@ def cues_for(sentence, start, dur):
 
 
 def units_of(shots):
-    """分镜表 → 句单元列表 [{shot, text, tts}]。"""
+    """分镜表 → 句单元列表 [{shot, kind, text, tts}]。"""
     units = []
     for s in shots:
         for sent in split_sentences(s.get("narration")):
-            units.append({"shot": s["id"], "text": sent, "tts": tts_text(sent)})
+            units.append({"shot": s["id"], "kind": s.get("kind"), "text": sent, "tts": tts_text(sent)})
     return units
+
+
+def story_break(units, i):
+    """第 i 句是不是「换下一件新闻」的第一句：章节镜头的第一句，且前面已经有内容。"""
+    return 0 < i < len(units) and units[i].get("kind") == "chapter" and units[i - 1]["shot"] != units[i]["shot"]
 
 
 # ─────────────────────────────────────────────────────────
@@ -170,7 +187,8 @@ def synth_by_sentence(units, out_path, provider, voice=None, log=print):
             clips.append(clip)
             durs.append(float(d))
             last_of_shot = (i == len(units) - 1) or units[i + 1]["shot"] != u["shot"]
-            gaps.append(0.0 if i == len(units) - 1 else (GAP_SHOT if last_of_shot else GAP_SENT))
+            gaps.append(0.0 if i == len(units) - 1 else
+                        GAP_STORY if story_break(units, i + 1) else (GAP_SHOT if last_of_shot else GAP_SENT))
             if (i + 1) % 10 == 0 or i == len(units) - 1:
                 log(f"  已合成 {i + 1}/{len(units)} 句")
         padded = _silence_padded_concat(clips, gaps, out_path)
@@ -206,6 +224,157 @@ def synth_by_podcast(units, out_path, voice=None, log=print):
         timeline.append({"start": float(s["start"]), "dur": float(s["dur"])})
     log(f"  播客大模型一次合成 {len(units)} 句")
     return timeline, {"provider": "doubao_podcast", "voice": meta["voice"], "nominal_total": timeline[-1]["start"] + timeline[-1]["dur"]}
+
+
+# ─────────────────────────────────────────────────────────
+# 播客大模型的后处理：串音句重配 + 新闻之间的停顿
+# ─────────────────────────────────────────────────────────
+def decode_pcm(path, sr=PCM_SR):
+    """ffmpeg 解成单声道 float 数组（-1~1）。"""
+    import numpy as np
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                         capture_output=True, check=True, timeout=600).stdout
+    return np.frombuffer(out, dtype=np.int16).astype(np.float32) / 32768.0
+
+
+def encode_mp3(pcm, path, sr=PCM_SR):
+    import numpy as np
+    raw = (np.clip(pcm, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                    "-c:a", "libmp3lame", "-b:a", CLEAN_BITRATE, path], input=raw, capture_output=True, check=True, timeout=600)
+
+
+def median_pitch(x, sr=PCM_SR):
+    """一段语音的基频中位数（Hz）：40ms 帧、自相关找 70~400Hz 的峰，只数有声帧。有声帧太少 → 0。"""
+    import numpy as np
+    fr, hop = int(0.04 * sr), int(0.03 * sr)
+    lo, hi = int(sr / 400), int(sr / 70)
+    n = 1 << (2 * fr - 1).bit_length()
+    vals = []
+    for i in range(0, len(x) - fr, hop):
+        w = x[i:i + fr]
+        if float(np.sqrt(np.mean(w * w))) < 0.02:
+            continue
+        w = w - w.mean()
+        f = np.fft.rfft(w, n)
+        ac = np.fft.irfft(f * np.conj(f), n)[:fr]
+        k = lo + int(np.argmax(ac[lo:hi]))
+        if ac[0] > 0 and ac[k] > 0.45 * ac[0]:
+            vals.append(sr / k)
+    return float(np.median(vals)) if len(vals) >= 5 else 0.0
+
+
+def pitch_limit(pitches):
+    """全片音高上限：超过它的句子算串了音色。测不出音高的句子（0）不参与。"""
+    voiced = sorted(p for p in pitches if p > 0)
+    if len(voiced) < 5:
+        return None
+    base = voiced[len(voiced) // 2]
+    return max(PITCH_MAX_HZ, base * PITCH_RATIO)
+
+
+def voice_outliers(pitches):
+    limit = pitch_limit(pitches)
+    return ([i for i, p in enumerate(pitches) if p > limit], limit) if limit else ([], None)
+
+
+def splice(pcm, timeline, replace=None, gaps=None, sr=PCM_SR):
+    """按句时间轴重拼整条配音：replace {句下标: 新的一段} 换掉原句，gaps {句下标: 秒} 在该句前插静音。
+    句与句之间原有的间隙原样保留。返回 (新 pcm, 新 timeline)。"""
+    import numpy as np
+    replace, gaps = replace or {}, gaps or {}
+    parts, tl, cur, pos = [], [], 0, 0
+    for i, t in enumerate(timeline):
+        a = max(int(round(t["start"] * sr)), cur)
+        b = max(int(round((t["start"] + t["dur"]) * sr)), a)
+        for seg in (pcm[cur:a], np.zeros(int(round(gaps.get(i, 0.0) * sr)), dtype=pcm.dtype)):
+            parts.append(seg)
+            pos += len(seg)
+        seg = replace[i] if i in replace else pcm[a:b]
+        tl.append({"start": round(pos / sr, 3), "dur": round(len(seg) / sr, 3)})
+        parts.append(seg)
+        pos += len(seg)
+        cur = b
+    parts.append(pcm[cur:])
+    return np.concatenate(parts), tl
+
+
+def resynth_one(text, voice, limit, log=print):
+    """单独重配一句串了音色的：先用播客大模型再试几次（音高要回到上限以内），不行换回退引擎。失败返回 None。"""
+    tmpdir = tempfile.mkdtemp(prefix="video_fix_")
+    try:
+        clip = os.path.join(tmpdir, "one.mp3")
+        for _ in range(VOICE_RETRIES):
+            try:
+                tts.synthesize_podcast("", clip, voice=voice, rounds=[text])
+                pcm = decode_pcm(clip)
+                p = median_pitch(pcm)
+                if 0 < p <= limit:
+                    return pcm
+                log(f"    重配还是 {p:.0f}Hz，再试")
+            except Exception as e:
+                log(f"    播客大模型重配失败（{str(e)[:80]}）")
+        fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
+        try:
+            tts.synthesize(text, clip, provider=fb)
+            log(f"    改用 {fb} 念这一句")
+            return decode_pcm(clip)
+        except Exception as e:
+            log(f"    ⚠️ {fb} 也失败（{str(e)[:80]}），保留原句")
+            return None
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def polish_podcast(units, timeline, path, voice=None, log=print):
+    """播客大模型出来的整条配音再过一遍：串成别的音色的句子单独重配换回；换下一件新闻前插 GAP_STORY 秒停顿。
+    原地改写 path，返回 (新 timeline, 重配了的句子下标)。缺 numpy / ffmpeg → 原样返回。"""
+    gaps = {i: GAP_STORY for i in range(len(units)) if story_break(units, i)}
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        log("  ⚠️ 没装 numpy：跳过串音检查和新闻间停顿")
+        return timeline, []
+    if not shutil.which("ffmpeg"):
+        log("  ⚠️ 没有 ffmpeg：跳过串音检查和新闻间停顿")
+        return timeline, []
+    pcm = decode_pcm(path)
+    replace = {}
+    if VOICE_GUARD:
+        sr = PCM_SR
+        pitches = [median_pitch(pcm[int(t["start"] * sr):int((t["start"] + t["dur"]) * sr)]) for t in timeline]
+        bad, limit = voice_outliers(pitches)
+        for i in bad:
+            log(f"  串音：第 {i + 1} 句 {pitches[i]:.0f}Hz（上限 {limit:.0f}Hz）→ 单独重配：{units[i]['text'][:30]}")
+            clip = resynth_one(units[i]["tts"], voice, limit, log=log)
+            if clip is not None:
+                replace[i] = clip
+    if not replace and not gaps:
+        return timeline, []
+    out, tl = splice(pcm, timeline, replace, gaps)
+    tmp = path + ".polish.mp3"
+    try:
+        encode_mp3(out, tmp)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    log(f"  后处理：重配 {len(replace)} 句、{len(gaps)} 处新闻间停顿")
+    return tl, sorted(replace)
+
+
+def absorb_story_pauses(shots):
+    """章节镜头往前吃掉它前面的停顿：停顿期间画面已经切到下一件新闻的章节卡，而不是停在上一件的最后一张图上。"""
+    prev = None
+    for s in shots:
+        if s.get("start") is None:
+            continue
+        if prev and s.get("kind") == "chapter":
+            gap = round(s["start"] - (prev["start"] + prev["dur"]), 3)
+            if gap > 0:
+                s["start"] = round(s["start"] - gap, 3)
+                s["dur"] = round(s["dur"] + gap, 3)
+        prev = s
 
 
 def rescale(timeline, nominal_total, actual_total):
@@ -267,6 +436,7 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, AUDIO_NAME)
     log(f"配音：{len(sl['shots'])} 镜 / {len(units)} 句 · provider={provider}")
+    fixed = []
     if provider in ("doubao_podcast", "podcast"):
         try:
             timeline, meta = synth_by_podcast(units, out_path, voice=voice, log=log)
@@ -274,18 +444,26 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
             fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
             log(f"  ⚠️ 播客大模型失败（{str(e)[:120]}）→ 回退 {fb} 逐句合成")
             timeline, meta = synth_by_sentence(units, out_path, fb, voice=None, log=log)
+        else:
+            try:
+                timeline, fixed = polish_podcast(units, timeline, out_path, voice=meta["voice"], log=log)
+                meta["nominal_total"] = timeline[-1]["start"] + timeline[-1]["dur"]
+            except Exception as e:                   # 后处理只是锦上添花：失败就用原配音，别让这期没声音
+                log(f"  ⚠️ 配音后处理失败（{str(e)[:120]}），用原配音")
     else:
         timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
     clean_mp3(out_path, log=log)                     # 先清洗再量时长：时间轴按清洗后的文件重标定
     total = probe_duration(out_path) or round(meta["nominal_total"], 3)
     timeline = rescale(timeline, meta["nominal_total"], total)
     apply_timeline(sl, units, timeline)
+    absorb_story_pauses(sl["shots"])
     try:
         rel = os.path.relpath(out_path, ROOT)
     except ValueError:
         rel = out_path
     sl["audio"] = {"file": rel, "duration_sec": round(float(total), 3), "provider": meta["provider"],
                    "voice": meta["voice"], "units": len(units),
+                   "voice_fixed": [i + 1 for i in fixed],          # 串了音色、单独重配过的句子（1 起）
                    "synthesized_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     return sl["audio"]
 

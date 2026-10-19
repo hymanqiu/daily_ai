@@ -123,7 +123,7 @@ pool = list(BS.story_pool(DIG)); U1, U2 = pool[0], pool[1]
 def para(n):
     s = "这件事的关键在于验证而不是数量，模型生成得快不等于结果可用。"; return (s * (n // len(s) + 1))[:n]
 model_out = {"stories": [{"id": "s1", "url": U1, "why": "a"}, {"id": "s2", "url": U2, "why": "b"}],
-             "shots": [{"kind": "take", "narration": "我更关心验证。"}]
+             "shots": [{"kind": "hook", "narration": "OpenAI 一次公开了 722 篇数学研究稿。"}]
              + [{"kind": "chapter", "story": "s1", "label": "第一件事", "narration": para(100)},
                 {"kind": "screenshot", "story": "s1", "narration": para(130)},
                 {"kind": "number", "story": "s1", "number": "722", "label": "篇", "narration": para(130)},
@@ -184,7 +184,7 @@ print("6. 重新生成（假模型）与分镜板画面（假抓取器）")
 fake_llm = lambda prompt, label="": json.dumps(model_out, ensure_ascii=False)
 sl = DI.regenerate_video(D, DIG, llm=fake_llm)
 d = DI.load_video_draft(D)
-check("重新生成存成 full 草稿、改动数 1", d["full"] and DI.video_board(D, DIG)["changes"] == 1 and sl["shots"][0]["kind"] == "take")
+check("重新生成存成 full 草稿、改动数 1", d["full"] and DI.video_board(D, DIG)["changes"] == 1 and sl["shots"][0]["kind"] == "hook")
 class FakeCap:
     def render_card(self, shot, story, out_png): open(out_png, "wb").write(b"png"); return "card", 1080
     def capture_page(self, url, out_png): open(out_png, "wb").write(b"png"); return "page", 2000

@@ -13,6 +13,8 @@ google-auth-oauthlib>=1.0
 #
 # 仅在用「豆包·播客语音大模型」（TTS_PROVIDER=doubao_podcast，最像真人）时需要：
 websockets>=12.0
+# 新闻视频配音的串音检查（逐句测音高，把念成别的音色的句子单独重配）；没装就跳过这步
+numpy>=1.24
 #
 # 注：豆包基础 TTS（doubao）只用标准库 urllib；视频合成需系统 ffmpeg（非 pip）。
 # 装：pip install -r requirements.txt
