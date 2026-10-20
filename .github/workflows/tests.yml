@@ -1,6 +1,6 @@
 name: 测试
 
-# 跑 tests/ 下的全部离线测试（当前 1436 项）。
+# 跑 tests/ 下的全部离线测试。
 #
 # 为什么值得单独挂一个 workflow：这些测试此前只能手动跑，谁改了 scripts/ 里的东西
 # 如果不记得跑一遍，回归就会一路滑到每日出刊里——而出刊失败是「明天早上才发现」的那种失败。
@@ -43,6 +43,11 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+
+      # ffmpeg：播客（test_desk_podcast 整个文件、test_podcast_feed 的转码项）要用它合成测试音频，没有就跳过——
+      # 编辑台「播客」会直接推到 main，不能在 CI 里一直跳过
+      - name: 装 ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: 跑全部离线测试
         run: python tests/run_all.py

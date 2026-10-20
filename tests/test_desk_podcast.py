@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 os.chdir(_ROOT)
 
 if not shutil.which("ffmpeg"):
-    print("没有 ffmpeg，跳过。")
+    # 汇总行照打：run_all.py 找不到「N passed, M failed」会把整个文件算成失败（2026-10-20 CI 就是这样红的）
+    print("没有 ffmpeg，跳过。\n\n0 passed, 0 failed")
     sys.exit(0)
 
 TMP = tempfile.mkdtemp(prefix="daily_ai_deskpod_")
