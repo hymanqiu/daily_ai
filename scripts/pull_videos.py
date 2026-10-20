@@ -7,8 +7,8 @@ news-video.yml 每次都把成片 mp4 + 字幕留成 Actions 产物 news-video-<
   1. git fetch origin/main；
   2. 看最近 N 天（默认 3）每一期的 data/video_<日期>.json：已经传上 YouTube、本机还没有 mp4 → 下载；
   3. 下载复用编辑台的 desk_issues.download_video（gh run download，落到编辑台「视频」页认的那个目录）。
-  4. 素材包 news-pack-<日期>（截图 + 配音 + 原文划亮片段，约 80 MB）也一起拉：线上分镜表有时间轴、本机还没有
-     （desk_issues.pack_local_ok）→ desk_issues.download_pack。竖屏 build_vertical_video.py 要重渲横屏，离不开素材包，
+  4. 素材包 news-pack-<日期>（截图 + 配音 + 原文划亮片段，约 80 MB）也一起拉：线上分镜表有时间轴、本机没有或是这期
+     重跑之前的旧包（desk_issues.pack_fresh）→ desk_issues.download_pack。竖屏 build_vertical_video.py 要重渲横屏，离不开素材包，
      产物 3 天就过期，过期前没拉下来那一期就再也出不了竖屏。
 每期最多试 MAX_TRIES 次，mp4 和素材包分开记（.desk/video_pull.json 的 "video" / "pack"）：10-19 之前的期次产物里没有 mp4、
 产物过期了，都别每小时白拉一遍。
@@ -115,7 +115,7 @@ def pull_packs(dates, force=False, log=print, video_state=None, download_pack=No
     state 是素材包自己的失败次数（和 mp4 分开记）；其余同 pull()。"""
     video_state = video_state or DI.video_state
     download_pack = download_pack or DI.download_pack
-    pack_local_ok = pack_local_ok or DI.pack_local_ok
+    pack_local_ok = pack_local_ok or DI.pack_fresh       # 本机有、且是线上这一版分镜表的包才算有（重跑过要重新拉）
     state = {} if state is None else state
     out = {}
     for d in dates:

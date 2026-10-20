@@ -97,9 +97,11 @@ check("ready、每件事一行、本机还没有文件", st["ready"] and [s["id"
 p1, p2 = (s["post"] for s in st["stories"])
 check("标题 ≤20 字，默认用这件事的标题", p1["title"] == "第一件事的标题" and len(p2["title"]) <= BX.TITLE_MAX)
 check("标题超长 → 截短不拆英文单词、给告警", p2["title"].startswith("HybridAgent") and any("20 字" in w for w in p2["warns"]), p2)
-check("正文 = 摘要前两句 + why（去标记），不用第三句",
-      p1["body"].startswith("某公司发布了新模型。它在三项评测里领先。这件事有一手公告和具体数字。") and "第三句" not in p1["body"]
-      and "<span" not in p1["body"], p1["body"])
+check("正文 = 摘要前两句（去标记），不用第三句；摘要够两句就不加 why（编辑备注腔）",
+      p1["body"].startswith("某公司发布了新模型。它在三项评测里领先。\n\n") and "第三句" not in p1["body"]
+      and "一手公告" not in p1["body"] and "<span" not in p1["body"], p1["body"])
+_d1 = copy.deepcopy(DIGEST); _d1["themes"][0]["items"][0]["summary"] = "只有一句摘要。"
+check("摘要不够两句 → 用 why 补", "只有一句摘要。这件事有一手公告和具体数字。" in VV.post_texts(SL, _d1)[0]["body"])
 check("正文结尾是小红书那套订阅口号", p1["body"].endswith(f"{BX.OUTRO_TITLE_ZH}，{BX.OUTRO_PITCH_ZH}，{BX.OUTRO_CTA_ZH}。"))
 check("带域名的句子整句去掉、给告警", "github.com" not in p2["body"] and "example.org" not in p2["body"]
       and "潜空间中推理" in p2["body"] and any("链接" in w for w in p2["warns"]), p2)
@@ -163,6 +165,43 @@ for bad in (f"{D}_vertical.mp4", f"2026-10-17_s1_vertical.mp4", "../x.mp4", f"{D
         DI.vertical_file_path(D, bad); check(f"拒绝 {bad}", False)
     except DI.DeskError:
         check(f"拒绝 {bad}", True)
+
+print("5b. 素材包新旧：CI 重跑过（换旁白 / 重抓画面）而本机还是旧包 → 重新下载")
+mark = os.path.join(DI.video_dir(D), DI.PACK_MARK)
+check("下载素材包时记下线上分镜表的版本", os.path.isfile(mark) and DI.pack_fresh(D))
+blobs[f"data/video_{D}.json"] = dict(SL, captured_at="2026-10-19T12:00:00+00:00",
+                                     audio=dict(SL["audio"], synthesized_at="2026-10-19T12:17:32+00:00"))
+check("线上分镜表换了一版 → 本机包算旧的", not DI.pack_fresh(D))
+n = len(gh_calls)
+DI.start_vertical(D, runner=gh_runner, ffmpeg_runner=ff_runner, wait=True)
+check("出竖屏时发现旧包 → 先重新下载、记号更新", len(gh_calls) > n and DI.pack_fresh(D) and DI.vertical_job(D)["state"] == "done")
+os.remove(mark)
+check("没有记号（老版本下的包）且量不出配音时长 → 不拦", DI.pack_fresh(D))
+check("本机没有包 → 不新鲜", not DI.pack_fresh("2026-10-01"))
+blobs[f"data/video_{D}.json"] = SL
+
+print("5c. 视频文件支持 Range（Safari / iPhone 的 <video> 要 206）")
+import admin as ADM
+VID = os.path.join(TMP, "range.mp4"); open(VID, "wb").write(bytes(range(100)))
+def ranged(rng):
+    h = ADM.Handler.__new__(ADM.Handler)
+    h.headers = {"Range": rng} if rng else {}
+    sent = []
+    h._send = lambda code, body, ct="", headers=(): sent.append((code, body, dict(headers)))
+    h._send_file(VID, "video/mp4")
+    return sent[0]
+c, b, hd = ranged(None)
+check("没有 Range → 200 整个文件、声明 Accept-Ranges", c == 200 and len(b) == 100 and hd.get("Accept-Ranges") == "bytes")
+c, b, hd = ranged("bytes=0-1")
+check("bytes=0-1 → 206、两个字节、Content-Range", c == 206 and b == bytes([0, 1]) and hd["Content-Range"] == "bytes 0-1/100")
+c, b, hd = ranged("bytes=90-")
+check("bytes=90- → 到文件尾", c == 206 and len(b) == 10 and hd["Content-Range"] == "bytes 90-99/100")
+c, b, hd = ranged("bytes=-5")
+check("bytes=-5 → 最后 5 个字节", c == 206 and b == bytes(range(95, 100)))
+c, b, hd = ranged("bytes=50-500")
+check("结尾超出 → 截到文件尾", c == 206 and len(b) == 50)
+c, b, hd = ranged("bytes=200-")
+check("起点超出 → 416", c == 416 and hd["Content-Range"] == "bytes */100")
 
 print("6. 页面与后台接线")
 admin = io.open("scripts/admin.py", encoding="utf-8").read()

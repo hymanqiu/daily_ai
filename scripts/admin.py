@@ -345,6 +345,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _send_file(self, path, content_type, download=False):
+        """发本机文件，支持 Range（bytes=a-b / a- / -n）：Safari / iPhone 的 <video> 只认 206 分段响应，整文件 200 播不了。"""
+        size = os.path.getsize(path)
+        headers = [("Accept-Ranges", "bytes"),
+                   ("Content-Disposition", f'{"attachment" if download else "inline"}; filename="{os.path.basename(path)}"')]
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", (self.headers.get("Range") or "").strip())
+        if not m or not (m.group(1) or m.group(2)):
+            with open(path, "rb") as f:
+                return self._send(200, f.read(), content_type, headers=headers)
+        if m.group(1):
+            start = int(m.group(1))
+            end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+        else:                                       # bytes=-n：最后 n 个字节
+            start, end = max(size - int(m.group(2)), 0), size - 1
+        if start >= size or start > end:
+            return self._send(416, b"", content_type, headers=[("Content-Range", f"bytes */{size}")])
+        with open(path, "rb") as f:
+            f.seek(start)
+            data = f.read(end - start + 1)
+        self._send(206, data, content_type, headers=headers + [("Content-Range", f"bytes {start}-{end}/{size}")])
+
     def _send_json(self, code, obj, headers=()):
         self._send(code, json.dumps(obj, ensure_ascii=False), headers=headers)
 
@@ -415,9 +436,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/video/vertical/file":
                 date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
                 p = desk_issues.vertical_file_path(date, name)
-                with open(p, "rb") as f:
-                    self._send(200, f.read(), "video/mp4",
-                               headers=[("Content-Disposition", f'{"attachment" if query.get("dl") else "inline"}; filename="{os.path.basename(p)}"')])
+                self._send_file(p, "video/mp4", bool(query.get("dl")))
             elif path == "/api/video/shot":
                 date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
                 with open(desk_issues.board_image_path(date, name), "rb") as f:
@@ -426,9 +445,7 @@ class Handler(BaseHTTPRequestHandler):
                 date, kind = ((query.get(k) or [""])[0] for k in ("date", "kind"))
                 kind = kind or "mp4"
                 p = desk_issues.video_file_path(date, kind)
-                with open(p, "rb") as f:
-                    self._send(200, f.read(), "video/mp4" if kind == "mp4" else "text/plain; charset=utf-8",
-                               headers=[("Content-Disposition", f'{"attachment" if query.get("dl") else "inline"}; filename="{os.path.basename(p)}"')])
+                self._send_file(p, "video/mp4" if kind == "mp4" else "text/plain; charset=utf-8", bool(query.get("dl")))
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
         except desk_issues.DeskError as e:

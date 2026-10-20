@@ -826,10 +826,59 @@ def download_video(date, runner=subprocess.run):
     return _download_artifact(date, VIDEO_ARTIFACT.format(date=date), f"{date}.mp4", (".mp4", ".srt"), runner)
 
 
+PACK_MARK = ".pack.json"          # 素材包下载时记下它对应线上哪一版分镜表（截图时间 + 配音时间），判断本机的是不是旧包
+
+
+def _pack_stamp(sl):
+    return {"captured_at": (sl or {}).get("captured_at") or "",
+            "synthesized_at": ((sl or {}).get("audio") or {}).get("synthesized_at") or ""}
+
+
+def _online_shotlist(date):
+    """线上（origin/main）的分镜表；没有 / 读不出 → None。"""
+    _, raw = _blob(video_path(date))
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return None
+
+
 def download_pack(date, runner=subprocess.run):
-    """下载素材包（每镜截图 + 片头卡 + 配音 + 原文划亮片段 fx_NN.mp4 / .json）。产物名 news-pack-<date>。"""
+    """下载素材包（每镜截图 + 片头卡 + 配音 + 原文划亮片段 fx_NN.mp4 / .json）。产物名 news-pack-<date>。
+    下完在目录里写 .pack.json，记下这时线上分镜表的版本（pack_fresh 据此判断本机的包是不是旧的）。"""
     date = check_date(date)
-    return _download_artifact(date, PACK_ARTIFACT.format(date=date), "narration.mp3", (".png", ".mp3", ".mp4", ".json"), runner)
+    p = _download_artifact(date, PACK_ARTIFACT.format(date=date), "narration.mp3", (".png", ".mp3", ".mp4", ".json"), runner)
+    sl = _online_shotlist(date)
+    if sl:
+        with open(os.path.join(video_dir(date), PACK_MARK), "w", encoding="utf-8") as f:
+            json.dump(_pack_stamp(sl), f, ensure_ascii=False)
+    return p
+
+
+def pack_fresh(date, sl=None):
+    """本机素材包是不是线上这一版分镜表的：同一期 CI 重跑过（换旁白 / 重抓画面）而本机还是先前下的包时，
+    画面和配音是旧的、时间轴是新的，竖屏 / 草稿的字幕会对不上。
+    有 .pack.json → 比截图时间 + 配音时间；没有（这个记号之前下的包）→ 比配音时长（差 0.5 秒以上算旧）；
+    本机没有包 → False；线上没有分镜表 / 量不出时长 → True（没法判断就不拦）。"""
+    if not pack_local_ok(date):
+        return False
+    sl = sl if sl is not None else _online_shotlist(date)
+    if not sl:
+        return True
+    try:
+        with open(os.path.join(video_dir(date), PACK_MARK), encoding="utf-8") as f:
+            return json.load(f) == _pack_stamp(sl)
+    except (OSError, ValueError):
+        pass
+    want = (sl.get("audio") or {}).get("duration_sec")
+    if not want:
+        return True
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                            os.path.join(video_dir(date), "narration.mp3")], capture_output=True, text=True, timeout=30)
+        return abs(float(r.stdout.strip()) - float(want)) < 0.5
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return True
 
 
 def pack_local_ok(date):
@@ -869,6 +918,8 @@ def install_draft(date, app, now=None):
     sl = _timed_shotlist(date)
     if not pack_local_ok(date):
         raise DeskError("素材包还没下载到本机：先点「下载素材包」")
+    if not pack_fresh(date, sl):
+        raise DeskError("本机素材包是这期重跑之前的旧包（画面 / 配音和现在的分镜表对不上）：先点「下载素材包」重新下载")
     out_root = os.path.join(video_dir(date), "capcut")
     return CD.export_draft(sl, video_dir(date), out_root, install_dir=target)
 
@@ -946,6 +997,9 @@ def _vertical_worker(date, sl, stories, job, runner, ffmpeg_runner):
     try:
         if not pack_local_ok(date):
             step("下载素材包（一两分钟）")
+            download_pack(date, runner=runner)
+        elif not pack_fresh(date, sl):
+            step("本机素材包是这期重跑之前的旧包，重新下载（一两分钟）")
             download_pack(date, runner=runner)
         _ffmpeg_path()
         if ffmpeg_runner is None:

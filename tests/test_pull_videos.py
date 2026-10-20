@@ -102,5 +102,8 @@ os.environ["DAILYAI_PULL_PACK"] = "0"
 check("DAILYAI_PULL_PACK=0 关掉", P.packs_enabled() is False)
 del os.environ["DAILYAI_PULL_PACK"]
 
+import inspect
+check("默认用 pack_fresh 判断本机素材包（CI 重跑过的旧包要重新拉）", "DI.pack_fresh" in inspect.getsource(P.pull_packs))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

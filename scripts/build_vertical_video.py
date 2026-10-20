@@ -271,8 +271,8 @@ def _sentences(text):
 
 
 def post_texts(sl, digest):
-    """每件事一份发布文案：标题（≤20 字，用这件事的标题）、正文（日报里这条的摘要前两句 + 分镜里的「为什么值得看」，
-    最多 3 句，只用已有文字）、话题标签；正文结尾用小红书那套订阅口号。不放链接 / 域名 / 微信号。
+    """每件事一份发布文案：标题（≤20 字，用这件事的标题）、正文（日报里这条的摘要前两句；不够两句才补分镜里的「为什么值得看」，
+    只用已有文字）、话题标签；正文结尾用小红书那套订阅口号。不放链接 / 域名 / 微信号。
     返回 [{"id", "title", "body", "tags", "warns"}]。"""
     import build_xhs as BX
     items = {it.get("url"): it for t in BX.dicts(digest.get("themes")) for it in BX.dicts(t.get("items"))}
@@ -299,7 +299,8 @@ def post_texts(sl, digest):
             title = cut
         sents = _sentences(BX.plain(it.get("summary")))[:2]
         why = BX.plain(s.get("why"))
-        if why and why not in sents:
+        # why 是编辑写给自己看的「为什么值得看」（「融资金额、投后估值和资金用途明确……」），读起来像内部备注：摘要不够两句才拿来补
+        if why and why not in sents and len(sents) < 2:
             sents.append(why if why[-1] in "。！？!?" else why + "。")
         clean = [x for x in sents if not _LINK_RE.search(x)]
         if len(clean) < len(sents):
