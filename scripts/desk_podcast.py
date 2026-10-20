@@ -12,6 +12,7 @@
 import os
 import json
 import subprocess
+import threading
 
 import desk_issues as DI
 from desk_issues import DeskError
@@ -24,6 +25,7 @@ INDEX_PATH = f"data/{P.INDEX_NAME}"
 FEED_PATH = f"site/{P.FEED_NAME}"
 LIMITS = {"title": 200, "description": 600, "notes": 3000}
 CHUNK = 1024 * 1024
+_UPLOAD_LOCK = threading.Lock()      # 同一时间只处理一个上传（收文件 + 转码），不占编辑台的全局写锁
 
 
 def folder(date):
@@ -79,6 +81,11 @@ def _clear_audio(date):
 
 
 def save_upload(date, filename, stream, length, runner=None):
+    with _UPLOAD_LOCK:
+        return _save_upload(date, filename, stream, length, runner)
+
+
+def _save_upload(date, filename, stream, length, runner=None):
     """把请求体（stream，共 length 字节）存成 raw.<扩展名>，再转成 episode.mp3。返回 state(date)。
     任何一步失败都不留半截文件：旧的录音（如果有）只在新的收齐、转码成功之后才被换掉。"""
     date = DI.check_date(date)

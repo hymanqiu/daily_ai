@@ -101,6 +101,15 @@ DESK_HTML = r"""<!doctype html>
   #podv dt { color: var(--muted); } #podv dd { margin: 0; }
   #vidv .shot .vp .txt { flex: 1; line-height: 1.5; word-break: break-all; }
   #vidv .shot .chars { font-size: 12px; color: var(--muted); } #vidv .shot .chars.over { color: var(--err); }
+  #vidv .vrow { display: grid; grid-template-columns: 180px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  #vidv .vrow video, #vidv .vrow .ph { width: 180px; aspect-ratio: 9 / 16; max-height: none; margin: 0; background: #000; border-radius: 8px; }
+  #vidv .vrow .ph { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; text-align: center; padding: 8px; box-sizing: border-box; }
+  #vidv .vrow .cap { min-width: 0; }
+  #vidv .vrow .cap .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  #vidv .vrow .cap .top:first-child { margin-top: 0; }
+  #vidv .vrow .cap pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.6; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  #vidv .vprog { font-size: 13px; margin-top: 8px; } #vidv .vprog .log { color: var(--muted); font-size: 12px; white-space: pre-wrap; margin-top: 4px; }
+  @media (max-width: 640px) { #vidv .vrow { grid-template-columns: 1fr; } #vidv .vrow video, #vidv .vrow .ph { width: 100%; max-width: 260px; } }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
   /* 吸顶：保存状态、阻塞推送的问题、分段目录。表单有十来屏，这些不能滚出视野 */
@@ -215,6 +224,7 @@ let LAST = {changes: 0, notes: [], conflicts: [], errors: [], stale_en: 0};
 let RESULT = null, WARNING = '', GH = true, ACTIONS = '';
 let VIEW = 'web';         // 右边显示：网页预览 / X thread / 小红书 / 视频
 let VIDEO = null, VBUSY = false, VMSG = '', VERR = '';   // 这期视频的状态（/api/video）、操作中、提示 / 错误
+let VPOLL = null;          // 出竖屏时轮询进度的定时器
 let VSET = {}, VREM = [], vtimer = null, VSAVING = false;  // 分镜板：本页上改过的旁白（镜头号 → 文字）、删掉的镜头号、保存去抖
 let XIMG = null, XHS_BUSY = false, XERR = '';   // 小红书卡片图：{date, key, cards, warns}；出图中；出图失败的原因
 let LINKS = {}, CAN_TRANSLATE = false, TRANSLATED = null;
@@ -863,6 +873,7 @@ function renderVideo(){
     </div>
     <div class="ref" style="margin-top:8px">装进软件后，草稿列表里找「一手 AI 日报 ${esc(DATE || '')}」；已有同名草稿不会被覆盖（会自动加后缀）。
     换画面的建议在 output/video/${esc(DATE || '')}/capcut/broll_${esc(DATE || '')}.md。</div></div>`);
+  h.push(`<div class="tw" id="vertBox">${renderVertical(v.vertical)}</div>`);
   if (v.rendered) {                       // 以前全自动合成过 mp4：照旧可下载 / 预览
     h.push(`<div class="tw"><b>全自动成片</b><dl style="margin-top:6px">
       <dt>时长</dt><dd>${v.duration_sec ? esc(fmtDur(v.duration_sec)) : '—'}</dd>
@@ -877,6 +888,68 @@ function renderVideo(){
       ${v.local ? `<video controls preload="metadata" src="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4"></video>` : ''}</div>`);
   }
   setHtml($('vidv'), h.join(''));
+  pollVertical();
+}
+// 竖屏（小红书 / 抖音）：一键出这期每件事各一条竖屏；后台线程跑，这里每 3 秒取一次进度。每件事配发布文案，一键复制
+function vjob(){ const vt = (VIDEO || {}).vertical; return vt && vt.job && vt.job.date === DATE ? vt.job : null; }
+function vertProgress(vt){
+  const j = vjob();
+  if (!j) return '';
+  if (j.state === 'running') return `<div class="vprog">⏳ ${esc(j.step)} · 已用 ${esc(fmtDur(j.elapsed_sec))}
+    ${j.log && j.log.length ? `<div class="log">${esc(j.log.slice(-3).join('\n'))}</div>` : ''}</div>`;
+  if (j.state === 'error') return `<div class="box err" style="margin:8px 0 0">出竖屏失败：${esc(j.error)}</div>`;
+  return `<div class="vprog">✓ ${esc(j.step)}（用时 ${esc(fmtDur(j.elapsed_sec))}）</div>`;
+}
+function renderVertical(vt){
+  if (!vt) return '<b>竖屏（小红书 / 抖音）</b><div class="ref">载入中…</div>';
+  const running = !!(vjob() && vjob().state === 'running');
+  const have = vt.stories.filter(s => s.file).length;
+  const h = [`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>竖屏（小红书 / 抖音）</b>
+      <span style="color:var(--muted);font-size:12px">· 每件事一条 1080×1920，约 2 分钟${vt.stories.length ? ` · 本机已有 ${have}/${vt.stories.length} 条` : ''}</span></div>
+    <div class="ref" style="margin:6px 0">发布时勾选「AI 合成内容」声明（配音是合成声音；抖音同理勾「内容由 AI 生成」）。
+    优先发单件版：整期版结尾那句提到「简介里的订阅入口」，在这两个平台上不成立。文案里不放链接、域名、微信号。</div>`];
+  if (!vt.ready) h.push(`<div class="ref">${esc(vt.reason || '这期还出不了竖屏')}</div>`);
+  else {
+    h.push(`<div class="row"><button class="btn primary" data-vact="vertical" ${VBUSY || running ? 'disabled' : ''}>${running ? '正在出竖屏…' : (have ? '重新出竖屏' : '出竖屏')}</button>
+      <span class="ref">${vt.pack_local ? '' : '素材包不在本机，会先下载（只留 3 天）。'}第一次要重渲不带字幕的横屏，约 7～14 分钟；之后每条一两分钟。可以关掉这页，出完回来看。</span></div>`);
+  }
+  h.push(`<div id="vertProg">${vertProgress(vt)}</div>`);
+  if (vt.reason && vt.ready) h.push(`<div class="box warn" style="margin:8px 0 0">${esc(vt.reason)}</div>`);
+  h.push('<div id="vertList" style="margin-top:8px">');
+  for (const s of vt.stories) {
+    const p = s.post || {};
+    const src = `/api/video/vertical/file?date=${encodeURIComponent(DATE)}&name=${encodeURIComponent(s.file)}&v=${s.mtime}`;
+    const media = s.file && !running ? `<video controls preload="metadata" playsinline src="${src}"></video>` : `<div class="ph">${running ? '出片中…' : '还没出'}</div>`;
+    h.push(`<div class="vrow">${media}<div class="cap">
+      <div class="top"><b style="color:var(--fg)">${esc(s.id)}</b><span>${esc(s.story_title)}</span><span class="grow" style="flex:1"></span>
+        ${s.file ? `<span>${esc(s.size_mb + ' MB')}</span><button class="btn small" data-vact="reveal-vertical" data-name="${esc(s.file)}">在访达里显示</button>` : ''}</div>
+      ${p.title !== undefined ? `
+      ${(p.warns || []).length ? `<div class="box warn" style="margin:6px 0 0">${esc(p.warns.join('\n'))}</div>` : ''}
+      <div class="top"><span>标题 · ${[...p.title].length} 字</span><span class="grow" style="flex:1"></span><button class="btn small" data-vpcopy="${esc(s.id)}" data-part="title">复制标题</button></div><pre>${esc(p.title)}</pre>
+      <div class="top"><span>正文</span><span class="grow" style="flex:1"></span><button class="btn small" data-vpcopy="${esc(s.id)}" data-part="body">复制正文</button><button class="btn small" data-vpcopy="${esc(s.id)}" data-part="all">复制正文 + 话题</button></div><pre>${esc(p.body)}</pre>
+      <div class="top"><span>话题</span><span class="grow" style="flex:1"></span><button class="btn small" data-vpcopy="${esc(s.id)}" data-part="tags">复制话题</button></div><pre>${esc(vtags(p))}</pre>` : ''}
+    </div></div>`);
+  }
+  h.push('</div>');
+  return h.join('');
+}
+function vtags(p){ return (p.tags || []).map(t => '#' + t).join(' '); }
+function pollVertical(){
+  clearTimeout(VPOLL); VPOLL = null;
+  const j = vjob();
+  if (VIEW !== 'video' || !j || j.state !== 'running') return;
+  const date = DATE;
+  VPOLL = setTimeout(async () => {
+    try {
+      const r = await api('/api/video/vertical?date=' + encodeURIComponent(date));
+      if (r.ok && date === DATE && VIDEO) {
+        VIDEO.vertical = r;
+        const box = $('vertBox');
+        if (box) setHtml(box, renderVertical(r));
+      }
+    } catch (e) {}
+    pollVertical();
+  }, 3000);
 }
 // 分镜板：每镜一段旁白（可改、可删），画面点「生成分镜画面」后出现；改动随「推送 / 发布」一起提交，CI 按改过的稿出片
 const KIND_ZH = {take: '判断', hook: '开场', chapter: '章节', screenshot: '截图', number: '数字', quote: '引语', outro: '收尾'};
@@ -970,6 +1043,14 @@ $('vidv').addEventListener('click', async (e) => {
     try { const j = await api('/api/video/make', {date: DATE, confirm: DATE}); if (j.ok) VMSG = j.message; else VERR = j.error; }
     catch (err) { VERR = '触发出错：' + err; }
     finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'vertical') {
+    VBUSY = true; renderVideo();
+    try { const j = await api('/api/video/vertical', {date: DATE}); if (j.ok) VIDEO.vertical = j; else VERR = j.error; }
+    catch (err) { VERR = '出竖屏出错：' + err; }
+    finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'reveal-vertical') {
+    try { const j = await api('/api/video/reveal', {date: DATE, kind: 'vertical', name: a.dataset.name}); if (!j.ok) { VERR = j.error; renderVideo(); } }
+    catch (err) { VERR = '' + err; renderVideo(); }
   } else if (act === 'reveal' || act === 'reveal-mp4') {
     try { const j = await api('/api/video/reveal', act === 'reveal-mp4' ? {date: DATE, kind: 'mp4'} : {date: DATE}); if (!j.ok) { VERR = j.error; renderVideo(); } }
     catch (err) { VERR = '' + err; renderVideo(); }
@@ -998,6 +1079,17 @@ $('vidv').addEventListener('click', async (e) => {
   const want = c.dataset.vcopy === 'all' ? shots.filter(s => s.visual_prompt && s.broll && s.broll !== '保留' && !VREM.includes(s.id))
                                          : shots.filter(s => String(s.id) === c.dataset.vcopy);
   const text = want.map((s, i) => (c.dataset.vcopy === 'all' ? `${i + 1}. [第 ${s.id} 镜 · ${s.broll}] ` : '') + s.visual_prompt).join('\n');
+  const old = c.textContent;
+  try { await navigator.clipboard.writeText(text); c.textContent = '已复制'; }
+  catch (err) { c.textContent = '复制失败，请手动选中'; }
+  setTimeout(() => { c.textContent = old; }, 1500);
+});
+$('vidv').addEventListener('click', async (e) => {
+  const c = e.target.closest('[data-vpcopy]');
+  if (!c) return;
+  const s = (((VIDEO || {}).vertical || {}).stories || []).find(x => x.id === c.dataset.vpcopy);
+  const p = (s && s.post) || {};
+  const text = {title: p.title, body: p.body, tags: vtags(p), all: p.body + '\n\n' + vtags(p)}[c.dataset.part] || '';
   const old = c.textContent;
   try { await navigator.clipboard.writeText(text); c.textContent = '已复制'; }
   catch (err) { c.textContent = '复制失败，请手动选中'; }

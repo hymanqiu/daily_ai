@@ -346,30 +346,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def _send_audio(self, path):
-        """试听用的 mp3。要支持 Range：Safari 的 <audio> 没有它不播，Chrome 没有它不能拖进度条。"""
-        if not os.path.isfile(path):
-            raise desk_issues.DeskError("还没有上传录音")
+    def _send_file(self, path, content_type, download=False):
+        """发本机文件，支持 Range（bytes=a-b / a- / -n）：Safari / iPhone 的 <video> 只认 206 分段响应，整文件 200 播不了。"""
         size = os.path.getsize(path)
-        start, end, code = 0, size - 1, 200
+        headers = [("Accept-Ranges", "bytes"),
+                   ("Content-Disposition", f'{"attachment" if download else "inline"}; filename="{os.path.basename(path)}"')]
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", (self.headers.get("Range") or "").strip())
-        if m and (m.group(1) or m.group(2)):
-            if m.group(1):
-                start = int(m.group(1))
-                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
-            else:                                   # bytes=-N：最后 N 个字节
-                start = max(size - int(m.group(2)), 0)
-            if start > end or start >= size:
-                self._send(416, "", "text/plain; charset=utf-8", headers=[("Content-Range", f"bytes */{size}")])
-                return
-            code = 206
+        if not m or not (m.group(1) or m.group(2)):
+            with open(path, "rb") as f:
+                return self._send(200, f.read(), content_type, headers=headers)
+        if m.group(1):
+            start = int(m.group(1))
+            end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+        else:                                       # bytes=-n：最后 n 个字节
+            start, end = max(size - int(m.group(2)), 0), size - 1
+        if start >= size or start > end:
+            return self._send(416, b"", content_type, headers=[("Content-Range", f"bytes */{size}")])
         with open(path, "rb") as f:
             f.seek(start)
-            body = f.read(end - start + 1)
-        hdr = [("Accept-Ranges", "bytes")]
-        if code == 206:
-            hdr.append(("Content-Range", f"bytes {start}-{end}/{size}"))
-        self._send(code, body, "audio/mpeg", headers=hdr)
+            data = f.read(end - start + 1)
+        self._send(206, data, content_type, headers=headers + [("Content-Range", f"bytes {start}-{end}/{size}")])
 
     def _send_json(self, code, obj, headers=()):
         self._send(code, json.dumps(obj, ensure_ascii=False), headers=headers)
@@ -432,12 +428,23 @@ class Handler(BaseHTTPRequestHandler):
                            headers=[("Content-Disposition", f'attachment; filename="xhs_{date}.zip"')])
             elif path == "/api/video":
                 date = desk_issues.check_date((query.get("date") or [""])[0])
-                self._send_json(200, dict(desk_issues.video_state(date), ok=True,
-                                          board=desk_issues.video_board(date, self._current_digest(date))))
+                digest = self._current_digest(date)
+                self._send_json(200, dict(desk_issues.video_state(date), ok=True, board=desk_issues.video_board(date, digest),
+                                          vertical=desk_issues.vertical_state(date, digest)))
+            elif path == "/api/video/vertical":          # 竖屏进度轮询（出竖屏时页面每几秒取一次）
+                date = desk_issues.check_date((query.get("date") or [""])[0])
+                self._send_json(200, dict(desk_issues.vertical_state(date, self._current_digest(date)), ok=True))
+            elif path == "/api/video/vertical/file":
+                date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
+                p = desk_issues.vertical_file_path(date, name)
+                self._send_file(p, "video/mp4", bool(query.get("dl")))
             elif path == "/api/podcast":
                 self._send_json(200, desk_podcast.state((query.get("date") or [""])[0]))
             elif path == "/api/podcast/audio":
-                self._send_audio(desk_podcast.episode_path((query.get("date") or [""])[0]))
+                p = desk_podcast.episode_path((query.get("date") or [""])[0])
+                if not os.path.isfile(p):
+                    raise desk_issues.DeskError("还没有上传录音")
+                self._send_file(p, "audio/mpeg")
             elif path == "/api/video/shot":
                 date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
                 with open(desk_issues.board_image_path(date, name), "rb") as f:
@@ -446,9 +453,7 @@ class Handler(BaseHTTPRequestHandler):
                 date, kind = ((query.get(k) or [""])[0] for k in ("date", "kind"))
                 kind = kind or "mp4"
                 p = desk_issues.video_file_path(date, kind)
-                with open(p, "rb") as f:
-                    self._send(200, f.read(), "video/mp4" if kind == "mp4" else "text/plain; charset=utf-8",
-                               headers=[("Content-Disposition", f'{"attachment" if query.get("dl") else "inline"}; filename="{os.path.basename(p)}"')])
+                self._send_file(p, "video/mp4" if kind == "mp4" else "text/plain; charset=utf-8", bool(query.get("dl")))
             else:
                 self._send_json(404, {"ok": False, "error": "not found"})
         except desk_issues.DeskError as e:
@@ -472,11 +477,12 @@ class Handler(BaseHTTPRequestHandler):
     def _issue(self, date):
         base, blob, _ = desk_issues.read_base(date)
         draft = desk_issues.load_draft(date)
+        digest = desk_issues.apply_draft(base, {} if desk_issues.conflicts(base, draft) else draft)[0]
         return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
                 "links": desk_issues.links(date, base),
                 "x_state": {l: desk_issues.x_state(base, l) for l in desk_issues.X_LANGS},
-                "video": dict(desk_issues.video_state(date),
-                              board=desk_issues.video_board(date, desk_issues.apply_draft(base, {} if desk_issues.conflicts(base, draft) else draft)[0])),
+                "video": dict(desk_issues.video_state(date), board=desk_issues.video_board(date, digest),
+                              vertical=desk_issues.vertical_state(date, digest)),
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
@@ -663,6 +669,12 @@ class Handler(BaseHTTPRequestHandler):
                 p = desk_issues.download_pack(date)       # 不占写锁：只写 output/video/，不碰 git
                 print(f"   📦 {datetime.now():%H:%M:%S} {date}：素材包已下载 {os.path.dirname(p)}")
                 self._send_json(200, dict(desk_issues.video_state(date), ok=True, message="素材包已下载到本机"))
+            elif path == "/api/video/vertical":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                desk_issues.start_vertical(date)          # 后台线程跑（第一次 7～14 分钟），马上返回；页面轮询 GET 看进度
+                print(f"   📱 {datetime.now():%H:%M:%S} {date}：开始出竖屏")
+                self._send_json(200, dict(desk_issues.vertical_state(date, self._current_digest(date)), ok=True))
             elif path == "/api/video/install":
                 payload = self._read_json_body()
                 date = desk_issues.check_date(payload.get("date"))
@@ -712,7 +724,10 @@ class Handler(BaseHTTPRequestHandler):
                 date = desk_issues.check_date(payload.get("date"))
                 d = desk_issues.video_folder(date)
                 # kind=mp4：本机有成片就在访达里选中这个文件（open -R），没有才退回打开文件夹
-                target = desk_issues.video_file_path(date, "mp4") if payload.get("kind") == "mp4" else d
+                if payload.get("kind") == "vertical":     # 竖屏：在访达里选中这一条
+                    target = desk_issues.vertical_file_path(date, payload.get("name"))
+                else:
+                    target = desk_issues.video_file_path(date, "mp4") if payload.get("kind") == "mp4" else d
                 if sys.platform != "darwin":
                     raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{target}")
                 subprocess.run(["open", "-R", target] if target != d else ["open", d], check=False)
@@ -725,8 +740,7 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     raise ValueError("Content-Length 不合法") from None
                 name = (q.get("name") or [""])[0]
-                with _WRITE_LOCK:
-                    st = desk_podcast.save_upload(date, name, self.rfile, length)
+                st = desk_podcast.save_upload(date, name, self.rfile, length)     # 有自己的锁：传大文件不该卡住别的保存
                 print(f"   🎙  {datetime.now():%H:%M:%S} {date}：录音已上传并转码 {st['duration_hms']}")
                 self._send_json(200, st)
             elif path == "/api/podcast/meta":
