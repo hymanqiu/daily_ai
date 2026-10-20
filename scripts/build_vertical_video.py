@@ -3,7 +3,7 @@
 """
 一手 AI 日报 · 新闻视频竖屏试水版（data/video_<date>.json → output/video/<date>/vertical/）
 ══════════════════════════════════════════════════════════════════════════
-给小红书 / TikTok 试水用的快速版：不重写旁白、不重新配音，把横屏成片原样放进 1080×1920 的竖屏里——
+给小红书 / 抖音试水用的快速版：不重写旁白、不重新配音，把横屏成片原样放进 1080×1920 的竖屏里——
 
   ┌────────────────┐  y 0~200    留空（平台顶部状态栏 / 返回键）
   │ NeuronX · 一手…│  y ≈210     品牌小字 + 日期
@@ -326,7 +326,7 @@ def post_texts(sl, digest):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="新闻视频 → 竖屏试水版（小红书 / TikTok）")
+    ap = argparse.ArgumentParser(description="新闻视频 → 竖屏试水版（小红书 / 抖音）")
     ap.add_argument("shotlist_path")
     ap.add_argument("--story", help="只出某件事（s1…）；all = 每件事各一条；不填 = 整期")
     ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
