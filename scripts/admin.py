@@ -406,8 +406,18 @@ class Handler(BaseHTTPRequestHandler):
                            headers=[("Content-Disposition", f'attachment; filename="xhs_{date}.zip"')])
             elif path == "/api/video":
                 date = desk_issues.check_date((query.get("date") or [""])[0])
-                self._send_json(200, dict(desk_issues.video_state(date), ok=True,
-                                          board=desk_issues.video_board(date, self._current_digest(date))))
+                digest = self._current_digest(date)
+                self._send_json(200, dict(desk_issues.video_state(date), ok=True, board=desk_issues.video_board(date, digest),
+                                          vertical=desk_issues.vertical_state(date, digest)))
+            elif path == "/api/video/vertical":          # 竖屏进度轮询（出竖屏时页面每几秒取一次）
+                date = desk_issues.check_date((query.get("date") or [""])[0])
+                self._send_json(200, dict(desk_issues.vertical_state(date, self._current_digest(date)), ok=True))
+            elif path == "/api/video/vertical/file":
+                date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
+                p = desk_issues.vertical_file_path(date, name)
+                with open(p, "rb") as f:
+                    self._send(200, f.read(), "video/mp4",
+                               headers=[("Content-Disposition", f'{"attachment" if query.get("dl") else "inline"}; filename="{os.path.basename(p)}"')])
             elif path == "/api/video/shot":
                 date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
                 with open(desk_issues.board_image_path(date, name), "rb") as f:
@@ -442,11 +452,12 @@ class Handler(BaseHTTPRequestHandler):
     def _issue(self, date):
         base, blob, _ = desk_issues.read_base(date)
         draft = desk_issues.load_draft(date)
+        digest = desk_issues.apply_draft(base, {} if desk_issues.conflicts(base, draft) else draft)[0]
         return {"ok": True, "date": date, "status": desk_issues.status_of(base), "base": base, "blob": blob,
                 "links": desk_issues.links(date, base),
                 "x_state": {l: desk_issues.x_state(base, l) for l in desk_issues.X_LANGS},
-                "video": dict(desk_issues.video_state(date),
-                              board=desk_issues.video_board(date, desk_issues.apply_draft(base, {} if desk_issues.conflicts(base, draft) else draft)[0])),
+                "video": dict(desk_issues.video_state(date), board=desk_issues.video_board(date, digest),
+                              vertical=desk_issues.vertical_state(date, digest)),
                 "draft": desk_issues.draft_for_client(draft),
                 "conflicts": desk_issues.conflicts(base, draft)}
 
@@ -627,6 +638,12 @@ class Handler(BaseHTTPRequestHandler):
                 p = desk_issues.download_pack(date)       # 不占写锁：只写 output/video/，不碰 git
                 print(f"   📦 {datetime.now():%H:%M:%S} {date}：素材包已下载 {os.path.dirname(p)}")
                 self._send_json(200, dict(desk_issues.video_state(date), ok=True, message="素材包已下载到本机"))
+            elif path == "/api/video/vertical":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                desk_issues.start_vertical(date)          # 后台线程跑（第一次 7～14 分钟），马上返回；页面轮询 GET 看进度
+                print(f"   📱 {datetime.now():%H:%M:%S} {date}：开始出竖屏")
+                self._send_json(200, dict(desk_issues.vertical_state(date, self._current_digest(date)), ok=True))
             elif path == "/api/video/install":
                 payload = self._read_json_body()
                 date = desk_issues.check_date(payload.get("date"))
@@ -676,7 +693,10 @@ class Handler(BaseHTTPRequestHandler):
                 date = desk_issues.check_date(payload.get("date"))
                 d = desk_issues.video_folder(date)
                 # kind=mp4：本机有成片就在访达里选中这个文件（open -R），没有才退回打开文件夹
-                target = desk_issues.video_file_path(date, "mp4") if payload.get("kind") == "mp4" else d
+                if payload.get("kind") == "vertical":     # 竖屏：在访达里选中这一条
+                    target = desk_issues.vertical_file_path(date, payload.get("name"))
+                else:
+                    target = desk_issues.video_file_path(date, "mp4") if payload.get("kind") == "mp4" else d
                 if sys.platform != "darwin":
                     raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{target}")
                 subprocess.run(["open", "-R", target] if target != d else ["open", d], check=False)

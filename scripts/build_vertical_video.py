@@ -254,6 +254,72 @@ def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpe
     return outs
 
 
+# ─────────────────────────────────────────────────────────
+# 发布文案（编辑台「竖屏」区块：每件事一份，手动贴到小红书 / 抖音）
+# ─────────────────────────────────────────────────────────
+POST_TAGS = ["AI", "人工智能", "AI日报", "科技资讯"]
+POST_MAX_TAGS = 6
+POST_BODY_CHARS = 160                         # 正文（不含结尾口号）大约多长：竖屏短视频的文案只要两三句
+# 站外引流（链接 / 域名 / 微信号）会被限流：含这些的句子整句不用
+_LINK_RE = re.compile(r"https?://|www\.|[A-Za-z0-9-]+\.(?:com|ai|io|org|net|dev|cn|co|app|me|so|xyz|gg|tv)\b|微信|公众号",
+                      re.I)
+_SENT_RE = re.compile(r"[^。！？!?]+[。！？!?]?")
+
+
+def _sentences(text):
+    return [s.strip() for s in _SENT_RE.findall(text or "") if s.strip()]
+
+
+def post_texts(sl, digest):
+    """每件事一份发布文案：标题（≤20 字，用这件事的标题）、正文（日报里这条的摘要前两句 + 分镜里的「为什么值得看」，
+    最多 3 句，只用已有文字）、话题标签；正文结尾用小红书那套订阅口号。不放链接 / 域名 / 微信号。
+    返回 [{"id", "title", "body", "tags", "warns"}]。"""
+    import build_xhs as BX
+    items = {it.get("url"): it for t in BX.dicts(digest.get("themes")) for it in BX.dicts(t.get("items"))}
+    terms = [re.sub(r"[\s#]+", "", BX.plain(k.get("term"))) for k in BX.dicts(digest.get("keywords"))]
+    outro = f"{BX.OUTRO_TITLE_ZH}，{BX.OUTRO_PITCH_ZH}，{BX.OUTRO_CTA_ZH}。"
+    out = []
+    for s in BX.dicts(sl.get("stories")):
+        it = items.get(s.get("url")) or {}
+        warns = []
+        title = BX.plain(it.get("title") or s.get("title"))
+        if len(title) > BX.TITLE_MAX:
+            cut = ""
+            for t, _ in _tokens(title):                    # 英文 / 数字整词，不拆半个单词
+                if len(cut) + len(t) > BX.TITLE_MAX:
+                    break
+                cut += t
+            cut = cut.strip()
+            for p in "，、：；,":
+                i = cut.rfind(p)
+                if i >= 8:
+                    cut = cut[:i]
+                    break
+            warns.append(f"标题超过 {BX.TITLE_MAX} 字，已截成「{cut}」，请自己改一句")
+            title = cut
+        sents = _sentences(BX.plain(it.get("summary")))[:2]
+        why = BX.plain(s.get("why"))
+        if why and why not in sents:
+            sents.append(why if why[-1] in "。！？!?" else why + "。")
+        clean = [x for x in sents if not _LINK_RE.search(x)]
+        if len(clean) < len(sents):
+            warns.append("有句子带链接 / 域名，已去掉")
+        kept = []
+        for x in clean:                                    # 按顺序取，总长不超过 POST_BODY_CHARS（至少留一句）
+            if not kept or sum(map(len, kept)) + len(x) <= POST_BODY_CHARS:
+                kept.append(x)
+        if not kept:
+            warns.append("这件事在日报里没有可用的摘要，正文请自己写两句")
+        if _LINK_RE.search(title):
+            warns.append("标题里有链接 / 域名，发布前改掉")
+        body = "".join(kept) + ("\n\n" if kept else "") + outro
+        text = title + body
+        tags = [t for t in terms if 2 <= len(t) <= 10 and t in text]
+        tags = list(dict.fromkeys(tags + POST_TAGS))[:POST_MAX_TAGS]
+        out.append({"id": s.get("id"), "title": title, "body": body, "tags": tags, "warns": warns})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="新闻视频 → 竖屏试水版（小红书 / TikTok）")
     ap.add_argument("shotlist_path")
