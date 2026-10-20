@@ -40,6 +40,24 @@ fx_step = WF.split("原文划亮片段（")[1].split("- name:")[0] if "原文划
 check("原文划亮片段：配音之后、素材包之前；两种模式都跑；失败不阻断",
       fx_step and WF.index("③ 按句配音") < WF.index("原文划亮片段（") < WF.index("素材包留作") and "inputs.mode" not in fx_step
       and "continue-on-error: true" in fx_step and "npm ci --prefix video_fx" in fx_step and "scripts/fx_clips.py" in fx_step)
+early = WF.split("带时间轴的分镜表先推回仓库（")[1].split("- name:")[0] if "带时间轴的分镜表先推回仓库（" in WF else ""
+check("素材包上传后马上先推带时间轴的分镜表（竖屏 / pull_videos 不用等合成 + YouTube）：在 ④ 之前、只提交这一期的分镜表、非阻断",
+      early and WF.index("素材包留作") < WF.index("带时间轴的分镜表先推回仓库（") < WF.index("④ 合成成片")
+      and "if: steps.shotlist.outputs.shotlist_ok == '1'" in early and "continue-on-error: true" in early
+      and "inputs.mode" not in early and 'git add -- "$f"' in early and 'f="data/video_${VIDEO_DATE}.json"' in early
+      and "site/" not in early and "digest_" not in early
+      and "VIDEO_DATE: ${{ steps.shotlist.outputs.date }}" in early and "${{" not in early.split("run: |")[1])
+check("先推那次：pull --rebase 后再推、冲突时 rebase --abort（别把仓库留给末尾那次提交时还在 rebase 中途）、重试 3 次",
+      early and "git pull --rebase --autostash" in early and "git push" in early and "git rebase --abort" in early
+      and "for i in 1 2 3" in early and "::warning::" in early)
+final = WF.split("把分镜表 / 视频记录 / 播客提交回仓库")[1].split("- name:")[0]
+check("末尾那次提交照旧在：再提交一次分镜表（补 video / youtube 字段），也是 pull --rebase 后再推",
+      'git add "data/video_*.json"' in final and "git pull --rebase --autostash && git push" in final
+      and WF.index("带时间轴的分镜表先推回仓库（") < WF.index("把分镜表 / 视频记录 / 播客提交回仓库"))
+check("工作流顶部注释写明素材包上传后竖屏就能出", "素材包一上传，带时间轴的分镜表就先推回 main" in WF.split("\non:")[0])
+GUIDE = io.open("部署指南.md", encoding="utf-8").read()
+g52 = GUIDE.split("### 5.2 竖屏")[1].split("\n### ")[0]
+check("部署指南 5.2 写明素材包上传后不久竖屏就能出（不等合成 / YouTube）", "不用等合成" in g52 and "素材包" in g52)
 check("素材包带上划亮片段与指纹", "output/video/*/fx_*.mp4" in WF and "output/video/*/fx_*.json" in WF)
 check("mode 选项与编辑台的 PACK_MODE 一致", f"'{DI.PACK_MODE}'" in WF)
 check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)

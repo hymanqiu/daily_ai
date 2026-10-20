@@ -12,6 +12,8 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   产物只留 3 天：私有仓库的产物下载流量和存储都有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
 #   日播成片 mp4 每次都留（2026-10-19 起，作者要本机也有一份；本机 scripts/pull_videos.py 每小时自动拉最近几期）。
 #   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
+#   素材包一上传，带时间轴的分镜表就先推回 main（不等合成 / YouTube），所以不久后编辑台就能出竖屏、pull_videos.py 也能拉素材包；
+#   合成、YouTube、播客跑完后末尾再提交一次，把 video / youtube 字段补进同一份分镜表。
 # 闸门：只给已发布的期次出。视频不放「我的判断」（2026-10-19 起），判断批没批准都不影响；只有旧分镜（第一镜是判断）判断没批准时合成仍会拒绝。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
 #   日播模式下「已发布却没出成片」和「成片已出但 YouTube 没传上」（没配凭证的跳过不算）都会主动把运行标红，让告警发得出去。
@@ -125,6 +127,31 @@ jobs:
             output/video/*/fx_*.json
           retention-days: 3       # 原 30 → 7 天；私有仓库产物下载流量 / 存储有上限（2026-10-16 实测 503），成片也要留了，再缩到 3 天
 
+      # 带配音时间轴的分镜表先推回 main（2026-10-20 起）：编辑台竖屏区块和 pull_videos.py 都要线上分镜表已有 audio + 时间轴才认素材包，
+      # 不先推就要等合成 + YouTube 跑完（多等 20 多分钟）。只提交这一个文件；失败不阻断——末尾那次提交会把它一起带上。
+      # 末尾那次照旧 pull --rebase 后再推：合成 / YouTube 写进来的 video、youtube 字段是在这次提交之上再改，不会冲突。
+      - name: 带时间轴的分镜表先推回仓库（素材包一出竖屏就能出；非阻断）
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        continue-on-error: true
+        env:
+          VIDEO_DATE: ${{ steps.shotlist.outputs.date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          f="data/video_${VIDEO_DATE}.json"
+          git add -- "$f"
+          if git diff --cached --quiet; then echo "分镜表无改动，跳过。"; exit 0; fi
+          git commit -m "新闻视频分镜表（带配音时间轴）：${VIDEO_DATE}"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash; then
+              git push && { echo "分镜表推送成功（第 $i 次）"; exit 0; }
+            else
+              git rebase --abort 2>/dev/null || true      # 冲突别把仓库留在 rebase 中途，末尾那次提交还要用
+            fi
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "::warning::带时间轴的分镜表没能先推上去，要等末尾那次提交（合成 + YouTube 之后）竖屏才能出。"; exit 1
+
       # ⏱ 各步耗时：第一次实跑后回看哪步最慢（Actions 页面也有每步时长，这里是日志里一眼能看的汇总；时间戳来自各步末尾的 date +%s）。
       - name: ⏱ 合成前：各步耗时
         if: steps.shotlist.outputs.shotlist_ok == '1'
@@ -135,7 +162,7 @@ jobs:
           echo "② 抓画面      $(( T_2 - T_1 )) 秒"
           echo "③ 配音        $(( T_3 - T_2 )) 秒"
           echo "原文划亮      $(( fx - T_3 )) 秒"
-          echo "素材包上传    $(( now - fx )) 秒"
+          echo "素材包上传 + 先推分镜表  $(( now - fx )) 秒"
           echo "至此合计      $(( now - T_JOB )) 秒"
           echo "T_PRE_VIDEO=$now" >> "$GITHUB_ENV"
 
