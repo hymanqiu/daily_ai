@@ -129,6 +129,8 @@ check("载入期次时拿到 video 状态并渲染", "VIDEO = j.video || null" i
 check("下载素材包 / 装进软件 / 补做 / 打开文件夹都有", all(f"data-vact=\"{a}\"" in page for a in ("pack", "install", "make", "reveal")) and all(r in page for r in ("/api/video/pack", "/api/video/install", "/api/video/make")) and 'data-app="capcut"' in page and 'data-app="jianying"' in page)
 check("补做要确认框，说明不上传 YouTube", "confirm(`给 ${DATE} 这一期（重新）出素材包？" in page and "不会上传 YouTube" in page)
 admin = io.open("scripts/admin.py", encoding="utf-8").read()
+check("成片那块有「在访达里显示」：本机有 mp4 时 open -R 选中文件", 'data-vact="reveal-mp4"' in page and "kind: 'mp4'" in page
+      and '["open", "-R", target]' in admin and 'payload.get("kind") == "mp4"' in admin)
 check("后台路由齐全且 make 要 confirm", all(r in admin for r in ('"/api/video"', '"/api/video/file"', '"/api/video/download"', '"/api/video/pack"', '"/api/video/install"', '"/api/video/make"', '"/api/video/reveal"'))
       and 'payload.get("confirm") != date' in admin.split('"/api/video/make"')[1][:400])
 check("/api/issue 带 video 状态和分镜板", '"video": dict(desk_issues.video_state(date)' in admin and "board=desk_issues.video_board(date" in admin)

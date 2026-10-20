@@ -856,7 +856,8 @@ function renderVideo(){
       <dt>本机</dt><dd>${v.local ? esc(v.local_path) : '还没下载'}</dd></dl>
       <div class="row">
         ${v.local ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4&dl=1">下载 mp4</a>
-          ${v.local_srt ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=srt&dl=1">下载字幕 srt</a>` : ''}`
+          ${v.local_srt ? `<a class="btn" href="/api/video/file?date=${encodeURIComponent(DATE)}&kind=srt&dl=1">下载字幕 srt</a>` : ''}
+          <button class="btn" data-vact="reveal-mp4" title="${esc(v.local_path)}">在访达里显示</button>`
         : `<button class="btn" data-vact="download" ${dis(VBUSY)}>下载成片</button>`}</div>
       ${v.local ? `<video controls preload="metadata" src="/api/video/file?date=${encodeURIComponent(DATE)}&kind=mp4"></video>` : ''}</div>`);
   }
@@ -954,8 +955,8 @@ $('vidv').addEventListener('click', async (e) => {
     try { const j = await api('/api/video/make', {date: DATE, confirm: DATE}); if (j.ok) VMSG = j.message; else VERR = j.error; }
     catch (err) { VERR = '触发出错：' + err; }
     finally { VBUSY = false; renderVideo(); }
-  } else if (act === 'reveal') {
-    try { const j = await api('/api/video/reveal', {date: DATE}); if (!j.ok) { VERR = j.error; renderVideo(); } }
+  } else if (act === 'reveal' || act === 'reveal-mp4') {
+    try { const j = await api('/api/video/reveal', act === 'reveal-mp4' ? {date: DATE, kind: 'mp4'} : {date: DATE}); if (!j.ok) { VERR = j.error; renderVideo(); } }
     catch (err) { VERR = '' + err; renderVideo(); }
   } else if (act === 'regen') {
     if (VIDEO && VIDEO.board && VIDEO.board.exists && !confirm('按现在的内容重新生成整份分镜？你改过的旁白会作废。')) return;

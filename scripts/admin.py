@@ -673,11 +673,14 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, digest)})
             elif path == "/api/video/reveal":
                 payload = self._read_json_body()
-                d = desk_issues.video_folder(desk_issues.check_date(payload.get("date")))
+                date = desk_issues.check_date(payload.get("date"))
+                d = desk_issues.video_folder(date)
+                # kind=mp4：本机有成片就在访达里选中这个文件（open -R），没有才退回打开文件夹
+                target = desk_issues.video_file_path(date, "mp4") if payload.get("kind") == "mp4" else d
                 if sys.platform != "darwin":
-                    raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{d}")
-                subprocess.run(["open", d], check=False)
-                self._send_json(200, {"ok": True, "path": d})
+                    raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{target}")
+                subprocess.run(["open", "-R", target] if target != d else ["open", d], check=False)
+                self._send_json(200, {"ok": True, "path": target})
             elif path == "/api/issue/post-x":
                 self._send_json(200, self._post_x(self._read_json_body()))
             elif path in ("/api/commit", "/api/push"):
