@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "date": "2026-10-20",
+  "edition": "",
+  "headline": "Mercury 3将扩散语言模型扩至百万上下文，DeepSeek与vLLM更新推理工具链",
+  "take_approved": true,
+  "source_hash": "cbc834a80e40",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://www.inceptionlabs.ai/blog/introducing-mercury-3",
+      "title": "Inception发布Mercury 3扩散模型",
+      "source": "Blog",
+      "theme": "低价模型竞争：速度之外还要看可靠性",
+      "why": "模型同时扩大参数量和上下文，披露了具体速度与首发价格。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/StefanoErmon/status/2112222911218291051",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/volokuleshov/status/2112224841998991396",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/baseten/status/2112285669360046338",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Inception launched the diffusion language model Mercury 3, claiming a speed of 1,068 tokens/s on NVIDIA GPUs. It has more than 40 times as many parameters as Mercury 1 while maintaining roughly the same speed, and its context window has grown from 260,000 to 1 million tokens. The model is available through Inception's API and platforms including Baseten, with launch prices of $0.10/$0.35 per million input/output tokens—half the regular rates."
+    },
+    {
+      "id": "s2",
+      "url": "https://github.com/deepseek-ai/DeepInfer",
+      "title": "DeepSeek开源推理框架DeepInfer",
+      "source": "Blog",
+      "theme": "推理工具链：离线加速与在线吞吐",
+      "why": "DeepSeek开放生产推理框架的部分组件，并明确此次发布的功能范围。",
+      "extra_urls": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50163277",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "DeepSeek open-sourced DeepInfer, the inference framework behind its large-scale production serving, under the Apache 2.0 license. This release provides offline inference capabilities, including optimized operators, asynchronous scheduling, and a decoding acceleration mechanism that uses draft tokens and confidence scores to schedule verification. Prefill–decode disaggregation and load balancing across data-parallel replicas, both needed for a complete inference serving system, are not included in this release."
+    },
+    {
+      "id": "s3",
+      "url": "https://vllm.ai/blog/2026-09-22-python-bytecode-startup",
+      "title": "vLLM新版多API吞吐提升43%起",
+      "source": "Blog",
+      "theme": "推理工具链：离线加速与在线吞吐",
+      "why": "新版提供请求吞吐提升数据，同时更新决策接口和跨硬件支持。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/vllm_project/status/2111814711956168760",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/nilsmatteson/status/2111985646286045482",
+          "source": "X"
+        },
+        {
+          "url": "https://www.latent.space/p/ainews-not-much-happened-today-f09",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "vLLM released v0.32.0, with 814 commits and a 43% to 85% increase in requests per second with multiple API workers. The release adds the /v1/systemone structured decision endpoint and expands low-precision KV support across hardware, including NVFP4 and 4-bit KV on ROCm. Model Runner V2 also adds a GPU n-gram speculator."
+    },
+    {
+      "id": "s4",
+      "url": "https://x.com/akshay_pachaar/status/2111753928031531232",
+      "title": "Google开源Harness²自改进框架",
+      "source": "X",
+      "theme": "智能体改进：训练模型还是修改运行框架",
+      "why": "Google通过修改智能体运行框架取得基准增益，且不改变模型权重。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/_philschmid/status/2112151309365268955",
+          "source": "X"
+        },
+        {
+          "url": "https://www.latent.space/p/ainews-not-much-happened-today-f09",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "Google Research open-sourced Harness², which lets agents modify their own prompts, skills, hooks, and memory while model weights remain frozen. It improves the harness by proposing edits, comparing against baseline trajectories, and retaining lessons learned, without a scorer. Gemini 3.5 Flash gained 8.4 and 7.5 points on WorkBuddy-Bench and JobBench, respectively."
+    },
+    {
+      "id": "s5",
+      "url": "https://mistral.ai/news/voxtral-3/",
+      "title": "Mistral发布Voxtral 3语音套件",
+      "source": "Blog",
+      "theme": "实时语音：从转写接口到任务流水线",
+      "why": "语音套件把实时任务处理与部署选择结合，并公布转写价格。",
+      "extra_urls": [
+        {
+          "url": "https://mistral.ai/news/voxtral-3",
+          "source": "Blog"
+        },
+        {
+          "url": "https://docs.mistral.ai/studio/audio/overview",
+          "source": "Blog"
+        },
+        {
+          "url": "https://docs.mistral.ai/studio/audio/speech-to-text/overview",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Mistral launched the Voxtral 3 voice models and agent SDK, with transcription support for more than 50 languages. The SDK combines transcription, reasoning, tool calls, and speech generation in a single real-time pipeline, enabling multi-step tasks during calls. The Mini transcription model has 4 billion parameters and costs $0.0035 per minute. The suite is available through an EU-hosted API or self-hosting, giving enterprises control over where audio is processed and whether conversations are retained."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Inception发布Mercury 3，称生成速度达到每秒1068个词元，上下文扩至100万。此外，DeepSeek开源推理框架，vLLM更新吞吐，谷歌改进智能体，Mistral推出语音套件。",
+      "id": 1,
+      "tts_text": "Inception发布Mercury 3，称生成速度达到每秒1068个词元，上下文扩至100万。此外，DeepSeek开源推理框架，vLLM更新吞吐，谷歌改进智能体，Mistral推出语音套件。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先看Inception。这家公司发布扩散语言模型Mercury 3，同时提高模型规模和上下文容量。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "扩散模型扩大规模",
+      "id": 2,
+      "tts_text": "首先看Inception。这家公司发布扩散语言模型Mercury 3，同时提高模型规模和上下文容量。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Inception在官方博客中表示，新模型在英伟达图形处理器（GPU）上达到公布的生成速度。词元是模型处理文字的基本单位，可以把它看成文本切分后的小块，速度按每秒生成多少块计算。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "Inception在官方博客中表示，新模型在英伟达图形处理器（GPU）上达到公布的生成速度。词元是模型处理文字的基本单位，可以把它看成文本切分后的小块，速度按每秒生成多少块计算。"
+    },
+    {
+      "kind": "number",
+      "narration": "与Mercury 1相比，新模型的参数量扩大了逾40倍。公司同时表示，生成速度基本不变。这次扩大的是模型规模，公布的结果是规模大幅增加后，仍维持了接近前代的生成速度。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "40",
+      "label": "参数量相对前代的扩大倍数下限",
+      "id": 4,
+      "tts_text": "与Mercury 1相比，新模型的参数量扩大了逾40倍。公司同时表示，生成速度基本不变。这次扩大的是模型规模，公布的结果是规模大幅增加后，仍维持了接近前代的生成速度。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在文本处理长度上，前代支持26万词元上下文，新版增加到100万。上下文指一次任务中能够容纳的文本范围；这项更新扩大了可放入同一次处理过程的信息量，与每秒生成速度分别公布。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "在文本处理长度上，前代支持26万词元上下文，新版增加到100万。上下文指一次任务中能够容纳的文本范围；这项更新扩大了可放入同一次处理过程的信息量，与每秒生成速度分别公布。"
+    },
+    {
+      "kind": "number",
+      "narration": "价格方面，首发阶段每百万输入词元收费0.10美元。输入费用对应交给模型处理的文本，包括任务要求和相关材料。这项价格按输入量计算，与模型生成回复所产生的费用分开列出。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "0.10",
+      "label": "首发每百万输入词元价格（美元）",
+      "id": 6,
+      "tts_text": "价格方面，首发阶段每百万输入词元收费0.10美元。输入费用对应交给模型处理的文本，包括任务要求和相关材料。这项价格按输入量计算，与模型生成回复所产生的费用分开列出。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "模型目前已经开放使用。Inception提供自家的应用程序接口（API），同时也通过Baseten等平台提供服务。此次发布因此同时包含模型更新和接入渠道，调用入口已经随新模型一同开放。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 7,
+      "tts_text": "模型目前已经开放使用。Inception提供自家的应用程序接口（A P I），同时也通过Baseten等平台提供服务。此次发布因此同时包含模型更新和接入渠道，调用入口已经随新模型一同开放。"
+    },
+    {
+      "kind": "number",
+      "narration": "输出部分的首发价格是每百万词元0.35美元，对应模型生成的回复。输入和输出采用不同单价，因此一次调用产生的费用，会分别按送入模型的文本量和模型实际生成的文本量计算。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "0.35",
+      "label": "首发每百万输出词元价格（美元）",
+      "id": 8,
+      "tts_text": "输出部分的首发价格是每百万词元0.35美元，对应模型生成的回复。输入和输出采用不同单价，因此一次调用产生的费用，会分别按送入模型的文本量和模型实际生成的文本量计算。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Inception还说明，公布的首发输入和输出价格都是常规价格的一半，属于促销安排。接下来需要跟进的是半价阶段结束后的实际收费，模型长期使用的价格将随这一安排的变化而变化。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 9,
+      "tts_text": "Inception还说明，公布的首发输入和输出价格都是常规价格的一半，属于促销安排。接下来需要跟进的是半价阶段结束后的实际收费，模型长期使用的价格将随这一安排的变化而变化。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，DeepSeek开源推理框架DeepInfer，此次开放的是离线推理能力。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "深度求索开放推理组件",
+      "id": 10,
+      "tts_text": "接下来，DeepSeek开源推理框架DeepInfer，此次开放的是离线推理能力。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "DeepSeek在代码仓库中介绍，这套框架支撑其大规模生产服务。此次公开的是其中的离线推理部分，发布范围集中在模型计算和执行环节，生产服务使用的全部配套能力并未一起开放。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 11,
+      "tts_text": "DeepSeek在代码仓库中介绍，这套框架支撑其大规模生产服务。此次公开的是其中的离线推理部分，发布范围集中在模型计算和执行环节，生产服务使用的全部配套能力并未一起开放。"
+    },
+    {
+      "kind": "quote",
+      "narration": "项目采用Apache 2.0许可，为公开组件的使用、修改和再分发提供许可依据。此次开源因此既涉及代码，也明确了这些代码的授权方式；开放许可适用于本次发布出来的框架组件。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "采用 Apache 2.0 许可。",
+      "id": 12,
+      "tts_text": "项目采用Apache 2.0许可，为公开组件的使用、修改和再分发提供许可依据。此次开源因此既涉及代码，也明确了这些代码的授权方式；开放许可适用于本次发布出来的框架组件。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在已经公开的内容里，DeepInfer包含优化算子。算子负责执行模型计算中的具体步骤，框架把这些计算环节的优化实现一同开放，使此次发布深入到了推理过程中的基础计算组件。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 13,
+      "tts_text": "在已经公开的内容里，DeepInfer包含优化算子。算子负责执行模型计算中的具体步骤，框架把这些计算环节的优化实现一同开放，使此次发布深入到了推理过程中的基础计算组件。"
+    },
+    {
+      "kind": "quote",
+      "narration": "框架还包含异步调度，用来安排推理过程中任务的执行。它处理的是计算工作如何衔接的问题，与优化单个计算步骤的算子属于不同环节，两部分都在这次开放的离线推理能力之内。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "异步调度",
+      "id": 14,
+      "tts_text": "框架还包含异步调度，用来安排推理过程中任务的执行。它处理的是计算工作如何衔接的问题，与优化单个计算步骤的算子属于不同环节，两部分都在这次开放的离线推理能力之内。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "解码加速则使用草稿词元，并根据置信度调度验证。草稿先提供候选内容，后续验证再检查这些候选；置信度参与决定验证的安排。DeepSeek把这套生成与验证机制纳入了此次发布。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上浅灰粒子分批进入光环，部分亮起后连成线，无文字",
+      "story": "s2",
+      "id": 15,
+      "tts_text": "解码加速则使用草稿词元，并根据置信度调度验证。草稿先提供候选内容，后续验证再检查这些候选；置信度参与决定验证的安排。DeepSeek把这套生成与验证机制纳入了此次发布。"
+    },
+    {
+      "kind": "quote",
+      "narration": "完整推理服务所需的预填充与解码分离没有包含在内。这项能力涉及把处理输入和生成输出分开部署；此次公开的离线框架，没有同时交付这一层在线服务的部署安排。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "预填充与解码分离",
+      "id": 16,
+      "tts_text": "完整推理服务所需的预填充与解码分离没有包含在内。这项能力涉及把处理输入和生成输出分开部署；此次公开的离线框架，没有同时交付这一层在线服务的部署安排。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "此外，跨数据并行副本的负载均衡也不在发布范围内。这部分负责在多个服务副本之间分配任务。在线部署仍需处理这类请求分配问题，DeepSeek此次开放的边界止于已公布的离线组件。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 17,
+      "tts_text": "此外，跨数据并行副本的负载均衡也不在发布范围内。这部分负责在多个服务副本之间分配任务。在线部署仍需处理这类请求分配问题，DeepSeek此次开放的边界止于已公布的离线组件。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看vLLM。这个推理框架发布v0.32.0，更新多接口请求处理和底层运行能力。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "推理服务更新吞吐",
+      "id": 18,
+      "tts_text": "再来看vLLM。这个推理框架发布v0.32.0，更新多接口请求处理和底层运行能力。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "vLLM官方博客介绍，新版本包含814次提交。此次更新覆盖多个部分，包括请求处理、结构化决策接口、低精度缓存支持，以及模型运行器里的推测机制，并非只更新一个独立功能。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 19,
+      "tts_text": "vLLM官方博客介绍，新版本包含814次提交。此次更新覆盖多个部分，包括请求处理、结构化决策接口、低精度缓存支持，以及模型运行器里的推测机制，并非只更新一个独立功能。"
+    },
+    {
+      "kind": "number",
+      "narration": "其中，多接口工作进程的每秒请求数提高43%至85%。这里公布的是请求处理吞吐，衡量服务在单位时间内处理的请求数量；它与单个模型每秒生成多少词元，是两种不同的性能指标。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "43%至85%",
+      "label": "多接口工作进程每秒请求数增幅",
+      "id": 20,
+      "tts_text": "其中，多接口工作进程的每秒请求数提高43%至85%。这里公布的是请求处理吞吐，衡量服务在单位时间内处理的请求数量；它与单个模型每秒生成多少词元，是两种不同的性能指标。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "接口方面，新版增加名为systemone的结构化决策端点。这个端点把结构化决策纳入服务接口，属于此次发布的新增功能；它与前面公布的多工作进程吞吐优化，分别对应功能和性能更新。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 21,
+      "tts_text": "接口方面，新版增加名为systemone的结构化决策端点。这个端点把结构化决策纳入服务接口，属于此次发布的新增功能；它与前面公布的多工作进程吞吐优化，分别对应功能和性能更新。"
+    },
+    {
+      "kind": "quote",
+      "narration": "硬件适配方面，新版扩展低精度键值缓存（KV）支持。键值缓存保存模型处理文本时需要继续使用的中间信息，低精度支持改变这些信息的存储表示；此次更新将支持范围扩展到不同硬件环境。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "扩展跨硬件低精度KV支持",
+      "id": 22,
+      "tts_text": "硬件适配方面，新版扩展低精度键值缓存（K V）支持。键值缓存保存模型处理文本时需要继续使用的中间信息，低精度支持改变这些信息的存储表示；此次更新将支持范围扩展到不同硬件环境。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "具体支持项包括英伟达的4位浮点格式NVFP4。这项更新落在推理缓存使用的数据格式上，让该格式进入新版的支持范围。它属于底层精度适配，与新增决策接口处在不同的软件层次。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 23,
+      "tts_text": "具体支持项包括英伟达的4位浮点格式N V F P4。这项更新落在推理缓存使用的数据格式上，让该格式进入新版的支持范围。它属于底层精度适配，与新增决策接口处在不同的软件层次。"
+    },
+    {
+      "kind": "number",
+      "narration": "另一项更新是在ROCm平台上支持4位键值缓存。这里的4位描述缓存数据的表示精度，更新对象仍然是推理中保存的中间信息。此次发布把这项支持与其他硬件上的低精度适配一并列出。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "4",
+      "label": "ROCm平台键值缓存位数",
+      "id": 24,
+      "tts_text": "另一项更新是在R OCm平台上支持4位键值缓存。这里的4位描述缓存数据的表示精度，更新对象仍然是推理中保存的中间信息。此次发布把这项支持与其他硬件上的低精度适配一并列出。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在模型运行器第二版中，vLLM还加入了运行于图形处理器的n元组推测器，用于推测式生成。至此，新版公布的更新同时覆盖请求入口、缓存和生成执行环节，相关功能随这一版本发布。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 25,
+      "tts_text": "在模型运行器第二版中，vLLM还加入了运行于图形处理器的n元组推测器，用于推测式生成。至此，新版公布的更新同时覆盖请求入口、缓存和生成执行环节，相关功能随这一版本发布。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "另外，Google Research开源Harness²，让智能体在模型权重不变时改进运行框架。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "冻结权重改进智能体",
+      "id": 26,
+      "tts_text": "另外，Google Research开源Harness²，让智能体在模型权重不变时改进运行框架。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Akshay Pachaar介绍了这项开源工作。框架允许修改的对象包括智能体自身的提示词和技能，这些内容规定任务要求和可用操作；整个改进过程保持模型权重冻结，不以更新权重完成调整。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 27,
+      "tts_text": "Akshay Pachaar介绍了这项开源工作。框架允许修改的对象包括智能体自身的提示词和技能，这些内容规定任务要求和可用操作；整个改进过程保持模型权重冻结，不以更新权重完成调整。"
+    },
+    {
+      "kind": "quote",
+      "narration": "除了提示词和技能，可修改范围还包括钩子与记忆。钩子用于在特定环节接入操作，记忆用于保留后续任务可用的信息。这些运行组件与模型本身分开，都是此次框架允许调整的对象。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "钩子和记忆",
+      "id": 28,
+      "tts_text": "除了提示词和技能，可修改范围还包括钩子与记忆。钩子用于在特定环节接入操作，记忆用于保留后续任务可用的信息。这些运行组件与模型本身分开，都是此次框架允许调整的对象。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "框架的改进过程从提出编辑开始，随后对比基线轨迹。基线轨迹记录原有运行方式下的任务过程，提供比较参照；新编辑围绕运行组件展开，模型仍使用原来的权重完成任务。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底两条银白路径并行延伸，节点重排后汇入微亮光点，无文字",
+      "story": "s4",
+      "id": 29,
+      "tts_text": "框架的改进过程从提出编辑开始，随后对比基线轨迹。基线轨迹记录原有运行方式下的任务过程，提供比较参照；新编辑围绕运行组件展开，模型仍使用原来的权重完成任务。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这套流程还会保存经验，并且无需评分器。保存下来的经验继续用于运行框架的改进，使调整过程包含提出变化、比较任务轨迹和保留经验几个步骤，而非只完成一次提示词修改。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "保存经验来改进运行框架，无需评分器。",
+      "id": 30,
+      "tts_text": "这套流程还会保存经验，并且无需评分器。保存下来的经验继续用于运行框架的改进，使调整过程包含提出变化、比较任务轨迹和保留经验几个步骤，而非只完成一次提示词修改。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这次公布的实验使用Gemini 3.5 Flash。改进对象是它执行任务时所用的运行框架，测试期间保持模型权重冻结；实验因此考察同一个模型在外围组件经过调整后，任务表现发生的变化。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 31,
+      "tts_text": "这次公布的实验使用Gemini 3.5 Flash。改进对象是它执行任务时所用的运行框架，测试期间保持模型权重冻结；实验因此考察同一个模型在外围组件经过调整后，任务表现发生的变化。"
+    },
+    {
+      "kind": "number",
+      "narration": "在WorkBuddy-Bench任务基准上，模型得分提高8.4分。这是此次公布的其中一项基准结果，提升来自冻结权重条件下的框架改进，测试没有把重新训练模型权重作为改进步骤。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "8.4",
+      "label": "冻结权重改进智能体",
+      "id": 32,
+      "tts_text": "在WorkBuddy-Bench任务基准上，模型得分提高8.4分。这是此次公布的其中一项基准结果，提升来自冻结权重条件下的框架改进，测试没有把重新训练模型权重作为改进步骤。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "另一项JobBench测试的得分提高7.5分。两项任务基准分别公布了增益，Google Research也已将框架开源；此次工作交付的是权重之外的改进流程，以及它在指定模型上的测试结果。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 33,
+      "tts_text": "另一项JobBench测试的得分提高7.5分。两项任务基准分别公布了增益，Google Research也已将框架开源；此次工作交付的是权重之外的改进流程，以及它在指定模型上的测试结果。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，Mistral发布Voxtral 3语音模型及配套工具，把实时语音处理接入任务流程。",
+      "broll": "保留",
+      "story": "s5",
+      "label": "语音套件连接实时任务",
+      "id": 34,
+      "tts_text": "最后，Mistral发布Voxtral 3语音模型及配套工具，把实时语音处理接入任务流程。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Mistral在官方发布中介绍，套件同时提供语音模型和智能体软件开发工具包（SDK）。前者承担语音相关处理，后者负责把这些能力接入应用流程，让语音输入能够继续进入后续任务环节。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 35,
+      "tts_text": "Mistral在官方发布中介绍，套件同时提供语音模型和智能体软件开发工具包（S D K）。前者承担语音相关处理，后者负责把这些能力接入应用流程，让语音输入能够继续进入后续任务环节。"
+    },
+    {
+      "kind": "number",
+      "narration": "转写功能支持50多种语言，能够把这些语言的语音转换成文本。语言覆盖范围是这次套件公布的基础能力之一，转写结果随后可以进入同一工具包连接的推理与任务处理过程。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "50",
+      "label": "转写支持语言数量下限",
+      "id": 36,
+      "tts_text": "转写功能支持50多种语言，能够把这些语言的语音转换成文本。语言覆盖范围是这次套件公布的基础能力之一，转写结果随后可以进入同一工具包连接的推理与任务处理过程。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "工具包把转写、推理、工具调用和语音生成接入同一条实时流水线。流程从接收语音延伸到执行操作，再生成语音回应，任务中的多个处理步骤由同一套实时流程连接起来。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底银白声波穿过数层透明方框，末端再次展开成声波，无文字",
+      "story": "s5",
+      "id": 37,
+      "tts_text": "工具包把转写、推理、工具调用和语音生成接入同一条实时流水线。流程从接收语音延伸到执行操作，再生成语音回应，任务中的多个处理步骤由同一套实时流程连接起来。"
+    },
+    {
+      "kind": "number",
+      "narration": "套件中的Mini转写模型拥有40亿参数，承担语音转文字的工作。Mistral单独披露了这款模型的规模，并将它与覆盖转写、推理和语音生成的整套实时工具一同发布。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "40",
+      "label": "Mini转写模型参数量（亿）",
+      "id": 38,
+      "tts_text": "套件中的Mini转写模型拥有40亿参数，承担语音转文字的工作。Mistral单独披露了这款模型的规模，并将它与覆盖转写、推理和语音生成的整套实时工具一同发布。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在任务执行方面，Mistral表示，这套工具能够在通话中完成多步任务。工具调用已经进入实时处理链条，因此一次通话里的任务处理可以包含多个步骤，不必止于把语音转写成文本。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 39,
+      "tts_text": "在任务执行方面，Mistral表示，这套工具能够在通话中完成多步任务。工具调用已经进入实时处理链条，因此一次通话里的任务处理可以包含多个步骤，不必止于把语音转写成文本。"
+    },
+    {
+      "kind": "number",
+      "narration": "Mini转写的价格为每分钟0.0035美元，采用音频时长计费。这个报价对应转写模型，而此前公布的模型参数量描述的是模型规模，两项信息分别说明这款转写产品的收费和技术配置。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "0.0035",
+      "label": "Mini转写每分钟价格（美元）",
+      "id": 40,
+      "tts_text": "Mini转写的价格为每分钟0.0035美元，采用音频时长计费。这个报价对应转写模型，而此前公布的模型参数量描述的是模型规模，两项信息分别说明这款转写产品的收费和技术配置。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "部署方面，套件既可通过欧盟托管接口使用，也支持自行部署。Mistral表示，这两种方式让企业控制音频处理位置以及是否保留对话。套件已把实时任务能力与音频数据的部署选择一并提供。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 41,
+      "tts_text": "部署方面，套件既可通过欧盟托管接口使用，也支持自行部署。Mistral表示，这两种方式让企业控制音频处理位置以及是否保留对话。套件已把实时任务能力与音频数据的部署选择一并提供。"
+    },
+    {
+      "kind": "outro",
+      "narration": "接下来关注MiniMax是否按10月23日的计划开放M3.1 Flash权重，以及后续测评中的回答覆盖与幻觉表现。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 42,
+      "tts_text": "接下来关注MiniMax是否按10月23日的计划开放M3.1 Flash权重，以及后续测评中的回答覆盖与幻觉表现。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 2781,
+  "warnings": [
+    "number 卡的 label 'WorkBuddy-Bench得分提升' 不是名词短语（半句（结尾悬着等数字接上））→ 改为「冻结权重改进智能体」",
+    "缩写 KV（第 22 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "同一个词反复出现（上限 5 次）：「公布」×13、「处理」×21、「文本」×9、「计算」×9、「生成」×17、「执行」×7、「缓存」×7、「范围」×7…；换个说法，或把纯评论的镜头删掉",
+    "chapter 镜头旁白 23 字，建议 30~90",
+    "chapter 镜头旁白 29 字，建议 30~90",
+    "chapter 镜头旁白 25 字，建议 30~90",
+    "chapter 镜头旁白 29 字，建议 30~90"
+  ],
+  "generated_at": "2026-10-20T16:36:30+00:00"
+}
