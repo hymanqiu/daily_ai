@@ -1205,12 +1205,13 @@ def append_edit_round(log_raw, date, entries, now=None):
 # ────────────────────────────── 推送 ──────────────────────────────
 
 def _commit(parent, files, message):
-    """在 parent 上叠一个提交：files = {路径: 文本}。只用临时索引，不碰工作区、暂存区和当前分支。"""
+    """在 parent 上叠一个提交：files = {路径: 文本（str）或二进制（bytes，如 mp3）}。只用临时索引，不碰工作区、暂存区和当前分支。"""
     with tempfile.TemporaryDirectory() as td:
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(td, "index"))
         _git("read-tree", parent, env=env)
         for path, text in files.items():
-            blob = _git("hash-object", "-w", "--stdin", stdin=text.encode("utf-8"))[1].strip()
+            data = text if isinstance(text, bytes) else text.encode("utf-8")
+            blob = _git("hash-object", "-w", "--stdin", stdin=data, timeout=180)[1].strip()
             _git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
         tree = _git("write-tree", env=env)[1].strip()
     return _git("commit-tree", tree, "-p", parent, "-m", message)[1].strip()

@@ -42,6 +42,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_auth  # noqa: E402
 import desk_issues  # noqa: E402
+import desk_podcast  # noqa: E402
 import desk_translate  # noqa: E402
 from desk_page import DESK_HTML  # noqa: E402
 
@@ -345,6 +346,31 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _send_audio(self, path):
+        """试听用的 mp3。要支持 Range：Safari 的 <audio> 没有它不播，Chrome 没有它不能拖进度条。"""
+        if not os.path.isfile(path):
+            raise desk_issues.DeskError("还没有上传录音")
+        size = os.path.getsize(path)
+        start, end, code = 0, size - 1, 200
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", (self.headers.get("Range") or "").strip())
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:                                   # bytes=-N：最后 N 个字节
+                start = max(size - int(m.group(2)), 0)
+            if start > end or start >= size:
+                self._send(416, "", "text/plain; charset=utf-8", headers=[("Content-Range", f"bytes */{size}")])
+                return
+            code = 206
+        with open(path, "rb") as f:
+            f.seek(start)
+            body = f.read(end - start + 1)
+        hdr = [("Accept-Ranges", "bytes")]
+        if code == 206:
+            hdr.append(("Content-Range", f"bytes {start}-{end}/{size}"))
+        self._send(code, body, "audio/mpeg", headers=hdr)
+
     def _send_json(self, code, obj, headers=()):
         self._send(code, json.dumps(obj, ensure_ascii=False), headers=headers)
 
@@ -408,6 +434,10 @@ class Handler(BaseHTTPRequestHandler):
                 date = desk_issues.check_date((query.get("date") or [""])[0])
                 self._send_json(200, dict(desk_issues.video_state(date), ok=True,
                                           board=desk_issues.video_board(date, self._current_digest(date))))
+            elif path == "/api/podcast":
+                self._send_json(200, desk_podcast.state((query.get("date") or [""])[0]))
+            elif path == "/api/podcast/audio":
+                self._send_audio(desk_podcast.episode_path((query.get("date") or [""])[0]))
             elif path == "/api/video/shot":
                 date, name = ((query.get(k) or [""])[0] for k in ("date", "name"))
                 with open(desk_issues.board_image_path(date, name), "rb") as f:
@@ -580,10 +610,16 @@ class Handler(BaseHTTPRequestHandler):
                                        self.server.https_hosts):
             self._send_json(403, {"ok": False, "error": "拒绝跨站请求"})
             return
-        if not desk_auth.is_json_content_type(self.headers.get("Content-Type")):
+        path = self.path.split("?", 1)[0]
+        if path == "/api/podcast/upload":
+            # 录音是二进制，走 application/octet-stream；再要求一个自定义头：别的网页不经预检就发不出它
+            ct = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if ct != "application/octet-stream" or self.headers.get("X-Desk-Upload") != "1":
+                self._send_json(415, {"ok": False, "error": "上传要用 application/octet-stream 并带 X-Desk-Upload: 1"})
+                return
+        elif not desk_auth.is_json_content_type(self.headers.get("Content-Type")):
             self._send_json(415, {"ok": False, "error": "Content-Type 必须是 application/json"})
             return
-        path = self.path.split("?", 1)[0]
         try:
             if path == "/api/login":
                 self._login()
@@ -681,6 +717,31 @@ class Handler(BaseHTTPRequestHandler):
                     raise desk_issues.DeskError(f"这个系统没法替你打开文件夹，成片在：{target}")
                 subprocess.run(["open", "-R", target] if target != d else ["open", d], check=False)
                 self._send_json(200, {"ok": True, "path": target})
+            elif path == "/api/podcast/upload":
+                q = parse_qs(urlsplit(self.path).query)
+                date = desk_issues.check_date((q.get("date") or [""])[0])
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    raise ValueError("Content-Length 不合法") from None
+                name = (q.get("name") or [""])[0]
+                with _WRITE_LOCK:
+                    st = desk_podcast.save_upload(date, name, self.rfile, length)
+                print(f"   🎙  {datetime.now():%H:%M:%S} {date}：录音已上传并转码 {st['duration_hms']}")
+                self._send_json(200, st)
+            elif path == "/api/podcast/meta":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                with _WRITE_LOCK:
+                    desk_podcast.save_meta(date, payload)
+                self._send_json(200, {"ok": True})
+            elif path == "/api/podcast/publish":
+                payload = self._read_json_body()
+                date = desk_issues.check_date(payload.get("date"))
+                with _WRITE_LOCK:
+                    res = desk_podcast.publish(date, payload.get("title"), confirm=payload.get("confirm"))
+                print(f"   🎙  {datetime.now():%H:%M:%S} {date}：主持单集已发布")
+                self._send_json(200, res)
             elif path == "/api/issue/post-x":
                 self._send_json(200, self._post_x(self._read_json_body()))
             elif path in ("/api/commit", "/api/push"):

@@ -29,24 +29,30 @@ sys.path.insert(0, HERE)
 import build_podcast_feed as P  # noqa: E402
 
 
-def run(audio, title, date, description="", notes="", log=print):
+def make_episode(date, title, description, notes, size, dur, base=None):
+    """主持单集的索引记录（命令行和编辑台共用）。校验标题 / 日期；简介 = 一句话 + 要点，末尾订阅链接，整体不超过 Apple 的上限。"""
     title = re.sub(r"\s+", " ", title or "").strip()
     if not title:
         raise ValueError("缺标题（--title）")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date or ""):
         raise ValueError("--date 要 YYYY-MM-DD")
+    desc = "\n\n".join(x.strip() for x in (description, notes) if x and x.strip())
+    tail = f"订阅邮件版：{P.subscribe_link(base)}"
+    desc = desc[:DESC_MAX - len(tail) - 2].rstrip()          # Apple Podcasts 简介上限 4000 字符，超了会被拒
+    desc = "\n\n".join(x for x in (desc, tail) if x)
+    return {"date": date, "kind": "host", "title": title, "description": desc,
+            "audio": f"host_{date}.mp3", "bytes": size, "duration_sec": dur}
+
+
+def run(audio, title, date, description="", notes="", log=print):
+    make_episode(date, title, description, notes, 0, 0)       # 先校验，免得白转一遍码
     if not os.path.isfile(audio):
         raise ValueError(f"找不到录音文件：{audio}")
     audio_dir = os.path.join(P.SITE_DIR, "audio")
     name = f"host_{date}.mp3"
     size = P.encode_mp3(audio, os.path.join(audio_dir, name))
     dur = P.probe_duration(os.path.join(audio_dir, name)) or 0
-    desc = "\n\n".join(x.strip() for x in (description, notes) if x and x.strip())
-    tail = f"订阅邮件版：{P.subscribe_link()}"
-    desc = desc[:DESC_MAX - len(tail) - 2].rstrip()          # Apple Podcasts 简介上限 4000 字符，超了会被拒
-    desc = "\n\n".join(x for x in (desc, tail) if x)
-    ep = {"date": date, "kind": "host", "title": title, "description": desc,
-          "audio": name, "bytes": size, "duration_sec": dur}
+    ep = make_episode(date, title, description, notes, size, dur)
     idx_path = os.path.join(P.DATA, P.INDEX_NAME)
     idx = P.load_index(idx_path)
     for gone in P.add_episode(idx, ep):

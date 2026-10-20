@@ -129,10 +129,11 @@ def add_episode(idx, ep):
     return dropped
 
 
-def subscribe_link():
-    """订阅入口：环境变量 SUBSCRIBE_URL（托管表单页），没设就用站内订阅页 subscribe.html（build_site.py 出的）。"""
+def subscribe_link(base=None):
+    """订阅入口：环境变量 SUBSCRIBE_URL（托管表单页），没设就用站内订阅页 subscribe.html（build_site.py 出的）。
+    base：站点地址，不给就取 SITE_BASE_URL / 品牌域名（编辑台没有 CI 的环境变量，自己传）。"""
     u = (os.environ.get("SUBSCRIBE_URL") or "").strip()
-    return u if re.match(r"^https?://", u, re.I) else f"{base_url()}/subscribe.html"
+    return u if re.match(r"^https?://", u, re.I) else f"{(base or base_url()).rstrip('/')}/subscribe.html"
 
 
 def describe(digest, video, page_url="", subscribe_url=""):
@@ -156,8 +157,9 @@ def describe(digest, video, page_url="", subscribe_url=""):
     return "\n\n".join(parts)
 
 
-def build_feed(idx, base):
-    """RSS 2.0 + iTunes 标签。所有文本转义；enclosure 用站点绝对地址。"""
+def build_feed(idx, base, owner_email=None):
+    """RSS 2.0 + iTunes 标签。所有文本转义；enclosure 用站点绝对地址。
+    owner_email：<itunes:owner> 的邮箱，不给就读 PODCAST_OWNER_EMAIL（编辑台从 .env 读了传进来）。"""
     q = xml_text
     now = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -179,7 +181,8 @@ def build_feed(idx, base):
            f"<url>{q(base + '/' + COVER_NAME)}</url><title>{q(PRODUCT_ZH)}</title><link>{q(base)}</link></image>"]
     # <itunes:owner>：Apple Podcasts 用它联系节目主（审核 / 认领用，不公开展示）。名字取品牌名，邮箱读 PODCAST_OWNER_EMAIL；
     # 邮箱没设就整个不写——Apple 要求 owner 里必须有 email，只写名字反而会被校验器标为不合格。
-    owner_email = (os.environ.get("PODCAST_OWNER_EMAIL") or "").strip()
+    owner_email = (os.environ.get("PODCAST_OWNER_EMAIL") if owner_email is None else owner_email) or ""
+    owner_email = owner_email.strip()
     if owner_email:
         out.append(f"<itunes:owner><itunes:name>{q(BRAND_ZH)}</itunes:name><itunes:email>{q(owner_email)}</itunes:email></itunes:owner>")
     for e in idx["episodes"]:

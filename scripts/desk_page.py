@@ -87,6 +87,18 @@ DESK_HTML = r"""<!doctype html>
   #vidv .shot textarea.changed { border-color: var(--accent); }
   #vidv .shot .vp { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; font-size: 12px; color: var(--muted); }
   #vidv .shot .vp .tag { flex: none; background: var(--line); color: var(--fg); border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+  #podv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  #podv a { color: var(--accent); }
+  #podv h3 { margin: 0 0 6px; font-size: 15px; }
+  #podv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+  #podv .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  #podv label.f { display: block; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+  #podv label.f input, #podv label.f textarea { display: block; margin-top: 4px; font: inherit; color: var(--fg); }
+  #podv label.f textarea { min-height: 110px; overflow: auto; line-height: 1.6; }
+  #podv label.f input[type=date] { background: var(--panel2); border: 1px solid var(--line); color: var(--fg); border-radius: 6px; padding: 6px 8px; }
+  #podv audio { width: 100%; margin-top: 10px; display: block; }
+  #podv dl { display: grid; grid-template-columns: 6em 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
+  #podv dt { color: var(--muted); } #podv dd { margin: 0; }
   #vidv .shot .vp .txt { flex: 1; line-height: 1.5; word-break: break-all; }
   #vidv .shot .chars { font-size: 12px; color: var(--muted); } #vidv .shot .chars.over { color: var(--err); }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
@@ -167,7 +179,7 @@ DESK_HTML = r"""<!doctype html>
     <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
   </span>
   <span class="seg" id="segView" title="右边显示什么">
-    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button><button class="btn" id="view_video" onclick="setView('video')">视频</button>
+    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button><button class="btn" id="view_video" onclick="setView('video')">视频</button><button class="btn" id="view_pod" onclick="setView('pod')">播客</button>
   </span>
   <span class="grow"></span>
   <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
@@ -189,7 +201,7 @@ DESK_HTML = r"""<!doctype html>
     </div>
     <div id="form"></div>
   </div>
-  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div><div id="vidv" hidden></div></div>
+  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div><div id="vidv" hidden></div><div id="podv" hidden></div></div>
 </main>
 
 <script>
@@ -713,8 +725,11 @@ function setView(v){
   VIEW = v;
   $('view_web').classList.toggle('on', v === 'web'); $('view_x').classList.toggle('on', v === 'x');
   $('view_xhs').classList.toggle('on', v === 'xhs'); $('view_video').classList.toggle('on', v === 'video');
+  $('view_pod').classList.toggle('on', v === 'pod');
   $('pv').hidden = v !== 'web'; $('xv').hidden = v !== 'x'; $('xhsv').hidden = v !== 'xhs'; $('vidv').hidden = v !== 'video';
+  $('podv').hidden = v !== 'pod';
   if (v === 'video') renderVideo();
+  if (v === 'pod') loadPod();
   $('right').style.background = v === 'web' ? '#fff' : 'var(--bg)';
   markPreview(false);
 }
@@ -995,6 +1010,113 @@ $('vidv').addEventListener('click', async (e) => {
   VREM = VREM.includes(id) ? VREM.filter(x => x !== id) : [...VREM, id];
   await saveBoard();
   renderVideo();
+});
+
+// ── 右边的播客：每周自己录的主持单集。选日期 → 传录音（本机转 mp3）→ 试听 → 发布到订阅源 ──
+let POD = null, PDATE = '', PM = {title: '', description: '', notes: ''}, PBUSY = '', PMSG = '', PERR = '', ptimer = null;
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+async function loadPod(date){
+  if (date) PDATE = date;
+  if (!PDATE) PDATE = todayStr();
+  PERR = ''; PMSG = '';
+  try {
+    const j = await api('/api/podcast?date=' + encodeURIComponent(PDATE));
+    if (j.ok) { POD = j; PM = {title: j.meta.title, description: j.meta.description, notes: j.meta.notes}; } else PERR = j.error;
+  } catch (e) { PERR = '' + e; }
+  renderPod();
+}
+function savePodMeta(now){
+  clearTimeout(ptimer);
+  const send = () => api('/api/podcast/meta', Object.assign({date: PDATE}, PM)).then((j) => { if (!j.ok) { PERR = j.error; renderPod(); } }).catch(() => {});
+  if (now) return send();
+  ptimer = setTimeout(send, 500);
+  return Promise.resolve();
+}
+function podReady(){ return !!(POD && POD.has_audio && norm(PM.title) && PBUSY === ''); }
+function renderPod(){
+  if (VIEW !== 'pod') return;
+  if (!POD) { setHtml($('podv'), PERR ? `<div class="box err">${esc(PERR)}</div>` : '<div class="ref">载入中…</div>'); return; }
+  const p = POD, h = [];
+  h.push(`<h3>播客 · 主持单集</h3>
+    <div class="ref" style="margin-bottom:12px">每周自己录一期点评，放进和 AI 日播同一个订阅源（Spotify / 小宇宙 / Apple Podcasts 都会收到）。
+    流程：选日期 → 填标题 → 选录音（自动转 mp3）→ 试听 → 发布。同一天再发 = 替换。
+    <b>别在每天日播跑的时候（欧洲时间约 18:30–19:00）发布</b>，两边会抢着改订阅源。</div>`);
+  if (PERR) h.push(`<div class="box err" style="margin:0 0 12px;white-space:pre-wrap">${esc(PERR)}</div>`);
+  if (PMSG) h.push(`<div class="box" style="margin:0 0 12px;white-space:pre-wrap">${esc(PMSG)}</div>`);
+  if (p.published) h.push(`<div class="box" style="margin:0 0 12px">这一天已经发布过「${esc(p.published)}」。再发布会替换它。</div>`);
+  const dis = PBUSY ? 'disabled' : '';
+  h.push(`<div class="tw">
+    <label class="f">日期（订阅源里按它排序，也决定文件名 host_日期.mp3）<input type="date" id="pdate" value="${esc(p.date)}" ${dis}></label>
+    <label class="f">标题<input type="text" id="ptitle" value="${esc(PM.title)}" maxlength="200" placeholder="例如：本周 AI 三件大事" ${dis}></label>
+    <label class="f">一句话简介<input type="text" id="pdesc" value="${esc(PM.description)}" maxlength="600" ${dis}></label>
+    <label class="f">要点 / 文字稿（可选，写进节目简介，最多 3000 字）<textarea id="pnotes" maxlength="3000" ${dis}>${esc(PM.notes)}</textarea></label>
+  </div>`);
+  h.push(`<div class="tw"><b>录音</b>
+    <div class="ref" style="margin:6px 0">支持 m4a / mp3 / wav / aac / flac 等，最大 400 MB。Mac 的语音备忘录导出的 m4a 直接传就行。重新选文件会替换这个日期的录音。</div>
+    <input type="file" id="pfile" accept=".m4a,.mp3,.wav,.aac,.aif,.aiff,.flac,.ogg,.opus,.caf,audio/*" ${dis}>
+    <div class="ref" id="pprog" style="margin-top:6px">${PBUSY === 'upload' ? '上传中 0%' : ''}</div>
+    ${p.has_audio ? `<audio controls preload="metadata" src="/api/podcast/audio?date=${encodeURIComponent(p.date)}&v=${p.bytes}"></audio>
+      <dl style="margin-top:10px"><dt>原文件</dt><dd>${esc(p.meta.file || '—')}</dd><dt>时长</dt><dd>${esc(p.duration_hms)}</dd>
+      <dt>转码后</dt><dd>${(p.bytes / 1e6).toFixed(1)} MB（单声道 64 kbps）</dd></dl>` : '<div class="ref">还没有上传录音。</div>'}
+  </div>`);
+  h.push(`<div class="tw"><div class="row" style="margin-top:0">
+      <button class="btn primary" id="ppub" ${podReady() ? '' : 'disabled'}>${PBUSY === 'publish' ? '发布中…（要推一个几 MB 的文件）' : '发布到播客订阅源'}</button>
+      <a class="btn" href="${esc(p.feed_url)}" target="_blank" rel="noopener">打开订阅源</a></div>
+    <div class="ref" style="margin-top:8px">发布 = 把 mp3、索引和订阅源推到 main，Vercel 随推送自动部署（约 1–2 分钟）。订阅地址：${esc(p.feed_url)}</div></div>`);
+  if ((p.hosts || []).length) h.push(`<div class="tw"><b>已发布的主持单集</b><dl style="margin-top:6px">` +
+    p.hosts.map((e) => `<dt>${esc(e.date)}</dt><dd>${esc(e.title)} · ${esc(e.duration_hms)}</dd>`).join('') + '</dl></div>');
+  setHtml($('podv'), h.join(''));
+}
+function uploadPod(file){
+  if (file.size > 400 * 1024 * 1024) { PERR = '文件太大了（上限 400 MB）。先导出成 m4a 再传。'; renderPod(); return; }
+  PBUSY = 'upload'; PERR = ''; PMSG = ''; renderPod();
+  const x = new XMLHttpRequest();
+  x.open('POST', `/api/podcast/upload?date=${encodeURIComponent(PDATE)}&name=${encodeURIComponent(file.name)}`);
+  x.setRequestHeader('Content-Type', 'application/octet-stream');
+  x.setRequestHeader('X-Desk-Upload', '1');
+  x.upload.onprogress = (e) => {
+    const el = $('pprog');
+    if (el && e.lengthComputable) el.textContent = e.loaded >= e.total ? '已上传，转码中…' : `上传中 ${Math.round(e.loaded / e.total * 100)}%`;
+  };
+  x.onload = () => {
+    PBUSY = '';
+    if (x.status === 401) { location.replace('/login'); return; }
+    let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status === 200 && j.ok) { POD = j; PMSG = '已上传并转成 mp3，先试听一下再发布。'; }
+    else PERR = j.error || `上传失败（${x.status}）`;
+    renderPod();
+  };
+  x.onerror = () => { PBUSY = ''; PERR = '上传失败：网络中断，或文件被后台拒绝了。'; renderPod(); };
+  x.send(file);
+}
+$('podv').addEventListener('input', (e) => {
+  const k = {ptitle: 'title', pdesc: 'description', pnotes: 'notes'}[e.target.id];
+  if (!k) return;
+  PM[k] = e.target.value;
+  const b = $('ppub'); if (b) b.disabled = !podReady();
+  savePodMeta(false);
+});
+$('podv').addEventListener('change', async (e) => {
+  if (e.target.id === 'pdate') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
+    await savePodMeta(true);
+    loadPod(e.target.value);
+  } else if (e.target.id === 'pfile' && e.target.files && e.target.files[0]) {
+    uploadPod(e.target.files[0]);
+  }
+});
+$('podv').addEventListener('click', async (e) => {
+  if (e.target.id !== 'ppub' || !podReady()) return;
+  if (!confirm(`发布主持单集？\n\n日期：${PDATE}\n标题：${PM.title}\n时长：${POD.duration_hms}\n\n· 会把 mp3、索引、订阅源推到 main，立刻对外\n· 订阅了的听众（Spotify / 小宇宙等）稍后会收到${POD.published ? '\n· 这一天已有一期，会被替换' : ''}`)) return;
+  PBUSY = 'publish'; PERR = ''; PMSG = ''; renderPod();
+  try {
+    await savePodMeta(true);
+    const j = await api('/api/podcast/publish', {date: PDATE, title: PM.title, confirm: PDATE});
+    if (j.ok) PMSG = j.message; else PERR = j.error;
+  } catch (err) { PERR = '发布出错：' + err; }
+  PBUSY = '';
+  try { const j = await api('/api/podcast?date=' + encodeURIComponent(PDATE)); if (j.ok) POD = j; } catch (err) {}
+  renderPod();
 });
 
 // 把「中文改了、英文没改」的地方交给模型翻译，结果填进英文栏（算作你的改动，还没推送）
