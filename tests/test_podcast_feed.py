@@ -42,6 +42,16 @@ check("最多保留 KEEP 期，最旧的被挤掉", len(big["episodes"]) == P.KE
       and len(dropped) == 85 - P.KEEP, (len(big["episodes"]), len(dropped)))
 check("损坏 / 不存在的索引文件当作空", P.load_index(os.path.join(TMP, "nope.json")) == {"episodes": []})
 
+print("2b. 主持单集（kind=host）与日播互不挤占、互不替换")
+idx = {"episodes": [{"date": "2026-10-15", "audio": "daily_2026-10-15.mp3", "title": "日播"}]}
+P.add_episode(idx, {"date": "2026-10-15", "kind": "host", "audio": "host_2026-10-15.mp3", "title": "主持"})
+check("同一天日播和主持单集共存", sorted(e["title"] for e in idx["episodes"]) == ["主持", "日播"])
+P.add_episode(idx, {"date": "2026-10-15", "kind": "host", "audio": "host_2026-10-15.mp3", "title": "主持2"})
+check("主持单集同一天重跑只替换", sorted(e["title"] for e in idx["episodes"]) == ["主持2", "日播"])
+big = {"episodes": [{"date": f"2026-{m:02d}-{d:02d}", "audio": f"daily_{m}{d}.mp3"} for m in (7, 8, 9) for d in range(1, 29)]}
+P.add_episode(big, {"date": "2026-10-02", "kind": "host", "audio": "host_x.mp3", "title": "H"})
+check("日播满额也不挤掉主持单集", any(e.get("kind") == "host" for e in big["episodes"]) and len(big["episodes"]) == P.KEEP + 1)
+
 print("3. RSS：结构、转义、enclosure 与时长")
 idx = {"episodes": [{"date": "2026-10-15", "title": "A <b>&</b> B", "description": "x\n\n<script>1</script>", "audio": "daily_2026-10-15.mp3",
                      "bytes": 4500000, "duration_sec": 541.6, "page": "digests/digest_2026-10-15.html"}]}
@@ -62,11 +72,11 @@ check("链接指向日报网页", it.find("link").text == "https://pod.example.c
 
 print("4. 简介：速览 + 今天讲的几件事")
 d = P.describe({"tldr": "今天<b>重点</b>是验证。"}, {"stories": [{"title": "甲"}, {"title": "乙"}, {"title": ""}]})
-check("去标签、编号、跳过空标题", d == "今天重点是验证。\n\n今天讲的几件事：1. 甲；2. 乙", repr(d))
+check("去标签、编号、跳过空标题，末尾注明 AI 合成语音", d == "今天重点是验证。\n\n今天讲的几件事：1. 甲；2. 乙\n\n本期语音为 AI 合成。", repr(d))
 check("什么都没有 → 空串", P.describe({}, None) == "")
 d = P.describe({"tldr": "x"}, None, page_url="https://s/digests/digest_2026-10-15.html", subscribe_url="https://s/subscribe.html")
 check("给了链接 → 末尾两行「全文 / 订阅邮件版」（兑现旁白结尾的「入口在简介里」）",
-      d == "x\n\n全文：https://s/digests/digest_2026-10-15.html\n订阅邮件版：https://s/subscribe.html", repr(d))
+      d == "x\n\n全文：https://s/digests/digest_2026-10-15.html\n订阅邮件版：https://s/subscribe.html\n\n本期语音为 AI 合成。", repr(d))
 _env = os.environ.get("SUBSCRIBE_URL"); os.environ.pop("SUBSCRIBE_URL", None)
 check("订阅入口默认站内 subscribe.html", P.subscribe_link() == P.base_url() + "/subscribe.html")
 os.environ["SUBSCRIBE_URL"] = "https://buttondown.com/neuronx"
@@ -118,6 +128,32 @@ if shutil.which("ffmpeg"):
     check("已有封面不覆盖（作者放了自己的图）", open(cov, "rb").read() == b"custom")
 else:
     print("  - 没有 ffmpeg，跳过转码相关项")
+
+print("7. 主持单集端到端（add_host_episode.py）")
+if shutil.which("ffmpeg"):
+    import add_host_episode as H
+    rec = os.path.join(TMP, "rec.wav")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=2", rec], check=True)
+    ep = H.run(rec, "  本周  三件事 ", "2026-10-25", description="一句话", notes="要点一\n要点二", log=logs.append)
+    hmp3 = os.path.join(TMP, "site", "audio", "host_2026-10-25.mp3")
+    check("录音转成 host_<日期>.mp3 并登记 kind=host", os.path.isfile(hmp3) and ep["kind"] == "host" and ep["title"] == "本周 三件事")
+    feed = ET.parse(os.path.join(TMP, "site", "podcast.xml")).getroot()
+    items = feed.findall("channel/item")
+    check("订阅源里日播和主持单集都在，主持单集简介不带「AI 合成」",
+          len(items) == 2 and items[0].find("title").text == "本周 三件事"
+          and "AI 合成" not in items[0].find("description").text and "要点二" in items[0].find("description").text
+          and items[0].find("enclosure").get("url").endswith("/audio/host_2026-10-25.mp3"))
+    P.prune_audio(os.path.join(TMP, "site", "audio"), {"daily_2026-10-15.mp3"})
+    check("日播清理不碰主持单集的 mp3", os.path.isfile(hmp3))
+    for bad in (dict(audio=rec, title="", date="2026-10-25"), dict(audio=rec, title="x", date="10/25"),
+                dict(audio=os.path.join(TMP, "none.wav"), title="x", date="2026-10-25")):
+        try:
+            H.run(**bad); good = False
+        except ValueError:
+            good = True
+        check(f"拒绝坏输入 {sorted(k for k in bad if k != 'audio')}", good)
+else:
+    print("  - 没有 ffmpeg，跳过")
 
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")

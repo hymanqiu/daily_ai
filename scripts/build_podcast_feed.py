@@ -42,7 +42,9 @@ OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join
 INDEX_NAME = "podcast_episodes.json"
 FEED_NAME = "podcast.xml"
 COVER_NAME = "podcast_cover.png"
-KEEP = 60                                   # 订阅源里保留最近多少期（也是 site/audio 里 daily_*.mp3 的上限）
+KEEP = 60                                   # 订阅源里保留最近多少期日播（也是 site/audio 里 daily_*.mp3 的上限）
+HOST_KEEP = 200                             # 真人主持单集（kind=host，add_host_episode.py 加的）单独计数，不被日播挤掉
+AI_VOICE_NOTE = "本期语音为 AI 合成。"
 BITRATE = "64k"
 EP_FILE_RE = re.compile(r"^daily_(\d{4}-\d{2}-\d{2})\.mp3$")
 
@@ -99,11 +101,21 @@ def load_index(path):
     return {"episodes": []}
 
 
+def ep_kind(e):
+    return e.get("kind") or "daily"
+
+
 def add_episode(idx, ep):
-    """同一天只留一条（重跑替换）；按日期从新到旧；只保留最近 KEEP 期。返回被挤掉的期次（用来删旧 mp3）。"""
-    eps = [e for e in idx["episodes"] if e.get("date") != ep["date"]] + [ep]
+    """同一天同类型只留一条（重跑替换）；按日期从新到旧；日播只保留最近 KEEP 期、主持单集最多 HOST_KEEP 期，
+    互不挤占。返回被挤掉的期次（用来删旧 mp3）。"""
+    kind = ep_kind(ep)
+    eps = [e for e in idx["episodes"] if not (e.get("date") == ep["date"] and ep_kind(e) == kind)] + [ep]
     eps.sort(key=lambda e: e["date"], reverse=True)
-    idx["episodes"], dropped = eps[:KEEP], eps[KEEP:]
+    daily = [e for e in eps if ep_kind(e) == "daily"]
+    host = [e for e in eps if ep_kind(e) != "daily"]
+    dropped = daily[KEEP:] + host[HOST_KEEP:]
+    keep = {id(e) for e in daily[:KEEP] + host[:HOST_KEEP]}
+    idx["episodes"] = [e for e in eps if id(e) in keep]
     return dropped
 
 
@@ -129,6 +141,8 @@ def describe(digest, video, page_url="", subscribe_url=""):
         links.append(f"订阅邮件版：{subscribe_url}")
     if links:
         parts.append("\n".join(links))
+    if parts:
+        parts.append(AI_VOICE_NOTE)
     return "\n\n".join(parts)
 
 
@@ -217,6 +231,20 @@ def make_cover(path, runner=subprocess.run):
         return False
 
 
+def write_feed(idx, site_dir=None):
+    """按索引重写 site/podcast.xml 并补封面（日播和主持单集共用）。"""
+    site_dir = site_dir or SITE_DIR
+    make_cover(os.path.join(site_dir, COVER_NAME))
+    with open(os.path.join(site_dir, FEED_NAME), "w", encoding="utf-8") as f:
+        f.write(build_feed(idx, base_url()))
+
+
+def save_index(idx, path):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(idx, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
 def _emit(ok):
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
@@ -256,12 +284,8 @@ def run(date, audio_src=None, runner=subprocess.run, log=print):
     idx_path = os.path.join(DATA, INDEX_NAME)
     idx = load_index(idx_path)
     dropped = add_episode(idx, ep)
-    with open(idx_path, "w", encoding="utf-8") as f:
-        json.dump(idx, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    make_cover(os.path.join(SITE_DIR, COVER_NAME))
-    with open(os.path.join(SITE_DIR, FEED_NAME), "w", encoding="utf-8") as f:
-        f.write(build_feed(idx, base_url()))
+    save_index(idx, idx_path)
+    write_feed(idx)
     prune_audio(audio_dir, {e["audio"] for e in idx["episodes"]})
     # 网页：给这一期回填播放器要用的字段（build_site.py 读 podcast.audio / duration_hms）
     pod = digest.setdefault("podcast", {})
