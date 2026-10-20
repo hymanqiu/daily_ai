@@ -222,9 +222,13 @@ def compose(clean_mp4, ass_name, out_name, cwd, t0=0.0, dur=None, runner=V.run_f
         fade = ["-af", f"afade=t=in:d=0.3" + (f",afade=t=out:st={max(d - 0.4, 0):.3f}:d=0.4" if d else "")]
         vf = vf.replace("format=yuv420p[v]", f"fade=t=in:d=0.3" + (f",fade=t=out:st={max(d - 0.4, 0):.3f}:d=0.4" if d else "")
                         + ",format=yuv420p[v]")
+    # 输出端也截到应有长度：黑底 color 源是无限长的，overlay 的 shortest 在输入端 -ss/-t 截取时不生效，
+    # 10-18 实测每条单件结尾多出 7 秒多纯黑无声（视频 114.7s、音频 107.3s）
+    total = dur or V.probe(os.path.join(cwd, clean_mp4))
+    stop = ["-t", f"{total:.3f}"] if total else ["-shortest"]
     args = seek + ["-i", clean_mp4, "-filter_complex", vf, "-map", "[v]", "-map", "0:a?",
                    "-c:v", "libx264", "-preset", V.PRESET, "-crf", CRF, "-r", str(V.FPS), "-pix_fmt", "yuv420p",
-                   "-c:a", "aac", "-b:a", "160k", "-ar", "48000"] + fade + ["-movflags", "+faststart", out_name]
+                   "-c:a", "aac", "-b:a", "160k", "-ar", "48000"] + fade + stop + ["-movflags", "+faststart", out_name]
     runner(args, cwd)
 
 

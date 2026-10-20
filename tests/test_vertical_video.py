@@ -88,6 +88,10 @@ check("竖屏合成：黑底 1080×1920 + 横屏缩到 1080 宽放在 VID_Y + �
 check("整期不截取、不淡入淡出", "-ss" not in whole and "fade=t=in" not in fc)
 fc1 = one[one.index("-filter_complex") + 1]
 check("单件：-ss / -t 截取 + 音画淡入淡出", one[:2] == ["-ss", f"{t0:.3f}"] and "-t" in one and "fade=t=in" in fc1 and "-af" in one)
+_o = one[one.index("-filter_complex"):]
+check("单件：输出端也 -t 截到这段长度（黑底是无限长的，不截结尾会多出一段纯黑）", "-t" in _o and _o[_o.index("-t") + 1] == f"{t1 - t0:.3f}")
+_w = whole[whole.index("-filter_complex"):]
+check("整期：量不出横屏时长 → -shortest 兜底", "-shortest" in _w)
 n = len(calls)
 VV.build(copy.deepcopy(SL), TMP, OUT, stories=("s1",), runner=fake_runner, log=logs.append)
 check("素材与分镜没变 → 复用干净横屏，只合成一次", len(calls) == n + 1 and "干净横屏：复用缓存" in logs)
