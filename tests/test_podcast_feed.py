@@ -52,6 +52,10 @@ big = {"episodes": [{"date": f"2026-{m:02d}-{d:02d}", "audio": f"daily_{m}{d}.mp
 P.add_episode(big, {"date": "2026-10-02", "kind": "host", "audio": "host_x.mp3", "title": "H"})
 check("日播满额也不挤掉主持单集", any(e.get("kind") == "host" for e in big["episodes"]) and len(big["episodes"]) == P.KEEP + 1)
 
+check("主持单集 pubDate 比同一天的日播晚（排在前面）", "20:00:00 +0800" in P.rfc822("2026-10-15", "host"))
+bad = P.build_feed({"episodes": [{"date": "2026-10-15", "title": "t\x0bx\x00y", "description": "d\x0c\x1f", "audio": "a.mp3"}]}, "https://s")
+check("简介 / 标题里的 XML 非法控制字符被去掉，订阅源仍可解析", ET.fromstring(bad).find("channel/item/title").text == "txy")
+
 print("3. RSS：结构、转义、enclosure 与时长")
 idx = {"episodes": [{"date": "2026-10-15", "title": "A <b>&</b> B", "description": "x\n\n<script>1</script>", "audio": "daily_2026-10-15.mp3",
                      "bytes": 4500000, "duration_sec": 541.6, "page": "digests/digest_2026-10-15.html"}]}
@@ -143,6 +147,8 @@ if shutil.which("ffmpeg"):
           len(items) == 2 and items[0].find("title").text == "本周 三件事"
           and "AI 合成" not in items[0].find("description").text and "要点二" in items[0].find("description").text
           and items[0].find("enclosure").get("url").endswith("/audio/host_2026-10-25.mp3"))
+    long = H.run(rec, "长", "2026-10-26", notes="字" * 9000, log=logs.append)
+    check("超长简介被截断到 Apple 上限内，仍保留订阅链接", len(long["description"]) <= 4000 and long["description"].rstrip().endswith("subscribe.html"), len(long["description"]))
     P.prune_audio(os.path.join(TMP, "site", "audio"), {"daily_2026-10-15.mp3"})
     check("日播清理不碰主持单集的 mp3", os.path.isfile(hmp3))
     for bad in (dict(audio=rec, title="", date="2026-10-25"), dict(audio=rec, title="x", date="10/25"),

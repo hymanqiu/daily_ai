@@ -58,11 +58,21 @@ def hms(sec):
     return f"{sec // 3600:02d}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
 
 
-def rfc822(date_iso):
-    """日报是北京时间傍晚出的：pubDate 取当天 18:30 +0800，播客 App 里按发布日期排序。"""
+def rfc822(date_iso, kind="daily"):
+    """日报是北京时间傍晚出的：pubDate 取当天 18:30 +0800，播客 App 里按发布日期排序。
+    主持单集取 20:00，同一天和日播并存时排在日播前面（pubDate 相同的话 App 里顺序不定）。"""
     y, m, d = (int(x) for x in date_iso.split("-"))
     tz = datetime.timezone(datetime.timedelta(hours=8))
-    return email.utils.format_datetime(datetime.datetime(y, m, d, 18, 30, tzinfo=tz))
+    hh, mm = (18, 30) if kind == "daily" else (20, 0)
+    return email.utils.format_datetime(datetime.datetime(y, m, d, hh, mm, tzinfo=tz))
+
+
+_XML_BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+
+
+def xml_text(s):
+    """转义并去掉 XML 1.0 不允许的控制字符——主持单集的简介是手写 / 从文档里粘来的，一个 \\x0b 就能让整个订阅源解析失败。"""
+    return su.escape(_XML_BAD.sub("", str(s)))
 
 
 def probe_duration(path):
@@ -148,7 +158,7 @@ def describe(digest, video, page_url="", subscribe_url=""):
 
 def build_feed(idx, base):
     """RSS 2.0 + iTunes 标签。所有文本转义；enclosure 用站点绝对地址。"""
-    q = su.escape
+    q = xml_text
     now = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" '
@@ -180,7 +190,7 @@ def build_feed(idx, base):
                 f"<description>{q(e.get('description') or e['title'])}</description>",
                 f"<link>{q(link)}</link>",
                 f'<guid isPermaLink="false">{q(e["audio"])}</guid>',
-                f"<pubDate>{rfc822(e['date'])}</pubDate>",
+                f"<pubDate>{rfc822(e['date'], ep_kind(e))}</pubDate>",
                 f'<enclosure url="{q(url)}" length="{int(e.get("bytes") or 0)}" type="audio/mpeg"/>',
                 f"<itunes:duration>{hms(e.get('duration_sec'))}</itunes:duration>",
                 "<itunes:explicit>false</itunes:explicit>",

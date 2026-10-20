@@ -23,6 +23,7 @@ import sys
 import argparse
 import datetime
 
+DESC_MAX = 3900
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_podcast_feed as P  # noqa: E402
@@ -41,7 +42,9 @@ def run(audio, title, date, description="", notes="", log=print):
     size = P.encode_mp3(audio, os.path.join(audio_dir, name))
     dur = P.probe_duration(os.path.join(audio_dir, name)) or 0
     desc = "\n\n".join(x.strip() for x in (description, notes) if x and x.strip())
-    desc = "\n\n".join(x for x in (desc, f"订阅邮件版：{P.subscribe_link()}") if x)
+    tail = f"订阅邮件版：{P.subscribe_link()}"
+    desc = desc[:DESC_MAX - len(tail) - 2].rstrip()          # Apple Podcasts 简介上限 4000 字符，超了会被拒
+    desc = "\n\n".join(x for x in (desc, tail) if x)
     ep = {"date": date, "kind": "host", "title": title, "description": desc,
           "audio": name, "bytes": size, "duration_sec": dur}
     idx_path = os.path.join(P.DATA, P.INDEX_NAME)
