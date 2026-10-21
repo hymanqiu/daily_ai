@@ -31,7 +31,7 @@
   python scripts/build_news_video.py data/video_2026-10-07.json
   python scripts/build_news_video.py data/video_...json --allow-draft --keep-clips
 环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SUB_FONT（默认 CI Noto Sans CJK SC / macOS PingFang SC）、
-         VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 fast）、VIDEO_JOBS（默认 CPU 数）、VIDEO_INTRO_SEC（默认 2.5）、
+         VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 fast）、VIDEO_JOBS（默认 CPU 数）、VIDEO_INTRO_SEC（片头秒数，默认 2.5；只有分镜表里有 intro_image 才加，capture_shots 默认不再写它：冷开场）、
          VIDEO_TAIL_SEC（默认 1.5）、VIDEO_FX（默认 1；设 0 关掉原文划亮，全部走 ffmpeg）。
 """
 

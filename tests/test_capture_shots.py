@@ -81,7 +81,16 @@ check("推文镜 image_kind=tweet、网页镜=page 且带高度", sl["shots"][2]
 check("截图镜记 host", sl["shots"][5]["host"] == "anthropic.com" and sl["shots"][2]["host"] == "x.com")
 check("章节编号 1/2、2/2", (sl["shots"][1]["n"], sl["shots"][1]["total"], sl["shots"][4]["n"]) == (1, 2, 2))
 check("文件真的落盘", os.path.exists(os.path.join(TMP, "shot_06.png")))
-check("顺手渲染片头卡并登记", sl.get("intro_image") == C.INTRO_NAME and os.path.exists(os.path.join(TMP, C.INTRO_NAME)))
+check("顺手渲染封面并登记 cover_image，但默认不进时间轴（冷开场）",
+      sl.get("cover_image") == C.INTRO_NAME and "intro_image" not in sl and os.path.exists(os.path.join(TMP, C.INTRO_NAME)))
+os.environ["VIDEO_INTRO_SEC"] = "2.5"
+sl2 = copy.deepcopy(SL); sl2["intro_image"] = "stale.png"
+C.capture_all(sl2, TMP, Fake({}), log=lambda m: None)
+check("设了 VIDEO_INTRO_SEC>0 才把封面放进时间轴当片头", sl2.get("intro_image") == C.INTRO_NAME)
+del os.environ["VIDEO_INTRO_SEC"]
+sl3 = copy.deepcopy(SL); sl3["intro_image"] = "stale.png"
+C.capture_all(sl3, TMP, Fake({}), log=lambda m: None)
+check("没设就清掉旧分镜里残留的 intro_image", "intro_image" not in sl3)
 
 print("4. 回退链：推文→og→卡片，网页→og→卡片")
 sl = copy.deepcopy(SL); f = Fake({"tweet": False, "page": False})
@@ -130,6 +139,15 @@ evil = 'https://b.com/t.jpg")</div><script>alert(1)</script><div x="'
 check("og:image 地址里的引号 / 标签被转义，原图页不被破坏", "<script>" not in C.raw_image_html(evil) and "&lt;script&gt;" in C.raw_image_html(evil))
 check("模板没有残留占位符", not re.search(r"\{\{[A-Z]+\}\}", h))
 check("headline 里的标签被转义", "&lt;b&gt;" in C.card_html({"kind": "hook"}, None, ctx, tpl))
+ctx_h = dict(ctx, cover_title="扩散模型提速到每秒 1068 词", agenda=["DeepSeek 开源推理框架", "谷歌改进智能体"])
+h = C.card_html({"kind": "hook", "number": "1068", "label": "词元每秒"}, None, ctx_h, tpl)
+check("开场卡：大数字 + 说明 + 目录条", 'class="n' in h and "1068" in h and "词元每秒" in h and 'class="agenda"' in h and "DeepSeek 开源推理框架" in h)
+h = C.card_html({"kind": "hook"}, None, ctx_h, tpl)
+check("build_ctx 的目录条不含头条（第一件）", C.build_ctx(SL)["agenda"] == [x["label"] for x in SL["shots"] if x["kind"] == "chapter"][1:])
+check("开场卡没给数字 → 封面标题（不再用整期长标题）", "扩散模型提速到每秒 1068 词" in h and 'class="n' not in h)
+h = C.card_html({"kind": "hook", "cover": True, "number": "1068", "label": "x"}, None, ctx_h, tpl)
+check("封面：只有封面标题，没有目录条", "扩散模型提速到每秒 1068 词" in h and 'class="agenda"' not in h)
+check("没有 cover_title → 回退 headline", "&lt;b&gt;" in C.card_html({"kind": "hook"}, None, ctx, tpl))
 
 print("6b. 视频素材解析（假数据，不联网）")
 TWV = {"mediaDetails": [

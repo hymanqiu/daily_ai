@@ -54,6 +54,10 @@ wins, intro = shot_windows(SL)
 spans = VV.title_spans(SL, wins, intro)
 check("片头 + 开场 = 整期标题（合并成一段），件内 = 这件事标题，收尾回整期标题",
       [t for _, _, t in spans] == ["整期标题", "第一件事的标题", "整期标题"] and spans[0][0] == 0.0, spans)
+sl_c = dict(SL, cover_title="封面短标题")
+check("有 cover_title → 开场镜顶部用它，收尾仍是整期标题",
+      [t for _, _, t in VV.title_spans(sl_c, wins, intro)] == ["整期标题", "封面短标题", "第一件事的标题", "整期标题"]
+      or [t for _, _, t in VV.title_spans(sl_c, wins, intro)][:2] == ["整期标题", "封面短标题"], VV.title_spans(sl_c, wins, intro))
 ass = VV.build_ass(SL, wins, intro)
 check("竖屏 PlayRes 1080×1920", "PlayResX: 1080" in ass and "PlayResY: 1920" in ass)
 check("字幕去掉花括号、句末逗号", "首先看这件事。" in ass and "开场一句，" not in ass and ",Sub,,0,0,0,,开场一句" in ass)

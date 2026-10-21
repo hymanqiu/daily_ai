@@ -462,8 +462,15 @@ def card_body(shot, story, ctx):
         return (f'<div class="body"><div class="kicker">我的判断 · MY TAKE</div><div class="bar"></div>'
                 f'<div class="big {_len_class(t, 90)}">{esc(t)}</div><div class="who">— {esc(ctx["brand"])}</div></div>')
     if kind == "hook":
+        agenda = "".join(f"<span><b>{i:02d}</b> {esc(t)}</span>" for i, t in enumerate(ctx.get("agenda") or [], 1))
+        agenda = f'<div class="agenda">{agenda}</div>' if agenda and not shot.get("cover") else ""
+        if shot.get("number") and not shot.get("cover"):
+            num = shot["number"]
+            return (f'<div class="body"><div class="kicker">今日 AI</div><div class="bar"></div>'
+                    f'<div class="n {_len_class(num, 6, 10)}">{esc(num)}</div>'
+                    f'<div class="label">{esc(shot.get("label"))}</div>{agenda}</div>')
         return (f'<div class="body"><div class="kicker">今日 AI</div><div class="bar"></div>'
-                f'<div class="big">{esc(ctx["headline"])}</div></div>')
+                f'<div class="big">{esc(ctx.get("cover_title") or ctx["headline"])}</div>{agenda}</div>')
     if kind == "chapter":
         n, total = shot.get("n", 1), shot.get("total", 1)
         return (f'<div class="body"><div class="num">{n:02d}<span>/ {total:02d}</span></div>'
@@ -829,15 +836,21 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
                 shot.pop("image", None)
                 failed += 1
                 log(f"  [{shot['id']:02d}] 所有方式都失败，没有画面（{str(e)[:60]}）")
-    # 片头卡（第四步放在正片前 2.5 秒）：今日标题。失败不算失败，第四步没有它就直接从第一镜开始。
+    # 封面（YouTube 缩略图用，publish_youtube 读 intro.png）：封面标题大字。冷开场之后它不再进时间轴；
+    # 只有显式设了 VIDEO_INTRO_SEC>0 才把它放进正片前面当片头（老行为）。失败不算失败。
     if not only:
         try:
-            cap.render_card({"kind": "hook"}, None, os.path.join(out_dir, INTRO_NAME))
-            sl["intro_image"] = INTRO_NAME
-            log(f"  [片头] hook → card")
+            cap.render_card({"kind": "hook", "cover": True}, None, os.path.join(out_dir, INTRO_NAME))
+            sl["cover_image"] = INTRO_NAME
+            if float(os.environ.get("VIDEO_INTRO_SEC") or 0) > 0:
+                sl["intro_image"] = INTRO_NAME
+            else:
+                sl.pop("intro_image", None)
+            log("  [封面] cover → card" + ("（并作片头）" if sl.get("intro_image") else "（不进时间轴）"))
         except Exception as e:
             sl.pop("intro_image", None)
-            log(f"  [片头] 渲染失败（{str(e)[:80]}），第四步将不加片头")
+            sl.pop("cover_image", None)
+            log(f"  [封面] 渲染失败（{str(e)[:80]}），缩略图将不设")
     return failed
 
 
@@ -870,6 +883,9 @@ def build_ctx(sl):
     site = (os.environ.get("SITE_BASE_URL") or f"https://{DOMAIN}").replace("https://", "").replace("http://", "").rstrip("/")
     return {"brand": BRAND_ZH, "product": PRODUCT_ZH, "tagline": TAGLINE_ZH, "site": site,
             "date": date_display(sl.get("date", "")), "headline": sl.get("headline", ""),
+            "cover_title": sl.get("cover_title", ""),
+            # 目录条 = 「另外还有 N 件」那 N 件：头条（第一件）开场卡上已经是大数字，不再列
+            "agenda": [x.get("label") for x in sl.get("shots") or [] if x.get("kind") == "chapter" and x.get("label")][1:],
             "neuron": _data_uri(os.path.join(ASSETS, "neuron_accent.png"))}
 
 
