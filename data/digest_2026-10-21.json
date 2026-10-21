@@ -1,0 +1,319 @@
+{
+  "date": "2026-10-21",
+  "edition": "",
+  "headline": "OpenAI模型与Codex将进入谷歌云，模型竞争与云平台分发进一步分离",
+  "subhead": "谷歌云同步扩充Rubin算力，本地智能体则从模型推理走向设备内执行",
+  "tldr": "OpenAI前沿模型与Codex工作流将通过Google Cloud Marketplace提供，<span class='hl'>谷歌云开始承接竞争对手的模型与开发工作流</span>。搭载NVIDIA Vera Rubin NVL72的A5X实例下月正式可用，配套网络支持跨站点最多96万块Rubin GPU。Anthropic被曝上半年净亏损超过800亿美元，<span class='hl-d'>这一亏损报道与专有模型定价争议，将企业平台扩张的成本推到台前</span>。Claude内部研究模型参与设计的211个受测蛋白中，17个达到蝎毒结合标准，但尚未确认能否在细胞环境中中和毒素。",
+  "sources_note": "Blog · X",
+  "themes": [
+    {
+      "emoji": "☁️",
+      "title": "谷歌云同时争夺模型入口与算力承载",
+      "lead": "OpenAI模型和Codex进入分发渠道，A5X补上下一代计算资源。",
+      "items": [
+        {
+          "title": "OpenAI模型将登陆谷歌云平台",
+          "summary": "OpenAI 与 Google Cloud 将把前沿模型引入 Gemini 的 <span class='term'>Model Garden</span>。此次合作还包括 <span class='term'>Codex 工作流</span>，接入内容不只限于模型。相关模型与工作流将通过 Google Cloud Marketplace 提供。",
+          "source": "Blog",
+          "url": "https://openai.com/index/openai-models-google-cloud",
+          "tag": "合作",
+          "title_en": "OpenAI Models Are Coming to Google Cloud",
+          "summary_en": "OpenAI and Google Cloud will bring frontier models to Gemini's <span class='term'>Model Garden</span>. The partnership also includes <span class='term'>Codex workflows</span>, extending beyond model access alone. The models and workflows will be available through Google Cloud Marketplace.",
+          "tag_en": "Partnership"
+        },
+        {
+          "title": "谷歌云A5X实例下月正式可用",
+          "summary": "谷歌云宣布，搭载 NVIDIA Vera Rubin NVL72 的 <span class='term'>A5X</span> 裸金属实例将于下月正式可用。配套 Virgo Network 网络将支持单站点8万块、跨站点最多<span class='term'>96万块 Rubin GPU</span>的集群扩展。实例还将支持跨存储层卸载和复用 KV 缓存，减少长上下文、多轮智能体任务的重复计算，并降低首个 token 的等待时间。",
+          "source": "Blog",
+          "url": "https://cloud.google.com/blog/topics/ai-infrastructure/google-cloud-infrastructure-at-nvidia-gtc-berlin-2026",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://blogs.nvidia.com/blog/google-cloud-vera-rubin-infrastructure/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Google Cloud A5X Instances Become Generally Available Next Month",
+          "summary_en": "Google Cloud announced that <span class='term'>A5X</span> bare-metal instances powered by NVIDIA Vera Rubin NVL72 will become generally available next month. The accompanying Virgo Network will support clusters of 80,000 GPUs at a single site and up to <span class='term'>960,000 Rubin GPUs</span> across sites. The instances will also support KV cache offloading and reuse across storage tiers, reducing repeated computation in long-context, multi-turn agent tasks and lowering time to first token.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：接入OpenAI与Codex，让谷歌云不必只靠自家模型吸引工作负载；A5X对KV缓存的卸载和复用，则瞄准这些工作负载中长上下文、多轮智能体的重复计算成本。对企业而言，模型供应商与云平台可以分开选择，采购比较也需要同时看模型能力、工作流接入和推理资源，而不只是单个模型的报价。",
+      "title_en": "Google Cloud Competes for Both Model Distribution and Compute Workloads",
+      "lead_en": "OpenAI models and Codex join its distribution channels, while A5X adds next-generation compute resources.",
+      "analysis_en": "🔍 Analysis: Adding OpenAI and Codex means Google Cloud does not have to rely solely on its own models to attract workloads. A5X's KV cache offloading and reuse target the cost of repeated computation in long-context, multi-turn agent workloads. For enterprises, model providers and cloud platforms can be selected separately, and procurement comparisons need to account for model capabilities, workflow integration, and inference resources—not just the price of an individual model."
+    },
+    {
+      "emoji": "💰",
+      "title": "Anthropic亏损报道引出平台化与定价争议",
+      "lead": "超过800亿美元的半年净亏损报道，让企业平台扩张的商业回报成为焦点。",
+      "items": [
+        {
+          "title": "Anthropic被曝半年净亏逾800亿美元",
+          "summary": "Anthropic 被曝在 <span class='term'>2026 年上半年</span>录得超过 <span class='term'>800 亿美元</span>净亏损。有评论者认为，公司加码源码管理、文档存储等平台功能，是想成为企业的 AI 操作系统，以此吸引客户。另有评论者担心，若专有模型定价过高，用户会转向开放模型或自托管方案。",
+          "source": "Blog",
+          "url": "https://news.ycombinator.com/item?id=50171966",
+          "tag": "商业",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/business/anthropic-recorded-net-loss-over-80-billion-first-half-this-year-wsj-reports-2026-10-20/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Anthropic Reportedly Lost More Than $80 Billion in the First Half",
+          "summary_en": "Anthropic reportedly posted a net loss of more than <span class='term'>$80 billion</span> in the <span class='term'>first half of 2026</span>. Some commentators argue that its push into platform features such as source code management and document storage is an effort to become an AI operating system for enterprises and attract customers. Others worry that excessively high proprietary model prices could drive users toward open models or self-hosted alternatives.",
+          "tag_en": "Business"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Reported Anthropic Losses Fuel Debate over Platform Expansion and Pricing",
+      "lead_en": "A reported first-half net loss of more than $80 billion puts the business returns from enterprise platform expansion in the spotlight."
+    },
+    {
+      "emoji": "🔬",
+      "title": "Claude蛋白设计进入实验验证",
+      "lead": "17个设计达到结合标准，结合能力与中和毒素仍是两道验证关卡。",
+      "items": [
+        {
+          "title": "Claude设计出17种蝎毒结合蛋白",
+          "summary": "Anthropic 的内部 Claude 研究模型参与设计的蛋白中，<span class='term'>211 个</span>经实验检测，17 个达到结合蝎子神经毒素的标准。模型在<span class='term'>64 小时</span>内主要自主工作，研究人员用四次追加提示引导；团队将公开全部受测设计及实验数据。这些结果只验证了结合能力，尚未确认能否在细胞环境中中和蝎毒，不能视为已制成抗毒血清。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/research/claude-scorpion-toxin-binder-design",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://www.latent.space/p/ainews-deepseek-deepinfer-open-source",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://x.com/AnthropicAI/status/2112579251555721573",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/AnthropicAI/status/2112579263039725659",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude Designs 17 Proteins That Bind Scorpion Toxins",
+          "summary_en": "Of the proteins designed with help from Anthropic's internal Claude research model, <span class='term'>211</span> were experimentally tested, and 17 met the criteria for binding scorpion neurotoxins. The model worked largely autonomously for <span class='term'>64 hours</span>, with researchers providing guidance through four follow-up prompts. The team will release all tested designs and experimental data. These results establish binding ability only; whether the proteins can neutralize scorpion toxins in a cellular environment remains unconfirmed, so they should not be treated as a finished antivenom.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Claude Protein Designs Undergo Experimental Validation",
+      "lead_en": "Seventeen designs met binding criteria, but binding and toxin neutralization remain separate validation hurdles."
+    },
+    {
+      "emoji": "💻",
+      "title": "本地AI补齐模型、执行与推理底座",
+      "lead": "NVIDIA、Perplexity与PyTorch分别推进本地编码、设备操作和Mac端性能。",
+      "items": [
+        {
+          "title": "Recursive Flint本地编码模型推出",
+          "summary": "NVIDIA 在 GTC Berlin 宣布，本地编码模型 <span class='term'>Recursive Flint</span> 现已可用于其本地硬件。此次展示的硬件阵容覆盖 RTX Spark、DGX Spark 和 DGX Station，分别面向 Windows 个人智能体、Linux 开发及企业工作负载。同期公布的本地 AI 更新还包括 llama.cpp、vLLM 推理加速及面向本地硬件优化的模型检查点。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/local-ai-gtc-rtx-dgx-spark-station-sync/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://huggingface.co/RecursiveSI",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/NVIDIA-NeMo/Automodel/blob/main/docs/model-coverage/llm/flint/flint.mdx",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/NVIDIA-NeMo/RL/tree/flint-support",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Recursive Flint Local Coding Model Launches",
+          "summary_en": "At GTC Berlin, NVIDIA announced that its local coding model, <span class='term'>Recursive Flint</span>, is now available for its local hardware. The hardware lineup showcased includes RTX Spark, DGX Spark, and DGX Station, targeting Windows personal agents, Linux development, and enterprise workloads, respectively. Other local AI updates announced alongside it include inference acceleration for llama.cpp and vLLM, as well as model checkpoints optimized for local hardware.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Perplexity智能体支持Mac本地运行",
+          "summary": "<span class='term'>Perplexity Computer</span> 现已支持在 Mac 上完全本地运行，功能已在 Perplexity Mac 应用中上线。不只是模型，智能体本身也在设备上执行，可操作 Mac 原生应用和本地文件。处理敏感数据的任务无需将数据发送到云端。",
+          "source": "X",
+          "url": "https://x.com/perplexity_ai/status/2112571597798461920",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.perplexity.ai/en-GB/hub/blog/perplexity-computer-now-runs-fully-local-on-mac",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/perplexity_ai/status/2112571609693523990",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/perplexity_ai/status/2112571621550760085",
+              "source": "X"
+            }
+          ],
+          "title_en": "Perplexity Agent Can Now Run Locally on Mac",
+          "summary_en": "<span class='term'>Perplexity Computer</span> can now run entirely locally on a Mac, with the feature available in the Perplexity Mac app. It is not just the model: the agent itself executes on the device and can operate native Mac apps and local files. Tasks involving sensitive data do not require sending that data to the cloud.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "PyTorch 2.15加速Mac端MoE解码",
+          "summary": "PyTorch 2.15 带来 Mac 模型运行优化，<span class='term'>MoE 解码提速 5～6.5 倍</span>。Hugging Face 的 PyTorch 团队过去数月持续推进这些改动，并将其提交到 PyTorch 上游。核心做法是优化 MPS 执行路径，用 <span class='term'>Metal 内核</span>替换 MPSGraph 路径。",
+          "source": "X",
+          "url": "https://x.com/LysandreJik/status/2112540052316131508",
+          "tag": "性能",
+          "extra_urls": [
+            {
+              "url": "https://www.latent.space/p/ainews-deepseek-deepinfer-open-source",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "PyTorch 2.15 Accelerates MoE Decoding on Mac",
+          "summary_en": "PyTorch 2.15 optimizes model execution on Mac, delivering a <span class='term'>5–6.5× speedup in MoE decoding</span>. Hugging Face's PyTorch team has been developing these changes over the past several months and contributing them upstream to PyTorch. The core approach optimizes the MPS execution path by replacing MPSGraph paths with <span class='term'>Metal kernels</span>.",
+          "tag_en": "Performance"
+        }
+      ],
+      "analysis": "🔍 深度解读：Recursive Flint解决本地编码模型的供给，Perplexity Computer把应用和文件操作留在Mac内，PyTorch 2.15的5～6.5倍MoE解码提速则改善本地运行的性能条件；三者并非同一套产品，却分别触及本地智能体能否实用的不同环节。对处理敏感数据的开发者，选型不能只确认模型是否在本地，还要核对工具执行与数据流是否同样留在设备内，Perplexity此次强调的正是后一层。",
+      "title_en": "Local AI Advances Across Models, Execution, and Inference Infrastructure",
+      "lead_en": "NVIDIA, Perplexity, and PyTorch are advancing local coding, on-device actions, and Mac performance, respectively.",
+      "analysis_en": "🔍 Analysis: Recursive Flint addresses the supply of local coding models, Perplexity Computer keeps app and file operations on the Mac, and PyTorch 2.15's 5–6.5× MoE decoding speedup improves performance for local execution. These are not parts of a single product, but each addresses a different factor in making local agents practical. For developers handling sensitive data, evaluating options requires checking not only whether the model runs locally, but also whether tool execution and data flows stay on the device—the latter is what Perplexity is emphasizing here."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "AI加速漏洞利用，插件扩展考验权限边界",
+      "lead": "PHP2Shell暴露底层攻击面，Claude Mods则把扩展代码带入用户权限范围。",
+      "items": [
+        {
+          "title": "PHP2Shell曝PHP核心远程执行漏洞",
+          "summary": "Wiz披露 <span class='term'>PHP2Shell</span>：PHP核心漏洞可导致未认证远程代码执行或内存泄露，最高评分为 <span class='term'>CVSS 9.2</span>。前沿AI帮助研究人员在数小时内开发并适配多款应用的利用链，漏洞不依赖应用代码缺陷。受影响版本可追溯至PHP 5.4；PHP已于2026年10月21日发布修复补丁。",
+          "source": "Blog",
+          "url": "https://www.wiz.io/blog/php2shell-php-rce",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.php2shell.com/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50180836",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "PHP2Shell Reveals Remote Code Execution Vulnerabilities in PHP Core",
+          "summary_en": "Wiz disclosed <span class='term'>PHP2Shell</span>: vulnerabilities in PHP core that can lead to unauthenticated remote code execution or memory disclosure, with a maximum score of <span class='term'>CVSS 9.2</span>. Frontier AI helped researchers develop and adapt exploit chains for multiple applications within hours, without relying on flaws in application code. Affected versions date back to PHP 5.4; PHP released patches on October 21, 2026.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "Claude Mods支持界面与行为定制",
+          "summary": "Claude Code 的 <span class='term'>Mods</span> 允许用 JS/TS 函数定制界面和行为，支持 CLI、桌面应用及 VS Code 扩展。不同于外部运行的设置钩子，Mod 在 Claude Code 内运行，可重绘界面、拦截或改写工具调用。Mod <span class='term'>不受沙箱隔离</span>，能以用户权限读写文件、读取密钥和会话，还能调用模型消耗用量。",
+          "source": "Blog",
+          "url": "https://code.claude.com/docs/en/plugins/mods/overview",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.latent.space/p/claude-mods",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://code.claude.com/docs/en/plugins/mods/overview#mods-built-into-claude-code",
+              "source": "Blog"
+            },
+            {
+              "url": "https://code.claude.com/docs/en/plugins/mods/overview#what-a-mod-can-reach",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude Mods Enables Interface and Behavior Customization",
+          "summary_en": "Claude Code's <span class='term'>Mods</span> lets users customize its interface and behavior with JS/TS functions, supporting the CLI, desktop app, and VS Code extension. Unlike configuration hooks that run externally, Mods run inside Claude Code and can redraw the interface and intercept or rewrite tool calls. Mods are <span class='term'>not sandboxed</span>: they can read and write files and access keys and sessions with the user's permissions, as well as call models and consume usage.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：PHP2Shell展示了AI如何把漏洞利用链的开发与适配压缩到数小时，Claude Mods则展示了另一种风险入口：扩展无需利用漏洞，就能凭用户权限访问文件、密钥和会话。两者的处置边界不同——前者需要修补PHP核心，后者需要把Mod按可执行程序而非普通配置来审查；仅检查应用代码或提示词，覆盖不了这两类风险。",
+      "title_en": "AI Accelerates Exploit Development as Extensions Test Permission Boundaries",
+      "lead_en": "PHP2Shell exposes a low-level attack surface, while Claude Mods brings extension code into the user's permission scope.",
+      "analysis_en": "🔍 Analysis: PHP2Shell shows how AI can compress exploit-chain development and adaptation into hours. Claude Mods illustrates a different entry point for risk: extensions can access files, keys, and sessions with user permissions without exploiting a vulnerability. The two call for different responses—the former requires patching PHP core, while the latter requires reviewing Mods as executable programs rather than ordinary configuration. Checking application code or prompts alone does not cover either class of risk."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "模型分发与云平台解耦",
+      "desc": "OpenAI模型进入谷歌云后，企业选择模型供应商，不再必然意味着同时选择其原有服务渠道。",
+      "term_en": "Decoupling Model Distribution from Cloud Platforms",
+      "desc_en": "With OpenAI models coming to Google Cloud, choosing a model provider no longer necessarily means also choosing its existing service channel."
+    },
+    {
+      "term": "本地智能体",
+      "desc": "不只是模型在设备上推理，操作应用、访问文件等执行过程也留在本地。",
+      "term_en": "Local Agents",
+      "desc_en": "Not only does model inference run on the device, but execution—including operating apps and accessing files—also stays local."
+    },
+    {
+      "term": "扩展权限边界",
+      "desc": "Claude Mods能以用户权限运行，因此安装扩展也意味着授予文件、密钥和会话的访问能力。",
+      "term_en": "Extension Permission Boundaries",
+      "desc_en": "Claude Mods runs with user permissions, so installing an extension also grants access to files, keys, and sessions."
+    }
+  ],
+  "watchlist": [
+    "OpenAI模型与Codex工作流在Google Cloud Marketplace的实际上线范围，以及A5X下月正式可用的兑现情况。",
+    "Anthropic半年净亏损报道后续是否获得公司披露或财务材料印证，以及平台功能与模型定价如何调整。",
+    "Claude蛋白设计的全部受测数据公开情况，以及后续是否开展细胞环境中的蝎毒中和验证。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [
+      {
+        "title": "Anthropic被曝半年净亏逾800亿美元",
+        "numbers": [
+          "800"
+        ]
+      },
+      {
+        "title": "PHP2Shell曝PHP核心远程执行漏洞",
+        "numbers": [
+          "10"
+        ]
+      }
+    ]
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Build a Better Shopping Experience with OpenAI | Shopping Agent Demo",
+      "url": "https://www.youtube.com/watch?v=8n-SXxRIrm8",
+      "published": "2026-10-20T22:57:52+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "OpenAI Models and Codex Are Coming to Google Cloud, Further Separating Model Competition from Cloud Distribution",
+  "subhead_en": "Google Cloud is also expanding Rubin compute capacity, while local agents move beyond model inference to on-device execution",
+  "tldr_en": "OpenAI's frontier models and Codex workflows will be available through Google Cloud Marketplace, <span class='hl'>as Google Cloud begins hosting a competitor's models and development workflows</span>. A5X instances powered by NVIDIA Vera Rubin NVL72 will become generally available next month, with networking that supports up to 960,000 Rubin GPUs across sites. Anthropic reportedly posted a net loss of more than $80 billion in the first half of the year; <span class='hl-d'>the reported loss and debate over proprietary model pricing bring the cost of enterprise platform expansion into focus</span>. Of 211 tested proteins designed with help from an internal Claude research model, 17 met the criteria for binding scorpion toxins, but their ability to neutralize the toxins in a cellular environment has not yet been confirmed.",
+  "sources_note_en": "Blog · X",
+  "watchlist_en": [
+    "The actual scope of OpenAI model and Codex workflow availability on Google Cloud Marketplace, and whether A5X becomes generally available next month as announced.",
+    "Whether company disclosures or financial documents corroborate the report of Anthropic's first-half net loss, and how its platform features and model pricing evolve.",
+    "The release of all tested data from Claude's protein designs, and whether follow-up experiments test scorpion toxin neutralization in a cellular environment."
+  ],
+  "my_take": {
+    "zh": "我认为，OpenAI模型和Codex将进入谷歌云，最重要的不是多了一个购买渠道，而是模型竞争与分发入口进一步分开。在我看来，能承接企业工作流的平台，其价值不必建立在自家模型胜出之上。",
+    "en": "To me, OpenAI models and Codex coming to Google Cloud matter less as another purchasing option than as a clearer separation between model competition and distribution. I think a platform’s value in hosting enterprise workflows doesn’t have to depend on its own models winning.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-21/wechat_2026-10-21.html",
+    "cover_wide": "wechat/2026-10-21/cover_wide.png",
+    "cover_square": "wechat/2026-10-21/cover_square.png"
+  }
+}

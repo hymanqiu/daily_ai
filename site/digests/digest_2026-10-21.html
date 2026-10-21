@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI前沿模型与Codex工作流将通过Google Cloud Marketplace提供，谷歌云开始承接竞争对手的模型与开发工作流。搭载NVIDIA Vera Rubin NVL72的A5X实例下月正式可用，配套网络支持跨站点最多96万块Rubin GPU。Anthropic被曝上半年净亏损超过800亿美元，这一亏损报道与专有模型定价争议，将企业平台扩张的成本推到台前。Claude内部研究">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-21.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-21.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-21.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 一手信息，打破焦虑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OpenAI模型与Codex将进入谷歌云，模型竞争与云平台分发进一步分离">
+<meta property="og:description" content="OpenAI前沿模型与Codex工作流将通过Google Cloud Marketplace提供，谷歌云开始承接竞争对手的模型与开发工作流。搭载NVIDIA Vera Rubin NVL72的A5X实例下月正式可用，配套网络支持跨站点最多96万块Rubin GPU。Anthropic被曝上半年净亏损超过800亿美元，这一亏损报道与专有模型定价争议，将企业平台">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-21.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-21/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月21日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-21.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 一手信息，打破焦虑</div>
+    <h1 class="title">OpenAI模型与Codex将进入谷歌云，模型竞争与云平台分发进一步分离<span class="sub">谷歌云同步扩充Rubin算力，本地智能体则从模型推理走向设备内执行</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月21日</b> 周三</span>
+      <span>来源 · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>OpenAI前沿模型与Codex工作流将通过Google Cloud Marketplace提供，<span class="hl">谷歌云开始承接竞争对手的模型与开发工作流</span>。搭载NVIDIA Vera Rubin NVL72的A5X实例下月正式可用，配套网络支持跨站点最多96万块Rubin GPU。Anthropic被曝上半年净亏损超过800亿美元，<span class="hl-d">这一亏损报道与专有模型定价争议，将企业平台扩张的成本推到台前</span>。Claude内部研究模型参与设计的211个受测蛋白中，17个达到蝎毒结合标准，但尚未确认能否在细胞环境中中和毒素。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">☁️</span>谷歌云同时争夺模型入口与算力承载</h2><div class="sec-rule"></div><p class="sec-lead">OpenAI模型和Codex进入分发渠道，A5X补上下一代计算资源。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI模型将登陆谷歌云平台</span><span class="tagchip">合作</span></div><p>OpenAI 与 Google Cloud 将把前沿模型引入 Gemini 的 <span class="term">Model Garden</span>。此次合作还包括 <span class="term">Codex 工作流</span>，接入内容不只限于模型。相关模型与工作流将通过 Google Cloud Marketplace 提供。</p><a class="more" href="https://openai.com/index/openai-models-google-cloud" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌云A5X实例下月正式可用</span><span class="tagchip">发布</span></div><p>谷歌云宣布，搭载 NVIDIA Vera Rubin NVL72 的 <span class="term">A5X</span> 裸金属实例将于下月正式可用。配套 Virgo Network 网络将支持单站点8万块、跨站点最多<span class="term">96万块 Rubin GPU</span>的集群扩展。实例还将支持跨存储层卸载和复用 KV 缓存，减少长上下文、多轮智能体任务的重复计算，并降低首个 token 的等待时间。</p><a class="more" href="https://cloud.google.com/blog/topics/ai-infrastructure/google-cloud-infrastructure-at-nvidia-gtc-berlin-2026" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：接入OpenAI与Codex，让谷歌云不必只靠自家模型吸引工作负载；A5X对KV缓存的卸载和复用，则瞄准这些工作负载中长上下文、多轮智能体的重复计算成本。对企业而言，模型供应商与云平台可以分开选择，采购比较也需要同时看模型能力、工作流接入和推理资源，而不只是单个模型的报价。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Anthropic亏损报道引出平台化与定价争议</h2><div class="sec-rule"></div><p class="sec-lead">超过800亿美元的半年净亏损报道，让企业平台扩张的商业回报成为焦点。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic被曝半年净亏逾800亿美元</span><span class="tagchip">商业</span></div><p>Anthropic 被曝在 <span class="term">2026 年上半年</span>录得超过 <span class="term">800 亿美元</span>净亏损。有评论者认为，公司加码源码管理、文档存储等平台功能，是想成为企业的 AI 操作系统，以此吸引客户。另有评论者担心，若专有模型定价过高，用户会转向开放模型或自托管方案。</p><a class="more" href="https://news.ycombinator.com/item?id=50171966" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Claude蛋白设计进入实验验证</h2><div class="sec-rule"></div><p class="sec-lead">17个设计达到结合标准，结合能力与中和毒素仍是两道验证关卡。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude设计出17种蝎毒结合蛋白</span><span class="tagchip">研究</span></div><p>Anthropic 的内部 Claude 研究模型参与设计的蛋白中，<span class="term">211 个</span>经实验检测，17 个达到结合蝎子神经毒素的标准。模型在<span class="term">64 小时</span>内主要自主工作，研究人员用四次追加提示引导；团队将公开全部受测设计及实验数据。这些结果只验证了结合能力，尚未确认能否在细胞环境中中和蝎毒，不能视为已制成抗毒血清。</p><a class="more" href="https://www.anthropic.com/research/claude-scorpion-toxin-binder-design" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💻</span>本地AI补齐模型、执行与推理底座</h2><div class="sec-rule"></div><p class="sec-lead">NVIDIA、Perplexity与PyTorch分别推进本地编码、设备操作和Mac端性能。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Recursive Flint本地编码模型推出</span><span class="tagchip">发布</span></div><p>NVIDIA 在 GTC Berlin 宣布，本地编码模型 <span class="term">Recursive Flint</span> 现已可用于其本地硬件。此次展示的硬件阵容覆盖 RTX Spark、DGX Spark 和 DGX Station，分别面向 Windows 个人智能体、Linux 开发及企业工作负载。同期公布的本地 AI 更新还包括 llama.cpp、vLLM 推理加速及面向本地硬件优化的模型检查点。</p><a class="more" href="https://blogs.nvidia.com/blog/local-ai-gtc-rtx-dgx-spark-station-sync/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Perplexity智能体支持Mac本地运行</span><span class="tagchip">发布</span></div><p><span class="term">Perplexity Computer</span> 现已支持在 Mac 上完全本地运行，功能已在 Perplexity Mac 应用中上线。不只是模型，智能体本身也在设备上执行，可操作 Mac 原生应用和本地文件。处理敏感数据的任务无需将数据发送到云端。</p><a class="more" href="https://x.com/perplexity_ai/status/2112571597798461920" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">PyTorch 2.15加速Mac端MoE解码</span><span class="tagchip">性能</span></div><p>PyTorch 2.15 带来 Mac 模型运行优化，<span class="term">MoE 解码提速 5～6.5 倍</span>。Hugging Face 的 PyTorch 团队过去数月持续推进这些改动，并将其提交到 PyTorch 上游。核心做法是优化 MPS 执行路径，用 <span class="term">Metal 内核</span>替换 MPSGraph 路径。</p><a class="more" href="https://x.com/LysandreJik/status/2112540052316131508" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Recursive Flint解决本地编码模型的供给，Perplexity Computer把应用和文件操作留在Mac内，PyTorch 2.15的5～6.5倍MoE解码提速则改善本地运行的性能条件；三者并非同一套产品，却分别触及本地智能体能否实用的不同环节。对处理敏感数据的开发者，选型不能只确认模型是否在本地，还要核对工具执行与数据流是否同样留在设备内，Perplexity此次强调的正是后一层。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>AI加速漏洞利用，插件扩展考验权限边界</h2><div class="sec-rule"></div><p class="sec-lead">PHP2Shell暴露底层攻击面，Claude Mods则把扩展代码带入用户权限范围。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">PHP2Shell曝PHP核心远程执行漏洞</span><span class="tagchip">安全</span></div><p>Wiz披露 <span class="term">PHP2Shell</span>：PHP核心漏洞可导致未认证远程代码执行或内存泄露，最高评分为 <span class="term">CVSS 9.2</span>。前沿AI帮助研究人员在数小时内开发并适配多款应用的利用链，漏洞不依赖应用代码缺陷。受影响版本可追溯至PHP 5.4；PHP已于2026年10月21日发布修复补丁。</p><a class="more" href="https://www.wiz.io/blog/php2shell-php-rce" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Mods支持界面与行为定制</span><span class="tagchip">发布</span></div><p>Claude Code 的 <span class="term">Mods</span> 允许用 JS/TS 函数定制界面和行为，支持 CLI、桌面应用及 VS Code 扩展。不同于外部运行的设置钩子，Mod 在 Claude Code 内运行，可重绘界面、拦截或改写工具调用。Mod <span class="term">不受沙箱隔离</span>，能以用户权限读写文件、读取密钥和会话，还能调用模型消耗用量。</p><a class="more" href="https://code.claude.com/docs/en/plugins/mods/overview" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：PHP2Shell展示了AI如何把漏洞利用链的开发与适配压缩到数小时，Claude Mods则展示了另一种风险入口：扩展无需利用漏洞，就能凭用户权限访问文件、密钥和会话。两者的处置边界不同——前者需要修补PHP核心，后者需要把Mod按可执行程序而非普通配置来审查；仅检查应用代码或提示词，覆盖不了这两类风险。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">模型分发与云平台解耦</div><div class="d">OpenAI模型进入谷歌云后，企业选择模型供应商，不再必然意味着同时选择其原有服务渠道。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">本地智能体</div><div class="d">不只是模型在设备上推理，操作应用、访问文件等执行过程也留在本地。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">扩展权限边界</div><div class="d">Claude Mods能以用户权限运行，因此安装扩展也意味着授予文件、密钥和会话的访问能力。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>OpenAI模型与Codex工作流在Google Cloud Marketplace的实际上线范围，以及A5X下月正式可用的兑现情况。</li><li>Anthropic半年净亏损报道后续是否获得公司披露或财务材料印证，以及平台功能与模型定价如何调整。</li><li>Claude蛋白设计的全部受测数据公开情况，以及后续是否开展细胞环境中的蝎毒中和验证。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 1</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=8n-SXxRIrm8" target="_blank" rel="noopener">Build a Better Shopping Experience with OpenAI | Shopping Agent Demo</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手信息，打破焦虑</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月21日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
