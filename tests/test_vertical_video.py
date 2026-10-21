@@ -125,5 +125,7 @@ _look = {"cues": [{"text": "再来看生物研究，", "start": 30.0, "dur": 1.6
 _p = VV.plan_trim(_look, lambda a, b: [(29.6, 30.2), (31.55, 31.8)])
 check("「再来看X，」型：切到逗号后，从下一个 cue 开始", _p and [c["text"] for c in _p[1]] == ["Claude内部研究模型参与设计的蛋白，"] and "再来看生物研究，" in _p[2], _p)
 
+check("长的转折词优先匹配（「最后看」不被「最后」截走）", VV.TRANSITION_RE.match("最后看安全，").group(0) == "最后看")
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

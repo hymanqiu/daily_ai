@@ -183,7 +183,9 @@ def story_range(sl, wins, sid):
 # 单件竖屏是独立的一条视频：开头的「接下来，」「另外，」「再来看 vLLM。」这类串场话要去掉。
 # 旁白不重配，只能从音频上切：逗号型在转折词后的停顿处下刀、字幕同步删字；「看 X。」型整句拿掉（顶部大标题已经写了是哪件事）。
 # 停顿用 silencedetect 在配音原轨（narration.mp3，成片音轨混了背景音乐、停顿被垫上了）里找；找不到可靠的停顿就不切，宁可留着也不切掉半个字。
-TRANSITION_RE = re.compile(r"^(首先|其次|接下来|接着|紧接着|然后|另外|此外|同时|与此同时|还有|再来看|再看|最后|最后看|来看|先看|首先看)")
+_TRANSITIONS = ["首先看", "最后看", "再来看", "与此同时", "接下来", "紧接着", "首先", "其次", "接着", "然后", "另外", "此外",
+                "同时", "还有", "再看", "来看", "先看", "最后"]
+TRANSITION_RE = re.compile("^(" + "|".join(sorted(_TRANSITIONS, key=len, reverse=True)) + ")")     # 长的先试：「最后看」不被「最后」截走
 _SENT_END = "。！？!?"
 
 
@@ -324,9 +326,9 @@ def compose(clean_mp4, ass_name, out_name, cwd, t0=0.0, dur=None, runner=V.run_f
 
 
 def narration_path(sl, shots_dir):
-    """配音原轨：分镜表 audio.file → 素材包里的 narration.mp3；都没有返回 None（不切串场话）。"""
+    """配音原轨：素材包里的 narration.mp3（干净横屏就是用它渲的）→ 分镜表 audio.file；都没有返回 None（不切串场话）。"""
     f = (sl.get("audio") or {}).get("file")
-    for p in ([f if os.path.isabs(f) else os.path.join(ROOT, f)] if f else []) + [os.path.join(shots_dir, "narration.mp3")]:
+    for p in [os.path.join(shots_dir, "narration.mp3")] + ([f if os.path.isabs(f) else os.path.join(ROOT, f)] if f else []):
         if os.path.exists(p):
             return p
     return None
