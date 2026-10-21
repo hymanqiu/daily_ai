@@ -547,7 +547,7 @@ def validate(obj, digest, strict=True):
         if n > SHOT_HARD_MAX:
             raise ShotlistError(f"{s['kind']} 镜头旁白 {n} 字，超过 {SHOT_HARD_MAX}：「{s['narration'][:30]}…」")
         if s["kind"] == "hook":
-            if n > HOOK_HARD_MAX:
+            if n > HOOK_HARD_MAX and strict:          # 作者在编辑台改过的稿（strict=False）只提示，和第一人称一样
                 raise ShotlistError(f"hook 导语 {n} 字，超过 {HOOK_HARD_MAX}：开场一镜要在 10 秒内念完，只报头条")
             if n > HOOK_SOFT_MAX:
                 warnings.append(f"hook 导语 {n} 字，建议 {HOOK_SOFT_MAX} 字以内（头条一句话 + 「另外还有 N 件」）")

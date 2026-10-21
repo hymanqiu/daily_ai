@@ -417,6 +417,9 @@ check("没给 cover_title → 空串 + 提示（不报错，老流程照旧）",
 o = good_output(); o["shots"][0]["narration"] = "OpenAI 公开了 722 篇稿件。" + para(S.HOOK_SOFT_MAX + 5)
 check("导语超过 60 字只提示", warn_of(S.validate(o, BASE), "hook 导语"))
 rejected(lambda o: o["shots"][0].update({"narration": "OpenAI 公开了 722 篇稿件。" + para(S.HOOK_HARD_MAX)}), "导语超过 110 字")
+o = good_output(); o["shots"][0]["narration"] = "OpenAI 公开了 722 篇稿件。" + para(S.HOOK_HARD_MAX)
+r_loose = S.validate(o, BASE, strict=False)
+check("复用 / 编辑台改过的稿（strict=False）：导语过长只提示不打回", warn_of(r_loose, "hook 导语"))
 r = S.revalidate(sl, BASE)
 check("复用分镜时 cover_title 不丢", S.revalidate(dict(sl, cover_title="复用标题"), BASE)["cover_title"] == "复用标题")
 
