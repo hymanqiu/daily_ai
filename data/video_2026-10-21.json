@@ -20,7 +20,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Google Cloud announced that A5X bare-metal instances powered by NVIDIA Vera Rubin NVL72 will become generally available next month. The accompanying Virgo Network will support clusters of 80,000 GPUs at a single site and up to 960,000 Rubin GPUs across sites. The instances will also support KV cache offloading and reuse across storage tiers, reducing repeated computation in long-context, multi-turn agent tasks and lowering time to first token."
+      "summary_en": "Google Cloud announced that A5X bare-metal instances powered by NVIDIA Vera Rubin NVL72 will become generally available next month. The accompanying Virgo Network will support clusters of 80,000 GPUs at a single site and up to 960,000 Rubin GPUs across sites. The instances will also support KV cache offloading and reuse across storage tiers, reducing repeated computation in long-context, multi-turn agent tasks and lowering time to first token.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png",
+        "story_s1_m3.png"
+      ]
     },
     {
       "id": "s2",
@@ -43,7 +48,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "At GTC Berlin, NVIDIA announced that its local coding model, Recursive Flint, is now available for its local hardware. The hardware lineup showcased includes RTX Spark, DGX Spark, and DGX Station, targeting Windows personal agents, Linux development, and enterprise workloads, respectively. Other local AI updates announced alongside it include inference acceleration for llama.cpp and vLLM, as well as model checkpoints optimized for local hardware."
+      "summary_en": "At GTC Berlin, NVIDIA announced that its local coding model, Recursive Flint, is now available for its local hardware. The hardware lineup showcased includes RTX Spark, DGX Spark, and DGX Station, targeting Windows personal agents, Linux development, and enterprise workloads, respectively. Other local AI updates announced alongside it include inference acceleration for llama.cpp and vLLM, as well as model checkpoints optimized for local hardware.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png",
+        "story_s2_m3.png"
+      ]
     },
     {
       "id": "s3",
@@ -66,7 +76,12 @@
           "source": "X"
         }
       ],
-      "summary_en": "Of the proteins designed with help from Anthropic's internal Claude research model, 211 were experimentally tested, and 17 met the criteria for binding scorpion neurotoxins. The model worked largely autonomously for 64 hours, with researchers providing guidance through four follow-up prompts. The team will release all tested designs and experimental data. These results establish binding ability only; whether the proteins can neutralize scorpion toxins in a cellular environment remains unconfirmed, so they should not be treated as a finished antivenom."
+      "summary_en": "Of the proteins designed with help from Anthropic's internal Claude research model, 211 were experimentally tested, and 17 met the criteria for binding scorpion neurotoxins. The model worked largely autonomously for 64 hours, with researchers providing guidance through four follow-up prompts. The team will release all tested designs and experimental data. These results establish binding ability only; whether the proteins can neutralize scorpion toxins in a cellular environment remains unconfirmed, so they should not be treated as a finished antivenom.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png",
+        "story_s3_m3.png"
+      ]
     },
     {
       "id": "s4",
@@ -85,7 +100,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Wiz disclosed PHP2Shell: vulnerabilities in PHP core that can lead to unauthenticated remote code execution or memory disclosure, with a maximum score of CVSS 9.2. Frontier AI helped researchers develop and adapt exploit chains for multiple applications within hours, without relying on flaws in application code. Affected versions date back to PHP 5.4; PHP released patches on October 21, 2026."
+      "summary_en": "Wiz disclosed PHP2Shell: vulnerabilities in PHP core that can lead to unauthenticated remote code execution or memory disclosure, with a maximum score of CVSS 9.2. Frontier AI helped researchers develop and adapt exploit chains for multiple applications within hours, without relying on flaws in application code. Affected versions date back to PHP 5.4; PHP released patches on October 21, 2026.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png",
+        "story_s4_m3.png"
+      ]
     },
     {
       "id": "s5",
@@ -108,335 +128,1665 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Claude Code's Mods lets users customize its interface and behavior with JS/TS functions, supporting the CLI, desktop app, and VS Code extension. Unlike configuration hooks that run externally, Mods run inside Claude Code and can redraw the interface and intercept or rewrite tool calls. Mods are not sandboxed: they can read and write files and access keys and sessions with the user's permissions, as well as call models and consume usage."
+      "summary_en": "Claude Code's Mods lets users customize its interface and behavior with JS/TS functions, supporting the CLI, desktop app, and VS Code extension. Unlike configuration hooks that run externally, Mods run inside Claude Code and can redraw the interface and intercept or rewrite tool calls. Mods are not sandboxed: they can read and write files and access keys and sessions with the user's permissions, as well as call models and consume usage.",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png",
+        {
+          "file": "story_s5_v1.mp4",
+          "kind": "video",
+          "dur_sec": 14.5,
+          "src": "https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-overview-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=00a18aa0743b59a700f0275ce226e6d1"
+        },
+        {
+          "file": "story_s5_v2.mp4",
+          "kind": "video",
+          "dur_sec": 14.63,
+          "src": "https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-overview-dark.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=d5223da2fef16ceaaa214a36d72c0536"
+        }
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
-      "narration": "谷歌云宣布，A5X配套网络支持跨站点最多96万块图形处理器，实例下月正式可用。另外还有4件。",
+      "narration": "谷歌云宣布，A5X配套网络支持跨站点最多96万块图形处理器，实例下月正式可用。",
+      "id": 1,
       "number": "96万",
       "label": "跨站点集群GPU数量上限",
-      "id": 1,
-      "tts_text": "谷歌云宣布，A5X配套网络支持跨站点最多96万块图形处理器，实例下月正式可用。另外还有4件。"
+      "tts_text": "谷歌云宣布，A5X配套网络支持跨站点最多96万块图形处理器，实例下月正式可用。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 9.136,
+      "cues": [
+        {
+          "text": "谷歌云宣布，",
+          "start": 0.0,
+          "dur": 1.502
+        },
+        {
+          "text": "A5X配套网络支持跨站点最多96万块图形处理器，",
+          "start": 1.502,
+          "dur": 5.381
+        },
+        {
+          "text": "实例下月正式可用。",
+          "start": 6.883,
+          "dur": 2.253
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，谷歌云公布A5X裸金属实例，把新一代计算硬件与配套网络一起推向云端。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "谷歌云公布新算力实例",
-      "id": 2,
-      "tts_text": "首先，谷歌云公布A5X裸金属实例，把新一代计算硬件与配套网络一起推向云端。"
+      "tts_text": "首先，谷歌云公布A5X裸金属实例，把新一代计算硬件与配套网络一起推向云端。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 9.136,
+      "dur": 9.079,
+      "cues": [
+        {
+          "text": "首先，谷歌云公布A5X裸金属实例，",
+          "start": 9.936,
+          "dur": 3.615
+        },
+        {
+          "text": "把新一代计算硬件与配套网络一起推向云端。",
+          "start": 13.551,
+          "dur": 4.664
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据谷歌云官方博客，A5X搭载英伟达Vera Rubin NVL72，将于下月正式可用。此次公布的是裸金属实例，企业获得的是承载模型任务的计算资源，而不是一款新模型。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "据谷歌云官方博客，A5X搭载英伟达Vera Rubin N V L72，将于下月正式可用。此次公布的是裸金属实例，企业获得的是承载模型任务的计算资源，而不是一款新模型。"
+      "tts_text": "据谷歌云官方博客，A5X搭载英伟达Vera Rubin N V L72，将于下月正式可用。此次公布的是裸金属实例，企业获得的是承载模型任务的计算资源，而不是一款新模型。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cloud.google.com",
+      "evidence": {
+        "quote": "Accelerated computing with A5X instances based on NVIDIA Vera Rubin platform: These bare-metal GPU-accelerated instances feature the latest NVIDIA Vera Rubin NVL72 platform to deliver performance at scale.",
+        "score": 33.73,
+        "lines": [
+          {
+            "x": 733.5,
+            "y": 2410.0,
+            "width": 1056.0,
+            "height": 33.3
+          },
+          {
+            "x": 733.5,
+            "y": 2447.3,
+            "width": 1054.7,
+            "height": 33.3
+          },
+          {
+            "x": 733.5,
+            "y": 2484.7,
+            "width": 334.7,
+            "height": 33.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 733.5,
+          "y": 2410.0,
+          "width": 1056.0,
+          "height": 108.0
+        },
+        "image_w": 2560
+      },
+      "start": 18.215,
+      "dur": 14.875,
+      "cues": [
+        {
+          "text": "据谷歌云官方博客，",
+          "start": 18.215,
+          "dur": 2.033
+        },
+        {
+          "text": "A5X搭载英伟达Vera Rubin NVL72，",
+          "start": 20.248,
+          "dur": 3.276
+        },
+        {
+          "text": "将于下月正式可用。",
+          "start": 23.525,
+          "dur": 2.033
+        },
+        {
+          "text": "此次公布的是裸金属实例，",
+          "start": 25.559,
+          "dur": 2.317
+        },
+        {
+          "text": "企业获得的是承载模型任务的计算资源，",
+          "start": 27.876,
+          "dur": 3.476
+        },
+        {
+          "text": "而不是一款新模型。",
+          "start": 31.352,
+          "dur": 1.738
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "在单个站点内，配套网络支持最多8万块Rubin图形处理器（GPU）。这个数字对应单站点集群的扩展上限，计算设备可以在同一站点内通过网络连接起来。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "8万",
       "label": "单站点集群GPU数量上限",
-      "id": 4,
-      "tts_text": "在单个站点内，配套网络支持最多8万块Rubin图形处理器（GPU）。这个数字对应单站点集群的扩展上限，计算设备可以在同一站点内通过网络连接起来。"
+      "tts_text": "在单个站点内，配套网络支持最多8万块Rubin图形处理器（GPU）。这个数字对应单站点集群的扩展上限，计算设备可以在同一站点内通过网络连接起来。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 33.09,
+      "dur": 13.036,
+      "cues": [
+        {
+          "text": "在单个站点内，",
+          "start": 33.09,
+          "dur": 1.419
+        },
+        {
+          "text": "配套网络支持最多8万块Rubin图形处理器（GPU）。",
+          "start": 34.509,
+          "dur": 4.563
+        },
+        {
+          "text": "这个数字对应单站点集群的扩展上限，",
+          "start": 39.073,
+          "dur": 3.155
+        },
+        {
+          "text": "计算设备可以在同一站点内通过网络连接起来。",
+          "start": 42.228,
+          "dur": 3.898
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "承担连接任务的网络名为Virgo Network。它还支持把集群扩展到不同站点，跨站点最多连接96万块Rubin GPU，单站点与跨站点分别有各自的规模上限。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "承担连接任务的网络名为Virgo Network。它还支持把集群扩展到不同站点，跨站点最多连接96万块Rubin GPU，单站点与跨站点分别有各自的规模上限。"
+      "tts_text": "承担连接任务的网络名为Virgo Network。它还支持把集群扩展到不同站点，跨站点最多连接96万块Rubin GPU，单站点与跨站点分别有各自的规模上限。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cloud.google.com",
+      "evidence": {
+        "quote": "This new capability will enable extreme horizontal scaling, allowing clusters to expand to 80,000 Rubin GPUs within a single site and up to 960,000 Rubin GPUs across multi-site deployments.",
+        "score": 36.8,
+        "lines": [
+          {
+            "x": 1330.9,
+            "y": 2644.7,
+            "width": 434.7,
+            "height": 33.3
+          },
+          {
+            "x": 733.5,
+            "y": 2682.0,
+            "width": 1066.7,
+            "height": 33.3
+          },
+          {
+            "x": 733.5,
+            "y": 2719.3,
+            "width": 620.0,
+            "height": 33.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 733.5,
+          "y": 2644.7,
+          "width": 1066.7,
+          "height": 107.9
+        },
+        "image_w": 2560
+      },
+      "start": 46.126,
+      "dur": 12.671,
+      "cues": [
+        {
+          "text": "承担连接任务的网络名为Virgo Network。",
+          "start": 46.126,
+          "dur": 3.047
+        },
+        {
+          "text": "它还支持把集群扩展到不同站点，",
+          "start": 49.174,
+          "dur": 3.007
+        },
+        {
+          "text": "跨站点最多连接96万块Rubin GPU，",
+          "start": 52.181,
+          "dur": 3.007
+        },
+        {
+          "text": "单站点与跨站点分别有各自的规模上限。",
+          "start": 55.188,
+          "dur": 3.609
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "除了集群网络，A5X还将支持跨存储层卸载键值（KV）缓存。这类缓存像计算过程留下的笔记，保存已经处理过的信息；卸载功能允许这些内容在不同存储层之间转移。",
+      "id": 6,
       "broll": "概念画面",
       "visual_prompt": "黑底上白色光块在多层透明方格之间移动，少量银蓝高光",
       "story": "s1",
       "quote": "实例还将支持跨存储层卸载和复用 KV 缓存",
-      "id": 6,
-      "tts_text": "除了集群网络，A5X还将支持跨存储层卸载键值（K V）缓存。这类缓存像计算过程留下的笔记，保存已经处理过的信息；卸载功能允许这些内容在不同存储层之间转移。"
+      "tts_text": "除了集群网络，A5X还将支持跨存储层卸载键值（K V）缓存。这类缓存像计算过程留下的笔记，保存已经处理过的信息；卸载功能允许这些内容在不同存储层之间转移。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 58.797,
+      "dur": 14.584,
+      "cues": [
+        {
+          "text": "除了集群网络，",
+          "start": 58.797,
+          "dur": 1.646
+        },
+        {
+          "text": "A5X还将支持跨存储层卸载键值（KV）缓存。",
+          "start": 60.443,
+          "dur": 4.585
+        },
+        {
+          "text": "这类缓存像计算过程留下的笔记，",
+          "start": 65.028,
+          "dur": 2.832
+        },
+        {
+          "text": "保存已经处理过的信息；",
+          "start": 67.86,
+          "dur": 2.077
+        },
+        {
+          "text": "卸载功能允许这些内容在不同存储层之间转移。",
+          "start": 69.936,
+          "dur": 3.445
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这些缓存还可以被复用。谷歌云把这项能力用于减少长上下文、多轮智能体任务中的重复计算，让后续处理能够继续利用此前保存的计算内容，不必全部重新进行。",
+      "id": 7,
       "broll": "保留",
       "story": "s1",
-      "id": 7,
-      "tts_text": "这些缓存还可以被复用。谷歌云把这项能力用于减少长上下文、多轮智能体任务中的重复计算，让后续处理能够继续利用此前保存的计算内容，不必全部重新进行。"
+      "tts_text": "这些缓存还可以被复用。谷歌云把这项能力用于减少长上下文、多轮智能体任务中的重复计算，让后续处理能够继续利用此前保存的计算内容，不必全部重新进行。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cloud.google.com",
+      "start": 73.382,
+      "dur": 12.579,
+      "cues": [
+        {
+          "text": "这些缓存还可以被复用。",
+          "start": 73.382,
+          "dur": 1.507
+        },
+        {
+          "text": "谷歌云把这项能力用于减少长上下文、",
+          "start": 74.89,
+          "dur": 3.085
+        },
+        {
+          "text": "多轮智能体任务中的重复计算，",
+          "start": 77.975,
+          "dur": 2.541
+        },
+        {
+          "text": "让后续处理能够继续利用此前保存的计算内容，",
+          "start": 80.516,
+          "dur": 3.811
+        },
+        {
+          "text": "不必全部重新进行。",
+          "start": 84.328,
+          "dur": 1.633
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "谷歌云同时表示，缓存优化将降低首个词元的等待时间，也就是任务开始后等待模型输出第一小段内容的时间。相关能力随A5X公布，这批实例计划在下月正式可用。",
+      "id": 8,
       "broll": "保留",
       "story": "s1",
       "quote": "并降低首个 token 的等待时间。",
-      "id": 8,
-      "tts_text": "谷歌云同时表示，缓存优化将降低首个词元的等待时间，也就是任务开始后等待模型输出第一小段内容的时间。相关能力随A5X公布，这批实例计划在下月正式可用。"
+      "tts_text": "谷歌云同时表示，缓存优化将降低首个词元的等待时间，也就是任务开始后等待模型输出第一小段内容的时间。相关能力随A5X公布，这批实例计划在下月正式可用。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 85.961,
+      "dur": 13.86,
+      "cues": [
+        {
+          "text": "谷歌云同时表示，",
+          "start": 85.961,
+          "dur": 1.46
+        },
+        {
+          "text": "缓存优化将降低首个词元的等待时间，",
+          "start": 87.421,
+          "dur": 3.102
+        },
+        {
+          "text": "也就是任务开始后等待模型输出第一小段内容的时间。",
+          "start": 90.522,
+          "dur": 4.379
+        },
+        {
+          "text": "相关能力随A5X公布，",
+          "start": 94.901,
+          "dur": 1.989
+        },
+        {
+          "text": "这批实例计划在下月正式可用。",
+          "start": 96.89,
+          "dur": 2.931
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，英伟达推出本地编码模型Recursive Flint，并公布一批本地运行更新。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
       "label": "英伟达推出本地编码模型",
-      "id": 9,
-      "tts_text": "接下来，英伟达推出本地编码模型Recursive Flint，并公布一批本地运行更新。"
+      "tts_text": "接下来，英伟达推出本地编码模型Recursive Flint，并公布一批本地运行更新。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "start": 99.821,
+      "dur": 6.723,
+      "cues": [
+        {
+          "text": "接下来，",
+          "start": 100.621,
+          "dur": 0.677
+        },
+        {
+          "text": "英伟达推出本地编码模型Recursive Flint，",
+          "start": 101.298,
+          "dur": 3.215
+        },
+        {
+          "text": "并公布一批本地运行更新。",
+          "start": 104.513,
+          "dur": 2.031
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "英伟达在柏林大会上宣布，Recursive Flint现已可用于其本地硬件。这款模型面向编码任务，运行位置放在本地设备，属于此次本地人工智能更新中的模型部分。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
-      "id": 10,
-      "tts_text": "英伟达在柏林大会上宣布，Recursive Flint现已可用于其本地硬件。这款模型面向编码任务，运行位置放在本地设备，属于此次本地人工智能更新中的模型部分。"
+      "tts_text": "英伟达在柏林大会上宣布，Recursive Flint现已可用于其本地硬件。这款模型面向编码任务，运行位置放在本地设备，属于此次本地人工智能更新中的模型部分。",
+      "image": "shot_10.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "Recursive Flint, a new local coding model, is now available for NVIDIA local hardware",
+        "score": 18.09,
+        "lines": [
+          {
+            "x": 460.7,
+            "y": 1905.0,
+            "width": 804.0,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 460.7,
+          "y": 1905.0,
+          "width": 804.0,
+          "height": 29.3
+        },
+        "image_w": 2560
+      },
+      "start": 106.544,
+      "dur": 11.625,
+      "cues": [
+        {
+          "text": "英伟达在柏林大会上宣布，",
+          "start": 106.544,
+          "dur": 1.922
+        },
+        {
+          "text": "Recursive Flint现已可用于其本地硬件。",
+          "start": 108.466,
+          "dur": 2.882
+        },
+        {
+          "text": "这款模型面向编码任务，运行位置放在本地设备，",
+          "start": 111.347,
+          "dur": 3.661
+        },
+        {
+          "text": "属于此次本地人工智能更新中的模型部分。",
+          "start": 115.008,
+          "dur": 3.161
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "与模型一起展示的硬件有RTX Spark、DGX Spark和DGX Station。此次发布覆盖这3类设备，本地编码模型的供给与承载它的硬件阵容在同一场活动中公布。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
       "quote": "此次展示的硬件阵容覆盖 RTX Spark、DGX Spark 和 DGX Station",
-      "id": 11,
-      "tts_text": "与模型一起展示的硬件有R T X Spark、D G X Spark和D G X Station。此次发布覆盖这3类设备，本地编码模型的供给与承载它的硬件阵容在同一场活动中公布。"
+      "tts_text": "与模型一起展示的硬件有R T X Spark、D G X Spark和D G X Station。此次发布覆盖这3类设备，本地编码模型的供给与承载它的硬件阵容在同一场活动中公布。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "start": 118.17,
+      "dur": 13.125,
+      "cues": [
+        {
+          "text": "与模型一起展示的硬件有RTX Spark、",
+          "start": 118.17,
+          "dur": 3.236
+        },
+        {
+          "text": "DGX Spark和DGX Station。",
+          "start": 121.406,
+          "dur": 2.225
+        },
+        {
+          "text": "此次发布覆盖这3类设备，",
+          "start": 123.631,
+          "dur": 2.231
+        },
+        {
+          "text": "本地编码模型的供给与承载它的硬件阵容在同一场活动中公布。",
+          "start": 125.862,
+          "dur": 5.433
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "其中，RTX Spark面向Windows个人智能体。这里的智能体可以比作能够调用工具的数字助手，英伟达把个人设备上的这类任务，列为此次本地硬件的一项使用方向。",
+      "id": 12,
       "broll": "保留",
       "story": "s2",
-      "id": 12,
-      "tts_text": "其中，R T X Spark面向Windows个人智能体。这里的智能体可以比作能够调用工具的数字助手，英伟达把个人设备上的这类任务，列为此次本地硬件的一项使用方向。"
+      "tts_text": "其中，R T X Spark面向Windows个人智能体。这里的智能体可以比作能够调用工具的数字助手，英伟达把个人设备上的这类任务，列为此次本地硬件的一项使用方向。",
+      "image": "shot_12.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "RTX Spark, which launched last week, powers personal agents on Windows PCs; DGX Spark supports developers building and scaling applications on Linux; and DGX Station serves enterprise teams running frontier workloads on Linux, with a Windows version arriving in December.",
+        "score": 16.94,
+        "lines": [
+          {
+            "x": 1084.7,
+            "y": 1480.8,
+            "width": 593.3,
+            "height": 29.3
+          },
+          {
+            "x": 414.0,
+            "y": 1514.1,
+            "width": 1277.3,
+            "height": 29.3
+          },
+          {
+            "x": 414.0,
+            "y": 1547.5,
+            "width": 789.3,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 414.0,
+          "y": 1480.8,
+          "width": 1277.3,
+          "height": 96.0
+        },
+        "image_w": 2560
+      },
+      "start": 131.295,
+      "dur": 14.15,
+      "cues": [
+        {
+          "text": "其中，RTX Spark面向Windows个人智能体。",
+          "start": 131.295,
+          "dur": 4.226
+        },
+        {
+          "text": "这里的智能体可以比作能够调用工具的数字助手，",
+          "start": 135.52,
+          "dur": 4.12
+        },
+        {
+          "text": "英伟达把个人设备上的这类任务，",
+          "start": 139.64,
+          "dur": 2.809
+        },
+        {
+          "text": "列为此次本地硬件的一项使用方向。",
+          "start": 142.449,
+          "dur": 2.996
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "另外两类设备也有各自定位。DGX Spark面向Linux开发，DGX Station面向企业工作负载；从个人智能体到开发环境，再到企业任务，发布内容覆盖了不同运行场景。",
+      "id": 13,
       "broll": "保留",
       "story": "s2",
       "quote": "分别面向 Windows 个人智能体、Linux 开发及企业工作负载。",
-      "id": 13,
-      "tts_text": "另外两类设备也有各自定位。D G X Spark面向Linux开发，D G X Station面向企业工作负载；从个人智能体到开发环境，再到企业任务，发布内容覆盖了不同运行场景。"
+      "tts_text": "另外两类设备也有各自定位。D G X Spark面向Linux开发，D G X Station面向企业工作负载；从个人智能体到开发环境，再到企业任务，发布内容覆盖了不同运行场景。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "start": 145.445,
+      "dur": 12.972,
+      "cues": [
+        {
+          "text": "另外两类设备也有各自定位。",
+          "start": 145.445,
+          "dur": 1.956
+        },
+        {
+          "text": "DGX Spark面向Linux开发，",
+          "start": 147.402,
+          "dur": 2.519
+        },
+        {
+          "text": "DGX Station面向企业工作负载；",
+          "start": 149.921,
+          "dur": 3.066
+        },
+        {
+          "text": "从个人智能体到开发环境，再到企业任务，",
+          "start": 152.986,
+          "dur": 3.127
+        },
+        {
+          "text": "发布内容覆盖了不同运行场景。",
+          "start": 156.113,
+          "dur": 2.304
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "软件部分还包括llama.cpp和vLLM的推理加速。推理是模型接到输入后生成结果的过程，这两项更新针对本地运行环节，与前面公布的编码模型一同列入此次更新。",
+      "id": 14,
       "broll": "保留",
       "story": "s2",
-      "id": 14,
-      "tts_text": "软件部分还包括llama.cpp和vLLM的推理加速。推理是模型接到输入后生成结果的过程，这两项更新针对本地运行环节，与前面公布的编码模型一同列入此次更新。"
+      "tts_text": "软件部分还包括llama.cpp和vLLM的推理加速。推理是模型接到输入后生成结果的过程，这两项更新针对本地运行环节，与前面公布的编码模型一同列入此次更新。",
+      "image": "shot_14.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blogs.nvidia.com",
+      "evidence": {
+        "quote": "New accelerations for llama.cpp and vLLM inference engines and a new collection of checkpoints optimized for local AI hardware.",
+        "score": 24.11,
+        "lines": [
+          {
+            "x": 460.7,
+            "y": 1965.0,
+            "width": 1225.3,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 460.7,
+          "y": 1965.0,
+          "width": 1225.3,
+          "height": 29.3
+        },
+        "image_w": 2560
+      },
+      "start": 158.417,
+      "dur": 14.625,
+      "cues": [
+        {
+          "text": "软件部分还包括llama.cpp和vLLM的推理加速。",
+          "start": 158.417,
+          "dur": 5.133
+        },
+        {
+          "text": "推理是模型接到输入后生成结果的过程，",
+          "start": 163.55,
+          "dur": 3.35
+        },
+        {
+          "text": "这两项更新针对本地运行环节，",
+          "start": 166.9,
+          "dur": 2.606
+        },
+        {
+          "text": "与前面公布的编码模型一同列入此次更新。",
+          "start": 169.506,
+          "dur": 3.536
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "同期公布的还有面向本地硬件优化的模型检查点。这些文件保存模型参数，可供加载运行。英伟达此次把相关优化版本与推理加速一起公布，本地模型配套继续向运行环节延伸。",
+      "id": 15,
       "broll": "保留",
       "story": "s2",
       "quote": "及面向本地硬件优化的模型检查点。",
-      "id": 15,
-      "tts_text": "同期公布的还有面向本地硬件优化的模型检查点。这些文件保存模型参数，可供加载运行。英伟达此次把相关优化版本与推理加速一起公布，本地模型配套继续向运行环节延伸。"
+      "tts_text": "同期公布的还有面向本地硬件优化的模型检查点。这些文件保存模型参数，可供加载运行。英伟达此次把相关优化版本与推理加速一起公布，本地模型配套继续向运行环节延伸。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "start": 173.043,
+      "dur": 14.03,
+      "cues": [
+        {
+          "text": "同期公布的还有面向本地硬件优化的模型检查点。",
+          "start": 173.043,
+          "dur": 3.823
+        },
+        {
+          "text": "这些文件保存模型参数，可供加载运行。",
+          "start": 176.866,
+          "dur": 3.42
+        },
+        {
+          "text": "英伟达此次把相关优化版本与推理加速一起公布，",
+          "start": 180.287,
+          "dur": 3.929
+        },
+        {
+          "text": "本地模型配套继续向运行环节延伸。",
+          "start": 184.216,
+          "dur": 2.857
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看生物研究，Claude内部研究模型参与设计的蛋白，已有17个达到蝎毒结合标准。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
       "label": "Claude设计蛋白接受检测",
-      "id": 16,
-      "tts_text": "再来看生物研究，Claude内部研究模型参与设计的蛋白，已有17个达到蝎毒结合标准。"
+      "tts_text": "再来看生物研究，Claude内部研究模型参与设计的蛋白，已有17个达到蝎毒结合标准。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "start": 187.073,
+      "dur": 7.621,
+      "cues": [
+        {
+          "text": "再来看生物研究，",
+          "start": 187.872,
+          "dur": 1.436
+        },
+        {
+          "text": "Claude内部研究模型参与设计的蛋白，",
+          "start": 189.308,
+          "dur": 3.052
+        },
+        {
+          "text": "已有17个达到蝎毒结合标准。",
+          "start": 192.36,
+          "dur": 2.334
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据Anthropic研究页面，此次参与蛋白设计的是公司的内部Claude研究模型。研究目标涉及蝎子神经毒素，团队把模型参与设计的蛋白送去实验检测，检验它们能否与目标结合。",
+      "id": 17,
       "broll": "保留",
       "story": "s3",
-      "id": 17,
-      "tts_text": "据Anthropic研究页面，此次参与蛋白设计的是公司的内部Claude研究模型。研究目标涉及蝎子神经毒素，团队把模型参与设计的蛋白送去实验检测，检验它们能否与目标结合。"
+      "tts_text": "据Anthropic研究页面，此次参与蛋白设计的是公司的内部Claude研究模型。研究目标涉及蝎子神经毒素，团队把模型参与设计的蛋白送去实验检测，检验它们能否与目标结合。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "evidence": {
+        "quote": "Claude’s design campaign produced 17 protein binders that each bind to one of four scorpion neurotoxins that are known to be dangerous to humans.",
+        "score": 14.05,
+        "lines": [
+          {
+            "x": 784.0,
+            "y": 3020.7,
+            "width": 922.7,
+            "height": 32.0
+          },
+          {
+            "x": 784.0,
+            "y": 3055.4,
+            "width": 718.7,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 784.0,
+          "y": 3020.7,
+          "width": 922.7,
+          "height": 66.7
+        },
+        "image_w": 2560
+      },
+      "start": 194.694,
+      "dur": 13.631,
+      "cues": [
+        {
+          "text": "据Anthropic研究页面，",
+          "start": 194.694,
+          "dur": 1.79
+        },
+        {
+          "text": "此次参与蛋白设计的是公司的内部Claude研究模型。",
+          "start": 196.484,
+          "dur": 3.921
+        },
+        {
+          "text": "研究目标涉及蝎子神经毒素，",
+          "start": 200.405,
+          "dur": 2.34
+        },
+        {
+          "text": "团队把模型参与设计的蛋白送去实验检测，",
+          "start": 202.745,
+          "dur": 3.42
+        },
+        {
+          "text": "检验它们能否与目标结合。",
+          "start": 206.165,
+          "dur": 2.16
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "研究中共有211个蛋白设计经过实验检测。这个数字对应实际接受测试的设计数量，实验环节负责检验模型提出的结果，让蛋白能否结合毒素有了直接的检测依据。",
+      "id": 18,
       "broll": "保留",
       "story": "s3",
       "number": "211",
       "label": "经过实验检测的蛋白设计数量",
-      "id": 18,
-      "tts_text": "研究中共有211个蛋白设计经过实验检测。这个数字对应实际接受测试的设计数量，实验环节负责检验模型提出的结果，让蛋白能否结合毒素有了直接的检测依据。"
+      "tts_text": "研究中共有211个蛋白设计经过实验检测。这个数字对应实际接受测试的设计数量，实验环节负责检验模型提出的结果，让蛋白能否结合毒素有了直接的检测依据。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "start": 208.325,
+      "dur": 12.934,
+      "cues": [
+        {
+          "text": "研究中共有211个蛋白设计经过实验检测。",
+          "start": 208.325,
+          "dur": 3.577
+        },
+        {
+          "text": "这个数字对应实际接受测试的设计数量，",
+          "start": 211.902,
+          "dur": 3.178
+        },
+        {
+          "text": "实验环节负责检验模型提出的结果，",
+          "start": 215.08,
+          "dur": 2.825
+        },
+        {
+          "text": "让蛋白能否结合毒素有了直接的检测依据。",
+          "start": 217.905,
+          "dur": 3.354
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在模型工作的过程中，研究人员用4次追加提示进行引导。模型主要自主推进设计，但研究人员仍通过追加提示参与其中，这也是Anthropic披露的实验过程的一部分。",
+      "id": 19,
       "broll": "保留",
       "story": "s3",
-      "id": 19,
-      "tts_text": "在模型工作的过程中，研究人员用4次追加提示进行引导。模型主要自主推进设计，但研究人员仍通过追加提示参与其中，这也是Anthropic披露的实验过程的一部分。"
+      "tts_text": "在模型工作的过程中，研究人员用4次追加提示进行引导。模型主要自主推进设计，但研究人员仍通过追加提示参与其中，这也是Anthropic披露的实验过程的一部分。",
+      "image": "shot_19.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 221.259,
+      "dur": 12.822,
+      "cues": [
+        {
+          "text": "在模型工作的过程中，",
+          "start": 221.259,
+          "dur": 1.851
+        },
+        {
+          "text": "研究人员用4次追加提示进行引导。",
+          "start": 223.11,
+          "dur": 2.868
+        },
+        {
+          "text": "模型主要自主推进设计，",
+          "start": 225.978,
+          "dur": 1.876
+        },
+        {
+          "text": "但研究人员仍通过追加提示参与其中，",
+          "start": 227.854,
+          "dur": 2.9
+        },
+        {
+          "text": "这也是Anthropic披露的实验过程的一部分。",
+          "start": 230.755,
+          "dur": 3.326
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这段主要自主工作的过程持续了64小时。这个时间对应模型开展设计的阶段；前面提到的211个受测设计和17个达标结果，则来自随后对蛋白进行的实验检测。",
+      "id": 20,
       "broll": "保留",
       "story": "s3",
       "number": "64",
       "label": "模型主要自主工作的小时数",
-      "id": 20,
-      "tts_text": "这段主要自主工作的过程持续了64小时。这个时间对应模型开展设计的阶段；前面提到的211个受测设计和17个达标结果，则来自随后对蛋白进行的实验检测。"
+      "tts_text": "这段主要自主工作的过程持续了64小时。这个时间对应模型开展设计的阶段；前面提到的211个受测设计和17个达标结果，则来自随后对蛋白进行的实验检测。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 234.081,
+      "dur": 12.522,
+      "cues": [
+        {
+          "text": "这段主要自主工作的过程持续了64小时。",
+          "start": 234.081,
+          "dur": 3.235
+        },
+        {
+          "text": "这个时间对应模型开展设计的阶段；",
+          "start": 237.316,
+          "dur": 2.764
+        },
+        {
+          "text": "前面提到的211个受测设计和17个达标结果，",
+          "start": 240.081,
+          "dur": 3.583
+        },
+        {
+          "text": "则来自随后对蛋白进行的实验检测。",
+          "start": 243.664,
+          "dur": 2.939
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "实验目前验证的是结合能力，尚未确认这些蛋白能否在细胞环境中中和蝎毒。结合可以比作抓住目标，但抓住毒素与消除毒性仍是不同的验证任务，现有结果还不是抗毒血清。",
+      "id": 21,
       "broll": "概念画面",
       "visual_prompt": "黑底上两组白色分子形状缓慢靠拢并连接，局部淡蓝高光",
       "story": "s3",
-      "id": 21,
-      "tts_text": "实验目前验证的是结合能力，尚未确认这些蛋白能否在细胞环境中中和蝎毒。结合可以比作抓住目标，但抓住毒素与消除毒性仍是不同的验证任务，现有结果还不是抗毒血清。"
+      "tts_text": "实验目前验证的是结合能力，尚未确认这些蛋白能否在细胞环境中中和蝎毒。结合可以比作抓住目标，但抓住毒素与消除毒性仍是不同的验证任务，现有结果还不是抗毒血清。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "start": 246.602,
+      "dur": 13.882,
+      "cues": [
+        {
+          "text": "实验目前验证的是结合能力，",
+          "start": 246.602,
+          "dur": 2.292
+        },
+        {
+          "text": "尚未确认这些蛋白能否在细胞环境中中和蝎毒。",
+          "start": 248.894,
+          "dur": 3.702
+        },
+        {
+          "text": "结合可以比作抓住目标，",
+          "start": 252.597,
+          "dur": 2.018
+        },
+        {
+          "text": "但抓住毒素与消除毒性仍是不同的验证任务，",
+          "start": 254.615,
+          "dur": 3.668
+        },
+        {
+          "text": "现有结果还不是抗毒血清。",
+          "start": 258.283,
+          "dur": 2.201
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "团队接下来将公开全部受测设计及实验数据，范围包括送去测试的整批设计。后续研究还要面对细胞环境中的中和验证，当前公布的进展仍停留在蛋白与毒素的结合实验。",
+      "id": 22,
       "broll": "保留",
       "story": "s3",
       "quote": "团队将公开全部受测设计及实验数据。",
-      "id": 22,
-      "tts_text": "团队接下来将公开全部受测设计及实验数据，范围包括送去测试的整批设计。后续研究还要面对细胞环境中的中和验证，当前公布的进展仍停留在蛋白与毒素的结合实验。"
+      "tts_text": "团队接下来将公开全部受测设计及实验数据，范围包括送去测试的整批设计。后续研究还要面对细胞环境中的中和验证，当前公布的进展仍停留在蛋白与毒素的结合实验。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 260.484,
+      "dur": 13.409,
+      "cues": [
+        {
+          "text": "团队接下来将公开全部受测设计及实验数据，",
+          "start": 260.484,
+          "dur": 3.684
+        },
+        {
+          "text": "范围包括送去测试的整批设计。",
+          "start": 264.168,
+          "dur": 2.579
+        },
+        {
+          "text": "后续研究还要面对细胞环境中的中和验证，",
+          "start": 266.747,
+          "dur": 3.312
+        },
+        {
+          "text": "当前公布的进展仍停留在蛋白与毒素的结合实验。",
+          "start": 270.059,
+          "dur": 3.834
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，Wiz披露PHP核心漏洞PHP2Shell，PHP已在10月21日发布修复补丁。",
+      "id": 23,
       "broll": "保留",
       "story": "s4",
       "label": "PHP核心漏洞发布修复",
-      "id": 23,
-      "tts_text": "另外，Wiz披露P H P核心漏洞P H P2Shell，P H P已在10月21日发布修复补丁。"
+      "tts_text": "另外，Wiz披露P H P核心漏洞P H P2Shell，P H P已在10月21日发布修复补丁。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_24.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_23_overlay.png",
+      "start": 273.893,
+      "dur": 8.558,
+      "cues": [
+        {
+          "text": "另外，Wiz披露PHP核心漏洞PHP2Shell，",
+          "start": 274.694,
+          "dur": 4.242
+        },
+        {
+          "text": "PHP已在10月21日发布修复补丁。",
+          "start": 278.936,
+          "dur": 3.515
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据Wiz披露，PHP2Shell可能导致未认证远程代码执行。攻击者无需先通过身份认证，就可能触及执行代码的能力，风险入口位于PHP核心，涉及运行应用所依赖的底层软件。",
+      "id": 24,
       "broll": "保留",
       "story": "s4",
-      "id": 24,
-      "tts_text": "据Wiz披露，P H P2Shell可能导致未认证远程代码执行。攻击者无需先通过身份认证，就可能触及执行代码的能力，风险入口位于P H P核心，涉及运行应用所依赖的底层软件。"
+      "tts_text": "据Wiz披露，P H P2Shell可能导致未认证远程代码执行。攻击者无需先通过身份认证，就可能触及执行代码的能力，风险入口位于P H P核心，涉及运行应用所依赖的底层软件。",
+      "image": "shot_24.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "wiz.io",
+      "evidence": {
+        "quote": "On October 21, 2026, PHP released the patch fixing multiple memory-safety vulnerabilities in the core engine.",
+        "score": 14.46,
+        "lines": [
+          {
+            "x": 444.3,
+            "y": 2036.5,
+            "width": 1229.3,
+            "height": 36.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 444.3,
+          "y": 2036.5,
+          "width": 1229.3,
+          "height": 36.0
+        },
+        "image_w": 2560
+      },
+      "start": 282.451,
+      "dur": 15.268,
+      "cues": [
+        {
+          "text": "据Wiz披露，",
+          "start": 282.451,
+          "dur": 1.216
+        },
+        {
+          "text": "PHP2Shell可能导致未认证远程代码执行。",
+          "start": 283.667,
+          "dur": 4.092
+        },
+        {
+          "text": "攻击者无需先通过身份认证，",
+          "start": 287.758,
+          "dur": 2.514
+        },
+        {
+          "text": "就可能触及执行代码的能力，",
+          "start": 290.272,
+          "dur": 2.514
+        },
+        {
+          "text": "风险入口位于PHP核心，",
+          "start": 292.787,
+          "dur": 2.031
+        },
+        {
+          "text": "涉及运行应用所依赖的底层软件。",
+          "start": 294.818,
+          "dur": 2.901
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这批漏洞的通用漏洞评分系统（CVSS）最高评分为9.2。除远程代码执行外，Wiz还披露了内存泄露风险，软件运行时保存在内存中的信息，也可能因此被暴露。",
+      "id": 25,
       "broll": "保留",
       "story": "s4",
       "number": "9.2",
       "label": "漏洞最高CVSS评分",
-      "id": 25,
-      "tts_text": "这批漏洞的通用漏洞评分系统（C V S S）最高评分为9.2。除远程代码执行外，Wiz还披露了内存泄露风险，软件运行时保存在内存中的信息，也可能因此被暴露。"
+      "tts_text": "这批漏洞的通用漏洞评分系统（C V S S）最高评分为9.2。除远程代码执行外，Wiz还披露了内存泄露风险，软件运行时保存在内存中的信息，也可能因此被暴露。",
+      "image": "shot_24.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_25_overlay.png",
+      "start": 297.72,
+      "dur": 14.396,
+      "cues": [
+        {
+          "text": "这批漏洞的通用漏洞评分系统（CVSS）最高评分为9.2。",
+          "start": 297.72,
+          "dur": 5.661
+        },
+        {
+          "text": "除远程代码执行外，Wiz还披露了内存泄露风险，",
+          "start": 303.38,
+          "dur": 4.128
+        },
+        {
+          "text": "软件运行时保存在内存中的信息，",
+          "start": 307.508,
+          "dur": 2.88
+        },
+        {
+          "text": "也可能因此被暴露。",
+          "start": 310.388,
+          "dur": 1.728
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Wiz特别指出，漏洞利用不依赖应用代码缺陷。问题出在PHP核心，因此研究涉及的攻击入口，并不要求应用开发者先在自己的业务代码里写出一个可被利用的错误。",
+      "id": 26,
       "broll": "保留",
       "story": "s4",
-      "id": 26,
-      "tts_text": "Wiz特别指出，漏洞利用不依赖应用代码缺陷。问题出在P H P核心，因此研究涉及的攻击入口，并不要求应用开发者先在自己的业务代码里写出一个可被利用的错误。"
+      "tts_text": "Wiz特别指出，漏洞利用不依赖应用代码缺陷。问题出在P H P核心，因此研究涉及的攻击入口，并不要求应用开发者先在自己的业务代码里写出一个可被利用的错误。",
+      "image": "shot_26.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "wiz.io",
+      "evidence": {
+        "quote": "Every PHP version released in the last decade is affected by at least one of these vulnerabilities, going back to version 5.4.",
+        "score": 11.76,
+        "lines": [
+          {
+            "x": 444.3,
+            "y": 1945.8,
+            "width": 1312.0,
+            "height": 36.0
+          },
+          {
+            "x": 444.3,
+            "y": 1988.5,
+            "width": 52.0,
+            "height": 36.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 444.3,
+          "y": 1945.8,
+          "width": 1312.0,
+          "height": 78.7
+        },
+        "image_w": 2560
+      },
+      "start": 312.116,
+      "dur": 13.875,
+      "cues": [
+        {
+          "text": "Wiz特别指出，漏洞利用不依赖应用代码缺陷。",
+          "start": 312.116,
+          "dur": 4.002
+        },
+        {
+          "text": "问题出在PHP核心，因此研究涉及的攻击入口，",
+          "start": 316.119,
+          "dur": 3.93
+        },
+        {
+          "text": "并不要求应用开发者先在自己的业务代码里写出一",
+          "start": 320.049,
+          "dur": 4.217
+        },
+        {
+          "text": "个可被利用的错误。",
+          "start": 324.266,
+          "dur": 1.725
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "受影响版本可以追溯到PHP 5.4。这个版本信息把问题的影响范围延伸到较早的软件版本；此次披露针对的是核心漏洞，并非只与某一款应用的新功能有关。",
+      "id": 27,
       "broll": "保留",
       "story": "s4",
       "number": "5.4",
       "label": "受影响版本追溯起点",
-      "id": 27,
-      "tts_text": "受影响版本可以追溯到P H P 5.4。这个版本信息把问题的影响范围延伸到较早的软件版本；此次披露针对的是核心漏洞，并非只与某一款应用的新功能有关。"
+      "tts_text": "受影响版本可以追溯到P H P 5.4。这个版本信息把问题的影响范围延伸到较早的软件版本；此次披露针对的是核心漏洞，并非只与某一款应用的新功能有关。",
+      "image": "shot_24.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_27_overlay.png",
+      "start": 325.991,
+      "dur": 13.014,
+      "cues": [
+        {
+          "text": "受影响版本可以追溯到PHP 5.4。",
+          "start": 325.991,
+          "dur": 3.171
+        },
+        {
+          "text": "这个版本信息把问题的影响范围延伸到较早的软件版本；",
+          "start": 329.162,
+          "dur": 4.456
+        },
+        {
+          "text": "此次披露针对的是核心漏洞，",
+          "start": 333.618,
+          "dur": 2.415
+        },
+        {
+          "text": "并非只与某一款应用的新功能有关。",
+          "start": 336.033,
+          "dur": 2.972
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在研究过程中，前沿人工智能帮助研究人员在数小时内开发利用链，并适配多款应用。利用链像把几个攻击步骤接成一条路径，此次人工智能参与的是这条路径的开发与适配。",
+      "id": 28,
       "broll": "保留",
       "story": "s4",
-      "id": 28,
-      "tts_text": "在研究过程中，前沿人工智能帮助研究人员在数小时内开发利用链，并适配多款应用。利用链像把几个攻击步骤接成一条路径，此次人工智能参与的是这条路径的开发与适配。"
+      "tts_text": "在研究过程中，前沿人工智能帮助研究人员在数小时内开发利用链，并适配多款应用。利用链像把几个攻击步骤接成一条路径，此次人工智能参与的是这条路径的开发与适配。",
+      "image": "shot_28.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "wiz.io",
+      "start": 339.004,
+      "dur": 13.789,
+      "cues": [
+        {
+          "text": "在研究过程中，",
+          "start": 339.004,
+          "dur": 1.264
+        },
+        {
+          "text": "前沿人工智能帮助研究人员在数小时内开发利用链，",
+          "start": 340.268,
+          "dur": 4.155
+        },
+        {
+          "text": "并适配多款应用。",
+          "start": 344.423,
+          "dur": 1.445
+        },
+        {
+          "text": "利用链像把几个攻击步骤接成一条路径，",
+          "start": 345.868,
+          "dur": 3.196
+        },
+        {
+          "text": "此次人工智能参与的是这条路径的开发与适配。",
+          "start": 349.064,
+          "dur": 3.729
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "修复已于2026年10月21日发布，处置对象是PHP核心中的相关漏洞。对于这次披露，修补底层软件是对应的处理环节，仅修改应用代码无法覆盖研究指出的核心问题。",
+      "id": 29,
       "broll": "保留",
       "story": "s4",
       "quote": "PHP已于2026年10月21日发布修复补丁。",
-      "id": 29,
-      "tts_text": "修复已于2026年10月21日发布，处置对象是P H P核心中的相关漏洞。对于这次披露，修补底层软件是对应的处理环节，仅修改应用代码无法覆盖研究指出的核心问题。"
+      "tts_text": "修复已于2026年10月21日发布，处置对象是P H P核心中的相关漏洞。对于这次披露，修补底层软件是对应的处理环节，仅修改应用代码无法覆盖研究指出的核心问题。",
+      "image": "shot_24.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_29_overlay.png",
+      "start": 352.793,
+      "dur": 14.264,
+      "cues": [
+        {
+          "text": "修复已于2026年10月21日发布，",
+          "start": 352.793,
+          "dur": 2.906
+        },
+        {
+          "text": "处置对象是PHP核心中的相关漏洞。",
+          "start": 355.699,
+          "dur": 3.217
+        },
+        {
+          "text": "对于这次披露，修补底层软件是对应的处理环节，",
+          "start": 358.916,
+          "dur": 4.165
+        },
+        {
+          "text": "仅修改应用代码无法覆盖研究指出的核心问题。",
+          "start": 363.081,
+          "dur": 3.976
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Claude Code的Mods开放界面和行为定制，同时拥有用户级别的执行权限。",
+      "id": 30,
       "broll": "保留",
       "story": "s5",
       "label": "Claude扩展开放定制能力",
-      "id": 30,
-      "tts_text": "最后，Claude Code的Mods开放界面和行为定制，同时拥有用户级别的执行权限。"
+      "tts_text": "最后，Claude Code的Mods开放界面和行为定制，同时拥有用户级别的执行权限。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_31.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_30_overlay.png",
+      "start": 367.057,
+      "dur": 7.271,
+      "cues": [
+        {
+          "text": "最后，Claude Code的Mods开放界面和行为定制，",
+          "start": 367.858,
+          "dur": 3.882
+        },
+        {
+          "text": "同时拥有用户级别的执行权限。",
+          "start": 371.74,
+          "dur": 2.588
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据Claude Code官方文档，Mods允许通过JavaScript或TypeScript函数定制界面和行为。这类扩展包含可执行代码，开发者可以用函数改变产品表现，而不只是填写普通配置。",
+      "id": 31,
       "broll": "保留",
       "story": "s5",
-      "id": 31,
-      "tts_text": "据Claude Code官方文档，Mods允许通过JavaScript或TypeScript函数定制界面和行为。这类扩展包含可执行代码，开发者可以用函数改变产品表现，而不只是填写普通配置。"
+      "tts_text": "据Claude Code官方文档，Mods允许通过JavaScript或TypeScript函数定制界面和行为。这类扩展包含可执行代码，开发者可以用函数改变产品表现，而不只是填写普通配置。",
+      "image": "shot_31.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "code.claude.com",
+      "evidence": {
+        "quote": "Redraw Claude Code’s own interface: replace or restyle parts Claude Code draws itself, such as a tool call’s row, the spinner, or the dialog Claude asks questions in.",
+        "score": 9.01,
+        "lines": [
+          {
+            "x": 819.6,
+            "y": 1167.1,
+            "width": 926.7,
+            "height": 30.7
+          },
+          {
+            "x": 819.6,
+            "y": 1204.4,
+            "width": 694.7,
+            "height": 30.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 819.6,
+          "y": 1167.1,
+          "width": 926.7,
+          "height": 68.0
+        },
+        "image_w": 2560
+      },
+      "start": 374.328,
+      "dur": 13.515,
+      "cues": [
+        {
+          "text": "据Claude Code官方文档，",
+          "start": 374.328,
+          "dur": 1.888
+        },
+        {
+          "text": "Mods允许通过JavaScript或TypeScript函数定制界面和行为。",
+          "start": 376.216,
+          "dur": 4.635
+        },
+        {
+          "text": "这类扩展包含可执行代码，",
+          "start": 380.85,
+          "dur": 2.208
+        },
+        {
+          "text": "开发者可以用函数改变产品表现，",
+          "start": 383.058,
+          "dur": 2.76
+        },
+        {
+          "text": "而不只是填写普通配置。",
+          "start": 385.819,
+          "dur": 2.024
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Mods支持命令行界面（CLI）、桌面应用，以及Visual Studio Code（VS Code）扩展。同一套定制能力覆盖这些使用入口，官方文档把它们都列入了支持范围。",
+      "id": 32,
       "broll": "保留",
       "story": "s5",
       "quote": "支持 CLI、桌面应用及 VS Code 扩展。",
-      "id": 32,
-      "tts_text": "Mods支持命令行界面（C L I）、桌面应用，以及Visual Studio Code（V S Code）扩展。同一套定制能力覆盖这些使用入口，官方文档把它们都列入了支持范围。"
+      "tts_text": "Mods支持命令行界面（C L I）、桌面应用，以及Visual Studio Code（V S Code）扩展。同一套定制能力覆盖这些使用入口，官方文档把它们都列入了支持范围。",
+      "image": "shot_31.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_32_overlay.png",
+      "start": 387.844,
+      "dur": 11.841,
+      "cues": [
+        {
+          "text": "Mods支持命令行界面（CLI）、桌面应用，",
+          "start": 387.844,
+          "dur": 3.163
+        },
+        {
+          "text": "以及Visual Studio Code（VS Code）扩展。",
+          "start": 391.007,
+          "dur": 3.077
+        },
+        {
+          "text": "同一套定制能力覆盖这些使用入口，",
+          "start": 394.084,
+          "dur": 2.8
+        },
+        {
+          "text": "官方文档把它们都列入了支持范围。",
+          "start": 396.885,
+          "dur": 2.8
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "与在外部运行的设置钩子不同，Mod直接在Claude Code内部运行，并且能够重绘界面。扩展代码因此进入应用内部，可以参与改变界面的呈现，而不只是从外部接收事件。",
+      "id": 33,
       "broll": "保留",
       "story": "s5",
-      "id": 33,
-      "tts_text": "与在外部运行的设置钩子不同，Mod直接在Claude Code内部运行，并且能够重绘界面。扩展代码因此进入应用内部，可以参与改变界面的呈现，而不只是从外部接收事件。"
+      "tts_text": "与在外部运行的设置钩子不同，Mod直接在Claude Code内部运行，并且能够重绘界面。扩展代码因此进入应用内部，可以参与改变界面的呈现，而不只是从外部接收事件。",
+      "image": "shot_33.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "code.claude.com",
+      "start": 399.685,
+      "dur": 13.628,
+      "cues": [
+        {
+          "text": "与在外部运行的设置钩子不同，",
+          "start": 399.685,
+          "dur": 2.606
+        },
+        {
+          "text": "Mod直接在Claude Code内部运行，",
+          "start": 402.291,
+          "dur": 2.699
+        },
+        {
+          "text": "并且能够重绘界面。",
+          "start": 404.99,
+          "dur": 1.675
+        },
+        {
+          "text": "扩展代码因此进入应用内部，",
+          "start": 406.666,
+          "dur": 2.335
+        },
+        {
+          "text": "可以参与改变界面的呈现，",
+          "start": 409.001,
+          "dur": 2.156
+        },
+        {
+          "text": "而不只是从外部接收事件。",
+          "start": 411.157,
+          "dur": 2.156
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "除了界面变化，Mod还可以拦截或改写工具调用。工具调用相当于模型向外发出的操作指令，扩展能够在这个环节介入，改变原本准备交给工具执行的内容。",
+      "id": 34,
       "broll": "概念画面",
       "visual_prompt": "黑底上白色光线经过悬浮方框后转向，节点泛出少量银色光",
       "story": "s5",
       "quote": "可重绘界面、拦截或改写工具调用。",
-      "id": 34,
-      "tts_text": "除了界面变化，Mod还可以拦截或改写工具调用。工具调用相当于模型向外发出的操作指令，扩展能够在这个环节介入，改变原本准备交给工具执行的内容。"
+      "tts_text": "除了界面变化，Mod还可以拦截或改写工具调用。工具调用相当于模型向外发出的操作指令，扩展能够在这个环节介入，改变原本准备交给工具执行的内容。",
+      "image": "shot_31.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_34_overlay.png",
+      "start": 413.312,
+      "dur": 12.777,
+      "cues": [
+        {
+          "text": "除了界面变化，Mod还可以拦截或改写工具调用。",
+          "start": 413.312,
+          "dur": 4.375
+        },
+        {
+          "text": "工具调用相当于模型向外发出的操作指令，",
+          "start": 417.687,
+          "dur": 3.397
+        },
+        {
+          "text": "扩展能够在这个环节介入，",
+          "start": 421.084,
+          "dur": 2.145
+        },
+        {
+          "text": "改变原本准备交给工具执行的内容。",
+          "start": 423.229,
+          "dur": 2.86
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "权限方面，Mod不受沙箱隔离，能够以用户权限读写文件，还能读取密钥和会话。沙箱像程序周围的隔离围栏，而官方说明中的这类扩展没有被限制在这样的独立区域内。",
+      "id": 35,
       "broll": "保留",
       "story": "s5",
-      "id": 35,
-      "tts_text": "权限方面，Mod不受沙箱隔离，能够以用户权限读写文件，还能读取密钥和会话。沙箱像程序周围的隔离围栏，而官方说明中的这类扩展没有被限制在这样的独立区域内。"
+      "tts_text": "权限方面，Mod不受沙箱隔离，能够以用户权限读写文件，还能读取密钥和会话。沙箱像程序周围的隔离围栏，而官方说明中的这类扩展没有被限制在这样的独立区域内。",
+      "image": "shot_35.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "code.claude.com",
+      "start": 426.089,
+      "dur": 14.03,
+      "cues": [
+        {
+          "text": "权限方面，Mod不受沙箱隔离，",
+          "start": 426.089,
+          "dur": 2.655
+        },
+        {
+          "text": "能够以用户权限读写文件，还能读取密钥和会话。",
+          "start": 428.744,
+          "dur": 4.327
+        },
+        {
+          "text": "沙箱像程序周围的隔离围栏，",
+          "start": 433.072,
+          "dur": 2.349
+        },
+        {
+          "text": "而官方说明中的这类扩展没有被限制在这样的独立区域内。",
+          "start": 435.421,
+          "dur": 4.698
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Mod也能调用模型并消耗用量，权限影响因此还包括模型调用资源。对于这类扩展，其代码需要按可执行程序审查；审查范围涉及文件、密钥、会话以及它能够发起的模型调用。",
+      "id": 36,
       "broll": "保留",
       "story": "s5",
       "quote": "还能调用模型消耗用量。",
-      "id": 36,
-      "tts_text": "Mod也能调用模型并消耗用量，权限影响因此还包括模型调用资源。对于这类扩展，其代码需要按可执行程序审查；审查范围涉及文件、密钥、会话以及它能够发起的模型调用。"
+      "tts_text": "Mod也能调用模型并消耗用量，权限影响因此还包括模型调用资源。对于这类扩展，其代码需要按可执行程序审查；审查范围涉及文件、密钥、会话以及它能够发起的模型调用。",
+      "image": "shot_31.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_36_overlay.png",
+      "start": 440.119,
+      "dur": 15.387,
+      "cues": [
+        {
+          "text": "Mod也能调用模型并消耗用量，",
+          "start": 440.119,
+          "dur": 2.716
+        },
+        {
+          "text": "权限影响因此还包括模型调用资源。",
+          "start": 442.835,
+          "dur": 3.219
+        },
+        {
+          "text": "对于这类扩展，其代码需要按可执行程序审查；",
+          "start": 446.053,
+          "dur": 4.254
+        },
+        {
+          "text": "审查范围涉及文件、密钥、",
+          "start": 450.307,
+          "dur": 2.311
+        },
+        {
+          "text": "会话以及它能够发起的模型调用。",
+          "start": 452.618,
+          "dur": 2.888
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来跟进Claude蛋白设计的全部受测数据公开情况，以及是否开展细胞环境中的蝎毒中和验证。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 37,
-      "tts_text": "接下来跟进Claude蛋白设计的全部受测数据公开情况，以及是否开展细胞环境中的蝎毒中和验证。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来跟进Claude蛋白设计的全部受测数据公开情况，以及是否开展细胞环境中的蝎毒中和验证。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_37.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 455.505,
+      "dur": 13.935,
+      "cues": [
+        {
+          "text": "接下来跟进Claude蛋白设计的全部受测数据公开情况，",
+          "start": 455.505,
+          "dur": 4.981
+        },
+        {
+          "text": "以及是否开展细胞环境中的蝎毒中和验证。",
+          "start": 460.486,
+          "dur": 3.944
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 464.43,
+          "dur": 2.209
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 466.641,
+          "dur": 2.799
+        }
+      ]
     }
   ],
-  "narration_chars": 2178,
+  "narration_chars": 2172,
   "warnings": [
+    "开场里预告其余几件 / 报件数的句子已删掉：另外还有4件。",
     "缩写 KV（第 6 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
     "缩写 RTX（第 11 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
     "缩写 DGX（第 11 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
@@ -445,8 +1795,21 @@
     "同一个词反复出现（上限 5 次）：「公布」×9、「任务」×8、「此次」×9、「披露」×6、「网络」×6、「站点」×8、「运行」×10；换个说法，或把纯评论的镜头删掉",
     "chapter 镜头旁白 27 字，建议 30~90",
     "chapter 镜头旁白 24 字，建议 30~90",
-    "chapter 镜头旁白 28 字，建议 30~90",
-    "旁白总量 2178 字，目标 2300~2900"
+    "chapter 镜头旁白 28 字，建议 30~90"
   ],
-  "generated_at": "2026-10-21T16:36:40+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-10-21T16:36:40+00:00",
+  "cover_image": "intro.png",
+  "captured_at": "2026-10-21T18:19:43+00:00",
+  "shots_dir": "output/video/2026-10-21",
+  "audio": {
+    "file": "output/video/2026-10-21/narration.mp3",
+    "duration_sec": 469.44,
+    "provider": "doubao_podcast",
+    "voice": "zh_male_dayixiansheng_v2_saturn_bigtts",
+    "units": 75,
+    "voice_fixed": [],
+    "synthesized_at": "2026-10-21T18:22:35+00:00"
+  }
 }
