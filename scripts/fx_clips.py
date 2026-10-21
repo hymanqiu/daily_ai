@@ -7,7 +7,7 @@
 整页 → 推近到原句 → 逐行划亮 → 其余淡化（video_fx/ 的 ScreenshotEvidence 组合）。
 
   产物     画面目录里的 fx_NN.mp4（NN = 镜头号）：成片画幅（scripts/video_frame.py，2560×1440）、30fps、H.264、tv 色域 yuv420p、无音轨、**不带淡入淡出**
-           （全自动成片在拼接前自己加；草稿里由作者决定），帧数 = ceil(段长 × 30)，不短于这一段。
+           （全自动成片在拼接前自己加；草稿里由作者决定），帧数 = 这一段的整帧数 + 1（fx_dur），不短于这一段。
            旁边的 fx_NN.json = {key, frames, dur_sec}：key 是「截图内容 + 原句坐标 + 段长」的指纹，
            输入没变就直接复用，变了（重抓截图 / 改旁白导致时间轴变）才重渲。
   何时渲   第三步配音之后（要知道每段多长）：CI 出素材包时跑一次，片段随素材包下载；本机装草稿 / 合成时缺了或过期了，
@@ -90,14 +90,24 @@ def plan(sl, segs):
             if g["id"] in evid and g.get("beat") == 0 and g.get("image_kind") == "page" and g.get("image")]
 
 
-def fx_props(seg, ev):
-    """一段画面 → ScreenshotEvidence 的 props。不带淡入淡出（成片拼接时再加）；来源角标交给字幕 / 草稿，不重复画。"""
+def fx_dur(seg):
+    """片段时长：按这一段在成片里的**绝对起止帧**算（与 build_news_video.snap_to_frames 同一取整），再多垫一帧。
+    这样调用方传原始时间轴（CI 的 fx_clips.py、剪映草稿）还是整帧对齐过的（build_news_video.build，竖屏的干净横屏）
+    算出来都一样——指纹对得上、CI 渲的片段本机直接复用；多一帧保证片段不短于任何一种时间轴下的这一段。"""
+    start, dur = float(seg.get("start") or 0), float(seg["dur"])
+    n = max(int(round((start + dur) * FPS)) - int(round(start * FPS)), 1)
+    return round((n + 1) / FPS, 3)
+
+
+def fx_props(seg, ev, dur_sec=None):
+    """一段画面 → ScreenshotEvidence 的 props。不带淡入淡出（成片拼接时再加）；来源角标交给字幕 / 草稿，不重复画。
+    dur_sec：只给旧指纹用（见 legacy_key）；平时按 fx_dur。"""
     return {"evidence": {"image": os.path.basename(seg["image"]), "width": int(ev.get("image_w") or W), "height": int(seg.get("image_h") or H),
                          "url": f"https://{seg.get('host') or ''}", "quote": ev["quote"],
                          "rect": ev["rect"], "lines": ev["lines"],
                          "theme": "dark" if ev.get("theme") == "dark" else "light"},
             "width": W, "height": H,
-            "durSec": round(float(seg["dur"]), 3), "fadeIn": False, "fadeOut": False, "showSource": False}
+            "durSec": fx_dur(seg) if dur_sec is None else dur_sec, "fadeIn": False, "fadeOut": False, "showSource": False}
 
 
 def _sha1_file(path):
@@ -108,19 +118,33 @@ def _sha1_file(path):
     return h.hexdigest()
 
 
-def clip_key(seg, ev, shots_dir):
+def clip_key(seg, ev, shots_dir, _props=None):
     """指纹 = 截图内容 + props（原句坐标 / 段长 / 黑白底）+ 组件源码。任何一项变了都要重渲。"""
     h = hashlib.sha1()
     h.update(_sha1_file(os.path.join(shots_dir, os.path.basename(seg["image"]))).encode())
-    h.update(json.dumps(fx_props(seg, ev), sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    h.update(json.dumps(_props or fx_props(seg, ev), sort_keys=True, ensure_ascii=False).encode("utf-8"))
     src = os.path.join(FX_DIR, "src", "ScreenshotEvidence.tsx")
     if os.path.isfile(src):
         h.update(_sha1_file(src).encode())
     return h.hexdigest()
 
 
-def cached(shots_dir, shot_id, key):
-    """fx_NN.mp4 在、且 fx_NN.json 的 key 对得上 → 返回 {file, frames, dur_sec}；否则 None。"""
+def _frames_needed(dur_sec):
+    """这一段至少要几帧。容差比 frames_for 宽：整帧对齐过的段长只留 6 位小数（149 帧 = 4.966667 秒，×30 = 149.00001）。"""
+    return max(1, math.ceil(float(dur_sec) * FPS - 1e-3))
+
+
+def legacy_key(seg, ev, shots_dir):
+    """2026-10-22 之前的指纹：durSec 直接取调用方给的段长（CI 是原始时间轴，build 是整帧对齐过的），两边永远对不上。
+    snap_to_frames 留下的 dur_src 就是原始段长 → 本机还能认出素材包里 CI 按旧算法渲的片段。素材包只留 3 天，过几天可删。"""
+    dur = seg.get("dur_src", seg["dur"])
+    return clip_key(seg, ev, shots_dir, _props=fx_props(seg, ev, dur_sec=round(float(dur), 3)))
+
+
+def cached(shots_dir, shot_id, key, min_frames=1):
+    """fx_NN.mp4 在、且 fx_NN.json 的 key 对得上、帧数够长 → 返回 {file, frames, dur_sec}；否则 None。
+    key 可以是一组（新旧指纹都认）。"""
+    keys = key if isinstance(key, (list, tuple, set)) else (key,)
     mp4 = os.path.join(shots_dir, clip_name(shot_id))
     meta = os.path.splitext(mp4)[0] + ".json"
     try:
@@ -128,7 +152,8 @@ def cached(shots_dir, shot_id, key):
             m = json.load(f)
     except (OSError, ValueError):
         return None
-    if not os.path.isfile(mp4) or os.path.getsize(mp4) == 0 or m.get("key") != key or not isinstance(m.get("frames"), int):
+    if (not os.path.isfile(mp4) or os.path.getsize(mp4) == 0 or m.get("key") not in keys
+            or not isinstance(m.get("frames"), int) or m["frames"] < min_frames):
         return None
     return {"file": clip_name(shot_id), "frames": m["frames"], "dur_sec": m["frames"] / FPS}
 
@@ -194,7 +219,7 @@ def ensure_clips(sl, segs, shots_dir, render=True, renderer=None, log=print):
         except OSError:
             log(f"  [{g['id']:02d}] 原文划亮：截图文件不在，跳过")
             continue
-        hit = cached(shots_dir, g["id"], key)
+        hit = cached(shots_dir, g["id"], (key, legacy_key(g, ev, shots_dir)), min_frames=_frames_needed(g["dur"]))
         if hit:
             ready[g["id"]] = hit
         else:
@@ -213,7 +238,7 @@ def ensure_clips(sl, segs, shots_dir, render=True, renderer=None, log=print):
             try:
                 renderer.render(g, ev, part)
                 os.replace(part, out)
-                frames = frames_for(g["dur"])
+                frames = frames_for(fx_dur(g))
                 with open(os.path.splitext(out)[0] + ".json", "w", encoding="utf-8") as f:
                     json.dump({"key": key, "frames": frames, "dur_sec": round(frames / FPS, 3)}, f)
                 ready[g["id"]] = {"file": clip_name(g["id"]), "frames": frames, "dur_sec": frames / FPS}

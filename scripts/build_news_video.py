@@ -156,13 +156,14 @@ def plate_chain(win, src="[0:v]"):
 
 def snap_to_frames(segs, fps=FPS):
     """把每段的起止时间对齐到整帧：ffmpeg 的输出 -t 只保留「结束时刻 ≤ t」的帧，段长不是整帧数时每段少掉零点几帧，
-    128 段累计能比音轨短 2 秒（10-16 样片实测每段少 0.2~0.9 帧）。按绝对时间的帧号取整，相邻段首尾相接、总帧数 = round(总时长 × fps)。"""
+    128 段累计能比音轨短 2 秒（10-16 样片实测每段少 0.2~0.9 帧）。按绝对时间的帧号取整，相邻段首尾相接、总帧数 = round(总时长 × fps)。
+    dur_src 留着原始段长：只给 fx_clips.legacy_key 认旧素材包用。"""
     out = []
     for g in segs:
         f0 = int(round(float(g["start"]) * fps))
         f1 = int(round((float(g["start"]) + float(g["dur"])) * fps))
         n = max(f1 - f0, 1)
-        out.append(dict(g, start=round(f0 / fps, 6), dur=round(n / fps, 6)))
+        out.append(dict(g, start=round(f0 / fps, 6), dur=round(n / fps, 6), dur_src=g.get("dur_src", g["dur"])))
     return out
 
 

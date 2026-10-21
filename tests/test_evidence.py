@@ -177,7 +177,7 @@ seg = dict(pl[0][0])
 p = FX.fx_props(seg, dict(EVD, theme="dark"))
 check("props：图、尺寸、坐标、时长、主题、画幅", p["evidence"]["image"] == "shot_01.png" and p["evidence"]["width"] == FX.W
       and (p["width"], p["height"]) == (FX.W, FX.H) and FX.fx_props(seg, dict(EVD, image_w=1920))["evidence"]["width"] == 1920
-      and p["evidence"]["height"] == 3240 and p["evidence"]["lines"] == EVD["lines"] and p["durSec"] == round(seg["dur"], 3)
+      and p["evidence"]["height"] == 3240 and p["evidence"]["lines"] == EVD["lines"] and p["durSec"] == FX.fx_dur(seg)
       and p["evidence"]["theme"] == "dark")
 check("片段不带淡入淡出、不画来源角标", p["fadeIn"] is False and p["fadeOut"] is False and p["showSource"] is False)
 check("主题只认 dark，其余一律 light", FX.fx_props(seg, dict(EVD, theme="weird"))["evidence"]["theme"] == "light")
@@ -206,7 +206,7 @@ r1 = FakeRenderer()
 ready = FX.ensure_clips(VSL, segs_of(VSL, D5), D5, renderer=r1, log=lambda m: None)
 check("缺片段 → 渲染第 1 镜第一段", r1.rendered and r1.rendered[0][:2] == (1, 0) and list(ready) == [1], r1.rendered)
 check("产物 fx_01.mp4 + fx_01.json（key / 帧数）", os.path.isfile(os.path.join(D5, "fx_01.mp4"))
-      and json.load(open(os.path.join(D5, "fx_01.json")))["frames"] == ready[1]["frames"] == FX.frames_for(SEGS[0]["dur"]))
+      and json.load(open(os.path.join(D5, "fx_01.json")))["frames"] == ready[1]["frames"] == FX.frames_for(FX.fx_dur(SEGS[0])))
 check("不留半截临时文件", not any(n.endswith(".part.mp4") for n in os.listdir(D5)))
 check("注入的渲染器不由 ensure_clips 清理（调用方的）", r1.cleaned is False)
 r2 = FakeRenderer()
@@ -228,6 +228,32 @@ off = FX.ensure_clips(VSL, segs_of(VSL, D5), D5, renderer=FakeRenderer(), log=la
 avail = FX.fx_available()
 os.environ.pop("VIDEO_FX")
 check("VIDEO_FX=0 → 整个关掉（已有片段也不用）", off == {} and avail is False)
+# 回归（2026-10-21）：CI 的 fx_clips.py 按原始时间轴算指纹，build（竖屏的干净横屏 / 日播合成）按整帧对齐过的算
+# → 素材包里 9 镜全被判过期，本机竖屏全回退成截图、CI 合成时又重渲一遍。
+D7 = tempfile.mkdtemp(prefix="daily_ai_fx7_")
+for n in ("shot_01.png", "shot_02.png"):
+    open(os.path.join(D7, n), "wb").write(b"png")
+sl_o = copy.deepcopy(VSL); sl_o["shots"][1]["start"] = 12.137; sl_o["shots"][0]["dur"] = 12.137   # 段长不是整帧
+raw = segs_of(sl_o, D7); snapped = V.snap_to_frames(raw)
+check("测试前提：两种时间轴段长确实不同", raw[0]["dur"] != snapped[0]["dur"], (raw[0]["dur"], snapped[0]["dur"]))
+check("原始 / 整帧对齐的时间轴 → 同一个指纹", FX.clip_key(raw[0], EVD, D7) == FX.clip_key(snapped[0], EVD, D7))
+check("片段帧数不短于任何一种时间轴下的这一段",
+      FX.frames_for(FX.fx_dur(raw[0])) >= max(FX.frames_for(raw[0]["dur"]), FX.frames_for(snapped[0]["dur"])))
+rc = FakeRenderer()
+FX.ensure_clips(sl_o, raw, D7, renderer=rc, log=lambda m: None)                    # CI：fx_clips.py 用原始时间轴
+rb = FakeRenderer()
+hit = FX.ensure_clips(sl_o, snapped, D7, renderer=rb, log=lambda m: None)          # 本机 build：整帧对齐
+check("CI 渲的片段 → build 直接复用、不重渲", len(rc.rendered) == 1 and rb.rendered == [] and list(hit) == [1], rb.rendered)
+# 旧素材包（指纹按原始段长算的）：build 靠 snap_to_frames 留下的 dur_src 还认得
+k_old = FX.legacy_key(raw[0], EVD, D7)
+json.dump({"key": k_old, "frames": FX.frames_for(raw[0]["dur"]), "dur_sec": 0}, open(os.path.join(D7, "fx_01.json"), "w"))
+rl = FakeRenderer()
+check("旧算法指纹的片段（CI 已上传的素材包）→ build 也复用",
+      list(FX.ensure_clips(sl_o, snapped, D7, renderer=rl, log=lambda m: None)) == [1] and rl.rendered == [])
+check("旧片段比这一段短 → 不复用（拼进去会短帧）",
+      FX.cached(D7, 1, k_old, min_frames=FX.frames_for(raw[0]["dur"]) + 1) is None)
+check("整帧段长的浮点误差不算短（4.966667 秒 = 149 帧）", FX._frames_needed(round(149 / 30, 6)) == 149)
+
 check("没有 evidence → 什么都不做", FX.ensure_clips({"shots": []}, [], D5, renderer=FakeRenderer()) == {})
 
 print("6. FxRenderer 命令")
