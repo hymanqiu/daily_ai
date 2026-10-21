@@ -19,7 +19,8 @@
   1. 干净横屏：build_news_video.build(burn=False) 用素材包重渲一遍不烧字幕的横屏（缓存在 vertical/clean.mp4，
      分镜表 / 素材没变就复用；横屏成片本身不动，分镜表也不回写）。
   2. 竖屏合成：黑底 + 横屏缩放居中 + ASS（标题 / 字幕 / 角标，中文按字数手动折行，libass 不会给中文断行）。
-  --story s2 只出这一件事那几镜（从它的章节镜到最后一镜；旁白开头的「接下来」照旧在）。
+  --story s2 只出这一件事那几镜（从它的章节镜到最后一镜）。单件是独立的一条视频，开头的串场话（「接下来，」「另外，」
+  「再来看 vLLM。」）从配音原轨的停顿处切掉、字幕同步删字；找不到可靠的停顿就保留（日志里有 ⚠️）。
 
 依赖：素材包（编辑台「下载素材包」，或 gh run download -n news-pack-<date>）落在 output/video/<date>/；
      ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
@@ -37,6 +38,8 @@ import copy
 import json
 import hashlib
 import argparse
+import shutil
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -177,6 +180,93 @@ def story_range(sl, wins, sid):
     return ws[0]["start"], ws[-1]["start"] + ws[-1]["dur"]
 
 
+# 单件竖屏是独立的一条视频：开头的「接下来，」「另外，」「再来看 vLLM。」这类串场话要去掉。
+# 旁白不重配，只能从音频上切：逗号型在转折词后的停顿处下刀、字幕同步删字；「看 X。」型整句拿掉（顶部大标题已经写了是哪件事）。
+# 停顿用 silencedetect 在配音原轨（narration.mp3，成片音轨混了背景音乐、停顿被垫上了）里找；找不到可靠的停顿就不切，宁可留着也不切掉半个字。
+TRANSITION_RE = re.compile(r"^(首先|其次|接下来|接着|紧接着|然后|另外|此外|同时|与此同时|还有|再来看|再看|最后|最后看|来看|先看|首先看)")
+_SENT_END = "。！？!?"
+
+
+def first_sentence(shot):
+    """镜头的第一句：从头连续的 cue，直到某个 cue 以句末标点结尾。返回 cue 列表。"""
+    out = []
+    for c in shot.get("cues") or []:
+        out.append(c)
+        if c["text"].rstrip()[-1:] in _SENT_END:
+            break
+    return out
+
+
+def find_pauses(audio, t0, t1, runner=subprocess.run):
+    """[t0, t1] 里的停顿（-35 dB 以下、≥ 0.08 秒），返回 [(start, end)]（绝对时间）。没有 ffmpeg / 失败 → []。"""
+    if not shutil.which("ffmpeg"):
+        return []
+    t0 = max(t0, 0.0)
+    try:
+        r = runner(["ffmpeg", "-hide_banner", "-nostats", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", audio,
+                    "-af", "silencedetect=n=-35dB:d=0.08", "-f", "null", "-"], capture_output=True, text=True, timeout=60)
+    except Exception:
+        return []
+    out = []
+    for e, d in re.findall(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", r.stderr or ""):
+        e, d = float(e) + t0, float(d)
+        out.append((e - d, e))
+    return out
+
+
+def plan_trim(shot, pauses_of):
+    """算出这件事开头要切掉多少：返回 (切点 cut（旁白时间）, 新的 cue 列表, 说明)；不切返回 None。
+    pauses_of(t0, t1) → 这段里的停顿。"""
+    sent = first_sentence(shot)
+    if not sent:
+        return None
+    text = "".join(c["text"] for c in sent)
+    m = TRANSITION_RE.match(text)
+    if not m:
+        return None
+    s0, s1 = sent[0]["start"], sent[-1]["start"] + sent[-1]["dur"]
+    rest = text[m.end():]
+    cues = shot["cues"]
+    ps = pauses_of(s0 - 0.4, s1 + 0.8)
+    onset = s0
+    if ps and ps[0][0] <= s0 - 0.35:                 # 窗口开头那段静音的结尾 = 真正开口的时刻（cue 时间是估的，常差零点几秒）
+        onset = ps[0][1]
+        ps = ps[1:]
+    if rest[:1] in "，,":                              # 「接下来，DeepSeek…」：在逗号的停顿处切
+        n = len(text)
+        want = onset + (m.end() + 1) / n * (s1 - onset)
+        cands = [p for p in ps if p[0] >= onset + 0.2 and abs((p[0] + p[1]) / 2 - want) <= 0.45]
+        if not cands:
+            return None
+        p = min(cands, key=lambda p: abs((p[0] + p[1]) / 2 - want))
+        cut = p[1] - 0.04
+        drop = len(m.group(0)) + 1
+        new, left = [], drop
+        for c in cues:
+            c = dict(c)
+            if left > 0:
+                k = min(left, len(c["text"]))
+                c["text"], left = c["text"][k:], left - k
+                if not c["text"].strip():
+                    continue
+                c["dur"] = max(c["start"] + c["dur"] - cut, 0.3)
+                c["start"] = cut
+            new.append(c)
+        return cut, new, f"去掉「{m.group(0)}，」"
+    if re.match(r"^[^，,。！？!?]{1,24}[。！？!?]$", rest):    # 「再来看vLLM。」：整句拿掉
+        cands = [p for p in ps if p[1] - p[0] >= 0.15 and abs(p[0] - s1) <= 0.5]
+        if not cands:
+            return None
+        p = min(cands, key=lambda p: abs(p[0] - s1))
+        cut = p[1] - 0.04
+        new = [dict(c) for c in cues[len(sent):]]
+        if new and new[0]["start"] < cut:
+            new[0]["dur"] = max(new[0]["start"] + new[0]["dur"] - cut, 0.3)
+            new[0]["start"] = cut
+        return cut, new, f"去掉整句「{text}」"
+    return None
+
+
 # ─────────────────────────────────────────────────────────
 # 渲染
 # ─────────────────────────────────────────────────────────
@@ -232,7 +322,16 @@ def compose(clean_mp4, ass_name, out_name, cwd, t0=0.0, dur=None, runner=V.run_f
     runner(args, cwd)
 
 
-def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpeg):
+def narration_path(sl, shots_dir):
+    """配音原轨：分镜表 audio.file → 素材包里的 narration.mp3；都没有返回 None（不切串场话）。"""
+    f = (sl.get("audio") or {}).get("file")
+    for p in ([f if os.path.isabs(f) else os.path.join(ROOT, f)] if f else []) + [os.path.join(shots_dir, "narration.mp3")]:
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpeg, trim=True):
     """出竖屏。stories：None = 整期，其余是 story id。返回输出的 mp4 路径列表。"""
     os.makedirs(out_dir, exist_ok=True)
     clean = ensure_clean(sl, shots_dir, out_dir, log=log, runner=runner)
@@ -241,11 +340,20 @@ def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpe
         s2["intro_image"] = None                       # 与 build_news_video 一致：片头图不在就没有片头
     wins, intro = V.shot_windows(s2)
     slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    narr = narration_path(sl, shots_dir)
     outs = []
     for sid in stories:
         if sid:
             t0, t1 = story_range(s2, wins, sid)
             name = f"{slug}_{sid}_vertical"
+            first = next(s for s in s2["shots"] if s.get("story") == sid and s.get("start") is not None)
+            plan = plan_trim(first, lambda a, b: find_pauses(narr, a, b)) if narr and trim else None
+            if plan:
+                cut, first["cues"], what = plan
+                t0 = max(t0, intro + cut)
+                log(f"  {sid}：{what}")
+            elif narr and trim and TRANSITION_RE.match("".join(c["text"] for c in first_sentence(first))):
+                log(f"  ⚠️ {sid}：开头有串场话，但没找到可靠的停顿，保留原样")
         else:
             t0, t1, name = 0.0, None, f"{slug}_vertical"
         ass = f"{name}.ass"

@@ -104,5 +104,22 @@ VV.build(sl2, TMP, OUT, stories=("s1",), runner=fake_runner, log=logs.append)
 check("分镜表改了 → 重渲干净横屏", len(calls) > n + 2)
 check("横屏分镜表不被回写 video 字段", "video" not in SL)
 
+# ── 单件开头的串场话 ──
+_comma = {"cues": [{"text": "接下来，DeepSeek开源推理框架DeepInfer，", "start": 10.0, "dur": 3.2},
+                   {"text": "此次开放的是离线推理能力。", "start": 13.2, "dur": 2.1}]}
+_p = VV.plan_trim(_comma, lambda a, b: [(9.6, 10.1), (10.5, 10.72), (11.3, 11.42)])
+check("逗号型：在「接下来，」后的停顿处切，字幕删掉这几个字", _p and abs(_p[0] - 10.68) < 1e-6
+      and _p[1][0]["text"] == "DeepSeek开源推理框架DeepInfer，" and _p[1][0]["start"] == _p[0] and len(_p[1]) == 2, _p)
+check("逗号型：转折词附近没有停顿 → 不切", VV.plan_trim(_comma, lambda a, b: [(9.6, 10.1), (12.5, 12.7)]) is None)
+_own = {"cues": [{"text": "另外，", "start": 5.0, "dur": 0.5}, {"text": "Google开源Harness，", "start": 5.5, "dur": 2.0}]}
+_p = VV.plan_trim(_own, lambda a, b: [(4.6, 5.1), (5.55, 5.7)])
+check("转折词单独一个 cue：整个 cue 去掉", _p and _p[1][0]["text"] == "Google开源Harness，" and len(_p[1]) == 1, _p)
+_sent = {"cues": [{"text": "再来看vLLM。", "start": 20.0, "dur": 1.9}, {"text": "这个推理框架发布v0.32.0，", "start": 21.9, "dur": 2.7}]}
+_p = VV.plan_trim(_sent, lambda a, b: [(19.6, 20.4), (21.8, 22.2)])
+check("「再来看X。」型：整句拿掉，从下一句开始", _p and abs(_p[0] - 22.16) < 1e-6 and [c["text"] for c in _p[1]] == ["这个推理框架发布v0.32.0，"]
+      and _p[1][0]["start"] == _p[0], _p)
+check("开头不是串场话 → 不切", VV.plan_trim({"cues": [{"text": "OpenAI发布GPT-7。", "start": 1.0, "dur": 2.0}]}, lambda a, b: []) is None)
+check("没有配音原轨（找不到停顿）→ 不切", VV.plan_trim(_comma, lambda a, b: []) is None)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
