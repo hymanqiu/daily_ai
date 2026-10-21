@@ -76,6 +76,9 @@ TOTAL_MIN, TOTAL_MAX = 2300, 2900
 TOTAL_HARD_MIN, TOTAL_HARD_MAX = 1800, 3500   # 越过这条线才整篇打回 / 推送被拒
 SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
 QUOTE_MAX = 60
+COVER_MAX = 16                        # 封面标题（缩略图 / 开场卡大字）字数上限；比整期 headline 短得多，缩成缩略图还看得清
+HOOK_SOFT_MAX, HOOK_HARD_MAX = 60, 110   # 开场导语一镜念完：约 40~55 字（8~10 秒）；超过 60 只提示，超过 110 打回
+HOOK_LABEL_MAX = 16
 LABEL_MAX = 14
 CTA = "全文和订阅入口在简介里。"          # 收尾行动号召：北极星指标是邮件订阅，入口在视频简介
 CLOSING = f"以上就是今天的{PRODUCT_ZH}，我们明天见。"
@@ -394,6 +397,15 @@ def validate(obj, digest, strict=True):
         vp = plain(raw.get("visual_prompt"))
         if vp and shot.get("broll") == "概念画面":
             shot["visual_prompt"] = vp[:VISUAL_PROMPT_MAX]
+        if kind == "hook":
+            # 开场卡的大数字（可选）：必须出自 digest 原文，且含阿拉伯数字，否则丢掉，开场卡回退成封面标题
+            num, label = plain(raw.get("number")), plain(raw.get("label"))[:HOOK_LABEL_MAX]
+            if num:
+                hay = digest_text(digest, pool).replace(",", "")
+                if not re.search(r"\d", num) or num.replace(",", "") not in hay or not label:
+                    warnings.append(f"hook 的大数字 {num!r} 不在 digest 原文里 / 没有数字 / 没有说明 → 去掉，开场卡改放封面标题")
+                else:
+                    shot["number"], shot["label"] = num, label
         if kind in STORY_KINDS:
             sid = str(raw.get("story") or "").strip()
             if sid not in stories:
@@ -469,6 +481,16 @@ def validate(obj, digest, strict=True):
             stories.pop(sid)
     if len(stories) < MIN_STORIES:
         raise ShotlistError("有镜头的事件不足 2 件")
+    # 开场「另外还有 N 件」的 N 必须等于实际件数 - 1（模型常数错，直接改成对的）
+    n_more = str(len(stories) - 1)
+    def _fix_more(m):
+        return m.group(0) if m.group(1) == n_more else f"另外还有 {n_more} 件"
+    h = shots[0]
+    if h["kind"] == "hook":
+        fixed = re.sub(r"另外还有\s*(\d+)\s*件", _fix_more, h["narration"])
+        if fixed != h["narration"]:
+            warnings.append(f"开场「另外还有 N 件」的数量不对，已改成 {n_more}")
+            h["narration"] = fixed
     for sid in stories:
         if not any(s["kind"] == "screenshot" and s.get("story") == sid for s in shots):
             raise ShotlistError(f"story {sid} 没有 screenshot 镜头（每件事至少一个，否则没画面可抓）")
@@ -524,6 +546,12 @@ def validate(obj, digest, strict=True):
         total += n
         if n > SHOT_HARD_MAX:
             raise ShotlistError(f"{s['kind']} 镜头旁白 {n} 字，超过 {SHOT_HARD_MAX}：「{s['narration'][:30]}…」")
+        if s["kind"] == "hook":
+            if n > HOOK_HARD_MAX and strict:          # 作者在编辑台改过的稿（strict=False）只提示，和第一人称一样
+                raise ShotlistError(f"hook 导语 {n} 字，超过 {HOOK_HARD_MAX}：开场一镜要在 10 秒内念完，只报头条")
+            if n > HOOK_SOFT_MAX:
+                warnings.append(f"hook 导语 {n} 字，建议 {HOOK_SOFT_MAX} 字以内（头条一句话 + 「另外还有 N 件」）")
+            continue
         if n < SHOT_MIN or n > SHOT_MAX:
             warnings.append(f"{s['kind']} 镜头旁白 {n} 字，建议 {SHOT_MIN}~{SHOT_MAX}")
     if total < TOTAL_HARD_MIN or total > TOTAL_HARD_MAX:
@@ -545,11 +573,18 @@ def validate(obj, digest, strict=True):
         s["id"] = sid
         s["tts_text"] = tts_text(s["narration"])
 
+    cover = plain(obj.get("cover_title"))
+    if len(cover) > COVER_MAX:
+        warnings.append(f"cover_title {len(cover)} 字，超过 {COVER_MAX} → 不用，封面回退到 headline")
+        cover = ""
+    elif not cover:
+        warnings.append("没有 cover_title，封面回退到 headline")
     return {
         "version": 1,
         "date": digest.get("date"),
         "edition": digest.get("edition", ""),
         "headline": plain(digest.get("headline")),
+        "cover_title": cover,
         "take_approved": True,          # 视频里没有作者判断，没有要审核的东西；字段留着给下游的门控（老分镜仍是 false）
         "source_hash": source_hash(digest),
         "stories": list(stories.values()),
@@ -576,7 +611,7 @@ def from_shotlist(sl):
             if s.get(k):
                 d[k] = s[k]
         shots.append(d)
-    return {"stories": stories, "shots": shots}
+    return {"stories": stories, "shots": shots, "cover_title": sl.get("cover_title", "")}
 
 
 def revalidate(sl, digest):

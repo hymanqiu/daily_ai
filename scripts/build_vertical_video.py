@@ -132,7 +132,7 @@ def title_spans(sl, wins, intro):
     head = sl.get("headline") or ""
     spans = [[0.0, intro, head]] if intro else []
     for w, s in zip(wins, [s for s in sl["shots"] if s.get("start") is not None]):
-        t = titles.get(s.get("story")) or head
+        t = titles.get(s.get("story")) or (sl.get("cover_title") if s.get("kind") == "hook" else "") or head
         st, en = w["start"], w["start"] + w["dur"]
         if spans and spans[-1][2] == t and abs(spans[-1][1] - st) < 1e-3:
             spans[-1][1] = en
