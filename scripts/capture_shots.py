@@ -884,7 +884,7 @@ def build_ctx(sl):
     return {"brand": BRAND_ZH, "product": PRODUCT_ZH, "tagline": TAGLINE_ZH, "site": site,
             "date": date_display(sl.get("date", "")), "headline": sl.get("headline", ""),
             "cover_title": sl.get("cover_title", ""),
-            # 目录条 = 「另外还有 N 件」那 N 件：头条（第一件）开场卡上已经是大数字，不再列
+            # 目录条 = 除头条外的其余几件（头条在开场卡上已经是大数字，不再列）；口播不报件数，名字只在画面上
             "agenda": [x.get("label") for x in sl.get("shots") or [] if x.get("kind") == "chapter" and x.get("label")][1:],
             "neuron": _data_uri(os.path.join(ASSETS, "neuron_accent.png"))}
 

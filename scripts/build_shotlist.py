@@ -5,7 +5,7 @@
 ══════════════════════════════════════════════════════════════════════════
 视频流水线的第一步。把当天的 digest 交给模型，按 prompts/build-shotlist.md 写成一张分镜表：
 15~20 个镜头，每个镜头有自己的旁白和画面类型（来源截图 / 数字卡 / 引语卡 / 章节卡），
-讲 2~5 件事，旁白总量 2300~2900 字（8~10 分钟）。旁白是第三人称的新闻播报，不放作者判断（2026-10-19 起）。之后：
+讲 2~5 件事，旁白最多约 2900 字（10 分钟）；质量优先，不凑字数（2026-10-21 起）。第一镜是冷开场：只报头条，不预告其余几件。旁白是第三人称的新闻播报，不放作者判断（2026-10-19 起）。之后：
   capture_shots.py   按镜头抓来源截图 / 渲染卡片
   build_video_audio  按镜头配音，拿每镜时长与逐句时间轴
   build_news_video   ffmpeg 合成
@@ -71,14 +71,17 @@ BROLL = ("官方演示", "概念画面", "保留")   # 每镜的画面建议（�
 VISUAL_PROMPT_MAX = 60
 # 一期里「概念画面」镜头上限（AI 画面只做点缀）。日播全自动模式应设 SHOTLIST_CONCEPT_MAX=0：没人去画，标了也只是截图
 CONCEPT_MAX = int(os.environ.get("SHOTLIST_CONCEPT_MAX") or "3")
-# 全片旁白字数目标。豆包播客大模型实测约 4.7 字/秒（10-15 那期 3276 字 = 691 秒 = 11.5 分钟），所以 8~10 分钟 ≈ 2300~2900 字；越界只提示
+# 全片旁白字数目标。豆包播客大模型实测约 4.7 字/秒（10-15 那期 3276 字 = 691 秒 = 11.5 分钟），所以 10 分钟 ≈ 2900 字。TOTAL_MIN 只是参考（编辑台不再显示），不够不提示——不凑字数；超过 TOTAL_MAX 提示
 TOTAL_MIN, TOTAL_MAX = 2300, 2900
-TOTAL_HARD_MIN, TOTAL_HARD_MAX = 1800, 3500   # 越过这条线才整篇打回 / 推送被拒
+TOTAL_HARD_MIN, TOTAL_HARD_MAX = 1000, 3500   # 越过这条线才整篇打回 / 推送被拒。下限只防空稿：质量优先，不凑字数，短一点没关系
 SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
 QUOTE_MAX = 60
 COVER_MAX = 20                        # 封面标题字数硬上限（提示词要求 14 字，模型常写到 17~19，超过 20 才丢掉回退 headline；大字会换行，装得下）
-HOOK_SOFT_MAX, HOOK_HARD_MAX = 60, 110   # 开场导语一镜念完：约 40~55 字（8~10 秒）；超过 60 只提示，超过 110 打回
+HOOK_SOFT_MAX, HOOK_HARD_MAX = 60, 110   # 开场导语一镜念完：约 30~55 字（7~10 秒）；超过 60 只提示，超过 110 打回
 HOOK_LABEL_MAX = 16
+# 开场不预告其余几件：「另外还有 4 件」「今天还有三件」「此外还有」「共 5 件事」「今天的 AI 圈」
+# 只认「件 / 条」：「共 8 项基准」「此外还有一个更小的版本」是正常事实，不能删
+HOOK_PREVIEW_RE = re.compile(r"(另外|此外|今天|今日|同期)还有\s*[\d一二三四五两]*\s*[件条]|共\s*[\d一二三四五两]+\s*[件条]|[\d一二三四五两]+\s*件(事|新闻|消息)|今天的\s*AI\s*圈")
 LABEL_MAX = 14
 CTA = "全文和订阅入口在简介里。"          # 收尾行动号召：北极星指标是邮件订阅，入口在视频简介
 CLOSING = f"以上就是今天的{PRODUCT_ZH}，我们明天见。"
@@ -481,16 +484,19 @@ def validate(obj, digest, strict=True):
             stories.pop(sid)
     if len(stories) < MIN_STORIES:
         raise ShotlistError("有镜头的事件不足 2 件")
-    # 开场「另外还有 N 件」的 N 必须等于实际件数 - 1（模型常数错，直接改成对的）
-    n_more = str(len(stories) - 1)
-    def _fix_more(m):
-        return m.group(0) if m.group(1) == n_more else f"另外还有 {n_more} 件"
+    # 开场不预告其余几件、不报件数（「另外还有 4 件」是 AI 腔）：含这类说法的句子整句删掉
     h = shots[0]
     if h["kind"] == "hook":
-        fixed = re.sub(r"另外还有\s*(\d+)\s*件", _fix_more, h["narration"])
-        if fixed != h["narration"]:
-            warnings.append(f"开场「另外还有 N 件」的数量不对，已改成 {n_more}")
-            h["narration"] = fixed
+        sents = re.findall(r"[^。！？!?]+[。！？!?]?", h["narration"])
+        keep = [x for x in sents if not HOOK_PREVIEW_RE.search(x)]
+        if keep and len(keep) < len(sents):
+            warnings.append("开场里预告其余几件 / 报件数的句子已删掉：" + "".join(x for x in sents if x not in keep).strip())
+            h["narration"] = "".join(keep).strip()
+        elif not keep:
+            msg = "开场整段都是预告其余几件的话：第一镜要报头条本身（谁、做了什么、一个关键数字）"
+            if strict:
+                raise ShotlistError(msg)
+            warnings.append(msg)          # 作者在编辑台改过的稿只提示，不替作者删光
     for sid in stories:
         if not any(s["kind"] == "screenshot" and s.get("story") == sid for s in shots):
             raise ShotlistError(f"story {sid} 没有 screenshot 镜头（每件事至少一个，否则没画面可抓）")
@@ -550,14 +556,14 @@ def validate(obj, digest, strict=True):
             if n > HOOK_HARD_MAX and strict:          # 作者在编辑台改过的稿（strict=False）只提示，和第一人称一样
                 raise ShotlistError(f"hook 导语 {n} 字，超过 {HOOK_HARD_MAX}：开场一镜要在 10 秒内念完，只报头条")
             if n > HOOK_SOFT_MAX:
-                warnings.append(f"hook 导语 {n} 字，建议 {HOOK_SOFT_MAX} 字以内（头条一句话 + 「另外还有 N 件」）")
+                warnings.append(f"hook 导语 {n} 字，建议 {HOOK_SOFT_MAX} 字以内（只报头条：谁做了什么 + 最硬的一个事实）")
             continue
         if n < SHOT_MIN or n > SHOT_MAX:
             warnings.append(f"{s['kind']} 镜头旁白 {n} 字，建议 {SHOT_MIN}~{SHOT_MAX}")
     if total < TOTAL_HARD_MIN or total > TOTAL_HARD_MAX:
-        raise ShotlistError(f"旁白总量 {total} 字，要求 {TOTAL_MIN}~{TOTAL_MAX}（{TOTAL_HARD_MIN} 以下或 {TOTAL_HARD_MAX} 以上不接受）")
-    if total < TOTAL_MIN or total > TOTAL_MAX:
-        warnings.append(f"旁白总量 {total} 字，目标 {TOTAL_MIN}~{TOTAL_MAX}")
+        raise ShotlistError(f"旁白总量 {total} 字，不接受（{TOTAL_HARD_MIN} 以下像空稿，{TOTAL_HARD_MAX} 以上超过 12 分钟）")
+    if total > TOTAL_MAX:       # 只管上限（超过 10 分钟）；不够 TOTAL_MIN 不提示——事实只有这么多就这么长，不凑
+        warnings.append(f"旁白总量 {total} 字，超过 {TOTAL_MAX}（成片会超过 10 分钟）")
 
     # 5) 编号 + 朗读版。复用旧分镜（作者在编辑台改过）时沿用原编号：删掉一镜后其余编号不变，
     #    编辑台的改动按编号对位才不会串

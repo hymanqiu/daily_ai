@@ -963,7 +963,7 @@ function renderBoard(b){
   if (b.stale) notes.push('分镜是按旧内容写的（日报正文或判断之后改过）。可以照用，也可以「重新生成分镜」。');
   if (!b.take_approved) notes.push('这是旧格式的分镜（第一镜是「我的判断」）：视频不再放判断，点「重新生成分镜」换成新闻播报版。');
   const h = [`<div class="tw"><div class="top" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
-      <b>分镜稿</b><span style="color:var(--muted);font-size:12px">${b.shots.length} 镜 · 旁白 ${b.narration_chars} 字（要求 ${b.total_min}~${b.total_max}）${b.changes ? ` · 本机改了 ${b.changes} 处，推送 / 发布时一起提交` : ''}</span>
+      <b>分镜稿</b><span style="color:var(--muted);font-size:12px">${b.shots.length} 镜 · 旁白 ${b.narration_chars} 字（不凑字数；超过 ${b.total_max} 会超 10 分钟）${b.changes ? ` · 本机改了 ${b.changes} 处，推送 / 发布时一起提交` : ''}</span>
       <span class="grow" style="flex:1"></span>
       <button class="btn small" data-vact="board" ${VBUSY ? 'disabled' : ''}>${b.board_images ? '重新生成画面' : '生成分镜画面（约 1 分钟）'}</button>
       ${b.shots.some(s => s.visual_prompt && s.broll && s.broll !== '保留' && !VREM.includes(s.id)) ? `<button class="btn small" data-vcopy="all">复制全部画面提示词</button>` : ''}

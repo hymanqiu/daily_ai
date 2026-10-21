@@ -110,7 +110,7 @@ rejected(lambda o: o["shots"].pop(-1), "缺 outro")
 rejected(lambda o: o["shots"].__setitem__(3, {"kind": "screenshot", "story": "s1", "narration": "素材没有给出原因。" + para(40)}),
          "旁白带流程说明句")
 rejected(lambda o: [o["shots"].__setitem__(i, dict(o["shots"][i], narration=para(300))) for i in (2,)], "单镜超过硬上限")
-rejected(lambda o: [o["shots"].__setitem__(i, dict(o["shots"][i], narration=para(35))) for i in range(1, 13)], "总字数不足")
+rejected(lambda o: [o["shots"].__setitem__(i, dict(o["shots"][i], narration=para(8))) for i in range(1, 29)], "总字数不足（空稿）")
 rejected(lambda o: o.__setitem__("stories", o["stories"][:1]), "只有一件事")
 def no_shot(o):
     o["shots"] = [s for s in o["shots"] if not (s["kind"] == "screenshot" and s["story"] == "s2")]
@@ -398,14 +398,27 @@ finally:
     importlib.reload(S)
 check("去掉环境变量后恢复默认", S.CONCEPT_MAX == 3)
 
-print("10. 冷开场：cover_title / hook 大数字 / 导语长度 / 「另外还有 N 件」")
+print("10. 冷开场：cover_title / hook 大数字 / 导语长度 / 不预告其余几件")
 o = good_output(); o["cover_title"] = "数学稿公开与三档准入"
 o["shots"][0].update({"number": "722", "label": "篇模型生成的数学研究稿",
-                      "narration": "OpenAI 公开了 722 篇由模型写出的数学研究稿。另外还有 5 件。"})
+                      "narration": "OpenAI 公开了 722 篇由模型写出的数学研究稿。这些稿件来自公开征集的题目。"})
 sl = S.validate(o, BASE)
 check("cover_title 原样带出", sl["cover_title"] == "数学稿公开与三档准入")
 check("hook 的数字和说明保留", sl["shots"][0].get("number") == "722" and sl["shots"][0].get("label") == "篇模型生成的数学研究稿")
-check("「另外还有 N 件」数错 → 改成 stories-1", "另外还有 1 件" in sl["shots"][0]["narration"] and warn_of(sl, "另外还有"))
+check("正常导语不被改动、没有预告提示", "公开征集" in sl["shots"][0]["narration"] and not warn_of(sl, "预告"))
+for phrase in ("另外还有 4 件。", "今天还有三件事。", "此外还有 2 条。", "今天共 5 件事。", "今天的 AI 圈。"):
+    o = good_output(); o["shots"][0]["narration"] = "OpenAI 公开了 722 篇由模型写出的数学研究稿。" + phrase
+    sl = S.validate(o, BASE)
+    check(f"导语里的「{phrase}」整句删掉并提示", sl["shots"][0]["narration"] == "OpenAI 公开了 722 篇由模型写出的数学研究稿。" and warn_of(sl, "预告"), sl["shots"][0]["narration"])
+o = good_output(); o["shots"][0]["narration"] = "OpenAI 还有一个新模型也在今天发布。这是头条。"
+check("没有「另外 / 此外 / 今天」前缀的「还有一个」不误删", "还有一个" in S.validate(o, BASE)["shots"][0]["narration"])
+rejected(lambda o: o["shots"][0].update({"narration": "另外还有 4 件。"}), "导语整段都是预告")
+for ok_s in ("它在共 8 项基准测试中领先。", "此外还有一个更小的版本同时发布。", "这一项更新今天生效。"):
+    o = good_output(); o["shots"][0]["narration"] = "OpenAI 公开了 722 篇由模型写出的数学研究稿。" + ok_s
+    check(f"正常事实「{ok_s}」不误删", ok_s in S.validate(o, BASE)["shots"][0]["narration"])
+o = good_output(); o["shots"][0]["narration"] = "另外还有 4 件。"
+r = S.validate(o, BASE, strict=False)
+check("编辑台改过的稿整段是预告：只提示不打回、不删光", r["shots"][0]["narration"] == "另外还有 4 件。" and warn_of(r, "整段都是预告"))
 o = good_output(); o["shots"][0].update({"number": "99999", "label": "凭空捏造的数字"})
 sl = S.validate(o, BASE)
 check("hook 数字不在 digest 里 → 去掉并提示", "number" not in sl["shots"][0] and "label" not in sl["shots"][0] and warn_of(sl, "hook 的大数字"))

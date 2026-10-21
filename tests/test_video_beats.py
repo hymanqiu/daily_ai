@@ -268,7 +268,7 @@ check("推文媒体：空 / 非字典不报错", C.tweet_media_urls({}) == [] an
 tok = C.syndication_token("1843221234567890123")
 check("syndication token：非空、只含 0-9a-z", bool(tok) and all(c in "0123456789abcdefghijklmnopqrstuvwxyz" for c in tok), tok)
 
-print("9. 篇幅：目标 2300~2900，1800~3500 之间只提示，越线才打回；extra_urls 带进 story")
+print("9. 篇幅：不凑字数——只管上限（>2900 提示、>3500 打回），下限 1000 只防空稿；extra_urls 带进 story")
 check("目标区间 = 8~10 分钟（豆包播客实测 ≈4.7 字/秒）", (S.TOTAL_MIN, S.TOTAL_MAX) == (2300, 2900)
       and abs(8 * 60 * 4.7 - S.TOTAL_MIN) < 100 and S.TOTAL_MAX / 4.7 / 60 <= 10.3)
 check("硬线在目标之外", S.TOTAL_HARD_MIN < S.TOTAL_MIN and S.TOTAL_HARD_MAX > S.TOTAL_MAX)
@@ -295,12 +295,14 @@ sl = S.validate(mkout(25), DIG)       # ≈ 2400
 check("接近目标 → 通过、story 带 extra_urls", sl["narration_chars"] >= S.TOTAL_MIN and sl["stories"][0].get("extra_urls")
       and "extra_urls" not in sl["stories"][1])
 sl = S.validate(mkout(20), DIG)
-check("1800~2300 之间只给 warning 不打回", S.TOTAL_HARD_MIN <= sl["narration_chars"] < S.TOTAL_MIN
-      and any("目标" in w for w in sl["warnings"]), sl["narration_chars"])
+check("低于参考下限也通过，且不提示字数（质量优先，不凑）", S.TOTAL_HARD_MIN <= sl["narration_chars"] < S.TOTAL_MIN
+      and not any("旁白总量" in w for w in sl["warnings"]), (sl["narration_chars"], sl["warnings"]))
+sl = S.validate(mkout(10), DIG)
+check("1800 以下也不打回", sl["narration_chars"] < 1800 and not any("旁白总量" in w for w in sl["warnings"]), sl["narration_chars"])
 try:
-    S.validate(mkout(10), DIG); check("低于硬线 → 打回", False)
+    S.validate(mkout(2), DIG); check("低于下限（空稿）→ 打回", False)
 except S.ShotlistError:
-    check("低于硬线 → 打回", True)
+    check("低于下限（空稿）→ 打回", True)
 try:
     S.validate(mkout(45), DIG); check("高于硬线 → 打回", False)
 except S.ShotlistError:
