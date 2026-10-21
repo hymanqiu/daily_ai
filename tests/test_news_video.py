@@ -191,5 +191,15 @@ _ass = V.build_subtitles({"shots": []}, _wins, 2.5)[0]
 check("ASS：PlayRes = 画幅、字号按 4/3 放大、Brand 样式在右下", "PlayResX: 2560" in _ass and f"Style: Sub,{V.SUB_FONT},77," in _ass
       and "Style: Brand," in _ass and ",Brand,,0,0,0,,NeuronX · 一手 AI 日报" in _ass)
 
+_c0 = V.audio_chain(0, 20.0)
+_c1 = V.audio_chain(0, 20.0, "/x/bgm.mp3")
+check("背景音乐：没有 bgm 时旁白链原样（只有 apad，没有 amix）", "amix" not in _c0 and _c0.endswith("[a]") and "apad=whole_dur=20.000" in _c0)
+check("背景音乐：有 bgm 时压低音量 + 旁白压音 + 片尾淡出 + 以旁白定长", f"volume={V.BGM_VOLUME}" in _c1 and "sidechaincompress" in _c1
+      and "afade=t=out:st=18.000" in _c1 and "amix=inputs=2:duration=first" in _c1 and "apad=whole_dur=20.000" in _c1, _c1)
+_calls2 = []
+V.assemble(["a.mp4"], "/n.mp3", 0, "o.mp4", tempfile.mkdtemp(), runner=lambda a, c: _calls2.append(a), total=20.0, bgm="/x/bgm.mp3")
+_a = _calls2[0]
+check("背景音乐：作为第 3 个输入，-stream_loop -1 循环，仍用 -t 截断", "-stream_loop" in _a and _a[_a.index("-stream_loop") + 1:_a.index("-stream_loop") + 4] == ["-1", "-i", "/x/bgm.mp3"] and "-t" in _a and "-shortest" not in _a, _a)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
