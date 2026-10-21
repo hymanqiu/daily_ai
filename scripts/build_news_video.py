@@ -32,7 +32,8 @@
   python scripts/build_news_video.py data/video_...json --allow-draft --keep-clips
 环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SUB_FONT（默认 CI Noto Sans CJK SC / macOS PingFang SC）、
          VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 fast）、VIDEO_JOBS（默认 CPU 数）、VIDEO_INTRO_SEC（片头秒数，默认 2.5；只有分镜表里有 intro_image 才加，capture_shots 默认不再写它：冷开场）、
-         VIDEO_TAIL_SEC（默认 1.5）、VIDEO_FX（默认 1；设 0 关掉原文划亮，全部走 ffmpeg）。
+         VIDEO_TAIL_SEC（默认 1.5）、VIDEO_FX（默认 1；设 0 关掉原文划亮，全部走 ffmpeg）、
+         BGM_FILE（背景音乐，默认 assets/bgm/ 下第一个 mp3；设 0 不加）、BGM_VOLUME（默认 0.07，约 -23 dB；旁白出声时再自动压低）。
 """
 
 import os
@@ -56,6 +57,9 @@ import fx_clips as FX  # noqa: E402
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 INTRO_SEC = float(os.environ.get("VIDEO_INTRO_SEC") or 2.5)
 TAIL_SEC = float(os.environ.get("VIDEO_TAIL_SEC") or 1.5)
+BGM_DIR = os.path.join(ROOT, "assets", "bgm")
+BGM_VOLUME = float(os.environ.get("BGM_VOLUME") or 0.07)
+BGM_FADE_SEC = 2.0
 FADE = 0.25
 ZOOM = 0.05                                   # 卡片推近幅度
 # 推近 / 拉远的缩放系数永远不等于 1：系数正好是 1 时 scale 原样透传、后面的 fade 就地改写这帧，ffmpeg 6.1.1 会直接段错误
@@ -357,7 +361,34 @@ def render_intro(image_path, out_name, cwd, runner=run_ffmpeg, ass_name=None):
     render_clip(image_path, win, out_name, cwd, runner, ass_name=ass_name)
 
 
-def assemble(clip_names, audio_path, intro, out_name, cwd, runner=run_ffmpeg, total=None):
+def find_bgm():
+    """背景音乐：BGM_FILE（0 = 不加）→ assets/bgm/ 下按文件名排第一个 mp3 → 没有就不加。"""
+    env = os.environ.get("BGM_FILE")
+    if env == "0":
+        return None
+    if env:
+        return env if os.path.exists(env) else None
+    if os.path.isdir(BGM_DIR):
+        mp3s = sorted(f for f in os.listdir(BGM_DIR) if f.lower().endswith(".mp3"))
+        if mp3s:
+            return os.path.join(BGM_DIR, mp3s[0])
+    return None
+
+
+def audio_chain(delay_ms, total, bgm=None, volume=BGM_VOLUME):
+    """旁白链（延后片头、补静音到片尾）；有背景音乐就再混一层：音乐循环、按 volume 压低、旁白出声时由 sidechaincompress 再压一截、
+    片尾淡出。音乐是第 3 个输入（-stream_loop -1，循环交给输入端，滤镜图里不放无限流）；amix 以旁白为准，总长不变。"""
+    narr = f"[1:a]adelay={delay_ms}:all=1,apad" + (f"=whole_dur={total:.3f}" if total else "")
+    if not bgm:
+        return narr + "[a]"
+    fade = f",afade=t=out:st={max(total - BGM_FADE_SEC, 0):.3f}:d={BGM_FADE_SEC}" if total else ""
+    return (f"{narr},asplit=2[nm][nk];"
+            f"[2:a]aresample=48000,volume={volume}{fade}[b0];"
+            f"[b0][nk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=500[bd];"
+            f"[nm][bd]amix=inputs=2:duration=first:normalize=0[a]")
+
+
+def assemble(clip_names, audio_path, intro, out_name, cwd, runner=run_ffmpeg, total=None, bgm=None):
     """concat 所有片段（视频流直接复制，字幕已在各段烧好）→ 合音轨（延后片头时长，补静音到片尾）。
     total = 成片总时长（片头 + 各段之和）：音频用 apad=whole_dur 补到正好这么长、输出用 -t 截断。
     不能用「apad 无限补静音 + -shortest」：CI 的 ffmpeg 6.1.1 在滤镜图里不认这个截断，空转后报
@@ -367,9 +398,9 @@ def assemble(clip_names, audio_path, intro, out_name, cwd, runner=run_ffmpeg, to
         for c in clip_names:
             f.write(f"file '{c}'\n")
     delay_ms = int(round(intro * 1000))
-    achain = f"[1:a]adelay={delay_ms}:all=1,apad" + (f"=whole_dur={total:.3f}" if total else "") + "[a]"
+    achain = audio_chain(delay_ms, total, bgm)
     stop = ["-t", f"{total:.3f}"] if total else ["-shortest"]
-    args = ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", audio_path,
+    args = ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-i", audio_path] + (["-stream_loop", "-1", "-i", bgm] if bgm else []) + [
             "-filter_complex", achain, "-map", "0:v", "-map", "[a]",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000"] + stop + ["-movflags", "+faststart", out_name]
     runner(args, cwd)
@@ -485,7 +516,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         log(line)
 
     total = round((INTRO_SEC if intro else 0.0) + sum(float(g["dur"]) for g in segs), 3)      # 各段已对齐整帧，这就是成片帧数 / FPS
-    assemble(names, os.path.abspath(audio_path), intro, os.path.join(out_dir, mp4_name), work, runner, total=total)
+    assemble(names, os.path.abspath(audio_path), intro, os.path.join(out_dir, mp4_name), work, runner, total=total, bgm=find_bgm())
     shutil.copy(os.path.join(work, ass_name), os.path.join(out_dir, ass_name))
     if not keep_clips:
         shutil.rmtree(work, ignore_errors=True)
