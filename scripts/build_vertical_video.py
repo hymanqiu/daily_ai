@@ -232,15 +232,16 @@ def plan_trim(shot, pauses_of):
     if ps and ps[0][0] <= s0 - 0.35:                 # 窗口开头那段静音的结尾 = 真正开口的时刻（cue 时间是估的，常差零点几秒）
         onset = ps[0][1]
         ps = ps[1:]
-    if rest[:1] in "，,":                              # 「接下来，DeepSeek…」：在逗号的停顿处切
+    lead = re.match(r"^[^，,。！？!?]{1,12}[，,]", rest) if m.group(0).endswith("看") else None
+    if rest[:1] in "，," or lead:                     # 「接下来，DeepSeek…」「再来看生物研究，Claude…」：在逗号的停顿处切
         n = len(text)
-        want = onset + (m.end() + 1) / n * (s1 - onset)
+        drop = m.end() + (len(lead.group(0)) if lead else 1)
+        want = onset + drop / n * (s1 - onset)
         cands = [p for p in ps if p[0] >= onset + 0.2 and abs((p[0] + p[1]) / 2 - want) <= 0.45]
         if not cands:
             return None
         p = min(cands, key=lambda p: abs((p[0] + p[1]) / 2 - want))
         cut = p[1] - 0.04
-        drop = len(m.group(0)) + 1
         new, left = [], drop
         for c in cues:
             c = dict(c)
@@ -252,7 +253,7 @@ def plan_trim(shot, pauses_of):
                 c["dur"] = max(c["start"] + c["dur"] - cut, 0.3)
                 c["start"] = cut
             new.append(c)
-        return cut, new, f"去掉「{m.group(0)}，」"
+        return cut, new, f"去掉「{text[:drop]}」"
     if re.match(r"^[^，,。！？!?]{1,24}[。！？!?]$", rest):    # 「再来看vLLM。」：整句拿掉
         cands = [p for p in ps if p[1] - p[0] >= 0.15 and abs(p[0] - s1) <= 0.5]
         if not cands:

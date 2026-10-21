@@ -121,5 +121,9 @@ check("「再来看X。」型：整句拿掉，从下一句开始", _p and abs(_
 check("开头不是串场话 → 不切", VV.plan_trim({"cues": [{"text": "OpenAI发布GPT-7。", "start": 1.0, "dur": 2.0}]}, lambda a, b: []) is None)
 check("没有配音原轨（找不到停顿）→ 不切", VV.plan_trim(_comma, lambda a, b: []) is None)
 
+_look = {"cues": [{"text": "再来看生物研究，", "start": 30.0, "dur": 1.6}, {"text": "Claude内部研究模型参与设计的蛋白，", "start": 31.6, "dur": 2.8}]}
+_p = VV.plan_trim(_look, lambda a, b: [(29.6, 30.2), (31.55, 31.8)])
+check("「再来看X，」型：切到逗号后，从下一个 cue 开始", _p and [c["text"] for c in _p[1]] == ["Claude内部研究模型参与设计的蛋白，"] and "再来看生物研究，" in _p[2], _p)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
