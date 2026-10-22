@@ -1,0 +1,340 @@
+{
+  "date": "2026-10-22",
+  "edition": "",
+  "headline": "Mistral Large 4开放预览，万亿参数模型在欧洲自有算力上完成训练与服务",
+  "subhead": "权重计划月底发布；PHP2Shell披露前已现利用尝试，训练效率研究给出两条降本路径",
+  "tldr": "Mistral Large 4开放预览，总参数1万亿、激活参数520亿，权重计划于本月底发布。亚马逊发现，PHP2Shell利用尝试<span class='hl-d'>比公开披露早四天</span>，补丁发布后数小时内出现的更多概念验证代码也迅速被用于攻击传感器。SuperMimic研究者报告，<span class='hl'>单卡三小时完成129,514种动作的控制训练</span>，GPU小时消耗较所引用方案降低逾1000倍，但这一降幅仅适用于该训练设置。",
+  "sources_note": "Blog · X · YouTube",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "模型发布与算力入口",
+      "lead": "Mistral把训练和预览服务放在自有基础设施上，Google则降低PyTorch进入TPU的迁移门槛。",
+      "items": [
+        {
+          "title": "Mistral Large 4开放预览",
+          "summary": "Mistral 推出 Large 4 公开预览，这款原生多模态模型总参数达<span class='term'>1万亿</span>，激活参数为520亿。它是 Mistral 迄今最大的模型，在欧洲自有数据中心用3800块 NVIDIA Grace Blackwell GPU 从零训练，预览服务也运行于同一基础设施。目前可通过 Mistral Studio 调用预览 API，权重计划于本月底发布。",
+          "source": "Blog",
+          "url": "https://mistral.ai/news/mistral-large-4/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+              "source": "Blog"
+            },
+            {
+              "url": "https://mistral.ai/news/mistral-nvidia-ai-for-industrial-engineering",
+              "source": "Blog"
+            },
+            {
+              "url": "https://podcasters.spotify.com/pod/show/firstmark/episodes/Mistral-Is-SO-Back-Inside-Le-Chonk--the-Wests-Biggest-Open-Model-Pierre-Stock--VP-Science--Mistral-e3qsupu",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Mistral Large 4 enters public preview",
+          "summary_en": "Mistral has launched a public preview of Large 4, a natively multimodal model with <span class='term'>1 trillion</span> total parameters and 52 billion active parameters. Its largest model to date, it was trained from scratch on 3,800 NVIDIA Grace Blackwell GPUs in company-owned data centers in Europe, with preview serving running on the same infrastructure. The preview API is now available through Mistral Studio, and the weights are planned for release at the end of this month.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Google开源TorchTPU原生栈",
+          "summary": "Google 在2026年 PyTorch 大会开源 <span class='term'>TorchTPU</span>，支持在 TPU 上原生训练、部署和推理。该栈与 Meta 的 PyTorch 团队共同开发，现有工作负载只需少量代码修改；可用 eager 模式调试，再通过 torch.compile 优化性能。它已接入 vLLM、SGLang 等工具，Transformers v5 可通过设置 device_map=\"tpu\" 部署模型。",
+          "source": "Blog",
+          "url": "https://cloud.google.com/blog/topics/ai-infrastructure/torchtpu-is-now-open-source-run-native-pytorch-on-tpus?utm_source=twitter&utm_medium=unpaidsoc&utm_campaign=fy26q4-googlecloud-blog-ai-in_feed-no-brand-global&utm_content=-&utm_term=-&linkId=64192292",
+          "tag": "开源",
+          "extra_urls": [
+            {
+              "url": "https://x.com/googlecloud/status/2112952051386679720",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/sgl_project/status/2112948714453262363",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/vllm_project/status/2112979682421596162",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google open-sources the native TorchTPU stack",
+          "summary_en": "Google open-sourced <span class='term'>TorchTPU</span> at the 2026 PyTorch Conference, enabling native training, deployment, and inference on TPUs. Developed jointly with Meta's PyTorch team, the stack requires only minor code changes for existing workloads. Developers can debug in eager mode, then optimize performance with torch.compile. It already integrates with tools including vLLM and SGLang, and Transformers v5 can deploy models by setting device_map=\"tpu\".",
+          "tag_en": "Open Source"
+        }
+      ],
+      "analysis": "🔍 深度解读：Mistral Large 4用3800块NVIDIA Grace Blackwell GPU贯通训练与预览服务，TorchTPU则通过原生PyTorch接口连接另一种算力选择，两者处理的是基础设施控制权与软件可迁移性这两个不同约束。对开发团队而言，模型权重可获得与工作负载可迁移需要分开评估：前者看Mistral月底的权重发布，后者看既有代码及vLLM、SGLang等工具在TPU上的实际适配。",
+      "title_en": "Model launches and access to compute",
+      "lead_en": "Mistral is using its own infrastructure for both training and preview serving, while Google is lowering the barriers to moving PyTorch workloads onto TPUs.",
+      "analysis_en": "🔍 Analysis: Mistral Large 4 uses 3,800 NVIDIA Grace Blackwell GPUs across training and preview serving, while TorchTPU connects developers to another compute option through native PyTorch interfaces. They address two different constraints: control over infrastructure and software portability. For development teams, access to model weights and workload portability are separate questions: the former hinges on Mistral's planned weight release at month-end, while the latter depends on how well existing code and tools such as vLLM and SGLang actually work on TPUs."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "PHP2Shell的披露与攻击时间差",
+      "lead": "利用尝试早于公开披露，补丁发布后的攻击扩散又以小时计。",
+      "items": [
+        {
+          "title": "PHP2Shell披露前四天已现利用尝试",
+          "summary": "亚马逊在 MadPot 蜜罐记录中发现，2026年10月17日已有针对 <span class='term'>PHP2Shell</span> 的利用尝试，比公开披露早四天。10月21日补丁发布后数小时内，更多概念验证代码出现，并几乎立即被用于攻击其传感器。亚马逊表示，该漏洞现已遭广泛利用，但蜜罐中这些尝试能否在真实系统中成功，仍不确定。",
+          "source": "Blog",
+          "url": "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-identifies-php2shell-exploitation-prior-to-public-disclosure-in-madpot/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.php.net/archive/2026.php#2026-10-20-1",
+              "source": "Blog"
+            },
+            {
+              "url": "https://simonwillison.net/2026/Oct/21/php-security-release/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "PHP2Shell exploitation attempts began four days before disclosure",
+          "summary_en": "Amazon found attempts to exploit <span class='term'>PHP2Shell</span> in its MadPot honeypot logs as early as October 17, 2026—four days before public disclosure. Within hours of the October 21 patch release, additional proof-of-concept code appeared and was almost immediately used to attack its sensors. Amazon says the vulnerability is now being widely exploited, but whether the attempts observed in its honeypots would succeed against real systems remains uncertain.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "",
+      "title_en": "The gap between PHP2Shell disclosure and attacks",
+      "lead_en": "Exploitation attempts preceded public disclosure, and attacks spread within hours of the patch release."
+    },
+    {
+      "emoji": "🔬",
+      "title": "训练降本：世界模型与师生联合优化",
+      "lead": "SuperMimic减少动作控制训练的GPU小时，JOLT减少达到相当表现所需的训练词元。",
+      "items": [
+        {
+          "title": "SuperMimic称单卡三小时训练动作",
+          "summary": "SuperMimic研究者报告，用<span class='term'>单卡三小时</span>完成覆盖129,514种动作的人形机器人动作控制训练。方法结合学得的可微世界模型与时间反向传播。相比所引用的128卡训练七天方案，研究者称GPU小时消耗降低<span class='term'>逾1000倍</span>。该降幅针对这一动作控制训练设置，不代表机器人学习的整体成本降幅。",
+          "source": "X",
+          "url": "https://x.com/qiayuanliao/status/2112936035911135695",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/pabbeel/status/2112950889808097708",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-openais-patch-the-planet-program",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "SuperMimic reports motion training in three hours on one GPU",
+          "summary_en": "SuperMimic researchers report completing humanoid motion-control training covering 129,514 motions in <span class='term'>three hours on a single GPU</span>. The method combines a learned differentiable world model with backpropagation through time. Compared with a cited approach that used 128 GPUs for seven days, the researchers report using <span class='term'>over 1,000 times fewer</span> GPU-hours. This reduction applies to that motion-control training setup, not to the overall cost of robot learning.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "JOLT联合训练师生，降低训练词元开销",
+          "summary": "Perplexity 与 NVIDIA 提出 <span class='term'>JOLT</span>，联合训练教师和学生；作者报告，在 MATH 上仅用 GRPO 约 1/6.5 的训练词元便达到相当表现。它用结果奖励训练教师，并惩罚其与学生的过度偏离，针对教师利用学生无法使用的捷径这一问题。加入学生结果奖励的 JOLT+，在五项评测中超过 GRPO。",
+          "source": "X",
+          "url": "https://x.com/AravSrinivas/status/2113013527418146913",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/perplexity_ai/status/2112978304169074765",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-openais-patch-the-planet-program",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "JOLT jointly trains teacher and student to reduce training-token costs",
+          "summary_en": "Perplexity and NVIDIA introduced <span class='term'>JOLT</span>, which jointly trains a teacher and a student. The authors report matching GRPO's performance on MATH using roughly 1/6.5 as many training tokens. It trains the teacher with outcome rewards while penalizing excessive divergence from the student, addressing the problem of teachers exploiting shortcuts unavailable to students. JOLT+, which adds student outcome rewards, outperforms GRPO across five evaluations.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：SuperMimic把可微世界模型接入时间反向传播，JOLT则约束教师与学生的偏离；两者都在改变学习信号的生成和传递方式，而不是单纯增加训练资源。对研发团队而言，逾1000倍GPU小时降幅与约1/6.5训练词元不能放在同一张降本榜上：前者限定于动作控制设置，后者对应MATH上与GRPO相当的表现，必须连同任务和效果一起比较。",
+      "title_en": "Lower training costs through world models and joint teacher–student optimization",
+      "lead_en": "SuperMimic reduces GPU-hours for motion-control training, while JOLT reduces the training tokens needed to reach comparable performance.",
+      "analysis_en": "🔍 Analysis: SuperMimic connects a differentiable world model to backpropagation through time, while JOLT constrains divergence between teacher and student. Both change how learning signals are generated and passed along rather than simply adding training resources. For R&D teams, a reduction of more than 1,000-fold in GPU-hours and training with roughly 1/6.5 as many tokens do not belong on the same cost-reduction leaderboard: the former is specific to a motion-control setup, while the latter refers to matching GRPO's performance on MATH. Both must be compared alongside their tasks and results."
+    },
+    {
+      "emoji": "🤖",
+      "title": "企业助手从生成内容走向持续工作",
+      "lead": "Claude Duet尝试后台执行，Uber扩大员工覆盖，V7用Context Graph组织企业文件。",
+      "items": [
+        {
+          "title": "Claude Duet开启主动助手研究预览",
+          "summary": "Anthropic 开放 <span class='term'>Claude Duet</span> 研究预览候补名单，由 Opus 5.5 驱动。它继承 Claude 账户的记忆、技能和连接应用，每隔几小时检查应用，并在独立虚拟机上继续执行任务，无需用户设备开机。预览包含在 Pro、Max 套餐中，与 Claude <span class='term'>共用额度</span>，后台检查也会消耗用量。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-duet",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://claude.com/product/claude-duet",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2112984669943968099",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2112984667758510197",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude Duet opens a research-preview waitlist for a proactive assistant",
+          "summary_en": "Anthropic has opened the research-preview waitlist for <span class='term'>Claude Duet</span>, powered by Opus 5.5. It inherits the memory, skills, and connected apps from a Claude account, checks apps every few hours, and continues tasks on a separate virtual machine without requiring the user's device to be on. The preview is included in Pro and Max plans and <span class='term'>shares usage allowances</span> with Claude; background checks also consume usage.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Uber全员推广ChatGPT Work",
+          "summary": "Uber 正向全体员工推广 <span class='term'>ChatGPT Work</span>，覆盖超过三万名员工。团队可用它开展研究和数据分析，也可用于制作演示文稿。此次推广的用途还包括完成复杂工作流，并不限于单项内容生成任务。",
+          "source": "Blog",
+          "url": "https://openai.com/index/uber-chatgpt-work-rollout",
+          "tag": "落地",
+          "title_en": "Uber rolls out ChatGPT Work to all employees",
+          "summary_en": "Uber is rolling out <span class='term'>ChatGPT Work</span> to its entire workforce, covering more than 30,000 employees. Teams can use it for research, data analysis, and creating presentations. The rollout also covers completing complex workflows, rather than being limited to individual content-generation tasks.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "V7图查询测试中GPT-6准确率达89%",
+          "summary": "在 V7 跨数千份文档的最难图查询测试中，<span class='term'>GPT-6 Astra</span> 达到 89% 准确率。V7 Go 将企业文件组织成可供智能体查询的 <span class='term'>Context Graph</span>，而非仅以独立文件形式存放。这套结构用于筛选投资交易，并支持保险核保。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=20IRGgQwPkc",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/v7/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "GPT-6 reaches 89% accuracy in V7 graph-query test",
+          "summary_en": "On V7's hardest graph-query test spanning thousands of documents, <span class='term'>GPT-6 Astra</span> achieved 89% accuracy. V7 Go organizes enterprise files into a <span class='term'>Context Graph</span> that agents can query, rather than storing them solely as standalone files. This structure is used to screen investment deals and support insurance underwriting.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：Uber向超过三万名员工推广ChatGPT Work，把复杂工作流纳入使用范围；Claude Duet和V7分别处理这类工作流的两个执行条件——无人值守时继续运行，以及跨文档查询所需的上下文组织。对企业而言，推广人数不能替代任务验收：V7最难图查询测试中的89%准确率关乎结果可靠性，Duet后台检查共用套餐额度则使持续运行成为需要核算的用量。",
+      "title_en": "Enterprise assistants move from generating content to ongoing work",
+      "lead_en": "Claude Duet explores background execution, Uber expands employee access, and V7 organizes enterprise files with a Context Graph.",
+      "analysis_en": "🔍 Analysis: Uber is rolling out ChatGPT Work to more than 30,000 employees, extending its use to complex workflows. Claude Duet and V7 address two prerequisites for executing such workflows: continuing to run unattended and organizing the context needed for cross-document queries. For enterprises, rollout numbers are no substitute for validating task results. The 89% accuracy on V7's hardest graph-query test concerns result reliability, while Duet's background checks drawing from shared plan allowances make continuous operation a usage cost that needs to be accounted for."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "Claude API升级同时改变接口与输出控制",
+      "lead": "三项采样参数被移除，连显式传入默认值也会触发400。",
+      "items": [
+        {
+          "title": "Claude新版API移除三项采样参数",
+          "summary": "Claude API <span class='term'>2026-10-21</span> 移除 temperature、top_p、top_k，Messages 请求携带任一参数即返回 400，默认值也不例外。新主版本 SDK 默认采用该版本，采样温度为 1.0。此前靠低温度提高输出一致性的请求会失去该效果，且无替代设置；依赖非默认值的请求仍可保留在 2023-06-01。",
+          "source": "Blog",
+          "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+          "tag": "更新",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ClaudeDevs/status/2113013248714744208",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ClaudeDevs/status/2113013250136662488",
+              "source": "X"
+            },
+            {
+              "url": "https://www.latent.space/p/ainews-openais-patch-the-planet-program",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "New Claude API version removes three sampling parameters",
+          "summary_en": "Claude API version <span class='term'>2026-10-21</span> removes temperature, top_p, and top_k. Messages requests containing any of these parameters return a 400 error, even when their default values are supplied. The new major SDK version defaults to this API version, with a sampling temperature of 1.0. Requests that previously used a low temperature to improve output consistency lose that effect, with no replacement setting available. Requests that depend on non-default values can remain on 2023-06-01.",
+          "tag_en": "Update"
+        }
+      ],
+      "analysis": "🔍 深度解读：新版SDK默认采用2026-10-21版本，使SDK升级同时变成接口兼容性和输出行为的变更，而不只是依赖更新。开发者即使删掉temperature、top_p、top_k以消除400，也无法恢复原先低温度带来的输出一致性，因此请求成功与行为一致需要分别验收。",
+      "title_en": "Claude API upgrade changes both the interface and output controls",
+      "lead_en": "Three sampling parameters have been removed, and even explicitly passing their default values triggers a 400 error.",
+      "analysis_en": "🔍 Analysis: The new SDK defaults to version 2026-10-21, making an SDK upgrade a change to both API compatibility and output behavior, not merely a dependency update. Even after developers remove temperature, top_p, and top_k to eliminate 400 errors, they cannot restore the output consistency previously provided by a low temperature. Request success and behavioral consistency therefore need to be validated separately."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "激活参数",
+      "desc": "Mistral Large 4总参数为1万亿，但激活参数为520亿，两个数字描述的不是同一个模型规模口径。",
+      "term_en": "Active parameters",
+      "desc_en": "Mistral Large 4 has 1 trillion total parameters but 52 billion active parameters. These figures measure model size in different ways."
+    },
+    {
+      "term": "师生联合训练",
+      "desc": "JOLT让教师与学生共同优化，并限制两者过度偏离，避免教师依赖学生用不上的捷径。",
+      "term_en": "Joint teacher–student training",
+      "desc_en": "JOLT optimizes the teacher and student together while limiting excessive divergence between them, preventing the teacher from relying on shortcuts the student cannot use."
+    },
+    {
+      "term": "主动助手",
+      "desc": "Claude Duet无需用户设备开机便可定时检查应用并继续任务，但后台检查同样消耗套餐用量。",
+      "term_en": "Proactive assistant",
+      "desc_en": "Claude Duet can check apps periodically and continue tasks without the user's device being on, but background checks also consume the plan's usage allowance."
+    }
+  ],
+  "watchlist": [
+    "Mistral Large 4权重是否按计划于本月底发布。",
+    "PHP2Shell蜜罐中的利用尝试，是否出现真实系统攻击成功的进一步记录。",
+    "Claude Duet研究预览中，后台检查与任务执行如何分配共享额度。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "Mistral Large 4开放预览",
+        "numbers": [
+          "520"
+        ]
+      }
+    ]
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "V7 cuts costs 78% while boosting accuracy with GPT‑5.6 Luna",
+      "url": "https://www.youtube.com/watch?v=20IRGgQwPkc",
+      "published": "2026-10-21T22:05:10+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Dwarkesh Patel",
+      "title": "What will computer chips look like in 2045?",
+      "url": "https://www.youtube.com/watch?v=frYSOKvNiiE",
+      "published": "2026-10-22T16:00:07+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "Magic Patterns CEO Reviews Startup Websites",
+      "url": "https://www.youtube.com/watch?v=2tZT2-pS_pI",
+      "published": "2026-10-22T15:00:16+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Mistral Large 4 enters public preview, with the trillion-parameter model trained and served on company-owned infrastructure in Europe",
+  "subhead_en": "Weights are planned for release at month-end; PHP2Shell exploitation attempts preceded disclosure, while training-efficiency research offers two paths to lower costs",
+  "tldr_en": "Mistral Large 4 is in public preview, with 1 trillion total parameters and 52 billion active parameters; its weights are planned for release at the end of this month. Amazon found that PHP2Shell exploitation attempts began <span class='hl-d'>four days before public disclosure</span>. Additional proof-of-concept code appeared within hours of the patch release and was quickly used to attack its sensors. SuperMimic researchers report <span class='hl'>training motion control for 129,514 motions in three hours on a single GPU</span>, using over 1,000 times fewer GPU-hours than the cited approach, though that reduction applies only to this training setup.",
+  "sources_note_en": "Blog · X · YouTube",
+  "watchlist_en": [
+    "Whether Mistral Large 4's weights are released at the end of this month as planned.",
+    "Whether further records emerge of successful attacks on real systems involving the PHP2Shell exploitation attempts observed in honeypots.",
+    "How shared usage allowances are allocated between background checks and task execution in the Claude Duet research preview."
+  ],
+  "my_take": {
+    "zh": "我认为今天的降本数字比方法本身更容易被高估。SuperMimic的千倍降幅限定于动作控制，JOLT的词元节省对应MATH上的相当表现；在我看来，这些结果还不足以说明通用训练成本大幅下降。",
+    "en": "I think today’s cost-cutting numbers are easier to overrate than the methods behind them. SuperMimic’s thousandfold reduction is specific to motion control, while JOLT’s token savings match comparable performance on MATH; to me, neither establishes a broad drop in training costs.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-22/wechat_2026-10-22.html",
+    "cover_wide": "wechat/2026-10-22/cover_wide.png",
+    "cover_square": "wechat/2026-10-22/cover_square.png"
+  }
+}
