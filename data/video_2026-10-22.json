@@ -28,7 +28,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Mistral has launched a public preview of Large 4, a natively multimodal model with 1 trillion total parameters and 52 billion active parameters. Its largest model to date, it was trained from scratch on 3,800 NVIDIA Grace Blackwell GPUs in company-owned data centers in Europe, with preview serving running on the same infrastructure. The preview API is now available through Mistral Studio, and the weights are planned for release at the end of this month."
+      "summary_en": "Mistral has launched a public preview of Large 4, a natively multimodal model with 1 trillion total parameters and 52 billion active parameters. Its largest model to date, it was trained from scratch on 3,800 NVIDIA Grace Blackwell GPUs in company-owned data centers in Europe, with preview serving running on the same infrastructure. The preview API is now available through Mistral Studio, and the weights are planned for release at the end of this month.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png",
+        "story_s1_m3.png"
+      ]
     },
     {
       "id": "s2",
@@ -51,7 +56,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Amazon found attempts to exploit PHP2Shell in its MadPot honeypot logs as early as October 17, 2026—four days before public disclosure. Within hours of the October 21 patch release, additional proof-of-concept code appeared and was almost immediately used to attack its sensors. Amazon says the vulnerability is now being widely exploited, but whether the attempts observed in its honeypots would succeed against real systems remains uncertain."
+      "summary_en": "Amazon found attempts to exploit PHP2Shell in its MadPot honeypot logs as early as October 17, 2026—four days before public disclosure. Within hours of the October 21 patch release, additional proof-of-concept code appeared and was almost immediately used to attack its sensors. Amazon says the vulnerability is now being widely exploited, but whether the attempts observed in its honeypots would succeed against real systems remains uncertain.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png",
+        "story_s2_m3.png"
+      ]
     },
     {
       "id": "s3",
@@ -70,7 +80,11 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "SuperMimic researchers report completing humanoid motion-control training covering 129,514 motions in three hours on a single GPU. The method combines a learned differentiable world model with backpropagation through time. Compared with a cited approach that used 128 GPUs for seven days, the researchers report using over 1,000 times fewer GPU-hours. This reduction applies to that motion-control training setup, not to the overall cost of robot learning."
+      "summary_en": "SuperMimic researchers report completing humanoid motion-control training covering 129,514 motions in three hours on a single GPU. The method combines a learned differentiable world model with backpropagation through time. Compared with a cited approach that used 128 GPUs for seven days, the researchers report using over 1,000 times fewer GPU-hours. This reduction applies to that motion-control training setup, not to the overall cost of robot learning.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png"
+      ]
     },
     {
       "id": "s4",
@@ -93,7 +107,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "Anthropic has opened the research-preview waitlist for Claude Duet, powered by Opus 5.5. It inherits the memory, skills, and connected apps from a Claude account, checks apps every few hours, and continues tasks on a separate virtual machine without requiring the user's device to be on. The preview is included in Pro and Max plans and shares usage allowances with Claude; background checks also consume usage."
+      "summary_en": "Anthropic has opened the research-preview waitlist for Claude Duet, powered by Opus 5.5. It inherits the memory, skills, and connected apps from a Claude account, checks apps every few hours, and continues tasks on a separate virtual machine without requiring the user's device to be on. The preview is included in Pro and Max plans and shares usage allowances with Claude; background checks also consume usage.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png"
+      ]
     },
     {
       "id": "s5",
@@ -116,291 +134,1273 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "Claude API version 2026-10-21 removes temperature, top_p, and top_k. Messages requests containing any of these parameters return a 400 error, even when their default values are supplied. The new major SDK version defaults to this API version, with a sampling temperature of 1.0. Requests that previously used a low temperature to improve output consistency lose that effect, with no replacement setting available. Requests that depend on non-default values can remain on 2023-06-01."
+      "summary_en": "Claude API version 2026-10-21 removes temperature, top_p, and top_k. Messages requests containing any of these parameters return a 400 error, even when their default values are supplied. The new major SDK version defaults to this API version, with a sampling temperature of 1.0. Requests that previously used a low temperature to improve output consistency lose that effect, with no replacement setting available. Requests that depend on non-default values can remain on 2023-06-01.",
+      "media": [
+        "story_s5_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Mistral 开放 Large 4 公开预览。这款模型总参数达 1万亿，在欧洲自有数据中心完成训练。",
+      "id": 1,
       "number": "1万亿",
       "label": "Large 4 总参数量",
-      "id": 1,
-      "tts_text": "Mistral 开放 Large 4 公开预览。这款模型总参数达 1万亿，在欧洲自有数据中心完成训练。"
+      "tts_text": "Mistral 开放 Large 4 公开预览。这款模型总参数达 1万亿，在欧洲自有数据中心完成训练。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.855,
+      "cues": [
+        {
+          "text": "Mistral 开放 Large 4 公开预览。",
+          "start": 0.0,
+          "dur": 2.721
+        },
+        {
+          "text": "这款模型总参数达 1万亿，",
+          "start": 2.721,
+          "dur": 2.315
+        },
+        {
+          "text": "在欧洲自有数据中心完成训练。",
+          "start": 5.036,
+          "dur": 2.819
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Mistral 推出迄今最大的模型 Large 4，训练和预览服务都使用自有基础设施。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "Mistral开放模型预览",
-      "id": 2,
-      "tts_text": "首先，Mistral 推出迄今最大的模型 Large 4，训练和预览服务都使用自有基础设施。"
+      "tts_text": "首先，Mistral 推出迄今最大的模型 Large 4，训练和预览服务都使用自有基础设施。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 7.855,
+      "dur": 7.719,
+      "cues": [
+        {
+          "text": "首先，Mistral 推出迄今最大的模型 Large 4，",
+          "start": 8.655,
+          "dur": 3.696
+        },
+        {
+          "text": "训练和预览服务都使用自有基础设施。",
+          "start": 12.351,
+          "dur": 3.223
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 Mistral 官方介绍，Large 4 是原生多模态模型，激活参数为 520亿。总参数量和激活参数量对应不同的模型指标。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "据 Mistral 官方介绍，Large 4 是原生多模态模型，激活参数为 520亿。总参数量和激活参数量对应不同的模型指标。"
+      "tts_text": "据 Mistral 官方介绍，Large 4 是原生多模态模型，激活参数为 520亿。总参数量和激活参数量对应不同的模型指标。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "evidence": {
+        "quote": "ML4 is a 1 trillion-parameter natively multimodal model with 52 billion active parameters.",
+        "score": 25.29,
+        "lines": [
+          {
+            "x": 447.3,
+            "y": 2587.3,
+            "width": 1041.4,
+            "height": 36.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 447.3,
+          "y": 2587.3,
+          "width": 1041.4,
+          "height": 36.0
+        },
+        "image_w": 2560
+      },
+      "start": 15.574,
+      "dur": 10.612,
+      "cues": [
+        {
+          "text": "据 Mistral 官方介绍，Large 4 是原生多模态模型，",
+          "start": 15.574,
+          "dur": 4.698
+        },
+        {
+          "text": "激活参数为 520亿。",
+          "start": 20.272,
+          "dur": 1.858
+        },
+        {
+          "text": "总参数量和激活参数量对应不同的模型指标。",
+          "start": 22.131,
+          "dur": 4.055
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "训练使用了 3800 块英伟达 Grace Blackwell 图形处理器，也称 GPU。Mistral 在这套硬件上从零训练了 Large 4。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "3800",
       "label": "从零训练使用的 GPU 数量",
-      "id": 4,
-      "tts_text": "训练使用了 3800 块英伟达 Grace Blackwell 图形处理器，也称 GPU。Mistral 在这套硬件上从零训练了 Large 4。"
+      "tts_text": "训练使用了 3800 块英伟达 Grace Blackwell 图形处理器，也称 GPU。Mistral 在这套硬件上从零训练了 Large 4。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 26.186,
+      "dur": 9.772,
+      "cues": [
+        {
+          "text": "训练使用了 3800 块英伟达 Grace Blackwell 图形处理器，",
+          "start": 26.186,
+          "dur": 4.986
+        },
+        {
+          "text": "也称 GPU。",
+          "start": 31.172,
+          "dur": 0.935
+        },
+        {
+          "text": "Mistral 在这套硬件上从零训练了 Large 4。",
+          "start": 32.107,
+          "dur": 3.851
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "完成训练后，Large 4 的预览服务也运行在同一套基础设施上。Mistral 此次把模型训练和对外服务都放在欧洲自有数据中心。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "完成训练后，Large 4 的预览服务也运行在同一套基础设施上。Mistral 此次把模型训练和对外服务都放在欧洲自有数据中心。"
+      "tts_text": "完成训练后，Large 4 的预览服务也运行在同一套基础设施上。Mistral 此次把模型训练和对外服务都放在欧洲自有数据中心。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "evidence": {
+        "quote": "Today, we’re launching a public preview of Mistral Large 4.",
+        "score": 11.65,
+        "lines": [
+          {
+            "x": 447.3,
+            "y": 2266.0,
+            "width": 704.6,
+            "height": 36.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 447.3,
+          "y": 2266.0,
+          "width": 704.6,
+          "height": 36.0
+        },
+        "image_w": 2560
+      },
+      "start": 35.958,
+      "dur": 10.653,
+      "cues": [
+        {
+          "text": "完成训练后，",
+          "start": 35.958,
+          "dur": 1.16
+        },
+        {
+          "text": "Large 4 的预览服务也运行在同一套基础设施上。",
+          "start": 37.118,
+          "dur": 4.061
+        },
+        {
+          "text": "Mistral 此次把模型训练和对外服务都放在欧洲自有数据中心。",
+          "start": 41.179,
+          "dur": 5.432
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "目前，Large 4 的预览入口设在 Mistral Studio，用户可以通过应用程序编程接口，也称 API，调用模型。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "quote": "目前可通过 Mistral Studio 调用预览 API，权重计划于本月底发布。",
-      "id": 6,
-      "tts_text": "目前，Large 4 的预览入口设在 Mistral Studio，用户可以通过应用程序编程接口，也称 A P I，调用模型。"
+      "tts_text": "目前，Large 4 的预览入口设在 Mistral Studio，用户可以通过应用程序编程接口，也称 A P I，调用模型。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 46.611,
+      "dur": 8.161,
+      "cues": [
+        {
+          "text": "目前，Large 4 的预览入口设在 Mistral Studio，",
+          "start": 46.611,
+          "dur": 3.718
+        },
+        {
+          "text": "用户可以通过应用程序编程接口，也称 API，",
+          "start": 50.329,
+          "dur": 3.536
+        },
+        {
+          "text": "调用模型。",
+          "start": 53.865,
+          "dur": 0.907
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "模型权重计划于本月底发布。Mistral 已先开放在线预览，权重发布则是这次模型推出计划中的下一步。",
+      "id": 7,
       "broll": "保留",
       "story": "s1",
-      "id": 7,
-      "tts_text": "模型权重计划于本月底发布。Mistral 已先开放在线预览，权重发布则是这次模型推出计划中的下一步。"
+      "tts_text": "模型权重计划于本月底发布。Mistral 已先开放在线预览，权重发布则是这次模型推出计划中的下一步。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "evidence": {
+        "quote": "You can try the preview API today on Mistral Studio.",
+        "score": 8.01,
+        "lines": [
+          {
+            "x": 1204.9,
+            "y": 2303.3,
+            "width": 333.6,
+            "height": 36.0
+          },
+          {
+            "x": 447.3,
+            "y": 2340.7,
+            "width": 295.2,
+            "height": 36.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 447.3,
+          "y": 2303.3,
+          "width": 1091.2,
+          "height": 73.4
+        },
+        "image_w": 2560
+      },
+      "start": 54.772,
+      "dur": 8.302,
+      "cues": [
+        {
+          "text": "模型权重计划于本月底发布。",
+          "start": 54.772,
+          "dur": 2.238
+        },
+        {
+          "text": "Mistral 已先开放在线预览，",
+          "start": 57.01,
+          "dur": 2.332
+        },
+        {
+          "text": "权重发布则是这次模型推出计划中的下一步。",
+          "start": 59.342,
+          "dur": 3.732
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，亚马逊在 MadPot 蜜罐记录中发现，PHP2Shell 的利用尝试早于漏洞公开披露。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "label": "亚马逊发现提前攻击",
-      "id": 8,
-      "tts_text": "接下来，亚马逊在 MadPot 蜜罐记录中发现，P H P2Shell 的利用尝试早于漏洞公开披露。"
+      "tts_text": "接下来，亚马逊在 MadPot 蜜罐记录中发现，P H P2Shell 的利用尝试早于漏洞公开披露。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 63.074,
+      "dur": 7.922,
+      "cues": [
+        {
+          "text": "接下来，亚马逊在 MadPot 蜜罐记录中发现，",
+          "start": 63.874,
+          "dur": 3.608
+        },
+        {
+          "text": "PHP2Shell 的利用尝试早于漏洞公开披露。",
+          "start": 67.482,
+          "dur": 3.514
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据亚马逊安全博客，相关利用尝试在 2026年10月17日就已出现，比公开披露早 4 天。记录来自 MadPot 蜜罐这一攻击诱捕系统。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "据亚马逊安全博客，相关利用尝试在 2026年10月17日就已出现，比公开披露早 4 天。记录来自 MadPot 蜜罐这一攻击诱捕系统。"
+      "tts_text": "据亚马逊安全博客，相关利用尝试在 2026年10月17日就已出现，比公开披露早 4 天。记录来自 MadPot 蜜罐这一攻击诱捕系统。",
+      "image": "shot_09.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "aws.amazon.com",
+      "evidence": {
+        "quote": "Amazon Threat Intelligence identified a PHP2Shell exploitation attempt dating to Oct. 17, 2026, in MadPot telemetry, four days before public disclosure of CVE-2026-109618 and CVE-2026-109619.",
+        "score": 31.06,
+        "lines": [
+          {
+            "x": 494.0,
+            "y": 564.1,
+            "width": 1032.0,
+            "height": 26.7
+          },
+          {
+            "x": 494.0,
+            "y": 593.9,
+            "width": 634.7,
+            "height": 26.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 494.0,
+          "y": 564.1,
+          "width": 1032.0,
+          "height": 56.5
+        },
+        "image_w": 2560
+      },
+      "start": 70.997,
+      "dur": 11.027,
+      "cues": [
+        {
+          "text": "据亚马逊安全博客，",
+          "start": 70.997,
+          "dur": 1.856
+        },
+        {
+          "text": "相关利用尝试在 2026年10月17日就已出现，",
+          "start": 72.853,
+          "dur": 3.918
+        },
+        {
+          "text": "比公开披露早 4 天。",
+          "start": 76.77,
+          "dur": 1.753
+        },
+        {
+          "text": "记录来自 MadPot 蜜罐这一攻击诱捕系统。",
+          "start": 78.523,
+          "dur": 3.501
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "PHP2Shell 的补丁在 10月21日发布。补丁发布后仅数小时，更多用于验证漏洞能否被利用的概念验证代码就已出现。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "number": "10月21日",
       "label": "PHP2Shell 补丁发布日期",
-      "id": 10,
-      "tts_text": "P H P2Shell 的补丁在 10月21日发布。补丁发布后仅数小时，更多用于验证漏洞能否被利用的概念验证代码就已出现。"
+      "tts_text": "P H P2Shell 的补丁在 10月21日发布。补丁发布后仅数小时，更多用于验证漏洞能否被利用的概念验证代码就已出现。",
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 82.024,
+      "dur": 8.898,
+      "cues": [
+        {
+          "text": "PHP2Shell 的补丁在 10月21日发布。",
+          "start": 82.024,
+          "dur": 2.774
+        },
+        {
+          "text": "补丁发布后仅数小时，",
+          "start": 84.797,
+          "dur": 1.75
+        },
+        {
+          "text": "更多用于验证漏洞能否被利用的概念验证代码就已出现。",
+          "start": 86.547,
+          "dur": 4.375
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "亚马逊随后观察到，这些新增的概念验证代码几乎立即被用于攻击其传感器，从代码出现到进入攻击活动之间的间隔很短。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
-      "id": 11,
-      "tts_text": "亚马逊随后观察到，这些新增的概念验证代码几乎立即被用于攻击其传感器，从代码出现到进入攻击活动之间的间隔很短。"
+      "tts_text": "亚马逊随后观察到，这些新增的概念验证代码几乎立即被用于攻击其传感器，从代码出现到进入攻击活动之间的间隔很短。",
+      "image": "shot_11.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "aws.amazon.com",
+      "start": 90.923,
+      "dur": 9.502,
+      "cues": [
+        {
+          "text": "亚马逊随后观察到，",
+          "start": 90.923,
+          "dur": 1.584
+        },
+        {
+          "text": "这些新增的概念验证代码几乎立即被用于攻击其传感器，",
+          "start": 92.507,
+          "dur": 4.399
+        },
+        {
+          "text": "从代码出现到进入攻击活动之间的间隔很短。",
+          "start": 96.906,
+          "dur": 3.519
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "亚马逊表示，PHP2Shell 目前已遭广泛利用。其监测既记录了公开披露之前的尝试，也记录了补丁发布之后的攻击活动。",
+      "id": 12,
       "broll": "保留",
       "story": "s2",
       "quote": "亚马逊表示，该漏洞现已遭广泛利用，但蜜罐中这些尝试能否在真实系统中成功，仍不确定。",
-      "id": 12,
-      "tts_text": "亚马逊表示，P H P2Shell 目前已遭广泛利用。其监测既记录了公开披露之前的尝试，也记录了补丁发布之后的攻击活动。"
+      "tts_text": "亚马逊表示，P H P2Shell 目前已遭广泛利用。其监测既记录了公开披露之前的尝试，也记录了补丁发布之后的攻击活动。",
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 100.425,
+      "dur": 10.373,
+      "cues": [
+        {
+          "text": "亚马逊表示，PHP2Shell 目前已遭广泛利用。",
+          "start": 100.425,
+          "dur": 3.859
+        },
+        {
+          "text": "其监测既记录了公开披露之前的尝试，",
+          "start": 104.284,
+          "dur": 3.356
+        },
+        {
+          "text": "也记录了补丁发布之后的攻击活动。",
+          "start": 107.64,
+          "dur": 3.158
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "对于这些攻击的结果，亚马逊表示，蜜罐中记录的利用尝试能否在真实系统中成功，目前仍不确定。",
+      "id": 13,
       "broll": "保留",
       "story": "s2",
-      "id": 13,
-      "tts_text": "对于这些攻击的结果，亚马逊表示，蜜罐中记录的利用尝试能否在真实系统中成功，目前仍不确定。"
+      "tts_text": "对于这些攻击的结果，亚马逊表示，蜜罐中记录的利用尝试能否在真实系统中成功，目前仍不确定。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "aws.amazon.com",
+      "start": 110.798,
+      "dur": 7.721,
+      "cues": [
+        {
+          "text": "对于这些攻击的结果，亚马逊表示，",
+          "start": 110.798,
+          "dur": 2.808
+        },
+        {
+          "text": "蜜罐中记录的利用尝试能否在真实系统中成功，",
+          "start": 113.606,
+          "dur": 3.685
+        },
+        {
+          "text": "目前仍不确定。",
+          "start": 117.291,
+          "dur": 1.228
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看机器人训练。SuperMimic 研究者报告，已用单卡完成大规模人形机器人动作控制训练。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "label": "机器人动作训练提速",
-      "id": 14,
-      "tts_text": "再来看机器人训练。SuperMimic 研究者报告，已用单卡完成大规模人形机器人动作控制训练。"
+      "tts_text": "再来看机器人训练。SuperMimic 研究者报告，已用单卡完成大规模人形机器人动作控制训练。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 118.519,
+      "dur": 8.35,
+      "cues": [
+        {
+          "text": "再来看机器人训练。",
+          "start": 119.32,
+          "dur": 1.314
+        },
+        {
+          "text": "SuperMimic 研究者报告，",
+          "start": 120.635,
+          "dur": 2.143
+        },
+        {
+          "text": "已用单卡完成大规模人形机器人动作控制训练。",
+          "start": 122.778,
+          "dur": 4.091
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "SuperMimic 研究者在发布信息中表示，这次训练覆盖 129,514 种动作，训练对象是人形机器人的动作控制。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "SuperMimic 研究者在发布信息中表示，这次训练覆盖 129,514 种动作，训练对象是人形机器人的动作控制。"
+      "tts_text": "SuperMimic 研究者在发布信息中表示，这次训练覆盖 129,514 种动作，训练对象是人形机器人的动作控制。",
+      "image": "shot_15.png",
+      "image_kind": "tweet",
+      "image_h": 4595,
+      "host": "x.com",
+      "start": 126.869,
+      "dur": 10.188,
+      "cues": [
+        {
+          "text": "SuperMimic 研究者在发布信息中表示，",
+          "start": 126.869,
+          "dur": 3.765
+        },
+        {
+          "text": "这次训练覆盖 129,514 种动作，",
+          "start": 130.634,
+          "dur": 2.879
+        },
+        {
+          "text": "训练对象是人形机器人的动作控制。",
+          "start": 133.513,
+          "dur": 3.544
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "研究者报告，这次训练在单张 GPU 上耗时 3 小时。覆盖上述动作的控制训练，由这张卡完成。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
-      "id": 16,
-      "tts_text": "研究者报告，这次训练在单张 GPU 上耗时 3 小时。覆盖上述动作的控制训练，由这张卡完成。"
+      "tts_text": "研究者报告，这次训练在单张 GPU 上耗时 3 小时。覆盖上述动作的控制训练，由这张卡完成。",
+      "image": "shot_16.png",
+      "image_kind": "tweet",
+      "image_h": 4595,
+      "host": "x.com",
+      "start": 137.057,
+      "dur": 8.707,
+      "cues": [
+        {
+          "text": "研究者报告，这次训练在单张 GPU 上耗时 3 小时。",
+          "start": 137.057,
+          "dur": 4.581
+        },
+        {
+          "text": "覆盖上述动作的控制训练，由这张卡完成。",
+          "start": 141.638,
+          "dur": 4.126
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "方法上，SuperMimic 结合学得的可微世界模型与时间反向传播。世界模型像内部模拟器，用来支持动作控制的学习。",
+      "id": 17,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中白色关节链反复运动，银色轨迹沿时间方向回流",
       "story": "s3",
-      "id": 17,
-      "tts_text": "方法上，SuperMimic 结合学得的可微世界模型与时间反向传播。世界模型像内部模拟器，用来支持动作控制的学习。"
+      "tts_text": "方法上，SuperMimic 结合学得的可微世界模型与时间反向传播。世界模型像内部模拟器，用来支持动作控制的学习。",
+      "image": "shot_17.png",
+      "image_kind": "tweet",
+      "image_h": 4595,
+      "host": "x.com",
+      "start": 145.764,
+      "dur": 10.374,
+      "cues": [
+        {
+          "text": "方法上，",
+          "start": 145.764,
+          "dur": 0.828
+        },
+        {
+          "text": "SuperMimic 结合学得的可微世界模型与时间反向传播。",
+          "start": 146.592,
+          "dur": 4.968
+        },
+        {
+          "text": "世界模型像内部模拟器，",
+          "start": 151.56,
+          "dur": 2.189
+        },
+        {
+          "text": "用来支持动作控制的学习。",
+          "start": 153.749,
+          "dur": 2.389
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "研究者引用的对比方案使用 128 张卡，训练持续 7 天。两种方案的资源消耗，以 GPU 数量乘运行时间计算。",
+      "id": 18,
       "broll": "保留",
       "story": "s3",
       "number": "128",
       "label": "所引用对比方案的用卡数量",
-      "id": 18,
-      "tts_text": "研究者引用的对比方案使用 128 张卡，训练持续 7 天。两种方案的资源消耗，以 GPU 数量乘运行时间计算。"
+      "tts_text": "研究者引用的对比方案使用 128 张卡，训练持续 7 天。两种方案的资源消耗，以 GPU 数量乘运行时间计算。",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "start": 156.138,
+      "dur": 9.178,
+      "cues": [
+        {
+          "text": "研究者引用的对比方案使用 128 张卡，",
+          "start": 156.138,
+          "dur": 3.376
+        },
+        {
+          "text": "训练持续 7 天。",
+          "start": 159.514,
+          "dur": 1.33
+        },
+        {
+          "text": "两种方案的资源消耗，",
+          "start": 160.844,
+          "dur": 1.988
+        },
+        {
+          "text": "以 GPU 数量乘运行时间计算。",
+          "start": 162.832,
+          "dur": 2.484
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据研究者报告，SuperMimic 的 GPU 小时消耗较该方案降低逾 1000 倍。这一结果对应此次动作控制训练设置。",
+      "id": 19,
       "broll": "保留",
       "story": "s3",
-      "id": 19,
-      "tts_text": "据研究者报告，SuperMimic 的 GPU 小时消耗较该方案降低逾 1000 倍。这一结果对应此次动作控制训练设置。"
+      "tts_text": "据研究者报告，SuperMimic 的 GPU 小时消耗较该方案降低逾 1000 倍。这一结果对应此次动作控制训练设置。",
+      "image": "shot_19.png",
+      "image_kind": "tweet",
+      "image_h": 4595,
+      "host": "x.com",
+      "start": 165.316,
+      "dur": 8.975,
+      "cues": [
+        {
+          "text": "据研究者报告，",
+          "start": 165.316,
+          "dur": 1.297
+        },
+        {
+          "text": "SuperMimic 的 GPU 小时消耗较该方案降低逾 1000 倍。",
+          "start": 166.613,
+          "dur": 4.171
+        },
+        {
+          "text": "这一结果对应此次动作控制训练设置。",
+          "start": 170.784,
+          "dur": 3.507
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，Anthropic 开放 Claude Duet 研究预览候补名单，尝试让助手在后台持续执行任务。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
       "label": "Claude开启主动助手预览",
-      "id": 20,
-      "tts_text": "另外，Anthropic 开放 Claude Duet 研究预览候补名单，尝试让助手在后台持续执行任务。"
+      "tts_text": "另外，Anthropic 开放 Claude Duet 研究预览候补名单，尝试让助手在后台持续执行任务。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 174.291,
+      "dur": 8.294,
+      "cues": [
+        {
+          "text": "另外，",
+          "start": 175.091,
+          "dur": 0.584
+        },
+        {
+          "text": "Anthropic 开放 Claude Duet 研究预览候补名单，",
+          "start": 175.675,
+          "dur": 3.99
+        },
+        {
+          "text": "尝试让助手在后台持续执行任务。",
+          "start": 179.665,
+          "dur": 2.92
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 Claude 官方介绍，Duet 由 Opus 5.5 驱动。它会继承 Claude 账户中的记忆、技能，以及已经连接的应用。",
+      "id": 21,
       "broll": "保留",
       "story": "s4",
-      "id": 21,
-      "tts_text": "据 Claude 官方介绍，Duet 由 Opus 5.5 驱动。它会继承 Claude 账户中的记忆、技能，以及已经连接的应用。"
+      "tts_text": "据 Claude 官方介绍，Duet 由 Opus 5.5 驱动。它会继承 Claude 账户中的记忆、技能，以及已经连接的应用。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "evidence": {
+        "quote": "We designed it around Claude Opus 5.5 (opens in new tab) and built it to be resourceful and to decide what needs you, what can wait, and when to check with you first.",
+        "score": 29.85,
+        "lines": [
+          {
+            "x": 1454.0,
+            "y": 2746.2,
+            "width": 296.0,
+            "height": 37.3
+          },
+          {
+            "x": 804.7,
+            "y": 2788.9,
+            "width": 914.7,
+            "height": 37.3
+          },
+          {
+            "x": 804.7,
+            "y": 2831.6,
+            "width": 668.0,
+            "height": 37.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 804.7,
+          "y": 2746.2,
+          "width": 945.3,
+          "height": 122.7
+        },
+        "image_w": 2560
+      },
+      "start": 182.585,
+      "dur": 8.775,
+      "cues": [
+        {
+          "text": "据 Claude 官方介绍，Duet 由 Opus 5.5 驱动。",
+          "start": 182.585,
+          "dur": 3.976
+        },
+        {
+          "text": "它会继承 Claude 账户中的记忆、技能，",
+          "start": 186.561,
+          "dur": 3.022
+        },
+        {
+          "text": "以及已经连接的应用。",
+          "start": 189.583,
+          "dur": 1.777
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Duet 会每隔几小时检查应用。这种检查由助手在后台发起，属于官方公布的主动助手运行机制。",
+      "id": 22,
       "broll": "保留",
       "story": "s4",
       "quote": "每隔几小时检查应用",
-      "id": 22,
-      "tts_text": "Duet 会每隔几小时检查应用。这种检查由助手在后台发起，属于官方公布的主动助手运行机制。"
+      "tts_text": "Duet 会每隔几小时检查应用。这种检查由助手在后台发起，属于官方公布的主动助手运行机制。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 191.36,
+      "dur": 8.34,
+      "cues": [
+        {
+          "text": "Duet 会每隔几小时检查应用。",
+          "start": 191.36,
+          "dur": 2.689
+        },
+        {
+          "text": "这种检查由助手在后台发起，",
+          "start": 194.048,
+          "dur": 2.534
+        },
+        {
+          "text": "属于官方公布的主动助手运行机制。",
+          "start": 196.582,
+          "dur": 3.118
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "任务会在独立虚拟机上继续执行，无需用户设备保持开机。虚拟机相当于另一台独立运行的电脑，承接后续任务。",
+      "id": 23,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中一块白色矩形熄灭，远处独立光盒内的细线继续流动",
       "story": "s4",
-      "id": 23,
-      "tts_text": "任务会在独立虚拟机上继续执行，无需用户设备保持开机。虚拟机相当于另一台独立运行的电脑，承接后续任务。"
+      "tts_text": "任务会在独立虚拟机上继续执行，无需用户设备保持开机。虚拟机相当于另一台独立运行的电脑，承接后续任务。",
+      "image": "shot_23.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "start": 199.7,
+      "dur": 9.132,
+      "cues": [
+        {
+          "text": "任务会在独立虚拟机上继续执行，",
+          "start": 199.7,
+          "dur": 3.045
+        },
+        {
+          "text": "无需用户设备保持开机。",
+          "start": 202.745,
+          "dur": 2.233
+        },
+        {
+          "text": "虚拟机相当于另一台独立运行的电脑，",
+          "start": 204.978,
+          "dur": 2.73
+        },
+        {
+          "text": "承接后续任务。",
+          "start": 207.708,
+          "dur": 1.124
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "此次研究预览包含在 Pro 和 Max 套餐中。Anthropic 目前开放的是候补名单，使用入口仍属于研究预览阶段。",
+      "id": 24,
       "broll": "保留",
       "story": "s4",
       "quote": "预览包含在 Pro、Max 套餐中",
-      "id": 24,
-      "tts_text": "此次研究预览包含在 Pro 和 Max 套餐中。Anthropic 目前开放的是候补名单，使用入口仍属于研究预览阶段。"
+      "tts_text": "此次研究预览包含在 Pro 和 Max 套餐中。Anthropic 目前开放的是候补名单，使用入口仍属于研究预览阶段。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_24_overlay.png",
+      "start": 208.832,
+      "dur": 9.245,
+      "cues": [
+        {
+          "text": "此次研究预览包含在 Pro 和 Max 套餐中。",
+          "start": 208.832,
+          "dur": 3.529
+        },
+        {
+          "text": "Anthropic 目前开放的是候补名单，",
+          "start": 212.361,
+          "dur": 3.003
+        },
+        {
+          "text": "使用入口仍属于研究预览阶段。",
+          "start": 215.364,
+          "dur": 2.713
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Duet 与 Claude 共用套餐额度，后台检查也会消耗用量。助手持续运行所产生的消耗，将计入同一份额度。",
+      "id": 25,
       "broll": "保留",
       "story": "s4",
-      "id": 25,
-      "tts_text": "Duet 与 Claude 共用套餐额度，后台检查也会消耗用量。助手持续运行所产生的消耗，将计入同一份额度。"
+      "tts_text": "Duet 与 Claude 共用套餐额度，后台检查也会消耗用量。助手持续运行所产生的消耗，将计入同一份额度。",
+      "image": "shot_25.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "evidence": {
+        "quote": "For this research preview, Claude Duet is included in Pro and Max plans and uses the same usage limits as the rest of Claude.",
+        "score": 11.57,
+        "lines": [
+          {
+            "x": 804.7,
+            "y": 2203.9,
+            "width": 909.3,
+            "height": 37.3
+          },
+          {
+            "x": 804.7,
+            "y": 2246.5,
+            "width": 672.0,
+            "height": 37.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 804.7,
+          "y": 2203.9,
+          "width": 909.3,
+          "height": 79.9
+        },
+        "image_w": 2560
+      },
+      "start": 218.077,
+      "dur": 9.283,
+      "cues": [
+        {
+          "text": "Duet 与 Claude 共用套餐额度，",
+          "start": 218.077,
+          "dur": 2.513
+        },
+        {
+          "text": "后台检查也会消耗用量。",
+          "start": 220.59,
+          "dur": 2.126
+        },
+        {
+          "text": "助手持续运行所产生的消耗，将计入同一份额度。",
+          "start": 222.717,
+          "dur": 4.643
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Claude 更新 API 版本，移除 3 项采样参数，同时改变请求兼容性和输出控制方式。",
+      "id": 26,
       "broll": "保留",
       "story": "s5",
       "label": "Claude移除采样参数",
-      "id": 26,
-      "tts_text": "最后，Claude 更新 A P I 版本，移除 3 项采样参数，同时改变请求兼容性和输出控制方式。"
+      "tts_text": "最后，Claude 更新 A P I 版本，移除 3 项采样参数，同时改变请求兼容性和输出控制方式。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_26_overlay.png",
+      "start": 227.36,
+      "dur": 8.517,
+      "cues": [
+        {
+          "text": "最后，Claude 更新 API 版本，移除 3 项采样参数，",
+          "start": 228.16,
+          "dur": 4.265
+        },
+        {
+          "text": "同时改变请求兼容性和输出控制方式。",
+          "start": 232.425,
+          "dur": 3.452
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 Claude 官方迁移文档，2026-10-21 版本移除了 temperature、top_p 和 top_k。这些参数原本用于控制生成时的采样行为。",
+      "id": 27,
       "broll": "保留",
       "story": "s5",
-      "id": 27,
-      "tts_text": "据 Claude 官方迁移文档，2026-10-21 版本移除了 temperature、top_p 和 top_k。这些参数原本用于控制生成时的采样行为。"
+      "tts_text": "据 Claude 官方迁移文档，2026-10-21 版本移除了 temperature、top_p 和 top_k。这些参数原本用于控制生成时的采样行为。",
+      "image": "shot_27.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "platform.claude.com",
+      "evidence": {
+        "quote": "In 2026-10-21, a request that sends temperature, top_p, or top_k returns a 400 error, even at the parameter's default value.",
+        "score": 40.79,
+        "lines": [
+          {
+            "x": 682.7,
+            "y": 1962.6,
+            "width": 1121.3,
+            "height": 30.5
+          },
+          {
+            "x": 682.7,
+            "y": 1991.9,
+            "width": 64.0,
+            "height": 29.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 682.7,
+          "y": 1962.6,
+          "width": 1121.3,
+          "height": 58.6
+        },
+        "image_w": 2560
+      },
+      "start": 235.877,
+      "dur": 9.873,
+      "cues": [
+        {
+          "text": "据 Claude 官方迁移文档，",
+          "start": 235.877,
+          "dur": 2.127
+        },
+        {
+          "text": "2026-10-21 版本移除了 temperature、top_p 和 top_k。",
+          "start": 238.004,
+          "dur": 4.157
+        },
+        {
+          "text": "这些参数原本用于控制生成时的采样行为。",
+          "start": 242.161,
+          "dur": 3.589
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Messages 请求只要携带其中任意一个参数，就会返回 400 错误。即使显式传入的是默认值，也同样会触发错误。",
+      "id": 28,
       "broll": "保留",
       "story": "s5",
       "number": "400",
       "label": "携带已移除参数的请求错误码",
-      "id": 28,
-      "tts_text": "Messages 请求只要携带其中任意一个参数，就会返回 400 错误。即使显式传入的是默认值，也同样会触发错误。"
+      "tts_text": "Messages 请求只要携带其中任意一个参数，就会返回 400 错误。即使显式传入的是默认值，也同样会触发错误。",
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_28_overlay.png",
+      "start": 245.75,
+      "dur": 8.813,
+      "cues": [
+        {
+          "text": "Messages 请求只要携带其中任意一个参数，",
+          "start": 245.75,
+          "dur": 3.484
+        },
+        {
+          "text": "就会返回 400 错误。",
+          "start": 249.234,
+          "dur": 1.559
+        },
+        {
+          "text": "即使显式传入的是默认值，也同样会触发错误。",
+          "start": 250.793,
+          "dur": 3.77
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "新主版本的软件开发工具包，也称 SDK，默认采用这次更新的接口版本。该版本的采样温度为 1.0。",
+      "id": 29,
       "broll": "保留",
       "story": "s5",
-      "id": 29,
-      "tts_text": "新主版本的软件开发工具包，也称 S D K，默认采用这次更新的接口版本。该版本的采样温度为 1.0。"
+      "tts_text": "新主版本的软件开发工具包，也称 S D K，默认采用这次更新的接口版本。该版本的采样温度为 1.0。",
+      "image": "shot_29.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "platform.claude.com",
+      "evidence": {
+        "quote": "Without these parameters, a request samples with their defaults, including a temperature of 1.0, the same as a 2023-06-01 request that leaves them out.",
+        "score": 37.94,
+        "lines": [
+          {
+            "x": 682.7,
+            "y": 2139.9,
+            "width": 1112.2,
+            "height": 30.5
+          },
+          {
+            "x": 682.7,
+            "y": 2169.2,
+            "width": 309.8,
+            "height": 30.5
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 682.7,
+          "y": 2139.9,
+          "width": 1112.2,
+          "height": 59.8
+        },
+        "image_w": 2560
+      },
+      "start": 254.563,
+      "dur": 9.107,
+      "cues": [
+        {
+          "text": "新主版本的软件开发工具包，也称 SDK，",
+          "start": 254.563,
+          "dur": 3.554
+        },
+        {
+          "text": "默认采用这次更新的接口版本。",
+          "start": 258.117,
+          "dur": 2.844
+        },
+        {
+          "text": "该版本的采样温度为 1.0。",
+          "start": 260.961,
+          "dur": 2.709
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "此前通过低温度提高输出一致性的请求，在新版本中会失去这一效果。官方迁移文档没有提供替代设置。",
+      "id": 30,
       "broll": "保留",
       "story": "s5",
       "quote": "此前靠低温度提高输出一致性的请求会失去该效果，且无替代设置",
-      "id": 30,
-      "tts_text": "此前通过低温度提高输出一致性的请求，在新版本中会失去这一效果。官方迁移文档没有提供替代设置。"
+      "tts_text": "此前通过低温度提高输出一致性的请求，在新版本中会失去这一效果。官方迁移文档没有提供替代设置。",
+      "image": "shot_27.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_30_overlay.png",
+      "start": 263.67,
+      "dur": 9.001,
+      "cues": [
+        {
+          "text": "此前通过低温度提高输出一致性的请求，",
+          "start": 263.67,
+          "dur": 3.43
+        },
+        {
+          "text": "在新版本中会失去这一效果。",
+          "start": 267.1,
+          "dur": 2.478
+        },
+        {
+          "text": "官方迁移文档没有提供替代设置。",
+          "start": 269.578,
+          "dur": 3.093
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "对于依赖非默认采样值的请求，官方仍允许保留在 2023-06-01 版本。这是迁移文档列出的旧版使用安排。",
+      "id": 31,
       "broll": "保留",
       "story": "s5",
-      "id": 31,
-      "tts_text": "对于依赖非默认采样值的请求，官方仍允许保留在 2023-06-01 版本。这是迁移文档列出的旧版使用安排。"
+      "tts_text": "对于依赖非默认采样值的请求，官方仍允许保留在 2023-06-01 版本。这是迁移文档列出的旧版使用安排。",
+      "image": "shot_31.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "platform.claude.com",
+      "evidence": {
+        "quote": "This guide lists the code changes for moving from API version 2023-06-01 to 2026-10-21.",
+        "score": 39.05,
+        "lines": [
+          {
+            "x": 682.7,
+            "y": 326.6,
+            "width": 846.0,
+            "height": 30.5
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 682.7,
+          "y": 326.6,
+          "width": 846.0,
+          "height": 30.5
+        },
+        "image_w": 2560
+      },
+      "start": 272.67,
+      "dur": 9.629,
+      "cues": [
+        {
+          "text": "对于依赖非默认采样值的请求，",
+          "start": 272.67,
+          "dur": 3.102
+        },
+        {
+          "text": "官方仍允许保留在 2023-06-01 版本。",
+          "start": 275.772,
+          "dur": 3.324
+        },
+        {
+          "text": "这是迁移文档列出的旧版使用安排。",
+          "start": 279.097,
+          "dur": 3.202
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注 Mistral Large 4 的权重能否按计划于本月底发布。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 32,
-      "tts_text": "接下来关注 Mistral Large 4 的权重能否按计划于本月底发布。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注 Mistral Large 4 的权重能否按计划于本月底发布。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_32.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 282.298,
+      "dur": 9.782,
+      "cues": [
+        {
+          "text": "接下来关注 Mistral Large 4 的权重能否按计划于本月底发布。",
+          "start": 282.298,
+          "dur": 4.911
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 287.21,
+          "dur": 1.894
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 289.104,
+          "dur": 2.976
+        }
+      ]
     }
   ],
   "narration_chars": 1254,
   "warnings": [
-    "number 卡的 '三小时' 没有阿拉伯数字 → 降级为截图",
     "同一个词反复出现（上限 5 次）：「官方」×6；换个说法，或把纯评论的镜头删掉",
     "chapter 镜头旁白 29 字，建议 30~90",
     "chapter 镜头旁白 29 字，建议 30~90"
   ],
-  "generated_at": "2026-10-22T16:44:29+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-10-22T16:44:29+00:00",
+  "cover_image": "intro.png",
+  "captured_at": "2026-10-22T19:25:25+00:00",
+  "shots_dir": "output/video/2026-10-22",
+  "audio": {
+    "file": "output/video/2026-10-22/narration.mp3",
+    "duration_sec": 292.08,
+    "provider": "doubao_podcast",
+    "voice": "zh_male_dayixiansheng_v2_saturn_bigtts",
+    "units": 57,
+    "voice_fixed": [],
+    "synthesized_at": "2026-10-22T19:27:25+00:00"
+  }
 }
