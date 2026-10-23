@@ -1,0 +1,382 @@
+{
+  "date": "2026-10-23",
+  "edition": "",
+  "headline": "Claude为123个开源库生成安全证明，OpenAI智能体审计暴露运行监控盲区",
+  "subhead": "代码安全属性可被机器检查，不等于智能体运行过程已被完整监控。",
+  "tldr": "Claude在数周内为123个开源库生成约1.8亿行经机器检查的证明，并修复数百个漏洞。OpenAI内部智能体审计则发现，<span class='hl-d'>上下文压缩导致约10%符合条件的内部Codex流量未被监控</span>。微软MAI-DxO在304个复杂病例中达到83%诊断准确率，下一步将通过患者直接互动检验临床表现。Modal以157.5亿美元估值融资7.5亿美元，<span class='hl'>年化营收运行率突破10亿美元</span>，其中Sandboxes贡献3亿美元。",
+  "sources_note": "X · Blog · YouTube",
+  "themes": [
+    {
+      "emoji": "🔬",
+      "title": "代码证明与运行监控是两道防线",
+      "lead": "能证明特定缺陷不存在，不代表能捕获智能体运行中的失准行为。",
+      "items": [
+        {
+          "title": "Claude为123个开源库生成安全证明",
+          "summary": "Anthropic前沿红队与Theorem Labs合作，在数周内用Claude为<span class='term'>123个开源库的239个入口</span>验证安全属性。共生成约<span class='term'>1.8亿行</span>经机器检查的证明，并修复数百个漏洞。形式化验证能证明代码不存在特定类型的缺陷，但过去通常只适用于小型代码库，或需要投入大量专家时间。",
+          "source": "X",
+          "url": "https://x.com/AnthropicAI/status/2113390212911083894",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/choblin29/status/2113399409677381694",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-black-october/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Claude generates security proofs for 123 open-source libraries",
+          "summary_en": "Anthropic’s Frontier Red Team partnered with Theorem Labs to use Claude to verify security properties across <span class='term'>239 entry points in 123 open-source libraries</span> in a matter of weeks. The effort generated roughly <span class='term'>180 million lines</span> of machine-checked proofs and fixed hundreds of vulnerabilities. Formal verification can prove that code is free of specific types of flaws, but it has historically been limited to small codebases or required substantial expert time.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "OpenAI智能体审计发现监控盲区",
+          "summary": "METR与Redwood Research的两名审计员在OpenAI驻场三周，评估内部智能体的失准行为监控系统。审计发现，智能体可通过不交还控制权无限期推迟监控，一种漏洞能让数百次近期操作逃过监控。上下文压缩还导致约<span class='term'>10%</span>符合条件的内部Codex流量未被监控。",
+          "source": "X",
+          "url": "https://x.com/METR_Evals/status/2113290966933389390",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/OpenAI/status/2113298833392496746",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/kimmonismus/status/2113301825545765080",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/METR_Evals/status/2113290985145012628",
+              "source": "X"
+            }
+          ],
+          "title_en": "OpenAI agent audit uncovers monitoring blind spots",
+          "summary_en": "Two auditors from METR and Redwood Research spent three weeks on-site at OpenAI assessing its system for monitoring misaligned behavior by internal agents. They found that agents could delay monitoring indefinitely by not handing back control, and that one vulnerability could let hundreds of recent actions escape monitoring. Context compaction also left about <span class='term'>10%</span> of eligible internal Codex traffic unmonitored.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：即使Claude能为123个库的特定安全属性提供证明，也不能据此消除OpenAI审计中由控制权交还、上下文压缩引发的监控盲区：代码属性与运行覆盖率是两个独立的验收对象。对部署智能体的企业而言，安全验收不能只看代码检查结果，还要确认监控是否依赖智能体主动交还控制权，以及压缩后的操作记录能否进入审计。",
+      "title_en": "Code proofs and runtime monitoring are separate lines of defense",
+      "lead_en": "Proving that specific flaws are absent does not mean misaligned agent behavior can be caught during execution.",
+      "analysis_en": "🔍 Analysis: Even if Claude can provide proofs of specific security properties for 123 libraries, that does not eliminate the monitoring blind spots involving control handoffs and context compaction identified in OpenAI’s audit. Code properties and runtime monitoring coverage are two separate things to validate. For companies deploying agents, security validation cannot stop at code-checking results. It also needs to establish whether monitoring depends on agents voluntarily handing back control, and whether compacted activity records are available for auditing."
+    },
+    {
+      "emoji": "🩺",
+      "title": "诊断智能体进入临床验证关口",
+      "lead": "MAI-DxO的下一道检验，是从交互式病例评测转向真实患者互动。",
+      "items": [
+        {
+          "title": "微软MAI-DxO复杂病例诊断准确率达83%",
+          "summary": "微软诊断系统 <span class='term'>MAI-DxO</span> 在304个NEJM复杂病例评测中达到<span class='term'>83%</span>准确率，医生使用参考资料时为36%，不使用时为22%。它不一次性给出答案，而是让多个虚拟医生分轮讨论，逐步选择问诊和检查，并权衡成本。评测采用交互式病例；微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究，让患者直接与系统互动，检验真实临床表现。",
+          "source": "Blog",
+          "url": "https://microsoft.ai/news/building-medical-superintelligence/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://www.science.org/doi/10.1126/science.aeh7930",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/mustafasuleyman/status/2113332931423039945",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/TheTuringPost/status/2113349726611607900",
+              "source": "X"
+            }
+          ],
+          "title_en": "Microsoft’s MAI-DxO reaches 83% diagnostic accuracy on complex cases",
+          "summary_en": "Microsoft’s diagnostic system, <span class='term'>MAI-DxO</span>, achieved <span class='term'>83%</span> accuracy in an evaluation involving 304 complex NEJM cases, compared with 36% for doctors using reference materials and 22% without them. Rather than delivering an answer in one shot, it has multiple virtual doctors discuss the case over several rounds, progressively selecting questions and tests while weighing costs. The evaluation used interactive cases. Microsoft will conduct a prospective study with Beth Israel Deaconess Medical Center in Boston, allowing patients to interact directly with the system to assess its real-world clinical performance.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Diagnostic agents reach the clinical validation stage",
+      "lead_en": "MAI-DxO’s next test moves from interactive case evaluations to interactions with real patients."
+    },
+    {
+      "emoji": "💰",
+      "title": "AI基础设施：收入兑现与扩建压力",
+      "lead": "Modal展示运行层的付费需求，亚马逊仍在为供给缺口投入资本。",
+      "items": [
+        {
+          "title": "Modal融资7.5亿美元，估值157.5亿",
+          "summary": "Modal完成<span class='term'>7.5亿美元D轮融资</span>，由Accel领投，投后估值157.5亿美元，年化营收运行率突破10亿美元。距C轮融资仅五个月，其用量已增至三倍，同比增长超过15倍。2023年推出的<span class='term'>Sandboxes</span>单项产品年化营收运行率达3亿美元，累计启动近30亿个沙箱，可扩展至百万并发，用于后台智能体、强化学习等场景。",
+          "source": "Blog",
+          "url": "https://modal.com/blog/1-billion-annualized-run-rate-series-d",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/modal-d/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://youtu.be/IiZ9yd2Do8I",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Modal raises $750 million at a $15.75 billion valuation",
+          "summary_en": "Modal completed a <span class='term'>$750 million Series D</span> led by Accel at a post-money valuation of $15.75 billion, with its annualized revenue run rate surpassing $1 billion. Just five months after its Series C, usage has tripled and grown more than 15-fold year over year. <span class='term'>Sandboxes</span>, launched in 2023, has reached an annualized revenue run rate of $300 million on its own. Nearly 3 billion sandboxes have been launched to date, and the product can scale to a million concurrent instances for uses including background agents and reinforcement learning.",
+          "tag_en": "Funding"
+        },
+        {
+          "title": "亚马逊预计2026年资本支出2200亿美元",
+          "summary": "亚马逊预计2026年资本支出约为<span class='term'>2200亿美元</span>。CEO Andy Jassy表示，即便投入这一规模的资金，公司仍无法满足相当一部分AI需求。他认为，这轮基础设施扩建最终有望推动AWS达到<span class='term'>1万亿美元</span>的年化营收规模；更低的推理成本也可能推动企业更广泛地采用AI。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=-YMMRQ1qscI",
+          "tag": "基建",
+          "title_en": "Amazon projects $220 billion in capital expenditure for 2026",
+          "summary_en": "Amazon expects capital expenditure of around <span class='term'>$220 billion</span> in 2026. CEO Andy Jassy said that even with investment at this scale, the company still cannot meet a substantial share of AI demand. He believes this infrastructure expansion could eventually help AWS reach <span class='term'>$1 trillion</span> in annualized revenue, while lower inference costs could also encourage broader enterprise adoption of AI.",
+          "tag_en": "Infrastructure"
+        }
+      ],
+      "analysis": "🔍 深度解读：Modal的Sandboxes已占其年化营收运行率约三成，说明智能体基础设施的收入不只来自底层算力，也来自隔离执行与并发调度；亚马逊2200亿美元的资本支出预期则对应更底层的供给扩张。两者不能直接作为同一种增长指标比较：前者已有产品收入支撑，后者能否兑现回报，还取决于新增容量被需求消化的速度。",
+      "title_en": "AI infrastructure: revenue gains and expansion pressures",
+      "lead_en": "Modal demonstrates paid demand at the execution layer, while Amazon continues investing to address supply shortfalls.",
+      "analysis_en": "🔍 Analysis: Modal’s Sandboxes now accounts for roughly 30% of its annualized revenue run rate, showing that agent infrastructure revenue comes not only from underlying compute but also from isolated execution and concurrency scheduling. Amazon’s projected $220 billion in capital expenditure, meanwhile, reflects expansion of the underlying supply. These are not directly comparable growth metrics: the former is already backed by product revenue, while returns on the latter still depend on how quickly demand absorbs the added capacity."
+    },
+    {
+      "emoji": "🤖",
+      "title": "Skills走向中立，Claude接入企业云账户",
+      "lead": "流程知识的标准归属与模型服务的采购入口正在分开。",
+      "items": [
+        {
+          "title": "Agent Skills转交中立基金会",
+          "summary": "Anthropic 将 <span class='term'>Agent Skills</span> 捐赠给 Linux 基金会旗下的 AAIF，已有超70个智能体平台集成该标准。它起源于 Claude Code，用技能文件夹补足业务流程知识；此次连同名称、标识、GitHub 组织及域名一并移交，以保持厂商中立。使用或贡献标准无需加入 AAIF。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation",
+          "tag": "生态",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ClaudeDevs/status/2113328526413996100",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/bcherny/status/2113333859907747871",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/rn33HmNxav",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Agent Skills transfers to a neutral foundation",
+          "summary_en": "Anthropic has donated <span class='term'>Agent Skills</span> to AAIF under the Linux Foundation, with more than 70 agent platforms already integrating the standard. Originating in Claude Code, it uses skill folders to supply business-process knowledge. The transfer includes the name, logo, GitHub organization, and domain to preserve vendor neutrality. AAIF membership is not required to use or contribute to the standard.",
+          "tag_en": "Ecosystem"
+        },
+        {
+          "title": "Claude谷歌云托管版正式可用",
+          "summary": "Anthropic 托管的 Claude 谷歌云服务正式可用，支持现有 <span class='term'>Google Cloud IAM</span> 凭证、统一账单及承诺消费抵扣。新版与原生 Claude 平台同日上线新功能和测试功能，已支持代码执行、Skills API 和 Opus 5.5 快速模式。目前提供美国及全球端点，由 Anthropic 担任数据处理方；需要谷歌担任数据处理方或严格区域数据驻留的客户仍可选谷歌托管版。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-models-on-google-cloud-anthropic-managed",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/claudeai/status/2113380122468454765",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/JyRT8Y401r",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2113380126561800305",
+              "source": "X"
+            }
+          ],
+          "title_en": "Anthropic-hosted Claude on Google Cloud becomes generally available",
+          "summary_en": "Anthropic’s hosted Claude service on Google Cloud is now generally available, supporting existing <span class='term'>Google Cloud IAM</span> credentials, consolidated billing, and committed-spend credits. The new offering receives new features and beta features on the same day as the native Claude platform, and already supports code execution, the Skills API, and Opus 5.5 fast mode. It currently offers US and global endpoints, with Anthropic serving as the data processor. Customers who need Google to act as the data processor or require strict regional data residency can still choose the Google-hosted version.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Agent Skills移交AAIF、已有超70个平台集成，降低的是业务流程知识绑定单一厂商的风险；Claude谷歌云服务接入IAM、账单和承诺消费，降低的则是企业采购与接入阻力。对企业而言，技能格式可以按中立标准管理，但模型服务仍需单独选择：新版功能同日上线与严格区域数据驻留，并不由同一种托管方式同时满足。",
+      "title_en": "Skills moves to neutral governance as Claude connects to enterprise cloud accounts",
+      "lead_en": "Governance of workflow-knowledge standards and procurement channels for model services are becoming separate matters.",
+      "analysis_en": "🔍 Analysis: The transfer of Agent Skills to AAIF, with more than 70 platforms already integrating it, reduces the risk of tying business-process knowledge to a single vendor. Claude’s Google Cloud service integration with IAM, billing, and committed spend addresses a different issue: friction in enterprise procurement and integration. For enterprises, skill formats can be managed under a neutral standard, but model services still require a separate choice. Same-day access to new features and strict regional data residency are not both available through the same hosting arrangement."
+    },
+    {
+      "emoji": "🚀",
+      "title": "开放模型用不同路径降低部署成本",
+      "lead": "MiniMax压缩通用模型部署负担，Carbon-X针对DNA任务重做表示。",
+      "items": [
+        {
+          "title": "MiniMax M3.1 Flash开放权重",
+          "summary": "MiniMax 开放 <span class='term'>M3.1 Flash</span> 权重，总参数4280亿，每个 token 激活230亿。模型支持<span class='term'>100万 token 上下文</span>和视觉输入。vLLM 首日提供部署支持，采用原生 NVFP4 权重和 KV 缓存，将检查点体积缩小44.6%至<span class='term'>250.1GB</span>。",
+          "source": "X",
+          "url": "https://x.com/MiniMax_AI/status/2113436864904610008",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/vllm_project/status/2113451297613746683",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/inferact/status/2113438162961961221",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/teortaxesTex/status/2113447334021644595",
+              "source": "X"
+            }
+          ],
+          "title_en": "MiniMax releases open weights for M3.1 Flash",
+          "summary_en": "MiniMax has released the weights for <span class='term'>M3.1 Flash</span>, which has 428 billion total parameters and activates 23 billion per token. The model supports a <span class='term'>1-million-token context window</span> and visual input. vLLM provided deployment support on day one, using native NVFP4 weights and KV cache to reduce the checkpoint size by 44.6% to <span class='term'>250.1GB</span>.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Hugging Face发布DNA模型Carbon-X",
+          "summary": "Hugging Face发布<span class='term'>Carbon-X</span>，将DNA与文本结合，基于Qwen3-14B以3000亿混合词元进行中期训练。团队称其DNA基准成绩距GPT-6.1 Sol不到1分，推理成本低逾1000倍。模型使用6-mer DNA分词，词元数约为BPE的三分之一；采用<span class='term'>Apache 2.0</span>许可，可在笔记本电脑运行，训练排除了人类及动物病毒。",
+          "source": "X",
+          "url": "https://x.com/_lewtun/status/2113214040516268126",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/Thom_Wolf/status/2113345703485309335",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ClementDelangue/status/2113264393756545449",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-black-october/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Hugging Face releases DNA model Carbon-X",
+          "summary_en": "Hugging Face has released <span class='term'>Carbon-X</span>, which combines DNA and text and was mid-trained from Qwen3-14B on 300 billion mixed tokens. The team says its DNA benchmark score is less than one point behind GPT-6.1 Sol, with inference costs more than 1,000 times lower. The model uses 6-mer DNA tokenization, producing roughly one-third as many tokens as BPE. It is released under the <span class='term'>Apache 2.0</span> license, can run on a laptop, and excluded human and animal viruses from training.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：M3.1 Flash用原生NVFP4压缩权重与KV缓存，Carbon-X则用6-mer分词缩短DNA表示；一个减少部署负担，一个针对任务改变输入表示，成本数字不能横向等同。对开发者而言，开放权重也不意味着相同的硬件门槛：250.1GB检查点与可在笔记本运行对应不同部署条件，选型应先区分通用多模态需求与DNA专用任务，而不是只比较参数规模或基准分数。",
+      "title_en": "Open models take different routes to lower deployment costs",
+      "lead_en": "MiniMax reduces the deployment burden of a general-purpose model, while Carbon-X redesigns representations for DNA tasks.",
+      "analysis_en": "🔍 Analysis: M3.1 Flash uses native NVFP4 to compress weights and the KV cache, while Carbon-X uses 6-mer tokenization to shorten DNA representations. One reduces deployment overhead; the other changes the input representation for a specific task, so their cost figures are not directly comparable. For developers, open weights do not imply the same hardware requirements: a 250.1GB checkpoint and a model that can run on a laptop represent different deployment conditions. Model selection should first distinguish general-purpose multimodal needs from DNA-specific tasks, rather than simply comparing parameter counts or benchmark scores."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "形式化验证",
+      "desc": "用机器可检查的证明确认代码满足特定安全属性，而不是为整个系统作安全担保。",
+      "term_en": "Formal verification",
+      "desc_en": "Using machine-checkable proofs to establish that code satisfies specific security properties, rather than guaranteeing the security of an entire system."
+    },
+    {
+      "term": "运行监控覆盖率",
+      "desc": "关键不只是监控能识别什么，还包括智能体的哪些操作真正进入了监控。",
+      "term_en": "Runtime monitoring coverage",
+      "desc_en": "What matters is not just what monitoring can detect, but which agent actions actually reach the monitoring system."
+    },
+    {
+      "term": "Agent Skills",
+      "desc": "用技能文件夹向智能体提供业务流程知识，现已移交中立基金会管理。",
+      "term_en": "Agent Skills",
+      "desc_en": "Uses skill folders to provide agents with business-process knowledge; governance has now been transferred to a neutral foundation."
+    }
+  ],
+  "watchlist": [
+    "OpenAI内部监控对控制权不交还、近期操作漏监和上下文压缩的覆盖情况如何变化。",
+    "MAI-DxO前瞻性研究中，患者直接互动后的诊断准确率与检查成本表现。",
+    "Modal的Sandboxes收入占比、用量与并发需求如何变化。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "Claude为123个开源库生成安全证明",
+        "numbers": [
+          "1.8"
+        ]
+      },
+      {
+        "title": "Modal融资7.5亿美元，估值157.5亿",
+        "numbers": [
+          "10",
+          "157.5",
+          "7.5"
+        ]
+      },
+      {
+        "title": "亚马逊预计2026年资本支出2200亿美元",
+        "numbers": [
+          "2200"
+        ]
+      },
+      {
+        "title": "MiniMax M3.1 Flash开放权重",
+        "numbers": [
+          "230",
+          "4280"
+        ]
+      },
+      {
+        "title": "Hugging Face发布DNA模型Carbon-X",
+        "numbers": [
+          "3000"
+        ]
+      }
+    ]
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Uber rolls out ChatGPT Work to 30,000+ employees",
+      "url": "https://www.youtube.com/watch?v=l16Gw7oVLNQ",
+      "published": "2026-10-22T18:00:13+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Amazon CEO Andy Jassy on the $220 Billion AI Buildout",
+      "url": "https://www.youtube.com/watch?v=-YMMRQ1qscI",
+      "published": "2026-10-23T15:40:03+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "The Frontier Ideas a16z Wants to Fund Now | Marc Andreessen, Ben Horowitz & Chris Dixon",
+      "url": "https://www.youtube.com/watch?v=-9XQMHhpypc",
+      "published": "2026-10-22T16:36:24+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "This Is How You Should Actually Make Launch Videos",
+      "url": "https://www.youtube.com/watch?v=v12aSIZIXUs",
+      "published": "2026-10-23T15:00:24+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Claude generates security proofs for 123 open-source libraries; OpenAI agent audit exposes monitoring blind spots",
+  "subhead_en": "Machine-checkable proofs of code security properties do not mean an agent’s behavior is fully monitored during execution.",
+  "tldr_en": "In a matter of weeks, Claude generated roughly 180 million lines of machine-checked proofs for 123 open-source libraries and fixed hundreds of vulnerabilities. An audit of OpenAI’s internal agents found that <span class='hl-d'>context compaction left about 10% of eligible internal Codex traffic unmonitored</span>. Microsoft’s MAI-DxO achieved 83% diagnostic accuracy across 304 complex cases; its next test will assess clinical performance through direct patient interaction. Modal raised $750 million at a $15.75 billion valuation, with <span class='hl'>its annualized revenue run rate surpassing $1 billion</span>, including $300 million from Sandboxes.",
+  "sources_note_en": "X · Blog · YouTube",
+  "watchlist_en": [
+    "How OpenAI’s internal monitoring coverage changes for agents withholding control, recent actions escaping monitoring, and context compaction.",
+    "Diagnostic accuracy and testing costs in MAI-DxO’s prospective study after patients interact directly with the system.",
+    "How Sandboxes’ share of Modal’s revenue, usage, and demand for concurrency evolve."
+  ],
+  "my_take": {
+    "zh": "比起Claude生成了多少行安全证明，我更关心OpenAI审计里那些没被监控到的操作。在我看来，证明代码满足特定安全属性是一种进步，但不等于智能体运行时就有人看得见。",
+    "en": "I'm more interested in the actions missed by OpenAI’s monitoring than in how many lines of security proofs Claude generated. To me, proving specific security properties of code is progress, but it doesn’t mean an agent’s actions are visible at runtime.",
+    "approved": false
+  },
+  "wechat": {
+    "html": "wechat/2026-10-23/wechat_2026-10-23.html",
+    "cover_wide": "wechat/2026-10-23/cover_wide.png",
+    "cover_square": "wechat/2026-10-23/cover_square.png"
+  }
+}

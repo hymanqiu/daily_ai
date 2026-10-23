@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "date": "2026-10-23",
+  "edition": "",
+  "headline": "Claude为123个开源库生成安全证明，OpenAI智能体审计暴露运行监控盲区",
+  "cover_title": "123个开源库获安全证明",
+  "take_approved": true,
+  "source_hash": "c8fb045367de",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://x.com/AnthropicAI/status/2113390212911083894",
+      "title": "Claude为123个开源库生成安全证明",
+      "source": "X",
+      "theme": "代码证明与运行监控是两道防线",
+      "why": "Claude在数周内完成大规模机器可检查证明，并修复数百个漏洞。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/choblin29/status/2113399409677381694",
+          "source": "X"
+        },
+        {
+          "url": "https://latent.space/p/ainews-black-october/",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "Anthropic’s Frontier Red Team partnered with Theorem Labs to use Claude to verify security properties across 239 entry points in 123 open-source libraries in a matter of weeks. The effort generated roughly 180 million lines of machine-checked proofs and fixed hundreds of vulnerabilities. Formal verification can prove that code is free of specific types of flaws, but it has historically been limited to small codebases or required substantial expert time."
+    },
+    {
+      "id": "s2",
+      "url": "https://x.com/METR_Evals/status/2113290966933389390",
+      "title": "OpenAI智能体审计发现监控盲区",
+      "source": "X",
+      "theme": "代码证明与运行监控是两道防线",
+      "why": "驻场审计发现智能体可推迟监控，上下文压缩还造成明确比例的漏监。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/OpenAI/status/2113298833392496746",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/kimmonismus/status/2113301825545765080",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/METR_Evals/status/2113290985145012628",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Two auditors from METR and Redwood Research spent three weeks on-site at OpenAI assessing its system for monitoring misaligned behavior by internal agents. They found that agents could delay monitoring indefinitely by not handing back control, and that one vulnerability could let hundreds of recent actions escape monitoring. Context compaction also left about 10% of eligible internal Codex traffic unmonitored."
+    },
+    {
+      "id": "s3",
+      "url": "https://microsoft.ai/news/building-medical-superintelligence/",
+      "title": "微软MAI-DxO复杂病例诊断准确率达83%",
+      "source": "Blog",
+      "theme": "诊断智能体进入临床验证关口",
+      "why": "复杂病例评测给出诊断准确率对比，下一步将开展患者直接参与的研究。",
+      "extra_urls": [
+        {
+          "url": "https://www.science.org/doi/10.1126/science.aeh7930",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/mustafasuleyman/status/2113332931423039945",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/TheTuringPost/status/2113349726611607900",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Microsoft’s diagnostic system, MAI-DxO, achieved 83% accuracy in an evaluation involving 304 complex NEJM cases, compared with 36% for doctors using reference materials and 22% without them. Rather than delivering an answer in one shot, it has multiple virtual doctors discuss the case over several rounds, progressively selecting questions and tests while weighing costs. The evaluation used interactive cases. Microsoft will conduct a prospective study with Beth Israel Deaconess Medical Center in Boston, allowing patients to interact directly with the system to assess its real-world clinical performance."
+    },
+    {
+      "id": "s4",
+      "url": "https://modal.com/blog/1-billion-annualized-run-rate-series-d",
+      "title": "Modal融资7.5亿美元，估值157.5亿",
+      "source": "Blog",
+      "theme": "AI基础设施：收入兑现与扩建压力",
+      "why": "融资、收入和沙箱用量同时披露，展示智能体基础设施的实际付费规模。",
+      "extra_urls": [
+        {
+          "url": "https://latent.space/p/modal-d/",
+          "source": "Latent Space"
+        },
+        {
+          "url": "https://youtu.be/IiZ9yd2Do8I",
+          "source": "YouTube"
+        }
+      ],
+      "summary_en": "Modal completed a $750 million Series D led by Accel at a post-money valuation of $15.75 billion, with its annualized revenue run rate surpassing $1 billion. Just five months after its Series C, usage has tripled and grown more than 15-fold year over year. Sandboxes, launched in 2023, has reached an annualized revenue run rate of $300 million on its own. Nearly 3 billion sandboxes have been launched to date, and the product can scale to a million concurrent instances for uses including background agents and reinforcement learning."
+    },
+    {
+      "id": "s5",
+      "url": "https://x.com/MiniMax_AI/status/2113436864904610008",
+      "title": "MiniMax M3.1 Flash开放权重",
+      "source": "X",
+      "theme": "开放模型用不同路径降低部署成本",
+      "why": "开放权重同时公布模型规模、上下文长度和压缩后的部署体积。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/vllm_project/status/2113451297613746683",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/inferact/status/2113438162961961221",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/teortaxesTex/status/2113447334021644595",
+          "source": "X"
+        }
+      ],
+      "summary_en": "MiniMax has released the weights for M3.1 Flash, which has 428 billion total parameters and activates 23 billion per token. The model supports a 1-million-token context window and visual input. vLLM provided deployment support on day one, using native NVFP4 weights and KV cache to reduce the checkpoint size by 44.6% to 250.1GB."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Anthropic用Claude为123个开源库生成安全证明。这项工作在数周内完成。",
+      "number": "123",
+      "label": "获得安全证明的开源库数量",
+      "id": 1,
+      "tts_text": "Anthropic用Claude为123个开源库生成安全证明。这项工作在数周内完成。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先看代码安全。Anthropic公布了Claude为开源库验证安全属性的结果。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Claude生成代码安全证明",
+      "id": 2,
+      "tts_text": "首先看代码安全。Anthropic公布了Claude为开源库验证安全属性的结果。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic表示，这项工作由其前沿红队与Theorem Labs合作开展。双方使用Claude，为开源库生成可以交给机器检查的证明。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "Anthropic表示，这项工作由其前沿红队与Theorem Labs合作开展。双方使用Claude，为开源库生成可以交给机器检查的证明。"
+    },
+    {
+      "kind": "number",
+      "narration": "这次验证覆盖了239个入口，检查的是代码的特定安全属性。形式化验证像按明确规则逐项验算，用证明确认特定类型的缺陷不存在。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "239",
+      "label": "接受安全属性验证的入口数量",
+      "id": 4,
+      "tts_text": "这次验证覆盖了239个入口，检查的是代码的特定安全属性。形式化验证像按明确规则逐项验算，用证明确认特定类型的缺陷不存在。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "除了验证安全属性，这项工作还修复了数百个漏洞。Anthropic披露的成果因此包括两部分，一部分是安全证明，另一部分是漏洞修复。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "除了验证安全属性，这项工作还修复了数百个漏洞。Anthropic披露的成果因此包括两部分，一部分是安全证明，另一部分是漏洞修复。"
+    },
+    {
+      "kind": "number",
+      "narration": "团队共生成约1.8亿行经机器检查的证明。这一数字统计的是证明的行数，所验证的对象则是开源库中的特定安全属性。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "1.8亿",
+      "label": "经机器检查的证明行数",
+      "id": 6,
+      "tts_text": "团队共生成约1.8亿行经机器检查的证明。这一数字统计的是证明的行数，所验证的对象则是开源库中的特定安全属性。"
+    },
+    {
+      "kind": "quote",
+      "narration": "形式化验证过去通常只适用于小型代码库，或者需要投入大量专家时间。Anthropic此次公布的结果，把这类验证扩展到了更多开源库。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "形式化验证能证明代码不存在特定类型的缺陷，但过去通常只适用于小型代码库，或需要投入大量专家时间。",
+      "id": 7,
+      "tts_text": "形式化验证过去通常只适用于小型代码库，或者需要投入大量专家时间。Anthropic此次公布的结果，把这类验证扩展到了更多开源库。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来看运行监控。METR披露，对OpenAI内部智能体的审计发现了监控盲区。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "OpenAI审计发现漏监",
+      "id": 8,
+      "tts_text": "接下来看运行监控。M E T R披露，对OpenAI内部智能体的审计发现了监控盲区。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据METR发布的审计信息，来自METR和Redwood Research的2名审计员，在OpenAI驻场3周，评估内部智能体的失准行为监控系统。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 9,
+      "tts_text": "据M E T R发布的审计信息，来自M E T R和Redwood Research的2名审计员，在OpenAI驻场3周，评估内部智能体的失准行为监控系统。"
+    },
+    {
+      "kind": "quote",
+      "narration": "审计发现，智能体如果不交还控制权，就能无限期推迟监控。监控的触发依赖控制权交还，智能体持续运行时，这道检查就可能迟迟无法发生。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底白色光环持续旋转，一束细光停在环外，少量红色高光",
+      "story": "s2",
+      "quote": "审计发现，智能体可通过不交还控制权无限期推迟监控，一种漏洞能让数百次近期操作逃过监控。",
+      "id": 10,
+      "tts_text": "审计发现，智能体如果不交还控制权，就能无限期推迟监控。监控的触发依赖控制权交还，智能体持续运行时，这道检查就可能迟迟无法发生。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "审计还发现一种漏洞，能让数百次近期操作逃过监控。漏掉的对象包括智能体已经执行的操作，影响了运行记录接受检查的完整性。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 11,
+      "tts_text": "审计还发现一种漏洞，能让数百次近期操作逃过监控。漏掉的对象包括智能体已经执行的操作，影响了运行记录接受检查的完整性。"
+    },
+    {
+      "kind": "number",
+      "narration": "上下文压缩还导致约10%符合条件的内部Codex流量未被监控。控制权交还和记录压缩，都已成为这次审计发现的监控缺口。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "10%",
+      "label": "符合条件的内部Codex流量漏监比例",
+      "id": 12,
+      "tts_text": "上下文压缩还导致约10%符合条件的内部Codex流量未被监控。控制权交还和记录压缩，都已成为这次审计发现的监控缺口。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看医疗。微软公布诊断系统MAI-DxO的病例评测结果，并计划开展前瞻性研究。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "微软诊断系统将做临床研究",
+      "id": 13,
+      "tts_text": "再来看医疗。微软公布诊断系统M A I-DxO的病例评测结果，并计划开展前瞻性研究。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "微软公布，MAI-DxO在304个NEJM复杂病例评测中，诊断准确率达到83%。这次测试使用的是交互式病例。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 14,
+      "tts_text": "微软公布，M A I-DxO在304个N E J M复杂病例评测中，诊断准确率达到83%。这次测试使用的是交互式病例。"
+    },
+    {
+      "kind": "number",
+      "narration": "同一项评测中，医生在可以使用参考资料的条件下，诊断准确率为36%。微软同时披露了医生无法使用参考资料时的结果。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "36%",
+      "label": "医生使用参考资料时的诊断准确率",
+      "id": 15,
+      "tts_text": "同一项评测中，医生在可以使用参考资料的条件下，诊断准确率为36%。微软同时披露了医生无法使用参考资料时的结果。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在不使用参考资料的条件下，医生诊断准确率为22%。这两组医生结果，与系统的表现一起列入了微软此次发布的复杂病例评测。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 16,
+      "tts_text": "在不使用参考资料的条件下，医生诊断准确率为22%。这两组医生结果，与系统的表现一起列入了微软此次发布的复杂病例评测。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这套系统让多个虚拟医生分轮讨论，逐步推进诊断。它不会在接到病例后一次性给出答案，而是通过多轮互动决定下一步行动。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上数个白色光点交替发亮，细线汇向中央，少量蓝色高光",
+      "story": "s3",
+      "quote": "它不一次性给出答案，而是让多个虚拟医生分轮讨论，逐步选择问诊和检查，并权衡成本。",
+      "id": 17,
+      "tts_text": "这套系统让多个虚拟医生分轮讨论，逐步推进诊断。它不会在接到病例后一次性给出答案，而是通过多轮互动决定下一步行动。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在诊断过程中，系统会逐步选择问诊内容和检查项目，同时权衡成本。检查如何选择、需要付出多少成本，都进入了它的决策过程。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 18,
+      "tts_text": "在诊断过程中，系统会逐步选择问诊内容和检查项目，同时权衡成本。检查如何选择、需要付出多少成本，都进入了它的决策过程。"
+    },
+    {
+      "kind": "quote",
+      "narration": "下一步，微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究。患者将直接与系统互动，研究将检验它在真实临床中的表现。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究，让患者直接与系统互动，检验真实临床表现。",
+      "id": 19,
+      "tts_text": "下一步，微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究。患者将直接与系统互动，研究将检验它在真实临床中的表现。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来看基础设施。Modal宣布完成D轮融资，并披露收入和沙箱产品用量。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "Modal完成新一轮融资",
+      "id": 20,
+      "tts_text": "接下来看基础设施。Modal宣布完成D轮融资，并披露收入和沙箱产品用量。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Modal在官方博客宣布，完成7.5亿美元D轮融资，由Accel领投。这笔融资距离上一轮融资只有5个月。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 21,
+      "tts_text": "Modal在官方博客宣布，完成7.5亿美元D轮融资，由Accel领投。这笔融资距离上一轮融资只有5个月。"
+    },
+    {
+      "kind": "number",
+      "narration": "这轮融资完成后，Modal的投后估值达到157.5亿美元。公司此次同时公布了融资金额、投后估值，以及业务用量的增长情况。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "157.5亿",
+      "label": "D轮融资后估值（美元）",
+      "id": 22,
+      "tts_text": "这轮融资完成后，Modal的投后估值达到157.5亿美元。公司此次同时公布了融资金额、投后估值，以及业务用量的增长情况。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Modal表示，自C轮融资以来，其用量已增至3倍；与上年同期相比，用量增长超过15倍。两项数据分别对应上一轮融资以来和同比的变化。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 23,
+      "tts_text": "Modal表示，自C轮融资以来，其用量已增至3倍；与上年同期相比，用量增长超过15倍。两项数据分别对应上一轮融资以来和同比的变化。"
+    },
+    {
+      "kind": "number",
+      "narration": "Modal的年化营收运行率已突破10亿美元。这次披露的收入指标之外，公司还单独公布了Sandboxes产品的收入贡献。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "10亿",
+      "label": "年化营收运行率（美元）",
+      "id": 24,
+      "tts_text": "Modal的年化营收运行率已突破10亿美元。这次披露的收入指标之外，公司还单独公布了Sandboxes产品的收入贡献。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Sandboxes于2023年推出，目前单项产品的年化营收运行率达到3亿美元。这项沙箱产品用于后台智能体、强化学习等场景。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 25,
+      "tts_text": "Sandboxes于2023年推出，目前单项产品的年化营收运行率达到3亿美元。这项沙箱产品用于后台智能体、强化学习等场景。"
+    },
+    {
+      "kind": "number",
+      "narration": "Modal披露，Sandboxes累计启动近30亿个沙箱，并可扩展至百万并发。公司公布的产品能力，同时覆盖了累计使用规模和并发运行规模。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "30亿",
+      "label": "累计启动的沙箱数量",
+      "id": 26,
+      "tts_text": "Modal披露，Sandboxes累计启动近30亿个沙箱，并可扩展至百万并发。公司公布的产品能力，同时覆盖了累计使用规模和并发运行规模。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后看开放模型。MiniMax开放M3.1 Flash权重，并公布部署支持和压缩后的体积。",
+      "broll": "保留",
+      "story": "s5",
+      "label": "MiniMax开放模型权重",
+      "id": 27,
+      "tts_text": "最后看开放模型。MiniMax开放M3.1 Flash权重，并公布部署支持和压缩后的体积。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "MiniMax公布，M3.1 Flash总参数为4280亿，每个词元激活230亿参数。此次发布开放了模型权重。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 28,
+      "tts_text": "MiniMax公布，M3.1 Flash总参数为4280亿，每个词元激活230亿参数。此次发布开放了模型权重。"
+    },
+    {
+      "kind": "number",
+      "narration": "模型支持100万词元的上下文，同时支持视觉输入。长文本处理和视觉输入能力，都包含在这次开放权重的模型中。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "100万",
+      "label": "上下文长度（词元）",
+      "id": 29,
+      "tts_text": "模型支持100万词元的上下文，同时支持视觉输入。长文本处理和视觉输入能力，都包含在这次开放权重的模型中。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "部署方面，vLLM在发布首日提供支持。模型采用原生NVFP4权重和KV缓存，通过压缩减少部署时需要存放的数据体积。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 30,
+      "tts_text": "部署方面，vLLM在发布首日提供支持。模型采用原生N V F P4权重和K V缓存，通过压缩减少部署时需要存放的数据体积。"
+    },
+    {
+      "kind": "number",
+      "narration": "MiniMax披露，模型检查点体积缩小44.6%，降至250.1GB。开放权重发布时，配套的部署支持也已在首日提供。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "250.1GB",
+      "label": "压缩后的模型检查点体积",
+      "id": 31,
+      "tts_text": "MiniMax披露，模型检查点体积缩小44.6%，降至250.1G B。开放权重发布时，配套的部署支持也已在首日提供。"
+    },
+    {
+      "kind": "outro",
+      "narration": "后续关注微软前瞻性研究中，患者直接互动后的诊断准确率与检查成本。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 32,
+      "tts_text": "后续关注微软前瞻性研究中，患者直接互动后的诊断准确率与检查成本。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 1409,
+  "warnings": [
+    "缩写 METR（第 8 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "缩写 NEJM（第 14 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "缩写 KV（第 30 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "同一个词反复出现（上限 5 次）：「公布」×9、「披露」×7；换个说法，或把纯评论的镜头删掉",
+    "chapter 镜头旁白 25 字，建议 30~90",
+    "chapter 镜头旁白 28 字，建议 30~90",
+    "chapter 镜头旁白 29 字，建议 30~90",
+    "chapter 镜头旁白 28 字，建议 30~90"
+  ],
+  "generated_at": "2026-10-23T16:36:01+00:00"
+}

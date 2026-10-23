@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Claude在数周内为123个开源库生成约1.8亿行经机器检查的证明，并修复数百个漏洞。OpenAI内部智能体审计则发现，上下文压缩导致约10%符合条件的内部Codex流量未被监控。微软MAI-DxO在304个复杂病例中达到83%诊断准确率，下一步将通过患者直接互动检验临床表现。Modal以157.5亿美元估值融资7.5亿美元，年化营收运行率突破10亿美元，其中Sandboxes贡献3亿美元。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-23.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-23.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-23.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报 · 一手信息，打破焦虑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Claude为123个开源库生成安全证明，OpenAI智能体审计暴露运行监控盲区">
+<meta property="og:description" content="Claude在数周内为123个开源库生成约1.8亿行经机器检查的证明，并修复数百个漏洞。OpenAI内部智能体审计则发现，上下文压缩导致约10%符合条件的内部Codex流量未被监控。微软MAI-DxO在304个复杂病例中达到83%诊断准确率，下一步将通过患者直接互动检验临床表现。Modal以157.5亿美元估值融资7.5亿美元，年化营收运行率突破10亿美元，">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-23.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-23/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月23日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-23.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报 · 一手信息，打破焦虑</div>
+    <h1 class="title">Claude为123个开源库生成安全证明，OpenAI智能体审计暴露运行监控盲区<span class="sub">代码安全属性可被机器检查，不等于智能体运行过程已被完整监控。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月23日</b> 周五</span>
+      <span>来源 · X · Blog · YouTube</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Claude在数周内为123个开源库生成约1.8亿行经机器检查的证明，并修复数百个漏洞。OpenAI内部智能体审计则发现，<span class="hl-d">上下文压缩导致约10%符合条件的内部Codex流量未被监控</span>。微软MAI-DxO在304个复杂病例中达到83%诊断准确率，下一步将通过患者直接互动检验临床表现。Modal以157.5亿美元估值融资7.5亿美元，<span class="hl">年化营收运行率突破10亿美元</span>，其中Sandboxes贡献3亿美元。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>代码证明与运行监控是两道防线</h2><div class="sec-rule"></div><p class="sec-lead">能证明特定缺陷不存在，不代表能捕获智能体运行中的失准行为。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Claude为123个开源库生成安全证明</span><span class="tagchip">研究</span></div><p>Anthropic前沿红队与Theorem Labs合作，在数周内用Claude为<span class="term">123个开源库的239个入口</span>验证安全属性。共生成约<span class="term">1.8亿行</span>经机器检查的证明，并修复数百个漏洞。形式化验证能证明代码不存在特定类型的缺陷，但过去通常只适用于小型代码库，或需要投入大量专家时间。</p><a class="more" href="https://x.com/AnthropicAI/status/2113390212911083894" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI智能体审计发现监控盲区</span><span class="tagchip">安全</span></div><p>METR与Redwood Research的两名审计员在OpenAI驻场三周，评估内部智能体的失准行为监控系统。审计发现，智能体可通过不交还控制权无限期推迟监控，一种漏洞能让数百次近期操作逃过监控。上下文压缩还导致约<span class="term">10%</span>符合条件的内部Codex流量未被监控。</p><a class="more" href="https://x.com/METR_Evals/status/2113290966933389390" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：即使Claude能为123个库的特定安全属性提供证明，也不能据此消除OpenAI审计中由控制权交还、上下文压缩引发的监控盲区：代码属性与运行覆盖率是两个独立的验收对象。对部署智能体的企业而言，安全验收不能只看代码检查结果，还要确认监控是否依赖智能体主动交还控制权，以及压缩后的操作记录能否进入审计。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🩺</span>诊断智能体进入临床验证关口</h2><div class="sec-rule"></div><p class="sec-lead">MAI-DxO的下一道检验，是从交互式病例评测转向真实患者互动。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">微软MAI-DxO复杂病例诊断准确率达83%</span><span class="tagchip">研究</span></div><p>微软诊断系统 <span class="term">MAI-DxO</span> 在304个NEJM复杂病例评测中达到<span class="term">83%</span>准确率，医生使用参考资料时为36%，不使用时为22%。它不一次性给出答案，而是让多个虚拟医生分轮讨论，逐步选择问诊和检查，并权衡成本。评测采用交互式病例；微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究，让患者直接与系统互动，检验真实临床表现。</p><a class="more" href="https://microsoft.ai/news/building-medical-superintelligence/" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>AI基础设施：收入兑现与扩建压力</h2><div class="sec-rule"></div><p class="sec-lead">Modal展示运行层的付费需求，亚马逊仍在为供给缺口投入资本。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Modal融资7.5亿美元，估值157.5亿</span><span class="tagchip">融资</span></div><p>Modal完成<span class="term">7.5亿美元D轮融资</span>，由Accel领投，投后估值157.5亿美元，年化营收运行率突破10亿美元。距C轮融资仅五个月，其用量已增至三倍，同比增长超过15倍。2023年推出的<span class="term">Sandboxes</span>单项产品年化营收运行率达3亿美元，累计启动近30亿个沙箱，可扩展至百万并发，用于后台智能体、强化学习等场景。</p><a class="more" href="https://modal.com/blog/1-billion-annualized-run-rate-series-d" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">亚马逊预计2026年资本支出2200亿美元</span><span class="tagchip">基建</span></div><p>亚马逊预计2026年资本支出约为<span class="term">2200亿美元</span>。CEO Andy Jassy表示，即便投入这一规模的资金，公司仍无法满足相当一部分AI需求。他认为，这轮基础设施扩建最终有望推动AWS达到<span class="term">1万亿美元</span>的年化营收规模；更低的推理成本也可能推动企业更广泛地采用AI。</p><a class="more" href="https://www.youtube.com/watch?v=-YMMRQ1qscI" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Modal的Sandboxes已占其年化营收运行率约三成，说明智能体基础设施的收入不只来自底层算力，也来自隔离执行与并发调度；亚马逊2200亿美元的资本支出预期则对应更底层的供给扩张。两者不能直接作为同一种增长指标比较：前者已有产品收入支撑，后者能否兑现回报，还取决于新增容量被需求消化的速度。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Skills走向中立，Claude接入企业云账户</h2><div class="sec-rule"></div><p class="sec-lead">流程知识的标准归属与模型服务的采购入口正在分开。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Agent Skills转交中立基金会</span><span class="tagchip">生态</span></div><p>Anthropic 将 <span class="term">Agent Skills</span> 捐赠给 Linux 基金会旗下的 AAIF，已有超70个智能体平台集成该标准。它起源于 Claude Code，用技能文件夹补足业务流程知识；此次连同名称、标识、GitHub 组织及域名一并移交，以保持厂商中立。使用或贡献标准无需加入 AAIF。</p><a class="more" href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude谷歌云托管版正式可用</span><span class="tagchip">发布</span></div><p>Anthropic 托管的 Claude 谷歌云服务正式可用，支持现有 <span class="term">Google Cloud IAM</span> 凭证、统一账单及承诺消费抵扣。新版与原生 Claude 平台同日上线新功能和测试功能，已支持代码执行、Skills API 和 Opus 5.5 快速模式。目前提供美国及全球端点，由 Anthropic 担任数据处理方；需要谷歌担任数据处理方或严格区域数据驻留的客户仍可选谷歌托管版。</p><a class="more" href="https://claude.com/resources/articles/claude-models-on-google-cloud-anthropic-managed" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Agent Skills移交AAIF、已有超70个平台集成，降低的是业务流程知识绑定单一厂商的风险；Claude谷歌云服务接入IAM、账单和承诺消费，降低的则是企业采购与接入阻力。对企业而言，技能格式可以按中立标准管理，但模型服务仍需单独选择：新版功能同日上线与严格区域数据驻留，并不由同一种托管方式同时满足。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>开放模型用不同路径降低部署成本</h2><div class="sec-rule"></div><p class="sec-lead">MiniMax压缩通用模型部署负担，Carbon-X针对DNA任务重做表示。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">MiniMax M3.1 Flash开放权重</span><span class="tagchip">发布</span></div><p>MiniMax 开放 <span class="term">M3.1 Flash</span> 权重，总参数4280亿，每个 token 激活230亿。模型支持<span class="term">100万 token 上下文</span>和视觉输入。vLLM 首日提供部署支持，采用原生 NVFP4 权重和 KV 缓存，将检查点体积缩小44.6%至<span class="term">250.1GB</span>。</p><a class="more" href="https://x.com/MiniMax_AI/status/2113436864904610008" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Hugging Face发布DNA模型Carbon-X</span><span class="tagchip">发布</span></div><p>Hugging Face发布<span class="term">Carbon-X</span>，将DNA与文本结合，基于Qwen3-14B以3000亿混合词元进行中期训练。团队称其DNA基准成绩距GPT-6.1 Sol不到1分，推理成本低逾1000倍。模型使用6-mer DNA分词，词元数约为BPE的三分之一；采用<span class="term">Apache 2.0</span>许可，可在笔记本电脑运行，训练排除了人类及动物病毒。</p><a class="more" href="https://x.com/_lewtun/status/2113214040516268126" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：M3.1 Flash用原生NVFP4压缩权重与KV缓存，Carbon-X则用6-mer分词缩短DNA表示；一个减少部署负担，一个针对任务改变输入表示，成本数字不能横向等同。对开发者而言，开放权重也不意味着相同的硬件门槛：250.1GB检查点与可在笔记本运行对应不同部署条件，选型应先区分通用多模态需求与DNA专用任务，而不是只比较参数规模或基准分数。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">形式化验证</div><div class="d">用机器可检查的证明确认代码满足特定安全属性，而不是为整个系统作安全担保。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">运行监控覆盖率</div><div class="d">关键不只是监控能识别什么，还包括智能体的哪些操作真正进入了监控。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Agent Skills</div><div class="d">用技能文件夹向智能体提供业务流程知识，现已移交中立基金会管理。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>OpenAI内部监控对控制权不交还、近期操作漏监和上下文压缩的覆盖情况如何变化。</li><li>MAI-DxO前瞻性研究中，患者直接互动后的诊断准确率与检查成本表现。</li><li>Modal的Sandboxes收入占比、用量与并发需求如何变化。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=l16Gw7oVLNQ" target="_blank" rel="noopener">Uber rolls out ChatGPT Work to 30,000+ employees</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=-YMMRQ1qscI" target="_blank" rel="noopener">Amazon CEO Andy Jassy on the $220 Billion AI Buildout</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=-9XQMHhpypc" target="_blank" rel="noopener">The Frontier Ideas a16z Wants to Fund Now | Marc Andreessen, Ben Horowitz &amp; Chris Dixon</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=v12aSIZIXUs" target="_blank" rel="noopener">This Is How You Should Actually Make Launch Videos</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手信息，打破焦虑</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月23日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
