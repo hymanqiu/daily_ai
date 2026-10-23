@@ -24,7 +24,10 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "Anthropic’s Frontier Red Team partnered with Theorem Labs to use Claude to verify security properties across 239 entry points in 123 open-source libraries in a matter of weeks. The effort generated roughly 180 million lines of machine-checked proofs and fixed hundreds of vulnerabilities. Formal verification can prove that code is free of specific types of flaws, but it has historically been limited to small codebases or required substantial expert time."
+      "summary_en": "Anthropic’s Frontier Red Team partnered with Theorem Labs to use Claude to verify security properties across 239 entry points in 123 open-source libraries in a matter of weeks. The effort generated roughly 180 million lines of machine-checked proofs and fixed hundreds of vulnerabilities. Formal verification can prove that code is free of specific types of flaws, but it has historically been limited to small codebases or required substantial expert time.",
+      "media": [
+        "story_s1_m1.png"
+      ]
     },
     {
       "id": "s2",
@@ -47,7 +50,8 @@
           "source": "X"
         }
       ],
-      "summary_en": "Two auditors from METR and Redwood Research spent three weeks on-site at OpenAI assessing its system for monitoring misaligned behavior by internal agents. They found that agents could delay monitoring indefinitely by not handing back control, and that one vulnerability could let hundreds of recent actions escape monitoring. Context compaction also left about 10% of eligible internal Codex traffic unmonitored."
+      "summary_en": "Two auditors from METR and Redwood Research spent three weeks on-site at OpenAI assessing its system for monitoring misaligned behavior by internal agents. They found that agents could delay monitoring indefinitely by not handing back control, and that one vulnerability could let hundreds of recent actions escape monitoring. Context compaction also left about 10% of eligible internal Codex traffic unmonitored.",
+      "media": []
     },
     {
       "id": "s3",
@@ -70,7 +74,12 @@
           "source": "X"
         }
       ],
-      "summary_en": "Microsoft’s diagnostic system, MAI-DxO, achieved 83% accuracy in an evaluation involving 304 complex NEJM cases, compared with 36% for doctors using reference materials and 22% without them. Rather than delivering an answer in one shot, it has multiple virtual doctors discuss the case over several rounds, progressively selecting questions and tests while weighing costs. The evaluation used interactive cases. Microsoft will conduct a prospective study with Beth Israel Deaconess Medical Center in Boston, allowing patients to interact directly with the system to assess its real-world clinical performance."
+      "summary_en": "Microsoft’s diagnostic system, MAI-DxO, achieved 83% accuracy in an evaluation involving 304 complex NEJM cases, compared with 36% for doctors using reference materials and 22% without them. Rather than delivering an answer in one shot, it has multiple virtual doctors discuss the case over several rounds, progressively selecting questions and tests while weighing costs. The evaluation used interactive cases. Microsoft will conduct a prospective study with Beth Israel Deaconess Medical Center in Boston, allowing patients to interact directly with the system to assess its real-world clinical performance.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png",
+        "story_s3_m3.png"
+      ]
     },
     {
       "id": "s4",
@@ -89,7 +98,11 @@
           "source": "YouTube"
         }
       ],
-      "summary_en": "Modal completed a $750 million Series D led by Accel at a post-money valuation of $15.75 billion, with its annualized revenue run rate surpassing $1 billion. Just five months after its Series C, usage has tripled and grown more than 15-fold year over year. Sandboxes, launched in 2023, has reached an annualized revenue run rate of $300 million on its own. Nearly 3 billion sandboxes have been launched to date, and the product can scale to a million concurrent instances for uses including background agents and reinforcement learning."
+      "summary_en": "Modal completed a $750 million Series D led by Accel at a post-money valuation of $15.75 billion, with its annualized revenue run rate surpassing $1 billion. Just five months after its Series C, usage has tripled and grown more than 15-fold year over year. Sandboxes, launched in 2023, has reached an annualized revenue run rate of $300 million on its own. Nearly 3 billion sandboxes have been launched to date, and the product can scale to a million concurrent instances for uses including background agents and reinforcement learning.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png"
+      ]
     },
     {
       "id": "s5",
@@ -112,292 +125,1209 @@
           "source": "X"
         }
       ],
-      "summary_en": "MiniMax has released the weights for M3.1 Flash, which has 428 billion total parameters and activates 23 billion per token. The model supports a 1-million-token context window and visual input. vLLM provided deployment support on day one, using native NVFP4 weights and KV cache to reduce the checkpoint size by 44.6% to 250.1GB."
+      "summary_en": "MiniMax has released the weights for M3.1 Flash, which has 428 billion total parameters and activates 23 billion per token. The model supports a 1-million-token context window and visual input. vLLM provided deployment support on day one, using native NVFP4 weights and KV cache to reduce the checkpoint size by 44.6% to 250.1GB.",
+      "media": [
+        "story_s5_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Anthropic用Claude为123个开源库生成安全证明。这项工作在数周内完成。",
+      "id": 1,
       "number": "123",
       "label": "获得安全证明的开源库数量",
-      "id": 1,
-      "tts_text": "Anthropic用Claude为123个开源库生成安全证明。这项工作在数周内完成。"
+      "tts_text": "Anthropic用Claude为123个开源库生成安全证明。这项工作在数周内完成。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 6.797,
+      "cues": [
+        {
+          "text": "Anthropic用Claude为123个开源库生成安全证明。",
+          "start": 0.0,
+          "dur": 4.806
+        },
+        {
+          "text": "这项工作在数周内完成。",
+          "start": 4.806,
+          "dur": 1.991
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先看代码安全。Anthropic公布了Claude为开源库验证安全属性的结果。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "Claude生成代码安全证明",
-      "id": 2,
-      "tts_text": "首先看代码安全。Anthropic公布了Claude为开源库验证安全属性的结果。"
+      "tts_text": "首先看代码安全。Anthropic公布了Claude为开源库验证安全属性的结果。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 6.797,
+      "dur": 6.205,
+      "cues": [
+        {
+          "text": "首先看代码安全。",
+          "start": 7.597,
+          "dur": 1.033
+        },
+        {
+          "text": "Anthropic公布了Claude为开源库验证安全属性的结果。",
+          "start": 8.63,
+          "dur": 4.372
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic表示，这项工作由其前沿红队与Theorem Labs合作开展。双方使用Claude，为开源库生成可以交给机器检查的证明。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "Anthropic表示，这项工作由其前沿红队与Theorem Labs合作开展。双方使用Claude，为开源库生成可以交给机器检查的证明。"
+      "tts_text": "Anthropic表示，这项工作由其前沿红队与Theorem Labs合作开展。双方使用Claude，为开源库生成可以交给机器检查的证明。",
+      "image": "shot_03.png",
+      "image_kind": "tweet",
+      "image_h": 3916,
+      "host": "x.com",
+      "start": 13.002,
+      "dur": 10.646,
+      "cues": [
+        {
+          "text": "Anthropic表示，",
+          "start": 13.002,
+          "dur": 1.392
+        },
+        {
+          "text": "这项工作由其前沿红队与Theorem Labs合作开展。",
+          "start": 14.394,
+          "dur": 3.99
+        },
+        {
+          "text": "双方使用Claude，",
+          "start": 18.384,
+          "dur": 1.62
+        },
+        {
+          "text": "为开源库生成可以交给机器检查的证明。",
+          "start": 20.004,
+          "dur": 3.644
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这次验证覆盖了239个入口，检查的是代码的特定安全属性。形式化验证像按明确规则逐项验算，用证明确认特定类型的缺陷不存在。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "239",
       "label": "接受安全属性验证的入口数量",
-      "id": 4,
-      "tts_text": "这次验证覆盖了239个入口，检查的是代码的特定安全属性。形式化验证像按明确规则逐项验算，用证明确认特定类型的缺陷不存在。"
+      "tts_text": "这次验证覆盖了239个入口，检查的是代码的特定安全属性。形式化验证像按明确规则逐项验算，用证明确认特定类型的缺陷不存在。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 23.648,
+      "dur": 11.861,
+      "cues": [
+        {
+          "text": "这次验证覆盖了239个入口，",
+          "start": 23.648,
+          "dur": 2.613
+        },
+        {
+          "text": "检查的是代码的特定安全属性。",
+          "start": 26.261,
+          "dur": 2.926
+        },
+        {
+          "text": "形式化验证像按明确规则逐项验算，",
+          "start": 29.188,
+          "dur": 3.161
+        },
+        {
+          "text": "用证明确认特定类型的缺陷不存在。",
+          "start": 32.349,
+          "dur": 3.16
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "除了验证安全属性，这项工作还修复了数百个漏洞。Anthropic披露的成果因此包括两部分，一部分是安全证明，另一部分是漏洞修复。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "除了验证安全属性，这项工作还修复了数百个漏洞。Anthropic披露的成果因此包括两部分，一部分是安全证明，另一部分是漏洞修复。"
+      "tts_text": "除了验证安全属性，这项工作还修复了数百个漏洞。Anthropic披露的成果因此包括两部分，一部分是安全证明，另一部分是漏洞修复。",
+      "image": "shot_05.png",
+      "image_kind": "tweet",
+      "image_h": 3916,
+      "host": "x.com",
+      "start": 35.509,
+      "dur": 10.077,
+      "cues": [
+        {
+          "text": "除了验证安全属性，",
+          "start": 35.509,
+          "dur": 1.463
+        },
+        {
+          "text": "这项工作还修复了数百个漏洞。",
+          "start": 36.972,
+          "dur": 2.275
+        },
+        {
+          "text": "Anthropic披露的成果因此包括两部分，",
+          "start": 39.247,
+          "dur": 3.039
+        },
+        {
+          "text": "一部分是安全证明，另一部分是漏洞修复。",
+          "start": 42.286,
+          "dur": 3.3
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "团队共生成约1.8亿行经机器检查的证明。这一数字统计的是证明的行数，所验证的对象则是开源库中的特定安全属性。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "number": "1.8亿",
       "label": "经机器检查的证明行数",
-      "id": 6,
-      "tts_text": "团队共生成约1.8亿行经机器检查的证明。这一数字统计的是证明的行数，所验证的对象则是开源库中的特定安全属性。"
+      "tts_text": "团队共生成约1.8亿行经机器检查的证明。这一数字统计的是证明的行数，所验证的对象则是开源库中的特定安全属性。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 45.586,
+      "dur": 10.511,
+      "cues": [
+        {
+          "text": "团队共生成约1.8亿行经机器检查的证明。",
+          "start": 45.586,
+          "dur": 4.235
+        },
+        {
+          "text": "这一数字统计的是证明的行数，",
+          "start": 49.82,
+          "dur": 2.585
+        },
+        {
+          "text": "所验证的对象则是开源库中的特定安全属性。",
+          "start": 52.405,
+          "dur": 3.692
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "形式化验证过去通常只适用于小型代码库，或者需要投入大量专家时间。Anthropic此次公布的结果，把这类验证扩展到了更多开源库。",
+      "id": 7,
       "broll": "保留",
       "story": "s1",
       "quote": "形式化验证能证明代码不存在特定类型的缺陷，但过去通常只适用于小型代码库，或需要投入大量专家时间。",
-      "id": 7,
-      "tts_text": "形式化验证过去通常只适用于小型代码库，或者需要投入大量专家时间。Anthropic此次公布的结果，把这类验证扩展到了更多开源库。"
+      "tts_text": "形式化验证过去通常只适用于小型代码库，或者需要投入大量专家时间。Anthropic此次公布的结果，把这类验证扩展到了更多开源库。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "start": 56.097,
+      "dur": 10.767,
+      "cues": [
+        {
+          "text": "形式化验证过去通常只适用于小型代码库，",
+          "start": 56.097,
+          "dur": 3.636
+        },
+        {
+          "text": "或者需要投入大量专家时间。",
+          "start": 59.733,
+          "dur": 2.487
+        },
+        {
+          "text": "Anthropic此次公布的结果，",
+          "start": 62.221,
+          "dur": 2.11
+        },
+        {
+          "text": "把这类验证扩展到了更多开源库。",
+          "start": 64.331,
+          "dur": 2.533
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来看运行监控。METR披露，对OpenAI内部智能体的审计发现了监控盲区。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "label": "OpenAI审计发现漏监",
-      "id": 8,
-      "tts_text": "接下来看运行监控。M E T R披露，对OpenAI内部智能体的审计发现了监控盲区。"
+      "tts_text": "接下来看运行监控。M E T R披露，对OpenAI内部智能体的审计发现了监控盲区。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 66.864,
+      "dur": 7.686,
+      "cues": [
+        {
+          "text": "接下来看运行监控。",
+          "start": 67.663,
+          "dur": 1.69
+        },
+        {
+          "text": "METR披露，",
+          "start": 69.354,
+          "dur": 1.039
+        },
+        {
+          "text": "对OpenAI内部智能体的审计发现了监控盲区。",
+          "start": 70.393,
+          "dur": 4.157
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据METR发布的审计信息，来自METR和Redwood Research的2名审计员，在OpenAI驻场3周，评估内部智能体的失准行为监控系统。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "据M E T R发布的审计信息，来自M E T R和Redwood Research的2名审计员，在OpenAI驻场3周，评估内部智能体的失准行为监控系统。"
+      "tts_text": "据M E T R发布的审计信息，来自M E T R和Redwood Research的2名审计员，在OpenAI驻场3周，评估内部智能体的失准行为监控系统。",
+      "image": "shot_09.png",
+      "image_kind": "tweet",
+      "image_h": 1715,
+      "host": "x.com",
+      "start": 74.55,
+      "dur": 10.758,
+      "cues": [
+        {
+          "text": "据METR发布的审计信息，",
+          "start": 74.55,
+          "dur": 2.132
+        },
+        {
+          "text": "来自METR和Redwood Research的2名审计员，",
+          "start": 76.682,
+          "dur": 3.683
+        },
+        {
+          "text": "在OpenAI驻场3周，",
+          "start": 80.365,
+          "dur": 1.648
+        },
+        {
+          "text": "评估内部智能体的失准行为监控系统。",
+          "start": 82.013,
+          "dur": 3.295
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "审计发现，智能体如果不交还控制权，就能无限期推迟监控。监控的触发依赖控制权交还，智能体持续运行时，这道检查就可能迟迟无法发生。",
+      "id": 10,
       "broll": "概念画面",
       "visual_prompt": "黑底白色光环持续旋转，一束细光停在环外，少量红色高光",
       "story": "s2",
       "quote": "审计发现，智能体可通过不交还控制权无限期推迟监控，一种漏洞能让数百次近期操作逃过监控。",
-      "id": 10,
-      "tts_text": "审计发现，智能体如果不交还控制权，就能无限期推迟监控。监控的触发依赖控制权交还，智能体持续运行时，这道检查就可能迟迟无法发生。"
+      "tts_text": "审计发现，智能体如果不交还控制权，就能无限期推迟监控。监控的触发依赖控制权交还，智能体持续运行时，这道检查就可能迟迟无法发生。",
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 85.308,
+      "dur": 12.547,
+      "cues": [
+        {
+          "text": "审计发现，智能体如果不交还控制权，",
+          "start": 85.308,
+          "dur": 3.448
+        },
+        {
+          "text": "就能无限期推迟监控。",
+          "start": 88.756,
+          "dur": 2.028
+        },
+        {
+          "text": "监控的触发依赖控制权交还，智能体持续运行时，",
+          "start": 90.784,
+          "dur": 4.321
+        },
+        {
+          "text": "这道检查就可能迟迟无法发生。",
+          "start": 95.105,
+          "dur": 2.75
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "审计还发现一种漏洞，能让数百次近期操作逃过监控。漏掉的对象包括智能体已经执行的操作，影响了运行记录接受检查的完整性。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
-      "id": 11,
-      "tts_text": "审计还发现一种漏洞，能让数百次近期操作逃过监控。漏掉的对象包括智能体已经执行的操作，影响了运行记录接受检查的完整性。"
+      "tts_text": "审计还发现一种漏洞，能让数百次近期操作逃过监控。漏掉的对象包括智能体已经执行的操作，影响了运行记录接受检查的完整性。",
+      "image": "shot_11.png",
+      "image_kind": "tweet",
+      "image_h": 1715,
+      "host": "x.com",
+      "start": 97.856,
+      "dur": 10.827,
+      "cues": [
+        {
+          "text": "审计还发现一种漏洞，",
+          "start": 97.856,
+          "dur": 1.836
+        },
+        {
+          "text": "能让数百次近期操作逃过监控。",
+          "start": 99.692,
+          "dur": 2.57
+        },
+        {
+          "text": "漏掉的对象包括智能体已经执行的操作，",
+          "start": 102.261,
+          "dur": 3.4
+        },
+        {
+          "text": "影响了运行记录接受检查的完整性。",
+          "start": 105.661,
+          "dur": 3.022
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "上下文压缩还导致约10%符合条件的内部Codex流量未被监控。控制权交还和记录压缩，都已成为这次审计发现的监控缺口。",
+      "id": 12,
       "broll": "保留",
       "story": "s2",
       "number": "10%",
       "label": "符合条件的内部Codex流量漏监比例",
-      "id": 12,
-      "tts_text": "上下文压缩还导致约10%符合条件的内部Codex流量未被监控。控制权交还和记录压缩，都已成为这次审计发现的监控缺口。"
+      "tts_text": "上下文压缩还导致约10%符合条件的内部Codex流量未被监控。控制权交还和记录压缩，都已成为这次审计发现的监控缺口。",
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 108.683,
+      "dur": 11.173,
+      "cues": [
+        {
+          "text": "上下文压缩还导致约10%符合条件的内部Codex流量未被监控。",
+          "start": 108.683,
+          "dur": 5.587
+        },
+        {
+          "text": "控制权交还和记录压缩，",
+          "start": 114.27,
+          "dur": 2.276
+        },
+        {
+          "text": "都已成为这次审计发现的监控缺口。",
+          "start": 116.546,
+          "dur": 3.31
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看医疗。微软公布诊断系统MAI-DxO的病例评测结果，并计划开展前瞻性研究。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
       "label": "微软诊断系统将做临床研究",
-      "id": 13,
-      "tts_text": "再来看医疗。微软公布诊断系统M A I-DxO的病例评测结果，并计划开展前瞻性研究。"
+      "tts_text": "再来看医疗。微软公布诊断系统M A I-DxO的病例评测结果，并计划开展前瞻性研究。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "start": 119.856,
+      "dur": 8.448,
+      "cues": [
+        {
+          "text": "再来看医疗。",
+          "start": 120.656,
+          "dur": 1.182
+        },
+        {
+          "text": "微软公布诊断系统MAI-DxO的病例评测结果，",
+          "start": 121.839,
+          "dur": 4.094
+        },
+        {
+          "text": "并计划开展前瞻性研究。",
+          "start": 125.933,
+          "dur": 2.371
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "微软公布，MAI-DxO在304个NEJM复杂病例评测中，诊断准确率达到83%。这次测试使用的是交互式病例。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
-      "id": 14,
-      "tts_text": "微软公布，M A I-DxO在304个N E J M复杂病例评测中，诊断准确率达到83%。这次测试使用的是交互式病例。"
+      "tts_text": "微软公布，M A I-DxO在304个N E J M复杂病例评测中，诊断准确率达到83%。这次测试使用的是交互式病例。",
+      "image": "shot_14.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "microsoft.ai",
+      "evidence": {
+        "quote": "That’s why we developed SDBench, which evaluates performance across two complementary sets of cases: 304 complex cases taken from The New England Journal of Medicine (NEJM) case proceedings and a set of more typical emergency-department presentations from MIMIC-IV-ED.",
+        "score": 31.04,
+        "lines": [
+          {
+            "x": 727.3,
+            "y": 3773.6,
+            "width": 1042.6,
+            "height": 42.7
+          },
+          {
+            "x": 727.3,
+            "y": 3813.6,
+            "width": 1058.0,
+            "height": 42.7
+          },
+          {
+            "x": 727.3,
+            "y": 3853.6,
+            "width": 964.6,
+            "height": 42.7
+          },
+          {
+            "x": 727.3,
+            "y": 3893.6,
+            "width": 806.0,
+            "height": 42.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 727.3,
+          "y": 3773.6,
+          "width": 1058.0,
+          "height": 162.7
+        },
+        "image_w": 2560
+      },
+      "start": 128.304,
+      "dur": 11.484,
+      "cues": [
+        {
+          "text": "微软公布，MAI-DxO在304个NEJM复杂病例评测中，",
+          "start": 128.304,
+          "dur": 6.459
+        },
+        {
+          "text": "诊断准确率达到83%。",
+          "start": 134.763,
+          "dur": 2.704
+        },
+        {
+          "text": "这次测试使用的是交互式病例。",
+          "start": 137.466,
+          "dur": 2.322
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "同一项评测中，医生在可以使用参考资料的条件下，诊断准确率为36%。微软同时披露了医生无法使用参考资料时的结果。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
       "number": "36%",
       "label": "医生使用参考资料时的诊断准确率",
-      "id": 15,
-      "tts_text": "同一项评测中，医生在可以使用参考资料的条件下，诊断准确率为36%。微软同时披露了医生无法使用参考资料时的结果。"
+      "tts_text": "同一项评测中，医生在可以使用参考资料的条件下，诊断准确率为36%。微软同时披露了医生无法使用参考资料时的结果。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "start": 139.789,
+      "dur": 9.838,
+      "cues": [
+        {
+          "text": "同一项评测中，",
+          "start": 139.789,
+          "dur": 1.446
+        },
+        {
+          "text": "医生在可以使用参考资料的条件下，",
+          "start": 141.235,
+          "dur": 3.305
+        },
+        {
+          "text": "诊断准确率为36%。",
+          "start": 144.54,
+          "dur": 1.652
+        },
+        {
+          "text": "微软同时披露了医生无法使用参考资料时的结果。",
+          "start": 146.192,
+          "dur": 3.435
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在不使用参考资料的条件下，医生诊断准确率为22%。这两组医生结果，与系统的表现一起列入了微软此次发布的复杂病例评测。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
-      "id": 16,
-      "tts_text": "在不使用参考资料的条件下，医生诊断准确率为22%。这两组医生结果，与系统的表现一起列入了微软此次发布的复杂病例评测。"
+      "tts_text": "在不使用参考资料的条件下，医生诊断准确率为22%。这两组医生结果，与系统的表现一起列入了微软此次发布的复杂病例评测。",
+      "image": "shot_16.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "microsoft.ai",
+      "start": 149.626,
+      "dur": 11.251,
+      "cues": [
+        {
+          "text": "在不使用参考资料的条件下，",
+          "start": 149.626,
+          "dur": 2.633
+        },
+        {
+          "text": "医生诊断准确率为22%。",
+          "start": 152.259,
+          "dur": 2.025
+        },
+        {
+          "text": "这两组医生结果，",
+          "start": 154.284,
+          "dur": 1.598
+        },
+        {
+          "text": "与系统的表现一起列入了微软此次发布的复杂病例评测。",
+          "start": 155.882,
+          "dur": 4.995
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这套系统让多个虚拟医生分轮讨论，逐步推进诊断。它不会在接到病例后一次性给出答案，而是通过多轮互动决定下一步行动。",
+      "id": 17,
       "broll": "概念画面",
       "visual_prompt": "黑底上数个白色光点交替发亮，细线汇向中央，少量蓝色高光",
       "story": "s3",
       "quote": "它不一次性给出答案，而是让多个虚拟医生分轮讨论，逐步选择问诊和检查，并权衡成本。",
-      "id": 17,
-      "tts_text": "这套系统让多个虚拟医生分轮讨论，逐步推进诊断。它不会在接到病例后一次性给出答案，而是通过多轮互动决定下一步行动。"
+      "tts_text": "这套系统让多个虚拟医生分轮讨论，逐步推进诊断。它不会在接到病例后一次性给出答案，而是通过多轮互动决定下一步行动。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 160.877,
+      "dur": 10.63,
+      "cues": [
+        {
+          "text": "这套系统让多个虚拟医生分轮讨论，",
+          "start": 160.877,
+          "dur": 3.275
+        },
+        {
+          "text": "逐步推进诊断。",
+          "start": 164.152,
+          "dur": 1.433
+        },
+        {
+          "text": "它不会在接到病例后一次性给出答案，",
+          "start": 165.586,
+          "dur": 3.05
+        },
+        {
+          "text": "而是通过多轮互动决定下一步行动。",
+          "start": 168.636,
+          "dur": 2.871
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在诊断过程中，系统会逐步选择问诊内容和检查项目，同时权衡成本。检查如何选择、需要付出多少成本，都进入了它的决策过程。",
+      "id": 18,
       "broll": "保留",
       "story": "s3",
-      "id": 18,
-      "tts_text": "在诊断过程中，系统会逐步选择问诊内容和检查项目，同时权衡成本。检查如何选择、需要付出多少成本，都进入了它的决策过程。"
+      "tts_text": "在诊断过程中，系统会逐步选择问诊内容和检查项目，同时权衡成本。检查如何选择、需要付出多少成本，都进入了它的决策过程。",
+      "image": "shot_18.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "microsoft.ai",
+      "start": 171.507,
+      "dur": 10.572,
+      "cues": [
+        {
+          "text": "在诊断过程中，",
+          "start": 171.507,
+          "dur": 1.353
+        },
+        {
+          "text": "系统会逐步选择问诊内容和检查项目，",
+          "start": 172.86,
+          "dur": 3.285
+        },
+        {
+          "text": "同时权衡成本。",
+          "start": 176.144,
+          "dur": 1.353
+        },
+        {
+          "text": "检查如何选择、需要付出多少成本，",
+          "start": 177.497,
+          "dur": 2.715
+        },
+        {
+          "text": "都进入了它的决策过程。",
+          "start": 180.212,
+          "dur": 1.867
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "下一步，微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究。患者将直接与系统互动，研究将检验它在真实临床中的表现。",
+      "id": 19,
       "broll": "保留",
       "story": "s3",
       "quote": "微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究，让患者直接与系统互动，检验真实临床表现。",
-      "id": 19,
-      "tts_text": "下一步，微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究。患者将直接与系统互动，研究将检验它在真实临床中的表现。"
+      "tts_text": "下一步，微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究。患者将直接与系统互动，研究将检验它在真实临床中的表现。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "start": 182.08,
+      "dur": 10.416,
+      "cues": [
+        {
+          "text": "下一步，",
+          "start": 182.08,
+          "dur": 0.712
+        },
+        {
+          "text": "微软将与波士顿贝斯以色列女执事医疗中心开展前瞻性研究。",
+          "start": 182.792,
+          "dur": 4.804
+        },
+        {
+          "text": "患者将直接与系统互动，",
+          "start": 187.596,
+          "dur": 1.996
+        },
+        {
+          "text": "研究将检验它在真实临床中的表现。",
+          "start": 189.592,
+          "dur": 2.904
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来看基础设施。Modal宣布完成D轮融资，并披露收入和沙箱产品用量。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
       "label": "Modal完成新一轮融资",
-      "id": 20,
-      "tts_text": "接下来看基础设施。Modal宣布完成D轮融资，并披露收入和沙箱产品用量。"
+      "tts_text": "接下来看基础设施。Modal宣布完成D轮融资，并披露收入和沙箱产品用量。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 192.496,
+      "dur": 7.296,
+      "cues": [
+        {
+          "text": "接下来看基础设施。",
+          "start": 193.296,
+          "dur": 1.589
+        },
+        {
+          "text": "Modal宣布完成D轮融资，",
+          "start": 194.885,
+          "dur": 2.249
+        },
+        {
+          "text": "并披露收入和沙箱产品用量。",
+          "start": 197.134,
+          "dur": 2.658
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Modal在官方博客宣布，完成7.5亿美元D轮融资，由Accel领投。这笔融资距离上一轮融资只有5个月。",
+      "id": 21,
       "broll": "保留",
       "story": "s4",
-      "id": 21,
-      "tts_text": "Modal在官方博客宣布，完成7.5亿美元D轮融资，由Accel领投。这笔融资距离上一轮融资只有5个月。"
+      "tts_text": "Modal在官方博客宣布，完成7.5亿美元D轮融资，由Accel领投。这笔融资距离上一轮融资只有5个月。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "modal.com",
+      "start": 199.792,
+      "dur": 9.184,
+      "cues": [
+        {
+          "text": "Modal在官方博客宣布，完成7.5亿美元D轮融资，",
+          "start": 199.792,
+          "dur": 4.69
+        },
+        {
+          "text": "由Accel领投。",
+          "start": 204.482,
+          "dur": 1.452
+        },
+        {
+          "text": "这笔融资距离上一轮融资只有5个月。",
+          "start": 205.934,
+          "dur": 3.042
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这轮融资完成后，Modal的投后估值达到157.5亿美元。公司此次同时公布了融资金额、投后估值，以及业务用量的增长情况。",
+      "id": 22,
       "broll": "保留",
       "story": "s4",
       "number": "157.5亿",
       "label": "D轮融资后估值（美元）",
-      "id": 22,
-      "tts_text": "这轮融资完成后，Modal的投后估值达到157.5亿美元。公司此次同时公布了融资金额、投后估值，以及业务用量的增长情况。"
+      "tts_text": "这轮融资完成后，Modal的投后估值达到157.5亿美元。公司此次同时公布了融资金额、投后估值，以及业务用量的增长情况。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 208.975,
+      "dur": 10.894,
+      "cues": [
+        {
+          "text": "这轮融资完成后，",
+          "start": 208.975,
+          "dur": 1.695
+        },
+        {
+          "text": "Modal的投后估值达到157.5亿美元。",
+          "start": 210.67,
+          "dur": 3.284
+        },
+        {
+          "text": "公司此次同时公布了融资金额、投后估值，",
+          "start": 213.954,
+          "dur": 3.625
+        },
+        {
+          "text": "以及业务用量的增长情况。",
+          "start": 217.579,
+          "dur": 2.29
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Modal表示，自C轮融资以来，其用量已增至3倍；与上年同期相比，用量增长超过15倍。两项数据分别对应上一轮融资以来和同比的变化。",
+      "id": 23,
       "broll": "保留",
       "story": "s4",
-      "id": 23,
-      "tts_text": "Modal表示，自C轮融资以来，其用量已增至3倍；与上年同期相比，用量增长超过15倍。两项数据分别对应上一轮融资以来和同比的变化。"
+      "tts_text": "Modal表示，自C轮融资以来，其用量已增至3倍；与上年同期相比，用量增长超过15倍。两项数据分别对应上一轮融资以来和同比的变化。",
+      "image": "shot_23.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "modal.com",
+      "evidence": {
+        "quote": "Since then, usage has tripled and we’ve grown more than 15x year-over-year.",
+        "score": 27.64,
+        "lines": [
+          {
+            "x": 957.3,
+            "y": 651.3,
+            "width": 788.0,
+            "height": 33.3
+          },
+          {
+            "x": 808.0,
+            "y": 683.3,
+            "width": 64.0,
+            "height": 33.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 808.0,
+          "y": 651.3,
+          "width": 937.3,
+          "height": 65.3
+        },
+        "image_w": 2560
+      },
+      "start": 219.869,
+      "dur": 12.044,
+      "cues": [
+        {
+          "text": "Modal表示，自C轮融资以来，其用量已增至3倍；",
+          "start": 219.869,
+          "dur": 4.231
+        },
+        {
+          "text": "与上年同期相比，用量增长超过15倍。",
+          "start": 224.1,
+          "dur": 3.579
+        },
+        {
+          "text": "两项数据分别对应上一轮融资以来和同比的变化。",
+          "start": 227.678,
+          "dur": 4.235
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Modal的年化营收运行率已突破10亿美元。这次披露的收入指标之外，公司还单独公布了Sandboxes产品的收入贡献。",
+      "id": 24,
       "broll": "保留",
       "story": "s4",
       "number": "10亿",
       "label": "年化营收运行率（美元）",
-      "id": 24,
-      "tts_text": "Modal的年化营收运行率已突破10亿美元。这次披露的收入指标之外，公司还单独公布了Sandboxes产品的收入贡献。"
+      "tts_text": "Modal的年化营收运行率已突破10亿美元。这次披露的收入指标之外，公司还单独公布了Sandboxes产品的收入贡献。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_24_overlay.png",
+      "start": 231.913,
+      "dur": 8.731,
+      "cues": [
+        {
+          "text": "Modal的年化营收运行率已突破10亿美元。",
+          "start": 231.913,
+          "dur": 3.064
+        },
+        {
+          "text": "这次披露的收入指标之外，",
+          "start": 234.977,
+          "dur": 2.092
+        },
+        {
+          "text": "公司还单独公布了Sandboxes产品的收入贡献。",
+          "start": 237.069,
+          "dur": 3.575
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Sandboxes于2023年推出，目前单项产品的年化营收运行率达到3亿美元。这项沙箱产品用于后台智能体、强化学习等场景。",
+      "id": 25,
       "broll": "保留",
       "story": "s4",
-      "id": 25,
-      "tts_text": "Sandboxes于2023年推出，目前单项产品的年化营收运行率达到3亿美元。这项沙箱产品用于后台智能体、强化学习等场景。"
+      "tts_text": "Sandboxes于2023年推出，目前单项产品的年化营收运行率达到3亿美元。这项沙箱产品用于后台智能体、强化学习等场景。",
+      "image": "shot_25.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "modal.com",
+      "evidence": {
+        "quote": "Sandboxes exploded and three years later, it’s a $300M run rate product just on its own.",
+        "score": 31.13,
+        "lines": [
+          {
+            "x": 978.7,
+            "y": 3251.4,
+            "width": 710.7,
+            "height": 33.3
+          },
+          {
+            "x": 808.0,
+            "y": 3283.4,
+            "width": 262.7,
+            "height": 33.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 808.0,
+          "y": 3251.4,
+          "width": 881.4,
+          "height": 65.3
+        },
+        "image_w": 2560
+      },
+      "start": 240.644,
+      "dur": 10.533,
+      "cues": [
+        {
+          "text": "Sandboxes于2023年推出，",
+          "start": 240.644,
+          "dur": 2.355
+        },
+        {
+          "text": "目前单项产品的年化营收运行率达到3亿美元。",
+          "start": 242.999,
+          "dur": 4.198
+        },
+        {
+          "text": "这项沙箱产品用于后台智能体、强化学习等场景。",
+          "start": 247.197,
+          "dur": 3.98
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Modal披露，Sandboxes累计启动近30亿个沙箱，并可扩展至百万并发。公司公布的产品能力，同时覆盖了累计使用规模和并发运行规模。",
+      "id": 26,
       "broll": "保留",
       "story": "s4",
       "number": "30亿",
       "label": "累计启动的沙箱数量",
-      "id": 26,
-      "tts_text": "Modal披露，Sandboxes累计启动近30亿个沙箱，并可扩展至百万并发。公司公布的产品能力，同时覆盖了累计使用规模和并发运行规模。"
+      "tts_text": "Modal披露，Sandboxes累计启动近30亿个沙箱，并可扩展至百万并发。公司公布的产品能力，同时覆盖了累计使用规模和并发运行规模。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_26_overlay.png",
+      "start": 251.176,
+      "dur": 13.468,
+      "cues": [
+        {
+          "text": "Modal披露，Sandboxes累计启动近30亿个沙箱，",
+          "start": 251.176,
+          "dur": 5.009
+        },
+        {
+          "text": "并可扩展至百万并发。",
+          "start": 256.185,
+          "dur": 2.385
+        },
+        {
+          "text": "公司公布的产品能力，",
+          "start": 258.571,
+          "dur": 2.094
+        },
+        {
+          "text": "同时覆盖了累计使用规模和并发运行规模。",
+          "start": 260.665,
+          "dur": 3.979
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后看开放模型。MiniMax开放M3.1 Flash权重，并公布部署支持和压缩后的体积。",
+      "id": 27,
       "broll": "保留",
       "story": "s5",
       "label": "MiniMax开放模型权重",
-      "id": 27,
-      "tts_text": "最后看开放模型。MiniMax开放M3.1 Flash权重，并公布部署支持和压缩后的体积。"
+      "tts_text": "最后看开放模型。MiniMax开放M3.1 Flash权重，并公布部署支持和压缩后的体积。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_28.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_27_overlay.png",
+      "start": 264.644,
+      "dur": 9.299,
+      "cues": [
+        {
+          "text": "最后看开放模型。",
+          "start": 265.444,
+          "dur": 1.561
+        },
+        {
+          "text": "MiniMax开放M3.1 Flash权重，",
+          "start": 267.006,
+          "dur": 3.153
+        },
+        {
+          "text": "并公布部署支持和压缩后的体积。",
+          "start": 270.159,
+          "dur": 3.784
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "MiniMax公布，M3.1 Flash总参数为4280亿，每个词元激活230亿参数。此次发布开放了模型权重。",
+      "id": 28,
       "broll": "保留",
       "story": "s5",
-      "id": 28,
-      "tts_text": "MiniMax公布，M3.1 Flash总参数为4280亿，每个词元激活230亿参数。此次发布开放了模型权重。"
+      "tts_text": "MiniMax公布，M3.1 Flash总参数为4280亿，每个词元激活230亿参数。此次发布开放了模型权重。",
+      "image": "shot_28.png",
+      "image_kind": "tweet",
+      "image_h": 4702,
+      "host": "x.com",
+      "start": 273.943,
+      "dur": 10.327,
+      "cues": [
+        {
+          "text": "MiniMax公布，M3.1 Flash总参数为4280亿，",
+          "start": 273.943,
+          "dur": 4.901
+        },
+        {
+          "text": "每个词元激活230亿参数。",
+          "start": 278.844,
+          "dur": 3.046
+        },
+        {
+          "text": "此次发布开放了模型权重。",
+          "start": 281.891,
+          "dur": 2.379
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "模型支持100万词元的上下文，同时支持视觉输入。长文本处理和视觉输入能力，都包含在这次开放权重的模型中。",
+      "id": 29,
       "broll": "保留",
       "story": "s5",
       "number": "100万",
       "label": "上下文长度（词元）",
-      "id": 29,
-      "tts_text": "模型支持100万词元的上下文，同时支持视觉输入。长文本处理和视觉输入能力，都包含在这次开放权重的模型中。"
+      "tts_text": "模型支持100万词元的上下文，同时支持视觉输入。长文本处理和视觉输入能力，都包含在这次开放权重的模型中。",
+      "image": "shot_28.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_29_overlay.png",
+      "start": 284.27,
+      "dur": 10.033,
+      "cues": [
+        {
+          "text": "模型支持100万词元的上下文，",
+          "start": 284.27,
+          "dur": 2.707
+        },
+        {
+          "text": "同时支持视觉输入。",
+          "start": 286.977,
+          "dur": 1.804
+        },
+        {
+          "text": "长文本处理和视觉输入能力，",
+          "start": 288.781,
+          "dur": 2.564
+        },
+        {
+          "text": "都包含在这次开放权重的模型中。",
+          "start": 291.345,
+          "dur": 2.958
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "部署方面，vLLM在发布首日提供支持。模型采用原生NVFP4权重和KV缓存，通过压缩减少部署时需要存放的数据体积。",
+      "id": 30,
       "broll": "保留",
       "story": "s5",
-      "id": 30,
-      "tts_text": "部署方面，vLLM在发布首日提供支持。模型采用原生N V F P4权重和K V缓存，通过压缩减少部署时需要存放的数据体积。"
+      "tts_text": "部署方面，vLLM在发布首日提供支持。模型采用原生N V F P4权重和K V缓存，通过压缩减少部署时需要存放的数据体积。",
+      "image": "shot_30.png",
+      "image_kind": "tweet",
+      "image_h": 4702,
+      "host": "x.com",
+      "start": 294.303,
+      "dur": 12.344,
+      "cues": [
+        {
+          "text": "部署方面，vLLM在发布首日提供支持。",
+          "start": 294.303,
+          "dur": 4.254
+        },
+        {
+          "text": "模型采用原生NVFP4权重和KV缓存，",
+          "start": 298.556,
+          "dur": 3.635
+        },
+        {
+          "text": "通过压缩减少部署时需要存放的数据体积。",
+          "start": 302.191,
+          "dur": 4.456
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "MiniMax披露，模型检查点体积缩小44.6%，降至250.1GB。开放权重发布时，配套的部署支持也已在首日提供。",
+      "id": 31,
       "broll": "保留",
       "story": "s5",
       "number": "250.1GB",
       "label": "压缩后的模型检查点体积",
-      "id": 31,
-      "tts_text": "MiniMax披露，模型检查点体积缩小44.6%，降至250.1G B。开放权重发布时，配套的部署支持也已在首日提供。"
+      "tts_text": "MiniMax披露，模型检查点体积缩小44.6%，降至250.1G B。开放权重发布时，配套的部署支持也已在首日提供。",
+      "image": "shot_28.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_31_overlay.png",
+      "start": 306.648,
+      "dur": 12.335,
+      "cues": [
+        {
+          "text": "MiniMax披露，模型检查点体积缩小44.6%，",
+          "start": 306.648,
+          "dur": 5.471
+        },
+        {
+          "text": "降至250.1GB。",
+          "start": 312.119,
+          "dur": 1.823
+        },
+        {
+          "text": "开放权重发布时，",
+          "start": 313.943,
+          "dur": 1.753
+        },
+        {
+          "text": "配套的部署支持也已在首日提供。",
+          "start": 315.696,
+          "dur": 3.287
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注微软前瞻性研究中，患者直接互动后的诊断准确率与检查成本。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 32,
-      "tts_text": "后续关注微软前瞻性研究中，患者直接互动后的诊断准确率与检查成本。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注微软前瞻性研究中，患者直接互动后的诊断准确率与检查成本。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_32.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 318.983,
+      "dur": 12.553,
+      "cues": [
+        {
+          "text": "后续关注微软前瞻性研究中，",
+          "start": 318.983,
+          "dur": 2.662
+        },
+        {
+          "text": "患者直接互动后的诊断准确率与检查成本。",
+          "start": 321.645,
+          "dur": 3.89
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 325.535,
+          "dur": 2.517
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 328.052,
+          "dur": 3.484
+        }
+      ]
     }
   ],
   "narration_chars": 1409,
@@ -411,5 +1341,19 @@
     "chapter 镜头旁白 29 字，建议 30~90",
     "chapter 镜头旁白 28 字，建议 30~90"
   ],
-  "generated_at": "2026-10-23T16:36:01+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-10-23T16:36:01+00:00",
+  "cover_image": "intro.png",
+  "captured_at": "2026-10-23T17:58:03+00:00",
+  "shots_dir": "output/video/2026-10-23",
+  "audio": {
+    "file": "output/video/2026-10-23/narration.mp3",
+    "duration_sec": 331.536,
+    "provider": "doubao_podcast",
+    "voice": "zh_male_dayixiansheng_v2_saturn_bigtts",
+    "units": 65,
+    "voice_fixed": [],
+    "synthesized_at": "2026-10-23T18:00:10+00:00"
+  }
 }
