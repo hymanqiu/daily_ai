@@ -234,7 +234,7 @@ for good in ("第三季度收入", "D 轮融资估值", "GB300 每兆瓦最高�
     sl = S.validate(o, BASE)
     check(f"label {good!r} 保留", sl["shots"][3]["label"] == good and not warn_of(sl, "不是名词短语"))
 check("兜底用这件事章节卡的 label，不带数字", FB == "数学研究稿公开")
-check("没有章节 label 才用条目标题前 14 字", S.fallback_label("", POOL[U1]["title"]) == POOL[U1]["title"][:14])
+check("没有章节 label 才用条目标题（按显示宽度截到 14）", S.fallback_label("", POOL[U1]["title"]) == S.clip_label(POOL[U1]["title"], 14) and S.label_width(S.fallback_label("", POOL[U1]["title"])) <= 14)
 o = good_output(); o["shots"][3]["label"] = FB
 check("兜底 label 再校验不再报", not warn_of(S.validate(o, BASE), "不是名词短语"))
 
@@ -435,6 +435,12 @@ r_loose = S.validate(o, BASE, strict=False)
 check("复用 / 编辑台改过的稿（strict=False）：导语过长只提示不打回", warn_of(r_loose, "hook 导语"))
 r = S.revalidate(sl, BASE)
 check("复用分镜时 cover_title 不丢", S.revalidate(dict(sl, cover_title="复用标题"), BASE)["cover_title"] == "复用标题")
+
+print("标题截断按显示宽度、不切英文单词")
+check("英文名 + 中文不被截（Anthropic公布越界分析）", S.clip_label("Anthropic公布越界分析", S.LABEL_MAX) == "Anthropic公布越界分析")
+check("英文名 + 中文不被截（Chroma签约加入Replit）", S.clip_label("Chroma签约加入Replit", S.LABEL_MAX) == "Chroma签约加入Replit")
+check("纯中文超长仍截到上限", S.clip_label("这是一个超过十四个字的中文章节标题啊", S.LABEL_MAX) == "这是一个超过十四个字的中文章")
+check("超宽时不切进英文单词", S.clip_label("新模型发布会邀请Superintelligence", S.LABEL_MAX) == "新模型发布会邀请")
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

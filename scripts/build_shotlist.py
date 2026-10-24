@@ -144,6 +144,30 @@ def narration_len(s):
     return cjk + words
 
 
+LABEL_TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9.\-+]*|\s+|.")
+
+
+def label_width(s):
+    """卡片标题的显示宽度：中文字记 1，英文字母 / 数字记 0.5（字形约半个汉字宽），空格记 0.5。"""
+    return sum(0.5 if c.isascii() else 1 for c in s or "")
+
+
+def clip_label(s, limit):
+    """按显示宽度把标题截到 limit 以内，且绝不切进英文单词中间。
+    以前按字符数硬截 14 个：「Anthropic公布越界分析」→「Anthropic公布越界分」、「Chroma签约加入Replit」→「Chroma签约加入Repl」（10-24）。"""
+    s = s or ""
+    if label_width(s) <= limit:
+        return s
+    out, w = "", 0.0
+    for tok in LABEL_TOKEN_RE.findall(s):
+        tw = label_width(tok)
+        if w + tw > limit:
+            break
+        out, w = out + tok, w + tw
+    # 第一个词就超宽（一个很长的英文名）：整词保留，宁可略宽也不出半个词
+    return (out or LABEL_TOKEN_RE.findall(s)[0]).strip()
+
+
 def tts_text(s):
     """朗读版：大写缩写拆成字母（API → A P I），其余照旧。字幕仍用原文。"""
     def rep(m):
@@ -274,7 +298,7 @@ def label_problem(label):
 def fallback_label(chapter_label, title):
     """label 不合格时的兜底：先用这件事章节卡的 label（本来就是 6~14 字的名词短语），没有才用条目标题前 LABEL_MAX 字。
     不带数字：大数字已经单独占一行，label 里再出现另一个数字（「10亿美元 · Modal获7.5亿美元D轮」）只会让人看错。"""
-    return (plain(chapter_label) or plain(title) or "")[:LABEL_MAX]
+    return clip_label(plain(chapter_label) or plain(title) or "", LABEL_MAX)
 
 
 # ─────────────────────────────────────────────────────────
@@ -402,7 +426,7 @@ def validate(obj, digest, strict=True):
             shot["visual_prompt"] = vp[:VISUAL_PROMPT_MAX]
         if kind == "hook":
             # 开场卡的大数字（可选）：必须出自 digest 原文，且含阿拉伯数字，否则丢掉，开场卡回退成封面标题
-            num, label = plain(raw.get("number")), plain(raw.get("label"))[:HOOK_LABEL_MAX]
+            num, label = plain(raw.get("number")), clip_label(plain(raw.get("label")), HOOK_LABEL_MAX)
             if num:
                 hay = digest_text(digest, pool).replace(",", "")
                 if not re.search(r"\d", num) or num.replace(",", "") not in hay or not label:
@@ -418,7 +442,7 @@ def validate(obj, digest, strict=True):
             info = pool[stories[sid]["url"]]
             if kind == "chapter":
                 label = plain(raw.get("label")) or info["title"]
-                shot["label"] = label[:LABEL_MAX] if len(label) > LABEL_MAX else label
+                shot["label"] = clip_label(label, LABEL_MAX)
             elif kind == "number":
                 num = plain(raw.get("number"))
                 hay = info["title"] + info["summary"]

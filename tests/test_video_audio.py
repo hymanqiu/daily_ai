@@ -57,6 +57,8 @@ cues = A.split_cue(long)
 check("长句按次级标点切成多条，每条 ≤ 1.3×上限", len(cues) >= 3 and all(A.visible_len(c) <= A.MAX_CUE_CHARS * 1.3 for c in cues), cues)
 check("切完拼回去等于原句", "".join(cues).replace(" ", "") == long.replace(" ", ""))
 check("短句不切", A.split_cue("我更关心验证。") == ["我更关心验证。"])
+check("数字区间的破折号不切（2—3 倍）", all("—" not in c or not c.endswith("—") for c in A.split_cue("Kimi 发布 K3.1 Pro，高速版的速度达到标准版的 2—3 倍。")))
+check("普通破折号后照样能切", A.split_cue("这是一个非常非常长的句子里面有破折号—后面接着说明一些很长的内容，然后再继续讲很多很多字的内容。")[0].endswith("—"))
 cs = A.cues_for(long, 10.0, 6.0)
 check("字幕时间连续、落在句子区间内", abs(cs[0]["start"] - 10.0) < 1e-6 and abs(cs[-1]["start"] + cs[-1]["dur"] - 16.0) < 1e-6
       and all(abs(cs[i]["start"] + cs[i]["dur"] - cs[i + 1]["start"]) < 1e-6 for i in range(len(cs) - 1)))
