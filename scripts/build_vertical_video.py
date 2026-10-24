@@ -6,7 +6,7 @@
 给小红书 / 抖音试水用的快速版：不重写旁白、不重新配音，把横屏成片原样放进 1080×1920 的竖屏里——
 
   ┌────────────────┐  y 0~200    留空（平台顶部状态栏 / 返回键）
-  │ NeuronX · 一手…│  y ≈210     品牌小字 + 日期
+  │ AI慢步者 · 慢读…│  y ≈210     账号名 + 合集小字 + 日期
   │ 这件事的标题    │  y ≈270~    大标题（换到哪件事就换哪件的标题；片头 / 开场 / 收尾用整期标题），最多 2 行
   │┌──────────────┐│  y 540~1148 横屏画面（1080×608，不带字幕的干净版）
   │└──────────────┘│
@@ -45,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import build_news_video as V  # noqa: E402
-from brand import FULL_ZH  # noqa: E402
+from build_xhs import ACCOUNT_ZH, COLLECTION_ZH  # noqa: E402  竖屏发小红书 / 抖音，用账号人设而不是 NeuronX
 
 VW, VH = 1080, 1920
 VID_Y = 540                                   # 横屏画面顶边
@@ -156,7 +156,7 @@ def build_ass(sl, wins, intro, t0=0.0, t1=None):
 
     date = (sl.get("date") or "").replace("-", ".")[5:]
     end = max(w["start"] + w["dur"] for w in wins)
-    add(0, 0.0, end, "Top", V._esc_ass(f"{FULL_ZH}  {date}"))
+    add(0, 0.0, end, "Top", V._esc_ass(f"{ACCOUNT_ZH} · {COLLECTION_ZH}  {date}"))
     per_title = (VW - 2 * SIDE - 40) / (TITLE_SIZE * GLYPH)
     for st, en, t in title_spans(sl, wins, intro):
         add(0, st, en, "Title", r"\N".join(V._esc_ass(x) for x in wrap(t, per_title, TITLE_LINES)))
