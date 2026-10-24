@@ -32,7 +32,6 @@ import argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-import brand as B  # noqa: E402
 from digest_take import approved_take, draft_take  # noqa: E402
 from issue_status import is_draft  # noqa: E402
 
@@ -257,13 +256,16 @@ def fill_card(tpl, kind, body, page, total, neuron_uri):
 
 
 def content_key(digest):
-    """这一期的卡片内容指纹（模板、神经元图、每张卡的内容都算）：变了就要重新出图，没变就复用上次的图。"""
+    """这一期的卡片内容指纹：按最终截图用的整页 HTML 算（模板、神经元图、页眉 / 页脚、每张卡的内容都在里面），
+    变了就要重新出图，没变就复用上次的图。"""
     h = hashlib.sha1()
-    with open(TEMPLATE, "rb") as f:
-        h.update(f.read())
-    h.update(_neuron_uri().encode("ascii"))
-    for fname, kind, body in card_specs(digest):
-        h.update(f"\0{fname}\0{kind}\0{body}".encode("utf-8"))
+    with open(TEMPLATE, encoding="utf-8") as f:
+        tpl = f.read()
+    neuron = _neuron_uri()
+    specs = card_specs(digest)
+    for i, (fname, kind, body) in enumerate(specs, 1):
+        h.update(f"\0{fname}\0".encode("utf-8"))
+        h.update(fill_card(tpl, kind, body, i, len(specs), neuron).encode("utf-8"))
     return h.hexdigest()[:12]
 
 
@@ -385,6 +387,7 @@ def render_markdown(digest, title, warns, body, tags, images, img_dir, titles=()
             "- [ ] 图片按顺序传到手机（AirDrop），封面放第一张",
             "- [ ] 正文里没有链接 / 域名 / 微信号（站外引流会被限流）",
             "- [ ] 话题标签选 3~6 个",
+            f"- [ ] 加进合集「{COLLECTION_ZH}」",
             "- [ ] 发布后 24 小时回来看：点赞、收藏、涨粉，记到 `docs/进度与计划.md` 的小红书一节", ""]
     return "\n".join(out)
 

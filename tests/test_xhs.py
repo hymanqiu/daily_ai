@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 os.chdir(_ROOT)
 import re, json, copy, subprocess
 import build_xhs as X
+import brand
 
 ok = fail = 0
 def check(name, cond, extra=""):
@@ -73,7 +74,7 @@ check("正文没有链接 / 域名", not re.search(r"https?://|neuronxlab|\.com"
 check("正文有免责", "不构成" in body)
 check("正文结尾引导订阅合集（慢步者口号 + 合集名）", body.splitlines()[-2] == "AI 跑得很快，我们慢慢看清。点合集「慢读AI」，每天一期。", body.splitlines()[-2:])
 check("正文里不再有旧口号", "打破焦虑" not in body and "每天更新，不错过" not in body and "关注我即可" not in body)
-check("合集名是小红书自己的「慢读AI」，和品牌栏目名脱钩", X.COLLECTION_ZH == "慢读AI" and X.B.PRODUCT_ZH == "一手 AI 日报")
+check("合集名是小红书自己的「慢读AI」，和品牌栏目名脱钩", X.COLLECTION_ZH == "慢读AI" and brand.PRODUCT_ZH == "一手 AI 日报")
 outro = X.card_specs(digest())[-1][2]
 check("最后一页：大字「AI 跑得很快，我们慢慢看清」+ 小字「每天替你读完一手信源，关注 AI慢步者 就行」",
       ">AI 跑得很快，我们慢慢看清<" in outro and ">每天替你读完一手信源，关注 AI慢步者 就行<" in outro and "NeuronX" not in outro and "打破焦虑" not in outro and "关注我即可" not in outro, outro)
@@ -84,6 +85,13 @@ _head = next(l for l in X.fill_card(_tpl, "theme", "x", 2, 3, "").splitlines() i
 check("页眉：账号名 AI慢步者 + 「慢读AI · 信息要一手，节奏可以慢一点」，不再有 NeuronX / 品牌总口号",
       ">AI慢步者<" in _head and ">慢读AI · 信息要一手，节奏可以慢一点<" in _head and "NeuronX" not in _head and "打破焦虑" not in _head)
 check("其他页仍有底部小字", "公开信息梳理" in X.fill_card(_tpl, "theme", "x", 2, 3, "") and "公开信息梳理" in X.fill_card(_tpl, "cover", "x", 1, 3, ""))
+_k0 = X.content_key(digest())
+_old_sub = X.HEADER_SUB_ZH
+X.HEADER_SUB_ZH = "改过的页眉"
+check("只改页眉也会让图片指纹变（不会复用带旧页眉的图）", X.content_key(digest()) != _k0)
+X.HEADER_SUB_ZH = _old_sub
+check("页眉改回来，指纹也回来", X.content_key(digest()) == _k0)
+check("发布清单提醒加进合集", "加进合集「慢读AI」" in X.render_markdown(digest(), "标题", [], "正文", [], [], ""))
 tags = X.hashtags(digest())
 check("标签：基础标签 + 关键词，去重，≤上限", "共享上下文" in tags and tags.count("AI") == 1 and len(tags) <= X.MAX_TAGS, tags)
 _, warns = X.build_body(digest(tldr="字" * 1200))
