@@ -71,12 +71,12 @@ body, warns = X.build_body(digest())
 check("速读里的 <span> 被剥掉", "<span" not in body and "高亮" in body)
 check("正文没有链接 / 域名", not re.search(r"https?://|neuronxlab|\.com", body), body)
 check("正文有免责", "不构成" in body)
-check("正文结尾引导订阅合集（新口号 + 合集名）", body.splitlines()[-2] == "不用追的 AI 日报，每天替你读完一手信源。点合集「一手 AI 日报」订阅，关注我就行。", body.splitlines()[-2:])
+check("正文结尾引导订阅合集（慢步者口号 + 合集名）", body.splitlines()[-2] == "AI 跑得很快，我们慢慢看清。点合集「慢读AI」，每天一期。", body.splitlines()[-2:])
 check("正文里不再有旧口号", "打破焦虑" not in body and "每天更新，不错过" not in body and "关注我即可" not in body)
-check("合集名跟着品牌常量走", X.COLLECTION_ZH == X.B.PRODUCT_ZH == "一手 AI 日报")
+check("合集名是小红书自己的「慢读AI」，和品牌栏目名脱钩", X.COLLECTION_ZH == "慢读AI" and X.B.PRODUCT_ZH == "一手 AI 日报")
 outro = X.card_specs(digest())[-1][2]
-check("最后一页：大字「不用追的 AI 日报」+ 小字「每天替你读完一手信源，关注我就行」",
-      ">不用追的 AI 日报<" in outro and ">每天替你读完一手信源，关注我就行<" in outro and "NeuronX" not in outro and "打破焦虑" not in outro and "关注我即可" not in outro, outro)
+check("最后一页：大字「AI 跑得很快，我们慢慢看清」+ 小字「每天替你读完一手信源，关注 AI慢步者 就行」",
+      ">AI 跑得很快，我们慢慢看清<" in outro and ">每天替你读完一手信源，关注 AI慢步者 就行<" in outro and "NeuronX" not in outro and "打破焦虑" not in outro and "关注我即可" not in outro, outro)
 _tpl = open(X.TEMPLATE, encoding="utf-8").read()
 check("最后一页没有底部小字（整条底栏隐藏）", '<div class="foot"></div>' in X.fill_card(_tpl, "outro", outro, 3, 3, "")
       and ".foot:empty{display:none}" in _tpl.replace(" ", ""))

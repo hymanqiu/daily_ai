@@ -46,13 +46,16 @@ MAX_ITEMS_PER_CARD = 3
 TAKE_LONG = 90            # 判断超过这么多字，卡片缩一档字号
 TAKE_XLONG = 150          # 再缩一档
 
-# 小红书合集的名字（和 brand.PRODUCT_ZH 一致，改名只改 brand.py）：正文结尾引导读者订阅它
-COLLECTION_ZH = B.PRODUCT_ZH
-# 订阅引导的口号（最后一页大字 / 小字，正文结尾也用）：小红书这边的说法，品牌总口号仍在 brand.py
-OUTRO_TITLE_ZH = "不用追的 AI 日报"
+# 小红书账号人设「AI慢步者」（docs/小红书账号包装.md）：账号名、合集名、口号只在小红书这边用，
+# 和 brand.py 的栏目名「一手 AI 日报」（邮件 / 网站 / YouTube）脱钩
+ACCOUNT_ZH = "AI慢步者"
+COLLECTION_ZH = "慢读AI"                                # 日报合集：正文结尾引导读者点它
+# 订阅引导的口号（最后一页大字 / 小字，正文结尾、竖屏视频文案也用）；品牌总口号仍在 brand.py
+OUTRO_TITLE_ZH = "AI 跑得很快，我们慢慢看清"
 OUTRO_PITCH_ZH = "每天替你读完一手信源"
-OUTRO_CTA_ZH = "关注我就行"
+OUTRO_CTA_ZH = f"关注 {ACCOUNT_ZH} 就行"
 OUTRO_SUB_ZH = f"{OUTRO_PITCH_ZH}，{OUTRO_CTA_ZH}"      # 最后一页的小字
+OUTRO_LINE_ZH = f"{OUTRO_TITLE_ZH}。{OUTRO_SUB_ZH}。"     # 一句话版（竖屏视频文案结尾）
 
 BASE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯", "AI工具"]
 MAX_TAGS = 8
@@ -167,7 +170,7 @@ def build_body(digest):
     take = approved_take(digest, "zh")
     if take:
         lines += ["", f"💬 我的判断：{take}"]
-    lines += ["", f"{OUTRO_TITLE_ZH}，{OUTRO_PITCH_ZH}。点合集「{COLLECTION_ZH}」订阅，{OUTRO_CTA_ZH}。",
+    lines += ["", f"{OUTRO_TITLE_ZH}。点合集「{COLLECTION_ZH}」，每天一期。",
               "内容为公开信息梳理，不构成投资或使用建议。"]
     body = "\n".join(lines).lstrip("\n")
     # 话题标签是发布时接在正文末尾的，也占字数
@@ -214,7 +217,7 @@ def _take_cls(text):
 
 def take_body(text):
     return (f'<div class="kick">我的判断</div><div class="quote {_take_cls(text)}">{esc(text)}</div>'
-            f'<div class="sign">— {esc(B.BRAND_ZH)}</div>')
+            f'<div class="sign">— {esc(ACCOUNT_ZH)}</div>')
 
 
 def outro_body():

@@ -392,7 +392,7 @@ def post_texts(sl, digest):
     import build_xhs as BX
     items = {it.get("url"): it for t in BX.dicts(digest.get("themes")) for it in BX.dicts(t.get("items"))}
     terms = [re.sub(r"[\s#]+", "", BX.plain(k.get("term"))) for k in BX.dicts(digest.get("keywords"))]
-    outro = f"{BX.OUTRO_TITLE_ZH}，{BX.OUTRO_PITCH_ZH}，{BX.OUTRO_CTA_ZH}。"
+    outro = BX.OUTRO_LINE_ZH
     out = []
     for s in BX.dicts(sl.get("stories")):
         it = items.get(s.get("url")) or {}
