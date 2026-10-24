@@ -80,6 +80,9 @@ check("最后一页：大字「AI 跑得很快，我们慢慢看清」+ 小字�
 _tpl = open(X.TEMPLATE, encoding="utf-8").read()
 check("最后一页没有底部小字（整条底栏隐藏）", '<div class="foot"></div>' in X.fill_card(_tpl, "outro", outro, 3, 3, "")
       and ".foot:empty{display:none}" in _tpl.replace(" ", ""))
+_head = next(l for l in X.fill_card(_tpl, "theme", "x", 2, 3, "").splitlines() if 'class="brand"' in l and "<div" in l)
+check("页眉：账号名 AI慢步者 + 「慢读AI · 信息要一手，节奏可以慢一点」，不再有 NeuronX / 品牌总口号",
+      ">AI慢步者<" in _head and ">慢读AI · 信息要一手，节奏可以慢一点<" in _head and "NeuronX" not in _head and "打破焦虑" not in _head)
 check("其他页仍有底部小字", "公开信息梳理" in X.fill_card(_tpl, "theme", "x", 2, 3, "") and "公开信息梳理" in X.fill_card(_tpl, "cover", "x", 1, 3, ""))
 tags = X.hashtags(digest())
 check("标签：基础标签 + 关键词，去重，≤上限", "共享上下文" in tags and tags.count("AI") == 1 and len(tags) <= X.MAX_TAGS, tags)

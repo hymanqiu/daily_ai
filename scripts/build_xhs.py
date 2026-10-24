@@ -56,6 +56,8 @@ OUTRO_PITCH_ZH = "每天替你读完一手信源"
 OUTRO_CTA_ZH = f"关注 {ACCOUNT_ZH} 就行"
 OUTRO_SUB_ZH = f"{OUTRO_PITCH_ZH}，{OUTRO_CTA_ZH}"      # 最后一页的小字
 OUTRO_LINE_ZH = f"{OUTRO_TITLE_ZH}。{OUTRO_SUB_ZH}。"     # 一句话版（竖屏视频文案结尾）
+# 每张卡的页眉：大字账号名 + 小字「合集 · 人设口号」（不再用 brand.py 的 NeuronX / 一手 AI 日报 / 品牌总口号）
+HEADER_SUB_ZH = f"{COLLECTION_ZH} · 信息要一手，节奏可以慢一点"
 
 BASE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯", "AI工具"]
 MAX_TAGS = 8
@@ -247,8 +249,8 @@ def _neuron_uri():
 def fill_card(tpl, kind, body, page, total, neuron_uri):
     return (tpl.replace("{{KIND}}", kind)
                .replace("{{NEURON}}", neuron_uri)
-               .replace("{{BRAND}}", esc(B.BRAND_ZH))
-               .replace("{{SUB}}", esc(f"{B.PRODUCT_ZH} · {B.TAGLINE_ZH}"))
+               .replace("{{BRAND}}", esc(ACCOUNT_ZH))
+               .replace("{{SUB}}", esc(HEADER_SUB_ZH))
                .replace("{{PAGE}}", f"{page}/{total}")
                .replace("{{FOOT}}", "" if kind == "outro" else esc("公开信息梳理 · 不构成建议"))
                .replace("{{BODY}}", body))
