@@ -283,7 +283,10 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
-          DIGEST: data/digest_${{ steps.shotlist.outputs.date || inputs.date }}.json      # 装依赖就挂了时分镜步没跑，退回表单日期
+          SHOT_DATE: ${{ steps.shotlist.outputs.date }}
+          FORM_DATE: ${{ inputs.date }}
+        # 装依赖就挂了时分镜步没跑，退回表单日期（兜底在 shell 里做，表单输入不进表达式拼接）
         run: |
           pip install --quiet resend
+          DIGEST="data/digest_${SHOT_DATE:-$FORM_DATE}.json"
           python scripts/notify_failure.py video "$DIGEST" || true
