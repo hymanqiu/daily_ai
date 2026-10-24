@@ -91,11 +91,12 @@ def split_sentences(text):
 
 def split_cue(sentence, max_chars=MAX_CUE_CHARS):
     """一句太长时按次级标点切成几条字幕；仍超长按字数硬切。
-    数字区间里的破折号（「2—3 倍」）不是停顿，不在它后面切（10-24 开场字幕切成了「…标准版的 2—」+「3 倍。」）。"""
+    数字区间里的破折号（「2—3 倍」）不是停顿，不在它后面切（10-24 开场字幕切成了「…标准版的 2—」+「3 倍。」）；
+    「——」两半之间也不切。"""
     if visible_len(sentence) <= max_chars:
         return [sentence]
     out, cur = [], ""
-    for sub in re.split(r"(?<=[，、,：:])|(?<=—)(?![\s　]*\d)", sentence):
+    for sub in re.split(r"(?<=[，、,：:])|(?<=—)(?![—\s　]*\d)(?!—)", sentence):
         if not sub:
             continue
         if cur and visible_len(cur + sub) > max_chars:

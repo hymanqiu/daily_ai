@@ -92,7 +92,9 @@ UNSTICK_JS = """() => {
   }
 }"""
 # 入场动画（淡入 / 模糊渐显 / 上移）：10-24 Kimi 博客在 CI 上截到时正文还是透明的，整页一片灰白。
-# 先让动画 / 过渡瞬间到终态，再把正文区里仍半透明 / 模糊的文字块直接显出来（导航、弹窗、菜单、aria-hidden 不动）。
+# 先让动画 / 过渡瞬间到终态，再把正文区里仍几乎透明（< 0.5）/ 模糊的文字块直接显出来。
+# 不动：导航 / 页眉页脚 / 弹窗 / 菜单 / aria-hidden；绝对 / 固定定位的块（轮播里叠着的非当前页、下拉层，显出来会叠成一团）；
+# 有意做浅的文字（日期、图注常是 0.6~0.8）。
 FINISH_ANIM_CSS = ("*,*::before,*::after{animation-duration:0s !important;animation-delay:0s !important;"
                    "transition-duration:0s !important;transition-delay:0s !important}")
 REVEAL_JS = """() => {
@@ -102,8 +104,9 @@ REVEAL_JS = """() => {
     if (el.closest(skip)) continue;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    const faded = parseFloat(cs.opacity) < 0.95, blurred = /blur\\(/.test(cs.filter || '');
+    const faded = parseFloat(cs.opacity) < 0.5, blurred = /blur\\(/.test(cs.filter || '');
     if (!faded && !blurred) continue;
+    if (cs.position === 'absolute' || cs.position === 'fixed') continue;
     if (!(el.innerText || '').trim()) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
@@ -113,14 +116,17 @@ REVEAL_JS = """() => {
   }
   return n;
 }"""
-# 截图范围内「看得见」的正文字数：文字所在元素连同祖先的不透明度连乘 ≥ 0.6、没被模糊、在 [0, h) 之内才算。
+# 截图范围内「看得见」的正文字数：文字所在元素连同祖先的不透明度连乘 ≥ 0.6、没被模糊、在 [0, h) 之内才算；
+# 导航 / 页眉页脚里的字不算（空白页光导航就有 70 来字）。
 VISIBLE_TEXT_JS = """(h) => {
+  const skip = 'nav,header,footer,[role=navigation],[role=banner],[role=contentinfo]';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let total = 0, node;
   while ((node = w.nextNode())) {
     const t = (node.textContent || '').trim();
     if (t.length < 2) continue;
     let el = node.parentElement, op = 1, ok = true;
+    if (!el || el.closest(skip)) continue;
     const r = el ? el.getBoundingClientRect() : null;
     if (!r || r.width < 2 || r.height < 2 || r.top + window.scrollY >= h || r.bottom + window.scrollY <= 0) continue;
     for (; el && el !== document.documentElement; el = el.parentElement) {
@@ -681,6 +687,38 @@ class Capturer:
                 print(f"    提示：视频素材不可用 {u[:70]}（{str(e)[:60]}）", file=sys.stderr)
         return out
 
+    def _prepare_page(self, page):
+        """截图前的整理：藏 cookie 条 → 逐屏下滚触发懒加载 / 入场动画 → 动画到终态 → 取消吸顶 → 确认正文看得见。返回截图高度（CSS 像素）。"""
+        page.add_style_tag(content=HIDE_CSS)
+        # 一屏一屏往下滚到截图范围底部，触发懒加载图片和「滚到才出现」的入场动画，再回顶
+        page.evaluate("""async (maxH) => {
+          const end = Math.min(document.body.scrollHeight, maxH);
+          for (let y = 0; y < end; y += Math.round(window.innerHeight * 0.8)) {
+            window.scrollTo(0, y); await new Promise(r => setTimeout(r, 150));
+          }
+          window.scrollTo(0, end);
+        }""", MAX_PAGE_H)
+        page.wait_for_timeout(600)
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_timeout(300)
+        page.add_style_tag(content=FINISH_ANIM_CSS)
+        # 整页截图时 fixed / sticky 的导航会被钉在截图中段（按截图时的滚动位置拼接）。
+        # 把它们放回文档流：fixed → absolute（留在页顶原位），sticky → static。
+        page.evaluate(UNSTICK_JS)
+        total = page.evaluate("() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
+        h_css = int(max(VIEW_H, min(total or VIEW_H, MAX_PAGE_H)))
+        # 正文还没显出来（入场动画没走完 / 按滚动位置渐显）：强制显出、等一下再数，几轮都不够就判失败走 og:image
+        for rnd in range(REVEAL_ROUNDS):
+            page.evaluate(REVEAL_JS)
+            page.wait_for_timeout(300)
+            seen = page.evaluate(VISIBLE_TEXT_JS, h_css)
+            if seen >= VISIBLE_TEXT_MIN:
+                break
+            if rnd == REVEAL_ROUNDS - 1:
+                raise RuntimeError(f"截图范围内看得见的正文只有 {seen} 字（入场动画没走完 / 正文在很下面）")
+            page.wait_for_timeout(2500)
+        return h_css
+
     def capture_page(self, url, out_png, want_sentences=False):
         """网页整页截图 → ("page", 高度)。want_sentences=True 时再多返回一项：截图范围内的正文句子及逐行位置
         （evidence.SENTENCES_JS；取不到就是空列表，不影响截图本身）。"""
@@ -709,34 +747,19 @@ class Capturer:
                         break
                 except Exception:
                     continue
-            page.add_style_tag(content=HIDE_CSS)
-            # 一屏一屏往下滚到截图范围底部，触发懒加载图片和「滚到才出现」的入场动画，再回顶
-            page.evaluate("""async (maxH) => {
-              const end = Math.min(document.body.scrollHeight, maxH);
-              for (let y = 0; y < end; y += Math.round(window.innerHeight * 0.8)) {
-                window.scrollTo(0, y); await new Promise(r => setTimeout(r, 150));
-              }
-              window.scrollTo(0, end);
-            }""", MAX_PAGE_H)
-            page.wait_for_timeout(600)
-            page.evaluate("() => window.scrollTo(0, 0)")
-            page.wait_for_timeout(300)
-            page.add_style_tag(content=FINISH_ANIM_CSS)
-            # 整页截图时 fixed / sticky 的导航会被钉在截图中段（按截图时的滚动位置拼接）。
-            # 把它们放回文档流：fixed → absolute（留在页顶原位），sticky → static。
-            page.evaluate(UNSTICK_JS)
-            total = page.evaluate("() => Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
-            h_css = int(max(VIEW_H, min(total or VIEW_H, MAX_PAGE_H)))
-            # 正文还没显出来（入场动画没走完 / 按滚动位置渐显）：强制显出、等一下再数，几轮都不够就判失败走 og:image
-            for rnd in range(REVEAL_ROUNDS):
-                page.evaluate(REVEAL_JS)
-                page.wait_for_timeout(300)
-                seen = page.evaluate(VISIBLE_TEXT_JS, h_css)
-                if seen >= VISIBLE_TEXT_MIN:
+            # 有的站加载完还会再跳（openai.com/news 按语言连跳两次到 /zh-Hans-CN/news/），整理到一半页面就换了：等它停下来重来，最多 3 次
+            for attempt in range(3):
+                try:
+                    h_css = self._prepare_page(page)
                     break
-                if rnd == REVEAL_ROUNDS - 1:
-                    raise RuntimeError(f"截图范围内看得见的正文只有 {seen} 字（入场动画没走完 / 正文在很下面）")
-                page.wait_for_timeout(2500)
+                except Exception as e:
+                    if attempt == 2 or not re.search(r"context was destroyed|navigat", str(e), re.I):
+                        raise
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=8000)
+                    except Exception:
+                        pass
+                    page.wait_for_timeout(1000)
             page.screenshot(path=out_png, full_page=True, clip={"x": 0, "y": 0, "width": VIEW_W, "height": h_css})
             h = int(round(h_css * DSF))                     # 分镜表 / 合成 / 划亮片段都用截图像素
             sentences = []
