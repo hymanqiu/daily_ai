@@ -66,14 +66,15 @@ MAX_TOKENS = int(os.environ.get("SHOTLIST_MAX_TOKENS") or "16000")
 KINDS = ("hook", "chapter", "screenshot", "number", "quote", "outro")
 STORY_KINDS = ("chapter", "screenshot", "number", "quote")
 MIN_STORIES, MAX_STORIES = 2, 5
-SHOT_MIN, SHOT_MAX = 30, 90           # 单镜旁白字数（中文字 + 单词）；90 字 ≈ 12 秒，画面该切了
+SHOT_MIN, SHOT_MAX = 15, 90           # 单镜旁白字数（中文字 + 单词）；90 字 ≈ 12 秒，画面该切了。下限 15：一句话一个事实就够（10-24 下限 30 逼出了每镜一句复述）
 BROLL = ("官方演示", "概念画面", "保留")   # 每镜的画面建议（给剪辑用）
 VISUAL_PROMPT_MAX = 60
 # 一期里「概念画面」镜头上限（AI 画面只做点缀）。日播全自动模式应设 SHOTLIST_CONCEPT_MAX=0：没人去画，标了也只是截图
 CONCEPT_MAX = int(os.environ.get("SHOTLIST_CONCEPT_MAX") or "3")
 # 全片旁白字数目标。豆包播客大模型实测约 4.7 字/秒（10-15 那期 3276 字 = 691 秒 = 11.5 分钟），所以 10 分钟 ≈ 2900 字。TOTAL_MIN 只是参考（编辑台不再显示），不够不提示——不凑字数；超过 TOTAL_MAX 提示
 TOTAL_MIN, TOTAL_MAX = 2300, 2900
-TOTAL_HARD_MIN, TOTAL_HARD_MAX = 1000, 3500   # 越过这条线才整篇打回 / 推送被拒。下限只防空稿：质量优先，不凑字数，短一点没关系
+TOTAL_HARD_MIN, TOTAL_HARD_MAX = 600, 3500    # 越过这条线才整篇打回 / 推送被拒。下限只防空稿：质量优先，不凑字数，短一点没关系
+                                              # （10-25 从 1000 降到 600：镜头数改成跟事实走、不再补复述句后，事实少的一天 3 件事可能只有 800 来字）
 SHOT_HARD_MAX = 160                   # 超过这个数直接打回（TTS 一镜太长，画面就又变成静态图了）
 QUOTE_MAX = 60
 COVER_MAX = 20                        # 封面标题字数硬上限（提示词要求 14 字，模型常写到 17~19，超过 20 才丢掉回退 headline；大字会换行，装得下）
@@ -178,6 +179,52 @@ def tts_text(s):
 
 def _norm(s):
     return re.sub(r"[\s　]+", "", plain(s)).replace("“", "\"").replace("”", "\"").replace("’", "'").replace("‘", "'")
+
+
+# 复述句：同一件事里，后一句没带新数字 / 英文名，用词又基本是前面说过的（或是「这是 / 这项 / 这些……」开头的自评句）。
+# 10-24 的「这是公司披露的恢复时间。」「云服务的关闭安排，与团队加入 Replit 的计划一并公布。」都是这种；只提示不打回
+# （回测 10-19~10-24：每期 5~16 句，八成确是复述，剩下的是用中文讲了个新事实，作者一眼能分清）。
+RESTATE_SENT_RE = re.compile(r"(?<=[。！？!?])")
+RESTATE_FACT_RE = re.compile(r"[A-Za-z][A-Za-z0-9.\-+]*|\d[\d.,]*\s*(?:%|％|倍|月|日|年|亿|万|美元|欧元|次|个|项|天|小时|分钟)?")
+RESTATE_META_RE = re.compile(r"^(这是|这也是|这些|这项|这一|这次|此举|这个|该|它们?|两者|这\s*\d+\s*[个项条件])")
+RESTATE_COVER, RESTATE_META_COVER = 0.4, 0.1
+
+
+def _cjk_bigrams(t):
+    out = set()
+    for seg in re.sub(r"[^一-鿿]", " ", t or "").split():
+        out |= {seg[i:i + 2] for i in range(len(seg) - 1)}
+    return out
+
+
+def _fact_tokens(t):
+    out = set()
+    for m in RESTATE_FACT_RE.findall(t or ""):
+        m = m.strip().rstrip(".,")
+        if not re.fullmatch(r"\d(\s*[个项件条])?", m):      # 「这 2 个项目」的 2 是数前文，不算新数字
+            out.add(m.lower())
+    return out
+
+
+def restated_sentences(shots):
+    """→ [(镜头序号 1 起, 句子)]：每镜第 2 句起，和同一件事前面的旁白比，没有新事实、用词大半重合的句子。"""
+    hits, prior = [], {}
+    for idx, s in enumerate(shots, 1):
+        sid = s.get("story")
+        if not sid:
+            continue
+        before = prior.get(sid, "")
+        sents = [x.strip() for x in RESTATE_SENT_RE.split(s.get("narration") or "") if x.strip()]
+        for i, x in enumerate(sents[1:], 1):
+            ctx = before + "".join(sents[:i])
+            if _fact_tokens(x) - _fact_tokens(ctx):
+                continue
+            bg = _cjk_bigrams(x)
+            cover = len(bg & _cjk_bigrams(ctx)) / max(len(bg), 1)
+            if cover >= RESTATE_COVER or (RESTATE_META_RE.match(x) and cover >= RESTATE_META_COVER):
+                hits.append((idx, x))
+        prior[sid] = before + (s.get("narration") or "")
+    return hits
 
 
 def repeated_words(text, source="", limit=REPEAT_MAX, ratio=REPEAT_RATIO):
@@ -588,6 +635,8 @@ def validate(obj, digest, strict=True):
         raise ShotlistError(f"旁白总量 {total} 字，不接受（{TOTAL_HARD_MIN} 以下像空稿，{TOTAL_HARD_MAX} 以上超过 12 分钟）")
     if total > TOTAL_MAX:       # 只管上限（超过 10 分钟）；不够 TOTAL_MIN 不提示——事实只有这么多就这么长，不凑
         warnings.append(f"旁白总量 {total} 字，超过 {TOTAL_MAX}（成片会超过 10 分钟）")
+    for idx, sent in restated_sentences(shots):
+        warnings.append(f"第 {idx} 镜疑似复述（没有新事实，删掉这句即可）：「{sent[:40]}」")
 
     # 5) 编号 + 朗读版。复用旧分镜（作者在编辑台改过）时沿用原编号：删掉一镜后其余编号不变，
     #    编辑台的改动按编号对位才不会串

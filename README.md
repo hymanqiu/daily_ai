@@ -49,7 +49,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `prompts/select-stories.md` / `write-story.md` / `assemble-digest.md` | **内容流水线 v2 的三段提示**：选题（挑 6~12 条、打分、找一手链接、避开近三天已报道）→ 逐条写作（带原文正文，禁止套话）→ 汇编（分专题、写解读、速读）。完整路径：`prompts/select-stories.md`、`prompts/write-story.md`、`prompts/assemble-digest.md` |
 | `prompts/weekly-roundup.md` | 周刊提示：怎么从一周的条目里找跨天线索、挑回头读的、写下周看点；编辑部不表态，署名观点只属于作者 |
 | `prompts/draft-my-take.md` | 起草「我的判断」（2~3 句第一人称观点，中英各一，**草稿**；人审核后才对外）|
-| `prompts/build-shotlist.md` | **新闻视频分镜表**：digest → 约 30~42 个镜头（冷开场 / 章节卡 / 来源截图 / 数字卡 / 引语卡；第三人称新闻播报，不放作者判断，换下一件新闻说过渡语），讲 3~5 件事；**质量优先、不凑字数**，只管上限：旁白超过 2900 字提示（配音实测约 4.7 字/秒 → 超 10 分钟），低于 1000（空稿）或高于 3500 才打回。冷开场：第一镜 `hook` 只报头条（1~2 句，不预告其余几件、不报件数），配头条大数字 + 其余几件的目录条；顶层 `cover_title`（≤14 字）做封面 / 缩略图标题；画面每 ≈5 秒换一次（`scripts/video_beats.py`） |
+| `prompts/build-shotlist.md` | **新闻视频分镜表**：digest → 镜头数跟着事实走（通常 15~35 个）（冷开场 / 章节卡 / 来源截图 / 数字卡 / 引语卡；第三人称新闻播报，不放作者判断，换下一件新闻说过渡语），讲 3~5 件事；**质量优先、不凑字数**，只管上限：旁白超过 2900 字提示（配音实测约 4.7 字/秒 → 超 10 分钟），低于 600（空稿）或高于 3500 才打回；同一镜里没有新事实的复述句只提示。冷开场：第一镜 `hook` 只报头条（1~2 句，不预告其余几件、不报件数），配头条大数字 + 其余几件的目录条；顶层 `cover_title`（≤14 字）做封面 / 缩略图标题；画面每 ≈5 秒换一次（`scripts/video_beats.py`） |
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/add_host_episode.py` | **主持单集（作者自己的声音）**：录音 → 单声道 mp3 → `site/audio/host_<date>.mp3`，以 `kind: host` 登记进同一个 `podcast.xml`（与日播互不挤占，最多 200 期）。命令行版；编辑台「播客」视图（`scripts/desk_podcast.py`）是上传 + 试听 + 直接推到 main 的版本 |

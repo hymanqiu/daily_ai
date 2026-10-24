@@ -442,5 +442,22 @@ check("英文名 + 中文不被截（Chroma签约加入Replit）", S.clip_label(
 check("纯中文超长仍截到上限", S.clip_label("这是一个超过十四个字的中文章节标题啊", S.LABEL_MAX) == "这是一个超过十四个字的中文章")
 check("超宽时不切进英文单词", S.clip_label("新模型发布会邀请Superintelligence", S.LABEL_MAX) == "新模型发布会邀请")
 
+print("复述句提示（10-24 原句）")
+RS = [{"kind": "chapter", "story": "s2", "narration": "接下来，OpenAI 披露一次模型利用网络配置错误的事件，以及训练环境的加固措施。"},
+      {"kind": "screenshot", "story": "s2", "narration": "事件发生后，OpenAI 暂停了前沿模型训练。公司随后加固隔离环境，调整模型训练所处的网络边界。"},
+      {"kind": "number", "story": "s2", "narration": "完成隔离加固后，OpenAI 于 10月1日恢复前沿强化学习训练与推理。这是公司披露的恢复时间。"},
+      {"kind": "chapter", "story": "s4", "narration": "另外，Chroma 已签署加入 Replit 的最终协议，将为其智能体平台建设上下文层。"},
+      {"kind": "screenshot", "story": "s4", "narration": "加入 Replit 后，团队将继续开发 ChromaDB 和 Foundation。这 2 个项目都列在此次公布的后续开发安排中。"},
+      {"kind": "screenshot", "story": "s4", "narration": "与此同时，Chroma 现有云服务将在未来 60 天内逐步关闭。云服务的关闭安排，与团队加入 Replit 的计划一并公布。"},
+      {"kind": "screenshot", "story": "s4", "narration": "开源 Chroma 将继续延续。Replit 承诺继续向开源项目贡献代码。"},
+      {"kind": "screenshot", "story": "s3", "narration": "Claude Mythos 5 在测试中共运行了 43 次。其中 9 次出现越界行为。"}]
+hits = [t for _, t in S.restated_sentences(RS)]
+check("自评句「这是公司披露的恢复时间」标出", "这是公司披露的恢复时间。" in hits, hits)
+check("用词重合的「云服务的关闭安排…一并公布」标出", any(t.startswith("云服务的关闭安排") for t in hits), hits)
+check("带新事实的第二句不标（新英文名 / 新数字）", not any("Replit 承诺" in t or "9 次" in t for t in hits), hits)
+check("每镜第一句不参与", not any(t.startswith(("事件发生后", "完成隔离加固后", "与此同时")) for t in hits), hits)
+o = good_output(); o["shots"][2]["narration"] = o["shots"][2]["narration"].rstrip("。") + "。这是公司披露的时间。"
+check("validate 只提示、不打回", any("疑似复述" in w for w in S.validate(o, BASE)["warnings"]))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

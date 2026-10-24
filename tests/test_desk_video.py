@@ -190,7 +190,7 @@ try:
     DI.update_video_draft(D, {"4": "x" * 500}); check("单镜超长拒绝", False)
 except DI.DeskError:
     check("单镜超长拒绝", True)
-DI.update_video_draft(D, None, list(range(2, 21)))
+DI.update_video_draft(D, None, list(range(2, len(BASE_SL["shots"]))))      # 只留开场和收尾：远低于 TOTAL_HARD_MIN
 b = DI.video_board(D, DIG)
 check("删太多 → errors 非空、推送被拒", b["errors"] and (lambda: (DI.video_files_for_push(D, DIG), False))() if False else b["errors"])
 try:
