@@ -275,6 +275,19 @@ check("链到别的文章的缩略图不要", not any("other-cover" in u for u i
 check("「Keep reading」以下不要", not any("related" in u for u in imgs), imgs)
 check("论文式的「Related work」小节不算相关文章", "https://a.com/fig.png" in C.article_images('<article><h2>Related work</h2><img src="/fig.png"></article>', "https://a.com/"))
 check("中文「相关文章」也认", not C.article_images('<article><p>x</p><h3>相关文章</h3><img src="/r.png"></article>', "https://a.com/"))
+print("arXiv：摘要页没图，去 HTML 版拿正文插图")
+check("摘要页 → HTML 版", C.arxiv_html_url("https://arxiv.org/abs/2610.29162") == "https://arxiv.org/html/2610.29162"
+      and C.arxiv_html_url("https://arxiv.org/pdf/2610.29162v2.pdf") == "https://arxiv.org/html/2610.29162v2")
+check("不是 arXiv / 不是论文页 → ''", not C.arxiv_html_url("https://a.com/abs/2610.29162") and not C.arxiv_html_url("https://arxiv.org/list/cs.AI/new"))
+AXDOC = ('<img alt="arXiv logo" class="logo" src="/static/arxiv-logo.svg">'
+         '<figure id="S1.F1" class="ltx_figure"><div class="ltx_flex_figure"><figure class="ltx_figure ltx_figure_panel">'
+         '<object type="image/svg+xml" data="2610.29162v1/a.svg" class="ltx_graphics"></object></figure></div></figure>'
+         '<figure class="ltx_figure"><img src="2610.29162v1/x.svg" class="ltx_graphics"></figure>'
+         '<figure class="ltx_figure"><img src="2610.29162v1/fig1.png" id="S1.F2.g1" class="ltx_graphics ltx_centering" width="471"></figure>'
+         '<img src="2610.29162v1/fig2.png" class="ltx_graphics"><img src="2610.29162v1/fig3.png" class="ltx_graphics">')
+figs = C.arxiv_figures(AXDOC, "https://arxiv.org/html/2610.29162")
+check("只收 ltx_graphics 位图、跳过 SVG 和 logo、按顺序最多两张、相对地址拼对",
+      figs == ["https://arxiv.org/html/2610.29162v1/fig1.png", "https://arxiv.org/html/2610.29162v1/fig2.png"], figs)
 if C.shutil.which("ffmpeg"):
     def mk(name, vf):
         path = os.path.join(TMP, name)

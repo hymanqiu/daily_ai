@@ -254,6 +254,36 @@ def article_images(html_doc, base_url, limit=6):
     return out[:limit]
 
 
+ARXIV_ID_RE = re.compile(r"^/(?:abs|pdf|html)/(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?/?$")
+
+
+def arxiv_html_url(url):
+    """arXiv 摘要 / PDF 页 → 它的 HTML 版（arxiv.org/html/<id>，结尾不带斜杠：页里的图写成「<id>v5/fig.png」，相对这个地址拼）；
+    不是 arXiv 论文页返回 ''。摘要页本身只有文字，没图可配（10-25 那篇论文两镜同一张摘要页，连着约 40 秒）。"""
+    if host_of(url) not in ("arxiv.org", "www.arxiv.org"):
+        return ""
+    m = ARXIV_ID_RE.match(urllib.parse.urlparse(url).path)
+    return f"https://arxiv.org/html/{m.group(1)}" if m else ""
+
+
+def arxiv_figures(html_doc, base_url, limit=2):
+    """arXiv HTML 版里论文正文的插图（LaTeXML 给的 <img class="ltx_graphics">），按出现顺序；
+    SVG（<object> 或 .svg）跳过：矢量图本身只标 ~450 像素宽，过不了配图下限（10-25 那篇的图全是 SVG，所以那天仍拿不到）。纯解析，不联网。"""
+    out = []
+    for tag in re.findall(r"<img\b[^>]*>", html_doc or "", re.I):
+        if not re.search(r"\bclass\s*=\s*[\"'][^\"']*\bltx_graphics\b", tag, re.I):
+            continue
+        m = re.search(r"\bsrc\s*=\s*([\"'])(.*?)\1", tag, re.S | re.I)
+        if not m:
+            continue
+        full = urllib.parse.urljoin(base_url, _html.unescape(m.group(2).strip()))
+        if safe_url(full) and not IMG_SKIP_RE.search(full) and full not in out:     # IMG_SKIP_RE 已含 .svg
+            out.append(full)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def syndication_token(tid):
     """推文 syndication 接口要一个由推文 id 算出的 token（和官方嵌入脚本同一算法）。"""
     n = (int(tid) / 1e15) * 3.141592653589793
@@ -728,6 +758,13 @@ class Capturer:
                 final, _, doc = http_get(url, timeout=15)
                 cands += article_images(doc, final or url)
                 vcands += [{"url": v, "dur_sec": 0.0} for v in article_videos(doc, final or url)]
+                ax = arxiv_html_url(final or url)
+                if ax:                                   # arXiv：摘要页没图，去 HTML 版拿正文插图（没有 HTML 版就算了）
+                    try:
+                        _, _, hdoc = http_get(ax, timeout=15)
+                        cands = arxiv_figures(hdoc, ax) + cands
+                    except Exception:
+                        pass
         except Exception as e:
             print(f"    提示：{story.get('id')} 取配图候选失败（{str(e)[:60]}）", file=sys.stderr)
         for eu in (story.get("extra_urls") or [])[:3]:
