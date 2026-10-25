@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """本机自动拉成片（pull_videos.py）：已传 YouTube、本机没有 → 下载；本机有 / 没出片 → 跳过；
+CI 重跑过（线上成片和本机 .video.json 记的对不上）→ 旧片改名 _旧版.mp4、下新版，没下成改回来；
 失败记次数，满 MAX_TRIES 不再白拉；--date 指定一期不受次数限制。素材包同理、次数和 mp4 分开记；
 旧版扁平状态文件能读；--no-pack / DAILYAI_PULL_PACK=0 关掉素材包。全部离线，用假的状态 / 下载函数。"""
 
@@ -33,7 +34,8 @@ def broken_download(d):
 
 print("1. 该拉才拉")
 st = {}
-res = P.pull(list(STATES), video_state=fake_state, download_video=fake_download, state=st, log=lambda m: None)
+res = P.pull(list(STATES), video_state=fake_state, download_video=fake_download, state=st, log=lambda m: None,
+             video_local_ok=lambda d: True)
 check("已传 YouTube、本机没有 → 下载；本机有 → 跳过；没出片 → 跳过",
       res == {"2026-10-19": "ok", "2026-10-18": "local", "2026-10-17": "no-video"} and got == ["2026-10-19"], res)
 
@@ -101,6 +103,65 @@ check("--no-pack 关掉", P.packs_enabled(no_pack=True) is False)
 os.environ["DAILYAI_PULL_PACK"] = "0"
 check("DAILYAI_PULL_PACK=0 关掉", P.packs_enabled() is False)
 del os.environ["DAILYAI_PULL_PACK"]
+
+print("7. CI 重跑过的成片：旧片留作 _旧版.mp4、下新版")
+D = "2026-10-24"
+REPO = tempfile.mkdtemp()
+os.environ["DESK_REPO"] = REPO
+vdir = DI.video_dir(D)
+os.makedirs(vdir)
+mp4 = os.path.join(vdir, f"{D}.mp4")
+def put(path, body):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(body)
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+put(mp4, "old")
+SL_OLD = {"video": {"rendered_at": "2026-10-24T18:20:00+00:00", "duration_sec": 210.5}}
+SL_NEW = {"video": {"rendered_at": "2026-10-25T16:17:40+00:00", "duration_sec": 166.43}}
+online = {"sl": SL_OLD}
+real_online = DI._online_shotlist
+DI._online_shotlist = lambda d: online["sl"]
+real_runner = DI._download_artifact
+def fake_artifact(date, artifact, marker, exts, runner):
+    put(os.path.join(DI.video_dir(date), marker), "new")
+    return os.path.join(DI.video_dir(date), marker)
+DI._download_artifact = fake_artifact
+DI.download_video(D)
+check("下载成片时记下线上成片的版本", os.path.isfile(os.path.join(vdir, DI.VIDEO_MARK)) and DI.video_fresh(D))
+online["sl"] = SL_NEW
+check("线上成片换了一版 → 本机 mp4 算旧的", not DI.video_fresh(D))
+check("本机没有 mp4 → 不新鲜", not DI.video_fresh("2026-10-01"))
+check("线上没有成片记录 → 不拦", DI.video_fresh(D, sl={"shots": []}))
+put(mp4, "old")
+LSTATE = lambda d: {"youtube": "https://youtu.be/n", "local": os.path.isfile(os.path.join(DI.video_dir(d), f"{d}.mp4"))}
+res = P.pull([D], video_state=LSTATE, state={}, log=lambda m: None)      # 默认的 download_video / video_fresh
+check("重跑过 → 重新下载", res[D] == "updated" and read(mp4) == "new", res)
+check("旧片留作 _旧版.mp4、不删", read(os.path.join(vdir, f"{D}_旧版.mp4")) == "old")
+check("记号更新后不再重拉", P.pull([D], video_state=LSTATE, state={}, log=lambda m: None)[D] == "local")
+online["sl"] = {"video": {"rendered_at": "2026-10-26T01:00:00+00:00", "duration_sec": 170.0}}
+put(mp4, "mid")
+P.pull([D], video_state=LSTATE, state={}, log=lambda m: None)
+check("再重跑一次 → 旧片留作 _旧版2.mp4，第一份旧版还在",
+      read(os.path.join(vdir, f"{D}_旧版2.mp4")) == "mid" and read(os.path.join(vdir, f"{D}_旧版.mp4")) == "old")
+online["sl"] = {"video": {"rendered_at": "2026-10-27T01:00:00+00:00", "duration_sec": 171.0}}
+st = {}
+res = P.pull([D], video_state=LSTATE, download_video=broken_download, state=st, log=lambda m: None)
+check("新版没下成 → 旧片改回原名、记失败次数", res[D].startswith("failed") and read(mp4) == "new" and st == {D: 1}
+      and not os.path.exists(os.path.join(vdir, f"{D}_旧版3.mp4")), res)
+res = P.pull([D], video_state=lambda d: {"youtube": "", "local": True}, state={}, log=lambda m: None)
+check("线上还没传 YouTube（重跑中）→ 本机的先留着不动", res[D] == "local" and read(mp4) == "new")
+os.remove(os.path.join(vdir, DI.VIDEO_MARK))
+real_run = DI.subprocess.run
+DI.subprocess.run = lambda *a, **k: type("R", (), {"stdout": "171.2\n"})()
+check("没有记号（手动换的片）→ 比 mp4 时长，对得上算新", DI.video_fresh(D))
+DI.subprocess.run = lambda *a, **k: type("R", (), {"stdout": "166.43\n"})()
+check("没有记号且时长差 0.5 秒以上 → 旧", not DI.video_fresh(D))
+DI.subprocess.run = real_run
+DI._online_shotlist = real_online
+DI._download_artifact = real_runner
+del os.environ["DESK_REPO"]
 
 import inspect
 check("默认用 pack_fresh 判断本机素材包（CI 重跑过的旧包要重新拉）", "DI.pack_fresh" in inspect.getsource(P.pull_packs))

@@ -6,6 +6,8 @@
 news-video.yml 每次都把成片 mp4 + 字幕留成 Actions 产物 news-video-<日期>（只留 3 天）。本脚本：
   1. git fetch origin/main；
   2. 看最近 N 天（默认 3）每一期的 data/video_<日期>.json：已经传上 YouTube、本机还没有 mp4 → 下载；
+     本机有、但这期 CI 重跑过（线上成片的渲染时间 / 时长和本机 .video.json 记的对不上，desk_issues.video_fresh）
+     → 旧片改名 <日期>_旧版.mp4 留着，再下新版；
   3. 下载复用编辑台的 desk_issues.download_video（gh run download，落到编辑台「视频」页认的那个目录）。
   4. 素材包 news-pack-<日期>（截图 + 配音 + 原文划亮片段，约 80 MB）也一起拉：线上分镜表有时间轴、本机没有或是这期
      重跑之前的旧包（desk_issues.pack_fresh）→ desk_issues.download_pack。竖屏 build_vertical_video.py 要重渲横屏，离不开素材包，
@@ -75,11 +77,29 @@ def recent_dates(days, today=None):
     return [(today - datetime.timedelta(days=i)).isoformat() for i in range(days)]
 
 
-def pull(dates, force=False, log=print, video_state=None, download_video=None, state=None):
-    """逐期检查、该拉就拉。返回 {日期: 结果}，结果是 "ok" / "local" / "no-video" / "gave-up" / "failed: …"。
-    force=True（--date 指定一期）不看尝试次数。video_state / download_video 默认用编辑台的实现，测试可替换。"""
+def set_aside(date):
+    """本机旧成片改名 <日期>_旧版.mp4（已有就 _旧版2、_旧版3…），不删。返回 (原路径, 新路径)；本机没有 → None。"""
+    vdir = DI.video_dir(date)
+    src = os.path.join(vdir, f"{date}.mp4")
+    if not os.path.isfile(src):
+        return None
+    n = 1
+    while True:
+        dst = os.path.join(vdir, f"{date}_旧版{n if n > 1 else ''}.mp4")
+        if not os.path.exists(dst):
+            break
+        n += 1
+    os.rename(src, dst)
+    return src, dst
+
+
+def pull(dates, force=False, log=print, video_state=None, download_video=None, state=None, video_local_ok=None):
+    """逐期检查、该拉就拉。返回 {日期: 结果}，结果是 "ok" / "updated" / "local" / "no-video" / "gave-up" / "failed: …"。
+    本机有 mp4 但不是线上这一版（CI 重跑过）→ 旧片改名留着、下新版（"updated"）；没下成就把旧片改回来。
+    force=True（--date 指定一期）不看尝试次数。video_state / download_video / video_local_ok 默认用编辑台的实现，测试可替换。"""
     video_state = video_state or DI.video_state
     download_video = download_video or DI.download_video
+    video_local_ok = video_local_ok or DI.video_fresh
     state = load_state() if state is None else state
     out = {}
     for d in dates:
@@ -88,22 +108,26 @@ def pull(dates, force=False, log=print, video_state=None, download_video=None, s
         except DI.DeskError as e:
             out[d] = f"failed: {e}"
             continue
-        if st.get("local"):
+        stale = bool(st.get("local")) and not video_local_ok(d)
+        if st.get("local") and not stale:
             out[d] = "local"
             continue
         if not st.get("youtube"):            # 还没出片 / 没传上 YouTube：不拉（日播在跑或这期没视频）
-            out[d] = "no-video"
+            out[d] = "local" if st.get("local") else "no-video"
             continue
         tries = int(state.get(d, 0))
         if tries >= MAX_TRIES and not force:
             out[d] = "gave-up"
             continue
+        moved = set_aside(d) if stale else None
         try:
             path = download_video(d)
-            out[d] = "ok"
+            out[d] = "updated" if stale else "ok"
             state.pop(d, None)
-            log(f"✓ {d} 成片已下载：{path}")
+            log(f"✓ {d} 成片已下载：{path}" + (f"（这期重跑过，旧片留作 {os.path.basename(moved[1])}）" if moved else ""))
         except DI.DeskError as e:
+            if moved and not os.path.exists(moved[0]):
+                os.rename(moved[1], moved[0])
             state[d] = tries + 1
             out[d] = f"failed: {e}"
             log(f"✗ {d} 没拉下来（第 {tries + 1} 次）：{e}")

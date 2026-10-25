@@ -820,10 +820,50 @@ def _download_artifact(date, artifact, marker, exts, runner):
     raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的产物（只留 3 天；或这期还没出）")
 
 
+VIDEO_MARK = ".video.json"        # 成片下载时记下它对应线上哪一版成片（渲染时间 + 时长），判断本机 mp4 是不是重跑之前的旧片
+
+
+def _video_stamp(sl):
+    vid = (sl or {}).get("video") if isinstance((sl or {}).get("video"), dict) else {}
+    return {"rendered_at": vid.get("rendered_at") or "", "duration_sec": vid.get("duration_sec")}
+
+
 def download_video(date, runner=subprocess.run):
-    """下载全自动成片（mp4 + srt）。产物名 news-video-<date>。"""
+    """下载全自动成片（mp4 + srt）。产物名 news-video-<date>。
+    下完在目录里写 .video.json，记下这时线上分镜表里成片的版本（video_fresh 据此判断本机的 mp4 是不是旧的）。"""
     date = check_date(date)
-    return _download_artifact(date, VIDEO_ARTIFACT.format(date=date), f"{date}.mp4", (".mp4", ".srt"), runner)
+    p = _download_artifact(date, VIDEO_ARTIFACT.format(date=date), f"{date}.mp4", (".mp4", ".srt"), runner)
+    sl = _online_shotlist(date)
+    if sl and isinstance(sl.get("video"), dict):
+        with open(os.path.join(video_dir(date), VIDEO_MARK), "w", encoding="utf-8") as f:
+            json.dump(_video_stamp(sl), f, ensure_ascii=False)
+    return p
+
+
+def video_fresh(date, sl=None):
+    """本机成片是不是线上这一版：同一期 CI 重跑过（重抓画面 / 换旁白、重新渲染）而本机还是先前下的 mp4 → 旧的。
+    有 .video.json → 比渲染时间 + 时长；没有（这个记号之前下的 / 手动换的）→ 比 mp4 时长（差 0.5 秒以上算旧）；
+    本机没有 mp4 → False；线上没有分镜表 / 没有成片记录 / 量不出时长 → True（没法判断就不拦）。"""
+    mp4 = os.path.join(video_dir(date), f"{date}.mp4")
+    if not os.path.isfile(mp4):
+        return False
+    sl = sl if sl is not None else _online_shotlist(date)
+    if not sl or not isinstance(sl.get("video"), dict):
+        return True
+    try:
+        with open(os.path.join(video_dir(date), VIDEO_MARK), encoding="utf-8") as f:
+            return json.load(f) == _video_stamp(sl)
+    except (OSError, ValueError):
+        pass
+    want = sl["video"].get("duration_sec")
+    if not want:
+        return True
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4],
+                           capture_output=True, text=True, timeout=30)
+        return abs(float(r.stdout.strip()) - float(want)) < 0.5
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return True
 
 
 PACK_MARK = ".pack.json"          # 素材包下载时记下它对应线上哪一版分镜表（截图时间 + 配音时间），判断本机的是不是旧包
