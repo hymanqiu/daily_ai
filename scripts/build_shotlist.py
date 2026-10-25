@@ -190,6 +190,9 @@ RESTATE_META_RE = re.compile(r"^(这是|这也是|这些|这项|这一|这次|�
 RESTATE_COVER, RESTATE_META_COVER = 0.4, 0.1
 # 限定 / 口径句不算复述，删了数字会误导人（「这个比例只针对这类轨迹，不是全部测试运行的攻击率」）
 RESTATE_CAVEAT_RE = re.compile(r"只针对|仅针对|只限|只是|不是|不等于|并非|不能(?:视为|当成|算)|不包括|尚未|仍需|仍然需要|还没有")
+# 术语解释句、报结果的句子也不算复述（10-25：「这项指标衡量模型第一次提交答案时的通过情况」「这项实验使模型的语言行为进一步偏离人类写作」）
+# 「使」只认句首主语后面紧跟的（「这项实验使……」），句子后半截的「使调整过程包含……」多半还是复述
+RESTATE_EXPLAIN_RE = re.compile(r"衡量|是指|指的是|相当于|好比|就像|像是|用来|导致|致使|^[^，；,;]{0,6}(?<![即促致])使(?![用得命])")
 
 
 def _cjk_bigrams(t):
@@ -219,7 +222,7 @@ def restated_sentences(shots):
         sents = [x.strip() for x in RESTATE_SENT_RE.split(s.get("narration") or "") if x.strip()]
         for i, x in enumerate(sents[1:], 1):
             ctx = before + "".join(sents[:i])
-            if _fact_tokens(x) - _fact_tokens(ctx) or RESTATE_CAVEAT_RE.search(x):
+            if _fact_tokens(x) - _fact_tokens(ctx) or RESTATE_CAVEAT_RE.search(x) or RESTATE_EXPLAIN_RE.search(x):
                 continue
             bg = _cjk_bigrams(x)
             cover = len(bg & _cjk_bigrams(ctx)) / max(len(bg), 1)
@@ -320,6 +323,8 @@ def expand_acronyms(shots, segments, context=""):
             if re.search(r"[A-Z][a-z]+\s*$", nar[:m.start()]):      # 「Super VL」「Qwen VL」：产品名的一部分，不是缩写
                 continue
             seen.add(acr)
+            if re.search(r"[一-鿿]{2,}[（(]\s*$", nar[:m.start()]):     # 「静态随机存取存储器（SRAM）」「键值缓存（KV缓存）」：中文全称已给
+                continue
             full = find_full_name(acr, segments) or find_full_name(acr, narrations)
             if not full:
                 warnings.append(f"缩写 {acr}（第 {pos} 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母")

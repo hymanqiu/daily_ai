@@ -281,6 +281,10 @@ o["shots"][2]["narration"] = "Nemotron 3.5 Super VL 可以读 PDF，GB300 和 GP
 sl = S.validate(o, d)
 check("「Super VL」「GB300」「GPT-6」不算独立缩写", not warn_of(sl, "缩写"), sl["warnings"])
 o = good_output()
+o["shots"][2]["narration"] = "芯片用的是静态随机存取存储器（SRAM），键值缓存（KV缓存）也放在片上，英国人工智能安全研究所（AISI）做了评估。" + para(80)
+sl = S.validate(o, d)
+check("中文全称紧跟「（缩写）」→ 算给了全称，不提示（10-25 SRAM / KV、10-24 AISI）", not warn_of(sl, "缩写"), sl["warnings"])
+o = good_output()
 o["shots"][2]["narration"] = "后面 AA 会再讲。" + para(80)
 o["shots"][4]["narration"] = "Artificial Analysis 的全称这里才出现。" + para(80)
 sl = S.validate(o, with_summary(BASE, U1, ""))
@@ -456,6 +460,12 @@ check("自评句「这是公司披露的恢复时间」标出", "这是公司披
 check("用词重合的「云服务的关闭安排…一并公布」标出", any(t.startswith("云服务的关闭安排") for t in hits), hits)
 check("带新事实的第二句不标（新英文名 / 新数字）", not any("Replit 承诺" in t or "9 次" in t for t in hits), hits)
 check("限定句不算复述（98% 只针对这类轨迹）", not S.restated_sentences([{"kind": "number", "story": "s3", "narration": "在攻击已经开始的重放轨迹中，98% 继续攻击。这个比例只针对这类轨迹，不是全部测试运行的攻击率。"}]))
+check("术语解释句不算复述（10-25：这项指标衡量……）", not S.restated_sentences([
+      {"kind": "chapter", "story": "s2", "narration": "接下来，GVS5H公布了多个Qwen模型协作解题的测试结果。"},
+      {"kind": "screenshot", "story": "s2", "narration": "据GVS5H项目介绍，测试选取最新100道LiveCodeBench难题，使用5个Qwen3.8-27B实例共同完成任务。"},
+      {"kind": "number", "story": "s2", "narration": "项目报告称，首次作答通过率，也就是pass@1，从66.8%升至92.4%。这项指标衡量模型第一次提交答案时的通过情况。"}]))
+check("报实验结果的句子不算复述（10-25：这项实验使……）", not S.restated_sentences([{"kind": "screenshot", "story": "s4", "narration": "研究让模型反复用自己生成的语言做训练实验。"},
+      {"kind": "quote", "story": "s4", "narration": "研究者让模型在自己的输出上继续训练。这项实验使模型的语言行为进一步偏离人类写作。"}]))
 check("每镜第一句不参与", not any(t.startswith(("事件发生后", "完成隔离加固后", "与此同时")) for t in hits), hits)
 o = good_output(); o["shots"][2]["narration"] = o["shots"][2]["narration"].rstrip("。") + "。这是公司披露的时间。"
 check("validate 只提示、不打回", any("疑似复述" in w for w in S.validate(o, BASE)["warnings"]))
