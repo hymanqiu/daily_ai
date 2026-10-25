@@ -14,6 +14,8 @@ os.chdir(_ROOT)
 import check_video as C
 import publish_shorts as PS
 import build_vertical_video as VV
+import types
+sys.modules.setdefault("resend", types.ModuleType("resend"))   # CI 的测试环境没装 resend；notify_failure 导入时就要它
 import notify_failure as NF
 
 ok = fail = 0
