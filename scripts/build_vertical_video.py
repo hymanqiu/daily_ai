@@ -46,6 +46,13 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import build_news_video as V  # noqa: E402
 from build_xhs import ACCOUNT_ZH, COLLECTION_ZH  # noqa: E402  竖屏发小红书 / 抖音，用账号人设而不是 NeuronX
+from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
+
+# 顶部那行写谁、文件名后缀：xhs = 小红书 / 抖音（账号人设），neuronx = YouTube Shorts（和横屏日播同一个频道，用 NeuronX）
+BRANDS = {
+    "xhs": (f"{ACCOUNT_ZH} · {COLLECTION_ZH}", "_vertical"),
+    "neuronx": (f"{BRAND_ZH} · {PRODUCT_ZH}", "_shorts"),
+}
 
 VW, VH = 1080, 1920
 VID_Y = 540                                   # 横屏画面顶边
@@ -144,7 +151,7 @@ def title_spans(sl, wins, intro):
     return spans
 
 
-def build_ass(sl, wins, intro, t0=0.0, t1=None):
+def build_ass(sl, wins, intro, t0=0.0, t1=None, brand="xhs"):
     """竖屏 ASS：顶部品牌 + 标题、横屏画面下方的来源角标与逐句大字幕。只保留 [t0, t1) 内的事件，时间减去 t0。"""
     t1 = float("inf") if t1 is None else t1
     ev = []
@@ -156,7 +163,7 @@ def build_ass(sl, wins, intro, t0=0.0, t1=None):
 
     date = (sl.get("date") or "").replace("-", ".")[5:]
     end = max(w["start"] + w["dur"] for w in wins)
-    add(0, 0.0, end, "Top", V._esc_ass(f"{ACCOUNT_ZH} · {COLLECTION_ZH}  {date}"))
+    add(0, 0.0, end, "Top", V._esc_ass(f"{BRANDS[brand][0]}  {date}"))
     per_title = (VW - 2 * SIDE - 40) / (TITLE_SIZE * GLYPH)
     for st, en, t in title_spans(sl, wins, intro):
         add(0, st, en, "Title", r"\N".join(V._esc_ass(x) for x in wrap(t, per_title, TITLE_LINES)))
@@ -334,8 +341,9 @@ def narration_path(sl, shots_dir):
     return None
 
 
-def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpeg, trim=True):
-    """出竖屏。stories：None = 整期，其余是 story id。返回输出的 mp4 路径列表。"""
+def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpeg, trim=True, brand="xhs"):
+    """出竖屏。stories：None = 整期，其余是 story id；brand 见 BRANDS（两种品牌共用 clean.mp4 缓存）。返回输出的 mp4 路径列表。"""
+    suffix = BRANDS[brand][1]
     os.makedirs(out_dir, exist_ok=True)
     clean = ensure_clean(sl, shots_dir, out_dir, log=log, runner=runner)
     s2 = copy.deepcopy(sl)
@@ -348,7 +356,7 @@ def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpe
     for sid in stories:
         if sid:
             t0, t1 = story_range(s2, wins, sid)
-            name = f"{slug}_{sid}_vertical"
+            name = f"{slug}_{sid}{suffix}"
             first = next(s for s in s2["shots"] if s.get("story") == sid and s.get("start") is not None)
             plan = plan_trim(first, lambda a, b: find_pauses(narr, a, b)) if narr and trim else None
             if plan:
@@ -358,10 +366,10 @@ def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpe
             elif narr and trim and TRANSITION_RE.match("".join(c["text"] for c in first_sentence(first))):
                 log(f"  ⚠️ {sid}：开头有串场话，但没找到可靠的停顿，保留原样")
         else:
-            t0, t1, name = 0.0, None, f"{slug}_vertical"
+            t0, t1, name = 0.0, None, f"{slug}{suffix}"
         ass = f"{name}.ass"
         with open(os.path.join(out_dir, ass), "w", encoding="utf-8") as f:
-            f.write(build_ass(s2, wins, intro, t0, t1))
+            f.write(build_ass(s2, wins, intro, t0, t1, brand=brand))
         compose(clean, ass, f"{name}.mp4", out_dir, t0=t0, dur=(t1 - t0) if t1 else None, runner=runner)
         mp4 = os.path.join(out_dir, f"{name}.mp4")
         log(f"竖屏 ✓ {os.path.relpath(mp4, ROOT)} · {V.probe(mp4)}s")
@@ -441,6 +449,7 @@ def main():
     ap.add_argument("shotlist_path")
     ap.add_argument("--story", help="只出某件事（s1…）；all = 每件事各一条；不填 = 整期")
     ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
+    ap.add_argument("--brand", choices=sorted(BRANDS), default="xhs", help="顶部品牌：xhs（小红书 / 抖音，默认）/ neuronx（YouTube Shorts）")
     args = ap.parse_args()
     with open(args.shotlist_path, encoding="utf-8") as f:
         sl = json.load(f)
@@ -454,7 +463,7 @@ def main():
         stories = [s["id"] for s in sl.get("stories") or []]
     else:
         stories = [args.story or None]
-    build(sl, shots_dir, os.path.join(shots_dir, "vertical"), stories=stories)
+    build(sl, shots_dir, os.path.join(shots_dir, "vertical"), stories=stories, brand=args.brand)
 
 
 if __name__ == "__main__":

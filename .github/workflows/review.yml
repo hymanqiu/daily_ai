@@ -172,9 +172,9 @@ jobs:
 
       # 新闻素材包：另起一个工作流（news-video.yml）跑，这里只负责触发——出片要装 Chromium / ffmpeg、跑好几分钟，
       # 不该拖住发布；而且 news-video 自己还会再核对「已发布 + 判断已批准」这道闸。
-      - name: 出日播？（发布后另起工作流：播客 mp3 + YouTube）
+      # 不再非阻断：每天自动发布靠这一步接上日播，触发失败要标红 → 告警（读者邮件已发，不受影响）。
+      - name: 出日播？（发布后另起工作流：播客 mp3 + YouTube + Shorts）
         if: startsWith(inputs.video, '发布后出日播') && steps.pub.outputs.status == 'published'
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           VIDEO_DATE: ${{ steps.take.outputs.date }}
@@ -200,3 +200,17 @@ jobs:
         run: |
           pip install --quiet resend
           python scripts/notify_failure.py subscribers "$DIGEST"
+
+      # 每天的自动发布（daily-ai.yml 末尾触发）也走这里：任一步失败都给作者发告警，别静默。
+      - name: 失败告警（发布出错时）
+        if: failure()
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.take.outputs.digest }}
+          FORM_DATE: ${{ inputs.date }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          pip install --quiet resend
+          python scripts/notify_failure.py publish "${DIGEST:-data/digest_${FORM_DATE}.json}" || true

@@ -11,8 +11,11 @@ name: AI内参日报 · 每日自动出刊
 # 配置步骤见 部署指南.md「出刊时间」）。下面这个 GitHub cron 只是兜底——它实际常晚 4 小时以上触发——
 # 第一步会检查「今天这期是否已存在」，存在就整期跳过，免得把你改到一半的草稿覆盖掉。
 #
-# 草稿闸门：生成出来的一期是草稿（网页可预览、不进归档 / RSS、不发读者邮件），
-# 本工作流末尾给作者发一封审核提醒；作者在「审核与发布」表单（review.yml）里发布后才发读者邮件。
+# 自动发布（2026-10-25 起，默认）：生成完、推回仓库后，末尾直接触发「审核与发布」（review.yml）发布这期并出日播
+# （读者邮件 / 订阅者 / X thread / 播客 / YouTube / Shorts 都跟着走），作者不用每天审核。只有出问题才发邮件：
+#   · 任一步失败 → 失败告警；
+#   · v2 流水线回落 v1（内容质量没保证）→ 这期停在草稿，改发审核提醒（主题写明原因），作者看过后照旧在表单 / 编辑台发布。
+# 想回到每天人工审核：仓库变量 AUTO_PUBLISH 设成 0（生成的一期是草稿，末尾发审核提醒，作者在 review.yml 里发布）。
 on:
   schedule:
     - cron: "17 18 * * *"   # 兜底：荷兰时间冬 19:17 / 夏 20:17，永远排在 18:30 的外部触发之后；触发即跑，不判断本地几点
@@ -26,6 +29,7 @@ on:
 
 permissions:
   contents: write   # 需要把当天产物 commit 回仓库，让归档站天天累积
+  actions: write    # 自动发布：触发 review.yml
 
 jobs:
   publish:
@@ -133,6 +137,7 @@ jobs:
 
       - name: 提交当天产物回仓库（让归档站天天累积，否则中间日期会丢）
         if: steps.guard.outputs.skip != 'true'
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -145,10 +150,10 @@ jobs:
           # 单独一行 + || true：首次运行前这个文件还不存在，git add 一个不存在的路径会整条报错，
           # 不能让它把当天的日报提交一起拖垮。
           git add data/youtube_channel_ids.json 2>/dev/null || true
-          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "日报：${{ steps.gen.outputs.date }}"
           for i in 1 2 3; do
-            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }
             echo "推送冲突，重试…"; sleep 3
           done
           echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
@@ -164,11 +169,31 @@ jobs:
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
-      # 草稿闸门：这里不再给读者发邮件。读者邮件由「审核与发布」表单（review.yml）在你发布这期时发出。
-      - name: 发审核提醒给作者（预览链接 + 判断草稿 + 表单入口；非阻断）
-        if: steps.guard.outputs.skip != 'true'
+      # 自动发布：交给 review.yml 走和手动发布完全一样的路（发布 → 重建 → 读者邮件 / 订阅者 → 触发日播），不另写一套。
+      # 「我的判断」不动（只保存）：没批准的判断网页上不显示，视频本来也不放判断。
+      # 不是非阻断：推送没成功（review.yml 会拿不到今天这期）或触发失败都让运行标红 → 失败告警。
+      - name: 自动发布这期 + 出日播（AUTO_PUBLISH=0 或 v2 回落 v1 时跳过，改发审核提醒）
+        if: steps.guard.outputs.skip != 'true' && vars.AUTO_PUBLISH != '0' && steps.gen.outputs.pipeline_used == 'v2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUB_DATE: ${{ steps.gen.outputs.date }}
+          PUSHED: ${{ steps.commit.outputs.pushed }}
+        run: |
+          if [ "$PUSHED" != "true" ]; then
+            echo "::error::今天这期没推上仓库，自动发布会找不到它。到 Actions 重跑本工作流（勾 force）。"; exit 1
+          fi
+          gh workflow run review.yml --ref "$GITHUB_REF_NAME" -f "date=$PUB_DATE" \
+            -f "take_action=只保存（审核状态不变）" \
+            -f "publish=发布这期（进归档、发邮件、出 X thread）" \
+            -f "video=发布后出日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）"
+          echo "已触发「审核与发布」：$PUB_DATE 发布 + 出日播。"
+
+      # 人工审核模式（AUTO_PUBLISH=0），或自动发布因 v2 回落 v1 而停下：给作者发审核提醒，读者邮件等作者发布时再发。
+      - name: 发审核提醒给作者（只在没自动发布时；非阻断）
+        if: steps.guard.outputs.skip != 'true' && (vars.AUTO_PUBLISH == '0' || steps.gen.outputs.pipeline_used != 'v2')
         continue-on-error: true
         env:
+          REVIEW_REASON: ${{ vars.AUTO_PUBLISH != '0' && 'v2 流水线回落 v1，请看一眼再发' || '' }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}   # 可选：没设就发给 TO_EMAIL 的第一个地址

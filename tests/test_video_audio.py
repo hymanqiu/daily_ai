@@ -104,7 +104,7 @@ def fake_podcast(text, out_path, voice=None, rounds=None):
 tts.synthesize_podcast = fake_podcast
 _polish = A.polish_podcast
 polished = []
-def fake_polish(units, timeline, path, voice=None, log=print):
+def fake_polish(units, timeline, path, voice=None, log=print, info=None):
     polished.append(voice)
     return timeline, [1], None
 A.polish_podcast = fake_polish

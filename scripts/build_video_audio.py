@@ -340,18 +340,22 @@ def resynth_one(text, voice, limit, log=print):
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
-def polish_podcast(units, timeline, path, voice=None, log=print):
+def polish_podcast(units, timeline, path, voice=None, log=print, info=None):
     """播客大模型出来的整条配音再过一遍：串成别的音色的句子单独重配换回；换下一件新闻前插 GAP_STORY 秒停顿。
     path 要是清洗过的 mp3（clean_mp3 之后、时间轴也已按它重标定）：原始的按轮拼接文件夹着 ID3 和坏帧，按时间切句会错位。
-    原地改写 path，返回 (新 timeline, 重配了的句子下标, 新总长秒数；没改动为 None)。缺 numpy / ffmpeg → 原样返回。"""
+    原地改写 path，返回 (新 timeline, 重配了的句子下标, 新总长秒数；没改动为 None)。缺 numpy / ffmpeg → 原样返回。
+    info（可选 dict）：记下没做成的事给视频质检看——skipped（跳过串音检查的原因）、voice_unfixed（串音但重配失败的句子下标）。"""
+    info = {} if info is None else info
     gaps = {i: GAP_STORY for i in range(len(units)) if story_break(units, i)}
     try:
         import numpy  # noqa: F401
     except ImportError:
         log("  ⚠️ 没装 numpy：跳过串音检查和新闻间停顿")
+        info["skipped"] = "没装 numpy"
         return timeline, [], None
     if not shutil.which("ffmpeg"):
         log("  ⚠️ 没有 ffmpeg：跳过串音检查和新闻间停顿")
+        info["skipped"] = "没有 ffmpeg"
         return timeline, [], None
     pcm = decode_pcm(path)
     replace = {}
@@ -364,6 +368,8 @@ def polish_podcast(units, timeline, path, voice=None, log=print):
             clip = resynth_one(units[i]["tts"], voice, limit, log=log)
             if clip is not None:
                 replace[i] = clip
+            else:
+                info.setdefault("voice_unfixed", []).append(i)
     if not replace and not gaps:
         return timeline, [], None
     out, tl = splice(pcm, timeline, replace, gaps)
@@ -451,7 +457,7 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, AUDIO_NAME)
     log(f"配音：{len(sl['shots'])} 镜 / {len(units)} 句 · provider={provider}")
-    fixed, podcast = [], False
+    fixed, podcast, issues = [], False, {}          # issues：回退 / 后处理没做成，写进 audio 给视频质检（check_video.py）
     if provider in ("doubao_podcast", "podcast"):
         try:
             timeline, meta = synth_by_podcast(units, out_path, voice=voice, log=log)
@@ -459,6 +465,7 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
         except Exception as e:
             fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
             log(f"  ⚠️ 播客大模型失败（{str(e)[:120]}）→ 回退 {fb} 逐句合成")
+            issues["fallback"] = f"{type(e).__name__}: {str(e)[:200]}"
             timeline, meta = synth_by_sentence(units, out_path, fb, voice=None, log=log)
     else:
         timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
@@ -467,12 +474,18 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
     timeline = rescale(timeline, meta["nominal_total"], total)
     if podcast:                                      # 在清洗过、时间轴对齐的文件上做串音检查和新闻间停顿
         try:
-            timeline, fixed, new_total = polish_podcast(units, timeline, out_path, voice=meta["voice"], log=log)
+            info = {}
+            timeline, fixed, new_total = polish_podcast(units, timeline, out_path, voice=meta["voice"], log=log, info=info)
+            if info.get("skipped"):
+                issues["polish_skipped"] = info["skipped"]
+            if info.get("voice_unfixed"):
+                issues["voice_unfixed"] = [i + 1 for i in info["voice_unfixed"]]
             if new_total:
                 total = probe_duration(out_path) or new_total
                 timeline = rescale(timeline, new_total, total)
         except Exception as e:                       # 后处理只是锦上添花：失败就用原配音，别让这期没声音
             log(f"  ⚠️ 配音后处理失败（{str(e)[:120]}），用原配音")
+            issues["polish_error"] = f"{type(e).__name__}: {str(e)[:200]}"
     apply_timeline(sl, units, timeline)
     absorb_story_pauses(sl["shots"])
     try:
@@ -482,6 +495,7 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
     sl["audio"] = {"file": rel, "duration_sec": round(float(total), 3), "provider": meta["provider"],
                    "voice": meta["voice"], "units": len(units),
                    "voice_fixed": [i + 1 for i in fixed],          # 串了音色、单独重配过的句子（1 起）
+                   **issues,
                    "synthesized_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     return sl["audio"]
 

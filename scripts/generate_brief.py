@@ -638,6 +638,7 @@ def main():
         except Exception as e:  # v2 是增强，不是单点：失败就走老路，当天照常出刊
             print(f"  v2 流水线失败，回落到 v1（一次调用归类改写）：{e}", file=sys.stderr)
             digest = None
+    pipeline_used = "v2" if digest is not None else "v1"     # 写进 GITHUB_OUTPUT：v2 回落 v1 时自动发布会停下来等作者看
     if digest is None:
         print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 调 OpenAI 做归类改写（{MODEL}）…")
     # LLM 偶尔吐出轻微不合法的 JSON（漏逗号等）。解析失败就重新生成，最多 3 次——
@@ -740,7 +741,7 @@ def main():
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a", encoding="utf-8") as f:
-            f.write(f"digest_path={out}\ndate={today}\n")
+            f.write(f"digest_path={out}\ndate={today}\npipeline_used={pipeline_used}\n")
 
 
 if __name__ == "__main__":

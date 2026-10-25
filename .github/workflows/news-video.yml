@@ -15,6 +15,9 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   素材包一上传，带时间轴的分镜表就先推回 main（不等合成 / YouTube），所以不久后编辑台就能出竖屏、pull_videos.py 也能拉素材包；
 #   合成、YouTube、播客跑完后末尾再提交一次，把 video / youtube 字段补进同一份分镜表。
 # 闸门：只给已发布的期次出。视频不放「我的判断」（2026-10-19 起），判断批没批准都不影响；只有旧分镜（第一镜是判断）判断没批准时合成仍会拒绝。
+# 视频质检（2026-10-25 起）：合成后 scripts/check_video.py 看一遍——豆包播客大模型用没用上、串音、语速、静音、缺画面、
+#   时长对不对，再让模型对照日报核对旁白内容；有问题发邮件给作者，严重问题（无声 / 没成片 / 音画对不上）拦下 YouTube 和 Shorts。
+# Shorts（2026-10-25 起）：日播横屏传上 YouTube 后，shorts job 用素材包按件出竖屏（顶部 NeuronX），前 4 件各传一条 Shorts。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
 #   日播模式下「已发布却没出成片」和「成片已出但 YouTube 没传上」（没配凭证的跳过不算）都会主动把运行标红，让告警发得出去。
 on:
@@ -44,6 +47,9 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-24.04
+    outputs:
+      date: ${{ steps.shotlist.outputs.date }}
+      yt_ok: ${{ steps.yt.outputs.yt_ok }}
     # 60 分钟：素材包模式实测 14.5 分钟（不含合成），日播还要合成 + 传 YouTube；给足余量，真卡住也别拖到小时级。
     timeout-minutes: 60
     steps:
@@ -183,9 +189,24 @@ jobs:
           echo "④ 合成成片    $(( now - ${T_PRE_VIDEO:-$T_JOB} )) 秒（结果：${{ steps.video.outcome }}）"
           echo "至此合计      $(( now - T_JOB )) 秒"
 
-      - name: ⑤ 上传 YouTube（仅「日播」模式；隐私取仓库变量 YOUTUBE_PRIVACY，默认 unlisted；没配凭证自动跳过）
-        id: yt
+      # 有问题才发邮件；qc_block=1（无声 / 没成片 / 音画对不上）时下面不传 YouTube、不出 Shorts。脚本本身挂了不拦上传。
+      - name: 视频质检（合成后、上传前；配音引擎 / 串音 / 语速 / 静音 / 画面 / 内容核对；有问题发邮件）
+        id: qc
         if: steps.video.outputs.video_ok == '1'
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: python scripts/check_video.py "${{ steps.shotlist.outputs.video_json }}"
+
+      - name: ⑤ 上传 YouTube（仅「日播」模式；隐私取仓库变量 YOUTUBE_PRIVACY，默认 unlisted；没配凭证自动跳过；质检拦下时不传）
+        id: yt
+        if: steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1'
         continue-on-error: true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -271,7 +292,7 @@ jobs:
       # 成片出了、YouTube 却没传上：⑤ 是非阻断的，不主动标红的话作者只会在 YouTube 后台发现少了一期。
       # 没配凭证的「跳过」不算失败；yt_ok 既不是 1 也不是 skipped（含脚本还没写出 yt_ok 就挂了）都算失败。
       - name: 日播成片已出但 YouTube 上传失败 → 让运行失败（触发告警邮件）
-        if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
+        if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
         run: |
           echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 过期（Google OAuth 应用处于测试状态时 7 天失效）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 3 天），可下载后手动传。"
           exit 1
@@ -290,3 +311,88 @@ jobs:
           pip install --quiet resend
           DIGEST="data/digest_${SHOT_DATE:-$FORM_DATE}.json"
           python scripts/notify_failure.py video "$DIGEST" || true
+
+  # 竖屏 Shorts：单独一个 job（自己的 60 分钟）——要先按素材包重渲一遍不烧字幕的横屏，再按件出竖屏，和合成差不多慢。
+  # 只在横屏日播已传上 YouTube 时跑（也就意味着质检没拦）；已传过的件重跑时跳过，不重复占配额。
+  shorts:
+    needs: video
+    if: needs.video.outputs.yt_ok == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # 要最新的 main：video job 末尾才把带 youtube 字段的分镜表推上去，默认的触发时 SHA 拿不到
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 安装依赖（ffmpeg、中文字体）
+        timeout-minutes: 15
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          pip install --quiet -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          fc-cache -f >/dev/null 2>&1 || true
+
+      - name: 取素材包（同一次运行的产物）
+        uses: actions/download-artifact@v4
+        with:
+          name: news-pack-${{ needs.video.outputs.date }}
+          path: pack_tmp
+
+      # 产物里只有一个日期目录时，上传会把 output/video/<date>/ 这层去掉；两种布局都认
+      - name: 素材包放到 output/video/<date>/
+        env:
+          VIDEO_DATE: ${{ needs.video.outputs.date }}
+        run: |
+          dst="output/video/$VIDEO_DATE"; mkdir -p "$dst"
+          if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
+          ls "$dst" | head
+
+      - name: 出竖屏 + 传 Shorts（前 4 件；已传过的跳过）
+        id: shorts
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}
+          SHORTS_MAX: ${{ vars.SHORTS_MAX || '4' }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
+
+      - name: 把 Shorts 记录提交回仓库
+        if: always()
+        env:
+          VIDEO_DATE: ${{ needs.video.outputs.date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- "data/video_${VIDEO_DATE}.json"
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "Shorts：${VIDEO_DATE}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1
+
+      - name: Shorts 没传上 → 让运行失败（触发告警邮件）
+        if: steps.shorts.outputs.shorts_ok != '1' && steps.shorts.outputs.shorts_ok != 'skipped'
+        run: |
+          echo "::error::竖屏 Shorts 没出成 / 没传完，见上一步日志（配额用完、token 过期、竖屏渲染失败都有可能）；修好后重跑新闻视频，已传过的件会跳过。"
+          exit 1
+
+      - name: 失败告警
+        if: failure()
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          VIDEO_DATE: ${{ needs.video.outputs.date }}
+        run: |
+          pip install --quiet resend
+          python scripts/notify_failure.py video "data/digest_${VIDEO_DATE}.json" || true

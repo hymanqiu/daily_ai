@@ -86,6 +86,10 @@ def render(digest, site_base):
                         + "</div>")
     subject = (f"[待审核] {B.WEEKLY_ZH} · {digest.get('week_label') or digest['date']} · {headline}" if digest.get("edition") == "weekly"
                else f"[待审核] {B.PRODUCT_ZH} · {int(m)}月{int(d)}日 · {headline}")
+    # 自动发布模式下只有出问题才发这封（比如 v2 回落 v1）：主题换成原因，作者一眼知道为什么这期没自动发
+    reason = (os.environ.get("REVIEW_REASON") or "").strip()
+    if reason:
+        subject = subject.replace("[待审核]", f"[没自动发布：{reason}]", 1)
     # 本地编辑台只管日报；周刊的提醒里不提它
     desk_tip = "" if digest.get("edition") == "weekly" else (
         "<br>在电脑上改正文：运行 <code>python scripts/admin.py --open</code> 打开本地编辑台，改完可以直接在那里发布（不用再填表）。")
