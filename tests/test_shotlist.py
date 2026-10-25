@@ -455,6 +455,7 @@ hits = [t for _, t in S.restated_sentences(RS)]
 check("自评句「这是公司披露的恢复时间」标出", "这是公司披露的恢复时间。" in hits, hits)
 check("用词重合的「云服务的关闭安排…一并公布」标出", any(t.startswith("云服务的关闭安排") for t in hits), hits)
 check("带新事实的第二句不标（新英文名 / 新数字）", not any("Replit 承诺" in t or "9 次" in t for t in hits), hits)
+check("限定句不算复述（98% 只针对这类轨迹）", not S.restated_sentences([{"kind": "number", "story": "s3", "narration": "在攻击已经开始的重放轨迹中，98% 继续攻击。这个比例只针对这类轨迹，不是全部测试运行的攻击率。"}]))
 check("每镜第一句不参与", not any(t.startswith(("事件发生后", "完成隔离加固后", "与此同时")) for t in hits), hits)
 o = good_output(); o["shots"][2]["narration"] = o["shots"][2]["narration"].rstrip("。") + "。这是公司披露的时间。"
 check("validate 只提示、不打回", any("疑似复述" in w for w in S.validate(o, BASE)["warnings"]))

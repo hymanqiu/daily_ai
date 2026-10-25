@@ -188,6 +188,8 @@ RESTATE_SENT_RE = re.compile(r"(?<=[。！？!?])")
 RESTATE_FACT_RE = re.compile(r"[A-Za-z][A-Za-z0-9.\-+]*|\d[\d.,]*\s*(?:%|％|倍|月|日|年|亿|万|美元|欧元|次|个|项|天|小时|分钟)?")
 RESTATE_META_RE = re.compile(r"^(这是|这也是|这些|这项|这一|这次|此举|这个|该|它们?|两者|这\s*\d+\s*[个项条件])")
 RESTATE_COVER, RESTATE_META_COVER = 0.4, 0.1
+# 限定 / 口径句不算复述，删了数字会误导人（「这个比例只针对这类轨迹，不是全部测试运行的攻击率」）
+RESTATE_CAVEAT_RE = re.compile(r"只针对|仅针对|只限|只是|不是|不等于|并非|不能(?:视为|当成|算)|不包括|尚未|仍需|仍然需要|还没有")
 
 
 def _cjk_bigrams(t):
@@ -217,7 +219,7 @@ def restated_sentences(shots):
         sents = [x.strip() for x in RESTATE_SENT_RE.split(s.get("narration") or "") if x.strip()]
         for i, x in enumerate(sents[1:], 1):
             ctx = before + "".join(sents[:i])
-            if _fact_tokens(x) - _fact_tokens(ctx):
+            if _fact_tokens(x) - _fact_tokens(ctx) or RESTATE_CAVEAT_RE.search(x):
                 continue
             bg = _cjk_bigrams(x)
             cover = len(bg & _cjk_bigrams(ctx)) / max(len(bg), 1)
