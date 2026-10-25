@@ -53,6 +53,8 @@
     （看 `url` 的域名和 `source`：`simonwillison.net` 是 Simon Willison 的博客，`x.com/ArtificialAnlys` 是 Artificial Analysis 的推文，
     `blogs.nvidia.com` 是英伟达官方博客）。摘要里转述的别家报道要说清是转述：「Simon Willison 转述《金融时报》的报道」，
     不能让观众以为画面上就是《金融时报》。
+    `url` 是官方账号的推文、推文又链接到自家博客时，后面几个截图镜头会改用那篇博客原文：归因写「OpenAI 披露」「Anthropic 表示」即可，
+    不要每镜都说「在官方账号」。
 15. **缩写先全称。** 大写缩写（AA、FT、HF）第一次出现时写「全称（缩写）」，之后才用缩写；朗读版会把缩写拆成字母念，
     没给过全称的听众不知道「A A」是谁。校验器会把没给全称的补上。
 16. **去掉 AI 腔。** 下面这些句式听起来像讲解稿，一律不写，直接报事实：

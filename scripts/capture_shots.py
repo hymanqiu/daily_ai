@@ -156,6 +156,9 @@ HIDE_BROKEN_MEDIA_JS = """() => {
   if (best) { best.style.setProperty('display', 'none', 'important'); return true; }
   return false;
 }"""
+META_REFRESH_RE = re.compile(r"<meta[^>]+http-equiv=[\"']?refresh[\"']?[^>]*content=[\"'][^\"']*?url=([^\"'>\s]+)", re.I)
+RELATED_RE = re.compile(r"<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*(?:related|keep reading|read next|more from|recent (?:news|posts)|you (?:may|might) also like|further reading|相关(?:文章|阅读)|延伸阅读|推荐阅读)", re.I)
+IMG_LINK_RE = re.compile(r"href\s*=\s*[\"'][^\"']+\.(?:png|jpe?g|webp|gif|avif)(?:\?[^\"']*)?[\"']", re.I)
 OG_RE = re.compile(r"<meta[^>]+(?:property|name)=[\"'](?:og:image|twitter:image)[\"'][^>]*content=[\"']([^\"']+)[\"']", re.I)
 OG_RE2 = re.compile(r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"'](?:og:image|twitter:image)[\"']", re.I)
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
@@ -222,6 +225,13 @@ def article_images(html_doc, base_url, limit=6):
     # 正文区：优先 <article>，其次 <main>，都没有就整页
     m = re.search(r"<article\b.*?</article>", doc, re.S | re.I) or re.search(r"<main\b.*?</main>", doc, re.S | re.I)
     region = m.group(0) if m else doc
+    # 「相关文章 / 继续阅读」以下不要；包在指向别的页面的 <a> 里的图是相关文章卡片的缩略图，也不要
+    # （10-24 openai.com 原文页的 <main> 里收进了另外两篇文章的封面：一张渐变底、一张「Biome Discovery」）
+    cut = RELATED_RE.search(region)
+    region = region[:cut.start()] if cut else region
+    region = re.sub(r"<a\b([^>]*)>(.*?)</a>",
+                    lambda mm: mm.group(0) if "<img" not in mm.group(2).lower() or IMG_LINK_RE.search(mm.group(1)) else "",
+                    region, flags=re.S | re.I)
     for tag in re.findall(r"<img\b[^>]*>", region, re.I):
         attrs = {k: v for k, v in ((a[0].lower(), a[2]) for a in re.findall(r"([\w:-]+)\s*=\s*([\"'])(.*?)\2", tag, re.S))}
         alt = (attrs.get("alt") or "") + " " + (attrs.get("class") or "")
@@ -279,6 +289,34 @@ def tweet_media_urls(data, _depth=0):
     for key in ("parent", "quoted_tweet"):
         out += [u for u in tweet_media_urls(data.get(key), _depth + 1) if u not in out]
     return out
+
+
+def tweet_link_card(data):
+    """syndication JSON → (链接, 卡片大图)。官方账号发重要消息几乎都附自家博客链接（链接卡片），
+    推文本身没有图（10-24 OpenAI / Anthropic 两条都是这样，配图 0 张、一张推文截图撑了 50 秒）。
+    链接取卡片的 t.co，其次正文里第一个非推特链接；都是原样返回，要跟一次跳转才是原文地址。"""
+    if not isinstance(data, dict):
+        return "", ""
+    card = data.get("card") or {}
+    bv = card.get("binding_values") or {}
+    link = card.get("url") or ((bv.get("card_url") or {}).get("string_value") or "")
+    if not link:
+        ents = [(data.get("entities") or {}), ((data.get("note_tweet") or {}).get("entities") or {})]
+        for e in ents:
+            for u in e.get("urls") or []:
+                x = (u or {}).get("expanded_url") or ""
+                if x and host_of(x) not in TWEET_HOSTS:
+                    link = x
+                    break
+            if link:
+                break
+    img = ""
+    for k in ("photo_image_full_size_original", "summary_photo_image_original", "thumbnail_image_original",
+              "photo_image_full_size_large", "summary_photo_image_large"):
+        img = (((bv.get(k) or {}).get("image_value") or {}).get("url") or "")
+        if img:
+            break
+    return safe_url(link), safe_url(img)
 
 
 def tweet_video_urls(data, _depth=0):
@@ -438,6 +476,33 @@ def youtube_clip(url, dst, keep_sec=None):
             os.remove(tmp)
 
 
+IMG_DUP_BITS = 10                    # 两张图 64 位差异哈希相差不超过这么多位 → 当成同一张（只是尺寸 / 压缩 / 裁边不同）
+
+
+def image_dhash(path):
+    """64 位差异哈希（ffmpeg 缩成 9×8 灰度）；没有 ffmpeg / 读不了 → None（不去重，照旧收）。
+    10-24：推文卡片大图、原文 og:image、原文头图是同一张火车图的三个地址，按地址去重拦不住。"""
+    if not shutil.which("ffmpeg") or not os.path.isfile(path):
+        return None
+    try:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=9:8:flags=area,format=gray",
+                            "-frames:v", "1", "-f", "rawvideo", "-"], capture_output=True, timeout=20)
+    except Exception:
+        return None
+    px = r.stdout
+    if r.returncode or len(px) != 72:
+        return None
+    bits = 0
+    for y in range(8):
+        for x in range(8):
+            bits = (bits << 1) | (px[y * 9 + x] > px[y * 9 + x + 1])
+    return bits
+
+
+def near_dup(h, known):
+    return h is not None and any(k is not None and bin(h ^ k).count("1") <= IMG_DUP_BITS for k in known)
+
+
 def raw_image_html(img):
     """原图页：只放一张图（不套外框、不带品牌字），由 render_raw_image 截这张图本身。img 是 data URI 或 http(s) 地址——
     后者来自第三方页面 meta / 正文，是不可信输入，只放行 http(s) 并转义。"""
@@ -481,14 +546,20 @@ def _data_uri(path, mime="image/png"):
         return ""
 
 
-def plan_for(shot, stories):
-    """镜头 → (method, url)。method ∈ card / tweet / page。"""
+def plan_for(shot, stories, nth=0):
+    """镜头 → (method, url)。method ∈ card / tweet / page。
+    nth = 这一镜是这件事的第几个截图镜头（0 起）。推文类且找到了它链接的原文（story.linked_url）时，
+    第一个截图镜头截推文，其余截原文页（各划亮一句不同的原文），不再一张推文图反复用。"""
     if shot.get("kind") != "screenshot":
         return "card", ""
-    url = (stories.get(shot.get("story")) or {}).get("url", "")
+    story = stories.get(shot.get("story")) or {}
+    url = story.get("url", "")
     if not url:
         return "card", ""
-    return ("tweet", url) if tweet_id(url) else ("page", url)
+    if not tweet_id(url):
+        return "page", url
+    linked = story.get("linked_url") or ""
+    return ("page", linked) if (nth and linked) else ("tweet", url)
 
 
 # ─────────────────────────────────────────────────────────
@@ -613,10 +684,27 @@ class Capturer:
             page.close()
         return w, h
 
-    def collect_media(self, story, out_dir, limit=MEDIA_PER_STORY):
+    def linked_article(self, url):
+        """推文 → 它链接的原文地址（跟一次 t.co 跳转）；没有链接 / 链到推特自己 / 打不开 → ""。"""
+        tid = tweet_id(url)
+        if not tid:
+            return ""
+        _, _, raw = http_get(SYNDICATION.format(id=tid, token=syndication_token(tid)), timeout=15)
+        link, _ = tweet_link_card(json.loads(raw))
+        if not link:
+            return ""
+        final, _, doc = http_get(link, timeout=15)
+        if host_of(final or "") == "t.co":             # t.co 对脚本不发 30x，回一页 meta refresh：从里面取目标地址
+            m = META_REFRESH_RE.search(doc or "")
+            final = _html.unescape(m.group(1)) if m else ""
+        final = safe_url(final or "")
+        return "" if not final or host_of(final) in TWEET_HOSTS + ("t.co",) else final
+
+    def collect_media(self, story, out_dir, limit=MEDIA_PER_STORY, avoid=()):
         """这件事的素材：配图（推文媒体含上级推文 / 文章里的大图 / 其它出处页面的 og:image → story_<id>_mK.png 原图）
         和视频片段（推文视频 / 文章页 <video> / og:video 直链 → story_<id>_vK.mp4，头 15 秒、静音；YouTube 只在 VIDEO_YT_CLIPS=1 时）。
-        拿不到就少拿，不抛错。返回 media 列表：图片是文件名，视频是 {file, kind, dur_sec, src}。"""
+        拿不到就少拿，不抛错。返回 media 列表：图片是文件名，视频是 {file, kind, dur_sec, src}。
+        avoid = 这件事已经用作镜头画面的图片路径：和它们（或彼此）看起来是同一张的配图不收，换下一个候选。"""
         cands, vcands = [], []
         url = story.get("url", "")
         tid = tweet_id(url)
@@ -626,6 +714,13 @@ class Capturer:
                 data = json.loads(raw)
                 cands += tweet_media_urls(data)
                 vcands += tweet_video_urls(data)
+                _, card_img = tweet_link_card(data)          # 链接卡片的大图 + 原文里的大图
+                if card_img:
+                    cands.append(card_img)
+                linked = story.get("linked_url")
+                if linked:
+                    final, _, doc = http_get(linked, timeout=15)
+                    cands += article_images(doc, final or linked)
             elif is_youtube(url):
                 vcands.append({"url": url, "dur_sec": 0.0, "youtube": True})
             else:
@@ -646,6 +741,7 @@ class Capturer:
             except Exception:
                 continue
         seen, files = set(), []
+        known = [image_dhash(p) for p in avoid]
         sid = re.sub(r"[^A-Za-z0-9_-]", "_", str(story.get("id") or "x"))[:24]     # 事件编号来自模型输出，别直接进文件名
         for c in cands:
             key = re.sub(r"[?#].*$", "", c)
@@ -653,11 +749,18 @@ class Capturer:
                 continue
             seen.add(key)
             name = f"story_{sid}_m{len(files) + 1}.png"
+            path = os.path.join(out_dir, name)
             try:
-                self.render_raw_image(c, os.path.join(out_dir, name), min_w=MEDIA_MIN_W)
-                files.append(name)
+                self.render_raw_image(c, path, min_w=MEDIA_MIN_W)
             except Exception as e:
                 print(f"    提示：配图不可用 {c[:70]}（{str(e)[:50]}）", file=sys.stderr)
+                continue
+            h = image_dhash(path)
+            if near_dup(h, known):
+                os.remove(path)
+                continue
+            known.append(h)
+            files.append(name)
         files += self.collect_videos(vcands, out_dir, sid)
         return files
 
@@ -830,6 +933,23 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
     for shot in sl["shots"]:                    # --only 重抓时，没重抓的镜头已经占用的句子也算
         if only and shot["id"] not in only and (shot.get("evidence") or {}).get("quote"):
             quoted.setdefault(shot.get("story"), set()).add(shot["evidence"]["quote"])
+    # 推文类事件：先找出推文链接的原文（写回 story.linked_url，复用分镜时不再重找）
+    if not cards_only and hasattr(cap, "linked_article"):
+        for st in sl.get("stories", []):
+            if tweet_id(st.get("url", "")) and "linked_url" not in st:
+                try:
+                    st["linked_url"] = cap.linked_article(st["url"])
+                except Exception as e:                  # 网络错误不记空值：下次重跑还会再找（空值只记「确实没链接」）
+                    log(f"  [原文] {st['id']} 找推文链接的原文失败（{str(e)[:60]}）")
+                    continue
+                if st["linked_url"]:
+                    log(f"  [原文] {st['id']} 推文链接到 {st['linked_url'][:80]}")
+    nth_of, seen_n = {}, {}
+    for shot in sl["shots"]:
+        if shot.get("kind") == "screenshot":
+            k = shot.get("story")
+            nth_of[shot["id"]] = seen_n.get(k, 0)
+            seen_n[k] = seen_n.get(k, 0) + 1
     for shot in sl["shots"]:
         if only and shot["id"] not in only:
             continue
@@ -837,7 +957,7 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             overlay_shots.append(shot)          # 第二步统一处理：要等本件事的截图 / 配图都落盘才知道拿哪张做底
             continue
         story = stories.get(shot.get("story"))
-        method, url = plan_for(shot, stories)
+        method, url = plan_for(shot, stories, nth_of.get(shot["id"], 0))
         fname = f"shot_{shot['id']:02d}.png"
         out_png = os.path.join(out_dir, fname)
         chain = []
@@ -850,6 +970,9 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             chain = [("page", (lambda: cap.capture_page(url, out_png, want_sentences=True)) if summary
                       else (lambda: cap.capture_page(url, out_png))),
                      ("og", lambda: cap.capture_og(url, out_png, story))]
+            if url != (story or {}).get("url") and tweet_id((story or {}).get("url", "")):     # 原文页抓不到 → 退回截推文
+                turl = story["url"]
+                chain.append(("tweet", lambda: cap.capture_tweet(turl, out_png, story)))
         chain.append(("card", lambda: cap.render_card(shot, story, out_png)))
         shot.pop("image", None)
         shot.pop("evidence", None)
@@ -885,8 +1008,10 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             if have and (not only or not any(sh.get("story") == st["id"] for sh in sl["shots"] if sh["id"] in only)):
                 st["media"] = have
                 continue
+            used = [os.path.join(out_dir, sh["image"]) for sh in sl["shots"]
+                    if sh.get("story") == st["id"] and sh.get("image_kind") in ("tweet", "og") and sh.get("image")]
             try:
-                st["media"] = cap.collect_media(st, out_dir)
+                st["media"] = (cap.collect_media(st, out_dir, avoid=used) if used else cap.collect_media(st, out_dir))
             except Exception as e:
                 st["media"] = []
                 log(f"  [配图] {st['id']} 失败（{str(e)[:80]}）")

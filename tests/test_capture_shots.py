@@ -220,5 +220,69 @@ check("人机验证页标题被识别", C.BLOCK_TITLES.search("Just a moment..."
 check("隐藏 CSS 覆盖 cookie / consent", "cookie" in C.HIDE_CSS and "consent" in C.HIDE_CSS)
 check("整页截图前把 fixed / sticky 放回文档流", "fixed" in C.UNSTICK_JS and "sticky" in C.UNSTICK_JS and "absolute" in C.UNSTICK_JS)
 
+print("推文链接卡片 → 原文：截图镜头轮换、原文抓不到退回推文")
+CARD = {"card": {"url": "https://t.co/abc", "binding_values": {
+            "photo_image_full_size_original": {"image_value": {"url": "https://pbs.twimg.com/card_img/1.jpg"}}}},
+        "entities": {"urls": []}}
+check("卡片链接 + 大图", C.tweet_link_card(CARD) == ("https://t.co/abc", "https://pbs.twimg.com/card_img/1.jpg"))
+check("没卡片时取正文里第一个非推特链接", C.tweet_link_card({"entities": {"urls": [
+      {"expanded_url": "https://x.com/a/status/1"}, {"expanded_url": "https://openai.com/index/x"}]}})[0] == "https://openai.com/index/x")
+check("note_tweet 里的链接也认", C.tweet_link_card({"note_tweet": {"entities": {"urls": [{"expanded_url": "https://a.com/p"}]}}})[0] == "https://a.com/p")
+check("什么都没有 → 空", C.tweet_link_card({}) == ("", "") and C.tweet_link_card(None) == ("", ""))
+check("javascript: 链接不要", C.tweet_link_card({"card": {"url": "javascript:alert(1)"}})[0] == "")
+ART = "https://openai.com/index/securing-training"
+st2 = {"s1": {"id": "s1", "url": TWEET, "linked_url": ART}}
+check("第 1 个截图镜头截推文", C.plan_for({"kind": "screenshot", "story": "s1"}, st2, 0) == ("tweet", TWEET))
+check("其余截图镜头截原文", C.plan_for({"kind": "screenshot", "story": "s1"}, st2, 1) == ("page", ART)
+      and C.plan_for({"kind": "screenshot", "story": "s1"}, st2, 3) == ("page", ART))
+check("没找到原文 → 都截推文", C.plan_for({"kind": "screenshot", "story": "s1"}, {"s1": {"url": TWEET}}, 2) == ("tweet", TWEET))
+
+class FakeLinked(Fake):
+    def __init__(self, behave, linked):
+        super().__init__(behave); self.linked = linked
+    def linked_article(self, url):
+        self.calls.append("linked"); return self.linked
+SL3 = {"date": "2026-10-24", "stories": [{"id": "s1", "url": TWEET, "title": "t", "source": "X"}],
+       "shots": [{"id": 1, "kind": "chapter", "story": "s1", "label": "第一件事"},
+                 {"id": 2, "kind": "screenshot", "story": "s1", "narration": "x"},
+                 {"id": 3, "kind": "screenshot", "story": "s1", "narration": "x"},
+                 {"id": 4, "kind": "screenshot", "story": "s1", "narration": "x"},
+                 {"id": 5, "kind": "outro", "narration": "明天见"}]}
+sl3 = copy.deepcopy(SL3); f3 = FakeLinked({}, ART)
+C.capture_all(sl3, TMP, f3, log=lambda m: None)
+kinds = [s.get("image_kind") for s in sl3["shots"] if s["kind"] == "screenshot"]
+check("找到原文：推文 → 原文 → 原文", kinds == ["tweet", "page", "page"], kinds)
+check("原文地址写回 story，复用时不再找", sl3["stories"][0]["linked_url"] == ART and f3.calls.count("linked") == 1)
+check("原文镜头的来源标成原文站点", sl3["shots"][2].get("host") == "openai.com", sl3["shots"][2].get("host"))
+sl4 = copy.deepcopy(SL3); f4 = FakeLinked({"page": False, "og": False}, ART)
+C.capture_all(sl4, TMP, f4, log=lambda m: None)
+check("原文页和 og 都抓不到 → 退回截推文", [s.get("image_kind") for s in sl4["shots"] if s["kind"] == "screenshot"] == ["tweet", "tweet", "tweet"])
+sl5 = copy.deepcopy(SL3); sl5["stories"][0]["linked_url"] = ""; f5 = FakeLinked({}, ART)
+C.capture_all(sl5, TMP, f5, log=lambda m: None)
+check("上次已经找过（空）就不再找", "linked" not in f5.calls)
+
+print("配图：相关文章不要、同一张图不收两次")
+DOC = ('<main><h1>Securing</h1><img src="/img/diagram.png" width="1600">'
+       '<a href="/img/big.png"><img src="/img/zoomable.png"></a>'
+       '<a href="/index/other-post/"><img src="/img/other-cover.png"></a>'
+       '<h2>Keep reading</h2><img src="/img/related.png"></main>')
+imgs = C.article_images(DOC, "https://openai.com/index/x/")
+check("正文图收", "https://openai.com/img/diagram.png" in imgs, imgs)
+check("链到图片大图的 <a> 里的图照收", "https://openai.com/img/zoomable.png" in imgs, imgs)
+check("链到别的文章的缩略图不要", not any("other-cover" in u for u in imgs), imgs)
+check("「Keep reading」以下不要", not any("related" in u for u in imgs), imgs)
+check("中文「相关文章」也认", not C.article_images('<article><p>x</p><h3>相关文章</h3><img src="/r.png"></article>', "https://a.com/"))
+if C.shutil.which("ffmpeg"):
+    def mk(name, vf):
+        path = os.path.join(TMP, name)
+        C.subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", vf, "-frames:v", "1", path], check=True)
+        return path
+    a1 = mk("a1.png", "testsrc=size=1280x720"); a2 = mk("a2.png", "testsrc=size=640x360")
+    b1 = mk("b1.png", "mandelbrot=size=1280x720")
+    ha1, ha2, hb1 = C.image_dhash(a1), C.image_dhash(a2), C.image_dhash(b1)
+    check("同一张图不同尺寸 → 判重", C.near_dup(ha2, [ha1]), (ha1, ha2))
+    check("不同的图 → 不判重", not C.near_dup(hb1, [ha1]))
+    check("读不了的文件 → None、不判重", C.image_dhash(os.path.join(TMP, "nope.png")) is None and not C.near_dup(None, [ha1]))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
