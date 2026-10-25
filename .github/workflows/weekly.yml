@@ -157,6 +157,20 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/notify_review.py "$FILE"
 
+      # 自动发布时没人看审核提醒里的「请核对数字」：对不上的够多（NUMBER_ALERT_MIN，默认 3 条）才单独发一封
+      - name: 请核对数字（自动发布时；非阻断）
+        if: env.ACTION == 'generate' && vars.AUTO_PUBLISH != '0' && steps.file.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          NUMBER_ALERT_MIN: ${{ vars.NUMBER_ALERT_MIN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/notify_review.py --numbers "$FILE"
+
       # 只在「本次刚发布」时发邮件；之前已发布的再跑一次不会重发。
       - name: 发读者邮件（仅本次刚发布时）
         if: steps.pub.outputs.published_now == 'true'

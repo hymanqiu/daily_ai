@@ -712,7 +712,24 @@ def revalidate(sl, digest):
                                + ("（作者改过的稿，照旧复用）" if new["edited"] else ""))
     # 指纹保留「旁白当初依据的内容」：编辑台靠它判断分镜是不是按旧内容写的；重新校验不等于重新写
     new["source_hash"] = old_hash or new["source_hash"]
+    # 传过 YouTube / Shorts 的记录留着（编辑台改旁白、CI --reuse 都走这里）：丢了重跑就会重复上传
+    kept = {k: v for k, v in (sl.get("video") or {}).items() if k in ("youtube", "shorts") and v}
+    if kept:
+        new["video"] = kept
     return new
+
+
+def carry_uploads(sl, path):
+    """已有分镜表里记着这期传过 YouTube / Shorts（video.youtube / video.shorts）→ 带到新分镜表上。
+    复用（revalidate）和重新生成都会丢掉旧的 video 块；不带上的话，重跑新闻视频会在 YouTube 上再传一遍重复的。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = (json.load(f).get("video") or {})
+    except (OSError, ValueError, AttributeError):
+        return
+    kept = {k: old[k] for k in ("youtube", "shorts") if old.get(k)}
+    if kept:
+        sl.setdefault("video", {}).update(kept)
 
 
 def reuse_blocker(old, digest):
@@ -821,6 +838,7 @@ def main():
     if sl is None:
         sl = generate(digest)
         sl["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    carry_uploads(sl, out)
     os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(sl, f, ensure_ascii=False, indent=2)

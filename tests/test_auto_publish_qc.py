@@ -100,5 +100,28 @@ check("news-video：质检在上传前、qc_block 拦上传", video.index("check
       and "steps.qc.outputs.qc_block != '1'" in video)
 check("news-video：shorts job 在横屏传上后跑", "needs.video.outputs.yt_ok == '1'" in video and "publish_shorts.py" in video)
 
+# 重跑不重传：分镜表重建（复用 / 重新生成）留住上传记录
+import tempfile
+import build_shotlist as BS
+z = {"shots": []}
+_t = os.path.join(tempfile.mkdtemp(), "v.json")
+json.dump({"video": {"youtube": {"id": "y1"}, "shorts": {"s1": {"id": "a"}}, "file": "x.mp4"}}, open(_t, "w"))
+BS.carry_uploads(z, _t)
+check("重新生成的分镜表带上旧的 youtube / shorts 记录（不带成片字段）", z.get("video") == {"youtube": {"id": "y1"}, "shorts": {"s1": {"id": "a"}}}, z)
+BS.carry_uploads(z, "/nonexistent.json")
+check("没有旧分镜表 → 不动", z["video"]["youtube"]["id"] == "y1")
+
+# 请核对数字：自动发布时够多才发
+import notify_review as NR
+_d = {"date": "2026-10-23", "pipeline": {"check_numbers": [{"title": "A", "numbers": ["3"]}, {"title": "B", "numbers": []}]}}
+check("数字核对：只算有数字的条目", len(NR.number_checks(_d)) == 1)
+_s, _b = NR.render_numbers(_d, "https://site")
+check("数字核对邮件：说明已照常发布、列出数字", "请核对数字" in _s and "照常自动发布" in _b and ">3<" in _b)
+check("数字核对：周刊主题用周刊名", "周刊" in NR.render_numbers(dict(_d, edition="weekly", week_label="W43"), "")[0])
+weekly_wf = open(".github/workflows/weekly.yml", encoding="utf-8").read()
+check("daily / weekly：自动发布时跑 --numbers", "notify_review.py --numbers" in daily and "notify_review.py --numbers" in weekly_wf)
+check("weekly：自动发布 + 失败告警", "vars.AUTO_PUBLISH != '0'" in weekly_wf and "notify_failure.py publish" in weekly_wf)
+check("daily：已发布的期次 force 重跑不再触发发布", '"published"' in daily and "不再触发发布和日播" in daily)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

@@ -117,7 +117,44 @@ def render(digest, site_base):
     return subject, body
 
 
+NUMBER_ALERT_MIN = int(os.environ.get("NUMBER_ALERT_MIN") or 3)   # 自动发布时：这么多条都有对不上的数字才发邮件
+
+
+def number_checks(digest):
+    pipe = digest.get("pipeline") if isinstance(digest.get("pipeline"), dict) else {}
+    return [c for c in (pipe.get("check_numbers") or []) if isinstance(c, dict) and c.get("numbers")]
+
+
+def render_numbers(digest, site_base):
+    """自动发布模式的「请核对数字」提醒：这期照常发布，只列出原文和素材里都没按字面找到的数字（常见是单位换算，也可能写错）。"""
+    preview, _, edit = links(digest, site_base)
+    checks = number_checks(digest)
+    items = "".join(f'<li style="margin:4px 0;">{esc(c.get("title"))}：<b>{esc("、".join(c.get("numbers") or []))}</b></li>' for c in checks)
+    weekly = digest.get("edition") == "weekly"
+    name, when = (B.WEEKLY_ZH, digest.get("week_label") or digest["date"]) if weekly else (B.PRODUCT_ZH, digest["date"])
+    subject = f"[请核对数字] {name} · {when} · {len(checks)} 条"
+    body = f"""<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8"></head>
+<body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#14110f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-left:5px solid #b8862f;border-radius:12px;">
+    <tr><td style="padding:26px 30px;font-size:14px;line-height:1.7;">
+      <h1 style="font-family:Georgia,serif;font-size:20px;margin:0 0 10px;">{esc(digest["date"])} 这期有 {len(checks)} 条的数字没在原文里找到</h1>
+      <p>这期已经照常自动发布。下面这些数字在抓到的原文和素材里都没按字面找到——多半是单位换算（「10 亿」对 「1B」），也可能写错了。有空看一眼，错了在编辑台改完重新发布即可（已发过的读者邮件不会重发）。</p>
+      <ul style="padding-left:18px;">{items}</ul>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 0;"><tr>
+        {'<td style="padding-right:8px;"><a href="' + esc(preview) + '" style="display:inline-block;padding:10px 18px;background:#1c2b3a;color:#ffffff;font-weight:bold;text-decoration:none;border-radius:8px;">看这期 &rarr;</a></td>' if preview else ''}
+        {'<td><a href="' + esc(edit) + '" style="display:inline-block;padding:10px 18px;background:#6f675c;color:#ffffff;font-weight:bold;text-decoration:none;border-radius:8px;">改 JSON</a></td>' if edit else ''}
+      </tr></table>
+      <p style="color:#6f675c;font-size:12px;margin-top:18px;">少于 {NUMBER_ALERT_MIN} 条不发这封（仓库变量 NUMBER_ALERT_MIN 可调）；完整列表每天都在 Actions 运行的 Summary 里。</p>
+    </td></tr>
+  </table>
+</body></html>"""
+    return subject, body
+
+
 def main():
+    numbers_only = "--numbers" in sys.argv          # 自动发布模式：只在对不上的数字够多时发「请核对数字」
+    sys.argv = [a for a in sys.argv if a != "--numbers"]
     if len(sys.argv) < 2:
         print("用法：python scripts/notify_review.py data/digest_<date>.json", file=sys.stderr)
         return 0
@@ -126,6 +163,9 @@ def main():
             digest = json.load(f)
     except (OSError, ValueError) as e:
         print(f"审核提醒：读不到 digest（{e}），跳过。", file=sys.stderr)
+        return 0
+    if numbers_only and len(number_checks(digest)) < NUMBER_ALERT_MIN:
+        print(f"数字核对：{len(number_checks(digest))} 条对不上（少于 {NUMBER_ALERT_MIN}），不发邮件。")
         return 0
     api_key, from_email = os.environ.get("RESEND_API_KEY"), os.environ.get("FROM_EMAIL")
     to = (os.environ.get("AUTHOR_EMAIL") or "").strip() or (os.environ.get("TO_EMAIL") or "").split(",")[0].strip()
@@ -137,7 +177,7 @@ def main():
     except ImportError:
         print("审核提醒：缺少 resend 库，跳过。", file=sys.stderr)
         return 0
-    subject, body = render(digest, (os.environ.get("SITE_BASE_URL") or "").strip())
+    subject, body = (render_numbers if numbers_only else render)(digest, (os.environ.get("SITE_BASE_URL") or "").strip())
     try:
         resend.api_key = api_key
         sent = resend.Emails.send({"from": from_email, "to": [to], "subject": subject, "html": body})
