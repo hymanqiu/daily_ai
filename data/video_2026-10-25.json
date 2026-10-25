@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "date": "2026-10-25",
+  "edition": "",
+  "headline": "Cerebras公布万亿参数模型部署方案，约3万亿参数Kimi K3需59片晶圆",
+  "cover_title": "万亿模型用59片晶圆",
+  "take_approved": true,
+  "source_hash": "0c8e788602d9",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://www.cerebras.ai/blog/how-we-deploy-trillion-parameter-frontier-models-on-cerebras",
+      "title": "Cerebras详解万亿参数模型部署方案",
+      "source": "Blog",
+      "theme": "万亿参数模型的部署边界",
+      "why": "给出万亿参数模型所需的晶圆数量，并说明缓存与请求批次对部署的限制。",
+      "extra_urls": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50227356",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Cerebras has outlined a deployment approach for trillion-parameter models. Using Kimi K3, with roughly 3 trillion parameters, as an example, 4-bit weight quantization requires 59 WSE-3T wafers. Model weights reside in on-chip SRAM, only activations travel between wafers, and pipelining handles multiple requests at once. Concurrency is limited by KV cache space in dense layers. Smaller microbatches reduce per-request latency, while larger ones increase aggregate throughput."
+    },
+    {
+      "id": "s2",
+      "url": "https://github.com/slee-persis/GVS5H",
+      "title": "GVS5H称五个Qwen模型匹敌Fable 5",
+      "source": "Blog",
+      "theme": "多模型协作的收益与边界",
+      "why": "多实例协作在指定编程难题集上取得具体提升，同时披露部分模型不受益。",
+      "extra_urls": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50228167",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "GVS5H says collaboration among five Qwen3.8-27B instances raised pass@1 on the latest 100 difficult LiveCodeBench problems from 66.8% to 92.4%, compared with 90.4% for Fable 5. The method requires no training: a shared file system stores plans, notes, and current solutions, allowing the models to break down tasks and coordinate execution. But the gains are not universal: some models perform no better or become worse."
+    },
+    {
+      "id": "s3",
+      "url": "https://www.apollo.com/wealth/insights-news/insights/daily-spark/no-signs-of-ai-payoff-outside-the-tech-sector",
+      "title": "Apollo称科技业外尚未见AI财务回报",
+      "source": "Blog",
+      "theme": "财务回报与就业变化并不同步",
+      "why": "用企业人均营收、利润率和生产率指标检验科技业之外的AI财务回报。",
+      "extra_urls": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50224463",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Apollo's analysis says AI has yet to deliver financial returns outside the tech sector. Its evidence: revenue per employee and profit margins are rising at the Mag 7, while both metrics remain flat at the other 493 S&P companies, and productivity growth shows no AI-driven boost either. Apollo argues that mainstream businesses see token spending as a cost that squeezes margins rather than a source of growth. If AI adoption remains confined to a small part of the economy, its macroeconomic impact will be limited."
+    },
+    {
+      "id": "s4",
+      "url": "https://arxiv.org/abs/2610.29162",
+      "title": "arXiv研究：AI文本为何更难读懂",
+      "source": "Blog",
+      "theme": "模型优化目标与文本可读性",
+      "why": "研究比较模型与人类文本，并通过微调实验追踪语言行为的变化。",
+      "extra_urls": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50223647",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "An arXiv paper analyzed text from nine frontier and near-frontier models. Compared with human writing, all used inanimate subjects with verbs associated with animate subjects, as well as uncommon phrases, more frequently. In conversation, most models also used longer syntactic dependencies and more noun stacking. The researchers suggest that objectives such as mathematics, coding, and reasoning may push models toward information density rather than effective communication. A proof-of-concept experiment that fine-tuned models with a length penalty also caused their language behavior to diverge further from that of humans."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Cerebras公布万亿参数模型部署方案。约3万亿参数的Kimi K3，需用59片晶圆。",
+      "number": "59",
+      "label": "Kimi K3部署所需晶圆数",
+      "id": 1,
+      "tts_text": "Cerebras公布万亿参数模型部署方案。约3万亿参数的Kimi K3，需用59片晶圆。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "先看Cerebras，这家公司公布了用晶圆部署万亿参数模型的具体安排。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Cerebras详解模型部署",
+      "id": 2,
+      "tts_text": "先看Cerebras，这家公司公布了用晶圆部署万亿参数模型的具体安排。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Cerebras介绍，模型权重驻留在片上静态随机存取存储器（SRAM）中。权重是模型处理信息时使用的内部参数。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "Cerebras介绍，模型权重驻留在片上静态随机存取存储器（S R A M）中。权重是模型处理信息时使用的内部参数。"
+    },
+    {
+      "kind": "number",
+      "narration": "这套方案采用4位权重量化，使用的晶圆型号是WSE-3T。量化相当于用更精简的数值保存模型参数，减少存储需求。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "4位",
+      "label": "部署方案的权重量化精度",
+      "id": 4,
+      "tts_text": "这套方案采用4位权重量化，使用的晶圆型号是W S E-3T。量化相当于用更精简的数值保存模型参数，减少存储需求。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "晶圆之间只传输模型运算产生的激活值，并通过流水线同时处理多个请求，让不同请求在不同处理阶段推进。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "晶圆之间只传输模型运算产生的激活值，并通过流水线同时处理多个请求，让不同请求在不同处理阶段推进。"
+    },
+    {
+      "kind": "quote",
+      "narration": "不过，同时处理多少请求，仍受稠密层键值缓存（KV缓存）的空间限制。这类缓存像暂存本，保存模型处理上下文时的中间信息。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中多束白光进入有限方格，格子逐渐填满，少量银色高光",
+      "story": "s1",
+      "quote": "并发上限受稠密层的KV缓存空间限制",
+      "id": 6,
+      "tts_text": "不过，同时处理多少请求，仍受稠密层键值缓存（K V缓存）的空间限制。这类缓存像暂存本，保存模型处理上下文时的中间信息。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Cerebras还给出了微批次大小的取舍：较小批次降低单个请求的延迟，较大批次提高系统的总吞吐量。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 7,
+      "tts_text": "Cerebras还给出了微批次大小的取舍：较小批次降低单个请求的延迟，较大批次提高系统的总吞吐量。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，GVS5H公布了多个Qwen模型协作解题的测试结果。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "多模型协作提高解题表现",
+      "id": 8,
+      "tts_text": "接下来，G V S5H公布了多个Qwen模型协作解题的测试结果。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据GVS5H项目介绍，测试选取最新100道LiveCodeBench难题，使用5个Qwen3.8-27B实例共同完成任务。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 9,
+      "tts_text": "据G V S5H项目介绍，测试选取最新100道LiveCodeBench难题，使用5个Qwen3.8-27B实例共同完成任务。"
+    },
+    {
+      "kind": "number",
+      "narration": "项目报告称，首次作答通过率，也就是pass@1，从66.8%升至92.4%。这项指标衡量模型第一次提交答案时的通过情况。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "92.4%",
+      "label": "协作测试的首次作答通过率",
+      "id": 10,
+      "tts_text": "项目报告称，首次作答通过率，也就是pass@1，从66.8%升至92.4%。这项指标衡量模型第一次提交答案时的通过情况。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "同一组难题上，对照模型Fable 5的成绩是90.4%，低于这次5个Qwen实例协作取得的结果。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 11,
+      "tts_text": "同一组难题上，对照模型Fable 5的成绩是90.4%，低于这次5个Qwen实例协作取得的结果。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这套方法不需要训练模型，而是通过共享文件系统保存计划、笔记和当前解答，让多个实例分解任务、协调执行。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色空间中5个白色光点连接中央半透明方格，银色光线往返流动",
+      "story": "s2",
+      "quote": "该方法无需训练，靠共享文件系统保存计划、笔记和当前解答，让模型分解任务并协调执行。",
+      "id": 12,
+      "tts_text": "这套方法不需要训练模型，而是通过共享文件系统保存计划、笔记和当前解答，让多个实例分解任务、协调执行。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "不过，GVS5H也报告，协作收益并不普遍。部分模型采用这种方法后，表现没有变化，或者反而变差。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 13,
+      "tts_text": "不过，G V S5H也报告，协作收益并不普遍。部分模型采用这种方法后，表现没有变化，或者反而变差。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看企业财务，Apollo发布分析称，科技业之外尚未见AI带来财务回报。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "Apollo审视企业AI回报",
+      "id": 14,
+      "tts_text": "再来看企业财务，Apollo发布分析称，科技业之外尚未见A I带来财务回报。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Apollo比较了不同企业的人均营收和利润率。分析显示，Mag 7这组科技巨头的两项指标都在上升。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 15,
+      "tts_text": "Apollo比较了不同企业的人均营收和利润率。分析显示，Mag 7这组科技巨头的两项指标都在上升。"
+    },
+    {
+      "kind": "number",
+      "narration": "相比之下，标普其余493家公司的人均营收和利润率均持平。Apollo还表示，生产率增长也尚未见到AI的提振。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "493",
+      "label": "分析中的标普其余公司数",
+      "id": 16,
+      "tts_text": "相比之下，标普其余493家公司的人均营收和利润率均持平。Apollo还表示，生产率增长也尚未见到A I的提振。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Apollo认为，主流企业正把词元，也就是token开支，视为挤压利润率的成本。词元是模型处理文本时使用的小单元。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 17,
+      "tts_text": "Apollo认为，主流企业正把词元，也就是token开支，视为挤压利润率的成本。词元是模型处理文本时使用的小单元。"
+    },
+    {
+      "kind": "quote",
+      "narration": "对于整体经济，Apollo的判断是，如果AI应用仍局限于经济的一小部分，其宏观影响将会有限。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "若AI应用局限于经济的一小部分，宏观影响将有限。",
+      "id": 18,
+      "tts_text": "对于整体经济，Apollo的判断是，如果A I应用仍局限于经济的一小部分，其宏观影响将会有限。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，arXiv上的一篇论文研究了AI文本与人类写作之间的语言差异。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "研究追踪模型文本可读性",
+      "id": 19,
+      "tts_text": "最后，arXiv上的一篇论文研究了A I文本与人类写作之间的语言差异。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "论文分析了9个前沿及近前沿模型的文本。相比人类写作，这些模型都更常让无生命主语搭配有生命动词，也更常使用低频词组。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 20,
+      "tts_text": "论文分析了9个前沿及近前沿模型的文本。相比人类写作，这些模型都更常让无生命主语搭配有生命动词，也更常使用低频词组。"
+    },
+    {
+      "kind": "quote",
+      "narration": "在对话中，多数模型还会使用更多名词堆叠，句子里相互关联的成分也隔得更远，形成更长的句法依赖。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "多数模型在对话中还使用更长的句法依赖、更多名词堆叠。",
+      "id": 21,
+      "tts_text": "在对话中，多数模型还会使用更多名词堆叠，句子里相互关联的成分也隔得更远，形成更长的句法依赖。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "研究者提出，数学、代码和推理等训练目标，可能促使模型追求更高的信息密度，而非更好的沟通效果。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 22,
+      "tts_text": "研究者提出，数学、代码和推理等训练目标，可能促使模型追求更高的信息密度，而非更好的沟通效果。"
+    },
+    {
+      "kind": "quote",
+      "narration": "研究者还进行了概念验证实验，用长度惩罚来微调模型。这项实验使模型的语言行为进一步偏离人类写作。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "以长度惩罚微调模型的概念验证实验，也使其语言行为更偏离人类。",
+      "id": 23,
+      "tts_text": "研究者还进行了概念验证实验，用长度惩罚来微调模型。这项实验使模型的语言行为进一步偏离人类写作。"
+    },
+    {
+      "kind": "outro",
+      "narration": "接下来关注多实例协作在其他模型和任务上的收益是否稳定。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 24,
+      "tts_text": "接下来关注多实例协作在其他模型和任务上的收益是否稳定。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 930,
+  "warnings": [
+    "缩写 SRAM（第 3 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "缩写 KV（第 6 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
+    "同一个词反复出现（上限 5 次）：「处理」×6；换个说法，或把纯评论的镜头删掉",
+    "第 10 镜疑似复述（没有新事实，删掉这句即可）：「这项指标衡量模型第一次提交答案时的通过情况。」",
+    "第 23 镜疑似复述（没有新事实，删掉这句即可）：「这项实验使模型的语言行为进一步偏离人类写作。」"
+  ],
+  "generated_at": "2026-10-25T17:33:55+00:00"
+}
