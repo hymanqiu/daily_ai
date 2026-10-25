@@ -18,7 +18,7 @@
   · 长截图的下滚按「用到主画面的段数」均分整页路程，每段滚自己那一截。
   · 淡入只在镜头第一段、淡出只在最后一段；镜内换画面是硬切。
   · 叠层（章节 / 数字 / 引语的文字）贯穿本镜所有段。
-  · 同一张画面（按来源算：同一条推文截了两次、章节卡拿它做模糊底，都算同一张）跨镜头连续上屏不超过 SAME_MAX 秒，
+  · 同一张画面（按来源算：同一条推文截了两次、没有划亮句的同一网页截了两次、章节卡拿它做模糊底，都算同一张）跨镜头连续上屏不超过 SAME_MAX 秒，
     超了就换这件事的一张配图（没用过的优先，都用过就轮着再用）；这件事没有配图就只能照旧。
     （10-24：一条 OpenAI 推文截图从第 8 镜到第 13 镜连着用了约 50 秒。）
 """
@@ -99,8 +99,10 @@ def expand(wins, sl, exists=None, videos=True):
     story_of = shot_story(sl)
     # 画面身份：推文 / og 截图记了来源（capture_shots 写的 source），同一来源的两张截图、拿它做底的叠层镜头都算同一张。
     # 网页长截图不按来源合并：同一篇原文的几镜各划亮一句、各滚一截，本来就是在换画面（10-24 Chroma 那几镜）
+    # 但没有划亮句的网页截图就是同一页原样再截一次，也按来源算同一张（10-25 arXiv 摘要页两镜没东西可划亮，同一画面连着约 40 秒）
     src_of = {s.get("image"): s.get("source") for s in sl.get("shots") or []
-              if s.get("image") and s.get("source") and s.get("image_kind") in ("tweet", "og")}
+              if s.get("image") and s.get("source")
+              and (s.get("image_kind") in ("tweet", "og") or (s.get("image_kind") == "page" and not s.get("evidence")))}
     ident = lambda img: src_of.get(img) or img
     streak_id, streak_t = None, 0.0             # 当前这张画面已经连续上屏多久
     rot = {}                                    # story_id -> 配图都用过之后轮着再用的指针

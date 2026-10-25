@@ -342,9 +342,30 @@ pg = [dict(w, id=20 + j, kind="screenshot", image=f"shot_{20 + j:02d}.png", imag
       for j, w in enumerate(wins[:5])]
 sl_p = {"stories": [{"id": "s2", "url": "https://a.com/p", "media": ["story_s2_m1.png"]}],
         "shots": [{"id": w["id"], "kind": "screenshot", "story": "s2", "image": w["image"], "image_kind": "page",
-                   "source": "https://a.com/p"} for w in pg]}
+                   "source": "https://a.com/p", "evidence": {"quote": f"q{w['id']}"}} for w in pg]}
 segs_p = VB.expand(pg, sl_p)
 check("同一篇原文的几镜长截图不算同一张（各划一句、各滚一截）", sum(1 for g in segs_p if g["image_kind"] == "media") <= 1)
+# 10-25 arXiv：摘要页截了两镜、都没有可划亮的句子，中间夹着拿 shot_20 做底的引语卡 → 同一画面连着约 40 秒
+AX = "https://arxiv.org/abs/2610.29162"
+ax = [(19, "chapter", "shot_20.png", "bg", 7.5), (20, "screenshot", "shot_20.png", "page", 9.0), (21, "quote", "shot_20.png", "bg", 7.0),
+      (22, "screenshot", "shot_22.png", "page", 9.5), (23, "quote", "shot_20.png", "bg", 7.0)]
+wins_ax, t = [], 300.0
+for i, k, img, ik, d in ax:
+    wins_ax.append({"id": i, "kind": k, "start": t, "dur": d, "image": img, "image_kind": ik, "image_h": 1440,
+                    "overlay": f"shot_{i}_overlay.png" if ik == "bg" else None, "host": "arxiv.org"})
+    t += d
+def mk_ax(media, evidence=False):
+    return {"stories": [{"id": "s4", "url": AX, "media": media}],
+            "shots": [dict({"id": i, "kind": k, "story": "s4", "image": img, "image_kind": ik},
+                           **({"source": AX} if ik == "page" else {}),
+                           **({"evidence": {"quote": f"q{i}"}} if ik == "page" and evidence else {})) for i, k, img, ik, _ in ax]}
+sl_ax = mk_ax(["story_s4_m1.png"])
+segs_ax = VB.expand(wins_ax, sl_ax)
+check("没有划亮句的同一网页截了两次算同一张：连续上屏 ≤ 15 秒", longest(segs_ax, sl_ax) <= VB.SAME_MAX + 0.01, round(longest(segs_ax, sl_ax), 1))
+check("……换上的是这件事的配图", any(g["image"] == "story_s4_m1.png" for g in segs_ax))
+sl_axe = mk_ax(["story_s4_m1.png"], evidence=True)
+check("带划亮句的两镜仍各算各的（shot_22 不按来源并进 shot_20）",
+      not any(g["image"].startswith("story_") for g in VB.expand(wins_ax, sl_axe) if g["id"] == 22))
 sl_fx = mk_sl(["story_s2_m1.png", "story_s2_m2.png"])
 for sh in sl_fx["shots"]:
     if sh["id"] == 12:
