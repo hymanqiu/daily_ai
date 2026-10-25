@@ -257,6 +257,8 @@ check("原文镜头的来源标成原文站点", sl3["shots"][2].get("host") == 
 sl4 = copy.deepcopy(SL3); f4 = FakeLinked({"page": False, "og": False}, ART)
 C.capture_all(sl4, TMP, f4, log=lambda m: None)
 check("原文页和 og 都抓不到 → 退回截推文", [s.get("image_kind") for s in sl4["shots"] if s["kind"] == "screenshot"] == ["tweet", "tweet", "tweet"])
+check("退回截推文的镜头角标标 x.com、不标原文站点", [s.get("host") for s in sl4["shots"] if s["kind"] == "screenshot"] == ["x.com"] * 3,
+      [s.get("host") for s in sl4["shots"] if s["kind"] == "screenshot"])
 sl5 = copy.deepcopy(SL3); sl5["stories"][0]["linked_url"] = ""; f5 = FakeLinked({}, ART)
 C.capture_all(sl5, TMP, f5, log=lambda m: None)
 check("上次已经找过（空）就不再找", "linked" not in f5.calls)

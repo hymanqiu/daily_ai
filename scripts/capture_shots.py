@@ -983,9 +983,11 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
                 kind, h, *rest = fn()
                 shot.update({"image": fname, "image_kind": kind, "image_h": int(h)})
                 if url:
-                    shot["host"] = host_of(url)
+                    # 原文页退回截推文时，角标和来源都跟推文走（不然推文图上标着原文站点）
+                    src = url if kind != "tweet" else (story or {}).get("url", url)
+                    shot["host"] = host_of(src)
                     if kind != "card":                    # 画面来源：合成时同一来源的几张截图算同一张画面（连续上屏限时）
-                        shot["source"] = url if kind != "tweet" else (story or {}).get("url", url)
+                        shot["source"] = src
                 note = ""
                 if kind == "page" and rest:
                     sid = shot.get("story")
