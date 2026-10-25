@@ -104,6 +104,7 @@ def expand(wins, sl, exists=None, videos=True):
     ident = lambda img: src_of.get(img) or img
     streak_id, streak_t = None, 0.0             # 当前这张画面已经连续上屏多久
     rot = {}                                    # story_id -> 配图都用过之后轮着再用的指针
+    has_fx = {s.get("id") for s in sl.get("shots") or [] if s.get("evidence")}   # 这些镜头的第一段要做划亮片段，不能换
     used = {}                                   # story_id -> 已经用掉几张配图（轮流）
     vused = {}                                  # story_id -> 已经截掉几个视频窗口
     segs = []
@@ -135,7 +136,8 @@ def expand(wins, sl, exists=None, videos=True):
             seg = {"id": w["id"], "kind": w.get("kind"), "start": st, "dur": round(en - st, 3),
                    "host": w.get("host") or "", "overlay": w.get("overlay"), "beat": i, "beats": n,
                    "first": i == 0, "last": i == n - 1, "scroll": None, "zoom": "in"}
-            if b["main"] and media and ident(w.get("image")) == streak_id and streak_t + (en - st) > SAME_MAX + 0.01:
+            if (b["main"] and media and not (i == 0 and w["id"] in has_fx)
+                    and ident(w.get("image")) == streak_id and streak_t + (en - st) > SAME_MAX + 0.01):
                 k = used.get(sid, 0)
                 if k < len(media):              # 这张已经上屏太久：换一张配图（先用没用过的）
                     pick = media[k]

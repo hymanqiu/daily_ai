@@ -271,6 +271,7 @@ check("正文图收", "https://openai.com/img/diagram.png" in imgs, imgs)
 check("链到图片大图的 <a> 里的图照收", "https://openai.com/img/zoomable.png" in imgs, imgs)
 check("链到别的文章的缩略图不要", not any("other-cover" in u for u in imgs), imgs)
 check("「Keep reading」以下不要", not any("related" in u for u in imgs), imgs)
+check("论文式的「Related work」小节不算相关文章", "https://a.com/fig.png" in C.article_images('<article><h2>Related work</h2><img src="/fig.png"></article>', "https://a.com/"))
 check("中文「相关文章」也认", not C.article_images('<article><p>x</p><h3>相关文章</h3><img src="/r.png"></article>', "https://a.com/"))
 if C.shutil.which("ffmpeg"):
     def mk(name, vf):

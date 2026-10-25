@@ -49,6 +49,7 @@ import base64
 import html as _html
 import shutil
 import argparse
+import inspect
 import datetime
 import tempfile
 import subprocess
@@ -157,7 +158,7 @@ HIDE_BROKEN_MEDIA_JS = """() => {
   return false;
 }"""
 META_REFRESH_RE = re.compile(r"<meta[^>]+http-equiv=[\"']?refresh[\"']?[^>]*content=[\"'][^\"']*?url=([^\"'>\s]+)", re.I)
-RELATED_RE = re.compile(r"<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*(?:related|keep reading|read next|more from|recent (?:news|posts)|you (?:may|might) also like|further reading|相关(?:文章|阅读)|延伸阅读|推荐阅读)", re.I)
+RELATED_RE = re.compile(r"<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*(?:related(?!\s+work)|keep reading|read next|more from|recent (?:news|posts)|you (?:may|might) also like|further reading|相关(?:文章|阅读)|延伸阅读|推荐阅读)", re.I)
 IMG_LINK_RE = re.compile(r"href\s*=\s*[\"'][^\"']+\.(?:png|jpe?g|webp|gif|avif)(?:\?[^\"']*)?[\"']", re.I)
 OG_RE = re.compile(r"<meta[^>]+(?:property|name)=[\"'](?:og:image|twitter:image)[\"'][^>]*content=[\"']([^\"']+)[\"']", re.I)
 OG_RE2 = re.compile(r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"'](?:og:image|twitter:image)[\"']", re.I)
@@ -1014,7 +1015,8 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
             used = [os.path.join(out_dir, sh["image"]) for sh in sl["shots"]
                     if sh.get("story") == st["id"] and sh.get("image_kind") in ("tweet", "og") and sh.get("image")]
             try:
-                st["media"] = (cap.collect_media(st, out_dir, avoid=used) if used else cap.collect_media(st, out_dir))
+                takes_avoid = "avoid" in inspect.signature(cap.collect_media).parameters     # 测试用的假抓取器可能没有这个参数
+                st["media"] = (cap.collect_media(st, out_dir, avoid=used) if used and takes_avoid else cap.collect_media(st, out_dir))
             except Exception as e:
                 st["media"] = []
                 log(f"  [配图] {st['id']} 失败（{str(e)[:80]}）")

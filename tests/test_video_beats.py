@@ -345,6 +345,12 @@ sl_p = {"stories": [{"id": "s2", "url": "https://a.com/p", "media": ["story_s2_m
                    "source": "https://a.com/p"} for w in pg]}
 segs_p = VB.expand(pg, sl_p)
 check("同一篇原文的几镜长截图不算同一张（各划一句、各滚一截）", sum(1 for g in segs_p if g["image_kind"] == "media") <= 1)
+sl_fx = mk_sl(["story_s2_m1.png", "story_s2_m2.png"])
+for sh in sl_fx["shots"]:
+    if sh["id"] == 12:
+        sh["evidence"] = {"quote": "x"}
+g12 = [g for g in VB.expand(wins, sl_fx) if g["id"] == 12 and g["beat"] == 0][0]
+check("要做划亮片段的那一段（带 evidence 的第一段）不换", g12["image"] == "shot_12.png", g12["image"])
 sl_0 = mk_sl([])
 check("没有配图：照旧（不凭空造画面）", all(g["image"] in ("shot_09.png", "shot_12.png") for g in VB.expand(wins, sl_0)))
 
