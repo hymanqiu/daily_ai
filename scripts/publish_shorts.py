@@ -5,7 +5,7 @@
 ══════════════════════════════════════════════════════════════════════════
 日播横屏传完 YouTube 之后跑（news-video.yml 的 shorts job）：
   1. 用素材包按件出竖屏（build_vertical_video.build，brand=neuronx：顶部写 NeuronX · 一手 AI 日报，
-     和小红书版的「AI慢步者」分开，文件名 <date>_sN_shorts.mp4）；
+     和小红书版的「AI晨读」分开，文件名 <date>_sN_shorts.mp4）；
   2. 按日报顺序取前 SHORTS_MAX 件（默认 4：videos.insert 每次约 1600 配额，一天 1 万，横屏日播已占一次）；
      超过 SHORTS_MAX_SEC（180 秒，Shorts 上限）的跳过并警告——传上去也只会是普通视频；
   3. 逐条上传（隐私同 YOUTUBE_PRIVACY），记录写回分镜表 video.shorts[<story id>]。

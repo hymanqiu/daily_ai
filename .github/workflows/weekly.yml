@@ -1,6 +1,7 @@
 name: AI内参日报 · 周刊（生成草稿 / 发布）
 
-# 每周一早上自动把上一周（周一到周日）已发布的日报合成一期周刊**草稿**（可预览、不进归档 / RSS、不发邮件），并给你发审核提醒。
+# 每周一早上自动把上一周（周一到周日）已发布的日报合成一期周刊，**默认生成后直接发布**（2026-10-25 起，和日报的自动发布一样）：
+# 进归档 / RSS、发读者邮件；出错才发告警。仓库变量 AUTO_PUBLISH=0 时回到老做法——只生成草稿并给你发审核提醒，下面几行说的就是这种情况。
 # 为什么是周一早上而不是周日晚上：日报要你审过才发布，周日晚上那期往往还没发布，周刊会把它漏掉；周一早上它已经发布了。
 # 你看过、需要的话在 GitHub 上改 data/weekly/<周>.json，然后手动运行本工作流选「发布」：
 # 周刊才进归档和 RSS、发读者邮件（Resend → 你自己 + Buttondown → 订阅者，模式同日报的 BUTTONDOWN_MODE）。
@@ -101,7 +102,7 @@ jobs:
 
       - name: 发布这一期周刊（只改 status）
         id: pub
-        if: env.ACTION == 'publish' && steps.file.outputs.run == 'true'
+        if: (env.ACTION == 'publish' || (env.ACTION == 'generate' && vars.AUTO_PUBLISH != '0')) && steps.file.outputs.run == 'true'
         env:
           FILE: ${{ steps.file.outputs.file }}
         run: python scripts/publish_issue.py --file "$FILE" --publish
@@ -144,8 +145,8 @@ jobs:
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
-      - name: 给作者发审核提醒（仅生成草稿时；非阻断）
-        if: env.ACTION == 'generate' && steps.file.outputs.run == 'true'
+      - name: 给作者发审核提醒（仅 AUTO_PUBLISH=0 生成草稿时；非阻断）
+        if: env.ACTION == 'generate' && vars.AUTO_PUBLISH == '0' && steps.file.outputs.run == 'true'
         continue-on-error: true
         env:
           FILE: ${{ steps.file.outputs.file }}
@@ -158,7 +159,7 @@ jobs:
 
       # 只在「本次刚发布」时发邮件；之前已发布的再跑一次不会重发。
       - name: 发读者邮件（仅本次刚发布时）
-        if: env.ACTION == 'publish' && steps.pub.outputs.published_now == 'true'
+        if: steps.pub.outputs.published_now == 'true'
         env:
           FILE: ${{ steps.file.outputs.file }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -170,7 +171,7 @@ jobs:
 
       - name: 发给订阅者（Buttondown；仅本次刚发布时；非阻断）
         id: subscribers
-        if: env.ACTION == 'publish' && steps.pub.outputs.published_now == 'true'
+        if: steps.pub.outputs.published_now == 'true'
         continue-on-error: true
         env:
           FILE: ${{ steps.file.outputs.file }}
@@ -190,3 +191,16 @@ jobs:
         run: |
           pip install --quiet resend
           python scripts/notify_failure.py subscribers "$FILE"
+
+      # 自动发布后没人每天盯着：任一步失败都给作者发告警
+      - name: 失败告警
+        if: failure()
+        continue-on-error: true
+        env:
+          FILE: ${{ steps.file.outputs.file }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          pip install --quiet resend
+          python scripts/notify_failure.py publish "$FILE" || true

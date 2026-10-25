@@ -75,12 +75,12 @@ def video_message(target, run_url):
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0392b;font-weight:bold;">一手 AI 日报 &middot; 新闻视频失败</div>
       <h1 style="font-size:21px;line-height:1.35;margin:10px 0 8px;">{html.escape(date)} 的新闻视频没出成（没出片，或成片了但 YouTube 没传上）</h1>
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
-        日报本身已经发布、读者已收到，只是日播这条线（分镜 / 抓画面 / 配音 / 合成 / 上传 YouTube）有一步失败了。
-        最常见的原因是这一期的「我的判断」还没批准（合成会拒绝，也就不会出播客和 YouTube）；其次是抓画面 / 配音 / 合成失败。
-        <b>如果日志里成片已出、只是 YouTube 上传失败</b>，多半是 refresh token 过期（Google OAuth 应用处于「测试」状态时 7 天失效）或配额用完：
+        日报本身已经发布、读者已收到，只是日播这条线（分镜 / 抓画面 / 配音 / 合成 / 上传 YouTube / 竖屏 Shorts）有一步失败了。
+        常见原因：抓画面 / 配音 / 合成失败；视频质检发现严重问题拦下了上传（另有一封质检邮件写明原因）；
+        <b>成片已出、只是 YouTube 或 Shorts 没传上</b>，多半是 refresh token 过期（Google OAuth 应用处于「测试」状态时 7 天失效）或当天配额用完：
         本机重新跑 <code>python scripts/publish_youtube.py --auth</code> 拿 token、更新 Secret YOUTUBE_REFRESH_TOKEN（见 部署指南 §5）；
-        播客那一侧不受影响，成片 mp4 在这次运行的产物里留 7 天，也可以下载后手动传。
-        看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可。
+        播客那一侧不受影响，成片 mp4 在这次运行的产物里留 3 天，也可以下载后手动传。
+        看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可（已传过的 Shorts 会跳过）。
       </p>
       <a href="{html.escape(run_url)}" style="display:inline-block;padding:12px 24px;background:#1c2b3a;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:8px;">查看 Actions 运行日志 &rarr;</a>
     </td></tr>

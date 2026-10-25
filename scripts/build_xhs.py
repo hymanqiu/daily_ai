@@ -45,18 +45,18 @@ MAX_ITEMS_PER_CARD = 3
 TAKE_LONG = 90            # 判断超过这么多字，卡片缩一档字号
 TAKE_XLONG = 150          # 再缩一档
 
-# 小红书账号人设「AI慢步者」（docs/小红书账号包装.md）：账号名、合集名、口号只在小红书这边用，
+# 小红书账号人设「AI晨读」（2026-10-25 起，原「AI慢步者」；docs/小红书账号包装.md）：账号名、合集名、口号只在小红书这边用，
 # 和 brand.py 的栏目名「一手 AI 日报」（邮件 / 网站 / YouTube）脱钩
-ACCOUNT_ZH = "AI慢步者"
-COLLECTION_ZH = "慢读AI"                                # 日报合集：正文结尾引导读者点它
+ACCOUNT_ZH = "AI晨读"
+COLLECTION_ZH = "每日晨读"                                # 日报合集：正文结尾引导读者点它
 # 订阅引导的口号（最后一页大字 / 小字，正文结尾、竖屏视频文案也用）；品牌总口号仍在 brand.py
-OUTRO_TITLE_ZH = "AI 跑得很快，我们慢慢看清"
+OUTRO_TITLE_ZH = "一杯咖啡的时间，读懂今天的 AI"
 OUTRO_PITCH_ZH = "每天替你读完一手信源"
 OUTRO_CTA_ZH = f"关注 {ACCOUNT_ZH} 就行"
 OUTRO_SUB_ZH = f"{OUTRO_PITCH_ZH}，{OUTRO_CTA_ZH}"      # 最后一页的小字
 OUTRO_LINE_ZH = f"{OUTRO_TITLE_ZH}。{OUTRO_SUB_ZH}。"     # 一句话版（竖屏视频文案结尾）
 # 每张卡的页眉：大字账号名 + 小字「合集 · 人设口号」（不再用 brand.py 的 NeuronX / 一手 AI 日报 / 品牌总口号）
-HEADER_SUB_ZH = f"{COLLECTION_ZH} · 信息要一手，节奏可以慢一点"
+HEADER_SUB_ZH = f"{COLLECTION_ZH} · 一手信息，早上五分钟读完"
 
 BASE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯", "AI工具"]
 MAX_TAGS = 8

@@ -72,18 +72,18 @@ body, warns = X.build_body(digest())
 check("速读里的 <span> 被剥掉", "<span" not in body and "高亮" in body)
 check("正文没有链接 / 域名", not re.search(r"https?://|neuronxlab|\.com", body), body)
 check("正文有免责", "不构成" in body)
-check("正文结尾引导订阅合集（慢步者口号 + 合集名）", body.splitlines()[-2] == "AI 跑得很快，我们慢慢看清。点合集「慢读AI」，每天一期。", body.splitlines()[-2:])
+check("正文结尾引导订阅合集（晨读口号 + 合集名）", body.splitlines()[-2] == "一杯咖啡的时间，读懂今天的 AI。点合集「每日晨读」，每天一期。", body.splitlines()[-2:])
 check("正文里不再有旧口号", "打破焦虑" not in body and "每天更新，不错过" not in body and "关注我即可" not in body)
-check("合集名是小红书自己的「慢读AI」，和品牌栏目名脱钩", X.COLLECTION_ZH == "慢读AI" and brand.PRODUCT_ZH == "一手 AI 日报")
+check("合集名是小红书自己的「每日晨读」，和品牌栏目名脱钩", X.COLLECTION_ZH == "每日晨读" and brand.PRODUCT_ZH == "一手 AI 日报")
 outro = X.card_specs(digest())[-1][2]
-check("最后一页：大字「AI 跑得很快，我们慢慢看清」+ 小字「每天替你读完一手信源，关注 AI慢步者 就行」",
-      ">AI 跑得很快，我们慢慢看清<" in outro and ">每天替你读完一手信源，关注 AI慢步者 就行<" in outro and "NeuronX" not in outro and "打破焦虑" not in outro and "关注我即可" not in outro, outro)
+check("最后一页：大字「一杯咖啡的时间，读懂今天的 AI」+ 小字「每天替你读完一手信源，关注 AI晨读 就行」",
+      ">一杯咖啡的时间，读懂今天的 AI<" in outro and ">每天替你读完一手信源，关注 AI晨读 就行<" in outro and "NeuronX" not in outro and "打破焦虑" not in outro and "关注我即可" not in outro, outro)
 _tpl = open(X.TEMPLATE, encoding="utf-8").read()
 check("最后一页没有底部小字（整条底栏隐藏）", '<div class="foot"></div>' in X.fill_card(_tpl, "outro", outro, 3, 3, "")
       and ".foot:empty{display:none}" in _tpl.replace(" ", ""))
 _head = next(l for l in X.fill_card(_tpl, "theme", "x", 2, 3, "").splitlines() if 'class="brand"' in l and "<div" in l)
-check("页眉：账号名 AI慢步者 + 「慢读AI · 信息要一手，节奏可以慢一点」，不再有 NeuronX / 品牌总口号",
-      ">AI慢步者<" in _head and ">慢读AI · 信息要一手，节奏可以慢一点<" in _head and "NeuronX" not in _head and "打破焦虑" not in _head)
+check("页眉：账号名 AI晨读 + 「每日晨读 · 一手信息，早上五分钟读完」，不再有 NeuronX / 品牌总口号",
+      ">AI晨读<" in _head and ">每日晨读 · 一手信息，早上五分钟读完<" in _head and "NeuronX" not in _head and "打破焦虑" not in _head)
 check("其他页仍有底部小字", "公开信息梳理" in X.fill_card(_tpl, "theme", "x", 2, 3, "") and "公开信息梳理" in X.fill_card(_tpl, "cover", "x", 1, 3, ""))
 _k0 = X.content_key(digest())
 _old_sub = X.HEADER_SUB_ZH
@@ -91,7 +91,7 @@ X.HEADER_SUB_ZH = "改过的页眉"
 check("只改页眉也会让图片指纹变（不会复用带旧页眉的图）", X.content_key(digest()) != _k0)
 X.HEADER_SUB_ZH = _old_sub
 check("页眉改回来，指纹也回来", X.content_key(digest()) == _k0)
-check("发布清单提醒加进合集", "加进合集「慢读AI」" in X.render_markdown(digest(), "标题", [], "正文", [], [], ""))
+check("发布清单提醒加进合集", "加进合集「每日晨读」" in X.render_markdown(digest(), "标题", [], "正文", [], [], ""))
 tags = X.hashtags(digest())
 check("标签：基础标签 + 关键词，去重，≤上限", "共享上下文" in tags and tags.count("AI") == 1 and len(tags) <= X.MAX_TAGS, tags)
 _, warns = X.build_body(digest(tldr="字" * 1200))

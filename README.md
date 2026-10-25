@@ -82,7 +82,9 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |
 | `scripts/issue_status.py` | **草稿闸门**（唯一真源）：`status` 不是 `published` 就按草稿处理——不进归档 / RSS、页面 noindex、不发读者邮件；旧期次没有该字段 = 已发布 |
 | `scripts/publish_issue.py` | 发布某一期：`status` 草稿 → 已发布并记 `published_at`，其余字段不动；幂等（已发布不重复、不重发邮件） |
-| `scripts/notify_review.py` | 生成完草稿后给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个） |
+| `scripts/notify_review.py` | 给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个）。2026-10-25 起只在没自动发布时发（`AUTO_PUBLISH=0`，或 v2 回落 v1，主题写明原因） |
+| `scripts/check_video.py` | **视频质检**（合成后、上传前，`news-video.yml` 自动跑）：豆包播客大模型是否用上 / 回退、串音、语速、静音、缺画面、音画时长，再让模型对照日报核对旁白；有问题发邮件，严重问题拦下 YouTube / Shorts。见部署指南「视频质检」 |
+| `scripts/publish_shorts.py` | **YouTube Shorts**：素材包 → 每件事一条竖屏（`--brand neuronx`）→ 前 `SHORTS_MAX`（默认 4）件上传，记录写回 `video.shorts`，重跑不重传 |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
 | `scripts/safe_url.py` | **链接协议白名单**（唯一真源）：digest 里的 `url` 进 `href` 之前只放行 `http(s)://`，其余（`javascript:` / `data:` 等）当作没有链接；网页、邮件与微信图文都走这里 |
@@ -103,12 +105,12 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `templates/card_wechat.html` | 备用封面卡片（无 `assets/neuron_accent.png` 时回退用）|
 | `templates/card_xhs.html` | 小红书 3:4 图文卡模板（黑白 NeuronX 风格，`build_xhs.py` 截图用）|
 | `.github/workflows/review.yml` | **审核与发布的填表入口**（Actions 页面 / GitHub 手机 App）：改「我的判断」+ 选「发布这期」→ `set_take.py` / `publish_issue.py` 改 JSON → 重建网页 / 微信图文 / X thread 并部署；只在本次刚发布时发读者邮件 |
-| `.github/workflows/weekly.yml` | 周刊：周一早上自动生成上一周的草稿并提醒；手动 `publish` 发布（归档 / RSS / 邮件 / 订阅者），`republish` 只重建 |
+| `.github/workflows/weekly.yml` | 周刊：周一早上自动生成上一周的周刊并直接发布（`AUTO_PUBLISH=0` 时只生成草稿并提醒）；手动 `publish` 发布（归档 / RSS / 邮件 / 订阅者），`republish` 只重建 |
 | `.github/workflows/post-x.yml` | 手动：演练 / 真发某一期的 X thread（中文或英文），发完把每条 id 记回 digest |
 | `.github/workflows/subscribers.yml` | 手动：检查 Buttondown 接口 / 给某一期建草稿 / 补发给订阅者 |
 | `.github/workflows/email-only.yml` | 手动：只发邮件（给作者那一份），不动网站 |
 | `.github/workflows/republish.yml` | 备用入口：已在 GitHub 上手改过 digest JSON 时，**不重新生成**，只重建网页 / 微信图文 / X thread 并部署 |
-| `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成**草稿**（日报+微信素材+部署 + 给作者发审核提醒 + 失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频暂停；日播由 `news-video.yml` 在发布后出：旁白 mp3 进播客订阅源 + 视频传 YouTube）|
+| `.github/workflows/daily-ai.yml` | **Option B**：每天自动生成并**自动发布**（2026-10-25 起：日报+微信素材+部署 → 触发 review.yml 发布 + 出日播；`AUTO_PUBLISH=0` 或 v2 回落 v1 时停在草稿、给作者发审核提醒；失败告警；当天已有日报则跳过，`force` 可重生成；准点靠 cron-job.org 外部触发；口播音频暂停；日播由 `news-video.yml` 在发布后出：旁白 mp3 进播客订阅源 + 视频传 YouTube）|
 | `vercel.json` | 静态站托管配置（根设为 `site/`；整站允许收录，仅 `/wechat/` 复制页带 noindex）|
 | `templates/template_digest.html` | 标杆样例 —— 双击即可看「一份合格日报长什么样」（由渲染器产出，勿手改 CSS） |
 | `config/sources.json` | 三路源定义（含 `youtube_channels[]` 频道清单）+ 专题候选 + 口播配置 |

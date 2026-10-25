@@ -178,9 +178,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PUB_DATE: ${{ steps.gen.outputs.date }}
           PUSHED: ${{ steps.commit.outputs.pushed }}
+          DIGEST: ${{ steps.gen.outputs.digest_path }}
         run: |
           if [ "$PUSHED" != "true" ]; then
             echo "::error::今天这期没推上仓库，自动发布会找不到它。到 Actions 重跑本工作流（勾 force）。"; exit 1
+          fi
+          # force 重跑一期已经发布过的：网页上面已经重建部署了；再触发会把日播 / YouTube / Shorts 再出一遍（YouTube 会多一条重复视频）
+          if python -c 'import json,os,sys; sys.exit(0 if json.load(open(os.environ["DIGEST"])).get("status") == "published" else 1)'; then
+            echo "这期之前已经发布过（force 重跑），不再触发发布和日播。要重出视频：手动运行「新闻视频」。"; exit 0
           fi
           gh workflow run review.yml --ref "$GITHUB_REF_NAME" -f "date=$PUB_DATE" \
             -f "take_action=只保存（审核状态不变）" \

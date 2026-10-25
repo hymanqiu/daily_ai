@@ -102,7 +102,7 @@ check("正文 = 摘要前两句（去标记），不用第三句；摘要够两�
       and "一手公告" not in p1["body"] and "<span" not in p1["body"], p1["body"])
 _d1 = copy.deepcopy(DIGEST); _d1["themes"][0]["items"][0]["summary"] = "只有一句摘要。"
 check("摘要不够两句 → 用 why 补", "只有一句摘要。这件事有一手公告和具体数字。" in VV.post_texts(SL, _d1)[0]["body"])
-check("正文结尾是小红书那套订阅口号", p1["body"].endswith("AI 跑得很快，我们慢慢看清。每天替你读完一手信源，关注 AI慢步者 就行。"))
+check("正文结尾是小红书那套订阅口号", p1["body"].endswith("一杯咖啡的时间，读懂今天的 AI。每天替你读完一手信源，关注 AI晨读 就行。"))
 check("带域名的句子整句去掉、给告警", "github.com" not in p2["body"] and "example.org" not in p2["body"]
       and "潜空间中推理" in p2["body"] and any("链接" in w for w in p2["warns"]), p2)
 for p in (p1, p2):

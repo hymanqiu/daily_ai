@@ -318,6 +318,12 @@ def main():
     except Exception as e:                       # 分镜表坏了 / 读不了：也算失败，别让 yt_ok 空着
         _fail(e, "读分镜表 / 组元数据失败")
         return
+    prev = ((video or {}).get("video") or {}).get("youtube") or {}
+    if prev.get("id") and os.environ.get("YOUTUBE_REUPLOAD") != "1" and not args.dry_run:
+        # 这期已经传过（重跑新闻视频补 Shorts / 播客时常见）：不再传一条重复的；确实要换成新成片，设 YOUTUBE_REUPLOAD=1
+        print(f"这期已经上传过 YouTube：{prev.get('url')}，跳过（要重传设 YOUTUBE_REUPLOAD=1）。")
+        _gh_output(yt_ok="1", youtube_url=prev.get("url", ""), youtube_id=prev["id"])
+        return
     print(f"准备上传：{mp4}\n  标题：{title}\n  可见性：{PRIVACY}\n  标签：{' '.join(tags)}")
     if args.dry_run:
         print("\n" + description)

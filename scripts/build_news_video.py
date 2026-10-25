@@ -527,13 +527,15 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         rel = os.path.relpath(mp4, ROOT)
     except ValueError:
         rel = mp4
+    # 重跑合成时留住已经上传过的记录：publish_youtube / publish_shorts 据此跳过，不在 YouTube 上重复传
+    kept = {k: v for k, v in (sl.get("video") or {}).items() if k in ("youtube", "shorts")}
     sl["video"] = {"file": rel, "srt": os.path.basename(srt_name), "duration_sec": probe(mp4),
                    "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
                    "width": W, "height": H,
                    "shots": len(wins), "segments": len(segs), "missing_images": missing, "evidence_clips": fx_done,
                    "video_clips": sum(1 for g in segs if g.get("image_kind") == "video"),
                    "intro_sec": intro, "subtitles_burned": burn,
-                   "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+                   "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **kept}
     return sl["video"]
 
 
