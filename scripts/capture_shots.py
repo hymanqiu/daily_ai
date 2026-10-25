@@ -976,12 +976,15 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
         chain.append(("card", lambda: cap.render_card(shot, story, out_png)))
         shot.pop("image", None)
         shot.pop("evidence", None)
+        shot.pop("source", None)
         for name, fn in chain:
             try:
                 kind, h, *rest = fn()
                 shot.update({"image": fname, "image_kind": kind, "image_h": int(h)})
                 if url:
                     shot["host"] = host_of(url)
+                    if kind != "card":                    # 画面来源：合成时同一来源的几张截图算同一张画面（连续上屏限时）
+                        shot["source"] = url if kind != "tweet" else (story or {}).get("url", url)
                 note = ""
                 if kind == "page" and rest:
                     sid = shot.get("story")

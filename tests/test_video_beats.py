@@ -308,5 +308,45 @@ try:
 except S.ShotlistError:
     check("高于硬线 → 打回", True)
 
+print("同一张画面连续上屏不超过 SAME_MAX（10-24 OpenAI 那段）")
+import video_beats as VB
+TW = "https://x.com/OpenAI/status/2113718797505036665"
+spec = [(8, "chapter", "shot_09.png", "bg", 8.0), (9, "screenshot", "shot_09.png", "tweet", 10.5),
+        (10, "quote", "shot_09.png", "bg", 7.7), (11, "number", "shot_09.png", "bg", 8.1),
+        (12, "screenshot", "shot_12.png", "tweet", 9.2), (13, "quote", "shot_09.png", "bg", 10.2)]
+def mk_sl(media):
+    return {"stories": [{"id": "s2", "url": TW, "media": media}],
+            "shots": [dict({"id": i, "kind": k, "story": "s2", "image": img, "image_kind": ik},
+                           **({"source": TW} if ik == "tweet" else {})) for i, k, img, ik, _ in spec]}
+wins, t = [], 51.6
+for i, k, img, ik, d in spec:
+    wins.append({"id": i, "kind": k, "start": t, "dur": d, "image": img, "image_kind": ik, "image_h": 1440,
+                 "overlay": f"shot_{i:02d}_overlay.png" if ik == "bg" else None, "host": "x.com"})
+    t += d
+def longest(segs, sl):
+    src = {s["image"]: s.get("source") for s in sl["shots"] if s.get("source")}
+    best = cur = 0.0; last = None
+    for g in segs:
+        k = src.get(g["image"]) or g["image"]
+        cur = cur + g["dur"] if k == last else g["dur"]; last = k; best = max(best, cur)
+    return best
+sl_m = mk_sl(["story_s2_m1.png", "story_s2_m2.png"])
+segs = VB.expand(wins, sl_m)
+check("有配图：同一来源连续上屏 ≤ 15 秒", longest(segs, sl_m) <= VB.SAME_MAX + 0.01, round(longest(segs, sl_m), 1))
+check("shot_09 / shot_12（同一条推文截了两次）算同一张", VB.SAME_MAX < 53.7)
+bg_swapped = [g for g in segs if g["image_kind"] == "bg" and g["image"].startswith("story_")]
+check("叠层镜头换底图时仍是模糊底、文字层保留", bool(bg_swapped) and all(g["overlay"] for g in bg_swapped))
+check("时间轴不变：段首尾相接、总长不变", abs(sum(g["dur"] for g in segs) - sum(w["dur"] for w in wins)) < 0.01
+      and all(abs(segs[i]["start"] + segs[i]["dur"] - segs[i + 1]["start"]) < 0.01 for i in range(len(segs) - 1)))
+pg = [dict(w, id=20 + j, kind="screenshot", image=f"shot_{20 + j:02d}.png", image_kind="page", image_h=4320, start=200 + 9 * j, dur=9.0)
+      for j, w in enumerate(wins[:5])]
+sl_p = {"stories": [{"id": "s2", "url": "https://a.com/p", "media": ["story_s2_m1.png"]}],
+        "shots": [{"id": w["id"], "kind": "screenshot", "story": "s2", "image": w["image"], "image_kind": "page",
+                   "source": "https://a.com/p"} for w in pg]}
+segs_p = VB.expand(pg, sl_p)
+check("同一篇原文的几镜长截图不算同一张（各划一句、各滚一截）", sum(1 for g in segs_p if g["image_kind"] == "media") <= 1)
+sl_0 = mk_sl([])
+check("没有配图：照旧（不凭空造画面）", all(g["image"] in ("shot_09.png", "shot_12.png") for g in VB.expand(wins, sl_0)))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

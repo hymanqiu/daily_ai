@@ -18,6 +18,9 @@
   · 长截图的下滚按「用到主画面的段数」均分整页路程，每段滚自己那一截。
   · 淡入只在镜头第一段、淡出只在最后一段；镜内换画面是硬切。
   · 叠层（章节 / 数字 / 引语的文字）贯穿本镜所有段。
+  · 同一张画面（按来源算：同一条推文截了两次、章节卡拿它做模糊底，都算同一张）跨镜头连续上屏不超过 SAME_MAX 秒，
+    超了就换这件事的一张配图（没用过的优先，都用过就轮着再用）；这件事没有配图就只能照旧。
+    （10-24：一条 OpenAI 推文截图从第 8 镜到第 13 镜连着用了约 50 秒。）
 """
 
 import math
@@ -33,6 +36,7 @@ BEAT_MIN = 2.0             # 切出来的段不短于这个
 BEAT_SLACK = 1.15          # 窗口 ≤ 5×1.15 秒不拆
 STATIC_KINDS = ("take", "hook", "outro")      # 文字卡：不拆
 VIDEO_EXT = (".mp4", ".mov", ".webm", ".m4v")
+SAME_MAX = 15.0            # 同一张画面连续上屏最长（秒），跨镜头累计
 
 
 def beat_count(dur, kind=None):
@@ -93,6 +97,13 @@ def expand(wins, sl, exists=None, videos=True):
         pool = {k: {"videos": [v for v in p["videos"] if exists(v["file"])], "images": [f for f in p["images"] if exists(f)]}
                 for k, p in pool.items()}
     story_of = shot_story(sl)
+    # 画面身份：推文 / og 截图记了来源（capture_shots 写的 source），同一来源的两张截图、拿它做底的叠层镜头都算同一张。
+    # 网页长截图不按来源合并：同一篇原文的几镜各划亮一句、各滚一截，本来就是在换画面（10-24 Chroma 那几镜）
+    src_of = {s.get("image"): s.get("source") for s in sl.get("shots") or []
+              if s.get("image") and s.get("source") and s.get("image_kind") in ("tweet", "og")}
+    ident = lambda img: src_of.get(img) or img
+    streak_id, streak_t = None, 0.0             # 当前这张画面已经连续上屏多久
+    rot = {}                                    # story_id -> 配图都用过之后轮着再用的指针
     used = {}                                   # story_id -> 已经用掉几张配图（轮流）
     vused = {}                                  # story_id -> 已经截掉几个视频窗口
     segs = []
@@ -124,6 +135,16 @@ def expand(wins, sl, exists=None, videos=True):
             seg = {"id": w["id"], "kind": w.get("kind"), "start": st, "dur": round(en - st, 3),
                    "host": w.get("host") or "", "overlay": w.get("overlay"), "beat": i, "beats": n,
                    "first": i == 0, "last": i == n - 1, "scroll": None, "zoom": "in"}
+            if b["main"] and media and ident(w.get("image")) == streak_id and streak_t + (en - st) > SAME_MAX + 0.01:
+                k = used.get(sid, 0)
+                if k < len(media):              # 这张已经上屏太久：换一张配图（先用没用过的）
+                    pick = media[k]
+                    used[sid] = k + 1
+                else:
+                    r = rot.get(sid, 0)
+                    pick = media[r % len(media)]
+                    rot[sid] = r + 1
+                b = {"main": False, "image": pick, "bg": w.get("image_kind") == "bg"}
             if b["main"]:
                 seg.update({"image": w.get("image"), "image_kind": w.get("image_kind"), "image_h": int(w.get("image_h") or H)})
                 if page and n_main >= 1:
@@ -134,8 +155,13 @@ def expand(wins, sl, exists=None, videos=True):
             elif "video" in b:
                 seg.update({"image": b["video"], "image_kind": "video", "image_h": H, "offset": b["offset"], "zoom": "in",
                             "fallback": w.get("image"), "fallback_kind": w.get("image_kind"), "fallback_h": int(w.get("image_h") or H)})
+            elif b.get("bg"):                   # 叠层镜头换底图：仍是模糊底，文字层照旧压在上面
+                seg.update({"image": b["image"], "image_kind": "bg", "image_h": H})
             else:
                 seg.update({"image": b["image"], "image_kind": "media", "image_h": H,
                             "zoom": "out" if i % 2 else "in"})
+            sid_ = ident(seg["image"])
+            streak_t = streak_t + seg["dur"] if sid_ == streak_id else seg["dur"]
+            streak_id = sid_
             segs.append(seg)
     return segs
