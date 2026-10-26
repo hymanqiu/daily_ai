@@ -72,8 +72,15 @@ METRICS_HTML = r"""<!doctype html>
   .alert.error { border-color: var(--err); } .alert.warn { border-color: var(--warn); } .alert.info { color: var(--muted); }
   .tag { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line); }
   .tag.ok { color: var(--ok); border-color: var(--ok); } .tag.warn { color: var(--warn); border-color: var(--warn); } .tag.err { color: var(--err); border-color: var(--err); }
-  svg text { fill: var(--muted); font-size: 10px; }
+  .chart { display: flex; gap: 8px; margin: 4px 0 6px; } .chart .plot { flex: 1; min-width: 0; } .chart svg { display: block; }
+  .chart .axis { display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); font-size: 11px;
+    text-align: right; min-width: 34px; padding-bottom: 20px; }
+  .chart .dates { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 4px; }
   a { color: var(--accent); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
+  .tabbtn { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .tabbtn:hover { color: var(--fg); } .tabbtn.on { color: var(--fg); border-color: var(--accent); background: var(--panel2); }
+  .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: #1a1205; font-size: 11px; font-weight: 600; text-align: center; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -94,16 +101,18 @@ function tile(k, v, s, ratio, level) {
   return `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}${bar}</div>`;
 }
 function bars(rows, key, opts) {             // 简单柱状图：rows=[{date, …}]，key 取值
-  opts = opts || {}; const W = 720, H = opts.h || 110, pad = 18;
+  // 只有柱子在 SVG 里横向拉伸（固定像素高度）；刻度和日期用普通文字放在图外，宽屏上不会被拉扁
+  opts = opts || {}; const W = 720, H = opts.h || 110;
   const vals = rows.map((r) => Number(typeof key === 'function' ? key(r) : r[key]) || 0);
-  const max = Math.max(1, ...vals); const bw = (W - pad) / Math.max(1, vals.length);
-  let s = `<svg viewBox="0 0 ${W} ${H + 16}" width="100%" preserveAspectRatio="none" role="img" aria-label="${esc(opts.label || '')}">`;
+  const max = Math.max(1, ...vals); const bw = W / Math.max(1, vals.length);
+  let s = `<div class="chart"><div class="axis"><span>${kfmt(max)}</span><span>0</span></div><div class="plot">`
+    + `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${esc(opts.label || '')}">`;
   vals.forEach((v, i) => {
-    const h = Math.round(v / max * H); const x = pad + i * bw;
+    const h = Math.round(v / max * H); const x = i * bw;
     s += `<rect x="${x + 1}" y="${H - h}" width="${Math.max(1, bw - 2)}" height="${h}" fill="var(--accent)" opacity="${i === vals.length - 1 ? 1 : .55}"><title>${esc(rows[i].date)}：${num(v)}</title></rect>`;
   });
-  s += `<text x="${pad}" y="${H + 12}">${esc((rows[0] || {}).date || '')}</text><text x="${W - 60}" y="${H + 12}">${esc((rows[rows.length - 1] || {}).date || '')}</text>`;
-  s += `<text x="0" y="10">${kfmt(max)}</text></svg>`;
+  s += `<line x1="0" y1="${H - .5}" x2="${W}" y2="${H - .5}" stroke="var(--line)" vector-effect="non-scaling-stroke"/></svg>`;
+  s += `<div class="dates"><span>${esc((rows[0] || {}).date || '')}</span><span>${esc((rows[rows.length - 1] || {}).date || '')}</span></div></div></div>`;
   return s;
 }
 function table(head, rows) {
@@ -114,18 +123,28 @@ const rateTag = (r) => r == null ? '<span class="muted">—</span>' : `<span cla
 function render(j) {
   const L = j.latest, H = j.history || [];
   $('#meta').textContent = `${L.date} · 生成于 ${(L.generated_at || '').replace('T', ' ').slice(0, 16)} UTC`;
-  const out = [];
+  const out = [], T = [];
   if (j.warning) out.push(`<div class="alert warn">${esc(j.warning)}</div>`);
+  // 一类一个标签页；标签上的数字 = 这一类的告警条数（info 级不算）
+  const TAB_OF = {stale: 'sources', srcerr: 'sources', rate: 'runs', lastfail: 'runs', repo_size: 'capacity', artifacts: 'capacity',
+                  spike: 'usage', budget: 'usage', fcblock: 'quality', 'collect:github': 'capacity', 'collect:runs': 'runs', 'collect:buttondown': 'subs'};
+  const badge = {};
+  for (const a of (j.latest.alerts || [])) {
+    if (a.level === 'info') continue;
+    const k = a.key || ''; const t = TAB_OF[k.split(':')[0]] || TAB_OF[k.split(':').slice(0, 2).join(':')];
+    if (t) badge[t] = (badge[t] || 0) + 1;
+  }
+  const tab = (id, name, html) => T.push({id, name, html});
   // 告警
   const al = L.alerts || [];
-  out.push(`<section><h2>告警（${al.length}）</h2>${al.length ? al.map((a) => `<div class="alert ${esc(a.level)}">${esc(a.text)}</div>`).join('') : '<p class="muted">没有告警。</p>'}</section>`);
+  tab('alerts', '告警', `<section><h2>告警（${al.length}）</h2>${al.length ? al.map((a) => `<div class="alert ${esc(a.level)}">${esc(a.text)}</div>`).join('') : '<p class="muted">没有告警。</p>'}</section>`);
   // 花费与用量
   const U = L.usage || {}, M = U.month || {}, today = (U.daily || []).slice(-1)[0] || {};
   const em = (d, p) => ((d.emails || {})[p] || {}).sent || 0;
   const em30 = (p) => (U.daily || []).reduce((s, d) => s + em(d, p), 0);
   const cost = M.cost_usd == null ? '<span class="muted">未填单价</span>' : '$' + M.cost_usd;
   const ratio = M.projected_usd != null && M.budget_usd ? M.projected_usd / M.budget_usd : null;
-  out.push(`<section><h2>花费与用量</h2><div class="tiles">
+  tab('usage', '花费与用量', `<section><h2>花费与用量</h2><div class="tiles">
     ${tile('本月花费（估）', cost, M.projected_usd != null ? `按现在速度月底 $${M.projected_usd} / 预算 $${M.budget_usd}` : `预算 $${esc(M.budget_usd)}；单价填在 config/metrics.json`, ratio, ratio > .8 ? 'warn' : '')}
     ${tile('本月模型调用', num(M.llm_calls), `${kfmt(M.tokens)} tokens`)}
     ${tile('今天 tokens', kfmt((today.input || 0) + (today.output || 0)), `${num(today.llm_calls)} 次调用 · 缓存 ${kfmt(today.cached)}`)}
@@ -136,7 +155,7 @@ function render(j) {
   <div class="two"><div><h3>近 7 天 tokens 花在哪</h3>${table([['步骤'], ['tokens', 'n']], (U.by_label_7d || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="n">${kfmt(r.tokens)}</td></tr>`))}</div>
   <div><h3>近 30 天按模型</h3>${table([['模型'], ['调用', 'n'], ['输入', 'n'], ['输出', 'n'], ['缓存', 'n']], Object.entries(U.by_model_30d || {}).map(([m, r]) => `<tr><td>${esc(m)}</td><td class="n">${num(r.calls)}</td><td class="n">${kfmt(r.input)}</td><td class="n">${kfmt(r.output)}</td><td class="n">${kfmt(r.cached)}</td></tr>`))}</div></div></section>`);
   // 稳定性
-  out.push(`<section><h2>稳定性（GitHub Actions）</h2>${table([['工作流'], ['近 7 天', 'n'], ['近 30 天', 'n'], ['平均耗时', 'n'], ['最近一次'], ['最近一次失败']],
+  tab('runs', '稳定性', `<section><h2>稳定性（GitHub Actions）</h2>${table([['工作流'], ['近 7 天', 'n'], ['近 30 天', 'n'], ['平均耗时', 'n'], ['最近一次'], ['最近一次失败']],
     (L.runs || []).map((r) => `<tr><td>${esc(r.name)}<div class="muted">${esc(r.workflow)}</div></td>
       <td class="n">${rateTag((r['7d'] || {}).success_rate)}<div class="muted">${num((r['7d'] || {}).runs)} 次</div></td>
       <td class="n">${rateTag((r['30d'] || {}).success_rate)}<div class="muted">${num((r['30d'] || {}).runs)} 次</div></td>
@@ -149,14 +168,14 @@ function render(j) {
   const srcRows = (S.sources || []).map((p) => `<tr><td>${p.stale ? '<span class="tag warn">停更</span> ' : ''}${esc(p.name)}</td><td>${esc(p.group)}</td>
     <td class="n">${num(p.days)}</td><td class="n">${num(p.entries)}</td><td class="n">${num(p.selected)}</td><td class="n">${pct(p.use_rate)}</td>
     <td>${esc(p.last_seen || '—')}</td><td class="n">${p.stale_days == null ? '—' : p.stale_days + ' 天'}</td></tr>`);
-  out.push(`<section><h2>内容源（近 30 天）</h2>
+  tab('sources', '内容源', `<section><h2>内容源（近 30 天）</h2>
     ${S.tracked_since ? `<p class="muted">从 ${esc(S.tracked_since)} 开始统计（之前的期次没有按源记录）。「用上」= 日报条目的链接出现在这个源当天的内容里。</p>` : '<p class="muted">还没有按源统计的期次：下一期出刊后开始有数据（这之前只有下面的链接站点分布）。</p>'}
     ${table([['源'], ['类别'], ['有内容天数', 'n'], ['来了几条', 'n'], ['用上几条', 'n'], ['使用率', 'n'], ['最近一次'], ['没更新', 'n']], srcRows)}
     <div class="two"><div><h3>日报条目链到哪些站点</h3>${table([['站点'], ['条目', 'n']], (S.link_hosts_30d || []).map((h) => `<tr><td>${esc(h.host)}</td><td class="n">${num(h.items)}</td></tr>`))}</div>
     <div><h3>近 7 天抓取出错</h3>${(S.errors_7d || []).length ? (S.errors_7d || []).map((e) => `<div class="alert warn">${esc(e.date)}：${esc(e.error)}</div>`).join('') : '<p class="muted">没有。</p>'}</div></div></section>`);
   // 内容质量
   const Q = ((L.quality || {}).daily || []).slice().reverse();
-  out.push(`<section><h2>内容质量（近 30 天）</h2>${table([['日期'], ['流水线'], ['条目', 'n'], ['请核对数字', 'n'], ['链接对不上', 'n'], ['事实核对'], ['视频'], ['质检']],
+  tab('quality', '内容质量', `<section><h2>内容质量（近 30 天）</h2>${table([['日期'], ['流水线'], ['条目', 'n'], ['请核对数字', 'n'], ['链接对不上', 'n'], ['事实核对'], ['视频'], ['质检']],
     Q.map((q) => `<tr><td>${esc(q.date)}${q.status === 'draft' ? ' <span class="tag warn">草稿</span>' : ''}</td><td>${q.pipeline === 'v2' ? 'v2' : '<span class="tag warn">v1</span>'}</td>
       <td class="n">${num(q.items)}</td><td class="n">${num(q.check_numbers)}</td><td class="n">${num(q.weak_links)}</td>
       <td>${q.fact_check ? `${esc(q.fact_check.mode)} · 有问题 ${q.fact_check.flagged} · 拿掉 ${q.fact_check.dropped}${q.fact_check.errors ? ` · 出错 ${q.fact_check.errors}` : ''}${q.fact_check.block ? ' <span class="tag err">停在草稿</span>' : ''}` : '<span class="muted">—</span>'}</td>
@@ -165,21 +184,34 @@ function render(j) {
   // 订阅与邮件
   const B = L.buttondown || null;
   const subsHist = H.filter((h) => h.subscribers != null);
-  out.push(`<section><h2>订阅与邮件（Buttondown）</h2>${B ? `<div class="tiles">${tile('订阅者', num(B.subscribers_regular), `未确认 ${num(B.subscribers_unactivated)}`)}</div>
+  tab('subs', '订阅与邮件', `<section><h2>订阅与邮件（Buttondown）</h2>${B ? `<div class="tiles">${tile('订阅者', num(B.subscribers_regular), `未确认 ${num(B.subscribers_unactivated)}`)}</div>
     ${subsHist.length > 1 ? `<h3>订阅者趋势</h3>${bars(subsHist.slice(-60), 'subscribers', {h: 70})}` : ''}
     <h3>最近的邮件</h3>${table([['主题'], ['发送时间'], ['数据']], (B.emails || []).map((e) => `<tr><td>${esc(e.subject)}</td><td>${esc((e.publish_date || '').slice(0, 16).replace('T', ' '))}</td>
       <td>${e.analytics ? Object.entries(e.analytics).map(([k, v]) => `${esc(k)} ${num(v)}`).join(' · ') : '<span class="muted">没取到</span>'}</td></tr>`))}
     ${(L.errors || {}).buttondown ? `<p class="muted">${esc(L.errors.buttondown)}</p>` : ''}` : '<p class="muted">没有 Buttondown 数据（采集时没有 BUTTONDOWN_API_KEY）。</p>'}</section>`);
   // 容量
   const G = L.github || null;
-  out.push(`<section><h2>容量（GitHub）</h2>${G ? `<div class="tiles">
+  tab('capacity', '容量', `<section><h2>容量（GitHub）</h2>${G ? `<div class="tiles">
     ${tile('仓库大小', num(G.repo_size_mb) + ' MB', 'GitHub 建议 1 GB 以内', G.repo_size_mb / 1000, G.repo_size_mb > 1000 ? 'warn' : '')}
     ${tile('Actions 产物', num((G.artifacts || {}).mb) + ' MB', `${num((G.artifacts || {}).count)} 个 · 私有仓库免费 500 MB`, ((G.artifacts || {}).mb || 0) / 500, ((G.artifacts || {}).mb || 0) > 500 ? 'err' : ((G.artifacts || {}).mb || 0) > 400 ? 'warn' : '')}
     ${tile('Actions 缓存', num(G.cache_mb) + ' MB', '')}</div>
     <h3>最大的产物</h3>${table([['名字'], ['MB', 'n'], ['过期']], ((G.artifacts || {}).largest || []).map((a) => `<tr><td>${esc(a.name)}</td><td class="n">${num(a.mb)}</td><td>${esc((a.expires_at || '').slice(0, 16).replace('T', ' '))}</td></tr>`))}
     ${H.length > 1 ? `<h3>仓库大小趋势</h3>${bars(H.slice(-90), 'repo_size_mb', {h: 60})}` : ''}` : `<p class="muted">${esc((L.errors || {}).github || '没有数据')}</p>`}</section>`);
-  out.push(`<section><h2>还没接入（二期 / 三期）</h2><ul>${(L.pending || []).map((p) => `<li class="muted">${esc(p)}</li>`).join('')}</ul></section>`);
+  tab('pending', '待接入', `<section><h2>还没接入（二期 / 三期）</h2><ul>${(L.pending || []).map((p) => `<li class="muted">${esc(p)}</li>`).join('')}</ul></section>`);
+  badge.alerts = (L.alerts || []).filter((a) => a.level !== 'info').length;
+  let cur = (location.hash || '').slice(1);
+  if (!T.some((t) => t.id === cur)) { try { cur = localStorage.getItem('metricsTab') || ''; } catch (e) { cur = ''; } }
+  if (!T.some((t) => t.id === cur)) cur = 'alerts';
+  out.push(`<nav class="tabs" role="tablist">${T.map((t) => `<button class="tabbtn${t.id === cur ? ' on' : ''}" role="tab" aria-selected="${t.id === cur}" data-tab="${t.id}">${esc(t.name)}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ''}</button>`).join('')}</nav>`);
+  out.push(T.map((t) => `<div class="pane" data-pane="${t.id}"${t.id === cur ? '' : ' hidden'}>${t.html}</div>`).join(''));
   $('#main').innerHTML = out.join('');
+  document.querySelectorAll('.tabbtn').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
+}
+function showTab(id) {
+  document.querySelectorAll('.tabbtn').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.dataset.pane !== id; });
+  history.replaceState(null, '', '#' + id);
+  try { localStorage.setItem('metricsTab', id); } catch (e) {}
 }
 async function boot() {
   $('#main').innerHTML = '<p class="muted">读取中…（会先从 GitHub 取最新的 metrics 分支）</p>';
@@ -191,6 +223,7 @@ async function boot() {
     render(j);
   } catch (e) { $('#main').innerHTML = `<section><p>读取失败：${esc(e.message)}</p></section>`; }
 }
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (document.querySelector(`.pane[data-pane="${CSS.escape(id)}"]`)) showTab(id); });
 boot();
 </script>
 </body>

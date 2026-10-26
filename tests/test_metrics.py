@@ -235,6 +235,10 @@ adm = src("scripts/admin.py")
 check("admin：/metrics 页和 /api/metrics 都在登录之后", adm.index('path == "/metrics"') > adm.index("if not self._logged_in():") and '"/api/metrics"' in adm)
 check("编辑台顶栏有「数据」入口", 'href="/metrics"' in src("scripts/desk_page.py"))
 html = DM.METRICS_HTML
+check("数据页：一类一个标签页（告警 / 花费与用量 / 稳定性 / 内容源 / 内容质量 / 订阅与邮件 / 容量 / 待接入），标签上带告警数，记住上次选的",
+      all(f"tab('{t}'" in html for t in ("alerts", "usage", "runs", "sources", "quality", "subs", "capacity", "pending"))
+      and "TAB_OF" in html and "localStorage" in html and "hashchange" in html and 'role="tablist"' in html)
+check("柱状图：刻度和日期在 SVG 外（宽屏不被拉扁），SVG 固定像素高度", 'class="axis"' in html and 'class="dates"' in html and 'height="${H}"' in html and "<text" not in html)
 check("数据页：七块都在、内联无外部依赖、输出都转义", all(s in html for s in ("告警", "花费与用量", "稳定性", "内容源", "内容质量", "订阅与邮件", "容量"))
       and "<script src" not in html and "http://" not in html.replace("http://www.w3.org", "") and "esc(" in html)
 
