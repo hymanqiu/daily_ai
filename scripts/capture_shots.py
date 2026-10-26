@@ -59,7 +59,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, DOMAIN  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, DOMAIN  # noqa: E402
 import evidence as EV  # noqa: E402
 from fetch_article import _get as http_get, host_of, TWEET_HOSTS  # noqa: E402
 from safe_url import safe_url  # noqa: E402
@@ -638,7 +638,7 @@ def card_body(shot, story, ctx):
     if kind == "outro":
         return (f'<div class="body"><div class="kicker">明天见</div><div class="bar"></div>'
                 f'<div class="big">{esc(ctx["product"])}</div>'
-                f'<div class="tag">{esc(ctx["tagline"])}</div><div class="url">{esc(ctx["site"])}</div></div>')
+                f'<div class="url">{esc(ctx["site"])}</div></div>')
     # title：截图兜底
     return (f'<div class="body"><div class="kicker">{esc((story or {}).get("source") or "来源")}</div><div class="bar"></div>'
             f'<div class="big">{esc((story or {}).get("title"))}</div>{src}</div>')
@@ -653,7 +653,7 @@ def card_html(shot, story, ctx, tpl=None):
     neuron = f'<img class="neuron" src="{ctx["neuron"]}">' if ctx.get("neuron") else ""
     return (tpl.replace("{{KIND}}", body_cls).replace("{{BODY}}", card_body(shot, story, ctx))
             .replace("{{DATE}}", esc(ctx["date"])).replace("{{BRAND}}", esc(ctx["brand"]))
-            .replace("{{PRODUCT}}", esc(ctx["product"])).replace("{{TAGLINE}}", esc(ctx["tagline"]))
+            .replace("{{PRODUCT}}", esc(ctx["product"]))
             .replace("{{NEURON}}", neuron))
 
 
@@ -1134,7 +1134,7 @@ def overlay_source(sl, story_id, out_dir):
 
 def build_ctx(sl):
     site = (os.environ.get("SITE_BASE_URL") or f"https://{DOMAIN}").replace("https://", "").replace("http://", "").rstrip("/")
-    return {"brand": BRAND_ZH, "product": PRODUCT_ZH, "tagline": TAGLINE_ZH, "site": site,
+    return {"brand": BRAND_ZH, "product": PRODUCT_ZH, "site": site,
             "date": date_display(sl.get("date", "")), "headline": sl.get("headline", ""),
             "cover_title": sl.get("cover_title", ""),
             # 目录条 = 除头条外的其余几件（头条在开场卡上已经是大数字，不再列）；口播不报件数，名字只在画面上

@@ -34,7 +34,7 @@ import xml.sax.saxutils as su
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, DOMAIN  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, BLURB_ZH, DOMAIN  # noqa: E402
 
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -169,7 +169,7 @@ def build_feed(idx, base, owner_email=None):
            f"<link>{q(base)}</link>",
            f'<atom:link href="{q(base + "/" + FEED_NAME)}" rel="self" type="application/rss+xml"/>',
            "<language>zh-CN</language>",
-           f"<description>{q(TAGLINE_ZH + '。' + BLURB_ZH)}</description>",
+           f"<description>{q(BLURB_ZH)}</description>",
            f"<lastBuildDate>{now}</lastBuildDate>",
            f"<itunes:author>{q(BRAND_ZH)}</itunes:author>",
            f"<itunes:summary>{q(BLURB_ZH)}</itunes:summary>",

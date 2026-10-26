@@ -140,7 +140,7 @@ check("标题用品牌栏目名 + 日期，不含旧品牌、不含尖括号", t
 check("简介以批准的判断开头", desc.startswith("我的判断：我更关心验证。"))
 check("章节：00:00 开场 + 片头偏移后的章节 + 明天看什么", "00:00 开场" in desc and "00:22 数学走向验证" in desc and "01:42 安全三档" in desc and "06:02 明天看什么" in desc)
 check("来源链接只放 http(s)", "https://github.com/openai/math" in desc and "javascript:" not in desc)
-check("合成声音说明 + 品牌口号", "合成声音" in desc and brand.TAGLINE_ZH in desc)
+check("合成声音说明 + 品牌名，没有口号", "合成声音" in desc and brand.PRODUCT_ZH in desc and "打破焦虑" not in desc)
 check("标签含品牌与公司名（中文标题里也能抓到）", brand.BRAND_ZH in tags and "OpenAI" in tags and "Anthropic" in tags and "AI内参" not in tags)
 check("请求体：unlisted 默认 + 合成媒体声明 + 非儿童", Y.PRIVACY == "unlisted" and Y.request_body("t", "d", [])["status"] == {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True})
 t2, d2, _ = Y.build_metadata(digest, dict(video, take_approved=False))

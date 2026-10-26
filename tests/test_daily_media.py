@@ -238,7 +238,7 @@ brand_cover = P.BRAND_COVER
 check("site/podcast_cover.png 已提交、1400×1400 PNG", os.path.isfile(cover) and png_size(cover) == (1400, 1400), png_size(cover) if os.path.isfile(cover) else "missing")
 check("与 assets/brand/podcast_cover_1400.png 同一张", os.path.isfile(brand_cover) and io.open(cover, "rb").read() == io.open(brand_cover, "rb").read())
 check("build_brand_assets 负责出这张封面（文案取 brand.py）", "podcast_cover_1400.png" in io.open("scripts/build_brand_assets.py", encoding="utf-8").read()
-      and all(x in io.open("scripts/build_brand_assets.py", encoding="utf-8").read() for x in ("def podcast_cover", "TAGLINE_ZH")))
+      and all(x in io.open("scripts/build_brand_assets.py", encoding="utf-8").read() for x in ("def podcast_cover", "PRODUCT_ZH")))
 tmp_cover = os.path.join(TMP, "site", "podcast_cover.png")
 ran = []
 check("缺封面时先拷正式封面，不调 ffmpeg", P.make_cover(tmp_cover, runner=lambda *a, **k: ran.append(a)) is True and not ran

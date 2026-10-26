@@ -76,7 +76,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/pull_videos.py` | **本机自动拉成片和素材包**：最近 3 期已传 YouTube、本机还没有的成片 mp4（产物 `news-video-<日期>`）和素材包（`news-pack-<日期>`）下到 `output/video/<日期>/`（复用编辑台的 `desk_issues.download_video` / `download_pack`）；CI 重跑过的（线上成片 / 分镜表和本机 `.video.json` / `.pack.json` 记的版本对不上）自动重下，旧成片留作 `<日期>_旧版.mp4`；每期各最多试 3 次（`.desk/video_pull.json`）。本机 LaunchAgent `com.chen.dailyai-video-pull` 每小时跑一次；`--date` 拉指定一期，`--no-pack` 只拉成片 |
 | `scripts/build_podcast_feed.py` | **日播播客源**：旁白 `narration.mp3` → 单声道 64 kbps mp3（约 3~5 MB / 最长约 10 分钟）→ `site/audio/daily_<date>.mp3`，登记进 `data/podcast_episodes.json`（同一天重跑只替换），重写 `site/podcast.xml`（RSS 2.0 + iTunes 标签，最近 60 期，旧 mp3 自动清掉），并回填 digest 的 `podcast.audio / duration_hms`（网页出播放器）。不调模型。在 Apple Podcasts / 小宇宙 / Overcast 里「通过 URL 添加」`<站点>/podcast.xml` 订阅 |
 | `scripts/build_xhs.py` | digest → **小红书素材包**：`data/xhs_<date>.md`（标题 ≤20 字 / 正文 / 话题 / 发布清单）+ `output/xhs/<date>/` 下 3:4 图文卡 PNG（封面、每专题一张、我的判断、收尾）；**只在本机跑、手动发布**，不进 Actions、不调接口；未审核的判断不进正文和卡片，卡片文字被截断 / 溢出会告警 |
-| `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 口号 一手信息，打破焦虑 / 域名 neuronxlab.com）：网页、邮件、微信、封面、品牌图都从这里取 |
+| `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 域名 neuronxlab.com；2026-10-26 起没有口号）：网页、邮件、微信、封面、品牌图都从这里取 |
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
 | `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
 | `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |

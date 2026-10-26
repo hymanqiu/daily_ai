@@ -42,7 +42,7 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
 from safe_url import safe_url  # noqa: E402
 
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
@@ -157,7 +157,7 @@ def build_metadata(digest, video=None):
     base = (os.environ.get("SITE_BASE_URL") or "").rstrip("/")
     if base and date_iso:
         parts.append(f"📄 完整图文与全部原始链接：{base}/digests/digest_{slug}.html")
-    parts.append(f"{BRAND_ZH} · {PRODUCT_ZH}：{TAGLINE_ZH}。{NOTE}")
+    parts.append(f"{BRAND_ZH} · {PRODUCT_ZH}。{NOTE}")
     description = _clean("\n\n".join(parts), 4900)
 
     tags, total = [], 0

@@ -48,7 +48,7 @@ SITE_DIR = os.path.abspath(os.environ.get("SITE_DIR", os.path.join(ROOT, "site")
 WECHAT_SUBDIR = "wechat"
 WEEKDAYS = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
-KICKER = B.FULL_ZH + " · " + B.TAGLINE_ZH
+KICKER = B.FULL_ZH
 DISCLAIMER = ("本内容由公开信息源（X / 播客 / 博客、订阅简报与 YouTube 频道）自动梳理、归类、改写；"
               "每条均附原始链接，请以原文为准，AI 改写可能有疏漏。")
 

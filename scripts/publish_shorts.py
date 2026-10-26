@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import publish_youtube as YT  # noqa: E402
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
 from safe_url import safe_url  # noqa: E402
 
 SHORTS_MAX = int(os.environ.get("SHORTS_MAX") or 4)
@@ -67,7 +67,7 @@ def shorts_metadata(sl, digest, sid):
     yt = ((sl.get("video") or {}).get("youtube") or {}).get("url")
     if yt:
         parts.append(f"▶ 今天的完整日播：{yt}")
-    parts.append(f"{BRAND_ZH} · {PRODUCT_ZH}：{TAGLINE_ZH}。{YT.NOTE}")
+    parts.append(f"{BRAND_ZH} · {PRODUCT_ZH}。{YT.NOTE}")
     description = YT._clean("\n\n".join(parts), 4900)
     tags = ["Shorts"] + [t for t in YT.BASE_TAGS]
     for m in YT.TAG_RE.findall(title):

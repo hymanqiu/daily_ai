@@ -149,7 +149,7 @@ clip4, kfs4 = K.motion_for({"image_kind": "card", "zoom": "out"}, 2560, 1440, K.
 check("拉远：从 1.05 缩到 1.0", clip4["scale"]["x"] == K.ZOOM and kfs4[0]["keyframe_list"][-1]["values"] == [1.0])
 
 print("6. 叠层卡 / 底图卡的 HTML")
-ctx = {"brand": "NeuronX", "product": "一手 AI 日报", "tagline": "t", "site": "x.com", "date": "2026.10.09", "headline": "h", "neuron": ""}
+ctx = {"brand": "NeuronX", "product": "一手 AI 日报", "site": "x.com", "date": "2026.10.09", "headline": "h", "neuron": ""}
 tpl = open(C.TEMPLATE, encoding="utf-8").read()
 story = {"id": "s1", "title": "T", "source": "Blog", "url": "https://openai.com/x"}
 h = C.card_html({"kind": "number", "number": "722", "label": "篇", "overlay": True}, story, ctx, tpl)

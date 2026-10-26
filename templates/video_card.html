@@ -5,7 +5,7 @@
   卡片：判断卡 / 钩子卡 / 收尾卡（带品牌字）、章节 / 数字 / 引语（正常是透明文字层叠在真实画面上，底图可用时才这样；
   否则整张黑底卡兜底）、标题卡（截图抓不到时的兜底，不带品牌字）。推文 / og 图 / 配图不再在这里套外框：存原图，合成时做模糊底。
   占位符（Python 注入）：{{KIND}} 卡片类型（body 的 class）、{{BODY}} 卡片主体 HTML、{{DATE}} 日期、
-                         {{BRAND}} / {{PRODUCT}} / {{TAGLINE}} 品牌字、{{NEURON}} 神经元配图 data URI（可空）。
+                         {{BRAND}} / {{PRODUCT}} 品牌字、{{NEURON}} 神经元配图 data URI（可空）。
 -->
 <html lang="zh-CN">
 <head>
@@ -62,8 +62,7 @@
   .quote .big.long{font-size:50px;-webkit-line-clamp:5;}
   /* 收尾卡 */
   .outro .big{font-size:76px;-webkit-line-clamp:2;}
-  .outro .tag{margin-top:36px;font-size:30px;color:#9a9a9a;font-weight:600;letter-spacing:.2em;}
-  .outro .url{margin-top:18px;font-family:"Spline Sans Mono",monospace;font-size:34px;color:#fff;font-weight:700;}
+  .outro .url{margin-top:56px;font-family:"Spline Sans Mono",monospace;font-size:34px;color:#fff;font-weight:700;}
   /* 标题兜底卡：品牌字只留片头 / 片尾 / 角标 */
   .title .mast,.title .foot{display:none}
   /* 叠层（章节 / 数字 / 引语）：透明底，只有文字块，叠在真实画面上；放左上，避开底部字幕和右上来源角标 */
@@ -92,7 +91,7 @@
     <div class="mast">
       <div>
         <div class="brand">{{BRAND}}</div>
-        <div class="sub">{{PRODUCT}} · {{TAGLINE}}</div>
+        <div class="sub">{{PRODUCT}}</div>
       </div>
       <div class="date">{{DATE}}</div>
     </div>

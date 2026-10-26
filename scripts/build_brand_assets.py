@@ -32,7 +32,7 @@ import argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from brand import BRAND_ZH, PRODUCT_ZH, TAGLINE_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, BLURB_ZH, WEEKLY_ZH, WEEKLY_BLURB_ZH, DOMAIN  # noqa: E402
 
 BLACK, WHITE, GOLD, GREY = "#000000", "#ffffff", "#c9973a", "#9a958c"
 FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@87,900&family=Noto+Sans+SC:wght@500;700;900"
@@ -76,7 +76,7 @@ def youtube_banner():
     """YouTube 横幅 2048×1152：电视 / 电脑 / 手机裁得不一样，只有中间 1235×338 一定看得见，所以整块内容居中放在这个区域里。"""
     body = (f'<div style="width:2048px;height:1152px;display:flex;flex-direction:column;justify-content:center;align-items:center;">'
             f'<div>{lockup_html(130, WHITE)}'
-            f'<div class="cn" style="font-size:44px;font-weight:500;color:{GREY};margin-top:34px;letter-spacing:.06em;white-space:nowrap;">{TAGLINE_ZH}</div></div></div>')
+            f'</div></div>')
     return page(2048, 1152, BLACK, body)
 
 
@@ -114,7 +114,6 @@ def podcast_cover():
             f'<div style="display:flex;align-items:center;gap:26px;margin-top:38px;">'
             f'<div class="bar" style="width:92px;height:12px;"></div>'
             f'<div class="wm" style="font-size:52px;color:{GREY};letter-spacing:.04em;">{BRAND_ZH}</div></div>'
-            f'<div class="cn" style="font-size:56px;font-weight:500;color:{GREY};letter-spacing:.12em;margin-top:96px;white-space:nowrap;">{TAGLINE_ZH}</div>'
             f'</div>')
     return page(1400, 1400, BLACK, body)
 

@@ -114,7 +114,7 @@ check("cards-only 不联网，截图镜也出标题卡", "tweet" not in f.calls 
       and sl["shots"][2]["image_kind"] == "card")
 
 print("6. 卡片 HTML：类型、转义、品牌、来源行")
-ctx = {"brand": "NeuronX", "product": "一手 AI 日报", "tagline": "一手信息，打破焦虑", "site": "yishou.neuronxlab.com",
+ctx = {"brand": "NeuronX", "product": "一手 AI 日报", "site": "yishou.neuronxlab.com",
        "date": "2026.10.07 · 周三", "headline": SL["headline"], "neuron": ""}
 tpl = open(os.path.join(_ROOT, "templates", "video_card.html"), encoding="utf-8").read()
 h = C.card_html(SL["shots"][0], None, ctx, tpl)
@@ -126,7 +126,7 @@ check("数字卡：数字与说明", "12.9万" in h and "个漏洞" in h and 'cl
 h = C.card_html(SL["shots"][6], stories["s2"], ctx, tpl)
 check("引语卡：引语 + anthropic.com", "红队档仅向组织开放" in h and "anthropic.com" in h)
 h = C.card_html(SL["shots"][7], None, ctx, tpl)
-check("收尾卡：网址 + 口号", "yishou.neuronxlab.com" in h and "一手信息，打破焦虑" in h)
+check("收尾卡：网址 + 栏目名，没有口号", "yishou.neuronxlab.com" in h and "一手 AI 日报" in h and "打破焦虑" not in h)
 h = C.card_html(SL["shots"][2], stories["s2"], ctx, tpl)
 check("截图兜底 → 标题卡", 'class="title"' in h and "Anthropic 三档准入" in h)
 check("图片卡 / 底图卡已经不存在：推文 / og / 配图存原图，外框与模糊底在合成时做", ".image" not in tpl and ".bgfull" not in tpl)

@@ -261,7 +261,7 @@ UI = {
     "zh": {
         "html_lang": "zh",
         "og_locale": "zh_CN",
-        "brand_kicker": B.FULL_ZH + " · " + B.TAGLINE_ZH,
+        "brand_kicker": B.FULL_ZH,
         "tldr_css_label": "今日速读",
         "tldr_css_label_weekly": "本周速读",
         "tldr_h2_weekly": "本周一句话",
@@ -300,7 +300,7 @@ UI = {
         "index_video_chip": "▶ 有视频",
         # 我的判断 / 订阅入口
         "take_label": "我的判断",
-        "sub_title": B.BRAND_ZH + " · " + B.TAGLINE_ZH,
+        "sub_title": B.FULL_ZH,
         "sub_blurb": B.BLURB_ZH + "每条附原始链接。",
         "sub_page": "📮 免费订阅",
         "subpage_title": "订阅 " + B.FULL_ZH,
@@ -357,7 +357,7 @@ UI = {
         "index_video_chip": "▶ video",
         # My take / subscribe
         "take_label": "My take",
-        "sub_title": B.BRAND_EN + " · " + B.TAGLINE_EN,
+        "sub_title": B.PRODUCT_EN,
         "sub_blurb": B.BLURB_EN,
         "sub_page": "📮 Subscribe free",
         "subpage_title": "Subscribe to " + B.PRODUCT_EN,
@@ -790,7 +790,7 @@ def render_subscribe_page(entries, lang="zh", other_exists=False, site_base=None
 <div class="wrap">
   <section class="hero">
     <div class="kicker">{esc(B.BRAND_EN if en else B.BRAND_ZH)}</div>
-    <h1>{esc(B.TAGLINE_EN if en else B.TAGLINE_ZH)}</h1>
+    <h1>{esc(B.PRODUCT_EN if en else B.PRODUCT_ZH)}</h1>
     <p class="lede">{esc(B.BLURB_EN if en else B.BLURB_ZH)}</p>
     <ul class="points">{points}</ul>
     {signup}
