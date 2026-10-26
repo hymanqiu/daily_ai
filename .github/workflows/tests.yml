@@ -37,7 +37,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-24.04   # 钉住：ubuntu-latest 2026-10-19 起迁到 Ubuntu 26，出刊流程不跟着换系统
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -47,8 +47,14 @@ jobs:
 
       # ffmpeg：播客（test_desk_podcast 整个文件、test_podcast_feed 的转码项）要用它合成测试音频，没有就跳过——
       # 编辑台「播客」会直接推到 main，不能在 CI 里一直跳过
+      # apt 加重试 + 网络超时 + 步骤自己的时限（同 news-video.yml）：Azure 的 Ubuntu 镜像偶尔慢到 30 kB/s，
+      # 10-26 这一步卡满了整个任务的 10 分钟，被记成「取消」、测试一条没跑。步骤超时算失败，原因一眼能看出来。
       - name: 装 ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        timeout-minutes: 6
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
 
       - name: 跑全部离线测试
         run: python tests/run_all.py
