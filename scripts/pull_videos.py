@@ -3,7 +3,7 @@
 """
 一手 AI 日报 · 把最近几期的日播成片 mp4 和素材包拉到本机（output/video/<日期>/）
 ══════════════════════════════════════════════════════════════════════════
-news-video.yml 每次都把成片 mp4 + 字幕留成 Actions 产物 news-video-<日期>（只留 3 天）。本脚本：
+news-video.yml 每次都把成片 mp4 + 字幕留成 Actions 产物 news-video-<日期>（只留 1 天，2026-10-26 起；原 3 天）。本脚本：
   1. git fetch origin/main；
   2. 看最近 N 天（默认 3）每一期的 data/video_<日期>.json：已经传上 YouTube、本机还没有 mp4 → 下载；
      本机有、但这期 CI 重跑过（线上成片的渲染时间 / 时长和本机 .video.json 记的对不上，desk_issues.video_fresh）
@@ -11,7 +11,7 @@ news-video.yml 每次都把成片 mp4 + 字幕留成 Actions 产物 news-video-<
   3. 下载复用编辑台的 desk_issues.download_video（gh run download，落到编辑台「视频」页认的那个目录）。
   4. 素材包 news-pack-<日期>（截图 + 配音 + 原文划亮片段，约 80 MB）也一起拉：线上分镜表有时间轴、本机没有或是这期
      重跑之前的旧包（desk_issues.pack_fresh）→ desk_issues.download_pack。竖屏 build_vertical_video.py 要重渲横屏，离不开素材包，
-     产物 3 天就过期，过期前没拉下来那一期就再也出不了竖屏。
+     产物 1 天就过期，过期前没拉下来那一期要用「素材包」模式重跑 news-video.yml 才能出竖屏。
 每期最多试 MAX_TRIES 次，mp4 和素材包分开记（.desk/video_pull.json 的 "video" / "pack"）：10-19 之前的期次产物里没有 mp4、
 产物过期了，都别每小时白拉一遍。
 不想拉素材包（占地方）：加 --no-pack，或环境变量 / .env 里设 DAILYAI_PULL_PACK=0。

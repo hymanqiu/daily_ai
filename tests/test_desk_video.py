@@ -75,7 +75,7 @@ calls.clear()
 try:
     DI.download_video(D, runner=make_runner("none")); check("都没有 → 人话报错", False)
 except DI.DeskError as e:
-    check("都没有 → 人话报错", "3 天" in str(e) and "3 次" in str(e), str(e))
+    check("都没有 → 人话报错（说明只留 1 天、怎么补）", "1 天" in str(e) and "3 次" in str(e) and "重跑" in str(e), str(e))
 decoy = os.path.join(DI.repo(), "output", "video", f"{D}_试听", f"{D}.mp4")
 os.makedirs(os.path.dirname(decoy), exist_ok=True); open(decoy, "wb").write(b"decoy")
 for f in (f"{D}.mp4", f"{D}.srt"):

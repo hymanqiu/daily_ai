@@ -779,7 +779,7 @@ def _err(r):
 
 
 def _download_artifact(date, artifact, marker, exts, runner):
-    """从「新闻视频」工作流的 Actions 产物 artifact 下载到 output/video/<date>/。产物只留 3 天；
+    """从「新闻视频」工作流的 Actions 产物 artifact 下载到 output/video/<date>/。产物只留 1 天（2026-10-26 起）；
     从最近的运行往前找，找到就停。marker 是下载后必须在 output/video/<date>/ 里出现的文件名。返回 marker 的路径。
     每次先下到 output/video/ 下一个新建的临时目录，只在这次下来的文件里找 marker，再把同目录的同类文件挪进
     output/video/<date>/——不能在整个 output/video/ 里找：10-19 曾把本机另一个目录里同名的试听版成片当成了下载结果。"""
@@ -817,7 +817,7 @@ def _download_artifact(date, artifact, marker, exts, runner):
                     return target
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的产物（只留 3 天；或这期还没出）")
+    raise DeskError(f"最近 {tried} 次运行里都没有 {date} 的产物（只留 1 天；或这期还没出）。过期了就在 Actions 里用「素材包」模式重跑这期")
 
 
 VIDEO_MARK = ".video.json"        # 成片下载时记下它对应线上哪一版成片（渲染时间 + 时长），判断本机 mp4 是不是重跑之前的旧片

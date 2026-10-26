@@ -136,7 +136,7 @@ def _frames_needed(dur_sec):
 
 def legacy_key(seg, ev, shots_dir):
     """2026-10-22 之前的指纹：durSec 直接取调用方给的段长（CI 是原始时间轴，build 是整帧对齐过的），两边永远对不上。
-    snap_to_frames 留下的 dur_src 就是原始段长 → 本机还能认出素材包里 CI 按旧算法渲的片段。素材包只留 3 天，过几天可删。"""
+    snap_to_frames 留下的 dur_src 就是原始段长 → 本机还能认出素材包里 CI 按旧算法渲的片段。素材包只留 1 天（2026-10-26 起），过几天可删。"""
     dur = seg.get("dur_src", seg["dur"])
     return clip_key(seg, ev, shots_dir, _props=fx_props(seg, ev, dur_sec=round(float(dur), 3)))
 

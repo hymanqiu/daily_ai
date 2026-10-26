@@ -9,7 +9,9 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 #   · 编辑台「发布这期」旁勾「出素材包」，或「视频」标签里点「补做素材包」；
 #   · 也可以在这里手动 Run workflow（补做某一期、或选全自动成片）。
 # 素材包 = Actions 产物 news-pack-<日期>：每镜截图 + 配图 / 视频片段 story_* + 片头卡 + 配音 mp3 + 原文划亮片段 fx_NN.mp4；时间轴在提交回仓库的 data/video_<日期>.json 里。
-#   产物只留 3 天：私有仓库的产物下载流量和存储都有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）；
+#   产物只留 1 天（2026-10-26 起，原 3 天）：私有仓库的产物存储免费 500 MB，每天成片 + 素材包 100~190 MB，留 3 天常年 600~800 MB 超额
+#   （监控面板 10-26 首跑查出 811 MB）；下载流量也有上限（2026-10-16 用 gh run download 实测「503 Egress is over the account limit」）。
+#   本机 pull_videos.py 每小时就拉走了，1 天够；Mac 离线超过一天没拉到的那期，用「素材包」模式重跑即可。
 #   日播成片 mp4 每次都留（2026-10-19 起，作者要本机也有一份；本机 scripts/pull_videos.py 每小时自动拉最近几期）。
 #   编辑台「下载素材包」拉到本机后，点「装进 CapCut / 剪映」生成草稿（build_capcut_draft.py，不联网）。
 #   素材包一上传，带时间轴的分镜表就先推回 main（不等合成 / YouTube），所以不久后编辑台就能出竖屏、pull_videos.py 也能拉素材包；
@@ -123,7 +125,7 @@ jobs:
           python scripts/fx_clips.py "${{ steps.shotlist.outputs.video_json }}"
           echo "T_FX=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: 素材包留作 Actions 产物（3 天；编辑台「下载素材包」从这里拉）
+      - name: 素材包留作 Actions 产物（1 天；同一次运行的 Shorts、编辑台「下载素材包」、本机 pull_videos.py 从这里拉）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         uses: actions/upload-artifact@v4
         with:
@@ -136,7 +138,7 @@ jobs:
             output/video/*/narration.mp3
             output/video/*/fx_*.mp4
             output/video/*/fx_*.json
-          retention-days: 3       # 原 30 → 7 天；私有仓库产物下载流量 / 存储有上限（2026-10-16 实测 503），成片也要留了，再缩到 3 天
+          retention-days: 1       # 原 30 → 7 → 3 天；10-26 起 1 天：私有仓库产物存储免费 500 MB（留 3 天常年超额），本机每小时就拉走了
 
       # 带配音时间轴的分镜表先推回 main（2026-10-20 起）：编辑台竖屏区块和 pull_videos.py 都要线上分镜表已有 audio + 时间轴才认素材包，
       # 不先推就要等合成 + YouTube 跑完（多等 20 多分钟）。只提交这一个文件；失败不阻断——末尾那次提交会把它一起带上。
@@ -218,8 +220,8 @@ jobs:
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
       # 成片 mp4 + 字幕每次都留：作者本机要一份（scripts/pull_videos.py 自动拉、编辑台「下载 mp4」也从这里取），
-      # YouTube 没传上时也能下载后手动传。留 3 天：私有仓库产物下载流量 / 存储有上限（2026-10-16 实测 503），成片每期 100 多 MB。
-      - name: 成片留作 Actions 产物（3 天；mp4 + 字幕）
+      # YouTube 没传上时也能下载后手动传。留 1 天：私有仓库产物存储免费 500 MB，成片每期 100 多 MB（见文件头）。
+      - name: 成片留作 Actions 产物（1 天；mp4 + 字幕）
         if: steps.video.outputs.video_ok == '1'
         uses: actions/upload-artifact@v4
         with:
@@ -227,7 +229,7 @@ jobs:
           path: |
             output/video/*/*.srt
             output/video/*/*.mp4
-          retention-days: 3
+          retention-days: 1
 
       # 播客：把旁白转成 64 kbps mp3 放进 site/audio/，更新订阅源 site/podcast.xml 和这期 digest 的 podcast 字段。
       # 只在成片这一步通过（= 已发布 + 判断已批准）时跑；失败不影响视频和 YouTube。

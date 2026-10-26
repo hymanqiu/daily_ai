@@ -76,8 +76,9 @@ check("合成前后各有一步打印耗时（date +%s）：前一步在 ④ 之
       and "if: always() && steps.video.outcome != 'skipped'" in WF.split("⏱ 合成后")[1][:200] and "T_PRE_VIDEO" in WF)
 check("装依赖 / ①②③ / 划亮各步末尾把时间戳记进 GITHUB_ENV",
       all(f'echo "T_{k}=$(date +%s)" >> "$GITHUB_ENV"' in WF for k in ("JOB", "DEPS", "1", "2", "3", "FX")))
-check("两个产物都只留 3 天，注释写明原因（私有仓库产物流量上限、2026-10-16 实测 503）",
-      WF.count("retention-days: 3") == 2 and "retention-days: 30" not in WF and "retention-days: 7" not in WF and "503" in WF and "2026-10-16" in WF)
+check("两个产物都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
+      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 2 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
+      and "500 MB" in WF and "811 MB" in WF and "503" in WF and "2026-10-16" in WF)
 vid_art = WF.split("name: news-video-${{ steps.shotlist.outputs.date }}")[1].split("- name:")[0]
 check("日播成片产物每次都带 mp4 + .srt（本机自动拉）；这一步在 ⑤ 之后",
       "output/video/*/*.srt" in vid_art and vid_art.count("output/video/*/*.mp4") == 1 and "yt_ok" not in vid_art

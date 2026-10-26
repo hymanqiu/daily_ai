@@ -912,7 +912,7 @@ function renderVertical(vt){
   if (!vt.ready) h.push(`<div class="ref">${esc(vt.reason || '这期还出不了竖屏')}</div>`);
   else {
     h.push(`<div class="row"><button class="btn primary" data-vact="vertical" ${VBUSY || running ? 'disabled' : ''}>${running ? '正在出竖屏…' : (have ? '重新出竖屏' : '出竖屏')}</button>
-      <span class="ref">${vt.pack_local ? '' : '素材包不在本机，会先下载（只留 3 天）。'}第一次要重渲不带字幕的横屏，约 7～14 分钟；之后每条一两分钟。可以关掉这页，出完回来看。</span></div>`);
+      <span class="ref">${vt.pack_local ? '' : '素材包不在本机，会先下载（Actions 里只留 1 天）。'}第一次要重渲不带字幕的横屏，约 7～14 分钟；之后每条一两分钟。可以关掉这页，出完回来看。</span></div>`);
   }
   h.push(`<div id="vertProg">${vertProgress(vt)}</div>`);
   if (vt.reason && vt.ready) h.push(`<div class="box warn" style="margin:8px 0 0">${esc(vt.reason)}</div>`);
