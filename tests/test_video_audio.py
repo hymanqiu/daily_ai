@@ -6,7 +6,7 @@
 串音检查（测音高、拼接）要 numpy：没装就跳过那几条（CI 的测试环境不装第三方库）。
 """
 
-import os, sys, json, copy, tempfile
+import os, sys, json, copy, tempfile, re
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
@@ -174,6 +174,17 @@ if np is not None:
     check("130Hz 测出 ≈130", abs(A.median_pitch(tone(130, 1.0)) - 130) < 4, A.median_pitch(tone(130, 1.0)))
     check("220Hz 测出 ≈220", abs(A.median_pitch(tone(220, 1.0)) - 220) < 6, A.median_pitch(tone(220, 1.0)))
     check("静音 → 0", A.median_pitch(np.zeros(sr, dtype=np.float32)) == 0.0)
+    def harm(hz, sec):     # 带泛音的声音：最高的自相关峰可能落在两倍周期上（低一个八度）
+        t = np.arange(int(sr * sec)) / sr
+        return (0.2 * np.sin(2 * np.pi * hz * t) + 0.15 * np.sin(2 * np.pi * hz * 2 * t) + 0.1 * np.sin(2 * np.pi * hz * 3 * t)).astype(np.float32)
+    check("带泛音的 250Hz 测出 ≈250（不被判成低八度 125Hz）", abs(A.median_pitch(harm(250, 1.0)) - 250) < 8, A.median_pitch(harm(250, 1.0)))
+    fp = A.frame_pitches(np.concatenate([tone(130, 3.0), tone(260, 0.8), tone(130, 3.0)]))
+    base = A.base_pitch(fp)
+    sp = A.switch_spans(fp, base)
+    check("句内女声片段：男声基线 ≈130、找到一段 3.0~3.8 秒附近", abs(base - 130) < 4 and len(sp) == 1 and 2.6 <= sp[0][0] <= 3.1 and 3.7 <= sp[0][1] <= 4.2, (base, sp))
+    check("全是男声 → 没有片段；男声语调上扬到 200Hz 也不算", A.switch_spans(A.frame_pitches(tone(130, 3.0)), 130) == []
+          and A.switch_spans(A.frame_pitches(np.concatenate([tone(130, 2.0), tone(200, 1.0)])), 130) == [])
+    check("高于 380Hz 的（擦音 / 杂音测错）不算女声", A.switch_spans(A.frame_pitches(tone(395, 1.0)), 130) == [])
     gap = np.zeros(int(sr * 0.2), dtype=np.float32)
     pcm = np.concatenate([tone(130, 1.0), gap, tone(220, 1.0), gap, tone(130, 1.0)])
     tl = [{"start": 0.0, "dur": 1.0}, {"start": 1.2, "dur": 1.0}, {"start": 2.4, "dur": 1.0}]
@@ -190,7 +201,7 @@ if np is not None:
     A.shutil.which = lambda x: "/usr/bin/" + x
     A.decode_pcm = lambda path, sr=sr: pcm6
     A.encode_mp3 = lambda data, path, sr=sr: (written.update(pcm=data), open(path, "wb").write(b"x"))
-    A.resynth_one = lambda text, voice, limit, log=print: (asked.append((text, voice)), tone(130, 1.0))[1]
+    A.resynth_one = lambda text, voice, limit, log=print, **kw: (asked.append((text, voice)), tone(130, 1.0))[1]
     try:
         f = os.path.join(TMP, "p.mp3"); open(f, "wb").write(b"orig")
         us = [{"shot": 1 if i < 4 else 2, "kind": "hook" if i < 4 else "chapter", "text": t, "tts": t} for i, t in enumerate("abcdef")]
@@ -199,11 +210,25 @@ if np is not None:
         check("polish：只把 220Hz 那句送去重配，带原音色", fixed == [1] and asked == [("b", "V")], (fixed, asked))
         check("polish：章节句前插停顿、原文件被替换", abs(tl3[4]["start"] - (4.8 + A.GAP_STORY)) < 1e-3 and open(f, "rb").read() == b"x"
               and "pcm" in written and any("重配 1 句" in m for m in logs) and abs(tot3 - len(written["pcm"]) / sr) < 1e-3, tl3)
-        A.resynth_one = lambda text, voice, limit, log=print: None
+        A.resynth_one = lambda text, voice, limit, log=print, **kw: None
         tl4, fixed, _ = A.polish_podcast(us, tl6, f, voice="V", log=logs.append)
         check("polish：重配失败 → 保留原句，停顿照插", fixed == [] and abs(tl4[4]["start"] - (4.8 + A.GAP_STORY)) < 1e-3)
         A.shutil.which = lambda x: None
         check("polish：没有 ffmpeg → 原样返回", A.polish_podcast(us, tl6, f, voice="V", log=logs.append) == (tl6, [], None))
+        # 句内串音（10-26）：一句男声中间夹 0.7 秒女声，整句中位数还是男声 → 也要送去重配，且不换回退引擎
+        mixed = np.concatenate([tone(130, 0.8), tone(260, 0.7), tone(130, 0.8)])
+        pcm_in = np.concatenate([np.concatenate([(mixed if i == 2 else tone(130, 2.3)), gap]) for i in range(6)])
+        tl_in = [{"start": round(i * 2.5, 3), "dur": 2.3} for i in range(6)]
+        A.decode_pcm = lambda path, sr=sr: pcm_in
+        A.shutil.which = lambda x: "/usr/bin/" + x
+        calls = []
+        A.resynth_one = lambda text, voice, limit, log=print, **kw: (calls.append((text, kw.get("fallback"), round(kw.get("base") or 0))), tone(130, 2.3))[1]
+        open(f, "wb").write(b"orig"); logs = []
+        tl5, fixed, _ = A.polish_podcast(us, tl_in, f, voice="V", log=logs.append)
+        check("polish：句内夹一小段女声（整句中位数正常）也送去重配，只用播客大模型（不换引擎）",
+              fixed == [2] and calls and calls[0][0] == "c" and calls[0][1] is False and 125 <= calls[0][2] <= 135, (fixed, calls, logs))
+        check("polish：日志写明句内女声的时间和音高", any("句内女声" in m and re.search(r"2[56]\dHz", m) for m in logs), logs)
+        A.decode_pcm = lambda path, sr=sr: pcm6
         padded = np.concatenate([np.zeros(sr), tone(130, 0.5), np.zeros(sr)]).astype(np.float32)
         check("重配的句子裁掉首尾静音，各留 0.05 秒", abs(len(A.trim_silence(padded)) / sr - 0.6) < 0.01, len(A.trim_silence(padded)) / sr)
         check("全静音不裁", len(A.trim_silence(np.zeros(100, dtype=np.float32))) == 100)

@@ -32,7 +32,7 @@ SL = {
               "youtube": {"url": "https://youtu.be/abc"}},
     "shots": [{"id": 1, "kind": "hook", "image_kind": "card"}, {"id": 2, "kind": "screenshot", "story": "s1", "image_kind": "page"}],
 }
-OK = dict(probe=lambda p: 100.0, volume=lambda p: -20.0, silences=lambda p, t=None: [], exists=lambda p: True)
+OK = dict(probe=lambda p: 100.0, volume=lambda p: -20.0, silences=lambda p, t=None: [], exists=lambda p: True, voice_scan=lambda p: [])
 
 e, w = C.tech_checks(SL, **OK)
 check("正常一期：没有错误也没有警告", e == [] and w == [], (e, w))
@@ -48,6 +48,9 @@ s = copy.deepcopy(SL); s["audio"].update(voice_unfixed=[4], voice_fixed=[1, 2, 3
 w = C.tech_checks(s, **OK)[1]
 check("串音没修好 / 重配太多 / 后处理失败都提醒", sum(("第 4 句" in x) or ("4 句串音" in x) or ("后处理" in x) for x in w) == 3, w)
 
+w = C.tech_checks(SL, **dict(OK, voice_scan=lambda p: [(98.0, 99.4, 282), (125.0, 126.0, 304)]))[1]
+check("成品配音里还剩女声片段 → 警告并列出时间（10-26 的 OpenAI）", any("2 处像女声" in x and "98s" in x and "125s" in x for x in w), w)
+check("扫不了（缺 numpy / ffmpeg）→ 不报", not any("像女声" in x for x in C.tech_checks(SL, **dict(OK, voice_scan=lambda p: None))[1]))
 check("几乎无声 → 错误（拦上传）", any("没有声音" in x for x in C.tech_checks(SL, **dict(OK, volume=lambda p: -70.0))[0]))
 check("长静音 → 警告", any("长静音" in x and "1:05" in x for x in C.tech_checks(SL, **dict(OK, silences=lambda p, t=None: [(65.0, 6.0)]))[1]))
 check("成片和配音差 >5 秒 → 错误", any("对不上" in x for x in C.tech_checks(SL, **dict(OK, probe=lambda p: 120.0))[0]))

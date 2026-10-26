@@ -84,7 +84,17 @@ def long_silences(path, total=None):
     return out
 
 
-def tech_checks(sl, probe=None, volume=mean_volume, silences=long_silences, exists=os.path.exists):
+def final_voice_spans(path):
+    """成品配音里还剩的女声片段（重配之后再扫一遍整条，见 build_video_audio.switch_spans）。缺 numpy / ffmpeg → None。"""
+    try:
+        import build_video_audio as A
+        frames = A.frame_pitches(A.decode_pcm(path))
+        return A.switch_spans(frames, A.base_pitch(frames))
+    except Exception:  # noqa: BLE001  检查不了就不报
+        return None
+
+
+def tech_checks(sl, probe=None, volume=mean_volume, silences=long_silences, exists=os.path.exists, voice_scan=final_voice_spans):
     """(errors, warnings)：都是给人看的中文句子。probe / volume / silences / exists 只给测试注入。"""
     if probe is None:
         import build_news_video as V
@@ -108,6 +118,10 @@ def tech_checks(sl, probe=None, volume=mean_volume, silences=long_silences, exis
             warns.append(f"配音后处理跳过了（{audio['polish_skipped']}），串音没检查")
         if audio.get("voice_unfixed"):
             warns.append(f"第 {', '.join(map(str, audio['voice_unfixed']))} 句串了音色（像换了个人），重配也没成功，听一下")
+        # 重配之后成品里还剩的女声（豆包念英文词时常串成女声，10-26 的「OpenAI」）
+        left = voice_scan(a_path) if voice_scan else None
+        if left:
+            warns.append(f"配音里还有 {len(left)} 处像女声（" + "、".join(f"{a:.0f}s" for a, _, _ in left[:6]) + "），听一下")
         if len(audio.get("voice_fixed") or []) > VOICE_FIXED_MAX:
             warns.append(f"有 {len(audio['voice_fixed'])} 句串音后重配过（第 {', '.join(map(str, audio['voice_fixed']))} 句），听一下接缝")
         dur = float(audio.get("duration_sec") or 0)

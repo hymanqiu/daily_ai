@@ -52,6 +52,13 @@ VOICE_GUARD = (os.environ.get("VIDEO_VOICE_GUARD") or "1") != "0"
 # 男声旁白实测 100~160Hz（10-18 全片中位 130），串进来的女声 200~250Hz；两条都超才算，免得把一句激动的男声误判
 PITCH_MAX_HZ = float(os.environ.get("VIDEO_PITCH_MAX_HZ") or 180)
 PITCH_RATIO = 1.3
+# 句内串音（2026-10-26）：豆包播客大模型常常只在念英文词（OpenAI、MacBook Pro…）那零点几秒变成女声，整句中位数被男声拉住看不出来。
+# 所以再按 0.6 秒小窗扫：窗内有声帧的中位数超过 max(SWITCH_MIN_HZ, 全片男声基线 × SWITCH_RATIO) 就算这句串了。
+# 10-26 实测：男声基线约 140Hz，串成女声的窗在 255~300Hz；男声念英文时语调上扬最多 ~220Hz，不算。
+SWITCH_MIN_HZ = float(os.environ.get("VIDEO_SWITCH_MIN_HZ") or 220)
+SWITCH_RATIO = 1.6
+SWITCH_MAX_HZ = 380                                             # 高于它多半是擦音 / 杂音测错，不算女声
+SWITCH_WIN, SWITCH_STEP, SWITCH_MIN_FRAMES = 0.6, 0.2, 15       # 秒、秒、窗内至少几个有声帧（10ms 一帧）
 PCM_SR = 24000                                                  # 播客大模型出 24kHz，拼接就按这个采样率
 VOICE_RETRIES = 2                                               # 串音的句子单独重配几次，仍不对就换回退引擎
 MAX_CUE_CHARS = 22                                              # 单条字幕的可见字数上限（按句内字数比例再切）
@@ -258,24 +265,77 @@ def encode_mp3(pcm, path, sr=PCM_SR):
                     "-c:a", "libmp3lame", "-b:a", CLEAN_BITRATE, path], input=raw, capture_output=True, check=True, timeout=600)
 
 
-def median_pitch(x, sr=PCM_SR):
-    """一段语音的基频中位数（Hz）：40ms 帧、自相关找 70~400Hz 的峰，只数有声帧。有声帧太少 → 0。"""
+def frame_pitches(x, sr=PCM_SR, hop=0.01):
+    """逐帧基频（Hz，没声音 / 不成周期的帧记 0）：40ms 帧、10ms 步长、自相关找 70~400Hz。
+    取「第一个够高的峰」（≥ 最高峰的 0.85）而不是最高峰：女声 250Hz 的周期翻一倍正好落在男声范围，
+    取最高峰会把女声判成低一个八度的男声（10-26 的串音就是这样漏掉的）。"""
     import numpy as np
-    fr, hop = int(0.04 * sr), int(0.03 * sr)
+    fr, step = int(0.04 * sr), max(1, int(hop * sr))
     lo, hi = int(sr / 400), int(sr / 70)
     n = 1 << (2 * fr - 1).bit_length()
-    vals = []
-    for i in range(0, len(x) - fr, hop):
+    out = []
+    for i in range(0, max(0, len(x) - fr), step):
         w = x[i:i + fr]
         if float(np.sqrt(np.mean(w * w))) < 0.02:
+            out.append(0.0)
             continue
         w = w - w.mean()
         f = np.fft.rfft(w, n)
         ac = np.fft.irfft(f * np.conj(f), n)[:fr]
-        k = lo + int(np.argmax(ac[lo:hi]))
-        if ac[0] > 0 and ac[k] > 0.45 * ac[0]:
-            vals.append(sr / k)
-    return float(np.median(vals)) if len(vals) >= 5 else 0.0
+        if ac[0] <= 0:
+            out.append(0.0)
+            continue
+        r = ac[lo:hi] / ac[0]
+        top = float(r.max())
+        if top < 0.45:
+            out.append(0.0)
+            continue
+        k = next((k for k in range(1, len(r) - 1) if r[k] >= 0.85 * top and r[k] >= r[k - 1] and r[k] >= r[k + 1]), int(r.argmax()))
+        out.append(sr / (lo + k))
+    return np.array(out, dtype=np.float32)
+
+
+def median_pitch(x, sr=PCM_SR):
+    """一段语音的基频中位数（Hz）；有声帧太少（<5）→ 0。"""
+    import numpy as np
+    p = frame_pitches(x, sr, hop=0.03)
+    v = p[p > 0]
+    return float(np.median(v)) if len(v) >= 5 else 0.0
+
+
+def switch_limit(base):
+    return max(SWITCH_MIN_HZ, base * SWITCH_RATIO)
+
+
+def switch_spans(pitches, base, hop=0.01, offset=0.0):
+    """句内串成女声的片段：0.6 秒窗、0.2 秒步长，窗内有声帧中位数在 (上限, SWITCH_MAX_HZ] 之间就算；相邻的并成一段。
+    → [(开始秒, 结束秒, 中位数 Hz)]（加上 offset，方便换算成整条音频里的时间）。"""
+    import numpy as np
+    if not base:
+        return []
+    lim, win, step = switch_limit(base), int(round(SWITCH_WIN / hop)), int(round(SWITCH_STEP / hop))
+    hits = []
+    for a in range(0, max(1, len(pitches) - win + 1), step):
+        w = pitches[a:a + win]
+        v = w[w > 0]
+        if len(v) >= SWITCH_MIN_FRAMES:
+            med = float(np.median(v))
+            if lim < med <= SWITCH_MAX_HZ:
+                hits.append((a * hop, (a + win) * hop, med))
+    spans = []
+    for a, b, med in hits:
+        if spans and a <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], b, max(spans[-1][2], med))
+        else:
+            spans.append((a, b, med))
+    return [(round(a + offset, 2), round(b + offset, 2), round(m)) for a, b, m in spans]
+
+
+def base_pitch(pitches):
+    """全片男声基线：所有有声帧的中位数（串音只占一小部分，拉不动它）。"""
+    import numpy as np
+    v = pitches[pitches > 0]
+    return float(np.median(v)) if len(v) >= 50 else 0.0
 
 
 def pitch_limit(pitches):
@@ -313,21 +373,36 @@ def splice(pcm, timeline, replace=None, gaps=None, sr=PCM_SR):
     return np.concatenate(parts), tl
 
 
-def resynth_one(text, voice, limit, log=print):
-    """单独重配一句串了音色的：先用播客大模型再试几次（音高要回到上限以内），不行换回退引擎。失败返回 None。"""
+def span_seconds(spans):
+    return sum(b - a for a, b, _ in spans)
+
+
+def resynth_one(text, voice, limit, log=print, base=0.0, fallback=True):
+    """单独重配一句串了音色的：用播客大模型再试 VOICE_RETRIES 次，整句音高回到上限以内、句内也没有女声片段就用它。
+    都不行时：fallback=True（整句都串了）换回退引擎念这一句；fallback=False（只有句内一小段串音）
+    不换引擎（换了整句音色都变，比一闪而过的女声更显眼），从几次重配里挑女声最少、且比原句少的那次。失败返回 None。"""
     tmpdir = tempfile.mkdtemp(prefix="video_fix_")
+    best = None
     try:
         clip = os.path.join(tmpdir, "one.mp3")
-        for _ in range(VOICE_RETRIES):
+        for _ in range(VOICE_RETRIES + (0 if fallback else 1)):
             try:
                 tts.synthesize_podcast("", clip, voice=voice, rounds=[text])
                 pcm = trim_silence(decode_pcm(clip))
                 p = median_pitch(pcm)
-                if 0 < p <= limit:
+                spans = switch_spans(frame_pitches(pcm), base) if base else []
+                if 0 < p <= limit and not spans:
                     return pcm
-                log(f"    重配还是 {p:.0f}Hz，再试")
+                if 0 < p <= limit and (best is None or span_seconds(spans) < best[0]):
+                    best = (span_seconds(spans), pcm)
+                log(f"    重配还是不对（整句 {p:.0f}Hz" + (f"、句内 {len(spans)} 处女声" if spans else "") + "），再试")
             except Exception as e:
                 log(f"    播客大模型重配失败（{str(e)[:80]}）")
+        if not fallback:
+            if best is not None:
+                log(f"    取女声最少的一次（还剩 {best[0]:.1f} 秒）")
+                return best[1]
+            return None
         fb = (os.environ.get("PODCAST_FALLBACK_PROVIDER") or "doubao").lower()
         try:
             tts.synthesize(text, clip, provider=fb)
@@ -363,9 +438,25 @@ def polish_podcast(units, timeline, path, voice=None, log=print, info=None):
         sr = PCM_SR
         pitches = [median_pitch(pcm[int(t["start"] * sr):int((t["start"] + t["dur"]) * sr)]) for t in timeline]
         bad, limit = voice_outliers(pitches)
-        for i in bad:
-            log(f"  串音：第 {i + 1} 句 {pitches[i]:.0f}Hz（上限 {limit:.0f}Hz）→ 单独重配：{units[i]['text'][:30]}")
-            clip = resynth_one(units[i]["tts"], voice, limit, log=log)
+        why = {i: f"整句 {pitches[i]:.0f}Hz（上限 {limit:.0f}Hz）" for i in bad}
+        inner = {}                       # 只有句内一小段串音的句子 → 原句的女声秒数（重配要比它少才换）
+        # 句内串音：整条算一次逐帧音高和男声基线，再按句切开扫小窗
+        frames = frame_pitches(pcm)
+        base = base_pitch(frames)
+        for i, t in enumerate(timeline):
+            if i in why:
+                continue
+            sp = switch_spans(frames[int(t["start"] / 0.01):int((t["start"] + t["dur"]) / 0.01)], base, offset=t["start"])
+            if sp:
+                why[i] = "句内女声 " + "、".join(f"{a:.1f}s {m}Hz" for a, _, m in sp) + f"（基线 {base:.0f}Hz）"
+                inner[i] = span_seconds(sp)
+        limit = limit or max(PITCH_MAX_HZ, base * PITCH_RATIO)
+        for i in sorted(why):
+            log(f"  串音：第 {i + 1} 句 {why[i]} → 单独重配：{units[i]['text'][:30]}")
+            clip = resynth_one(units[i]["tts"], voice, limit, log=log, base=base, fallback=i not in inner)
+            if clip is not None and i in inner and span_seconds(switch_spans(frame_pitches(clip), base)) >= inner[i]:
+                log("    重配没比原句好，保留原句")
+                clip = None
             if clip is not None:
                 replace[i] = clip
             else:
