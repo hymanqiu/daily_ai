@@ -293,7 +293,7 @@ def _fail(e, what="YouTube 上传失败"):
     print(f"警告：{what}（{msg}），不影响已发布的日报。", file=sys.stderr)
     low = msg.lower()
     if "invalid_grant" in low or "expired" in low or "revoked" in low:
-        print("  多半是 refresh token 过期 / 被撤销（Google OAuth 应用处于「测试」状态时 7 天失效）：本机重新跑 "
+        print("  多半是 refresh token 被撤销 / 失效（改过 Google 密码、撤销过授权、或应用被改回「测试」状态）：本机重新跑 "
               "`python scripts/publish_youtube.py --auth` 拿新 token，更新 Secret YOUTUBE_REFRESH_TOKEN 后重跑这一期。", file=sys.stderr)
     _gh_output(yt_ok="0")
 

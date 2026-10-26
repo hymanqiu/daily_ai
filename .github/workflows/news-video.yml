@@ -295,7 +295,7 @@ jobs:
       - name: 日播成片已出但 YouTube 上传失败 → 让运行失败（触发告警邮件）
         if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
         run: |
-          echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 过期（Google OAuth 应用处于测试状态时 7 天失效）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 3 天），可下载后手动传。"
+          echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 被撤销 / 失效（改过 Google 密码、撤销过授权、或应用被改回测试状态）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 3 天），可下载后手动传。"
           exit 1
 
       - name: 失败告警（视频这条线挂了也别静默）

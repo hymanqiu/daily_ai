@@ -167,8 +167,8 @@ sys.modules.setdefault("resend", types.ModuleType("resend"))
 import notify_failure as NF
 subj, body = NF.message("video", "data/digest_2026-10-07.json", "https://example.com/run")
 check("主题 / 正文指向这一期与重跑入口", "2026-10-07" in subj and "新闻视频" in subj and "Run workflow" in body and "https://example.com/run" in body)
-check("正文列出「成片已出但 YouTube 上传失败」这一常见原因（refresh token 7 天失效、重新授权、产物里留着 mp4）",
-      "refresh token" in body and "7 天" in body and "--auth" in body and "部署指南" in body and "手动传" in body)
+check("正文列出「成片已出但 YouTube 上传失败」这一常见原因（refresh token 被撤销 / 失效、重新授权、产物里留着 mp4）",
+      "refresh token" in body and "撤销" in body and "--auth" in body and "部署指南" in body and "手动传" in body)
 
 print("8. publish_youtube：三种结局写 GITHUB_OUTPUT yt_ok=1|skipped|0；失败把异常前 300 字打到 stderr")
 tmp8 = tempfile.mkdtemp(prefix="daily_ai_yt_")
@@ -209,7 +209,7 @@ got, err = run_yt(creds=False)
 check("没配凭证 → yt_ok=skipped（不算失败）、stderr 给 --auth 指引", "yt_ok=skipped" in got and "yt_ok=0" not in got and "--auth" in err)
 got, err = run_yt(upload=boom, creds=True)
 check("上传抛异常 → yt_ok=0、异常前 300 字进 stderr（截断）", "yt_ok=0" in got and "invalid_grant" in err and "x" * 200 in err and "x" * 400 not in err)
-check("invalid_grant → 提示 refresh token 过期（7 天）与重新授权命令", "refresh token" in err and "7 天" in err and "--auth" in err)
+check("invalid_grant → 提示 refresh token 被撤销 / 失效与重新授权命令", "refresh token" in err and "撤销" in err and "--auth" in err)
 got, err = run_yt(upload=lambda *a, **k: None, creds=True)
 check("上传没返回 id → 也算失败 yt_ok=0", "yt_ok=0" in got and "没有返回视频 id" in err)
 got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True)

@@ -77,7 +77,7 @@ def video_message(target, run_url):
       <p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#33302b;margin:0 0 20px;">
         日报本身已经发布、读者已收到，只是日播这条线（分镜 / 抓画面 / 配音 / 合成 / 上传 YouTube / 竖屏 Shorts）有一步失败了。
         常见原因：抓画面 / 配音 / 合成失败；视频质检发现严重问题拦下了上传（另有一封质检邮件写明原因）；
-        <b>成片已出、只是 YouTube 或 Shorts 没传上</b>，多半是 refresh token 过期（Google OAuth 应用处于「测试」状态时 7 天失效）或当天配额用完：
+        <b>成片已出、只是 YouTube 或 Shorts 没传上</b>，多半是 refresh token 被撤销 / 失效（改过 Google 密码、撤销过授权、或应用被改回「测试」状态）或当天配额用完：
         本机重新跑 <code>python scripts/publish_youtube.py --auth</code> 拿 token、更新 Secret YOUTUBE_REFRESH_TOKEN（见 部署指南 §5）；
         播客那一侧不受影响，成片 mp4 在这次运行的产物里留 3 天，也可以下载后手动传。
         看日志定位后，到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑即可（已传过的 Shorts 会跳过）。
