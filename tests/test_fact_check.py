@@ -132,7 +132,7 @@ DG = {"headline": "Cerebras 三万亿参数模型上线，英伟达股价大跌"
                   "items": [{"title": ITEM["title"], "summary": ITEM["summary"]}]}],
       "watchlist": ["看点一", "英伟达下周财报"], "keywords": [{"term": "晶圆级", "desc": "整片晶圆做一颗芯片"}]}
 refs = [r for r, _, _ in FC.digest_refs(DG)]
-check("编号覆盖头条、副标题、速读、导语、解读、关注清单、关键词", refs == ["H", "SH", "D1", "D2", "L1.1", "A1.1", "A1.2", "W1", "W2", "K1"], refs)
+check("编号覆盖头条、副标题、速读、导语、解读、关注清单；关键词释义不核", refs == ["H", "SH", "D1", "D2", "L1.1", "A1.1", "A1.2", "W1", "W2"], refs)
 def drule(r, s):
     if r in ("H", "D2", "W2"): return verdict(r, "unsupported", problem="条目里没有英伟达")
     if r == "A1.2": return verdict(r, "advice", problem="投资建议")

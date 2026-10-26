@@ -7,8 +7,9 @@
 再核对头条 / 速读 / 解读。不改任何期次、不提交、不发邮件；结果写成 Markdown + JSON 报告。
 
 和线上的差别（看报告时心里有数）：
-  · 当时喂给写作的素材（简报原文、推文全文）没有存档，这里只能用重新抓到的页面当依据——
-    简报聚合页抓到的是今天的样子，推文只拿得到 oEmbed 的短文本，所以「依据里没有」会比线上多报；
+  · 当时喂给写作的素材（简报原文、推文全文、发推人）没有存档，这里只能用重新抓到的页面当依据——
+    原文和线上一样抓（推文顺着里面的链接抓文章），但简报聚合页抓到的是今天的样子、推文只有 oEmbed 的短文本，
+    所以「依据里没有」会比线上多报；
   · 网页可能改过或下线了：抓不到任何正文的条目标成「跳过」，不算进统计；
   · 所以报告只用来估计误报率、看判定方向对不对，不当成准确率。
 
@@ -47,20 +48,20 @@ def digests(date_from, date_to, data_dir=DATA):
 
 
 def sources_for(item, fetch):
-    """→ (候选 dict, 素材替身)。主链接走 fetch（文章正文）；其余链接的页面正文拼成「素材片段」的替身。"""
+    """→ (候选 dict, 素材替身)。原文和线上一样走 pipeline_v2.enrich_one（推文顺着里面的链接抓文章、聚合页不算原文）；
+    所有链接抓到的页面正文（含推文本身、聚合页）拼成「素材片段」的替身。"""
+    import pipeline_v2 as P
     urls = [item.get("url")] + [e.get("url") for e in (item.get("extra_urls") or []) if isinstance(e, dict)]
     urls = [u for u in urls if u]
-    texts, primary = [], {}
-    for u in urls[:4]:
-        rec = fetch(u)
-        t = (rec.get("text") or "").strip()
-        if not t:
-            continue
-        if not primary and rec.get("kind") == "article":
-            primary = {"primary_text": t[:6000], "primary_final_url": rec.get("final_url") or u}
-        else:
-            texts.append(f"（{u}）\n{t[:4000]}")
-    return {"id": item["_id"], **primary}, "\n\n".join(texts)
+    seen = {}
+    def fetch_once(u):
+        if u not in seen:
+            seen[u] = fetch(u)
+        return seen[u]
+    cand = P.enrich_one({"id": item["_id"], "primary_url": urls[0] if urls else "", "source_urls": urls}, fetch_once)
+    texts = [f"（{u}）\n{(r.get('text') or '').strip()[:4000]}" for u, r in seen.items()
+             if (r.get("text") or "").strip() and (r.get("final_url") or u) != cand.get("primary_final_url")]
+    return cand, "\n\n".join(texts)
 
 
 def backtest(ds, llm, fetch=None, do_digest=True, workers=4, log=print):
@@ -78,7 +79,8 @@ def backtest(ds, llm, fetch=None, do_digest=True, workers=4, log=print):
             except Exception as e:  # noqa: BLE001
                 return {"title": it["title"], "url": it.get("url"), "action": "error", "error": str(e)[:200], "problems": []}
             v = res["verdicts"]
-            return {"title": it["title"], "url": it.get("url"), "basis": res["basis"], "action": "flagged" if res["problems"] else "ok",
+            return {"title": it["title"], "url": it.get("url"), "basis": res["basis"], "primary_kind": cand.get("primary_kind", "none"),
+                    "action": "flagged" if res["problems"] else "ok",
                     "sentences": len(v), "ok_without_evidence": sum(1 for x in v.values() if x["verdict"] == "ok" and not x["evidence_ok"]),
                     "problems": [{k: p[k] for k in ("ref", "verdict", "sentence", "problem", "fix", "evidence")} for p in res["problems"]]}
         with ThreadPoolExecutor(max_workers=workers) as ex:
@@ -105,6 +107,10 @@ def summary(report):
             "flagged_items": sum(1 for r in checked if r["problems"]), "sentences": sum(r.get("sentences", 0) for r in checked),
             "problem_sentences": len(probs), "by_verdict": by, "title_problems": sum(1 for p in probs if p["ref"] == "T"),
             "basis_material": sum(1 for r in checked if r.get("basis") == "material"),
+            # 推文的 oEmbed 只有前 ~280 字，当时写作用的推文全文 / 简报转述没存档 → 推文类条目的「依据里没有」大多是回测假象，分开数
+            "by_kind": {k: {"checked": sum(1 for r in checked if r.get("primary_kind") == k),
+                            "flagged": sum(1 for r in checked if r.get("primary_kind") == k and r["problems"])}
+                        for k in sorted({r.get("primary_kind", "none") for r in checked})},
             "digest_problems": sum(len((d.get("digest") or {}).get("problems") or []) for d in report)}
 
 
@@ -118,6 +124,9 @@ def to_markdown(report, s, model):
          f"- 有问题的条目 {s['flagged_items']} / {s['checked']}；有问题的句子 {s['problem_sentences']} / {s['sentences']}；其中标题 {s['title_problems']} 处",
          "- 按判定：" + ("、".join(f"{VERDICT_ZH.get(k, k)} {v}" for k, v in sorted(s["by_verdict"].items(), key=lambda x: -x[1])) or "无"),
          f"- 没抓到文章正文、只能靠其他页面的条目：{s['basis_material']} 条",
+         "- 按原文类型（有问题 / 核对）：" + "、".join(f"{ {'article': '文章', 'tweet': '推文', 'none': '没有原文'}.get(k, k)} {v['flagged']}/{v['checked']}"
+                                            for k, v in s.get("by_kind", {}).items())
+         + "。**推文类的问题大多是回测假象**：oEmbed 只给前 ~280 字，当时的推文全文和简报转述没存档；文章类的才有参考价值",
          f"- 头条 / 速读 / 解读：{s['digest_problems']} 处", ""]
     for d in report:
         bad = [r for r in d["items"] if r["problems"] or r["action"] in ("error", "skipped")]
@@ -127,7 +136,8 @@ def to_markdown(report, s, model):
         L += [f"## {d['date']} · {d.get('headline') or ''}", ""]
         for r in bad:
             tag = {"skipped": "（跳过：抓不到正文）", "error": f"（出错：{r.get('error', '')}）"}.get(r["action"], "")
-            L.append(f"### {r['title']} {tag}")
+            kind = {"tweet": "（原文是推文，依据不全）", "none": "（没有原文）"}.get(r.get("primary_kind"), "")
+            L.append(f"### {r['title']} {tag}{kind}")
             if r.get("url"):
                 L.append(f"<{r['url']}>")
             for p in r["problems"]:

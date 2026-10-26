@@ -7,7 +7,8 @@
 
   逐条（prompts/fact-check.md）：依据 = 抓到的原文 + 素材片段；标题 T、正文 S1..Sn 每句一个判定
       ok / unsupported / contradicted / opinion_as_fact / advice
-  汇编后（prompts/fact-check-digest.md）：依据 = 当天全部条目；核对头条、副标题、速读、专题导语与解读、关注清单、关键词
+  汇编后（prompts/fact-check-digest.md）：依据 = 当天全部条目；核对头条、副标题、速读、专题导语与解读、关注清单
+      （关键词释义是通用知识，不核）
 
 防止核对的模型自己编（和「链接必须出现在素材里」同一个思路）：
   · 判 ok / contradicted 必须附原文片段 evidence，代码逐字（忽略空白和大小写）去依据里找；
@@ -252,10 +253,10 @@ def run_items(items, cands, snippet_for, llm, run_mode, rewrite=None, workers=4,
 
 
 # ─────────────────────────────────────────────────────────
-# 汇编后：头条 / 副标题 / 速读 / 专题导语与解读 / 关注清单 / 关键词
+# 汇编后：头条 / 副标题 / 速读 / 专题导语与解读 / 关注清单
 # ─────────────────────────────────────────────────────────
 def digest_refs(d):
-    """→ [(ref, 句子, 定位)]。定位用来删句：("headline",) / ("tldr", i) / ("lead", t, i) / ("analysis", t, i) / ("watch", i) / ("kw", i)"""
+    """→ [(ref, 句子, 定位)]。定位用来删句：("headline",) / ("tldr", i) / ("lead", t, i) / ("analysis", t, i) / ("watch", i)"""
     refs = [("H", d.get("headline", ""), ("headline",))]
     if d.get("subhead"):
         refs.append(("SH", d["subhead"], ("subhead",)))
@@ -264,7 +265,7 @@ def digest_refs(d):
         refs += [(f"L{t + 1}.{i + 1}", s, ("lead", t, i)) for i, s in enumerate(split_sentences(th.get("lead", "")))]
         refs += [(f"A{t + 1}.{i + 1}", s, ("analysis", t, i)) for i, s in enumerate(split_sentences(th.get("analysis", "")))]
     refs += [(f"W{i + 1}", w, ("watch", i)) for i, w in enumerate(d.get("watchlist", []))]
-    refs += [(f"K{i + 1}", f"{k.get('term', '')}：{k.get('desc', '')}", ("kw", i)) for i, k in enumerate(d.get("keywords", []))]
+    # 关键词释义（「KV 缓存：推理时保存……」）本来就是通用知识、不是当天新闻，拿条目去核必然报「没依据」，所以不核
     return refs
 
 
@@ -303,8 +304,6 @@ def trim_digest(d, problems):
                 th[field] = drop_sent(th.get(field, ""), idx)
     wi = {w[1] for w in where if w[0] == "watch"}
     d["watchlist"] = [x for i, x in enumerate(d.get("watchlist", [])) if i not in wi]
-    ki = {w[1] for w in where if w[0] == "kw"}
-    d["keywords"] = [x for i, x in enumerate(d.get("keywords", [])) if i not in ki]
     return d
 
 
