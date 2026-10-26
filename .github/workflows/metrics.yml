@@ -1,0 +1,61 @@
+name: 监控数据（每天汇总 → metrics 分支 → 编辑台「数据」页）
+
+# scripts/collect_metrics.py：用量（data/usage/）、信息源、工作流成功率、内容质量、Buttondown 订阅、仓库与 Actions 产物容量，
+# 算出告警；有新告警才发邮件。数据推到单独的 metrics 分支（不进 main、不触发部署），本地编辑台 /metrics 页读它。
+on:
+  schedule:
+    - cron: "30 21 * * *"     # UTC 21:30（荷兰 22:30 / 23:30）：当天的出刊和日播都跑完了
+  workflow_dispatch:
+
+permissions:
+  contents: write     # 推 metrics 分支、提交用量记录
+  actions: read       # 读工作流运行记录和产物
+
+concurrency:
+  group: metrics
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install --quiet resend
+
+      - name: 检出 metrics 分支（没有就新建）
+        run: bash scripts/metrics_branch.sh prepare "$RUNNER_TEMP/metrics-branch"
+
+      - name: 汇总
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DAILY_AI_TZ: Europe/Amsterdam
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: python scripts/collect_metrics.py --out "$RUNNER_TEMP/metrics-branch/metrics" --email
+
+      - name: 推到 metrics 分支
+        run: bash scripts/metrics_branch.sh publish "$RUNNER_TEMP/metrics-branch"
+
+      - name: 失败告警
+        if: failure()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: python scripts/notify_failure.py || true
+
+      # 用量记账（scripts/usage_log.py）：告警邮件也算一笔
+      - name: 提交用量记录（token / 配音 / 邮件；非阻断）
+        if: always()
+        continue-on-error: true
+        run: bash scripts/commit_usage.sh

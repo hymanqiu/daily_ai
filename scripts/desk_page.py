@@ -195,6 +195,7 @@ DESK_HTML = r"""<!doctype html>
   <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
   <label class="chk" id="videoOpt" hidden title="发布成功后另起工作流出日播：旁白 mp3 进播客订阅源，合成的视频传 YouTube（隐私取仓库变量 YOUTUBE_PRIVACY）。不勾就只发文字日报"><input type="checkbox" id="chkVideo" checked> 同时出日播</label>
   <button class="btn primary" id="btnPublish" onclick="push(true)" hidden>发布这期</button>
+  <a class="btn" href="/metrics">数据</a>
   <a class="btn" href="/sources">订阅频道</a>
   <button class="btn" onclick="logout()">退出登录</button>
 </header>

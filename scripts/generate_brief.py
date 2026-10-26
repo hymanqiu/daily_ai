@@ -742,6 +742,13 @@ def main():
         except Exception as e:  # 增值步骤，失败不影响出刊
             print(f"  my_take 起草失败，本期无草稿（不影响出刊）：{e}", file=sys.stderr)
 
+    # 信息源统计（监控面板用）：每个源今天来了几条、被日报用上几条。放在所有模型调用之后，不进任何 prompt
+    try:
+        import source_stats
+        digest["source_stats"] = source_stats.compute(src1, src2, src3, digest)
+    except Exception as e:  # noqa: BLE001  统计不该拖垮出刊
+        print(f"  信息源统计没算出来（不影响出刊）：{e}", file=sys.stderr)
+
     os.makedirs(DATA, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(digest, f, ensure_ascii=False, indent=2)

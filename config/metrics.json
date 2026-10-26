@@ -1,0 +1,21 @@
+{
+  "_comment": "监控面板（scripts/collect_metrics.py + 编辑台 /metrics）的设置。单价填了才算花费，留 null 只显示用量。",
+  "budget_usd_month": 400,
+  "llm_prices_usd_per_million_tokens": {
+    "_comment": "按模型填：input / cached_input / output，每百万 token 多少美元。去 OpenAI 后台的价格页抄。",
+    "gpt-6.1-sol": {"input": null, "cached_input": null, "output": null}
+  },
+  "tts_prices_usd_per_10k_chars": {
+    "_comment": "配音每一万字多少美元（火山引擎账单里折算）。",
+    "doubao_podcast": null
+  },
+  "workflows": ["daily-ai.yml", "review.yml", "news-video.yml", "weekly.yml", "tests.yml", "metrics.yml"],
+  "thresholds": {
+    "source_stale_days": 7,
+    "workflow_success_min_7d": 0.8,
+    "repo_size_mb": 1500,
+    "artifacts_mb": 400,
+    "token_spike_ratio": 3,
+    "budget_alert_ratio": 0.8
+  }
+}

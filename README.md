@@ -101,6 +101,9 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/send_buttondown.py` | **发给订阅者**：把已发布的一期交给 Buttondown 群发（`check` 只检查 / `list` 按状态列订阅者 / `draft` 建草稿 / `send` 群发）；草稿期次不发。正文复用 `send_email` 的渲染，Buttondown 负责信纸与退订链接 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」读者邮件；草稿期次拒发（`ALLOW_DRAFT_EMAIL=1` 放行） |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
+| `scripts/collect_metrics.py` · `scripts/metrics_branch.sh` · `.github/workflows/metrics.yml` · `config/metrics.json` | **监控面板（一期）**：每天汇总用量（tokens / 配音 / 发信，填了单价就估花费）、信息源（来了多少、用上多少、几天没更新）、工作流成功率、内容质量、Buttondown 订阅、仓库与 Actions 产物容量，算告警（新告警才发邮件）；数据推到单独的 `metrics` 分支（不部署）。见部署指南「监控面板」 |
+| `scripts/source_stats.py` | 每期按源统计：解析喂给模型的素材，记下每个源来了几条、被日报用上几条 → `digest["source_stats"]` |
+| `scripts/desk_metrics.py` | 编辑台「数据」页（`/metrics`）：读 `origin/metrics` 上的快照画出来，只读 |
 | `scripts/usage_log.py` · `scripts/commit_usage.sh` | **用量记账**：每次调模型（tokens）、配音（字数 / 秒）、发邮件各记一行到 `data/usage/<日期>/<运行标识>.jsonl`；各工作流最后一步 `if: always()` 补提交。Actions 里默认记，本机设 `DAILY_AI_USAGE=1` 才记。给监控面板用 |
 | `assets/neuronx_banner.png` / `neuronx_icon.png` | **NeuronX 品牌资源**（黑白极简横幅 + icon）。icon 缩成 `neuronx_icon_180/512.png` 当站点 favicon |
 | `assets/neuron_accent.png` | 从横幅裁出的神经元配图，黑白封面右侧点缀（黑底无缝融合）|

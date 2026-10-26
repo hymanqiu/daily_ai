@@ -93,12 +93,12 @@ for path, needle in [("scripts/generate_brief.py", "usage_log.llm("), ("scripts/
                      ("scripts/desk_translate.py", "usage_log.llm("), ("scripts/tts.py", 'usage_log.tts(provider'),
                      ("scripts/tts.py", 'usage_log.tts("doubao_podcast"'), ("scripts/send_email.py", "usage_log.email("),
                      ("scripts/notify_review.py", "usage_log.email("), ("scripts/notify_failure.py", "usage_log.email("),
-                     ("scripts/check_video.py", "usage_log.email("), ("scripts/send_buttondown.py", 'usage_log.email("buttondown"')]:
+                     ("scripts/check_video.py", "usage_log.email("), ("scripts/collect_metrics.py", "usage_log.email("), ("scripts/send_buttondown.py", 'usage_log.email("buttondown"')]:
     check(f"{path} 接了 {needle}", needle in src(path))
 calls = re.findall(r"responses\.create\(", "".join(src(p) for p in __import__("glob").glob("scripts/*.py")))
 check("全仓只有这 3 处直接调模型（新加的出口别忘了记账）", len(calls) == 3, len(calls))
 sends = re.findall(r"Emails\.send\(", "".join(src(p) for p in __import__("glob").glob("scripts/*.py")))
-check("全仓只有这 4 处用 Resend 发信（新加的出口别忘了记账）", len(sends) == 4, len(sends))
+check("全仓只有这 5 处用 Resend 发信（新加的出口别忘了记账）", len(sends) == 5, len(sends))
 
 # generate_brief.call_openai 真的记了：假 openai 模块
 env(DAILY_AI_USAGE="1")
@@ -125,7 +125,7 @@ def job_text(wf_text, job):
     start = lines.index(f"  {job}:")
     end = next((i for i in range(start + 1, len(lines)) if re.match(r"  [a-z_-]+:\s*$", lines[i])), len(lines))
     return "\n".join(lines[start:end])
-for wf, jobs in [("daily-ai", ["publish"]), ("review", ["review"]), ("news-video", ["video", "shorts"]), ("weekly", ["weekly"])]:
+for wf, jobs in [("daily-ai", ["publish"]), ("review", ["review"]), ("news-video", ["video", "shorts"]), ("weekly", ["weekly"]), ("metrics", ["collect"])]:
     t = src(f".github/workflows/{wf}.yml")
     for j in jobs:
         last = job_text(t, j).split("      - name: ")[-1]

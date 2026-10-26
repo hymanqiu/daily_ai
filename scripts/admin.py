@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-本地后台 —— 编辑台（首页 /：改稿、预览、发布）+ 订阅频道（/sources：管理 config/sources.json），只在本机跑。
+本地后台 —— 编辑台（首页 /：改稿、预览、发布）+ 订阅频道（/sources：管理 config/sources.json）+ 数据（/metrics：监控面板），只在本机跑。
 
 编辑台的逻辑在 scripts/desk_issues.py（读 origin/main 上的那一期、本机存改动、推送并触发发布），
 页面在 scripts/desk_page.py；本文件负责 HTTP、登录检查，以及下面这个订阅频道后台。
@@ -42,6 +42,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_auth  # noqa: E402
 import desk_issues  # noqa: E402
+import desk_metrics  # noqa: E402
 import desk_podcast  # noqa: E402
 import desk_translate  # noqa: E402
 from desk_page import DESK_HTML  # noqa: E402
@@ -412,6 +413,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, DESK_HTML, "text/html; charset=utf-8")
             elif path == "/sources":
                 self._send(200, PAGE_HTML, "text/html; charset=utf-8")
+            elif path == "/metrics":                      # 数据页：读 metrics 分支（collect_metrics.py 每天写）
+                self._send(200, desk_metrics.METRICS_HTML, "text/html; charset=utf-8")
+            elif path == "/api/metrics":
+                self._send_json(200, desk_metrics.load())
             elif path == "/api/config":
                 self._send_json(200, {"ok": True, "config": load_config()})
             elif path == "/api/issues":
