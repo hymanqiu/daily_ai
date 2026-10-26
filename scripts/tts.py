@@ -32,6 +32,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 DEFAULT_PROVIDER = (os.environ.get("TTS_PROVIDER") or "macos").strip().lower()
 
@@ -265,6 +266,7 @@ def synthesize(text, out_path, voice=None, provider=None):
         shutil.rmtree(tmpdir, ignore_errors=True)
 
     dur = _probe_duration(out_path) or _estimate_duration(text)
+    usage_log.tts(provider, len(text), dur, label="synthesize")
     return {
         "duration_sec": dur,
         "bytes": os.path.getsize(out_path),
@@ -481,8 +483,10 @@ def synthesize_podcast(text, out_path, voice=None, rounds=None):
     os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
     with open(out_path, "wb") as f:
         f.write(audio)
+    dur = _probe_duration(out_path) or round(sum(s["dur"] for s in segments), 1)
+    usage_log.tts("doubao_podcast", sum(len(r) for r in rounds), dur, label="podcast")
     return {
-        "duration_sec": _probe_duration(out_path) or round(sum(s["dur"] for s in segments), 1),
+        "duration_sec": dur,
         "bytes": os.path.getsize(out_path),
         "mime": "audio/mpeg",
         "voice": voice,

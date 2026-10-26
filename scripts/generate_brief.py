@@ -34,6 +34,7 @@ import subprocess
 import datetime
 import urllib.request
 from zoneinfo import ZoneInfo
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -554,6 +555,7 @@ def call_openai(prompt, max_tokens=None, label="?"):
     client = OpenAI(timeout=OPENAI_TIMEOUT, max_retries=OPENAI_RETRIES)
     resp = client.responses.create(model=MODEL, input=prompt,
                                    max_output_tokens=max_tokens or MAX_TOKENS)
+    usage_log.llm(resp, label=label, model=MODEL)
     usage = getattr(resp, "usage", None)
     if usage:
         in_tok, out_tok, tot_tok = usage.input_tokens, usage.output_tokens, usage.total_tokens
@@ -571,7 +573,7 @@ def print_usage_summary():
     tot_out = sum(u["output"] for u in _USAGE_LOG)
     tot = sum(u["total"] for u in _USAGE_LOG)
     print(f"[token 汇总] {len(_USAGE_LOG)} 次调用 · 输入 {tot_in} + 输出 {tot_out} = {tot} tokens "
-          f"（不含口播音频/视频，那两步当前暂停且 TTS 按字符/时长计费、不是 token；口播稿本身默认也不生成）", file=sys.stderr)
+          f"（只算这一步；分镜、视频质检、周刊各自另记。每笔都写进 data/usage/，见 usage_log.py）", file=sys.stderr)
 
 
 def extract_json(text):

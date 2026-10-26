@@ -25,6 +25,7 @@ import re
 import sys
 import html
 import json
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest_take import approved_take   # 「我的判断」审核门控：未审核的草稿绝不渲染
@@ -237,6 +238,7 @@ def main():
         "html": render_email(d, base),
     }
     sent = resend.Emails.send(params)
+    usage_log.email("resend", to=len(params["to"]), label="send_email")
     print(f"✓ 已发送：{subject} → {to_email}（id={sent.get('id') if isinstance(sent, dict) else sent}）")
 
 

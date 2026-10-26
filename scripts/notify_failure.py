@@ -21,6 +21,7 @@ import os
 import sys
 import datetime
 import html
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 try:
     import resend
@@ -176,6 +177,7 @@ def main():
             "html": body,
         })
         rid = result.get("id", "unknown") if isinstance(result, dict) else result
+        usage_log.email("resend", to=len([e for e in to_email.split(",") if e.strip()]), label="notify_failure")
         print(f"失败告警已发送 ✓  邮件 ID: {rid}")
     except Exception as e:
         print(f"失败告警也发送失败（不影响原始失败状态）：{e}", file=sys.stderr)

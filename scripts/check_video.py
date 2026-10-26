@@ -31,6 +31,7 @@ import shutil
 import argparse
 import datetime
 import subprocess
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -226,6 +227,7 @@ def send_email(subject, body):
         import resend
         resend.api_key = api_key
         resend.Emails.send({"from": from_email, "to": [to], "subject": subject, "html": body})
+        usage_log.email("resend", to=1, label="check_video")
         print(f"✓ 质检提醒已发：{subject} → {to}")
         return True
     except Exception as e:

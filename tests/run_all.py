@@ -16,6 +16,8 @@ import glob
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# 测试里的假模型 / 假配音别记进 data/usage/（CI 里 GITHUB_ACTIONS=true 默认会记）
+os.environ["DAILY_AI_USAGE"] = "0"
 
 
 def main():

@@ -33,6 +33,7 @@ import json
 import argparse
 import urllib.request
 import urllib.error
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -180,7 +181,9 @@ def main():
         return 1
     if code not in (200, 201):
         print(f"Buttondown 没有接受这封邮件：{explain(code, body)}", file=sys.stderr)
+        usage_log.email("buttondown", to=0, ok=False, label=f"buttondown_{args.mode}")
         return 1
+    usage_log.email("buttondown", to=0, label=f"buttondown_{args.mode}")    # 收件人数以 Buttondown 后台为准
     eid = body.get("id", "?") if isinstance(body, dict) else "?"
     if args.mode == "send":
         print(f"✓ 已交给 Buttondown 群发：{subject}（id={eid}）")

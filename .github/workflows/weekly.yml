@@ -218,3 +218,9 @@ jobs:
         run: |
           pip install --quiet resend
           python scripts/notify_failure.py publish "$FILE" || true
+
+      # 用量记账（scripts/usage_log.py）：邮件 / 告警多在主提交之后，所以最后不论成败再补提交一次 data/usage/
+      - name: 提交用量记录（token / 配音 / 邮件；非阻断）
+        if: always()
+        continue-on-error: true
+        run: bash scripts/commit_usage.sh

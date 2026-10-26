@@ -50,6 +50,7 @@ import sys
 import json
 import argparse
 import datetime
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -749,6 +750,7 @@ def call_llm(prompt, label="shotlist"):
     from openai import OpenAI
     client = OpenAI(timeout=TIMEOUT, max_retries=1)
     resp = client.responses.create(model=MODEL, input=prompt, max_output_tokens=MAX_TOKENS)
+    usage_log.llm(resp, label=label, model=MODEL)
     u = getattr(resp, "usage", None)
     if u:
         print(f"  [token] {label}: 输入 {u.input_tokens} + 输出 {u.output_tokens}", file=sys.stderr)

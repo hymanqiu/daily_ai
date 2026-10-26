@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import json
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -156,6 +157,7 @@ def _call_openai(prompt, key, model):
     from openai import OpenAI
     client = OpenAI(api_key=key, timeout=TIMEOUT, max_retries=1)
     resp = client.responses.create(model=model, input=prompt, max_output_tokens=MAX_OUTPUT_TOKENS)
+    usage_log.llm(resp, label="desk-translate", model=model)
     return (resp.output_text or "").strip()
 
 

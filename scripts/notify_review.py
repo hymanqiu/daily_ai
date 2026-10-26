@@ -21,6 +21,7 @@ import re
 import sys
 import json
 import html
+import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -181,6 +182,7 @@ def main():
     try:
         resend.api_key = api_key
         sent = resend.Emails.send({"from": from_email, "to": [to], "subject": subject, "html": body})
+        usage_log.email("resend", to=1, label="notify_review_numbers" if numbers_only else "notify_review")
         print(f"✓ 审核提醒已发：{subject} → {to}（id={sent.get('id') if isinstance(sent, dict) else sent}）")
     except Exception as e:  # 尽力而为
         print(f"审核提醒发送失败（不影响出刊）：{e}", file=sys.stderr)

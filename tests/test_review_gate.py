@@ -285,7 +285,7 @@ for i, l in enumerate(lines):
     m = re.match(r"^      - name: (.+)$", l)
     if not m: continue
     nm = m.group(1)
-    if nm.startswith("今天这期已存在") or nm.startswith("失败告警"): continue
+    if nm.startswith("今天这期已存在") or nm.startswith("失败告警") or nm.startswith("提交用量记录"): continue   # 后两个本来就是 failure() / always()
     if "if: steps.guard.outputs.skip != 'true'" not in lines[i + 1]: missing.append(nm)
 check(f"每日出刊：保护步骤之后的每一步都带 skip 判断（共 {len(names)} 步）", not missing and len(names) >= 9, missing)
 check("失败告警保持 if: failure()", "        if: failure()\n" in daily)
