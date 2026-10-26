@@ -266,7 +266,7 @@ os.environ.clear(); os.environ.update(saved)
 check("没 SITE_BASE_URL：不出预览按钮，其余照常", "预览全文" not in body2 and "审核与发布" in body2)
 r = subprocess.run([sys.executable, "scripts/notify_review.py", os.path.join(DD, "digest_2026-10-02.json")], capture_output=True, text=True,
                    env={k: v for k, v in os.environ.items() if k not in ("RESEND_API_KEY", "FROM_EMAIL", "TO_EMAIL", "AUTHOR_EMAIL")})
-check("缺密钥：退出码 0（尽力而为，不拖垮出刊）", r.returncode == 0 and "跳过" in r.stderr)
+check("缺密钥（Telegram 和邮件都没配）：退出码 0（尽力而为，不拖垮出刊）", r.returncode == 0 and "没发出去" in r.stderr)
 r = subprocess.run([sys.executable, "scripts/notify_review.py", os.path.join(_TMP, "nope.json")], capture_output=True, text=True)
 check("digest 读不到：退出码 0", r.returncode == 0)
 

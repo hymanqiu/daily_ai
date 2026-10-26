@@ -147,6 +147,8 @@ jobs:
         env:
           DIGEST: ${{ steps.take.outputs.digest }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
@@ -195,6 +197,8 @@ jobs:
         env:
           DIGEST: ${{ steps.take.outputs.digest }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
         run: |
@@ -209,6 +213,8 @@ jobs:
           DIGEST: ${{ steps.take.outputs.digest }}
           FORM_DATE: ${{ inputs.date }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
         run: |

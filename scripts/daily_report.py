@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+每天的汇总消息（Telegram）：出刊、发布、日播、播客、YouTube、Shorts 哪些 ✅ 哪些 ❌
+══════════════════════════════════════════════════════════════════════════
+daily-report.yml 在出刊 / 发布 / 新闻视频工作流结束时触发（workflow_run），读仓库里当天的期次、视频记录、
+播客订阅源和用量记录，拼成一条消息发给作者。什么时候发：
+  · 新闻视频跑完（不论成败）→ 发完整汇总（一天的最后一步）；
+  · 出刊失败，或出刊后停在草稿（没自动发布）→ 马上发，标明卡在哪；
+  · 发布失败 → 马上发；
+  · 其余（出刊成功并已触发发布、发布成功并已触发日播）→ 不发，等后面那一步。
+
+  📰 一手 AI 日报 · 10月26日
+  ✅ 出刊：6 条（v2）· 事实核对 0 处问题
+  ✅ 发布：网站已更新 · 订阅邮件已群发
+  ✅ 日播：2:38 · 质检通过（1 处警告）
+  ✅ 播客：已进订阅源（2:37）
+  ✅ YouTube：youtu.be/xxxx
+  ❌ Shorts：0/4 → 查看运行
+  ⚠️ 请核对数字：2 条
+  💰 今天 tokens 7.2 万 · 配音 1,200 字
+
+用法：
+  python scripts/daily_report.py                       # 工作流里：按 EVENT_* 环境变量判断要不要发
+  python scripts/daily_report.py --date 2026-10-26 --print   # 本机：只打印，不发
+  环境变量：EVENT_PATH（触发的工作流文件）、EVENT_CONCLUSION、EVENT_URL、EVENT_CREATED_AT、TELEGRAM_BOT_TOKEN、TELEGRAM_CHAT_ID
+"""
+
+import os
+import re
+import sys
+import json
+import html
+import argparse
+import datetime
+import subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import usage_log  # noqa: E402
+import notify_author  # noqa: E402
+
+DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
+OK, BAD, WARN, NA = "✅", "❌", "⚠️", "⏸"
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def mmss(sec):
+    sec = int(round(float(sec or 0)))
+    return f"{sec // 60}:{sec % 60:02d}"
+
+
+def wan(n):
+    n = int(n or 0)
+    return f"{n / 1e4:.1f} 万" if n >= 1e4 else f"{n:,}"
+
+
+def link(url, text="查看运行"):
+    return f'<a href="{html.escape(url)}">{html.escape(text)}</a>' if url else ""
+
+
+def report(date, data_dir=DATA, event=None, shorts_max=4):
+    """→ (消息 HTML, 有没有 ❌)。event = {path, conclusion, url}。"""
+    ev = event or {}
+    d = load(os.path.join(data_dir, f"digest_{date}.json"))
+    v = load(os.path.join(data_dir, f"video_{date}.json")) or {}
+    pods = (load(os.path.join(data_dir, "podcast_episodes.json")) or {}).get("episodes") or []
+    vid = v.get("video") if isinstance(v.get("video"), dict) else {}
+    qc = v.get("qc") if isinstance(v.get("qc"), dict) else {}
+    y, m, dd = date.split("-")
+    lines = [f"📰 <b>一手 AI 日报 · {int(m)}月{int(dd)}日</b>"]
+    bad = False
+    run = link(ev.get("url"))
+    stage = os.path.basename(ev.get("path") or "")
+    failed = ev.get("conclusion") not in (None, "", "success")
+
+    # 出刊
+    if not d:
+        lines.append(f"{BAD} 出刊：没生成 {run}".rstrip()); bad = True
+        return "\n".join(lines), bad
+    p = d.get("pipeline") if isinstance(d.get("pipeline"), dict) else {}
+    n_items = sum(len(t.get("items", [])) for t in d.get("themes", []))
+    fc = p.get("fact_check") if isinstance(p.get("fact_check"), dict) else None
+    fc_txt = (f" · 事实核对 {fc.get('flagged', 0)} 处问题" + (f"（{fc.get('mode')}）" if fc.get("mode") != "on" else "")) if fc else ""
+    ver = p.get("version") or "v1"
+    lines.append(f"{OK if ver == 'v2' else WARN} 出刊：{n_items} 条（{ver}）{fc_txt}" + ("　v2 回落到 v1" if ver != "v2" else ""))
+
+    # 发布
+    published = d.get("status") == "published"
+    rows = usage_log.read_day(date, base=os.path.join(data_dir, "usage"))
+    bd = [r for r in rows if r.get("kind") == "email" and r.get("provider") == "buttondown" and str(r.get("label", "")).endswith("send")]
+    mail = "订阅邮件已群发" if any(r.get("ok", True) for r in bd) else ("订阅邮件没发出去" if bd else "订阅邮件：没有记录")
+    if published:
+        mail_bad = bool(bd) and not any(r.get("ok", True) for r in bd)
+        lines.append(f"{BAD if mail_bad else OK} 发布：网站已更新 · {mail}"); bad |= mail_bad
+    else:
+        why = "事实核对拿掉太多" if (fc or {}).get("block") else ("v2 回落 v1" if ver != "v2" else "")
+        lines.append(f"{BAD} 发布：停在草稿{('（' + why + '）') if why else ''} {run if stage in ('daily-ai.yml', 'review.yml') else ''}".rstrip())
+        bad = True
+        return "\n".join(lines), bad
+
+    # 日播成片 / 播客 / YouTube / Shorts
+    video_run = run if stage == "news-video.yml" else ""
+    if vid.get("file") or vid.get("duration_sec"):
+        errs, warns = len(qc.get("errors") or []), len(qc.get("warnings") or [])
+        qtxt = "质检有错误" if errs else ("质检通过" + (f"（{warns} 处警告）" if warns else "")) if qc else "没做质检"
+        lines.append(f"{BAD if errs else OK} 日播：{mmss(vid.get('duration_sec'))} · {qtxt}"); bad |= bool(errs)
+    elif stage == "news-video.yml":
+        lines.append(f"{BAD} 日播：没出成片 {video_run}".rstrip()); bad = True
+    else:
+        lines.append(f"{NA} 日播：还没开始")
+    ep = next((e for e in pods if e.get("date") == date), None)
+    if ep:
+        lines.append(f"{OK} 播客：已进订阅源（{mmss(ep.get('duration_sec'))}）")
+    elif stage == "news-video.yml":
+        lines.append(f"{BAD} 播客：没进订阅源 {video_run}".rstrip()); bad = True
+    yt = (vid.get("youtube") or {}).get("url")
+    if yt:
+        lines.append(f"{OK} YouTube：{yt.replace('https://', '')}")
+    elif stage == "news-video.yml":
+        lines.append(f"{BAD} YouTube：没传上 {video_run}".rstrip()); bad = True
+    shorts = vid.get("shorts") or {}
+    want = min(shorts_max, len(v.get("stories") or [])) if v.get("stories") else shorts_max
+    if yt or shorts:
+        sb = len(shorts) < want
+        lines.append(f"{BAD if sb else OK} Shorts：{len(shorts)}/{want}" + (f" {video_run}" if sb and video_run else "")); bad |= sb
+    elif stage == "news-video.yml":
+        lines.append(f"{NA} Shorts：横屏没传上，跳过")
+
+    # 提醒
+    nums, weak = len(p.get("check_numbers") or []), len(p.get("weak_links") or [])
+    if nums:
+        lines.append(f"{WARN} 请核对数字：{nums} 条")
+    if weak:
+        lines.append(f"{WARN} 链接对不上正文：{weak} 条")
+    if failed and stage == "news-video.yml" and not bad:
+        lines.append(f"{WARN} 视频工作流没跑完 {run}".rstrip())
+
+    # 用量
+    tok = sum((r.get("input") or 0) + (r.get("output") or 0) for r in rows if r.get("kind") == "llm")
+    tts = sum(r.get("chars") or 0 for r in rows if r.get("kind") == "tts")
+    lines.append(f"💰 今天 tokens {wan(tok)} · 配音 {tts:,} 字")
+    return "\n".join(lines), bad
+
+
+def should_send(stage, conclusion, digest):
+    """出刊成功并已触发发布、发布成功 → 不发（等后面那一步）；其余都发。"""
+    if stage == "news-video.yml":
+        return True
+    if conclusion != "success":
+        return True
+    if stage == "daily-ai.yml":
+        return not digest or digest.get("status") != "published"
+    return False
+
+
+def date_for_event(stage, created_at, today):
+    """新闻视频补做的可能是前几天：从这次运行之后的提交信息里找日期（「新闻视频：2026-10-26」之类），找不到用今天。"""
+    if stage != "news-video.yml" or not created_at:
+        return today
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "log", "origin/main", f"--since={created_at}", "--format=%s"],
+                             capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return today
+    m = re.search(r"(?:新闻视频|Shorts|新闻视频分镜表（带配音时间轴）)：(\d{4}-\d{2}-\d{2})", out)
+    return m.group(1) if m else today
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="每天的汇总消息（Telegram）")
+    ap.add_argument("--date", default=None, help="哪一期（默认按触发的运行推断，推断不出用今天）")
+    ap.add_argument("--print", action="store_true", help="只打印，不发")
+    args = ap.parse_args(argv)
+    from zoneinfo import ZoneInfo
+    today = datetime.datetime.now(ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")).date().isoformat()
+    stage = os.path.basename(os.environ.get("EVENT_PATH") or "")
+    conclusion = os.environ.get("EVENT_CONCLUSION") or ""
+    date = args.date or date_for_event(stage, os.environ.get("EVENT_CREATED_AT"), today)
+    digest = load(os.path.join(DATA, f"digest_{date}.json"))
+    if not args.print and stage and not should_send(stage, conclusion, digest):
+        print(f"{stage} 正常结束、后面还有步骤 → 这次不发汇总。")
+        return 0
+    text, bad = report(date, event={"path": stage, "conclusion": conclusion, "url": os.environ.get("EVENT_URL")},
+                       shorts_max=int(os.environ.get("SHORTS_MAX") or 4))
+    print(re.sub(r"<[^>]+>", "", text))
+    if args.print:
+        return 0
+    if not notify_author.telegram(text, label="daily_report"):
+        print("汇总没发出去（Telegram 没配好或出错）。", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

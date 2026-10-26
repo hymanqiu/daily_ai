@@ -92,13 +92,14 @@ src = lambda p: io.open(p, encoding="utf-8").read()  # noqa: E731
 for path, needle in [("scripts/generate_brief.py", "usage_log.llm("), ("scripts/build_shotlist.py", "usage_log.llm("),
                      ("scripts/desk_translate.py", "usage_log.llm("), ("scripts/tts.py", 'usage_log.tts(provider'),
                      ("scripts/tts.py", 'usage_log.tts("doubao_podcast"'), ("scripts/send_email.py", "usage_log.email("),
-                     ("scripts/notify_review.py", "usage_log.email("), ("scripts/notify_failure.py", "usage_log.email("),
-                     ("scripts/check_video.py", "usage_log.email("), ("scripts/collect_metrics.py", "usage_log.email("), ("scripts/send_buttondown.py", 'usage_log.email("buttondown"')]:
+                     ("scripts/notify_author.py", 'usage_log.email("telegram"'), ("scripts/notify_author.py", 'usage_log.email("resend"'),
+                     ("scripts/send_buttondown.py", 'usage_log.email("buttondown"')]:
     check(f"{path} 接了 {needle}", needle in src(path))
 calls = re.findall(r"responses\.create\(", "".join(src(p) for p in __import__("glob").glob("scripts/*.py")))
 check("全仓只有这 3 处直接调模型（新加的出口别忘了记账）", len(calls) == 3, len(calls))
 sends = re.findall(r"Emails\.send\(", "".join(src(p) for p in __import__("glob").glob("scripts/*.py")))
-check("全仓只有这 5 处用 Resend 发信（新加的出口别忘了记账）", len(sends) == 5, len(sends))
+check("全仓只有 2 处用 Resend 发信：成品邮件 send_email.py + 发给作者的提醒 notify_author.py（新加的出口别忘了记账）", len(sends) == 2, len(sends))
+check("发给作者的提醒都走 notify_author（先 Telegram、不行再邮件）", all("notify_author.send(" in src(p) for p in ("scripts/notify_review.py", "scripts/notify_failure.py", "scripts/check_video.py", "scripts/collect_metrics.py")))
 
 # generate_brief.call_openai 真的记了：假 openai 模块
 env(DAILY_AI_USAGE="1")

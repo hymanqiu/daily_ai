@@ -1,0 +1,49 @@
+name: 每日汇总（Telegram：哪些完成 ✅、哪些有问题 ❌）
+
+# scripts/daily_report.py：出刊 / 发布 / 新闻视频工作流结束时触发，读仓库里当天的期次、视频记录、播客订阅源和用量，
+# 拼成一条 Telegram 消息发给作者。新闻视频跑完（一天的最后一步）发完整汇总；出刊或发布失败、停在草稿时马上发；
+# 正常往下走的中间步骤不发。没配 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID 就只打印到这次运行的日志里。
+on:
+  workflow_run:
+    workflows:
+      - "AI内参日报 · 每日自动出刊"
+      - "AI内参日报 · 审核与发布（填表，手机可用）"
+      - "一手 AI 日报 · 新闻视频（发布后出片）"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '哪一期（YYYY-MM-DD；手动补发汇总用）'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # 读 main 的最新状态（触发的那次运行已经把期次 / 视频记录推上去了），不是触发时的旧版本
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 50
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 发汇总
+        env:
+          EVENT_PATH: ${{ github.event.workflow_run.path }}
+          EVENT_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          EVENT_URL: ${{ github.event.workflow_run.html_url }}
+          EVENT_CREATED_AT: ${{ github.event.workflow_run.created_at }}
+          REPORT_DATE: ${{ inputs.date }}
+          DAILY_AI_TZ: Europe/Amsterdam
+          SHORTS_MAX: ${{ vars.SHORTS_MAX || '4' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$REPORT_DATE" ]; then python scripts/daily_report.py --date "$REPORT_DATE"; else python scripts/daily_report.py; fi

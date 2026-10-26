@@ -201,6 +201,8 @@ jobs:
           OPENAI_MODEL: gpt-6.1-sol
           TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
@@ -305,6 +307,8 @@ jobs:
         continue-on-error: true
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           SHOT_DATE: ${{ steps.shotlist.outputs.date }}
@@ -399,6 +403,8 @@ jobs:
         continue-on-error: true
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           VIDEO_DATE: ${{ needs.video.outputs.date }}

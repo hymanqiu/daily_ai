@@ -455,23 +455,15 @@ def new_alerts(snap, prev):
 
 
 def send_alert_email(snap, fresh):
-    api_key, from_email = os.environ.get("RESEND_API_KEY"), os.environ.get("FROM_EMAIL")
-    to = (os.environ.get("AUTHOR_EMAIL") or "").strip() or (os.environ.get("TO_EMAIL") or "").split(",")[0].strip()
-    if not (api_key and from_email and to and fresh):
+    if not fresh:
         return False
     import html
+    import notify_author
     items = "".join(f"<li>{html.escape(a['text'])}</li>" for a in fresh)
     body = (f"<p>监控面板 {html.escape(snap['date'])} 有 {len(fresh)} 条新告警：</p><ul>{items}</ul>"
             f"<p style='color:#6f675c;font-size:12px'>完整数据在本地编辑台的「数据」页（/metrics）。同一条告警只在第一次出现时发邮件。</p>")
-    try:
-        import resend
-        resend.api_key = api_key
-        resend.Emails.send({"from": from_email, "to": [to], "subject": f"[监控告警] {snap['date']} · {len(fresh)} 条", "html": body})
-        usage_log.email("resend", to=1, label="metrics_alert")
-        return True
-    except Exception as e:  # noqa: BLE001
-        print(f"告警邮件没发出去：{e}", file=sys.stderr)
-        return False
+    # 先 Telegram、不行再邮件（notify_author.py）
+    return bool(notify_author.send(f"[监控告警] {snap['date']} · {len(fresh)} 条", body, to=[notify_author.author_address()], label="metrics_alert"))
 
 
 def main(argv=None):

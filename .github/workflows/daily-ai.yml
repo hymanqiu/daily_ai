@@ -206,6 +206,8 @@ jobs:
         env:
           NUMBER_ALERT_MIN: ${{ vars.NUMBER_ALERT_MIN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
@@ -219,6 +221,8 @@ jobs:
         env:
           REVIEW_REASON: ${{ (vars.AUTO_PUBLISH || '1') != '0' && (steps.gen.outputs.pipeline_used != 'v2' && 'v2 流水线回落 v1，请看一眼再发' || '事实核对拿掉了太多内容，请看一眼再发') || '' }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}   # 可选：没设就发给 TO_EMAIL 的第一个地址
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
@@ -229,6 +233,8 @@ jobs:
         if: failure()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
         run: python scripts/notify_failure.py

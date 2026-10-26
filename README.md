@@ -100,6 +100,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_weekly.py` | **周刊**：把一周已发布的日报合成一期草稿（跨天线索 / 最值得回头读 / 本周的判断原文照录 / 下周看什么）。数据 `data/weekly/<ISO 周>.json`，页面 `digests/digest_<周日日期>_weekly.html`，复用日报的建站、草稿闸门、邮件、发布；条目与链接由脚本注入，数字找不到出处的列给作者核对 |
 | `scripts/send_buttondown.py` | **发给订阅者**：把已发布的一期交给 Buttondown 群发（`check` 只检查 / `list` 按状态列订阅者 / `draft` 建草稿 / `send` 群发）；草稿期次不发。正文复用 `send_email` 的渲染，Buttondown 负责信纸与退订链接 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」读者邮件；草稿期次拒发（`ALLOW_DRAFT_EMAIL=1` 放行） |
+| `scripts/notify_author.py` | **发给作者的提醒**（失败告警、审核提醒、请核对数字 / 核对改动、视频质检、监控告警）：先发 Telegram（`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`），没配或出错再发邮件 |
+| `scripts/daily_report.py` · `.github/workflows/daily-report.yml` | **每日汇总**（Telegram）：出刊 / 发布 / 日播 / 播客 / YouTube / Shorts 哪些 ✅ 哪些 ❌，附出问题那次运行的链接、请核对数字、当天用量；新闻视频跑完发完整版，出刊 / 发布失败或停在草稿马上发 |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `scripts/collect_metrics.py` · `scripts/metrics_branch.sh` · `.github/workflows/metrics.yml` · `config/metrics.json` | **监控面板（一期）**：每天汇总用量（tokens / 配音 / 发信，填了单价就估花费）、信息源（来了多少、用上多少、几天没更新）、工作流成功率、内容质量、Buttondown 订阅、仓库与 Actions 产物容量，算告警（新告警才发邮件）；数据推到单独的 `metrics` 分支（不部署）。见部署指南「监控面板」 |
 | `scripts/source_stats.py` | 每期按源统计：解析喂给模型的素材，记下每个源来了几条、被日报用上几条 → `digest["source_stats"]` |

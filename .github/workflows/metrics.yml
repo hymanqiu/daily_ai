@@ -38,6 +38,8 @@ jobs:
           DAILY_AI_TZ: Europe/Amsterdam
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
@@ -50,6 +52,8 @@ jobs:
         if: failure()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
         run: python scripts/notify_failure.py || true

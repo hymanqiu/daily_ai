@@ -218,21 +218,11 @@ def render_email(sl, errors, warns, run_url):
 
 
 def send_email(subject, body):
-    api_key, from_email = os.environ.get("RESEND_API_KEY"), os.environ.get("FROM_EMAIL")
-    to = (os.environ.get("AUTHOR_EMAIL") or (os.environ.get("TO_EMAIL") or "").split(",")[0]).strip()
-    if not (api_key and from_email and to):
-        print("质检提醒：缺少 RESEND_API_KEY / FROM_EMAIL / AUTHOR_EMAIL(或 TO_EMAIL)，没发邮件。", file=sys.stderr)
-        return False
-    try:
-        import resend
-        resend.api_key = api_key
-        resend.Emails.send({"from": from_email, "to": [to], "subject": subject, "html": body})
-        usage_log.email("resend", to=1, label="check_video")
-        print(f"✓ 质检提醒已发：{subject} → {to}")
-        return True
-    except Exception as e:
-        print(f"质检提醒发送失败：{e}", file=sys.stderr)
-        return False
+    """质检提醒：先 Telegram、不行再邮件（notify_author.py）。"""
+    import notify_author
+    via = notify_author.send(subject, body, to=[notify_author.author_address()], label="check_video")
+    print(f"✓ 质检提醒已发（{via}）：{subject}" if via else "质检提醒没发出去。", file=sys.stderr if not via else sys.stdout)
+    return bool(via)
 
 
 def _gh(name, text):

@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 from digest_take import draft_take, is_approved  # noqa: E402
 from issue_status import is_draft  # noqa: E402
 import brand as B  # noqa: E402
+import notify_author  # noqa: E402
 
 REVIEW_WORKFLOW = "review.yml"
 
@@ -210,24 +211,11 @@ def main():
     if numbers_only and len(number_checks(digest)) < NUMBER_ALERT_MIN and not fact_check_changes(digest):
         print(f"数字核对：{len(number_checks(digest))} 条对不上（少于 {NUMBER_ALERT_MIN}），事实核对也没改稿，不发邮件。")
         return 0
-    api_key, from_email = os.environ.get("RESEND_API_KEY"), os.environ.get("FROM_EMAIL")
-    to = (os.environ.get("AUTHOR_EMAIL") or "").strip() or (os.environ.get("TO_EMAIL") or "").split(",")[0].strip()
-    if not (api_key and from_email and to):
-        print("审核提醒：缺少 RESEND_API_KEY / FROM_EMAIL / AUTHOR_EMAIL(或 TO_EMAIL)，跳过（草稿仍在，表单照常可用）。", file=sys.stderr)
-        return 0
-    try:
-        import resend
-    except ImportError:
-        print("审核提醒：缺少 resend 库，跳过。", file=sys.stderr)
-        return 0
     subject, body = (render_numbers if numbers_only else render)(digest, (os.environ.get("SITE_BASE_URL") or "").strip())
-    try:
-        resend.api_key = api_key
-        sent = resend.Emails.send({"from": from_email, "to": [to], "subject": subject, "html": body})
-        usage_log.email("resend", to=1, label="notify_review_numbers" if numbers_only else "notify_review")
-        print(f"✓ 审核提醒已发：{subject} → {to}（id={sent.get('id') if isinstance(sent, dict) else sent}）")
-    except Exception as e:  # 尽力而为
-        print(f"审核提醒发送失败（不影响出刊）：{e}", file=sys.stderr)
+    # 先 Telegram、不行再邮件（notify_author.py）；尽力而为，发不出去不影响出刊
+    via = notify_author.send(subject, body, to=[notify_author.author_address()],
+                             label="notify_review_numbers" if numbers_only else "notify_review")
+    print(f"✓ 审核提醒已发（{via}）：{subject}" if via else "审核提醒没发出去（不影响出刊；草稿仍在，表单照常可用）")
     return 0
 
 

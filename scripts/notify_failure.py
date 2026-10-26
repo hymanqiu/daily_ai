@@ -22,12 +22,8 @@ import sys
 import datetime
 import html
 import usage_log  # 用量记账（token / 配音 / 邮件），见 usage_log.py
-
-try:
-    import resend
-except ImportError:
-    print("失败告警：缺少 resend 库，无法发送告警。", file=sys.stderr)
-    sys.exit(0)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import notify_author  # noqa: E402  先 Telegram、不行再邮件（2026-10-26 起）
 
 
 def subscribers_message(target, run_url):
@@ -152,12 +148,7 @@ def message(kind, target, run_url):
 
 
 def main():
-    api_key = os.environ.get("RESEND_API_KEY")
-    from_email = os.environ.get("FROM_EMAIL")
-    to_email = os.environ.get("TO_EMAIL")
-    if not (api_key and from_email and to_email):
-        print("失败告警：缺少邮件环境变量（RESEND_API_KEY/FROM_EMAIL/TO_EMAIL），无法发送。", file=sys.stderr)
-        sys.exit(0)
+    to_email = os.environ.get("TO_EMAIL") or ""
 
     # GitHub Actions 注入的标准环境变量，用于拼出本次运行的日志链接
     repo = os.environ.get("GITHUB_REPOSITORY", "")
@@ -167,20 +158,9 @@ def main():
 
     subject, body = message(sys.argv[1] if len(sys.argv) > 1 else "", sys.argv[2] if len(sys.argv) > 2 else "", run_url)
 
-    resend.api_key = api_key
-    print(f"[{datetime.datetime.now():%H:%M:%S}] 正在发送失败告警到 {to_email} …")
-    try:
-        result = resend.Emails.send({
-            "from": from_email,
-            "to": [e.strip() for e in to_email.split(",") if e.strip()],
-            "subject": subject,
-            "html": body,
-        })
-        rid = result.get("id", "unknown") if isinstance(result, dict) else result
-        usage_log.email("resend", to=len([e for e in to_email.split(",") if e.strip()]), label="notify_failure")
-        print(f"失败告警已发送 ✓  邮件 ID: {rid}")
-    except Exception as e:
-        print(f"失败告警也发送失败（不影响原始失败状态）：{e}", file=sys.stderr)
+    print(f"[{datetime.datetime.now():%H:%M:%S}] 正在发送失败告警 …")
+    via = notify_author.send(subject, body, to=[e.strip() for e in to_email.split(",") if e.strip()], label="notify_failure")
+    print(f"失败告警已发送 ✓（{via}）" if via else "失败告警没发出去（不影响原始失败状态）")
     sys.exit(0)
 
 

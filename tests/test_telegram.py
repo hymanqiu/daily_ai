@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""Telegram 通知（scripts/notify_author.py）与每日汇总（scripts/daily_report.py）。
+
+不变量：
+  1. 发给作者的提醒先走 Telegram，失败或没配才发邮件；两边都不行不抛异常；
+  2. 邮件 HTML 转成 Telegram 文本：标题加粗、链接保留、其余标签去掉、文字转义；超长分段；
+  3. 每日汇总：新闻视频跑完发完整版；出刊 / 发布失败、停在草稿马上发；正常的中间步骤不发；
+  4. 每一项 ✅ / ❌，出问题的附运行链接；播客、Shorts、用量都在。
+全部离线：Telegram 接口和邮件都是假的。
+"""
+
+# ── 路径自举 ──
+import os, sys, tempfile
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+_TMP = os.path.join(tempfile.gettempdir(), "daily_ai_tests", "telegram")
+import io, re, json, shutil, types
+
+fake_resend = types.ModuleType("resend")
+fake_resend.sent = []
+fake_resend.Emails = types.SimpleNamespace(send=lambda p: fake_resend.sent.append(p) or {"id": "x"})
+sys.modules["resend"] = fake_resend
+
+import notify_author as NA
+import daily_report as DR
+
+ok = fail = 0
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ✓ {name}")
+    else:    fail += 1; print(f"  ✗ {name}  {extra}")
+
+KEYS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "RESEND_API_KEY", "FROM_EMAIL")
+SAVED = {k: os.environ.get(k) for k in KEYS}
+def env(**kw):
+    for k in KEYS: os.environ.pop(k, None)
+    os.environ.update(kw)
+
+# ── 1. 文本转换与分段 ─────────────────────────────────────────
+print("1. 邮件 HTML → Telegram")
+t = NA.html_to_telegram("[失败] 日播 <x>", '<style>.a{}</style><h1>没出成片</h1><p>原因 &amp; 说明 <b>粗</b></p><ul><li>一</li><li>二</li></ul>'
+                         '<a href="https://github.com/o/r/actions/runs/1?a=1&amp;b=2">查看日志 &rarr;</a>')
+check("标题加粗、标题里的尖括号转义", t.startswith("<b>[失败] 日播 &lt;x&gt;</b>"), t)
+check("段落、列表变换行，其余标签去掉，& 转义", "没出成片\n原因 &amp; 说明 粗\n• 一\n• 二" in t and "<style" not in t and "<p>" not in t, t)
+check("链接保留成 <a>，地址里的 & 正确", '<a href="https://github.com/o/r/actions/runs/1?a=1&amp;b=2">查看日志 →</a>' in t, t)
+parts = NA.split_message("x" * 9000 + "\n短行\n" + "y" * 10, 4000)
+check("超长分段：每段不超过上限、内容不丢", all(len(p) <= 4000 for p in parts) and "".join(parts).replace("\n", "") == "x" * 9000 + "短行" + "y" * 10, [len(p) for p in parts])
+
+# ── 2. 先 Telegram、不行再邮件 ─────────────────────────────────
+print("2. 发送路线")
+posts = []
+def fake_post(method, payload, timeout=20):
+    posts.append(payload); return {"ok": True}
+NA._post = fake_post
+env(TELEGRAM_BOT_TOKEN="t", TELEGRAM_CHAT_ID="42", RESEND_API_KEY="k", FROM_EMAIL="f@x")
+fake_resend.sent.clear()
+via = NA.send("主题", "<p>正文</p>", to=["me@x"], label="t")
+check("配了 Telegram：走 Telegram，不发邮件", via == "telegram" and posts and posts[-1]["chat_id"] == "42" and posts[-1]["parse_mode"] == "HTML" and not fake_resend.sent)
+def broken(method, payload, timeout=20): return {"ok": False, "description": "chat not found"}
+NA._post = broken
+via = NA.send("主题", "<p>正文</p>", to=["me@x"], label="t")
+check("Telegram 出错 → 改发邮件", via == "email" and fake_resend.sent and fake_resend.sent[-1]["to"] == ["me@x"])
+env(RESEND_API_KEY="k", FROM_EMAIL="f@x")
+fake_resend.sent.clear(); posts.clear(); NA._post = fake_post
+check("没配 Telegram → 直接发邮件", NA.send("s", "<p>b</p>", to=["me@x"]) == "email" and not posts and fake_resend.sent)
+env()
+check("两边都没配 → 返回 None，不抛异常", NA.send("s", "<p>b</p>", to=[]) is None)
+src = lambda p: io.open(p, encoding="utf-8").read()  # noqa: E731
+check("不在日志里打出 token（报错只打原因）", "TELEGRAM_BOT_TOKEN" not in re.sub(r'os\.environ(\.get)?\[?\(?"TELEGRAM_BOT_TOKEN"', "", src("scripts/notify_author.py")).split("def _post")[1].split("def split_message")[0])
+for wf in ("daily-ai", "review", "news-video", "weekly", "metrics"):
+    w = src(f".github/workflows/{wf}.yml")
+    check(f"{wf}.yml：发提醒的步骤都带 TELEGRAM_BOT_TOKEN / CHAT_ID", w.count("RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}") == w.count("TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}")
+          == w.count("TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}") > 0)
+
+# ── 3. 每日汇总 ───────────────────────────────────────────────
+print("3. 每日汇总")
+shutil.rmtree(_TMP, ignore_errors=True); os.makedirs(os.path.join(_TMP, "usage", "2026-10-26"))
+D = "2026-10-26"
+def put(name, obj): json.dump(obj, open(os.path.join(_TMP, name), "w"), ensure_ascii=False)
+digest = {"date": D, "status": "published", "themes": [{"items": [{}] * 6}],
+          "pipeline": {"version": "v2", "check_numbers": [{}, {}], "weak_links": [], "fact_check": {"mode": "shadow", "flagged": 0}}}
+put(f"digest_{D}.json", digest)
+put(f"video_{D}.json", {"stories": [1, 2, 3, 4, 5], "qc": {"errors": [], "warnings": ["w"]},
+                        "video": {"file": "x.mp4", "duration_sec": 158.1, "youtube": {"url": "https://youtu.be/abc"}, "shorts": {"s1": {}, "s2": {}, "s3": {}, "s4": {}}}})
+put("podcast_episodes.json", {"episodes": [{"date": D, "duration_sec": 156.6}]})
+with open(os.path.join(_TMP, "usage", D, "r.jsonl"), "w") as f:
+    for r in ({"kind": "llm", "input": 60000, "output": 12000}, {"kind": "tts", "chars": 1974},
+              {"kind": "email", "provider": "buttondown", "label": "buttondown_send", "ok": True}):
+        f.write(json.dumps(r) + "\n")
+ev = {"path": ".github/workflows/news-video.yml", "conclusion": "success", "url": "https://gh/run/9"}
+text, bad = DR.report(D, data_dir=_TMP, event=ev)
+plain = re.sub(r"<[^>]+>", "", text)
+check("标题：日期", plain.startswith("📰 一手 AI 日报 · 10月26日"))
+for line in ("✅ 出刊：6 条（v2） · 事实核对 0 处问题（shadow）", "✅ 发布：网站已更新 · 订阅邮件已群发", "✅ 日播：2:38 · 质检通过（1 处警告）",
+             "✅ 播客：已进订阅源（2:37）", "✅ YouTube：youtu.be/abc", "✅ Shorts：4/4", "⚠️ 请核对数字：2 条", "💰 今天 tokens 7.2 万 · 配音 1,974 字"):
+    check(f"一切正常：{line}", line in plain, plain)
+check("一切正常：没有 ❌", not bad and "❌" not in plain)
+
+put(f"video_{D}.json", {"stories": [1, 2, 3, 4, 5], "qc": {}, "video": {"file": "x.mp4", "duration_sec": 158}})
+put("podcast_episodes.json", {"episodes": []})
+text, bad = DR.report(D, data_dir=_TMP, event=dict(ev, conclusion="failure"))
+plain = re.sub(r"<[^>]+>", "", text)
+check("YouTube 没传上：❌ 附运行链接；播客没进订阅源也 ❌；Shorts 跳过", bad and "❌ YouTube：没传上 查看运行" in plain and "❌ 播客：没进订阅源" in plain
+      and "Shorts：横屏没传上，跳过" in plain and 'href="https://gh/run/9"' in text, plain)
+
+put(f"digest_{D}.json", dict(digest, status="draft", pipeline=dict(digest["pipeline"], fact_check={"mode": "on", "flagged": 3, "block": True})))
+text, bad = DR.report(D, data_dir=_TMP, event={"path": ".github/workflows/daily-ai.yml", "conclusion": "success", "url": "https://gh/run/1"})
+plain = re.sub(r"<[^>]+>", "", text)
+check("停在草稿：❌ 写明原因，后面的步骤不列", bad and "❌ 发布：停在草稿（事实核对拿掉太多）" in plain and "日播" not in plain, plain)
+os.remove(os.path.join(_TMP, f"digest_{D}.json"))
+text, bad = DR.report(D, data_dir=_TMP, event={"path": ".github/workflows/daily-ai.yml", "conclusion": "failure", "url": "https://gh/run/1"})
+check("出刊失败：❌ 出刊没生成 + 运行链接", bad and "❌ 出刊：没生成" in text and "gh/run/1" in text, text)
+
+print("4. 什么时候发")
+pub, draft = {"status": "published"}, {"status": "draft"}
+check("新闻视频跑完：不论成败都发", DR.should_send("news-video.yml", "success", pub) and DR.should_send("news-video.yml", "failure", pub))
+check("出刊成功且已自动发布：不发（等视频）", not DR.should_send("daily-ai.yml", "success", pub))
+check("出刊成功但停在草稿：发", DR.should_send("daily-ai.yml", "success", draft))
+check("出刊失败：发", DR.should_send("daily-ai.yml", "failure", None))
+check("发布成功：不发（等视频）；发布失败：发", not DR.should_send("review.yml", "success", pub) and DR.should_send("review.yml", "failure", pub))
+wf = src(".github/workflows/daily-report.yml")
+check("daily-report.yml：三个工作流结束时触发、读最新 main、带 Telegram 密钥、可手动补发",
+      all(n in wf for n in ("AI内参日报 · 每日自动出刊", "AI内参日报 · 审核与发布（填表，手机可用）", "一手 AI 日报 · 新闻视频（发布后出片）"))
+      and "types: [completed]" in wf and "ref: main" in wf and "TELEGRAM_CHAT_ID" in wf and "workflow_dispatch" in wf)
+for n in ("AI内参日报 · 每日自动出刊", "AI内参日报 · 审核与发布（填表，手机可用）", "一手 AI 日报 · 新闻视频（发布后出片）"):
+    check(f"触发名和工作流的 name 一字不差：{n}", any(f"name: {n}\n" in src(f".github/workflows/{w}.yml") for w in ("daily-ai", "review", "news-video")))
+
+for k, v in SAVED.items():
+    if v is None: os.environ.pop(k, None)
+    else: os.environ[k] = v
+shutil.rmtree(_TMP, ignore_errors=True)
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)
