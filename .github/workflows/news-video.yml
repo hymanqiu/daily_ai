@@ -67,6 +67,8 @@ jobs:
         timeout-minutes: 15
         run: |
           echo "T_JOB=$(date +%s)" >> "$GITHUB_ENV"      # ⏱ 计时起点；各步耗时在 ④ 合成前后汇总打印
+          # 运行机默认用 azure.archive.ubuntu.com，2026-10-26 晚上一直 25~35 kB/s、装依赖连着超时 → 换 Ubuntu 官方源
+          sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
           printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
           pip install --quiet -r requirements.txt playwright      # playwright 不在 requirements.txt（日报工作流也是单独装）
           python -m playwright install --with-deps chromium
@@ -343,6 +345,8 @@ jobs:
       - name: 安装依赖（ffmpeg、中文字体）
         timeout-minutes: 15
         run: |
+          # 运行机默认用 azure.archive.ubuntu.com，2026-10-26 晚上一直 25~35 kB/s、装依赖连着超时 → 换 Ubuntu 官方源
+          sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
           printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
           pip install --quiet -r requirements.txt
           sudo apt-get update -qq
