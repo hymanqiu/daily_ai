@@ -195,6 +195,20 @@ def summary_md(date, take, notes=(), heading="我的判断", digest=None):
                     lines.append(f"- ⚠️ 请核对数字：{normalize(c.get('title'))} → {'、'.join(str(n) for n in (c.get('numbers') or []))}")
             if pipe.get("check_numbers"):
                 lines.append("")
+            fc = pipe.get("fact_check") if isinstance(pipe.get("fact_check"), dict) else None
+            if fc:      # 事实核对：shadow 模式下这里是看误报的主要入口
+                lines += [f"**事实核对（{fc.get('mode')}）**：{fc.get('checked', 0)} 条核对、{fc.get('flagged', 0)} 条有问题、"
+                          f"重写 {fc.get('rewritten', 0)}、删句 {fc.get('trimmed', 0)}、拿掉 {fc.get('dropped', 0)}、出错 {fc.get('errors', 0)}"
+                          + (f" → **停在草稿**：{fc.get('block_reason')}" if fc.get("block") else ""), ""]
+                for e in (fc.get("items") or []) + ([{"title": "头条 / 速读 / 解读", **fc["digest"]}] if isinstance(fc.get("digest"), dict) else []):
+                    for pr in (e.get("problems") or []) if isinstance(e, dict) else []:
+                        lines.append(f"- 🔎 {normalize(e.get('title'))[:24]} · {pr.get('ref')} {pr.get('verdict')}：{normalize(pr.get('sentence'))[:60]}"
+                                     + (f" —— {normalize(pr.get('problem'))}" if pr.get("problem") else ""))
+                    if isinstance(e, dict) and e.get("error"):
+                        lines.append(f"- ❗ {normalize(e.get('title'))[:24]} 核对出错：{normalize(e.get('error'))}")
+                for m in fc.get("en_numbers") or []:
+                    lines.append(f"- 🔤 英文版数字对不上 · {normalize(m.get('where'))} → {'、'.join(m.get('numbers') or [])}")
+                lines.append("")
     lines += [f"**判断**：{status_line(take)}", "",
              "**中文**", "", f"> {zh or '（空）'}", "",
              "**English**", "", f"> {en or '（空——英文页与英文 X thread 不显示判断）'}"]

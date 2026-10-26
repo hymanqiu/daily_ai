@@ -12,6 +12,8 @@
   4. 汇编   assemble-digest.md   一次调用：只做分专题、写解读、速读、关键词；条目正文由脚本按 id 注入，
                                  模型改不了条目、也造不出链接。
 
+  3½. 事实核对 fact_check.py      写作之后、汇编前后：逐句对照依据，FACT_CHECK=shadow 只记录、on 重写 / 删句 / 拿掉（见该文件）。
+
 产出与 v1 完全同构的 digest（headline / tldr / themes[].items[] / keywords / watchlist …），
 下游的建站、邮件、微信、X thread 一行不用改。任何一段失败都抛异常，由 generate_brief 回落到 v1，
 保证当天不断更。
@@ -63,7 +65,7 @@ def load_prompt(name):
 
 def _seal(s):
     """打断第三方内容里的标签，防止提前闭合边界（与 generate_brief._seal 同一招，扩展到本模块用的标签）。"""
-    return re.sub(r"<(/?)(素材|原文|素材片段|候选|条目|近三天已报道|近三天标题|专题候选)", "<​\\1\\2", s or "")
+    return re.sub(r"<(/?)(素材|原文|素材片段|候选|条目|近三天已报道|近三天标题|专题候选|核对意见)", "<​\\1\\2", s or "")
 
 
 def _clean(s):
@@ -379,6 +381,14 @@ def parse_item(obj, cand, material_urls, snippet=""):
             "_process_removed": removed, "_unverified_numbers": sorted(missing)}
 
 
+REWRITE_NOTE = ("下面 <核对意见> 是发布前事实核对挑出的问题：按意见重写这一条——有改法的照改法改，"
+                "没有改法的那句删掉；不要加入依据里没有的任何内容。输出格式不变。")
+
+
+def rewrite_prompt(cand, material, feedback):
+    return (f"{write_prompt(cand, material)}\n{REWRITE_NOTE}\n<核对意见>\n{_seal(feedback)}\n</核对意见>\n")
+
+
 def write_items(cands, material, llm, workers=4):
     """并发逐条写。单条失败只丢这一条；成功的少于 3 条则整体失败（回落 v1）。"""
     material_urls = urls_in(material)
@@ -467,8 +477,11 @@ def parse_digest(obj, items, date_iso):
 # ─────────────────────────────────────────────────────────
 # 编排
 # ─────────────────────────────────────────────────────────
-def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None):
-    """跑完整条 v2 流水线，返回 digest（含 pipeline 元数据）。任何一段不达标就抛异常，由调用方回落 v1。"""
+def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_llm=None, fact_check_mode=None):
+    """跑完整条 v2 流水线，返回 digest（含 pipeline 元数据）。任何一段不达标就抛异常，由调用方回落 v1。
+
+    check_llm：事实核对用的模型调用（默认同 llm）；fact_check_mode：off / shadow / on（默认读 FACT_CHECK）。"""
+    import fact_check as FC
     log = log or (lambda m: print(m, file=sys.stderr))
     material = "\n\n".join([src1 or "", src2 or "", src3 or ""])
     prev = previous_items(data_dir, date_iso)
@@ -487,10 +500,39 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None):
     log(f"  [v2 3/4] 逐条写作：{got}/{len(cands)} 条抓到了原文")
     items = write_items(cands, material, llm)
 
+    fc_mode = fact_check_mode or FC.mode()
+    check_llm = check_llm or llm
+    fc_items = fc_digest = None
+    if fc_mode != "off":
+        log(f"  [v2 3½] 事实核对（{fc_mode}）：{len(items)} 条逐句对照依据")
+        material_urls = urls_in(material)
+
+        def rewrite(c, feedback):
+            return parse_item(extract_json(llm(rewrite_prompt(c, material, feedback), 2000, label=f"rewrite:{c['id']}")),
+                              c, material_urls, snippet=snippets_for(c["source_urls"], material))
+        items, fc_items = FC.run_items(items, cands, lambda c: snippets_for(c.get("source_urls", []), material),
+                                       check_llm, fc_mode, rewrite=rewrite, log=log)
+        for e in fc_items["items"]:
+            if e["action"] != "ok":
+                log(f"    · {e['action']}「{e['title'][:24]}」" + (f"：{e.get('error')}" if e.get("error") else
+                    "；".join(f"{p['ref']} {p['verdict']}" for p in e["problems"])))
+        if not items:       # 全被拿掉才算失败；剩得少由 fact_check 标 block（停在草稿），不回落到没核对过的 v1
+            raise ValueError("事实核对后一条不剩")
+
     log(f"  [v2 4/4] 汇编：{len(items)} 条")
     digest, notes2 = parse_digest(extract_json(llm(assemble_prompt(date_iso, items, prev), 8000, label="assemble")), items, date_iso)
     for n in notes2:
         log(f"    · {n}")
+
+    if fc_mode != "off":
+        def reassemble(feedback):
+            p = (assemble_prompt(date_iso, items, prev) + "\n下面 <核对意见> 是发布前事实核对挑出的问题：头条、速读、导语、解读、"
+                 "关注清单、关键词只能用条目里的事实，按意见改掉或删掉，其余照常。\n<核对意见>\n" + _seal(feedback) + "\n</核对意见>\n")
+            return parse_digest(extract_json(llm(p, 8000, label="assemble-2")), items, date_iso)[0]
+        digest, fc_digest = FC.run_digest(digest, check_llm, fc_mode, reassemble=reassemble, log=log)
+        if fc_digest["action"] != "ok":
+            log(f"    · 汇编部分 {fc_digest['action']}：" + (fc_digest.get("error") or
+                "；".join(f"{p['ref']} {p['verdict']}" for p in fc_digest["problems"])))
 
     try:
         raw_dir = os.path.join(data_dir, "raw")
@@ -511,8 +553,15 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None):
         # 在原文和素材片段里都没按字面找到的数字：可能是单位换算（100 亿 ↔ 10 billion），也可能是模型写错了，留给作者核对
         "check_numbers": [{"title": it["title"], "numbers": it["_unverified_numbers"]} for it in items if it["_unverified_numbers"]],
     }
+    if fc_items is not None:
+        digest["pipeline"]["fact_check"] = {**fc_items, "digest": fc_digest,
+                                            "model": os.environ.get("FACT_CHECK_MODEL") or os.environ.get("OPENAI_MODEL") or ""}
     p = digest["pipeline"]
     log(f"  [v2] 完成：{p['items']} 条 · 事实主要来自原文 {p['with_primary_text']} 条 · 一手链接 {p['primary_links']} 条 · 删掉流程句 {p['process_sentences_removed']} 处")
+    if p.get("fact_check"):
+        f = p["fact_check"]
+        log(f"  [v2] 事实核对（{f['mode']}）：{f['checked']} 条核对、{f['flagged']} 条有问题、重写 {f['rewritten']}、删句 {f['trimmed']}、"
+            f"拿掉 {f['dropped']}、出错 {f['errors']}" + (f" → 停在草稿：{f['block_reason']}" if f.get("block") else ""))
     for c in p["check_numbers"]:
         log(f"    ⚠️ 待核对数字：「{c['title'][:24]}」→ {', '.join(c['numbers'])}")
     return digest

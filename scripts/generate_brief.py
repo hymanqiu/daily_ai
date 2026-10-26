@@ -79,6 +79,8 @@ def _fresh(ts, cutoff):
 # 只在 key 不存在时生效，空串会漏过去。CI 里 daily-ai.yml 直接写死 OPENAI_MODEL=gpt-6.1-sol；
 # 这里的默认值只在本地手动跑、没设 OPENAI_MODEL 时才会用到。
 MODEL = os.environ.get("OPENAI_MODEL") or "gpt-6.1-sol"
+# 发布前事实核对（fact_check.py）用的模型：默认同写作模型；换一个能少些「自己查自己」放过同样的错
+FACT_CHECK_MODEL = os.environ.get("FACT_CHECK_MODEL") or MODEL
 # 内容流水线：v1 = 一次调用归类改写（prompts/remix-digest.md）；v2 = 选题 → 读原文 → 逐条写作 → 汇编（pipeline_v2.py）。
 # v2 任何一段失败都自动回落 v1，保证当天不断更。
 PIPELINE = (os.environ.get("DAILY_AI_PIPELINE") or "v1").strip().lower()
@@ -549,13 +551,13 @@ def merge_translation(digest, tr):
 _USAGE_LOG = []  # [{label, input, output, total}]，跑完打印汇总，方便估算每期实际花费
 
 
-def call_openai(prompt, max_tokens=None, label="?"):
+def call_openai(prompt, max_tokens=None, label="?", model=None):
     from openai import OpenAI
     # 显式超时 + SDK 内置重试：避免 CI 网络抖动 / 限流 502 让整期空更。
     client = OpenAI(timeout=OPENAI_TIMEOUT, max_retries=OPENAI_RETRIES)
-    resp = client.responses.create(model=MODEL, input=prompt,
+    resp = client.responses.create(model=model or MODEL, input=prompt,
                                    max_output_tokens=max_tokens or MAX_TOKENS)
-    usage_log.llm(resp, label=label, model=MODEL)
+    usage_log.llm(resp, label=label, model=model or MODEL)
     usage = getattr(resp, "usage", None)
     if usage:
         in_tok, out_tok, tot_tok = usage.input_tokens, usage.output_tokens, usage.total_tokens
@@ -636,7 +638,9 @@ def main():
         print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 内容流水线 v2：选题 → 读原文 → 逐条写作 → 汇编（{MODEL}）…")
         try:
             import pipeline_v2
-            digest = pipeline_v2.run(today, src1, src2, src3, llm=call_openai, data_dir=DATA)
+            check_llm = call_openai if FACT_CHECK_MODEL == MODEL else (  # 事实核对可换一个模型（FACT_CHECK_MODEL）
+                lambda p, mt=None, label="?": call_openai(p, mt, label=label, model=FACT_CHECK_MODEL))
+            digest = pipeline_v2.run(today, src1, src2, src3, llm=call_openai, data_dir=DATA, check_llm=check_llm)
         except Exception as e:  # v2 是增强，不是单点：失败就走老路，当天照常出刊
             print(f"  v2 流水线失败，回落到 v1（一次调用归类改写）：{e}", file=sys.stderr)
             digest = None
@@ -711,6 +715,13 @@ def main():
                 print("  英文翻译未产出 headline_en → 本期仅出中文版", file=sys.stderr)
         except Exception as e:  # 翻译是增值步骤，任何失败都不该毁掉整期
             print(f"  英文翻译失败，降级为仅中文版（不影响出刊）：{e}", file=sys.stderr)
+        # 英文版数字核对（纯代码，只提醒不拦）：英文里有、中文里换算不出来的数字
+        fc = (digest.get("pipeline") or {}).get("fact_check")
+        if isinstance(fc, dict) and (digest.get("headline_en") or "").strip():
+            import fact_check
+            fc["en_numbers"] = fact_check.check_translation(digest)
+            for m in fc["en_numbers"]:
+                print(f"    ⚠️ 英文版数字对不上「{m['where']}」→ {', '.join(m['numbers'])}", file=sys.stderr)
     else:
         print("  已关闭英文翻译（DAILY_AI_TRANSLATE=0）→ 仅出中文版", file=sys.stderr)
 
@@ -743,7 +754,10 @@ def main():
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a", encoding="utf-8") as f:
-            f.write(f"digest_path={out}\ndate={today}\npipeline_used={pipeline_used}\n")
+            fc = (digest.get("pipeline") or {}).get("fact_check") or {}
+            # 事实核对（on 模式）拿掉太多 / 拿掉头条那条 → 自动发布停下，改发审核提醒
+            f.write(f"digest_path={out}\ndate={today}\npipeline_used={pipeline_used}\n"
+                    f"fact_check_block={'1' if fc.get('block') else '0'}\n")
 
 
 if __name__ == "__main__":

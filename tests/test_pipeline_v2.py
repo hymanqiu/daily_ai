@@ -349,6 +349,38 @@ check("日志给出每段进度", any("1/4" in l for l in logs) and any("4/4" in
 check("单条写作失败只丢这一条……但成功的少于 3 条则整体失败", raises(lambda: P.run("2026-10-02", MATERIAL, "", "", llm=make_llm(fail_write=("c2",)), data_dir=OUT, fetch=net, log=lambda m: None), "只成功 2 条"))
 check("选题输出不是 JSON → 抛错", raises(lambda: P.run("2026-10-02", MATERIAL, "", "", llm=make_llm(bad_select=True), data_dir=OUT, fetch=net, log=lambda m: None), "JSON"))
 
+# 事实核对接进流水线（scripts/fact_check.py；详细用例在 tests/test_fact_check.py）
+def with_fc(inner, bad_ids=()):
+    """在 make_llm 之上加假核对：bad_ids 里的条目标题判「和依据矛盾」（证据取自原文），其余全 ok；重写照原样返回。"""
+    def llm(prompt, max_tokens=None, label="?"):
+        if label.startswith("factcheck:"):
+            block = prompt.split("<待核对>")[-1].split("</待核对>")[0]
+            refs = re.findall(r"^([A-Z]+[\d.]*)：", block, re.M)
+            cid = label.split(":")[1]
+            return json.dumps({"verdicts": [{"ref": r, "verdict": "contradicted" if (cid in bad_ids and r == "T") else "ok",
+                                             "evidence": "", "problem": "依据里没有", "fix": ""} for r in refs]}, ensure_ascii=False)
+        if label.startswith("rewrite:"):
+            return inner(prompt, max_tokens, label="write:" + label.split(":")[1])
+        return inner(prompt, max_tokens, label=label)
+    llm.inner = inner
+    return llm
+fl = with_fc(make_llm()); logs = []
+dg = P.run("2026-10-02", MATERIAL, "", "", llm=fl, data_dir=OUT, fetch=net, log=logs.append, fact_check_mode="shadow")
+fcr = dg["pipeline"].get("fact_check") or {}
+check("shadow：每条都核对、汇编部分也核对，结果写进 pipeline.fact_check，条目不少", fcr.get("mode") == "shadow" and fcr.get("checked") == 3
+      and fcr.get("digest", {}).get("action") == "ok" and sum(len(t["items"]) for t in dg["themes"]) == 3, fcr)
+check("日志里有核对进度和汇总", any("3½" in l for l in logs) and any("事实核对（shadow）" in l for l in logs))
+fl = with_fc(make_llm(), bad_ids=("c2",))
+dg = P.run("2026-10-02", MATERIAL, "", "", llm=fl, data_dir=OUT, fetch=net, log=lambda m: None, fact_check_mode="on")
+fcr = dg["pipeline"]["fact_check"]
+check("on：标题核对不过的条目先重写、再不过就拿掉，最终日报里没有它", fcr["dropped"] == 1 and sum(len(t["items"]) for t in dg["themes"]) == 2
+      and dg["pipeline"]["items"] == 2 and "write:c2" in fl.inner.log, fcr)
+check("on：拿掉后不足 3 条 → block（停在草稿），不回落到没核对过的 v1", fcr["block"] and "只剩 2 条" in fcr["block_reason"])
+check("on：一条不剩 → 抛错", raises(lambda: P.run("2026-10-02", MATERIAL, "", "", llm=with_fc(make_llm(), bad_ids=("c1", "c2", "c3")),
+      data_dir=OUT, fetch=net, log=lambda m: None, fact_check_mode="on"), "一条不剩"))
+dg = P.run("2026-10-02", MATERIAL, "", "", llm=make_llm(), data_dir=OUT, fetch=net, log=lambda m: None, fact_check_mode="off")
+check("off：不调核对、pipeline 里没有 fact_check", "fact_check" not in dg["pipeline"])
+
 # generate_brief 的开关与回落
 def run_main(pipeline, llm):
     out_dir = os.path.join(_TMP, "v2_gb"); shutil.rmtree(out_dir, ignore_errors=True)
