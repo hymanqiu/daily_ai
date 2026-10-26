@@ -102,7 +102,7 @@ jobs:
 
       - name: 发布这一期周刊（只改 status）
         id: pub
-        if: (env.ACTION == 'publish' || (env.ACTION == 'generate' && vars.AUTO_PUBLISH != '0')) && steps.file.outputs.run == 'true'
+        if: (env.ACTION == 'publish' || (env.ACTION == 'generate' && (vars.AUTO_PUBLISH || '1') != '0')) && steps.file.outputs.run == 'true'
         env:
           FILE: ${{ steps.file.outputs.file }}
         run: python scripts/publish_issue.py --file "$FILE" --publish
@@ -146,7 +146,7 @@ jobs:
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
       - name: 给作者发审核提醒（仅 AUTO_PUBLISH=0 生成草稿时；非阻断）
-        if: env.ACTION == 'generate' && vars.AUTO_PUBLISH == '0' && steps.file.outputs.run == 'true'
+        if: env.ACTION == 'generate' && (vars.AUTO_PUBLISH || '1') == '0' && steps.file.outputs.run == 'true'
         continue-on-error: true
         env:
           FILE: ${{ steps.file.outputs.file }}
@@ -159,7 +159,7 @@ jobs:
 
       # 自动发布时没人看审核提醒里的「请核对数字」：对不上的够多（NUMBER_ALERT_MIN，默认 3 条）才单独发一封
       - name: 请核对数字（自动发布时；非阻断）
-        if: env.ACTION == 'generate' && vars.AUTO_PUBLISH != '0' && steps.file.outputs.run == 'true'
+        if: env.ACTION == 'generate' && (vars.AUTO_PUBLISH || '1') != '0' && steps.file.outputs.run == 'true'
         continue-on-error: true
         env:
           FILE: ${{ steps.file.outputs.file }}

@@ -173,11 +173,13 @@ jobs:
           npx --yes vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx --yes vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
+      # 注意：没设仓库变量 AUTO_PUBLISH 时 vars.AUTO_PUBLISH 是 null，GitHub 表达式里 null != '0' 会把两边都转成数字 0、判成相等，
+      # 等于「没设就当 0」——10-26 第一次自动发布就因此停在了草稿。所以一律写成 (vars.AUTO_PUBLISH || '1')。
       # 自动发布：交给 review.yml 走和手动发布完全一样的路（发布 → 重建 → 读者邮件 / 订阅者 → 触发日播），不另写一套。
       # 「我的判断」不动（只保存）：没批准的判断网页上不显示，视频本来也不放判断。
       # 不是非阻断：推送没成功（review.yml 会拿不到今天这期）或触发失败都让运行标红 → 失败告警。
       - name: 自动发布这期 + 出日播（AUTO_PUBLISH=0、v2 回落 v1 或事实核对拿掉太多时跳过，改发审核提醒）
-        if: steps.guard.outputs.skip != 'true' && vars.AUTO_PUBLISH != '0' && steps.gen.outputs.pipeline_used == 'v2' && steps.gen.outputs.fact_check_block != '1'
+        if: steps.guard.outputs.skip != 'true' && (vars.AUTO_PUBLISH || '1') != '0' && steps.gen.outputs.pipeline_used == 'v2' && steps.gen.outputs.fact_check_block != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           PUB_DATE: ${{ steps.gen.outputs.date }}
@@ -199,7 +201,7 @@ jobs:
 
       # 自动发布了，但正文里有不少数字在原文里没按字面找到（流水线标的 check_numbers，多半是单位换算）：照常发布，够多（NUMBER_ALERT_MIN，默认 3 条）才发邮件请作者看一眼
       - name: 请核对数字 / 核对改动（自动发布时；对不上的够多、或事实核对改了稿才发邮件；非阻断）
-        if: steps.guard.outputs.skip != 'true' && vars.AUTO_PUBLISH != '0' && steps.gen.outputs.pipeline_used == 'v2' && steps.gen.outputs.fact_check_block != '1'
+        if: steps.guard.outputs.skip != 'true' && (vars.AUTO_PUBLISH || '1') != '0' && steps.gen.outputs.pipeline_used == 'v2' && steps.gen.outputs.fact_check_block != '1'
         continue-on-error: true
         env:
           NUMBER_ALERT_MIN: ${{ vars.NUMBER_ALERT_MIN }}
@@ -212,10 +214,10 @@ jobs:
 
       # 人工审核模式（AUTO_PUBLISH=0），或自动发布因 v2 回落 v1 / 事实核对拿掉太多而停下：给作者发审核提醒，读者邮件等作者发布时再发。
       - name: 发审核提醒给作者（只在没自动发布时；非阻断）
-        if: steps.guard.outputs.skip != 'true' && (vars.AUTO_PUBLISH == '0' || steps.gen.outputs.pipeline_used != 'v2' || steps.gen.outputs.fact_check_block == '1')
+        if: steps.guard.outputs.skip != 'true' && ((vars.AUTO_PUBLISH || '1') == '0' || steps.gen.outputs.pipeline_used != 'v2' || steps.gen.outputs.fact_check_block == '1')
         continue-on-error: true
         env:
-          REVIEW_REASON: ${{ vars.AUTO_PUBLISH != '0' && (steps.gen.outputs.pipeline_used != 'v2' && 'v2 流水线回落 v1，请看一眼再发' || '事实核对拿掉了太多内容，请看一眼再发') || '' }}
+          REVIEW_REASON: ${{ (vars.AUTO_PUBLISH || '1') != '0' && (steps.gen.outputs.pipeline_used != 'v2' && 'v2 流水线回落 v1，请看一眼再发' || '事实核对拿掉了太多内容，请看一眼再发') || '' }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
           AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}   # 可选：没设就发给 TO_EMAIL 的第一个地址

@@ -95,7 +95,7 @@ review = open(".github/workflows/review.yml", encoding="utf-8").read()
 video = open(".github/workflows/news-video.yml", encoding="utf-8").read()
 check("daily：自动发布触发 review.yml（发布 + 日播）", "gh workflow run review.yml" in daily and "发布这期（进归档、发邮件、出 X thread）" in daily
       and "actions: write" in daily)
-check("daily：AUTO_PUBLISH=0 或回落 v1 才发审核提醒", "vars.AUTO_PUBLISH == '0' || steps.gen.outputs.pipeline_used != 'v2'" in daily)
+check("daily：AUTO_PUBLISH=0 或回落 v1 才发审核提醒", "(vars.AUTO_PUBLISH || '1') == '0' || steps.gen.outputs.pipeline_used != 'v2'" in daily)
 check("daily：自动发布用的选项和 review.yml 一致", all(o in review for o in ("只保存（审核状态不变）", "发布后出日播（旁白 mp3 进播客订阅源 + 合成视频传 YouTube）")))
 check("review：失败告警", "notify_failure.py publish" in review)
 check("news-video：质检在上传前、qc_block 拦上传", video.index("check_video.py") < video.index("publish_youtube.py")
@@ -122,7 +122,10 @@ check("数字核对邮件：说明已照常发布、列出数字", "请核对数
 check("数字核对：周刊主题用周刊名", "周刊" in NR.render_numbers(dict(_d, edition="weekly", week_label="W43"), "")[0])
 weekly_wf = open(".github/workflows/weekly.yml", encoding="utf-8").read()
 check("daily / weekly：自动发布时跑 --numbers", "notify_review.py --numbers" in daily and "notify_review.py --numbers" in weekly_wf)
-check("weekly：自动发布 + 失败告警", "vars.AUTO_PUBLISH != '0'" in weekly_wf and "notify_failure.py publish" in weekly_wf)
+import glob as _g, re, io
+bare = [f for f in _g.glob(".github/workflows/*.yml") if re.search(r"vars\.AUTO_PUBLISH (?:!=|==)", io.open(f, encoding="utf-8").read())]
+check("AUTO_PUBLISH 没设时按「自动发布」处理：表达式一律写成 (vars.AUTO_PUBLISH || '1')（null != '0' 在 GitHub 里会判成相等，10-26 因此没自动发布）", not bare, bare)
+check("weekly：自动发布 + 失败告警", "(vars.AUTO_PUBLISH || '1') != '0'" in weekly_wf and "notify_failure.py publish" in weekly_wf)
 check("daily：已发布的期次 force 重跑不再触发发布", '"published"' in daily and "不再触发发布和日播" in daily)
 
 print(f"\n{ok} passed, {fail} failed")
