@@ -1,0 +1,56 @@
+name: 配音串音对比实验（手动跑）
+
+# scripts/voice_ab.py：拿最近几期带英文的句子，按 A 男声原文 / B 男声英文名拆开 / C 男声英文名加引号 / D 女声原文
+# 各配几遍，用 build_video_audio 的检测数串音。结果在 Step Summary，音频（整段 + 被判串音的片段）在产物 voice-ab。
+# 每跑一次约 4 × repeats 次播客大模型请求、几千字的配音费用。
+on:
+  workflow_dispatch:
+    inputs:
+      repeats:
+        description: '每个方案配几遍'
+        required: false
+        default: '3'
+      female_voice:
+        description: '女声音色 ID（D 方案；留空用 zh_female_mizaitongxue_v2_saturn_bigtts）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖（ffmpeg、numpy、websockets）
+        timeout-minutes: 8
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          pip install --quiet numpy websockets
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: 跑对比
+        env:
+          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}
+          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+          VOICE_AB_FEMALE: ${{ inputs.female_voice }}
+          REPEATS: ${{ inputs.repeats }}
+        run: python scripts/voice_ab.py --out voice_ab_out --repeats "${REPEATS:-3}"
+
+      - name: 音频留作产物（1 天）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-ab
+          path: voice_ab_out/
+          retention-days: 1
