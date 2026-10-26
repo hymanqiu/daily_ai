@@ -164,7 +164,7 @@ def configured_sources(config_dir=CONFIG):
     return out
 
 
-def source_summary(digests, today, configured, stale_days=7, days=30):
+def source_summary(digests, today, configured, stale_days=14, days=30):
     dates = days_back(today, days)
     per = {}
     group_daily = []
@@ -355,7 +355,8 @@ def alerts(snap, cfg):
         if p.get("stale"):
             add(f"stale:{p['group']}:{p['name']}", "warn", f"信息源「{p['name']}」（{p['group']}）已经 {p['stale_days']} 天没有新内容")
     for e in (snap.get("sources") or {}).get("errors_7d", [])[-3:]:
-        add(f"srcerr:{e['date']}:{e['error'][:40]}", "warn", f"{e['date']} 抓取出错：{e['error'][:120]}")
+        # info：单次抓取出错（HN 偶发 502 之类）几乎天天有，不发邮件；源真的挂了由上面的「停更」告警兜
+        add(f"srcerr:{e['date']}:{e['error'][:40]}", "info", f"{e['date']} 抓取出错：{e['error'][:120]}")
     for r in snap.get("runs") or []:
         rate = (r.get("7d") or {}).get("success_rate")
         if rate is not None and rate < th.get("workflow_success_min_7d", 0.8):
@@ -406,7 +407,7 @@ def collect(today, data_dir=DATA, config_dir=CONFIG, network=True, log=print):
     snap = {"date": today, "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "errors": {}}
     snap["usage"] = usage_summary(os.path.join(data_dir, "usage"), today, cfg)
     digests = daily_digests(data_dir, days_back(today, 30))
-    snap["sources"] = source_summary(digests, today, configured_sources(config_dir), th.get("source_stale_days", 7))
+    snap["sources"] = source_summary(digests, today, configured_sources(config_dir), th.get("source_stale_days", 14))
     snap["quality"] = quality_summary(digests, data_dir, today)
     token, repo = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if network and token and repo:

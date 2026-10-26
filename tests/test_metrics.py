@@ -162,7 +162,8 @@ check("成功率低于 80% 告警（error 级）", any(a["key"] == "rate:daily-a
 check("仓库超过阈值、产物超过 400 MB 告警", "repo_size" in keys and "artifacts" in keys)
 check("当天 tokens 是平常 3 倍以上告警", any(k.startswith("spike:2026-10-26") for k in keys), texts)
 check("月底预计超预算 80% 告警", "budget:2026-10" in keys)
-check("事实核对停在草稿告警；采集出错是 info 级", "fcblock:2026-10-26" in keys and any(a["key"] == "collect:buttondown" and a["level"] == "info" for a in al))
+check("事实核对停在草稿告警；采集出错、单次抓取出错是 info 级（不发邮件）", "fcblock:2026-10-26" in keys and any(a["key"] == "collect:buttondown" and a["level"] == "info" for a in al)
+      and all(a["level"] == "info" for a in al if a["key"].startswith("srcerr:")) and any(a["key"].startswith("srcerr:") for a in al))
 prev = {"alerts": [a for a in al if a["key"] != "artifacts"]}
 fresh = CM.new_alerts({"alerts": al}, prev)
 check("只有新出现的告警算「新」（发邮件）；info 级不发", [a["key"] for a in fresh] == ["artifacts"])
@@ -186,7 +187,7 @@ check("metrics.yml：每天定时 + 手动；能读 Actions、能写仓库；有
       "schedule:" in wf and "workflow_dispatch" in wf and "actions: read" in wf and "contents: write" in wf and "--email" in wf
       and "metrics_branch.sh prepare" in wf and "metrics_branch.sh publish" in wf)
 mc = json.loads(src("config/metrics.json"))
-check("config/metrics.json：预算 400、监控的工作流列表、阈值", mc["budget_usd_month"] == 400 and "daily-ai.yml" in mc["workflows"] and mc["thresholds"]["source_stale_days"] == 7)
+check("config/metrics.json：预算 400、监控的工作流列表、阈值", mc["budget_usd_month"] == 400 and "daily-ai.yml" in mc["workflows"] and mc["thresholds"]["source_stale_days"] == 14)
 
 # metrics_branch.sh：临时远端上建分支、追加、不带 main 的文件
 G = os.path.join(_TMP, "git")
