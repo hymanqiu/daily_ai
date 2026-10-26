@@ -56,7 +56,7 @@ if np is not None:
     tab = V.summarize(res, 2)
     check("汇总表：每遍串音句数、合计秒数、失败原因", "| A 男声 · 原文 | 1 / 1 |" in tab and "失败：speaker not found" in tab, tab)
     wf = io.open(".github/workflows/voice-ab.yml", encoding="utf-8").read()
-    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf)
+    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "imageio-ffmpeg" in wf and "apt-get" not in wf)
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

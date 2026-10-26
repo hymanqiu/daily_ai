@@ -29,13 +29,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      # ffmpeg 不走 apt：运行机自带的 Ubuntu 镜像时常慢到几十 kB/s（10-26 连着超时）；imageio-ffmpeg 从 PyPI 带一个静态 ffmpeg，几秒装完
       - name: 安装依赖（ffmpeg、numpy、websockets）
-        timeout-minutes: 8
+        timeout-minutes: 5
         run: |
-          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
-          pip install --quiet numpy websockets
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet numpy websockets imageio-ffmpeg
+          sudo ln -sf "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          ffmpeg -version | head -1
 
       - name: 跑对比
         env:
