@@ -105,6 +105,9 @@ plain = re.sub(r"<[^>]+>", "", text)
 check("YouTube 没传上：❌ 附运行链接；播客没进订阅源也 ❌；Shorts 跳过", bad and "❌ YouTube：没传上 查看运行" in plain and "❌ 播客：没进订阅源" in plain
       and "Shorts：横屏没传上，跳过" in plain and 'href="https://gh/run/9"' in text, plain)
 
+put(f"video_{D}.json", {"stories": [1, 2, 3], "audio": {"file": "n.mp3"}})
+text, bad = DR.report(D, data_dir=_TMP, event=ev)
+check("视频工作流成功但没成片 = 素材包模式：不报 ❌", not bad and "素材包模式" in text and "YouTube" not in text, text)
 put(f"digest_{D}.json", dict(digest, status="draft", pipeline=dict(digest["pipeline"], fact_check={"mode": "on", "flagged": 3, "block": True})))
 text, bad = DR.report(D, data_dir=_TMP, event={"path": ".github/workflows/daily-ai.yml", "conclusion": "success", "url": "https://gh/run/1"})
 plain = re.sub(r"<[^>]+>", "", text)

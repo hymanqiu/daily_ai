@@ -109,6 +109,10 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
 
     # 日播成片 / 播客 / YouTube / Shorts
     video_run = run if stage == "news-video.yml" else ""
+    # 日播模式下没出成片，news-video.yml 会主动把运行标红；所以「运行成功、却没有成片」只会是素材包模式（不合成、不上传）
+    if stage == "news-video.yml" and not failed and not (vid.get("file") or vid.get("duration_sec")):
+        lines.append(f"{NA} 日播：这次是素材包模式（只出截图和配音，不合成、不上传）")
+        return "\n".join(lines), bad
     if vid.get("file") or vid.get("duration_sec"):
         errs, warns = len(qc.get("errors") or []), len(qc.get("warnings") or [])
         qtxt = "质检有错误" if errs else ("质检通过" + (f"（{warns} 处警告）" if warns else "")) if qc else "没做质检"
