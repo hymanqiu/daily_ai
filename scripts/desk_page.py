@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""本地编辑台的页面（scripts/admin.py 的首页）：左边按字段改稿，右边实时预览。
+"""本地编辑台的页面（scripts/admin.py 的首页）：左边导航条 + 目录与检查，中间按字段改稿，右边实时预览（2026-10-26 改成浅色「报社编辑部」风格）。
 
 页面只管「收集修改 → 交给后台」：每次改动（停手约半秒后）把全部修改发给 /api/issue/draft，
 后台存到本机并回一份预览。能改哪些字段、怎么套用、怎么推送，都在 scripts/desk_issues.py。
@@ -13,47 +13,78 @@ DESK_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>编辑台 · NeuronX</title>
 <style>
+  /* 配色：方向 A「报社编辑部」——暖色纸感、宋体标题、金色强调，和网站 / 邮件同一套颜色（2026-10-26 改版） */
   :root {
-    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
-    --fg: #e6e8ee; --muted: #98a0b0; --accent: #6ea8fe;
-    --ok: #46b57f; --warn: #e0a34a; --err: #e5605f;
+    --bg: #f4efe6; --panel: #fffdf8; --panel2: #f7f2e8; --line: #e3d9c8; --line2: #d4c7b0;
+    --fg: #1f1b16; --muted: #7a7062; --accent: #b8862f; --accent-soft: #f6ead2; --on-accent: #ffffff;
+    --ok: #2f8a5b; --ok-soft: #e3f2e9; --warn: #b8702f; --warn-soft: #fbecd9; --err: #b8443a; --err-soft: #f8e1dd;
+    --rail: #1c2b3a; --rail-fg: #c9d3de;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --shadow: 0 1px 2px rgba(60,40,10,.05), 0 4px 14px rgba(60,40,10,.05);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--fg); display: flex; flex-direction: column;
-    font: 14px/1.5 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 68px minmax(0, 1fr); height: 100vh;
+    font: 14px/1.55 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
+  /* 左边的深色导航条：改稿 / 数据 / 订阅源 / 退出（原来挤在顶栏） */
+  .rail { background: var(--rail); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; }
+  .rail .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
+    font: 700 16px/1 Georgia, serif; text-decoration: none; margin-bottom: 12px; }
+  .rail .nav { width: 56px; padding: 8px 0 6px; border-radius: 10px; color: var(--rail-fg); text-align: center; font: 11px/1.3 inherit;
+    text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .rail .nav svg { width: 20px; height: 20px; display: block; margin: 0 auto 3px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .rail .nav:hover { color: #fff; } .rail .nav.on { background: rgba(255,255,255,.1); color: #fff; }
+  .rail .grow { flex: 1; }
+  .app { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   header { flex: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { margin: 0 6px 0 0; font-size: 16px; white-space: nowrap; }
+    padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { display: none; }
   header .grow { flex: 1; }
+  .issuebox { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .issuebox .arrow { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    cursor: pointer; font-size: 17px; line-height: 1; flex: none; }
+  .issuebox .arrow:hover:not(:disabled) { border-color: var(--accent); color: var(--fg); } .issuebox .arrow:disabled { opacity: .35; cursor: default; }
+  #issue { font: 600 15px/1.3 var(--serif); border-color: transparent; background: transparent; max-width: 460px; padding: 6px 8px; }
+  #issue:hover { background: var(--panel2); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.warn { background: var(--warn-soft); color: var(--warn); }
   select, input[type=text], textarea { background: var(--panel2); border: 1px solid var(--line); color: var(--fg);
-    border-radius: 8px; padding: 7px 9px; font: inherit; }
+    border-radius: 10px; padding: 8px 11px; font: inherit; line-height: 1.7; }
   select { max-width: 340px; }
   input[type=text], textarea { width: 100%; }
   textarea { resize: vertical; overflow: hidden; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-  .btn { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px;
-    padding: 7px 12px; cursor: pointer; font: inherit; text-decoration: none; white-space: nowrap; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--panel); }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line2); border-radius: 9px;
+    padding: 7px 13px; cursor: pointer; font: inherit; text-decoration: none; white-space: nowrap; }
   .btn:hover:not(:disabled) { border-color: var(--accent); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn.small { padding: 3px 9px; font-size: 12px; }
-  .btn.primary { background: var(--accent); color: #08111f; border-color: var(--accent); font-weight: 600; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { color: var(--fg); background: var(--panel2); border-color: transparent; }
   .btn.danger { color: var(--err); }
   .btn.on { border-color: var(--accent); color: var(--accent); }
-  .seg { display: inline-flex; }
-  .seg .btn:first-child { border-radius: 8px 0 0 8px; }
-  .seg .btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
-  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(400px, 46%) 1fr; }
-  #left { overflow: auto; padding: 0 16px 60px; }
-  #right { min-height: 0; border-left: 1px solid var(--line); background: #fff; display: flex; }
-  #pv { flex: 1; width: 100%; border: 0; }
-  #xv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  /* 分段切换（中 / 英、预览标签）：一个底槽里放几颗按钮，选中的那颗浮起来 */
+  .seg { display: inline-flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; }
+  .seg .btn { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 8px; }
+  .seg .btn.on { background: var(--panel); color: var(--fg); box-shadow: var(--shadow); font-weight: 600; }
+  .seg .btn:hover:not(:disabled):not(.on) { color: var(--fg); }
+  /* 三栏：目录与检查 / 改稿 / 预览 */
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px minmax(360px, 1fr) minmax(420px, 1.1fr); }
+  #side { overflow: auto; border-right: 1px solid var(--line); padding: 14px 10px 40px; }
+  #left { overflow: auto; padding: 16px 20px 60px; }
+  #right { min-height: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; background: var(--panel2); }
+  #ptabs { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #views { flex: 1; min-height: 0; display: flex; }
+  #pv { flex: 1; width: 100%; border: 0; background: #fff; }
+  #xv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--panel2); color: var(--fg); }
   #xv h3 { margin: 0 0 6px; font-size: 15px; }
   #xv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
   #xv .tw .top { margin-bottom: 6px; }
   #xv .tw pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.6; }
   #xv .over { color: var(--err); }
-  #xhsv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  #xhsv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--panel2); color: var(--fg); }
   #xhsv h3 { margin: 0 0 6px; font-size: 15px; }
   #xhsv h4 { margin: 18px 0 8px; font-size: 14px; }
   #xhsv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
@@ -69,8 +100,8 @@ DESK_HTML = r"""<!doctype html>
   #xhsv .card img { width: 100%; display: block; border-radius: 6px; background: #000; aspect-ratio: 3 / 4; }
   #xhsv .card .acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
   #xhsv a, #xv a, #links a, #vidv a { color: var(--accent); }
-  #vidv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
-  #vidv a.btn { color: var(--fg); text-decoration: none; } #vidv a.btn.primary { color: #fff; }   /* 别让链接色盖掉按钮字色 */
+  #vidv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--panel2); color: var(--fg); }
+  #vidv a.btn { color: var(--fg); text-decoration: none; } #vidv a.btn.primary { color: var(--on-accent); }   /* 别让链接色盖掉按钮字色 */
   #vidv h3 { margin: 0 0 6px; font-size: 15px; }
   #vidv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
   #vidv .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
@@ -87,7 +118,7 @@ DESK_HTML = r"""<!doctype html>
   #vidv .shot textarea.changed { border-color: var(--accent); }
   #vidv .shot .vp { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; font-size: 12px; color: var(--muted); }
   #vidv .shot .vp .tag { flex: none; background: var(--line); color: var(--fg); border-radius: 999px; padding: 1px 8px; font-weight: 600; }
-  #podv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--bg); color: var(--fg); }
+  #podv { flex: 1; overflow: auto; padding: 18px 20px 60px; background: var(--panel2); color: var(--fg); }
   #podv a { color: var(--accent); }
   #podv h3 { margin: 0 0 6px; font-size: 15px; }
   #podv .tw { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
@@ -112,14 +143,22 @@ DESK_HTML = r"""<!doctype html>
   @media (max-width: 640px) { #vidv .vrow { grid-template-columns: 1fr; } #vidv .vrow video, #vidv .vrow .ph { width: 100%; max-width: 260px; } }
   #links { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
   #links a { margin-right: 12px; }
-  /* 吸顶：保存状态、阻塞推送的问题、分段目录。表单有十来屏，这些不能滚出视野 */
-  #bar { position: sticky; top: 0; z-index: 10; margin: 0 -16px 14px; padding: 10px 16px 8px;
-    background: var(--bg); border-bottom: 1px solid var(--line); }
-  #bar .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  /* 左侧栏：保存状态、阻塞推送的问题、分段目录、检查。桌面上独立一栏不随表单滚走；窄屏下吸在顶栏下面 */
+  #bar .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 6px 12px; }
   #alerts { display: flex; gap: 6px; flex-wrap: wrap; }
-  #toc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  #alerts:empty { display: none; }
+  .sidehd { margin: 14px 8px 6px; font-size: 11px; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  #toc { display: flex; flex-direction: column; gap: 2px; }
   #toc:empty { display: none; }
-  .chip { display: inline-flex; gap: 5px; align-items: center; padding: 2px 9px; border: 1px solid var(--line);
+  #toc .chip { width: 100%; justify-content: flex-start; border: 0; border-radius: 8px; background: transparent; padding: 6px 8px; font-size: 13px; text-align: left; white-space: normal; line-height: 1.35; }
+  #toc .chip .lb { flex: 1; min-width: 0; }
+  #toc .chip:hover { background: var(--panel2); }
+  #toc .chip.cur { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+  #checks { display: flex; flex-direction: column; gap: 2px; }
+  #checks .ck { display: flex; gap: 8px; align-items: center; padding: 5px 8px; font-size: 13px; border-radius: 8px; }
+  #checks .ck .n { margin-left: auto; font-size: 12px; color: var(--muted); }
+  #checks .ck.warn .n { color: var(--warn); font-weight: 600; }
+  .chip { display: inline-flex; gap: 5px; align-items: center; padding: 2px 9px; border: 1px solid var(--line2);
     border-radius: 999px; background: var(--panel); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
   .chip:hover { border-color: var(--accent); }
   .chip.cur { border-color: var(--accent); color: var(--accent); }
@@ -127,19 +166,20 @@ DESK_HTML = r"""<!doctype html>
   .chip.err { border-color: var(--err); color: var(--err); } .chip.warn { border-color: var(--warn); color: var(--warn); }
   .chip.ok { border-color: var(--ok); color: var(--ok); }
   .bd { font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; }
-  .bd.warn { background: var(--warn); color: #1a1200; } .bd.err { background: var(--err); color: #fff; }
-  .bd.edit { background: var(--accent); color: #08111f; }
-  #meta { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px 12px; margin-bottom: 14px; }
+  .bd.warn { background: var(--warn); color: #fff; } .bd.err { background: var(--err); color: #fff; }
+  .bd.edit { background: var(--accent); color: var(--on-accent); }
+  #meta { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 10px 14px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  #meta:not(:has(#boxes > *)):not(:has(#links > *)) { display: none; }
   #state { flex: 1 1 160px; min-width: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #state.ok { color: var(--ok); } #state.dirty { color: var(--warn); }
   #state.err { color: var(--err); white-space: normal; max-height: 4.5em; overflow: auto; }
   .box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; background: var(--panel2); white-space: pre-line; }
   .box.warn { border-left: 3px solid var(--warn); } .box.err { border-left: 3px solid var(--err); } .box.ok { border-left: 3px solid var(--ok); }
   .box a { color: var(--accent); }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 4px; margin-bottom: 14px; }
-  section > h2 { margin: 0 0 10px; font-size: 14px; }
-  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 2px; margin-bottom: 10px; }
-  .card .card { background: var(--bg); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 8px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  section > h2 { margin: 0 0 12px; font: 600 16px/1.35 var(--serif); }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 4px; margin-bottom: 12px; }
+  .card .card { background: var(--panel); }
   .card input[type=text], .card textarea { background: var(--panel); }
   .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); }
   .f { margin-bottom: 10px; padding-left: 8px; border-left: 2px solid transparent; }
@@ -147,9 +187,9 @@ DESK_HTML = r"""<!doctype html>
   .f.bad { border-left-color: var(--err); }
   .f.bad input, .f.bad textarea { border-color: var(--err); }
   .ferr { color: var(--err); font-size: 12px; margin-top: 3px; }
-  @keyframes flash { from { background: rgba(110,168,254,.32); } to { background: transparent; } }
+  @keyframes flash { from { background: rgba(184,134,47,.22); } to { background: transparent; } }
   .f.flash, .card.flash, section.flash { animation: flash 1.3s ease-out; }
-  .f label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .f label { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .f .rv { display: none; } .f.changed .rv { display: inline-block; }
   .ref { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .stale { color: var(--warn); }
@@ -160,19 +200,33 @@ DESK_HTML = r"""<!doctype html>
   .gone s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nums { font-size: 12px; color: var(--warn); margin: -4px 0 8px 10px; }
   .chk { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 0 0 10px 10px; }
+  @media (min-width: 901px) and (max-width: 1280px) { main { grid-template-columns: 176px minmax(330px, 1fr) minmax(360px, 1fr); } }
   @media (max-width: 900px) {
-    html, body { height: auto; } main { display: block; } #right { height: 80vh; border-left: 0; border-top: 1px solid var(--line); }
+    html, body { height: auto; } body { display: block; } .app { display: block; }
+    /* 导航条在窄屏下横过来放在最上面（不吸顶），省出竖向空间 */
+    .rail { flex-direction: row; padding: 6px 10px; gap: 4px; overflow-x: auto; }
+    .rail .logo { width: 30px; height: 30px; margin: 0 6px 0 0; flex: none; }
+    .rail .nav { width: auto; display: flex; align-items: center; gap: 5px; padding: 6px 10px; flex: none; }
+    .rail .nav svg { margin: 0; width: 17px; height: 17px; }
+    main { display: block; } #right { height: 80vh; border-left: 0; border-top: 1px solid var(--line); }
     header { position: sticky; top: 0; z-index: 20; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 8px 12px; }
     header > * { flex: none; order: 10; }
     header .grow { display: none; }
     header select { max-width: 48vw; }
+    .issuebox { order: 1; } #issue { max-width: 52vw; }
+    #side { position: sticky; top: var(--hdr-h, 52px); z-index: 10; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line);
+      background: var(--bg); padding: 8px 12px; }
+    #bar .row { margin: 0 0 6px; }
+    .sidehd, #checks { display: none; }
+    #toc { flex-direction: row; overflow-x: auto; gap: 6px; }
+    #toc .chip { width: auto; flex: none; max-width: 46vw; white-space: nowrap; border: 1px solid var(--line2); background: var(--panel); border-radius: 999px; }
+    #toc .chip .lb { overflow: hidden; text-overflow: ellipsis; }
+    #left { padding: 12px 12px 40px; }
     /* 常用的放前面：选期、发布 / 推送，再是语言和视图；订阅频道、退出登录等排最后 */
     header h1 { order: 0; }
-    #issue { order: 1; } #btnPublish { order: 2; } #btnPush { order: 3; } #segLang { order: 4; } #segView { order: 5; }
+    #badge { order: 2; } #btnPublish { order: 3; } #btnPush { order: 4; } #segLang { order: 5; }
     #btnSync { order: 6; } #btnDiscard { order: 7; }
     #left { overflow: visible; }
-    #bar { top: var(--hdr-h, 52px); }
-    #toc { flex-wrap: nowrap; overflow-x: auto; }
     .btn { min-height: 38px; } .btn.small { min-height: 34px; padding: 4px 12px; } .chip { min-height: 34px; }
     select, input[type=text], textarea { font-size: 16px; }
   }
@@ -180,39 +234,60 @@ DESK_HTML = r"""<!doctype html>
 </style>
 </head>
 <body>
+<nav class="rail" aria-label="页面">
+  <a class="logo" href="/" title="NeuronX 编辑台">N</a>
+  <a class="nav on" href="/" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>改稿</a>
+  <a class="nav" href="/metrics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>数据</a>
+  <a class="nav" href="/sources"><svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg>订阅频道</a>
+  <span class="grow"></span>
+  <button class="nav" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>退出登录</button>
+</nav>
+<div class="app">
 <header id="hdr">
   <h1>编辑台</h1>
-  <select id="issue" title="选一期" onchange="loadIssue(this.value)"></select>
-  <button class="btn" id="btnSync" onclick="boot(true)" title="从 GitHub 取最新版本">同步</button>
+  <span class="issuebox">
+    <button class="arrow" id="prevIssue" onclick="stepIssue(1)" title="上一期（更早的一期）">‹</button>
+    <select id="issue" title="选一期" onchange="loadIssue(this.value)"></select>
+    <button class="arrow" id="nextIssue" onclick="stepIssue(-1)" title="下一期（更新的一期）">›</button>
+  </span>
+  <span id="badge"></span>
+  <button class="btn ghost" id="btnSync" onclick="boot(true)" title="从 GitHub 取最新版本">同步</button>
+  <span class="grow"></span>
   <span class="seg" id="segLang">
     <button class="btn" id="lang_zh" onclick="setLang('zh')">中文</button><button class="btn" id="lang_en" onclick="setLang('en')">English</button>
   </span>
-  <span class="seg" id="segView" title="右边显示什么">
-    <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button><button class="btn" id="view_video" onclick="setView('video')">视频</button><button class="btn" id="view_pod" onclick="setView('pod')">播客</button>
-  </span>
-  <span class="grow"></span>
-  <button class="btn danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
+  <button class="btn ghost danger" id="btnDiscard" onclick="discard()" disabled>丢弃本机改动</button>
   <button class="btn" id="btnPush" onclick="push(false)" disabled>推送改动（不发布）</button>
   <label class="chk" id="videoOpt" hidden title="发布成功后另起工作流出日播：旁白 mp3 进播客订阅源，合成的视频传 YouTube（隐私取仓库变量 YOUTUBE_PRIVACY）。不勾就只发文字日报"><input type="checkbox" id="chkVideo" checked> 同时出日播</label>
   <button class="btn primary" id="btnPublish" onclick="push(true)" hidden>发布这期</button>
-  <a class="btn" href="/metrics">数据</a>
-  <a class="btn" href="/sources">订阅频道</a>
-  <button class="btn" onclick="logout()">退出登录</button>
 </header>
 <main>
-  <div id="left">
+  <aside id="side">
     <div id="bar">
-      <div class="row"><span id="badge"></span><span id="state">载入中…</span><span id="alerts"></span></div>
+      <div class="row"><span id="state">载入中…</span><span id="alerts"></span></div>
+      <div class="sidehd">这一期</div>
       <nav id="toc" aria-label="分段目录"></nav>
     </div>
+    <div class="sidehd">检查</div>
+    <div id="checks"></div>
+  </aside>
+  <div id="left">
     <div id="meta">
       <div id="links"></div>
       <div id="boxes"></div>
     </div>
     <div id="form"></div>
   </div>
-  <div id="right"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div><div id="vidv" hidden></div><div id="podv" hidden></div></div>
+  <div id="right">
+    <div id="ptabs">
+      <span class="seg" id="segView" title="右边显示什么">
+        <button class="btn" id="view_web" onclick="setView('web')">网页</button><button class="btn" id="view_x" onclick="setView('x')">X thread</button><button class="btn" id="view_xhs" onclick="setView('xhs')">小红书</button><button class="btn" id="view_video" onclick="setView('video')">视频</button><button class="btn" id="view_pod" onclick="setView('pod')">播客</button>
+      </span>
+    </div>
+    <div id="views"><iframe id="pv" title="预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><div id="xv" hidden></div><div id="xhsv" hidden><div id="xhs_t"></div><div id="xhs_i"></div></div><div id="vidv" hidden></div><div id="podv" hidden></div></div>
+  </div>
 </main>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -387,9 +462,9 @@ $('form').addEventListener('click', (e) => {
 // ── 导航：吸顶条、分段目录、表单 ↔ 预览联动 ──
 const MOBILE = window.matchMedia('(max-width: 900px)');
 const isMobile = () => MOBILE.matches;
-// 窄屏下整页在滚、顶栏也吸顶；桌面下是左栏自己在滚
-const viewTop = () => isMobile() ? $('hdr').offsetHeight + $('bar').offsetHeight
-                                 : $('left').getBoundingClientRect().top + $('bar').offsetHeight;
+// 窄屏下整页在滚、顶栏和目录条都吸顶；桌面下是改稿栏自己在滚（目录在旁边一栏，不占它的高度）
+const viewTop = () => isMobile() ? $('hdr').offsetHeight + $('side').offsetHeight
+                                 : $('left').getBoundingClientRect().top;
 function setHdrVar(){ document.documentElement.style.setProperty('--hdr-h', $('hdr').offsetHeight + 'px'); }
 function scrollFormTo(el, off = 10, smooth = true){
   const d = el.getBoundingClientRect().top - viewTop() - off;
@@ -440,18 +515,31 @@ function renderToc(){
   P.remove.forEach((p) => inc(edit, secOf(p)));
   if (P.take) inc(edit, 'sec-take');
   Object.keys(LAST.error_paths || {}).forEach((p) => inc(err, secOf(p)));
-  const chips = [{id: 'sec-head', label: '标题'}, {id: 'sec-take', label: '判断'}];
-  (BASE.themes || []).forEach((th, i) => chips.push({id: 'sec-t' + i, label: '专题' + (i + 1), tip: plain(th.title), off: removed(`themes.${i}`)}));
+  // 目录用全名（专题名本身）：桌面上是竖排一栏，放得下；窄屏横排时 CSS 截断
+  const chips = [{id: 'sec-head', label: '标题与速读'}, {id: 'sec-take', label: '我的判断'}];
+  (BASE.themes || []).forEach((th, i) => chips.push({id: 'sec-t' + i, label: plain(th.title) || '专题' + (i + 1), tip: '专题' + (i + 1), off: removed(`themes.${i}`)}));
   if ((BASE.keywords || []).length) chips.push({id: 'sec-kw', label: '关键词'});
-  if ((BASE.watchlist || []).length) chips.push({id: 'sec-wl', label: '观察'});
+  if ((BASE.watchlist || []).length) chips.push({id: 'sec-wl', label: '观察清单'});
   setHtml($('toc'), chips.map((c) => {
     const tip = [c.tip, err[c.id] && `${err[c.id]} 处没保存`, warn[c.id] && `${warn[c.id]} 条有数字要核对`,
                  edit[c.id] && `${edit[c.id]} 处改动`, c.off && '已删除'].filter(Boolean).join(' · ');
-    return `<button class="chip ${c.off ? 'off' : ''}" data-toc="${c.id}" title="${esc(tip || c.label)}">${esc(c.label)}`
+    return `<button class="chip ${c.off ? 'off' : ''}" data-toc="${c.id}" title="${esc(tip || c.label)}"><span class="lb">${esc(c.label)}</span>`
       + (err[c.id] ? `<b class="bd err">${err[c.id]}</b>` : '') + (warn[c.id] ? `<b class="bd warn">${warn[c.id]}</b>` : '')
       + (edit[c.id] ? `<b class="bd edit">${edit[c.id]}</b>` : '') + '</button>';
   }).join(''));
   markCurChip();
+  renderChecks();
+}
+// 左栏「检查」：流水线留下的质量信息（请核对数字、链接页面对不上正文、事实核对），只读；详情在 Actions 的 Summary
+function renderChecks(){
+  const p = (BASE && BASE.pipeline) || {}, fc = p.fact_check || null, rows = [];
+  const nums = (p.check_numbers || []).length, weak = (p.weak_links || []).length;
+  rows.push(['请核对数字', nums, (p.check_numbers || []).map((c) => `${plain(c.title)}：${(c.numbers || []).join('、')}`).join('\n')]);
+  rows.push(['链接对不上', weak, (p.weak_links || []).map((w) => `${plain(w.title)} → ${w.url}`).join('\n')]);
+  rows.push(['事实核对', fc ? `${fc.flagged || 0}` : '—', fc ? `${fc.mode} 模式：核对 ${fc.checked || 0} 条，有问题 ${fc.flagged || 0} 条，拿掉 ${fc.dropped || 0} 条` : '这一期没跑事实核对']);
+  setHtml($('checks'), BASE && BASE.pipeline ? rows.map(([k, n, t]) =>
+    `<div class="ck ${n && n !== '—' && n !== '0' ? 'warn' : ''}" title="${esc(t || '没有')}">${esc(k)}<span class="n">${esc(String(n))}</span></div>`).join('')
+    : '<div class="ck" title="v1 流水线或老期次没有这些记录">没有质量记录<span class="n">—</span></div>');
 }
 // 阻塞推送 / 需要留意的事，常驻在吸顶条里（详细说明还在左栏最上面）
 function renderAlerts(){
@@ -540,8 +628,8 @@ $('form').addEventListener('focusin', (e) => {
 });
 
 // ── 预览里的联动：给正在改的字段描边并滚到眼前；点预览里的文字 = 跳到对应输入框 ──
-const PV_CSS = '[data-desk]:hover:not(:has([data-desk]:hover)){outline:1px dashed #6ea8fe;outline-offset:3px;cursor:pointer;border-radius:3px}'
-  + '.desk-cur{outline:2px solid #6ea8fe!important;outline-offset:3px;border-radius:3px}';
+const PV_CSS = '[data-desk]:hover:not(:has([data-desk]:hover)){outline:1px dashed #b8862f;outline-offset:3px;cursor:pointer;border-radius:3px}'
+  + '.desk-cur{outline:2px solid #b8862f!important;outline-offset:3px;border-radius:3px}';
 const formFocused = () => !!document.activeElement && $('form').contains(document.activeElement)
   && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
 function markPreview(scroll){
@@ -741,7 +829,6 @@ function setView(v){
   $('podv').hidden = v !== 'pod';
   if (v === 'video') renderVideo();
   if (v === 'pod') loadPod();
-  $('right').style.background = v === 'web' ? '#fff' : 'var(--bg)';
   markPreview(false);
 }
 
@@ -1244,8 +1331,8 @@ async function translateStale(){
 function setState(text, kind){ const el = $('state'); el.textContent = text; el.title = text; el.className = kind || ''; }
 function renderMeta(){
   const n = LAST.changes || 0;
-  $('badge').innerHTML = STATUS === 'draft' ? '<span class="btn small" style="color:var(--warn)">草稿</span>'
-                                             : '<span class="btn small" style="color:var(--ok)">已发布</span>';
+  $('badge').innerHTML = STATUS === 'draft' ? '<span class="pill warn" title="不在归档和 RSS 里，读者邮件也没发"><i></i>草稿</span>'
+                                             : '<span class="pill ok"><i></i>已发布</span>';
   const bad = (LAST.errors || []).length;
   if (bad) setState(`有 ${bad} 处没能保存（见下方说明）` + (n ? `；另有 ${n} 处改动已自动保存，还没推送` : ''), 'err');
   else setState(n ? `本机有 ${n} 处改动，已自动保存，还没推送` : '与线上版本一致', n ? 'dirty' : 'ok');
@@ -1283,6 +1370,17 @@ function fillIssues(){
   $('issue').innerHTML = ISSUES.map((i) =>
     `<option value="${i.date}">${i.date} · ${i.status === 'draft' ? '草稿' : '已发布'}${i.local_changes ? ' · 本机有改动' : ''} — ${esc(i.headline.slice(0, 22))}</option>`).join('');
   if (DATE) $('issue').value = DATE;
+  markArrows();
+}
+// 顶栏的 ‹ › ：列表是新的在前，‹ 往更早一期、› 往更新一期
+function markArrows(){
+  const i = $('issue').selectedIndex, n = $('issue').options.length;
+  $('prevIssue').disabled = i < 0 || i >= n - 1; $('nextIssue').disabled = i <= 0;
+}
+function stepIssue(d){
+  const sel = $('issue'), i = sel.selectedIndex + d;
+  if (i < 0 || i >= sel.options.length) return;
+  sel.selectedIndex = i; loadIssue(sel.value);
 }
 async function loadIssue(date){
   // 先把手上的改动存完；存不上就问一句，别悄悄丢掉
@@ -1296,7 +1394,7 @@ async function loadIssue(date){
   const j = await api('/api/issue?date=' + encodeURIComponent(date));
   if (!j.ok) { setState(j.error, 'err'); return; }
   const same = j.date === DATE, fa = same ? formAnchor() : null;
-  DATE = j.date; BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; XSTATE = j.x_state || {}; XRESULT = XRESULT && XRESULT.date === DATE ? XRESULT : null; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
+  DATE = j.date; $('issue').value = DATE; markArrows(); BASE = j.base; BLOB = j.blob; STALE = false; UNSAVED = false; STATUS = j.status; P = j.draft; LINKS = j.links || {}; XSTATE = j.x_state || {}; XRESULT = XRESULT && XRESULT.date === DATE ? XRESULT : null; TRANSLATED = null; RESULT = RESULT && RESULT.date === DATE ? RESULT : null;
   VIDEO = j.video || null; if (!same) { VMSG = ''; VERR = ''; VSET = {}; }
   VREM = (VIDEO && VIDEO.board && VIDEO.board.removed) || [];   // 删除状态以后台草稿为准
   renderVideo();

@@ -214,8 +214,10 @@ print("5. 页面：吸顶条 / 目录 / 联动 / 手机端")
 H = desk_page.DESK_HTML
 css = H[H.index("<style>"):H.index("</style>")]
 js = H.split("<script>", 1)[1].rsplit("</script>", 1)[0]
-check("状态条在左栏里吸顶（保存状态、阻塞问题、目录不会滚出视野）", re.search(r"#bar \{[^}]*position: sticky; top: 0", css) is not None and 'id="bar"' in H and 'id="toc"' in H and 'id="alerts"' in H)
-check("左栏没有顶部内边距（有的话吸顶会差出一截）", re.search(r"#left \{[^}]*padding: 0 ", css) is not None)
+# 2026-10-26 改版：状态 / 阻塞问题 / 目录 / 检查独立成左边一栏（桌面上不随表单滚走），窄屏下这一栏吸在顶栏下面
+check("状态、阻塞问题、目录在独立的左栏里（不会滚出视野）", re.search(r"#side \{[^}]*overflow: auto", css) is not None
+      and H.index('id="side"') < H.index('id="bar"') < H.index('id="toc"') < H.index('id="left"') and 'id="alerts"' in H and 'id="checks"' in H)
+check("滚动定位按改稿栏顶部算（目录不在改稿栏里，不再加它的高度）", "$('left').getBoundingClientRect().top;" in js and "$('side').offsetHeight" in js)
 check("目录：每段一个按钮，带警告 / 改动 / 没保存的数量", all(t in js for t in ("function renderToc()", "data-toc", "bd err", "bd warn", "bd edit", "有数字要核对")))
 check("目录跟着滚动高亮当前段", "function spy()" in js and "addEventListener('scroll', spyLater)" in js)
 check("阻塞问题常驻吸顶条：线上已更新 / 冲突 / 没保存 / 英文没跟上 / 推送结果", all(t in js for t in ("线上已更新", "处冲突", "处没保存", "处英文没跟上", "推送结果")))
@@ -235,9 +237,10 @@ check("换一期回到顶部，同一期重载（推送后）保持位置", "con
 check("每个字段、卡片、区段都有锚点 id", all(t in H for t in ('id="sec-head"', 'id="sec-take"', 'id="sec-t${i}"', 'id="sec-kw"', 'id="sec-wl"', 'data-anchor="${path}"', 'data-anchor="${ip}"')))
 mobile = css[css.index("@media (max-width: 900px)"):]
 check("手机端：顶栏收成一行并吸顶，整页滚动，状态条吸在顶栏下面", all(t in mobile for t in ("header { position: sticky", "flex-wrap: nowrap", "#left { overflow: visible", "top: var(--hdr-h")))
-check("手机端：选期和发布 / 推送排前面，订阅频道 / 退出排最后", "header > * { flex: none; order: 10; }" in mobile and "#btnPublish { order: 2; }" in mobile and "#issue { order: 1; }" in mobile)
+check("手机端：选期、状态和发布 / 推送排前面；数据 / 订阅频道 / 退出在最上面横排的导航条里", "header > * { flex: none; order: 10; }" in mobile
+      and ".issuebox { order: 1; }" in mobile and "#badge { order: 2; }" in mobile and "#btnPublish { order: 3; }" in mobile and ".rail { flex-direction: row" in mobile)
 check("手机端：输入框 16px（iOS 聚焦不再自动放大页面）、按钮点按区域放大", "select, input[type=text], textarea { font-size: 16px; }" in mobile and "min-height: 38px" in mobile)
-check("手机端：目录一行横滑，不撑出横向滚动条", "#toc { flex-wrap: nowrap; overflow-x: auto; }" in mobile)
+check("手机端：目录一行横滑，不撑出横向滚动条；左栏吸在顶栏下面", "#toc { flex-direction: row; overflow-x: auto;" in mobile and "#side { position: sticky; top: var(--hdr-h" in mobile)
 check("原有的推送保护没动：版本过期 / 冲突 / 没存上时按钮不可用", "const blocked = busy || STALE || (LAST.conflicts || []).length > 0 || (LAST.errors || []).length > 0;" in js)
 if shutil.which("node"):
     f = os.path.join(_TMP, "page.js"); io.open(f, "w", encoding="utf-8").write(js)
