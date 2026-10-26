@@ -1,0 +1,4 @@
+{"ts": "2026-10-26T19:25:39+01:00", "kind": "tts", "label": "podcast", "script": "build_video_audio.py", "workflow": "一手 AI 日报 · 新闻视频（发布后出片）", "run_id": "40374746967", "provider": "doubao_podcast", "chars": 987, "seconds": 154.1}
+{"ts": "2026-10-26T19:32:45+01:00", "kind": "llm", "label": "video-qc", "script": "check_video.py", "workflow": "一手 AI 日报 · 新闻视频（发布后出片）", "run_id": "40374746967", "model": "gpt-6.1-sol", "input": 1370, "output": 40, "cached": 0, "total": 1410}
+{"ts": "2026-10-26T19:32:45+01:00", "kind": "email", "label": "check_video", "script": "check_video.py", "workflow": "一手 AI 日报 · 新闻视频（发布后出片）", "run_id": "40374746967", "provider": "resend", "to": 1, "ok": true}
+{"ts": "2026-10-26T19:33:26+01:00", "kind": "email", "label": "notify_failure", "script": "notify_failure.py", "workflow": "一手 AI 日报 · 新闻视频（发布后出片）", "run_id": "40374746967", "provider": "resend", "to": 1, "ok": true}
