@@ -233,7 +233,13 @@ check("从没取到过 → 提示去跑一次「监控数据」", not j3["ok"] a
 os.environ.pop("DESK_REPO", None)
 adm = src("scripts/admin.py")
 check("admin：/metrics 页和 /api/metrics 都在登录之后", adm.index('path == "/metrics"') > adm.index("if not self._logged_in():") and '"/api/metrics"' in adm)
-check("编辑台顶栏有「数据」入口", 'href="/metrics"' in src("scripts/desk_page.py"))
+import desk_page, desk_theme, admin as _admin
+check("三个后台页面都有同一条左侧导航（改稿 / 数据 / 订阅频道），各自高亮当前页",
+      all('href="/metrics"' in h and 'href="/sources"' in h and 'class="rail"' in h for h in (desk_page.DESK_HTML, DM.METRICS_HTML, _admin.PAGE_HTML))
+      and 'class="nav on" href="/metrics"' in DM.METRICS_HTML and 'class="nav on" href="/sources"' in _admin.PAGE_HTML and 'class="nav on" href="/"' in desk_page.DESK_HTML)
+check("三个页面共用一套配色（desk_theme.THEME_CSS），占位符都换掉了", all(desk_theme.THEME_CSS in h and "/*DESK_THEME*/" not in h and "DESK_RAIL" not in h
+      for h in (desk_page.DESK_HTML, DM.METRICS_HTML, _admin.PAGE_HTML)))
+check("页面里不再有旧的深色配色", all("#0f1115" not in h and "#6ea8fe" not in h for h in (desk_page.DESK_HTML, DM.METRICS_HTML, _admin.PAGE_HTML)))
 html = DM.METRICS_HTML
 check("数据页：一类一个标签页（告警 / 花费与用量 / 稳定性 / 内容源 / 内容质量 / 订阅与邮件 / 容量 / 待接入），标签上带告警数，记住上次选的",
       all(f"tab('{t}'" in html for t in ("alerts", "usage", "runs", "sources", "quality", "subs", "capacity", "pending"))

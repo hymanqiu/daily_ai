@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_auth  # noqa: E402
 import desk_issues  # noqa: E402
 import desk_metrics  # noqa: E402
+import desk_theme  # noqa: E402
 import desk_podcast  # noqa: E402
 import desk_translate  # noqa: E402
 from desk_page import DESK_HTML  # noqa: E402
@@ -794,50 +795,49 @@ PAGE_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>订阅频道后台 · daily_ai</title>
+<title>订阅频道 · NeuronX</title>
 <style>
-  :root {
-    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
-    --fg: #e6e8ee; --muted: #98a0b0; --accent: #6ea8fe;
-    --ok: #46b57f; --warn: #e0a34a; --err: #e5605f;
-  }
+  /* 配色和左侧导航条：三个后台页面共用，见 scripts/desk_theme.py */
+/*DESK_THEME*/
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
-    font: 15px/1.5 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
-  header { padding: 20px 24px; border-bottom: 1px solid var(--line);
-    position: sticky; top: 0; background: rgba(15,17,21,.92); backdrop-filter: blur(8px); z-index: 5; }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: .3px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 68px minmax(0, 1fr); min-height: 100vh;
+    font: 15px/1.55 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
+  @media (min-width: 901px) { .rail { position: sticky; top: 0; height: 100vh; } }   /* 窄屏下导航条横排、不撑满屏高（desk_theme） */
+  .app { min-width: 0; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--panel); z-index: 5; }
+  header h1 { margin: 0; font: 600 19px/1.3 var(--serif); }
   header .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 120px; }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 18px 8px; margin-bottom: 20px; }
-  section > h2 { margin: 0 0 4px; font-size: 15px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 18px 8px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  section > h2 { margin: 0 0 4px; font: 600 16px/1.35 var(--serif); }
   section > .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
   .row { display: grid; gap: 10px; margin-bottom: 12px; }
   label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
   input[type=text], input[type=number], select, textarea {
     width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--fg);
-    border-radius: 8px; padding: 8px 10px; font: inherit; }
+    border-radius: 10px; padding: 8px 11px; font: inherit; }
   textarea { resize: vertical; min-height: 38px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--panel); }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px;
     padding: 14px; margin-bottom: 12px; }
   .card .grid { display: grid; grid-template-columns: 1fr 150px 2fr; gap: 10px; }
   .card .grid2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 10px; }
   .card .grid3 { display: grid; grid-template-columns: 70px 1fr 3fr; gap: 10px; }
   .card .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); font-size: 13px; }
-  .btn { background: var(--panel2); color: var(--fg); border: 1px solid var(--line);
-    border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line2);
+    border-radius: 9px; padding: 8px 14px; cursor: pointer; font: inherit; }
   .btn:hover { border-color: var(--accent); }
   .btn.small { padding: 5px 10px; font-size: 12.5px; }
   .btn.danger { color: var(--err); }
-  .btn.primary { background: var(--accent); color: #08111f; border-color: var(--accent); font-weight: 600; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
   .btn.ghost { background: transparent; }
   .addbtn { margin: 2px 0 14px; }
   .grouprow { display: flex; gap: 22px; flex-wrap: wrap; }
   .globals { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23,26,33,.96);
+  .bar { position: fixed; left: 68px; right: 0; bottom: 0; background: rgba(255,253,248,.96);
     border-top: 1px solid var(--line); padding: 12px 16px; display: flex; gap: 12px;
     align-items: center; justify-content: center; backdrop-filter: blur(8px); z-index: 10; }
   .status { min-height: 20px; font-size: 13px; text-align: center; padding: 0 16px; }
@@ -847,13 +847,14 @@ PAGE_HTML = r"""<!doctype html>
   @media (max-width: 720px) {
     .card .grid, .card .grid2, .card .grid3, .globals { grid-template-columns: 1fr; }
   }
+  @media (max-width: 900px) { body { display: block; } .bar { left: 0; } header { position: static; } }
 </style>
 </head>
 <body>
+<!--DESK_RAIL:sources-->
+<div class="app">
 <header>
-  <h1>订阅频道后台 <span class="pill">仅本机 · 已登录</span>
-    <button class="btn small ghost" style="float:right" onclick="logout()">退出登录</button>
-    <a class="btn small ghost" style="float:right;margin-right:8px;text-decoration:none" href="/">← 编辑台</a></h1>
+  <h1>订阅频道 <span class="pill">仅本机 · 已登录</span></h1>
   <div class="sub">管理 <code>config/sources.json</code>：增删/启停订阅源、改专题与新鲜度窗口。改完点底部「保存」。</div>
 </header>
 
@@ -1137,9 +1138,11 @@ async function boot(){
 }
 boot();
 </script>
+</div>
 </body>
 </html>
 """
+PAGE_HTML = desk_theme.apply(PAGE_HTML)   # 配色和左侧导航条和编辑台 / 数据页共用
 
 
 # ────────────────────────────── 入口 ──────────────────────────────

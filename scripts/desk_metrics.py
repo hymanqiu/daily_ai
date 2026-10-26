@@ -46,30 +46,33 @@ METRICS_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>数据 · NeuronX</title>
 <style>
-  :root { --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a; --fg: #e6e8ee; --muted: #98a0b0;
-    --accent: #6ea8fe; --ok: #46b57f; --warn: #e0a34a; --err: #e5605f; }
+  /* 配色和左侧导航条：三个后台页面共用，见 scripts/desk_theme.py */
+/*DESK_THEME*/
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
-  header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line);
+  body { margin: 0; background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 68px minmax(0, 1fr); min-height: 100vh;
+    font: 14px/1.55 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
+  @media (min-width: 901px) { .rail { position: sticky; top: 0; height: 100vh; } }   /* 窄屏下导航条横排、不撑满屏高（desk_theme） */
+  .app { min-width: 0; }
+  header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 22px; border-bottom: 1px solid var(--line);
     background: var(--panel); position: sticky; top: 0; z-index: 2; }
-  header h1 { margin: 0; font-size: 16px; } header .grow { flex: 1; } .muted { color: var(--muted); }
-  .btn { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
+  header h1 { margin: 0; font: 600 18px/1.3 var(--serif); } header .grow { flex: 1; } .muted { color: var(--muted); }
+  .btn { background: var(--panel); color: var(--fg); border: 1px solid var(--line2); border-radius: 9px; padding: 6px 13px;
     cursor: pointer; font: inherit; text-decoration: none; }
   .btn:hover { border-color: var(--accent); }
-  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
-  h2 { font-size: 15px; margin: 0 0 10px; } h3 { font-size: 13px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 22px 40px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 0 0 16px; box-shadow: var(--shadow); }
+  h2 { font: 600 16px/1.35 var(--serif); margin: 0 0 12px; } h3 { font-size: 13px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-  .tile { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .tile .v { font-size: 22px; font-weight: 600; } .tile .k { color: var(--muted); font-size: 12px; } .tile .s { color: var(--muted); font-size: 12px; }
+  .tile { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+  .tile .v { font: 600 22px/1.3 var(--serif); } .tile .k { color: var(--muted); font-size: 12px; } .tile .s { color: var(--muted); font-size: 12px; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--accent); } .bar i.warn { background: var(--warn); } .bar i.err { background: var(--err); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 500; white-space: nowrap; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   .tbl { overflow-x: auto; }
-  .alert { padding: 7px 10px; border-radius: 8px; margin: 0 0 6px; border: 1px solid var(--line); }
-  .alert.error { border-color: var(--err); } .alert.warn { border-color: var(--warn); } .alert.info { color: var(--muted); }
+  .alert { padding: 8px 12px; border-radius: 10px; margin: 0 0 6px; border: 1px solid var(--line); }
+  .alert.error { border-color: var(--err); background: var(--err-soft); } .alert.warn { border-color: var(--warn); background: var(--warn-soft); } .alert.info { color: var(--muted); }
   .tag { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line); }
   .tag.ok { color: var(--ok); border-color: var(--ok); } .tag.warn { color: var(--warn); border-color: var(--warn); } .tag.err { color: var(--err); border-color: var(--err); }
   .chart { display: flex; gap: 8px; margin: 4px 0 6px; } .chart .plot { flex: 1; min-width: 0; } .chart svg { display: block; }
@@ -77,19 +80,24 @@ METRICS_HTML = r"""<!doctype html>
     text-align: right; min-width: 34px; padding-bottom: 20px; }
   .chart .dates { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 4px; }
   a { color: var(--accent); }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
-  .tabbtn { background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
-  .tabbtn:hover { color: var(--fg); } .tabbtn.on { color: var(--fg); border-color: var(--accent); background: var(--panel2); }
-  .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: #1a1205; font-size: 11px; font-weight: 600; text-align: center; }
+  /* 标签：和编辑台预览上方那排一样的分段样式 */
+  .tabs { display: inline-flex; gap: 2px; flex-wrap: wrap; margin: 0 0 16px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .tabbtn { background: transparent; color: var(--muted); border: 0; border-radius: 8px; padding: 6px 13px; cursor: pointer; font: inherit; }
+  .tabbtn:hover { color: var(--fg); } .tabbtn.on { color: var(--fg); background: var(--panel); box-shadow: var(--shadow); font-weight: 600; }
+  .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: #fff; font-size: 11px; font-weight: 600; text-align: center; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { body { display: block; } header { padding: 10px 14px; } main { padding: 14px 12px 30px; } }
 </style>
 </head>
 <body>
+<!--DESK_RAIL:metrics-->
+<div class="app">
 <header>
   <h1>数据</h1><span class="muted" id="meta"></span><span class="grow"></span>
-  <button class="btn" onclick="boot()">刷新</button><a class="btn" href="/">编辑台</a><a class="btn" href="/sources">订阅频道</a>
+  <button class="btn" onclick="boot()">刷新</button>
 </header>
 <main id="main"><p class="muted">读取中…</p></main>
+</div>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -213,6 +221,10 @@ function showTab(id) {
   history.replaceState(null, '', '#' + id);
   try { localStorage.setItem('metricsTab', id); } catch (e) {}
 }
+async function logout() {
+  try { await fetch('/api/logout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}); } catch (e) {}
+  location.replace('/login');
+}
 async function boot() {
   $('#main').innerHTML = '<p class="muted">读取中…（会先从 GitHub 取最新的 metrics 分支）</p>';
   try {
@@ -229,3 +241,6 @@ boot();
 </body>
 </html>
 """
+
+import desk_theme  # noqa: E402
+METRICS_HTML = desk_theme.apply(METRICS_HTML)

@@ -13,28 +13,12 @@ DESK_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>编辑台 · NeuronX</title>
 <style>
-  /* 配色：方向 A「报社编辑部」——暖色纸感、宋体标题、金色强调，和网站 / 邮件同一套颜色（2026-10-26 改版） */
-  :root {
-    --bg: #f4efe6; --panel: #fffdf8; --panel2: #f7f2e8; --line: #e3d9c8; --line2: #d4c7b0;
-    --fg: #1f1b16; --muted: #7a7062; --accent: #b8862f; --accent-soft: #f6ead2; --on-accent: #ffffff;
-    --ok: #2f8a5b; --ok-soft: #e3f2e9; --warn: #b8702f; --warn-soft: #fbecd9; --err: #b8443a; --err-soft: #f8e1dd;
-    --rail: #1c2b3a; --rail-fg: #c9d3de;
-    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
-    --shadow: 0 1px 2px rgba(60,40,10,.05), 0 4px 14px rgba(60,40,10,.05);
-  }
+  /* 配色和左侧导航条：三个后台页面共用，见 scripts/desk_theme.py */
+/*DESK_THEME*/
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 68px minmax(0, 1fr); height: 100vh;
     font: 14px/1.55 -apple-system, "PingFang SC", "Microsoft Yahei", Segoe UI, Roboto, sans-serif; }
-  /* 左边的深色导航条：改稿 / 数据 / 订阅源 / 退出（原来挤在顶栏） */
-  .rail { background: var(--rail); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; }
-  .rail .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
-    font: 700 16px/1 Georgia, serif; text-decoration: none; margin-bottom: 12px; }
-  .rail .nav { width: 56px; padding: 8px 0 6px; border-radius: 10px; color: var(--rail-fg); text-align: center; font: 11px/1.3 inherit;
-    text-decoration: none; background: none; border: 0; cursor: pointer; }
-  .rail .nav svg { width: 20px; height: 20px; display: block; margin: 0 auto 3px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .rail .nav:hover { color: #fff; } .rail .nav.on { background: rgba(255,255,255,.1); color: #fff; }
-  .rail .grow { flex: 1; }
   .app { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   header { flex: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
     padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -203,11 +187,6 @@ DESK_HTML = r"""<!doctype html>
   @media (min-width: 901px) and (max-width: 1280px) { main { grid-template-columns: 176px minmax(330px, 1fr) minmax(360px, 1fr); } }
   @media (max-width: 900px) {
     html, body { height: auto; } body { display: block; } .app { display: block; }
-    /* 导航条在窄屏下横过来放在最上面（不吸顶），省出竖向空间 */
-    .rail { flex-direction: row; padding: 6px 10px; gap: 4px; overflow-x: auto; }
-    .rail .logo { width: 30px; height: 30px; margin: 0 6px 0 0; flex: none; }
-    .rail .nav { width: auto; display: flex; align-items: center; gap: 5px; padding: 6px 10px; flex: none; }
-    .rail .nav svg { margin: 0; width: 17px; height: 17px; }
     main { display: block; } #right { height: 80vh; border-left: 0; border-top: 1px solid var(--line); }
     header { position: sticky; top: 0; z-index: 20; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 8px 12px; }
     header > * { flex: none; order: 10; }
@@ -234,14 +213,7 @@ DESK_HTML = r"""<!doctype html>
 </style>
 </head>
 <body>
-<nav class="rail" aria-label="页面">
-  <a class="logo" href="/" title="NeuronX 编辑台">N</a>
-  <a class="nav on" href="/" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>改稿</a>
-  <a class="nav" href="/metrics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>数据</a>
-  <a class="nav" href="/sources"><svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg>订阅频道</a>
-  <span class="grow"></span>
-  <button class="nav" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>退出登录</button>
-</nav>
+<!--DESK_RAIL:edit-->
 <div class="app">
 <header id="hdr">
   <h1>编辑台</h1>
@@ -1478,3 +1450,6 @@ boot(true);
 </body>
 </html>
 """
+
+import desk_theme  # noqa: E402
+DESK_HTML = desk_theme.apply(DESK_HTML)

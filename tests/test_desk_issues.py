@@ -584,7 +584,7 @@ COOKIE = hd["Set-Cookie"].split(";")[0]
 st, _, page, _ = req("GET", "/", cookie=COOKIE)
 check("首页是编辑台", st == 200 and "编辑台" in page and "/api/issue/draft" in page)
 st, _, page, _ = req("GET", "/sources", cookie=COOKIE)
-check("订阅频道搬到 /sources，并有回编辑台的链接", st == 200 and "订阅频道后台" in page and 'href="/"' in page)
+check("订阅频道搬到 /sources，左侧导航条能回编辑台", st == 200 and "<h1>订阅频道" in page and 'class="nav" href="/"' in page)
 st, _, _, j = req("GET", "/api/issues", cookie=COOKIE)
 check("期次列表", st == 200 and [i["date"] for i in j["issues"]] == [D2, D1] and j["gh"] is True and j["issues"][1]["take"] == "draft")
 st, _, _, j = req("GET", "/api/issues?sync=1", cookie=COOKIE)
