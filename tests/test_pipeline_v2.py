@@ -343,11 +343,40 @@ ex = [(i["url"], i["extra_urls"]) for t in dg["themes"] for i in t["items"] if i
 check("端到端：最终日报条目带 extra_urls（{url, source}，都在素材里、不含主链接）", ex and all(isinstance(e, dict) and e["url"] in MU and e["source"] and e["url"] != u for u, es in ex for e in es), ex)
 check("没有其它出处的条目不出现 extra_urls 键", all("extra_urls" not in i or i["extra_urls"] for t in dg["themes"] for i in t["items"]))
 check("pipeline 元数据：版本、条数、读到原文数、待核对数字", dg["pipeline"]["version"] == "v2" and dg["pipeline"]["items"] == 3 and "check_numbers" in dg["pipeline"] and dg["pipeline"]["with_primary_text"] >= 1)
-check("留档：候选 + 抓取日志 + 条目写进 data/raw/（不含原文全文）", os.path.exists(os.path.join(OUT, "raw", "v2_2026-10-02.json"))
-      and "primary_text" not in io.open(os.path.join(OUT, "raw", "v2_2026-10-02.json"), encoding="utf-8").read())
+check("留档：候选 + 抓取日志 + 条目写进 data/raw/（不含原文全文、抓到的页面）", os.path.exists(os.path.join(OUT, "raw", "v2_2026-10-02.json"))
+      and all(k not in io.open(os.path.join(OUT, "raw", "v2_2026-10-02.json"), encoding="utf-8").read() for k in ('"primary_text"', '"fetched_texts"', '"_link_texts"')))
+check("pipeline 记下 weak_links（链接页面对不上正文的条目）", isinstance(dg["pipeline"].get("weak_links"), list))
 check("日志给出每段进度", any("1/4" in l for l in logs) and any("4/4" in l for l in logs))
 check("单条写作失败只丢这一条……但成功的少于 3 条则整体失败", raises(lambda: P.run("2026-10-02", MATERIAL, "", "", llm=make_llm(fail_write=("c2",)), data_dir=OUT, fetch=net, log=lambda m: None), "只成功 2 条"))
 check("选题输出不是 JSON → 抛错", raises(lambda: P.run("2026-10-02", MATERIAL, "", "", llm=make_llm(bad_select=True), data_dir=OUT, fetch=net, log=lambda m: None), "JSON"))
+
+# 条目链接跟着正文走（10-12 ~ 10-25 回测：链到 HN 讨论帖、GitHub 许可证标签页、推文里链出去的另一篇博客）
+print("条目链接：页面要对得上正文")
+check("HN 讨论帖不算一手", not P.is_primary("https://news.ycombinator.com/item?id=1") and P.is_primary("https://github.com/a/b"))
+check("GitHub ?tab=… 去掉查询再抓（抓 README，不抓许可证）", P.fetch_url("https://github.com/perplexityai/SPACE?tab=Apache-2.0-1-ov-file") == "https://github.com/perplexityai/SPACE"
+      and P.fetch_url("https://github.com/a/b?tab=readme-ov-file#install") == "https://github.com/a/b"
+      and P.fetch_url("https://github.com/a/b/blob/main/x.md") == "https://github.com/a/b/blob/main/x.md" and P.fetch_url("https://example.com/?tab=1") == "https://example.com/?tab=1")
+seen = []
+gh = lambda u: (seen.append(u), {"kind": "article", "text": "SPACE runs each task in a Firecracker microVM. " * 5, "final_url": u, "title": "SPACE"})[1]  # noqa: E731
+ce = P.enrich_one({"id": "c1", "primary_url": "https://github.com/perplexityai/SPACE?tab=Apache-2.0-1-ov-file", "source_urls": []}, gh)
+check("enrich 抓的是规整后的地址，抓到的页面留在 fetched_texts", seen == ["https://github.com/perplexityai/SPACE"] and "https://github.com/perplexityai/SPACE" in ce["fetched_texts"])
+facts = P.link_facts("vLLM 发布 <span class='term'>v0.32.0</span>，814 次提交，吞吐提升 43%至85%，新增 NVFP4。")
+check("link_facts：数字 + 英文名词（小写、去标签）", {"814", "43", "85", "vllm", "v0.32.0", "nvfp4"} <= facts and "span" not in facts, facts)
+VC = {"id": "c9", "source_urls": ["https://x.com/vllm_project/status/1", "https://vllm.ai/blog/bytecode"], "primary_final_url": "https://vllm.ai/blog/bytecode",
+      "primary_kind": "article", "primary_text": "Python bytecode caching makes startup faster.",
+      "_link_texts": {"https://vllm.ai/blog/bytecode": "Python bytecode caching makes vLLM startup faster.",
+                      "https://x.com/vllm_project/status/1": "vLLM v0.32.0 is out: 814 commits, 43% to 85% more req/s, NVFP4 KV."}}
+url, cov = P.choose_link(VC, set(), True, facts)
+check("原文是推文链出去的另一篇博客、官方推文才讲这件事 → 换成推文", url == "https://x.com/vllm_project/status/1" and cov >= 0.8, (url, cov))
+good_page = dict(VC, _link_texts=dict(VC["_link_texts"], **{"https://vllm.ai/blog/bytecode": "vLLM v0.32.0 release: 814 commits, 43%-85% req/s, NVFP4."}))
+check("原文页面本身就覆盖正文 → 不换", P.choose_link(good_page, set(), True, facts)[0] == "https://vllm.ai/blog/bytecode")
+nofetch = dict(VC, _link_texts={"https://x.com/vllm_project/status/1": "vLLM v0.32.0 is out"})
+check("原文页面没抓到（不知道内容）、别的链接也只覆盖一点 → 不换", P.choose_link(nofetch, set(), True, facts)[0] == "https://vllm.ai/blog/bytecode")
+check("可比的事实太少 → 按老规则", P.choose_link(VC, set(), True, {"vllm"})[0] == "https://vllm.ai/blog/bytecode")
+check("聚合页再像也不换过去", P.choose_link(dict(VC, source_urls=VC["source_urls"] + ["https://www.latent.space/p/x"],
+      _link_texts=dict(VC["_link_texts"], **{"https://x.com/vllm_project/status/1": "nothing", "https://www.latent.space/p/x": "vLLM v0.32.0 814 43 85 NVFP4"})), set(), True, facts)[0] != "https://www.latent.space/p/x")
+lt = P.link_texts({"source_urls": ["https://x.com/ann/status/1", "https://www.latent.space/p/ainews-today"], "fetched_texts": {"https://a.example.com/x": "page"}}, MATERIAL)
+check("link_texts：抓到的页面 + 素材里的推文原文；简报转述不算", "https://a.example.com/x" in lt and "https://x.com/ann/status/1" in lt and "https://www.latent.space/p/ainews-today" not in lt, list(lt))
 
 # 事实核对接进流水线（scripts/fact_check.py；详细用例在 tests/test_fact_check.py）
 def with_fc(inner, bad_ids=()):
@@ -418,6 +447,8 @@ check("没有待核对数字时不出那一段", "请核对这些数字" not in 
 check("v1 期次（无 pipeline）提醒邮件照常", "流水线" not in NR.render(dv1, "")[1])
 sm = ST.summary_md("2026-10-02", q.get("my_take"), digest=q)
 check("Summary 也列出流水线概况与待核对数字", "流水线 v2" in sm and "请核对数字" in sm and "100、62.8" in sm)
+sm = ST.summary_md("2026-10-02", q.get("my_take"), digest=dict(q, pipeline=dict(q["pipeline"], weak_links=[{"title": "某条", "url": "https://h.example.com/x", "coverage": 0.2}])))
+check("Summary 列出链接页面对不上正文的条目", "链接页面对不上正文（覆盖 20%）" in sm and "https://h.example.com/x" in sm)
 
 # ── 12. 提示词与配置 ────────────────────────────────────────────
 print("12. 提示词与配置")

@@ -195,6 +195,11 @@ def summary_md(date, take, notes=(), heading="我的判断", digest=None):
                     lines.append(f"- ⚠️ 请核对数字：{normalize(c.get('title'))} → {'、'.join(str(n) for n in (c.get('numbers') or []))}")
             if pipe.get("check_numbers"):
                 lines.append("")
+            for w in pipe.get("weak_links") or []:      # 链接页面里几乎找不到正文的事实：读者点开核实不了
+                if isinstance(w, dict):
+                    lines.append(f"- 🔗 链接页面对不上正文（覆盖 {int(float(w.get('coverage') or 0) * 100)}%）：{normalize(w.get('title'))} → {w.get('url')}")
+            if pipe.get("weak_links"):
+                lines.append("")
             fc = pipe.get("fact_check") if isinstance(pipe.get("fact_check"), dict) else None
             if fc:      # 事实核对：shadow 模式下这里是看误报的主要入口
                 lines += [f"**事实核对（{fc.get('mode')}）**：{fc.get('checked', 0)} 条核对、{fc.get('flagged', 0)} 条有问题、"

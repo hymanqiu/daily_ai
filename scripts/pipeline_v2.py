@@ -25,7 +25,8 @@
   - 正文里解释流程的句子（「未取得字幕」「仅据简介」「不据此推断」…）整句删除；
   - 数字核对：正文里的每个数字都要能在「原文」或「素材片段」里找到；找不到的记进
     pipeline.check_numbers，在审核提醒和 Summary 里列给作者人工核对（不自动删——单位换算会误报）；
-  - 条目链接跟着事实走：主要事实来自抓到的原文才链到原文，否则链到素材里讲这件事的那个出处。
+  - 条目链接跟着事实走：主要事实来自抓到的原文才链到原文，否则链到素材里讲这件事的那个出处；
+    再比一比各个可选链接的页面，另一个明显命中更多正文事实就换过去（choose_link），对不上的列进 weak_links。
 """
 
 import os
@@ -109,7 +110,8 @@ def source_label(url):
     return "Blog"
 
 
-AGGREGATORS = ("latent.space", "smol.ai", "theaivalley.com", "substack.com")
+# Hacker News 的 item 页是讨论帖，不是新闻本身：当它是一手链接时，Karpathy 那条（10-12）链到了 HN、读者点开找不到正文里的话
+AGGREGATORS = ("latent.space", "smol.ai", "theaivalley.com", "substack.com", "news.ycombinator.com")
 
 
 def is_primary(url):
@@ -256,10 +258,26 @@ def _better(a, b):
     return b if rank(b) > rank(a) else a
 
 
+def fetch_url(url):
+    """抓之前规整链接：GitHub 仓库页带 ?tab=…（许可证 / 行为准则标签）时去掉查询，抓到的才是 README。
+    10-16 的 SPACE 链到 ?tab=Apache-2.0-1-ov-file，抓到的只有许可证全文。"""
+    m = re.match(r"(https://github\.com/[^/?#]+/[^/?#]+)/?\?(?:[^#]*&)?tab=[^#]*(#.*)?$", url or "")
+    return m.group(1) if m else url
+
+
 def enrich_one(cand, fetch):
-    """给一条候选找原文：先 primary_url，再各 source_url；推文里带的文章链接再抓一跳。结果写回 cand。"""
+    """给一条候选找原文：先 primary_url，再各 source_url；推文里带的文章链接再抓一跳。结果写回 cand。
+    抓到正文的每个页面都留在 cand["fetched_texts"]（选条目链接时比对用，不进留档）。"""
     order = ([cand["primary_url"]] if cand.get("primary_url") else []) + [u for u in cand["source_urls"] if u != cand.get("primary_url")]
-    best, tried = None, []
+    best, tried, texts = None, [], {}
+    real_fetch = fetch
+
+    def fetch(u):                 # noqa: F811  先规整再抓；抓到正文的页面记下来
+        rec = real_fetch(fetch_url(u))
+        if (rec.get("text") or "").strip() and rec.get("kind") in ("article", "tweet"):
+            texts.setdefault(rec.get("final_url") or fetch_url(u), rec["text"][:PRIMARY_CHARS])
+            texts.setdefault(u, rec["text"][:PRIMARY_CHARS])
+        return rec
     for u in order[:4]:
         rec = fetch(u)
         tried.append((u, rec.get("kind"), rec.get("reason", "")))
@@ -285,6 +303,7 @@ def enrich_one(cand, fetch):
     cand["primary_final_url"] = (best or {}).get("final_url", "")
     cand["primary_kind"] = (best or {}).get("kind", "none")
     cand["fetch_log"] = tried
+    cand["fetched_texts"] = texts
     return cand
 
 
@@ -340,6 +359,69 @@ def ground_numbers(summary, primary_text, snippet):
     return in_p, in_s, nums - in_p - in_s
 
 
+LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[.\-+][A-Za-z0-9]+)*")
+LINK_MIN_FACTS = 2            # 正文里可比对的事实（数字 + 英文名词）少于这么多，不比，按老规则选
+LINK_SWITCH = (3, 1.3)        # 另一个链接的页面得分多 3 分、且是原链接的 1.3 倍以上才换过去（防抖动）
+LINK_BLIND = 0.6              # 原链接的页面没抓到（不知道内容）时：另一个链接要覆盖这么多比例的事实才换
+WEAK_LINK = 0.34              # 选定链接的页面里只找得到这么少的事实 → 列进 pipeline.weak_links 提醒作者
+
+
+def link_facts(text):
+    """条目正文里拿来比对链接页面的「事实」：数字（numbers_in）+ 英文名词（产品 / 公司 / 版本，≥3 个字符，小写）。"""
+    plain = re.sub(r"<[^>]+>", " ", text or "")
+    words = {w.lower() for w in LATIN_RE.findall(plain) if len(w) >= 3}
+    return numbers_in(plain) | words
+
+
+def coverage(facts, text):
+    if not facts or not text:
+        return None
+    t = (text or "").lower().replace(",", "")
+    return sum(1 for f in facts if f in t) / len(facts)
+
+
+def link_score(facts, text):
+    """链接页面对正文事实的命中分：数字 2 分（「814」「43%」这种最能认出是不是同一件事），英文名词 1 分。"""
+    t = (text or "").lower().replace(",", "")
+    return sum(2 if NUM_RE.fullmatch(f) else 1 for f in facts if f in t)
+
+
+def link_texts(cand, material):
+    """每个可选链接「读者点开能看到的正文」：真抓到的页面正文；推文还可以用素材里的推文原文（就是推文本身）。
+    简报里顺带提到的文章链接不算——那段是简报的转述，不是页面内容。"""
+    out = dict(cand.get("fetched_texts") or {})
+    for u in cand.get("source_urls", []):
+        if u not in out and fetch_article.host_of(u) in fetch_article.TWEET_HOSTS:
+            snip = snippets_for([u], material)
+            if snip:
+                out[u] = snip
+    return out
+
+
+def choose_link(cand, material_urls, from_primary=True, facts=None):
+    """按老规则（item_url）选出链接后，再用 facts（link_facts）比一比各个可选链接的页面：
+    另一个一手链接的页面明显命中更多正文事实（link_score 多 LINK_SWITCH）就换过去。返回 (链接, 覆盖率或 None)。
+    10-20 的 vLLM：原文是推文链出去的另一篇博客（得分 6），官方推文才讲这次发布（得分 12）→ 换成推文。"""
+    url = item_url(cand, material_urls, from_primary)
+    texts = cand.get("_link_texts") or {}
+    if not facts or len(facts) < LINK_MIN_FACTS or not texts:
+        return url, coverage(facts, texts.get(url)) if facts else None
+    final = cand.get("primary_final_url") or ""
+    options = [u for u in dict.fromkeys(([final] if final and (is_primary(final) or final in material_urls) else [])
+                                        + [u for u in cand["source_urls"] if is_primary(u)]) if u in texts]
+    best = url
+    best_score = link_score(facts, texts[url]) if url in texts else None
+    for u in options:
+        s = link_score(facts, texts[u])
+        if best_score is None:
+            ok = coverage(facts, texts[u]) >= LINK_BLIND
+        else:
+            ok = s >= best_score + LINK_SWITCH[0] and s >= best_score * LINK_SWITCH[1]
+        if ok and u != best:
+            best, best_score = u, s
+    return best, coverage(facts, texts.get(best))
+
+
 def item_url(cand, material_urls, from_primary=True):
     """条目链接跟着事实走。绝不出现素材和抓取结果之外的链接。
 
@@ -367,7 +449,7 @@ def parse_item(obj, cand, material_urls, snippet=""):
         from_primary = bool(cand.get("primary_text")) and len(in_p) >= len(in_s)
     else:
         from_primary = bool(cand.get("primary_text")) and obj.get("facts_from") != "material"
-    url = item_url(cand, material_urls, from_primary)
+    url, link_cov = choose_link(cand, material_urls, from_primary, facts=link_facts(title + " " + summary))
     # 同一件事的其他出处（最多 3 个）：和 url 不同的、http(s) 的才留；日报页面不展示，视频素材收集用
     extra = []
     for u in cand["source_urls"]:
@@ -377,7 +459,7 @@ def parse_item(obj, cand, material_urls, snippet=""):
     return {"id": cand["id"], "title": title, "summary": summary, "source": source_label(url), "url": url,
             "tag": _clean(obj.get("tag"))[:8] or "动态", "kind": cand["kind"], "importance": cand["importance"],
             "_extra_urls": extra[:3],
-            "_facts_from": "primary" if from_primary else "material",
+            "_facts_from": "primary" if from_primary else "material", "_link_coverage": link_cov,
             "_process_removed": removed, "_unverified_numbers": sorted(missing)}
 
 
@@ -392,6 +474,9 @@ def rewrite_prompt(cand, material, feedback):
 def write_items(cands, material, llm, workers=4):
     """并发逐条写。单条失败只丢这一条；成功的少于 3 条则整体失败（回落 v1）。"""
     material_urls = urls_in(material)
+
+    for c in cands:
+        c["_link_texts"] = link_texts(c, material)
 
     def one(c):
         try:
@@ -538,7 +623,7 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_l
         raw_dir = os.path.join(data_dir, "raw")
         os.makedirs(raw_dir, exist_ok=True)
         with open(os.path.join(raw_dir, f"v2_{date_iso}.json"), "w", encoding="utf-8") as f:
-            json.dump({"candidates": [{k: v for k, v in c.items() if k != "primary_text"} | {"primary_chars": len(c.get("primary_text", ""))}
+            json.dump({"candidates": [{k: v for k, v in c.items() if k not in ("primary_text", "fetched_texts", "_link_texts")} | {"primary_chars": len(c.get("primary_text", ""))}
                                       for c in cands], "items": items}, f, ensure_ascii=False, indent=1)
     except OSError:
         pass
@@ -552,6 +637,9 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_l
         "followups": sum(1 for c in cands if c.get("followup_of")),
         # 在原文和素材片段里都没按字面找到的数字：可能是单位换算（100 亿 ↔ 10 billion），也可能是模型写错了，留给作者核对
         "check_numbers": [{"title": it["title"], "numbers": it["_unverified_numbers"]} for it in items if it["_unverified_numbers"]],
+        # 链接页面里几乎找不到正文事实的条目（读者点开核实不了）：只提醒，不改
+        "weak_links": [{"title": it["title"], "url": it["url"], "coverage": round(it["_link_coverage"], 2)}
+                       for it in items if it.get("_link_coverage") is not None and it["_link_coverage"] < WEAK_LINK],
     }
     if fc_items is not None:
         digest["pipeline"]["fact_check"] = {**fc_items, "digest": fc_digest,
