@@ -93,7 +93,8 @@ check("近 7 天按步骤（write:c1 → write）", {r["label"] for r in u["by_l
 check("本月：调用数、tokens、按天数推算月底、带预算", u["month"]["llm_calls"] == 3 and u["month"]["tokens"] == 3850 and u["month"]["budget_usd"] == 400
       and u["month"]["projected_usd"] == round(u["month"]["cost_usd"] / 26 * 31, 2))
 u2 = CM.usage_summary(UD, "2026-10-26", {"llm_prices_usd_per_million_tokens": {"m": {"input": None, "output": None}}})
-check("有一笔没单价 → 不报花费（避免少算）", u2["month"]["cost_usd"] is None and u2["priced"] is False)
+check("有一笔没单价 → 不报花费（避免少算），每天的花费也是空、不是 0", u2["month"]["cost_usd"] is None and u2["priced"] is False
+      and all(d["cost_usd"] is None for d in u2["daily"]))
 check("一笔都没有 → 也不报花费", CM.usage_summary(os.path.join(_TMP, "none"), "2026-10-26", cfg)["month"]["cost_usd"] is None)
 
 # ── 3. 内容源与质量 ───────────────────────────────────────────
@@ -211,7 +212,9 @@ sh("bash", script, "publish", os.path.join(G, "m2"), cwd=W)
 files = sh("git", "ls-tree", "-r", "--name-only", "metrics", cwd=os.path.join(G, "remote.git")).stdout.split()
 log = sh("git", "log", "--oneline", "metrics", cwd=os.path.join(G, "remote.git")).stdout.strip().splitlines()
 check("metrics_branch.sh：第一次建孤立分支、之后接着追加；分支里没有 main 的文件", r1.returncode == 0 and r2.returncode == 0
-      and sorted(files) == ["README.md", "metrics/latest.json"] and len(log) == 2, (files, log, r1.stderr, r2.stderr))
+      and sorted(files) == ["README.md", "metrics/latest.json", "vercel.json"] and len(log) == 2, (files, log, r1.stderr, r2.stderr))
+vj_m = json.loads(sh("git", "show", "metrics:vercel.json", cwd=os.path.join(G, "remote.git")).stdout or "{}")
+check("metrics 分支自带 vercel.json 关掉部署（Vercel 读被推送提交里的配置，main 上的设置管不到孤立分支）", vj_m.get("git", {}).get("deploymentEnabled") is False, vj_m)
 
 # 编辑台：读远端 metrics 分支（假仓库）
 os.environ["DESK_REPO"] = W

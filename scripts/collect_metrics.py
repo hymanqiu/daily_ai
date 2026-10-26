@@ -122,6 +122,9 @@ def usage_summary(usage_dir, today, cfg, days=30):
     mrows = [d for d in daily if d["date"].startswith(month)]
     month_cost = sum(d["cost_usd"] for d in mrows)
     priced = bool(priced) and not unpriced
+    if not priced:              # 没单价时别把 0.0 写进趋势，看着像「没花钱」
+        for d in daily:
+            d["cost_usd"] = None
     budget = cfg.get("budget_usd_month")
     day_of_month = int(today[8:10])
     import calendar
