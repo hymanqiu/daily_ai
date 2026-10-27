@@ -19,6 +19,7 @@ daily-report.yml 在出刊 / 发布 / 新闻视频工作流结束时触发（wor
   ❌ Shorts：0/4 → 查看运行
   ⚠️ 请核对数字：2 条
   💰 今天 tokens 7.2 万 · 配音 1,200 字
+  🎙 豆包 2.0 额度：剩 16,600 字（约 16 期）
 
 用法：
   python scripts/daily_report.py                       # 工作流里：按 EVENT_* 环境变量判断要不要发
@@ -65,6 +66,28 @@ def wan(n):
 
 def link(url, text="查看运行"):
     return f'<a href="{html.escape(url)}">{html.escape(text)}</a>' if url else ""
+
+
+def tts2_quota_line(date, data_dir=DATA, config_dir=None):
+    """豆包 2.0 免费额度还剩多少：config/metrics.json 的 tts2_quota（起点）+ 用量记录里之后各天 provider=doubao2 的字数。
+    没配就返回 None。快用完 / 用完时前面换成 ⚠️。"""
+    cfg = (load(os.path.join(config_dir or os.path.join(ROOT, "config"), "metrics.json")) or {}).get("tts2_quota")
+    if not isinstance(cfg, dict) or not cfg.get("free_chars"):
+        return None
+    base, after = os.path.join(data_dir, "usage"), str(cfg.get("counted_after") or "")
+    used = int(cfg.get("used_before") or 0)
+    days = sorted(d for d in (os.listdir(base) if os.path.isdir(base) else []) if after < d <= date)
+    per_day = []
+    for d in days:
+        n = sum(r.get("chars") or 0 for r in usage_log.read_day(d, base=base) if r.get("kind") == "tts" and r.get("provider") == "doubao2")
+        used += n
+        if n:
+            per_day.append(n)
+    left = int(cfg["free_chars"]) - used
+    if left <= 0:
+        return f"{WARN} 豆包 2.0 免费额度已用完（超出 {-left:,} 字，按量计费中）"
+    ep = sum(per_day[-7:]) / len(per_day[-7:]) if per_day else 1000
+    return f"{WARN if left < int(cfg.get('warn_below') or 0) else '🎙'} 豆包 2.0 额度：剩 {left:,} 字（约 {int(left // ep)} 期）"
 
 
 def report(date, data_dir=DATA, event=None, shorts_max=4):
@@ -152,6 +175,9 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
     tok = sum((r.get("input") or 0) + (r.get("output") or 0) for r in rows if r.get("kind") == "llm")
     tts = sum(r.get("chars") or 0 for r in rows if r.get("kind") == "tts")
     lines.append(f"💰 今天 tokens {wan(tok)} · 配音 {tts:,} 字")
+    q = tts2_quota_line(date, data_dir) if stage in ("", "news-video.yml") else None
+    if q:
+        lines.append(q)
     return "\n".join(lines), bad
 
 

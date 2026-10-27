@@ -129,6 +129,28 @@ check("事实核对拿掉太多 → 停在草稿，发", DR.should_send("daily-a
       {"status": "draft", "pipeline": {"version": "v2", "fact_check": {"block": True}}}, auto_publish="1"))
 check("出刊失败：发", DR.should_send("daily-ai.yml", "failure", None))
 check("发布成功：不发（等视频）；发布失败：发", not DR.should_send("review.yml", "success", pub) and DR.should_send("review.yml", "failure", pub))
+# 豆包 2.0 额度
+import tempfile as _tf
+_q = _tf.mkdtemp()
+os.makedirs(os.path.join(_q, "cfg")); os.makedirs(os.path.join(_q, "usage", "2026-10-27")); os.makedirs(os.path.join(_q, "usage", "2026-10-28")); os.makedirs(os.path.join(_q, "usage", "2026-10-29"))
+def _cfg(**kw):
+    json.dump({"tts2_quota": dict({"free_chars": 20000, "used_before": 2370, "counted_after": "2026-10-27", "warn_below": 3000}, **kw)},
+              open(os.path.join(_q, "cfg", "metrics.json"), "w"))
+def _use(day, n, provider="doubao2"):
+    with open(os.path.join(_q, "usage", day, "x.jsonl"), "a") as f:
+        f.write(json.dumps({"kind": "tts", "provider": provider, "chars": n}) + "\n")
+_cfg(); _use("2026-10-27", 5000); _use("2026-10-28", 1000); _use("2026-10-28", 800, "doubao_podcast"); _use("2026-10-29", 1200)
+ql = DR.tts2_quota_line("2026-10-29", data_dir=_q, config_dir=os.path.join(_q, "cfg"))
+check("额度：起点之后的 doubao2 字数累加（起点那天、别的引擎不算），按最近每期用量估还能出几期",
+      ql == "🎙 豆包 2.0 额度：剩 15,430 字（约 14 期）", ql)
+check("只算到汇总那天", "剩 16,630 字" in DR.tts2_quota_line("2026-10-28", data_dir=_q, config_dir=os.path.join(_q, "cfg")))
+_cfg(used_before=15000)
+check("低于 warn_below → ⚠️", DR.tts2_quota_line("2026-10-29", data_dir=_q, config_dir=os.path.join(_q, "cfg")).startswith("⚠️ 豆包 2.0 额度：剩 2,800"))
+_cfg(used_before=19000)
+check("用完 → 写明超出多少、按量计费", "已用完（超出 1,200 字" in DR.tts2_quota_line("2026-10-29", data_dir=_q, config_dir=os.path.join(_q, "cfg")))
+check("没配 tts2_quota → 不显示", DR.tts2_quota_line("2026-10-29", data_dir=_q, config_dir=os.path.join(_q, "nope")) is None)
+check("仓库配置里有额度起点", json.load(open("config/metrics.json", encoding="utf-8"))["tts2_quota"]["free_chars"] == 20000)
+
 wf = src(".github/workflows/daily-report.yml")
 check("daily-report.yml：三个工作流结束时触发、读最新 main、带 Telegram 密钥、可手动补发",
       all(n in wf for n in ("AI内参日报 · 每日自动出刊", "AI内参日报 · 审核与发布（填表，手机可用）", "一手 AI 日报 · 新闻视频（发布后出片）"))
