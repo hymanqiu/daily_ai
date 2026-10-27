@@ -53,6 +53,8 @@ jobs:
         timeout-minutes: 6
         run: |
           # 运行机默认用 azure.archive.ubuntu.com，2026-10-26 晚上一直 25~35 kB/s、装依赖连着超时 → 换 Ubuntu 官方源
+          # 只改 sources 不够（10-27 照样走 azure、超时）：ubuntu.sources 写的是 URIs: mirror+file:/etc/apt/apt-mirrors.txt，azure 地址在这个镜像列表里
+          if [ -f /etc/apt/apt-mirrors.txt ]; then echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null; fi
           sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
           printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
           sudo apt-get update -qq
