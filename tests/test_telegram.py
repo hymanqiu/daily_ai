@@ -120,7 +120,13 @@ print("4. 什么时候发")
 pub, draft = {"status": "published"}, {"status": "draft"}
 check("新闻视频跑完：不论成败都发", DR.should_send("news-video.yml", "success", pub) and DR.should_send("news-video.yml", "failure", pub))
 check("出刊成功且已自动发布：不发（等视频）", not DR.should_send("daily-ai.yml", "success", pub))
-check("出刊成功但停在草稿：发", DR.should_send("daily-ai.yml", "success", draft))
+check("出刊成功但停在草稿（没有流水线信息、不会自动发布）：发", DR.should_send("daily-ai.yml", "success", draft))
+v2_draft = {"status": "draft", "pipeline": {"version": "v2", "fact_check": {"block": False}}}
+check("出刊成功、草稿、自动发布会接着跑（v2、核对没拦）：不发，等发布 / 视频那次", not DR.should_send("daily-ai.yml", "success", v2_draft, auto_publish="1"))
+check("AUTO_PUBLISH=0：草稿要人工审核 → 发", DR.should_send("daily-ai.yml", "success", v2_draft, auto_publish="0"))
+check("v2 回落 v1 → 停在草稿，发", DR.should_send("daily-ai.yml", "success", {"status": "draft", "pipeline": {"version": "v1"}}, auto_publish="1"))
+check("事实核对拿掉太多 → 停在草稿，发", DR.should_send("daily-ai.yml", "success",
+      {"status": "draft", "pipeline": {"version": "v2", "fact_check": {"block": True}}}, auto_publish="1"))
 check("出刊失败：发", DR.should_send("daily-ai.yml", "failure", None))
 check("发布成功：不发（等视频）；发布失败：发", not DR.should_send("review.yml", "success", pub) and DR.should_send("review.yml", "failure", pub))
 wf = src(".github/workflows/daily-report.yml")

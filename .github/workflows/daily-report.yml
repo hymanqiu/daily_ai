@@ -43,6 +43,7 @@ jobs:
           REPORT_DATE: ${{ inputs.date }}
           DAILY_AI_TZ: Europe/Amsterdam
           SHORTS_MAX: ${{ vars.SHORTS_MAX || '4' }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || '1' }}   # 出刊结束时判断「草稿是不是马上会被自动发布」，和 daily-ai.yml 同一个变量
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |

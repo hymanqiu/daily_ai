@@ -155,14 +155,30 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
     return "\n".join(lines), bad
 
 
-def should_send(stage, conclusion, digest):
-    """出刊成功并已触发发布、发布成功 → 不发（等后面那一步）；其余都发。"""
+def auto_publish_follows(digest, auto_publish=None):
+    """出刊结束时这期还是草稿、但 daily-ai.yml 末尾已经交给 review.yml 自动发布——条件和那一步的 if 一致：
+    AUTO_PUBLISH 不是 0、流水线是 v2、事实核对没拦。"""
+    if auto_publish is None:
+        auto_publish = os.environ.get("AUTO_PUBLISH") or "1"
+    p = digest.get("pipeline") if isinstance(digest.get("pipeline"), dict) else {}
+    fc = p.get("fact_check") if isinstance(p.get("fact_check"), dict) else {}
+    return str(auto_publish) != "0" and p.get("version") == "v2" and not fc.get("block")
+
+
+def should_send(stage, conclusion, digest, auto_publish=None):
+    """出刊成功并已触发发布、发布成功 → 不发（等后面那一步）；其余都发。
+    出刊结束那一刻 review.yml 还没发布（10-27：汇总比自动发布早 10 秒读到草稿，误报「停在草稿」），
+    所以出刊成功 + 草稿 + 自动发布会接着跑 → 不发；发布失败由 review.yml 结束时那次汇总报。"""
     if stage == "news-video.yml":
         return True
     if conclusion != "success":
         return True
     if stage == "daily-ai.yml":
-        return not digest or digest.get("status") != "published"
+        if not digest:
+            return True
+        if digest.get("status") == "published":
+            return False
+        return not auto_publish_follows(digest, auto_publish)
     return False
 
 
