@@ -15,6 +15,8 @@
     openai  gpt-4o-mini-tts，复用 OPENAI_API_KEY；单人音色 onyx（沉稳）/alloy/nova。
     doubao  字节·豆包语音合成大模型（火山引擎），**中文最自然**，单人长篇解说首选；
             需 VOLC_TTS_APPID/VOLC_TTS_TOKEN（复用 daily-stock 的即可），音色默认「磁性解说男声」。
+    doubao2 豆包语音合成模型 2.0（Seed-TTS 2.0，V3 HTTP 单向流式，资源 ID seed-tts-2.0）：单人模型，没有播客模型那种
+            「串成另一位主持人」的问题；音色 …_uranus_bigtts（默认刘飞 2.0）。2026-10-27 起试用，见 voice_ab.py 方案 E。
 
 设计原则（与 daily-stock 一致）：
   - build_audio.py 绝不直接 import 厂商 SDK，只调 synthesize()，换引擎只改环境变量。
@@ -45,9 +47,10 @@ _DEFAULT_VOICE = {
     # 单人深度讲述用「磁性解说男声」，中文最自然、像一档科技播客主讲；
     # 备选 zh_female_zhixingnvsheng_mars_bigtts(知性女声) 等，用 TTS_VOICE 覆盖。
     "doubao": "zh_male_jieshuonansheng_mars_bigtts",
+    "doubao2": "zh_male_liufei_uranus_bigtts",   # 刘飞 2.0：逻辑清晰、理性稳重的男声
 }
 # 各引擎单次请求安全文本上限（字符）。openai 硬上限 4096；say 基本不限，给个大值。
-_CHUNK_LIMIT = {"macos": 100000, "openai": 3500, "doubao": 300}
+_CHUNK_LIMIT = {"macos": 100000, "openai": 3500, "doubao": 300, "doubao2": 300}
 
 
 # ─────────────────────────────────────────────────────────
@@ -237,7 +240,60 @@ def _synth_doubao(text, out_path, voice):
     raise last
 
 
-_ENGINES = {"macos": _synth_macos, "openai": _synth_openai, "doubao": _synth_doubao}
+def _v3_credentials():
+    """seed-tts-2.0 用哪组火山密钥：VOLC_TTS2_* → 播客那组 → 语音合成那组，依次试（2.0 开在哪个应用下各账号不一样）。"""
+    out = []
+    for a, t in (("VOLC_TTS2_APPID", "VOLC_TTS2_TOKEN"), ("VOLC_PODCAST_APPID", "VOLC_PODCAST_TOKEN"), ("VOLC_TTS_APPID", "VOLC_TTS_TOKEN")):
+        if os.environ.get(a) and os.environ.get(t) and (os.environ[a], os.environ[t]) not in out:
+            out.append((os.environ[a], os.environ[t]))
+    return out
+
+
+def _synth_doubao2(text, out_path, voice):
+    """豆包语音合成模型 2.0（V3 HTTP 单向流式）。响应是一行一个 JSON：data 是 base64 音频块，code 20000000 = 结束。"""
+    import base64
+    import uuid
+    import urllib.request
+    creds = _v3_credentials()
+    if not creds:
+        raise RuntimeError("doubao2 引擎需要火山密钥（VOLC_TTS2_* / VOLC_PODCAST_* / VOLC_TTS_* 任一组）")
+    body = json.dumps({"user": {"uid": "daily_ai"},
+                       "req_params": {"text": text, "speaker": voice,
+                                      "audio_params": {"format": "mp3", "sample_rate": 24000,
+                                                       "speech_rate": int(os.environ.get("TTS2_SPEECH_RATE") or 0)}}},
+                      ensure_ascii=False).encode("utf-8")
+    errors = []
+    for appid, token in creds:
+        req = urllib.request.Request("https://openspeech.bytedance.com/api/v3/tts/unidirectional", data=body, method="POST",
+                                     headers={"X-Api-App-Id": appid, "X-Api-Access-Key": token,
+                                              "X-Api-Resource-Id": os.environ.get("VOLC_TTS2_RESOURCE_ID") or "seed-tts-2.0",
+                                              "X-Api-Request-Id": str(uuid.uuid4()), "Content-Type": "application/json"})
+        try:
+            audio, end = bytearray(), None
+            with urllib.request.urlopen(req, timeout=120) as r:
+                for line in r.read().decode("utf-8", "replace").splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    msg = json.loads(line)
+                    if msg.get("data"):
+                        audio += base64.b64decode(msg["data"])
+                    if msg.get("code") not in (0, None):
+                        end = msg
+            if end and end.get("code") != 20000000:
+                raise RuntimeError(f"code={end.get('code')} msg={end.get('message')}")
+            if not audio:
+                raise RuntimeError(f"没有音频（{end}）")
+            with open(out_path, "wb") as f:
+                f.write(audio)
+            return out_path
+        except Exception as e:  # noqa: BLE001  换下一组密钥试
+            detail = getattr(e, "read", lambda: b"")()
+            errors.append(f"{str(e)[:120]} {detail[:200].decode('utf-8', 'replace') if detail else ''}".strip())
+    raise RuntimeError("豆包 2.0 合成失败：" + " | ".join(errors))
+
+
+_ENGINES = {"macos": _synth_macos, "openai": _synth_openai, "doubao": _synth_doubao, "doubao2": _synth_doubao2}
 
 
 def synthesize(text, out_path, voice=None, provider=None):

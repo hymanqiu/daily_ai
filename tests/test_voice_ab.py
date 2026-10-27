@@ -17,7 +17,8 @@ check("B 拆英文名：驼峰 / 字母数字交界", V.split_names("OpenAI 和 
 check("C 英文名加引号（连着的英文词算一个名字）", V.quote_names("Fanatics 使用 Shop the Look 功能") == "“Fanatics” 使用 “Shop the Look” 功能", V.quote_names("Fanatics 使用 Shop the Look 功能"))
 check("A 是加引号之前的朗读稿（缩写照拆）", V.plain_tts("OpenAI 的 API") == "OpenAI 的 A P I")
 check("C 就是线上朗读稿", V.quote_names("OpenAI 的 API") == "“OpenAI” 的 A P I")
-check("四个方案：A/B/C 男声往上查、D 女声往下查", [(k, d) for k, _, _, _, d in V.VARIANTS] == [("A", "up"), ("B", "up"), ("C", "up"), ("D", "down")])
+check("五个方案：A/B/C 男声往上查、D 女声往下查、E 单人 2.0", [(k, v[3]) for k, *v in V.VARIANTS] == [("A", "up"), ("B", "up"), ("C", "up"), ("D", "down"), ("E", "up")]
+      and V.VARIANTS[4][5] == "doubao2" and V.VARIANTS[4][2] == "zh_male_liufei_uranus_bigtts")
 
 TMP = tempfile.mkdtemp()
 try:
@@ -55,8 +56,22 @@ if np is not None:
         return {"segments": [{"round": i, "start": i * 2.2, "dur": 2.0} for i in range(len(rounds))]}
     os.environ["VOICE_AB_FEMALE"] = "x"
     V.VARIANTS[3] = ("D", "女声 · 原文", "zh_female_bad", lambda s: s, "down")
-    res = V.run(["OpenAI 发布。", "Reddit 上线。"], os.path.join(TMP, "out"), repeats=2, synth=synth, decode=lambda p: male, log=lambda m: None)
-    check("A/B/C 各配 2 遍；D 音色不对 → 记失败、不影响别的方案", [len(r["runs"]) for r in res] == [2, 2, 2, 0] and "speaker not found" in res[3]["error"])
+    singles = []
+    def single(rounds, path, voice):
+        singles.append((voice, list(rounds)))
+        open(path, "wb").write(b"x")
+        return {"segments": [{"round": i, "start": i * 2.2, "dur": 2.0} for i in range(len(rounds))]}
+    res = V.run(["OpenAI 发布。", "Reddit 上线。"], os.path.join(TMP, "out"), repeats=2, synth=synth, decode=lambda p: male, log=lambda m: None, single=single)
+    check("A/B/C 各配 2 遍；D 音色不对 → 记失败、不影响别的方案", [len(r["runs"]) for r in res] == [2, 2, 2, 0, 2] and "speaker not found" in res[3]["error"])
+    check("E 走单人引擎（不进播客模型）、送的是加引号的朗读稿", len(singles) == 2 and singles[0][1][0] == "“OpenAI” 发布。"
+          and not any(v == singles[0][0] for v, _ in calls), singles)
+    import tts as _T
+    _parts = []
+    _seg = V.synth_single(["一句。", "两句话。"], os.path.join(TMP, "single.mp3"), "v",
+                          one=lambda t, out: (_parts.append(t), open(out, "wb").write(b"ab")), probe=lambda p: 1.5)
+    check("单人引擎：一句一请求、按时长排出 segments、拼成一个文件", _parts == ["一句。", "两句话。"]
+          and _seg["segments"] == [{"round": 0, "start": 0.0, "dur": 1.5}, {"round": 1, "start": 1.5, "dur": 1.5}]
+          and os.path.exists(os.path.join(TMP, "single.mp3")), _seg)
     n0 = len(calls)
     res2 = V.run(["OpenAI 发布。"], os.path.join(TMP, "out2"), repeats=1, synth=synth, decode=lambda p: male, log=lambda m: None, only={"A", "C"})
     check("--only A,C 只跑这两个方案", [r["key"] for r in res2] == ["A", "C"] and len(calls) == n0 + 2
@@ -65,7 +80,7 @@ if np is not None:
     tab = V.summarize(res, 2)
     check("汇总表：每遍串音句数、合计秒数、失败原因", "| A 男声 · 原文 | 1 / 1 |" in tab and "失败：speaker not found" in tab, tab)
     wf = io.open(".github/workflows/voice-ab.yml", encoding="utf-8").read()
-    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "--only" in wf and "imageio-ffmpeg" in wf and "apt-get" not in wf)
+    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "--only" in wf and "VOICE_AB_TTS2" in wf and "imageio-ffmpeg" in wf and "apt-get" not in wf)
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

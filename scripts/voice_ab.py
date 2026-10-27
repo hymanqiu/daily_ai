@@ -10,6 +10,8 @@
   B 男声 · 英文名拆开           OpenAI → Open AI、MacBook → Mac Book、M4 → M 4
   C 男声 · 英文名加引号         “OpenAI”——就是现在 build_shotlist.tts_text 出的朗读稿（2026-10-27 起）
   D 女声 · 原文                 换成女声主播（串音会反过来变成男声，所以按「突然变低」检测）
+  E 单人 2.0 · 加引号           豆包语音合成模型 2.0（tts.py 的 doubao2，默认刘飞 2.0）：单人模型、一句一请求，
+                                没有第二位主持人可串；主要听自然度，检测数只是兜底看有没有怪音
 句子取分镜的 narration 原文，各方案自己生成朗读稿（tts_text 已经带引号了，不能拿来当 A）。
 
 和日常一样，一次请求送整组句子（一句一轮），按服务端回的每轮时间切开再检测。
@@ -19,7 +21,8 @@
   python scripts/voice_ab.py --out /tmp/voice_ab --repeats 3
   python scripts/voice_ab.py --out /tmp/voice_ab --dry-run          # 只列出会用哪些句子、各方案的文本，不调接口
   python scripts/voice_ab.py --out /tmp/voice_ab --only A,C          # 只跑其中几个方案
-  环境变量：VOLC_PODCAST_APPID / VOLC_PODCAST_TOKEN（或 VOLC_TTS_*）、VOICE_AB_FEMALE（女声音色 ID）
+  环境变量：VOLC_PODCAST_APPID / VOLC_PODCAST_TOKEN（或 VOLC_TTS_*）、VOICE_AB_FEMALE（女声音色 ID）、
+           VOICE_AB_TTS2（E 方案的 2.0 音色 ID）
 """
 
 import os
@@ -37,6 +40,7 @@ sys.path.insert(0, HERE)
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 MALE = os.environ.get("PODCAST_DM_VOICE") or "zh_male_dayixiansheng_v2_saturn_bigtts"
 FEMALE = os.environ.get("VOICE_AB_FEMALE") or "zh_female_mizaitongxue_v2_saturn_bigtts"
+TTS2 = os.environ.get("VOICE_AB_TTS2") or "zh_male_liufei_uranus_bigtts"
 
 
 def pick_sentences(data_dir=DATA, n=14, max_chars=60):
@@ -84,7 +88,31 @@ VARIANTS = [
     ("B", "男声 · 英文名拆开", MALE, split_names, "up"),
     ("C", "男声 · 英文名加引号", MALE, quote_names, "up"),
     ("D", "女声 · 原文", FEMALE, plain_tts, "down"),
+    ("E", "单人 2.0 · 加引号", TTS2, quote_names, "up", "doubao2"),
 ]
+
+
+def synth_single(rounds, path, voice, provider="doubao2", one=None, probe=None):
+    """单人引擎：一句一请求，拼成一段，按每句时长排出和播客模型一样的 segments（round 0 起，句间不留空）。"""
+    import shutil
+    import tempfile
+    import tts
+    one = one or (lambda text, out: tts.synthesize(text, out, voice=voice, provider=provider))
+    probe = probe or tts._probe_duration
+    tmp = tempfile.mkdtemp(prefix="voice_ab_")
+    try:
+        parts, segs, t = [], [], 0.0
+        for i, text in enumerate(rounds):
+            part = os.path.join(tmp, f"{i:03d}.mp3")
+            one(text, part)
+            d = float(probe(part) or 0)
+            parts.append(part)
+            segs.append({"round": i, "start": round(t, 3), "dur": round(d, 3)})
+            t += d
+        tts._concat_mp3(parts, path)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return {"segments": segs}
 
 
 def down_spans(pitches, base, hop=0.01, offset=0.0):
@@ -128,22 +156,24 @@ def measure(pcm, segments, n, direction):
     return out, base
 
 
-def run(sentences, out_dir, repeats=3, synth=None, decode=None, log=print, only=None):
+def run(sentences, out_dir, repeats=3, synth=None, decode=None, log=print, only=None, single=None):
     import tts
     import build_video_audio as A
     synth = synth or (lambda rounds, path, voice: tts.synthesize_podcast("", path, voice=voice, rounds=rounds))
+    single = single or synth_single
     decode = decode or A.decode_pcm
     os.makedirs(out_dir, exist_ok=True)
     results = []
-    for key, name, voice, rewrite, direction in VARIANTS:
+    for key, name, voice, rewrite, direction, *engine in VARIANTS:
         if only and key not in only:
             continue
+        do = single if engine else synth
         texts = [rewrite(s) for s in sentences]
         row = {"key": key, "name": name, "voice": voice, "texts": texts, "runs": [], "error": None}
         for r in range(repeats):
             path = os.path.join(out_dir, f"{key}_{r + 1}.mp3")
             try:
-                meta = synth(texts, path, voice)
+                meta = do(texts, path, voice)
                 spans, base = measure(decode(path), meta.get("segments") or [], len(texts), direction)
                 row["runs"].append({"file": os.path.basename(path), "base_hz": round(base), "spans": spans})
                 bad = [i for i, sp in enumerate(spans) if sp]
@@ -192,7 +222,7 @@ def main(argv=None):
         print(f"  {i + 1:02d}. {s}")
     only = {k.strip().upper() for k in args.only.split(",") if k.strip()} or None
     if args.dry_run:
-        for key, name, voice, rewrite, _ in VARIANTS:
+        for key, name, voice, rewrite, *_ in VARIANTS:
             if only and key not in only:
                 continue
             print(f"\n[{key}] {name}（{voice}）")

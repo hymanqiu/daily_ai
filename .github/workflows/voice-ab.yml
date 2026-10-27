@@ -14,6 +14,10 @@ on:
         description: '只跑这几个方案（逗号分隔，如 A,C；留空全跑）'
         required: false
         default: ''
+      single_voice:
+        description: 'E 方案的豆包 2.0 音色 ID（留空用刘飞 2.0 zh_male_liufei_uranus_bigtts）'
+        required: false
+        default: ''
       female_voice:
         description: '女声音色 ID（D 方案；留空用 zh_female_mizaitongxue_v2_saturn_bigtts）'
         required: false
@@ -48,6 +52,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           VOICE_AB_FEMALE: ${{ inputs.female_voice }}
+          VOICE_AB_TTS2: ${{ inputs.single_voice }}
           REPEATS: ${{ inputs.repeats }}
           ONLY: ${{ inputs.only }}
         run: python scripts/voice_ab.py --out voice_ab_out --repeats "${REPEATS:-3}" --only "${ONLY}"
