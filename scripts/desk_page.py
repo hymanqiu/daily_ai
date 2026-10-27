@@ -1192,7 +1192,7 @@ function renderPod(){
   h.push(`<h3>播客 · 主持单集</h3>
     <div class="ref" style="margin-bottom:12px">每周自己录一期点评，放进和 AI 日播同一个订阅源（Spotify / 小宇宙 / Apple Podcasts 都会收到）。
     流程：选日期 → 填标题 → 选录音（自动转 mp3）→ 试听 → 发布。同一天再发 = 替换。
-    <b>别在每天日播跑的时候（欧洲时间约 18:30–19:00）发布</b>，两边会抢着改订阅源。</div>`);
+    <b>别在每天日播跑的时候（欧洲时间约 17:00–18:30）发布</b>，两边会抢着改订阅源。</div>`);
   if (PERR) h.push(`<div class="box err" style="margin:0 0 12px;white-space:pre-wrap">${esc(PERR)}</div>`);
   if (PMSG) h.push(`<div class="box" style="margin:0 0 12px;white-space:pre-wrap">${esc(PMSG)}</div>`);
   if (p.published) h.push(`<div class="box" style="margin:0 0 12px">这一天已经发布过「${esc(p.published)}」。再发布会替换它。</div>`);
