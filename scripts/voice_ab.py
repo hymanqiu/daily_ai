@@ -21,6 +21,8 @@
   python scripts/voice_ab.py --out /tmp/voice_ab --repeats 3
   python scripts/voice_ab.py --out /tmp/voice_ab --dry-run          # 只列出会用哪些句子、各方案的文本，不调接口
   python scripts/voice_ab.py --out /tmp/voice_ab --only A,C          # 只跑其中几个方案
+  python scripts/voice_ab.py --out /tmp/voice_ab --full 2026-10-27   # 整期试配：用默认引擎（TTS_PROVIDER，默认 doubao2）重配这期，
+                                                                     # 出 narration.mp3 + 带新时间轴的 video_<date>.json（不提交、不上传）
   环境变量：VOLC_PODCAST_APPID / VOLC_PODCAST_TOKEN（或 VOLC_TTS_*）、VOICE_AB_FEMALE（女声音色 ID）、
            VOICE_AB_TTS2（E 方案的 2.0 音色 ID）
 """
@@ -205,6 +207,27 @@ def summarize(results, n):
     return "\n".join(lines)
 
 
+def full_episode(date, out_dir, build=None, log=print):
+    """整期试配：读 data/video_<date>.json，用 build_video_audio 照日播流程重配，写 narration.mp3 + 新时间轴的分镜表到 out_dir。"""
+    import build_video_audio as A
+    build = build or A.build
+    with open(os.path.join(DATA, f"video_{date}.json"), encoding="utf-8") as f:
+        sl = json.load(f)
+    os.makedirs(out_dir, exist_ok=True)
+    provider = os.environ.get("TTS_PROVIDER") or "doubao2"
+    audio = build(sl, out_dir, provider=provider, voice=os.environ.get("TTS_VOICE") or None, log=log)
+    with open(os.path.join(out_dir, f"video_{date}.json"), "w", encoding="utf-8") as f:
+        json.dump(sl, f, ensure_ascii=False, indent=1)
+    chars = sum(len(re.sub(r"\s+", "", s.get("narration") or "")) for s in sl.get("shots") or [])
+    line = f"整期试配 {date}：{provider}/{audio.get('voice')} · {audio.get('duration_sec')} 秒 · {audio.get('units')} 句 · {chars} 字"
+    log(line)
+    gh = os.environ.get("GITHUB_STEP_SUMMARY")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            f.write(f"## {line}\n")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="配音串音对比实验")
     ap.add_argument("--out", required=True, help="输出目录（mp3、片段、results.json）")
@@ -212,7 +235,10 @@ def main(argv=None):
     ap.add_argument("--sentences", type=int, default=14, help="用几句（默认 14）")
     ap.add_argument("--dry-run", action="store_true", help="只列出句子和各方案的文本")
     ap.add_argument("--only", default="", help="只跑这几个方案，逗号分隔（如 A,C）；不填全跑")
+    ap.add_argument("--full", default="", help="整期试配这一天（YYYY-MM-DD），不跑对比")
     args = ap.parse_args(argv)
+    if args.full:
+        return full_episode(args.full, args.out)
     sents = pick_sentences(n=args.sentences)
     if not sents:
         print("最近的分镜里找不到带英文的句子", file=sys.stderr)

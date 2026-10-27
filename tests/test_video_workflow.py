@@ -61,7 +61,8 @@ check("部署指南 5.2 写明素材包上传后不久竖屏就能出（不等�
 check("素材包带上划亮片段与指纹", "output/video/*/fx_*.mp4" in WF and "output/video/*/fx_*.json" in WF)
 check("mode 选项与编辑台的 PACK_MODE 一致", f"'{DI.PACK_MODE}'" in WF)
 check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)
-check("配音默认豆包播客模型", "TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}" in WF)
+check("配音默认豆包 2.0（刘飞 2.0），配音和质检读同一个变量",
+      WF.count("TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}") == 2 and "vars.TTS_PROVIDER" not in WF)
 check("装了 Chromium / ffmpeg / 中文字体", "playwright install" in WF and "fonts-noto-cjk" in WF and "apt-get install -y -qq ffmpeg" in WF)
 check("pip 装了 playwright（requirements.txt 里没有它；漏了第一步就挂）", re.search(r"pip install[^\n]*\bplaywright\b", WF) is not None)
 check("成片留 Actions 产物、只提交分镜表与 digest", "upload-artifact" in WF and 'git add "data/video_*.json"' in WF and "output/video" not in WF.split("git add")[-1].split("git commit")[0])

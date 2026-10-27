@@ -16,7 +16,8 @@
     doubao  字节·豆包语音合成大模型（火山引擎），**中文最自然**，单人长篇解说首选；
             需 VOLC_TTS_APPID/VOLC_TTS_TOKEN（复用 daily-stock 的即可），音色默认「磁性解说男声」。
     doubao2 豆包语音合成模型 2.0（Seed-TTS 2.0，V3 HTTP 单向流式，资源 ID seed-tts-2.0）：单人模型，没有播客模型那种
-            「串成另一位主持人」的问题；音色 …_uranus_bigtts（默认刘飞 2.0）。2026-10-27 起试用，见 voice_ab.py 方案 E。
+            「串成另一位主持人」的问题；音色 …_uranus_bigtts（默认刘飞 2.0）。2026-10-27 起是日播旁白的默认引擎
+            （对比实验 14 句 × 2 遍：播客模型 6 / 5 句串音，刘飞 2.0 都是 0，语速一样）。
 
 设计原则（与 daily-stock 一致）：
   - build_audio.py 绝不直接 import 厂商 SDK，只调 synthesize()，换引擎只改环境变量。
@@ -263,7 +264,10 @@ def _synth_doubao2(text, out_path, voice):
                                                        "speech_rate": int(os.environ.get("TTS2_SPEECH_RATE") or 0)}}},
                       ensure_ascii=False).encode("utf-8")
     errors = []
-    for appid, token in creds:
+    for attempt, (appid, token) in enumerate([c for c in creds for _ in range(2)]):   # 每组密钥试两次（偶发网络抖动）
+        if attempt:
+            import time as _time
+            _time.sleep(1.5)
         req = urllib.request.Request("https://openspeech.bytedance.com/api/v3/tts/unidirectional", data=body, method="POST",
                                      headers={"X-Api-App-Id": appid, "X-Api-Access-Key": token,
                                               "X-Api-Resource-Id": os.environ.get("VOLC_TTS2_RESOURCE_ID") or "seed-tts-2.0",

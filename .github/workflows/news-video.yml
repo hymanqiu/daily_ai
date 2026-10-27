@@ -99,11 +99,13 @@ jobs:
           python scripts/capture_shots.py "${{ steps.shotlist.outputs.video_json }}"
           echo "T_2=$(date +%s)" >> "$GITHUB_ENV"
 
-      - name: ③ 按句配音（豆包播客大模型；缺轮回退逐句合成）
+      - name: ③ 按句配音（豆包语音合成 2.0 · 刘飞 2.0，逐句；失败回退播客大模型）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         env:
-          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}
-          TTS_VOICE: ${{ vars.TTS_VOICE }}
+          # 2026-10-27 起默认 doubao2（单人模型，不串音）；想换回播客模型：仓库变量 VIDEO_TTS_PROVIDER 设成 doubao_podcast。
+          # 不再读旧变量 TTS_PROVIDER（仓库里还设着 doubao_podcast，会把默认值盖掉）
+          TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}
+          TTS_VOICE: ${{ vars.VIDEO_TTS_VOICE }}
           VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}
           VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
           VOLC_TTS_SPEED: ${{ vars.VOLC_TTS_SPEED }}
@@ -203,7 +205,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
-          TTS_PROVIDER: ${{ vars.TTS_PROVIDER || 'doubao_podcast' }}
+          TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 发给作者的提醒先走 Telegram（notify_author.py）
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

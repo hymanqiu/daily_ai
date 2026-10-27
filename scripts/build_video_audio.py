@@ -15,7 +15,9 @@
     某轮出错就整体回退到下面的分句合成，别让这期没声音。
     之后再过一遍（polish_podcast）：这个模型是为双人对话做的，偶尔会把某一轮念成另一位（女声）主播——
     10-16 那期 4 句、10-18 那期 2 句。逐句测音高，明显偏高的句子单独重配、拼回原位；换下一件新闻前插一段停顿。
-  - 其它引擎（macos / openai / doubao）：逐句合成 → ffmpeg 探测每句时长 → 句间 / 镜间补一点静音再拼接。
+  - 其它引擎（doubao2 / macos / openai / doubao）：逐句合成 → ffmpeg 探测每句时长 → 句间 / 镜间补一点静音再拼接。
+    **doubao2（豆包语音合成 2.0，刘飞 2.0）是日播默认**（2026-10-27 起）：单人模型不会串成另一位主持人，不用串音检查；
+    任一句重试后还失败 → 整期回退播客大模型（再走串音检查）。
 拼接后用 ffprobe 的总时长把各句时间按比例重标定，保证最后一句恰好结束在音频末尾。
 
 用法：
@@ -559,7 +561,16 @@ def build(sl, out_dir, provider=None, voice=None, log=print):
             issues["fallback"] = f"{type(e).__name__}: {str(e)[:200]}"
             timeline, meta = synth_by_sentence(units, out_path, fb, voice=None, log=log)
     else:
-        timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
+        try:
+            timeline, meta = synth_by_sentence(units, out_path, provider, voice=voice, log=log)
+        except Exception as e:
+            if provider != "doubao2":
+                raise
+            # 2.0 某句重试后还失败（额度用完 / 服务出错）→ 整期改走播客大模型，别让这期没声音；质检会提示引擎不是预期的
+            log(f"  ⚠️ 豆包 2.0 失败（{str(e)[:120]}）→ 回退播客大模型")
+            issues["fallback"] = f"{type(e).__name__}: {str(e)[:200]}"
+            timeline, meta = synth_by_podcast(units, out_path, voice=None, log=log)
+            podcast = True
     clean_mp3(out_path, log=log)                     # 先清洗再量时长：时间轴按清洗后的文件重标定
     total = probe_duration(out_path) or round(meta["nominal_total"], 3)
     timeline = rescale(timeline, meta["nominal_total"], total)

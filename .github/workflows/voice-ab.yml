@@ -10,6 +10,10 @@ on:
         description: '每个方案配几遍'
         required: false
         default: '3'
+      full_date:
+        description: '整期试配：填日期（YYYY-MM-DD）就不跑对比，改用默认引擎把这期分镜整期重配，产物里是 narration.mp3 + 带新时间轴的分镜表'
+        required: false
+        default: ''
       only:
         description: '只跑这几个方案（逗号分隔，如 A,C；留空全跑）'
         required: false
@@ -38,12 +42,17 @@ jobs:
           python-version: "3.12"
 
       # ffmpeg 不走 apt：运行机自带的 Ubuntu 镜像时常慢到几十 kB/s（10-26 连着超时）；imageio-ffmpeg 从 PyPI 带一个静态 ffmpeg，几秒装完
-      - name: 安装依赖（ffmpeg、numpy、websockets）
-        timeout-minutes: 5
+      # 要 ffprobe 量每句时长（imageio-ffmpeg 只带 ffmpeg，单人方案的句子时间会退成按字数估）→ 回到 apt，
+      # 用和 news-video.yml 一样的换源（改 apt-mirrors.txt，10-27 起 1 分半装完）
+      - name: 安装依赖（ffmpeg + ffprobe、numpy、websockets）
+        timeout-minutes: 8
         run: |
-          pip install --quiet numpy websockets imageio-ffmpeg
-          sudo ln -sf "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
-          ffmpeg -version | head -1
+          if [ -f /etc/apt/apt-mirrors.txt ]; then echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null; fi
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet numpy websockets
+          ffprobe -version | head -1
 
       - name: 跑对比
         env:
@@ -55,7 +64,13 @@ jobs:
           VOICE_AB_TTS2: ${{ inputs.single_voice }}
           REPEATS: ${{ inputs.repeats }}
           ONLY: ${{ inputs.only }}
-        run: python scripts/voice_ab.py --out voice_ab_out --repeats "${REPEATS:-3}" --only "${ONLY}"
+          FULL_DATE: ${{ inputs.full_date }}
+        run: |
+          if [ -n "$FULL_DATE" ]; then
+            python scripts/voice_ab.py --out voice_ab_out --full "$FULL_DATE"
+          else
+            python scripts/voice_ab.py --out voice_ab_out --repeats "${REPEATS:-3}" --only "${ONLY}"
+          fi
 
       - name: 音频留作产物（1 天）
         if: always()

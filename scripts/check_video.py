@@ -39,7 +39,7 @@ sys.path.insert(0, HERE)
 from brand import PRODUCT_ZH  # noqa: E402
 
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
-EXPECTED_PROVIDER = (os.environ.get("TTS_PROVIDER") or "doubao_podcast").lower()
+EXPECTED_PROVIDER = (os.environ.get("TTS_PROVIDER") or "doubao2").lower()   # 2026-10-27 起日播默认豆包 2.0
 if EXPECTED_PROVIDER == "podcast":                  # build_video_audio 把 podcast 当 doubao_podcast 的别名
     EXPECTED_PROVIDER = "doubao_podcast"
 CPS_RANGE = (3.0, 7.0)              # 豆包实测约 4.7 字 / 秒；出了这个范围多半是配音缺句或拖长

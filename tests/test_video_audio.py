@@ -130,6 +130,26 @@ sl = copy.deepcopy(SL)
 audio = A.build(sl, TMP, provider="doubao_podcast", log=logs.append)
 check("缺一轮 → 回退到 doubao 逐句合成", audio["provider"] == "doubao" and any("回退" in m for m in logs))
 
+print("6b. 豆包 2.0（日播默认）：逐句合成、不过串音检查；某句失败 → 整期回退播客大模型")
+tts.synthesize_podcast = fake_podcast
+A.polish_podcast = fake_polish
+polished.clear()
+sl = copy.deepcopy(SL)
+audio = A.build(sl, TMP, provider="doubao2", log=lambda m: None)
+check("doubao2：引擎标 doubao2、留镜间停顿、不做串音后处理", audio["provider"] == "doubao2" and not polished
+      and sl["shots"][2]["start"] > sl["shots"][1]["start"] + sl["shots"][1]["dur"] and "fallback" not in audio)
+def flaky(text, out_path, voice=None, provider=None):
+    if provider == "doubao2" and "Lean" in text:
+        raise RuntimeError("quota exceeded")
+    return fake_synthesize(text, out_path, voice, provider)
+tts.synthesize = flaky
+logs = []
+audio = A.build(copy.deepcopy(SL), TMP, provider="doubao2", log=logs.append)
+check("doubao2 某句失败 → 回退播客大模型、记 fallback、照样过串音检查", audio["provider"] == "doubao_podcast"
+      and "quota exceeded" in audio.get("fallback", "") and polished == ["PodVoice"] and any("回退播客" in m for m in logs))
+tts.synthesize = fake_synthesize
+A.polish_podcast = _polish
+
 print("7. 轮号对回：0 起 / 1 起 / 无轮号都能对；缺席位置为 None")
 segs0 = [{"round": 0, "start": 0, "dur": 1}, {"round": 2, "start": 2, "dur": 1}]
 m = A.map_rounds(segs0, 3)

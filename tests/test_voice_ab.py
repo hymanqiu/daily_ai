@@ -80,7 +80,21 @@ if np is not None:
     tab = V.summarize(res, 2)
     check("汇总表：每遍串音句数、合计秒数、失败原因", "| A 男声 · 原文 | 1 / 1 |" in tab and "失败：speaker not found" in tab, tab)
     wf = io.open(".github/workflows/voice-ab.yml", encoding="utf-8").read()
-    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "--only" in wf and "VOICE_AB_TTS2" in wf and "imageio-ffmpeg" in wf and "apt-get" not in wf)
+    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "--only" in wf and "VOICE_AB_TTS2" in wf and "apt-mirrors.txt" in wf and "ffprobe" in wf and "--full" in wf)
+
+print("4. 整期试配")
+d = os.path.join(TMP, "data2"); os.makedirs(d)
+json.dump({"date": "2026-10-27", "shots": [{"id": 1, "narration": "OpenAI 发布。"}]}, open(os.path.join(d, "video_2026-10-27.json"), "w"), ensure_ascii=False)
+V.DATA = d
+seen = {}
+def fake_build(sl, out_dir, provider=None, voice=None, log=print):
+    seen.update(provider=provider, out=out_dir)
+    sl["shots"][0]["start"] = 0.0
+    return {"voice": "zh_male_liufei_uranus_bigtts", "duration_sec": 3.2, "units": 1}
+os.environ.pop("TTS_PROVIDER", None)
+V.full_episode("2026-10-27", os.path.join(TMP, "full"), build=fake_build, log=lambda m: None)
+out = json.load(open(os.path.join(TMP, "full", "video_2026-10-27.json"), encoding="utf-8"))
+check("整期试配：默认 doubao2、新时间轴的分镜表写到输出目录", seen["provider"] == "doubao2" and out["shots"][0]["start"] == 0.0)
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

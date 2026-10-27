@@ -27,7 +27,7 @@ def check(name, cond, extra=""):
 SL = {
     "date": "2026-10-24", "narration_chars": 470, "warnings": [],
     "stories": [{"id": f"s{i}", "title": f"第{i}件", "url": f"https://e.com/{i}"} for i in range(1, 6)],
-    "audio": {"file": "/x/narration.mp3", "duration_sec": 100.0, "provider": "doubao_podcast", "voice_fixed": [6]},
+    "audio": {"file": "/x/narration.mp3", "duration_sec": 100.0, "provider": "doubao2", "voice_fixed": [6]},
     "video": {"file": "/x/v.mp4", "duration_sec": 100.0, "intro_sec": 0.0, "missing_images": 0, "subtitles_burned": True,
               "youtube": {"url": "https://youtu.be/abc"}},
     "shots": [{"id": 1, "kind": "hook", "image_kind": "card"}, {"id": 2, "kind": "screenshot", "story": "s1", "image_kind": "page"}],
