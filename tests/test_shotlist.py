@@ -64,7 +64,16 @@ check("第一镜是 hook 导语，作者判断不进视频", sl["shots"][0]["kin
 check("outro 补上固定结束语", sl["shots"][-1]["narration"].endswith(S.CLOSING))
 check("朗读版把 API 拆成字母、字幕保留原文",
       "A P I" in sl["shots"][2]["tts_text"] and "API" in sl["shots"][2]["narration"])
-check("朗读版不拆 GPU 这类常念缩写", S.tts_text("GPU 和 OpenAI") == "GPU 和 OpenAI")
+check("朗读版不拆 GPU 这类常念缩写", S.tts_text("GPU 和 OpenAI", quote=False) == "GPU 和 OpenAI")
+check("朗读版英文名加引号（连着的词算一个、所有格不拆）",
+      S.tts_text("Fanatics 使用 Shop the Look，据 Lenny's Newsletter 介绍。") == "“Fanatics” 使用 “Shop the Look”，据 “Lenny's Newsletter” 介绍。")
+check("拆开的缩写、单个字母、带版本号的单字母不加引号", S.tts_text("代码 ANT，A 类股，发布v0.32.0。") == "代码 A N T，A 类股，发布v0.32.0。")
+check("已经在引号 / 书名号里的不重复加", S.tts_text("“OpenAI”和《Nature》") == "“OpenAI”和《Nature》")
+check("句末英文名带点：点留在引号外", S.tts_text("来自 Inc.") == "来自 “Inc”.")
+os.environ["TTS_QUOTE_NAMES"] = "0"
+check("TTS_QUOTE_NAMES=0 关掉加引号", S.tts_text("OpenAI") == "OpenAI")
+del os.environ["TTS_QUOTE_NAMES"]
+check("字幕仍用原文（narration 不带引号）", "“" not in sl["shots"][2]["narration"])
 check("没有要审核的判断：take_approved 恒为 true、不带 take 字段", sl["take_approved"] is True and "take" not in sl)
 check("过渡语齐全时不提示", not [w for w in sl["warnings"] if "过渡语" in w])
 check("story 带上标题与来源", sl["stories"][0]["title"] == POOL[U1]["title"] and sl["stories"][0]["url"] == U1)
@@ -264,7 +273,7 @@ check("首次出现改成「全称（缩写）」", sl["shots"][2]["narration"].
       sl["shots"][2]["narration"][:50])
 check("同一镜里 AA-Robotics 这种产品名不动、之后的 AA 不动", "AA-Robotics 是" in sl["shots"][2]["narration"]
       and sl["shots"][4]["narration"].startswith("AA 还提到 API 和 HTTP。"))
-check("朗读版跟着变", sl["shots"][2]["tts_text"].startswith("Artificial Analysis（A A）"))
+check("朗读版跟着变", sl["shots"][2]["tts_text"].startswith("“Artificial Analysis”（A A）"))
 check("提示写明补了什么", any("AA" in w and "Artificial Analysis" in w for w in warn_of(sl, "缩写")))
 check("API / HTTP 这类常见缩写不管", not any("API" in w or "HTTP" in w for w in warn_of(sl, "缩写")))
 o = good_output()

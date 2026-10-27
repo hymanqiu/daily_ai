@@ -10,6 +10,10 @@ on:
         description: '每个方案配几遍'
         required: false
         default: '3'
+      only:
+        description: '只跑这几个方案（逗号分隔，如 A,C；留空全跑）'
+        required: false
+        default: ''
       female_voice:
         description: '女声音色 ID（D 方案；留空用 zh_female_mizaitongxue_v2_saturn_bigtts）'
         required: false
@@ -45,7 +49,8 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           VOICE_AB_FEMALE: ${{ inputs.female_voice }}
           REPEATS: ${{ inputs.repeats }}
-        run: python scripts/voice_ab.py --out voice_ab_out --repeats "${REPEATS:-3}"
+          ONLY: ${{ inputs.only }}
+        run: python scripts/voice_ab.py --out voice_ab_out --repeats "${REPEATS:-3}" --only "${ONLY}"
 
       - name: 音频留作产物（1 天）
         if: always()

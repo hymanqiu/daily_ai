@@ -25,7 +25,7 @@
        - outro 结尾固定两句：行动号召（CTA）+ 结束语（CLOSING），缺了补、多了删；
        - 同一个 2~4 字词全片出现超过 REPEAT_MAX 次只提示（「口径」「成绩单」这类框架词反复出现）；
        - 篇幅越界、结构不对（没有 hook 开场、没有 outro、某件事没有截图镜头）→ 整篇打回，重试一次。
-  3. 给每个镜头生成朗读版 tts_text（缩写拆字母：API → A P I），字幕仍用原文。
+  3. 给每个镜头生成朗读版 tts_text（缩写拆字母：API → A P I；英文名加引号：“OpenAI”，减少念英文时串成女声），字幕仍用原文。
 
 --reuse（news-video.yml）：已有 data/video_<date>.json 就复用并重新校验（revalidate，不重写旁白）。
 但分镜若是按旧内容写的（source_hash 与现在的日报不一致）而作者又没在编辑台改过（edited 不为 true），
@@ -124,6 +124,8 @@ PROCESS_RE = re.compile(r"素材(没有|未)|不能据此|仅据(简介|标题)|
 ACRONYM_RE = re.compile(r"(?<![A-Za-z])([A-Z]{2,6})(?![a-z])")
 # 这些照常念，不拆字母（拆了反而怪）
 ACRONYM_KEEP = {"OK", "CEO", "CTO", "GPU", "CPU", "NASA", "ASCII"}
+# 朗读版里的英文名：连着的英文词（中间只隔空格）算一个；前面紧挨着引号 / 书名号 / 字母数字的不算新名字的开头
+NAME_RE = re.compile(r"(?<![“\"'‘「『《A-Za-z0-9])([A-Za-z][A-Za-z0-9.+\-']*(?:\s+[A-Za-z0-9][A-Za-z0-9.+\-']*)*)(?![”\"’」』》])")
 # 第一人称：新闻播报不发表个人看法。「我们明天见」「自我」「敌我」不算
 FIRST_PERSON_RE = re.compile(r"(?<![自敌])我(?!们)")
 # 章节镜头开头的过渡语（换下一件新闻要说出来）；没有就按位置补
@@ -170,12 +172,28 @@ def clip_label(s, limit):
     return (out or LABEL_TOKEN_RE.findall(s)[0]).strip()
 
 
-def tts_text(s):
-    """朗读版：大写缩写拆成字母（API → A P I），其余照旧。字幕仍用原文。"""
+def quote_names(s):
+    """英文名加中文引号（OpenAI → “OpenAI”，连着的英文词算一个名字：“Shop the Look”）。
+    豆包播客大模型念英文名时常有零点几秒串成女声；10-26 对比实验（14 句 × 3 遍）串音时长 13.4 秒 → 加引号 4.2 秒。
+    拆成字母的缩写（A P I）、单个字母（A 类）不加；已经在引号 / 书名号里的不再加。"""
+    def rep(m):
+        name = m.group(1)
+        core = name.rstrip(".-'")
+        if not re.search(r"[A-Za-z]{2}", core):
+            return name
+        return f"“{core}”{name[len(core):]}"
+    return NAME_RE.sub(rep, s or "")
+
+
+def tts_text(s, quote=None):
+    """朗读版：大写缩写拆成字母（API → A P I）、英文名加引号（quote_names；TTS_QUOTE_NAMES=0 关掉）。字幕仍用原文。"""
     def rep(m):
         a = m.group(1)
         return a if a in ACRONYM_KEEP else " ".join(a)
-    return ACRONYM_RE.sub(rep, s or "")
+    out = ACRONYM_RE.sub(rep, s or "")
+    if quote is None:
+        quote = os.environ.get("TTS_QUOTE_NAMES", "1") != "0"
+    return quote_names(out) if quote else out
 
 
 def _norm(s):

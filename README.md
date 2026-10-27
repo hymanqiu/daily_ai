@@ -85,7 +85,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/issue_status.py` | **草稿闸门**（唯一真源）：`status` 不是 `published` 就按草稿处理——不进归档 / RSS、页面 noindex、不发读者邮件；旧期次没有该字段 = 已发布 |
 | `scripts/publish_issue.py` | 发布某一期：`status` 草稿 → 已发布并记 `published_at`，其余字段不动；幂等（已发布不重复、不重发邮件） |
 | `scripts/notify_review.py` | 给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个）。2026-10-25 起只在没自动发布时发（`AUTO_PUBLISH=0`，或 v2 回落 v1，主题写明原因） |
-| `scripts/voice_ab.py` · `.github/workflows/voice-ab.yml` | **配音串音对比实验**（手动跑）：最近带英文的句子按 A 男声原文 / B 男声英文名拆开 / C 男声英文名加引号 / D 女声原文各配几遍，用串音检测数句数和秒数，结果在 Step Summary、音频在产物 |
+| `scripts/voice_ab.py` · `.github/workflows/voice-ab.yml` | **配音串音对比实验**（手动跑）：最近带英文的句子按 A 男声原文 / B 男声英文名拆开 / C 男声英文名加引号 / D 女声原文各配几遍（`only` 只跑部分方案；C 就是线上朗读稿，2026-10-27 起英文名加引号），用串音检测数句数和秒数，结果在 Step Summary、音频在产物 |
 | `scripts/check_video.py` | **视频质检**（合成后、上传前，`news-video.yml` 自动跑）：豆包播客大模型是否用上 / 回退、串音、语速、静音、缺画面、音画时长，再让模型对照日报核对旁白；有问题发邮件，严重问题拦下 YouTube / Shorts。见部署指南「视频质检」 |
 | `scripts/publish_shorts.py` | **YouTube Shorts**：素材包 → 每件事一条竖屏（`--brand neuronx`）→ 前 `SHORTS_MAX`（默认 4）件上传，记录写回 `video.shorts`，重跑不重传 |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |

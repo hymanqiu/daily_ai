@@ -15,6 +15,8 @@ def check(name, cond, extra=""):
 print("1. 改写")
 check("B 拆英文名：驼峰 / 字母数字交界", V.split_names("OpenAI 和 MacBook Pro M4 Max") == "Open AI 和 Mac Book Pro M 4 Max", V.split_names("OpenAI 和 MacBook Pro M4 Max"))
 check("C 英文名加引号（连着的英文词算一个名字）", V.quote_names("Fanatics 使用 Shop the Look 功能") == "“Fanatics” 使用 “Shop the Look” 功能", V.quote_names("Fanatics 使用 Shop the Look 功能"))
+check("A 是加引号之前的朗读稿（缩写照拆）", V.plain_tts("OpenAI 的 API") == "OpenAI 的 A P I")
+check("C 就是线上朗读稿", V.quote_names("OpenAI 的 API") == "“OpenAI” 的 A P I")
 check("四个方案：A/B/C 男声往上查、D 女声往下查", [(k, d) for k, _, _, _, d in V.VARIANTS] == [("A", "up"), ("B", "up"), ("C", "up"), ("D", "down")])
 
 TMP = tempfile.mkdtemp()
@@ -26,7 +28,7 @@ except ImportError:
 if np is not None:
     print("2. 选句与检测")
     d = os.path.join(TMP, "data"); os.makedirs(d)
-    json.dump({"shots": [{"tts_text": "OpenAI 发布新模型。这句没有英文。Reddit Proto 上线了。"}]}, open(os.path.join(d, "video_2026-10-26.json"), "w"), ensure_ascii=False)
+    json.dump({"shots": [{"tts_text": "“OpenAI” 发布新模型。", "narration": "OpenAI 发布新模型。这句没有英文。Reddit Proto 上线了。"}]}, open(os.path.join(d, "video_2026-10-26.json"), "w"), ensure_ascii=False)
     check("只挑带英文名的句子", V.pick_sentences(d) == ["OpenAI 发布新模型。", "Reddit Proto 上线了。"], V.pick_sentences(d))
     sr = 24000
     tone = lambda hz, s: (0.3 * np.sin(2 * np.pi * hz * np.arange(int(sr * s)) / sr)).astype(np.float32)  # noqa: E731
@@ -39,6 +41,9 @@ if np is not None:
     sp, base = V.measure(female, segs_f, 2, "down")
     check("女声：第 2 句中间那段男声被抓到（反方向）", sp[0] == [] and len(sp[1]) == 1 and abs(base - 240) < 8, (sp, base))
     check("没拿到某句的时间 → 记 None", V.measure(male, segs[:1], 2, "up")[0][1] is None)
+    segs1 = [dict(s, round=s["round"] + 1) for s in segs]
+    sp1, _ = V.measure(male, segs1, 2, "up")
+    check("服务端轮号 1 起也能对上（10-26 那次 14 句全落空）", sp1[0] == [] and len(sp1[1]) == 1, sp1)
 
     print("3. 跑一遍（假配音）与汇总")
     calls = []
@@ -52,11 +57,15 @@ if np is not None:
     V.VARIANTS[3] = ("D", "女声 · 原文", "zh_female_bad", lambda s: s, "down")
     res = V.run(["OpenAI 发布。", "Reddit 上线。"], os.path.join(TMP, "out"), repeats=2, synth=synth, decode=lambda p: male, log=lambda m: None)
     check("A/B/C 各配 2 遍；D 音色不对 → 记失败、不影响别的方案", [len(r["runs"]) for r in res] == [2, 2, 2, 0] and "speaker not found" in res[3]["error"])
+    n0 = len(calls)
+    res2 = V.run(["OpenAI 发布。"], os.path.join(TMP, "out2"), repeats=1, synth=synth, decode=lambda p: male, log=lambda m: None, only={"A", "C"})
+    check("--only A,C 只跑这两个方案", [r["key"] for r in res2] == ["A", "C"] and len(calls) == n0 + 2
+          and calls[-1][1] == "“OpenAI” 发布。" and calls[-2][1] == "OpenAI 发布。", calls[n0:])
     check("B 方案送去配音的是改写后的文本", any(v.startswith("zh_male") and t == "Open AI 发布。" for v, t in calls))
     tab = V.summarize(res, 2)
     check("汇总表：每遍串音句数、合计秒数、失败原因", "| A 男声 · 原文 | 1 / 1 |" in tab and "失败：speaker not found" in tab, tab)
     wf = io.open(".github/workflows/voice-ab.yml", encoding="utf-8").read()
-    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "imageio-ffmpeg" in wf and "apt-get" not in wf)
+    check("voice-ab.yml：手动跑、带豆包密钥、音频留作产物 1 天", "workflow_dispatch" in wf and "VOLC_PODCAST_TOKEN" in wf and "retention-days: 1" in wf and "voice_ab.py" in wf and "--only" in wf and "imageio-ffmpeg" in wf and "apt-get" not in wf)
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
