@@ -1,20 +1,9 @@
 {
- "date": "2026-10-26",
- "generated_at": "2026-10-26T13:56:32+00:00",
+ "date": "2026-10-27",
+ "generated_at": "2026-10-27T00:38:45+00:00",
  "errors": {},
  "usage": {
   "daily": [
-   {
-    "date": "2026-09-27",
-    "llm_calls": 0,
-    "input": 0,
-    "output": 0,
-    "cached": 0,
-    "tts_chars": 0,
-    "tts_seconds": 0.0,
-    "emails": {},
-    "cost_usd": null
-   },
    {
     "date": "2026-09-28",
     "llm_calls": 0,
@@ -325,50 +314,247 @@
    },
    {
     "date": "2026-10-26",
-    "llm_calls": 1,
-    "input": 9282,
-    "output": 2335,
+    "llm_calls": 23,
+    "input": 75633,
+    "output": 15781,
     "cached": 0,
-    "tts_chars": 0,
-    "tts_seconds": 0.0,
+    "tts_chars": 5089,
+    "tts_seconds": 792.4,
     "emails": {
      "resend": {
+      "sent": 12,
+      "failed": 0,
+      "recipients": 12
+     },
+     "telegram": {
       "sent": 2,
       "failed": 0,
       "recipients": 2
+     },
+     "buttondown": {
+      "sent": 2,
+      "failed": 0,
+      "recipients": 0
      }
     },
+    "cost_usd": null
+   },
+   {
+    "date": "2026-10-27",
+    "llm_calls": 0,
+    "input": 0,
+    "output": 0,
+    "cached": 0,
+    "tts_chars": 0,
+    "tts_seconds": 0.0,
+    "emails": {},
     "cost_usd": null
    }
   ],
   "priced": false,
   "by_label_7d": [
    {
+    "label": "factcheck",
+    "tokens": 20238
+   },
+   {
+    "label": "write",
+    "tokens": 18179
+   },
+   {
+    "label": "select",
+    "tokens": 15874
+   },
+   {
     "label": "weekly",
     "tokens": 11617
+   },
+   {
+    "label": "shotlist",
+    "tokens": 9475
+   },
+   {
+    "label": "video-qc",
+    "tokens": 5639
+   },
+   {
+    "label": "translate",
+    "tokens": 4677
+   },
+   {
+    "label": "assemble",
+    "tokens": 3504
+   },
+   {
+    "label": "my_take",
+    "tokens": 2211
    }
   ],
   "by_model_30d": {
    "gpt-6.1-sol": {
-    "calls": 1,
-    "input": 9282,
-    "output": 2335,
+    "calls": 23,
+    "input": 75633,
+    "output": 15781,
     "cached": 0
    }
   },
   "month": {
    "month": "2026-10",
-   "llm_calls": 1,
-   "tokens": 11617,
-   "tts_chars": 0,
+   "llm_calls": 23,
+   "tokens": 91414,
+   "tts_chars": 5089,
    "cost_usd": null,
    "projected_usd": null,
    "budget_usd": 400
   }
  },
  "sources": {
-  "tracked_since": null,
+  "tracked_since": "2026-10-26",
   "sources": [
+   {
+    "group": "简报",
+    "name": "AI Valley",
+    "days": 1,
+    "entries": 1,
+    "selected": 2,
+    "last_seen": "2026-10-26",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 2.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Peter Yang",
+    "days": 1,
+    "entries": 3,
+    "selected": 1,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.33,
+    "stale": false
+   },
+   {
+    "group": "YouTube",
+    "name": "a16z",
+    "days": 1,
+    "entries": 1,
+    "selected": 1,
+    "last_seen": "2026-10-26",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 1.0,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "Anthropic News",
+    "days": 1,
+    "entries": 2,
+    "selected": 1,
+    "last_seen": "2026-10-26",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 0.5,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "Lenny's Newsletter",
+    "days": 1,
+    "entries": 3,
+    "selected": 1,
+    "last_seen": "2026-10-26",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 0.33,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "OpenAI News",
+    "days": 1,
+    "entries": 1,
+    "selected": 1,
+    "last_seen": "2026-10-26",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 1.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Aaron Levie",
+    "days": 1,
+    "entries": 1,
+    "selected": 0,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Dan Shipper",
+    "days": 1,
+    "entries": 1,
+    "selected": 0,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Matt Turck",
+    "days": 1,
+    "entries": 2,
+    "selected": 0,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Nan Yu",
+    "days": 1,
+    "entries": 2,
+    "selected": 0,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Nikunj Kothari",
+    "days": 1,
+    "entries": 1,
+    "selected": 0,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.0,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Thibault Sottiaux",
+    "days": 1,
+    "entries": 2,
+    "selected": 0,
+    "last_seen": "2026-10-26",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.0,
+    "stale": false
+   },
    {
     "group": "YouTube",
     "name": "AI Explained",
@@ -377,7 +563,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -389,7 +575,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -401,7 +587,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -413,7 +599,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -425,7 +611,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -437,7 +623,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -449,20 +635,20 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
    {
     "group": "YouTube",
     "name": "Y Combinator",
-    "days": 0,
-    "entries": 0,
+    "days": 1,
+    "entries": 1,
     "selected": 0,
-    "last_seen": null,
+    "last_seen": "2026-10-26",
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
+    "stale_days": 1,
+    "use_rate": 0.0,
     "stale": false
    },
    {
@@ -473,19 +659,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
-    "stale": false
-   },
-   {
-    "group": "YouTube",
-    "name": "a16z",
-    "days": 0,
-    "entries": 0,
-    "selected": 0,
-    "last_seen": null,
-    "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -497,19 +671,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "AI Valley",
-    "days": 0,
-    "entries": 0,
-    "selected": 0,
-    "last_seen": null,
-    "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -521,7 +683,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -533,19 +695,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "Anthropic News",
-    "days": 0,
-    "entries": 0,
-    "selected": 0,
-    "last_seen": null,
-    "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -557,20 +707,20 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Google AI Blog",
-    "days": 0,
-    "entries": 0,
+    "days": 1,
+    "entries": 1,
     "selected": 0,
-    "last_seen": null,
+    "last_seen": "2026-10-26",
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
+    "stale_days": 1,
+    "use_rate": 0.0,
     "stale": false
    },
    {
@@ -581,7 +731,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -593,7 +743,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -605,7 +755,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -617,7 +767,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -629,32 +779,20 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "Lenny's Newsletter",
-    "days": 0,
-    "entries": 0,
-    "selected": 0,
-    "last_seen": null,
-    "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Mistral News",
-    "days": 0,
-    "entries": 0,
+    "days": 1,
+    "entries": 1,
     "selected": 0,
-    "last_seen": null,
+    "last_seen": "2026-10-26",
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
+    "stale_days": 1,
+    "use_rate": 0.0,
     "stale": false
    },
    {
@@ -665,7 +803,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -677,19 +815,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "OpenAI News",
-    "days": 0,
-    "entries": 0,
-    "selected": 0,
-    "last_seen": null,
-    "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -701,20 +827,20 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Simon Willison",
-    "days": 0,
-    "entries": 0,
+    "days": 1,
+    "entries": 1,
     "selected": 0,
-    "last_seen": null,
+    "last_seen": "2026-10-26",
     "configured": true,
-    "stale_days": null,
-    "use_rate": null,
+    "stale_days": 1,
+    "use_rate": 0.0,
     "stale": false
    },
    {
@@ -725,7 +851,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -737,7 +863,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -749,7 +875,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    },
@@ -761,28 +887,56 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": null,
+    "stale_days": 2,
     "use_rate": null,
     "stale": false
    }
   ],
-  "groups_daily": [],
-  "errors_7d": [],
+  "groups_daily": [
+   {
+    "date": "2026-10-26",
+    "X": {
+     "sources": 7,
+     "entries": 12,
+     "selected": 1
+    },
+    "简报": {
+     "sources": 7,
+     "entries": 10,
+     "selected": 5
+    },
+    "YouTube": {
+     "sources": 2,
+     "entries": 2,
+     "selected": 1
+    }
+   }
+  ],
+  "errors_7d": [
+   {
+    "date": "2026-10-26",
+    "error": "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden；Hacker News: HTTPError: HTTP Error 502: Bad Gateway"
+   },
+   {
+    "date": "2026-10-26",
+    "error": "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+   }
+  ],
   "link_hosts_30d": [
    {
     "host": "x.com",
-    "items": 96
+    "items": 97
    },
    {
     "host": "anthropic.com",
-    "items": 15
-   },
-   {
-    "host": "latent.space",
-    "items": 11
+    "items": 16
    },
    {
     "host": "youtube.com",
+    "items": 12
+   },
+   {
+    "host": "latent.space",
     "items": 11
    },
    {
@@ -798,12 +952,12 @@
     "items": 8
    },
    {
-    "host": "mistral.ai",
+    "host": "openai.com",
     "items": 8
    },
    {
-    "host": "openai.com",
-    "items": 7
+    "host": "mistral.ai",
+    "items": 8
    },
    {
     "host": "news.ycombinator.com",
@@ -814,11 +968,11 @@
     "items": 5
    },
    {
-    "host": "blog.google",
-    "items": 3
+    "host": "lennysnewsletter.com",
+    "items": 4
    },
    {
-    "host": "lennysnewsletter.com",
+    "host": "blog.google",
     "items": 3
    },
    {
@@ -1210,6 +1364,26 @@
     "shorts": 0,
     "qc_errors": 0,
     "qc_warnings": 0
+   },
+   {
+    "date": "2026-10-26",
+    "status": "published",
+    "pipeline": "v2",
+    "items": 6,
+    "check_numbers": 0,
+    "weak_links": 0,
+    "fact_check": {
+     "mode": "shadow",
+     "flagged": 0,
+     "dropped": 0,
+     "errors": 0,
+     "block": false
+    },
+    "video": true,
+    "youtube": true,
+    "shorts": 4,
+    "qc_errors": 0,
+    "qc_warnings": 3
    }
   ]
  },
@@ -1224,7 +1398,7 @@
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 1.0,
-    "avg_minutes": 3.9
+    "avg_minutes": 3.7
    },
    "30d": {
     "runs": 58,
@@ -1237,8 +1411,8 @@
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-10-25T20:52:54Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40232840232",
+    "created_at": "2026-10-26T22:42:03Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40414432596",
     "event": "schedule"
    },
    "last_failure": {
@@ -1261,18 +1435,18 @@
     "avg_minutes": 1.1
    },
    "30d": {
-    "runs": 26,
-    "success": 25,
+    "runs": 27,
+    "success": 26,
     "failure": 1,
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 0.96,
-    "avg_minutes": 2.6
+    "avg_minutes": 2.5
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-10-25T18:12:40Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40220152498",
+    "created_at": "2026-10-26T18:05:15Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40374597377",
     "event": "workflow_dispatch"
    },
    "last_failure": {
@@ -1286,33 +1460,33 @@
    "workflow": "news-video.yml",
    "name": "一手 AI 日报 · 新闻视频（发布后出片）",
    "7d": {
-    "runs": 9,
-    "success": 8,
-    "failure": 0,
-    "cancelled": 1,
+    "runs": 14,
+    "success": 9,
+    "failure": 3,
+    "cancelled": 2,
     "skipped": 0,
-    "success_rate": 0.89,
-    "avg_minutes": 24.9
+    "success_rate": 0.64,
+    "avg_minutes": 19.5
    },
    "30d": {
-    "runs": 20,
-    "success": 15,
-    "failure": 4,
-    "cancelled": 1,
+    "runs": 26,
+    "success": 17,
+    "failure": 7,
+    "cancelled": 2,
     "skipped": 0,
-    "success_rate": 0.75,
-    "avg_minutes": 25.1
+    "success_rate": 0.65,
+    "avg_minutes": 22.6
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-10-25T18:13:38Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40220229392",
+    "created_at": "2026-10-26T21:42:28Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40406601358",
     "event": "workflow_dispatch"
    },
    "last_failure": {
-    "conclusion": "cancelled",
-    "created_at": "2026-10-22T17:30:05Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/39823242313",
+    "conclusion": "failure",
+    "created_at": "2026-10-26T21:03:42Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40401114656",
     "event": "workflow_dispatch"
    }
   },
@@ -1320,62 +1494,67 @@
    "workflow": "weekly.yml",
    "name": "AI内参日报 · 周刊（生成草稿 / 发布）",
    "7d": {
-    "runs": 1,
-    "success": 1,
-    "failure": 0,
+    "runs": 3,
+    "success": 2,
+    "failure": 1,
     "cancelled": 0,
     "skipped": 0,
-    "success_rate": 1.0,
-    "avg_minutes": 2.0
+    "success_rate": 0.67,
+    "avg_minutes": 1.7
    },
    "30d": {
-    "runs": 7,
-    "success": 7,
-    "failure": 0,
+    "runs": 9,
+    "success": 8,
+    "failure": 1,
     "cancelled": 0,
     "skipped": 0,
-    "success_rate": 1.0,
+    "success_rate": 0.89,
     "avg_minutes": 1.5
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-10-26T11:53:10Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40318369774",
-    "event": "schedule"
+    "created_at": "2026-10-26T18:07:46Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40374974517",
+    "event": "workflow_dispatch"
    },
-   "last_failure": null
+   "last_failure": {
+    "conclusion": "failure",
+    "created_at": "2026-10-26T18:05:21Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40374612509",
+    "event": "workflow_dispatch"
+   }
   },
   {
    "workflow": "tests.yml",
    "name": "测试",
    "7d": {
-    "runs": 30,
-    "success": 22,
-    "failure": 6,
+    "runs": 35,
+    "success": 29,
+    "failure": 4,
     "cancelled": 2,
     "skipped": 0,
-    "success_rate": 0.73,
-    "avg_minutes": 1.2
+    "success_rate": 0.83,
+    "avg_minutes": 1.5
    },
    "30d": {
-    "runs": 128,
-    "success": 111,
-    "failure": 8,
+    "runs": 140,
+    "success": 122,
+    "failure": 9,
     "cancelled": 9,
     "skipped": 0,
     "success_rate": 0.87,
-    "avg_minutes": 1.0
+    "avg_minutes": 1.1
    },
    "last": {
-    "conclusion": "in_progress",
-    "created_at": "2026-10-26T13:46:30Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40333548370",
+    "conclusion": "success",
+    "created_at": "2026-10-26T21:42:29Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40406602083",
     "event": "push"
    },
    "last_failure": {
     "conclusion": "failure",
-    "created_at": "2026-10-25T20:53:19Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40232874115",
+    "created_at": "2026-10-26T21:08:03Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40401751591",
     "event": "push"
    }
   },
@@ -1383,49 +1562,39 @@
    "workflow": "metrics.yml",
    "name": "监控数据（每天汇总 → metrics 分支 → 编辑台「数据」页）",
    "7d": {
-    "runs": 1,
-    "success": 1,
+    "runs": 2,
+    "success": 2,
     "failure": 0,
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 1.0,
-    "avg_minutes": 0.6
+    "avg_minutes": 5.4
    },
    "30d": {
-    "runs": 1,
-    "success": 1,
+    "runs": 2,
+    "success": 2,
     "failure": 0,
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 1.0,
-    "avg_minutes": 0.6
+    "avg_minutes": 5.4
    },
    "last": {
     "conclusion": "in_progress",
-    "created_at": "2026-10-26T13:46:35Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40333560905",
-    "event": "workflow_dispatch"
+    "created_at": "2026-10-27T00:38:31Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/40427690315",
+    "event": "schedule"
    },
    "last_failure": null
   }
  ],
  "github": {
-  "repo_size_mb": 121.5,
+  "repo_size_mb": 128.1,
   "private": true,
   "artifacts": {
-   "count": 12,
-   "mb": 726.8,
+   "count": 14,
+   "mb": 592.5,
    "largest": [
-    {
-     "name": "news-video-2026-10-24",
-     "mb": 119.7,
-     "expires_at": "2026-10-27T18:52:38Z"
-    },
-    {
-     "name": "news-video-2026-10-23",
-     "mb": 105.3,
-     "expires_at": "2026-10-26T18:13:04Z"
-    },
     {
      "name": "news-video-2026-10-24",
      "mb": 78.4,
@@ -1437,24 +1606,34 @@
      "expires_at": "2026-10-28T18:26:30Z"
     },
     {
-     "name": "news-pack-2026-10-19",
-     "mb": 73.0,
-     "expires_at": "2026-10-26T19:46:18Z"
+     "name": "news-video-2026-10-26",
+     "mb": 54.0,
+     "expires_at": "2026-10-27T20:10:50Z"
+    },
+    {
+     "name": "news-video-2026-10-26",
+     "mb": 53.5,
+     "expires_at": "2026-10-27T21:54:32Z"
+    },
+    {
+     "name": "news-video-2026-10-26",
+     "mb": 53.3,
+     "expires_at": "2026-10-27T19:16:54Z"
+    },
+    {
+     "name": "news-video-2026-10-26",
+     "mb": 53.3,
+     "expires_at": "2026-10-27T18:32:47Z"
     },
     {
      "name": "news-pack-2026-10-24",
-     "mb": 58.9,
-     "expires_at": "2026-10-27T18:46:09Z"
+     "mb": 44.5,
+     "expires_at": "2026-10-28T16:11:04Z"
     },
     {
-     "name": "news-pack-2026-10-15",
-     "mb": 55.6,
-     "expires_at": "2026-11-15T15:49:59Z"
-    },
-    {
-     "name": "news-pack-2026-10-15",
-     "mb": 50.4,
-     "expires_at": "2026-11-15T18:10:53Z"
+     "name": "news-pack-2026-10-26",
+     "mb": 29.5,
+     "expires_at": "2026-10-27T19:56:00Z"
     }
    ]
   },
@@ -1464,6 +1643,58 @@
   "subscribers_regular": 1,
   "subscribers_unactivated": 1,
   "emails": [
+   {
+    "subject": "一手 AI 周刊 · 10月19日–10月25日 · Mistral与Kimi预告开放权重，竞争延伸到算力与云入口",
+    "publish_date": "2026-10-26T18:11:04.833276Z",
+    "status": "sent",
+    "analytics": {
+     "recipients": 1,
+     "attempts": 1,
+     "deliveries": 1,
+     "opens": 0,
+     "clicks": 0,
+     "temporary_failures": 0,
+     "permanent_failures": 0,
+     "unsubscriptions": 0,
+     "complaints": 0,
+     "survey_responses": 0,
+     "webmentions": 0,
+     "page_views_lifetime": 0,
+     "page_views_30": 0,
+     "page_views_7": 0,
+     "subscriptions": 0,
+     "paid_subscriptions": 0,
+     "replies": 0,
+     "comments": 0,
+     "social_mentions": 0
+    }
+   },
+   {
+    "subject": "一手 AI 日报 · 10月26日 · Anthropic提交S-1，拟以ANT代码赴纳斯达克上市",
+    "publish_date": "2026-10-26T18:06:32.083289Z",
+    "status": "sent",
+    "analytics": {
+     "recipients": 1,
+     "attempts": 1,
+     "deliveries": 1,
+     "opens": 0,
+     "clicks": 0,
+     "temporary_failures": 0,
+     "permanent_failures": 0,
+     "unsubscriptions": 0,
+     "complaints": 0,
+     "survey_responses": 0,
+     "webmentions": 0,
+     "page_views_lifetime": 0,
+     "page_views_30": 0,
+     "page_views_7": 0,
+     "subscriptions": 0,
+     "paid_subscriptions": 0,
+     "replies": 0,
+     "comments": 0,
+     "social_mentions": 0
+    }
+   },
    {
     "subject": "一手 AI 日报 · 10月25日 · Cerebras公布万亿参数模型部署方案，约3万亿参数Kimi K3需59片晶圆",
     "publish_date": "2026-10-25T18:13:37.403208Z",
@@ -1619,58 +1850,6 @@
      "comments": 0,
      "social_mentions": 0
     }
-   },
-   {
-    "subject": "一手 AI 日报 · 10月19日 · Anthropic拟以5%股权设公益基金，并提出AI安全监管触发门槛",
-    "publish_date": "2026-10-19T19:33:57.321491Z",
-    "status": "sent",
-    "analytics": {
-     "recipients": 1,
-     "attempts": 1,
-     "deliveries": 1,
-     "opens": 0,
-     "clicks": 0,
-     "temporary_failures": 0,
-     "permanent_failures": 0,
-     "unsubscriptions": 0,
-     "complaints": 0,
-     "survey_responses": 0,
-     "webmentions": 0,
-     "page_views_lifetime": 0,
-     "page_views_30": 0,
-     "page_views_7": 0,
-     "subscriptions": 0,
-     "paid_subscriptions": 0,
-     "replies": 0,
-     "comments": 0,
-     "social_mentions": 0
-    }
-   },
-   {
-    "subject": "一手 AI 日报 · 10月18日 · 三星领投Mistral 30亿欧元D轮融资，投后估值超210亿欧元",
-    "publish_date": "2026-10-18T20:09:20.551692Z",
-    "status": "sent",
-    "analytics": {
-     "recipients": 0,
-     "attempts": 0,
-     "deliveries": 0,
-     "opens": 0,
-     "clicks": 0,
-     "temporary_failures": 0,
-     "permanent_failures": 0,
-     "unsubscriptions": 0,
-     "complaints": 0,
-     "survey_responses": 0,
-     "webmentions": 0,
-     "page_views_lifetime": 0,
-     "page_views_30": 0,
-     "page_views_7": 0,
-     "subscriptions": 0,
-     "paid_subscriptions": 0,
-     "replies": 0,
-     "comments": 0,
-     "social_mentions": 0
-    }
    }
   ]
  },
@@ -1684,14 +1863,29 @@
  ],
  "alerts": [
   {
-   "key": "rate:tests.yml",
+   "key": "srcerr:2026-10-26:source2 部分源失败(忽略): Import AI: HTTPError:",
+   "level": "info",
+   "text": "2026-10-26 抓取出错：source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden；Hack"
+  },
+  {
+   "key": "srcerr:2026-10-26:source3 部分频道无更新/失败(忽略): Dwarkesh Patel: ",
+   "level": "info",
+   "text": "2026-10-26 抓取出错：source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 1/1 个视频的字幕被 YouTub"
+  },
+  {
+   "key": "rate:news-video.yml",
    "level": "error",
-   "text": "工作流 测试 近 7 天成功率 73%"
+   "text": "工作流 一手 AI 日报 · 新闻视频（发布后出片） 近 7 天成功率 64%"
+  },
+  {
+   "key": "rate:weekly.yml",
+   "level": "error",
+   "text": "工作流 AI内参日报 · 周刊（生成草稿 / 发布） 近 7 天成功率 67%"
   },
   {
    "key": "artifacts",
    "level": "warn",
-   "text": "Actions 产物占用 726.8 MB（私有仓库免费 500 MB）"
+   "text": "Actions 产物占用 592.5 MB（私有仓库免费 500 MB）"
   }
  ]
 }
