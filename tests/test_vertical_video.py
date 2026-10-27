@@ -86,9 +86,9 @@ check("干净横屏不烧字幕", not any(any("ass=" in str(x) for x in c) for c
 check("干净横屏落到缓存 clean.mp4", os.path.exists(os.path.join(OUT, "clean.mp4")) and os.path.exists(os.path.join(OUT, "clean.json")))
 whole, one = calls[-2], calls[-1]
 fc = whole[whole.index("-filter_complex") + 1]
-check("竖屏合成：黑底 1080×1920 + 横屏缩到 1080 宽放在 VID_Y + 烧 ASS",
-      "color=c=black:s=1080x1920" in fc and f"scale=1080:{VV.VID_H}" in fc and f"overlay=0:{VV.VID_Y}" in fc
-      and "ass=2026-10-18_vertical.ass" in fc)
+check("竖屏合成：模糊铺底 1080×1920 + 横屏裁 4:3 缩到 1080×810 放在 VID_Y + 烧 ASS",
+      "gblur" in fc and "scale=1080:1920" in fc and f"crop={VV.CROP_W}:" in fc and f"scale=1080:{VV.VID_H}" in fc
+      and VV.VID_H == 810 and f"overlay=0:{VV.VID_Y}" in fc and "ass=2026-10-18_vertical.ass" in fc)
 check("整期不截取、不淡入淡出", "-ss" not in whole and "fade=t=in" not in fc)
 fc1 = one[one.index("-filter_complex") + 1]
 check("单件：-ss / -t 截取 + 音画淡入淡出", one[:2] == ["-ss", f"{t0:.3f}"] and "-t" in one and "fade=t=in" in fc1 and "-af" in one)
@@ -103,6 +103,18 @@ sl2 = copy.deepcopy(SL); sl2["shots"][2]["cues"][0]["text"] = "改过的旁白�
 VV.build(sl2, TMP, OUT, stories=("s1",), runner=fake_runner, log=logs.append)
 check("分镜表改了 → 重渲干净横屏", len(calls) > n + 2)
 check("横屏分镜表不被回写 video 字段", "video" not in SL)
+
+vs = VV.vertical_shots(SL)
+check("竖屏章节镜：去掉章节卡，改放这件事的第一张素材", vs["shots"][1]["image"] == "shot_03.png"
+      and vs["shots"][1]["image_kind"] == "page" and vs["shots"][1]["image_h"] == 3240 and not vs["shots"][1].get("overlay"))
+check("竖屏章节镜：时间轴不动、原分镜表不改", vs["shots"][1]["start"] == 9.5 and SL["shots"][1]["image"] == "shot_02.png")
+check("开场 / 收尾镜不受影响", vs["shots"][0] == SL["shots"][0] and vs["shots"][3] == SL["shots"][3])
+_alone = copy.deepcopy(SL); _alone["shots"] = _alone["shots"][:2]
+check("这件事只有章节镜 → 保持原样", VV.vertical_shots(_alone)["shots"][1]["image"] == "shot_02.png")
+_ls = VV.left_spans(SL, wins, intro)
+check("靠左裁的时间段：片头 + 开场卡合并，章节镜换成截图后不算，收尾卡算", _ls == [[0.0, 2.5 + 9.5], [wins[3]["start"], wins[3]["start"] + wins[3]["dur"]]], _ls)
+check("crop 表达式：卡片段取 0、其余居中（单件按 t0 平移、截掉段外）",
+      VV.crop_x(_ls, t0, t1) == str((VV.V.W - VV.CROP_W) // 2) and "between(t\\,0.000\\,12.000)" in VV.crop_x(_ls))
 
 # ── 单件开头的串场话 ──
 _comma = {"cues": [{"text": "接下来，DeepSeek开源推理框架DeepInfer，", "start": 10.0, "dur": 3.2},

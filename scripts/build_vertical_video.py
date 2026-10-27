@@ -3,17 +3,22 @@
 """
 一手 AI 日报 · 新闻视频竖屏试水版（data/video_<date>.json → output/video/<date>/vertical/）
 ══════════════════════════════════════════════════════════════════════════
-给小红书 / 抖音试水用的快速版：不重写旁白、不重新配音，把横屏成片原样放进 1080×1920 的竖屏里——
+给小红书 / 抖音试水用的快速版：不重写旁白、不重新配音，把横屏成片裁成 4:3 放大进 1080×1920 的竖屏里——
 
   ┌────────────────┐  y 0~200    留空（平台顶部状态栏 / 返回键）
   │ AI晨读 · 每日晨…│  y ≈210     账号名 + 合集小字 + 日期
   │ 这件事的标题    │  y ≈270~    大标题（换到哪件事就换哪件的标题；片头 / 开场 / 收尾用整期标题），最多 2 行
-  │┌──────────────┐│  y 540~1148 横屏画面（1080×608，不带字幕的干净版）
+  │┌──────────────┐│  y 500~1310 横屏画面裁 4:3（1080×810，不带字幕的干净版）：素材镜居中裁、左右各裁掉 1/8；
+  ││              ││             文字卡（片头 / 开场 / 章节 / 数字 / 引语 / 收尾，字都靠左排）靠左裁，只裁掉右边的配图
+  ││              ││
   │└──────────────┘│
   │       来源 · x  │             截图 / 推文 / og 镜的来源角标
-  │   逐句大字幕     │  y ≈1220~   最多 3 行，顶对齐往下长
-  │                │  y >1560    留空（平台底部的文案 / 按钮区，右侧按钮列也避开）
+  │   逐句大字幕     │  y ≈1380~   最多 3 行，顶对齐往下长
+  │                │  y >1560    尽量留空（平台底部的文案 / 按钮区，右侧按钮列也避开）
   └────────────────┘
+  画面以外不是纯黑：同一画面放大铺满、模糊压暗做底（10-26 样片：1080×608 的横条只占屏幕 1/3，截图里的字手机上读不出）。
+  章节卡（「02 / 04」+ 小标题）在竖屏里不要：单件是独立一条，「第 2 件 / 共 4 件」说不通，顶部大标题也已经写了是哪件事；
+  章节镜改放这件事的第一张素材画面（vertical_shots）。
 
 步骤：
   1. 干净横屏：build_news_video.build(burn=False) 用素材包重渲一遍不烧字幕的横屏（缓存在 vertical/clean.mp4，
@@ -55,11 +60,15 @@ BRANDS = {
 }
 
 VW, VH = 1080, 1920
-VID_Y = 540                                   # 横屏画面顶边
-VID_H = VW * V.H // V.W                       # 608
+VID_Y = 500                                   # 横屏画面顶边
+VID_H = VW * 3 // 4                           # 810：横屏居中裁 4:3 再缩到 1080 宽
+CROP_W = V.H * 4 // 3                         # 裁 4:3 时在横屏原画幅里留下的宽度
+FILL_BLUR, FILL_DARK = 18, 0.2                # 铺底：模糊半径（在 1/4 尺寸上）、亮度系数（白底网页也要压到白字看得清）
+LEFT_KINDS = ("card", "bg")                   # 文字卡：靠左裁
 TITLE_Y, TITLE_SIZE, TITLE_LINES = 270, 84, 2
 TOP_SIZE = 34
-SUB_Y, SUB_SIZE, SUB_LINES = 1220, 72, 3
+SUB_Y, SUB_SIZE, SUB_LINES = 1380, 72, 3
+LAYOUT = "4x3-fill-nochapter"                 # 改了干净横屏的取景 / 章节镜处理就换一个值，让 clean.mp4 缓存失效
 BADGE_SIZE = 30
 SIDE = 64                                     # 左右边距（右侧再让出平台按钮列）
 GLYPH = 0.72                                  # 中文字实际占宽 / 字号（PingFang、思源黑体实测约 0.72）
@@ -280,9 +289,26 @@ def plan_trim(shot, pauses_of):
 # ─────────────────────────────────────────────────────────
 # 渲染
 # ─────────────────────────────────────────────────────────
+def vertical_shots(sl):
+    """竖屏用的分镜表副本：章节镜去掉章节卡，改放这件事第一张非章节镜的素材（截图 / 推文 / 配图 / 卡片）。
+    这件事没有别的镜头就保持原样。只影响干净横屏的画面，时间轴、字幕不变。"""
+    sl = copy.deepcopy(sl)
+    shots = sl.get("shots") or []
+    for s in shots:
+        if s.get("kind") != "chapter" or not s.get("story"):
+            continue
+        src = next((x for x in shots if x.get("story") == s["story"] and x.get("kind") != "chapter"
+                    and x.get("image") and x.get("image_kind") != "bg"), None)
+        if src:
+            s.update(image=src["image"], image_kind=src.get("image_kind"), image_h=src.get("image_h"),
+                     host=src.get("host") or s.get("host"), overlay=None)
+    return sl
+
+
 def clean_key(sl, shots_dir):
-    """干净横屏的缓存指纹：分镜表（去掉回写的 video 字段）+ 素材文件的大小 / 修改时间。"""
+    """干净横屏的缓存指纹：取景版本 + 分镜表（去掉回写的 video 字段）+ 素材文件的大小 / 修改时间。"""
     h = hashlib.sha1(json.dumps({k: v for k, v in sl.items() if k != "video"}, sort_keys=True, ensure_ascii=False).encode())
+    h.update(LAYOUT.encode())
     for n in sorted(os.listdir(shots_dir)):
         p = os.path.join(shots_dir, n)
         if os.path.isfile(p):
@@ -303,19 +329,45 @@ def ensure_clean(sl, shots_dir, out_dir, log=print, runner=V.run_ffmpeg):
                 return mp4
     log("干净横屏：重渲（不烧字幕）…")
     os.makedirs(work, exist_ok=True)
-    v = V.build(copy.deepcopy(sl), shots_dir, work, allow_draft=True, log=log, runner=runner, burn=False)
+    v = V.build(vertical_shots(sl), shots_dir, work, allow_draft=True, log=log, runner=runner, burn=False)
     os.replace(os.path.join(work, os.path.basename(v["file"])), mp4)
     with open(meta, "w", encoding="utf-8") as f:      # 渲完再算一次指纹：渲染中补渲的划亮片段会改素材目录
         json.dump({"key": clean_key(sl, shots_dir), "duration_sec": v["duration_sec"]}, f)
     return mp4
 
 
-def compose(clean_mp4, ass_name, out_name, cwd, t0=0.0, dur=None, runner=V.run_ffmpeg):
-    """黑底竖屏 + 横屏缩放放在 VID_Y + 烧 ASS；音轨跟着截。"""
+def left_spans(sl, wins, intro):
+    """该靠左裁的时间段（成片时间）：片头 + 文字卡镜头（按 vertical_shots 换过章节镜之后的画面算）。相邻的合并。"""
+    vs = vertical_shots(sl)
+    spans = [[0.0, intro]] if intro else []
+    for w, s in zip(wins, [s for s in vs["shots"] if s.get("start") is not None]):
+        if s.get("image_kind") in LEFT_KINDS or s.get("overlay"):
+            st, en = w["start"], w["start"] + w["dur"]
+            if spans and abs(spans[-1][1] - st) < 1e-3:
+                spans[-1][1] = en
+            else:
+                spans.append([st, en])
+    return spans
+
+
+def crop_x(spans, t0=0.0, t1=None):
+    """crop 的 x 表达式：spans 内（换算成从 t0 起的时间）取 0（靠左），其余居中。"""
+    t1 = float("inf") if t1 is None else t1
+    parts = [f"between(t\\,{max(a, t0) - t0:.3f}\\,{min(b, t1) - t0:.3f})" for a, b in spans if min(b, t1) > max(a, t0)]
+    mid = (V.W - CROP_W) // 2
+    return f"if({'+'.join(parts)}\\,0\\,{mid})" if parts else str(mid)
+
+
+def compose(clean_mp4, ass_name, out_name, cwd, t0=0.0, dur=None, runner=V.run_ffmpeg, cx=None):
+    """竖屏：同一画面放大铺满、模糊压暗做底 + 横屏居中裁 4:3 缩到 1080 宽放在 VID_Y + 烧 ASS；音轨跟着截。"""
     seek = ["-ss", f"{t0:.3f}"] + (["-t", f"{dur:.3f}"] if dur else []) if (t0 or dur) else []
-    vf = (f"color=c=black:s={VW}x{VH}:r={V.FPS}[bg];"
-          f"[0:v]scale={VW}:{VID_H}:flags=lanczos,setsar=1[fg];"
-          f"[bg][fg]overlay=0:{VID_Y}:shortest=1,ass={ass_name},format=yuv420p[v]")
+    # 铺底在 1/4 尺寸上裁 / 模糊再放大（全尺寸 gblur 太慢）；横屏 16:9 → 竖屏 9:16 要裁掉中间以外的部分
+    qw, qh = VW // 4, VH // 4
+    vf = (f"[0:v]split[a][b];"
+          f"[a]scale=-2:{qh},crop={qw}:{qh},gblur=sigma={FILL_BLUR},lutyuv=y=16+(val-16)*{FILL_DARK},"
+          f"scale={VW}:{VH}:flags=bicubic,setsar=1[bg];"
+          f"[b]crop={CROP_W}:{V.H}:x={cx or (V.W - CROP_W) // 2}:y=0,scale={VW}:{VID_H}:flags=lanczos,setsar=1[fg];"
+          f"[bg][fg]overlay=0:{VID_Y},ass={ass_name},format=yuv420p[v]")
     fade = []
     if t0 or dur:                                  # 单件截出来的：首尾 0.3 秒淡入淡出，不硬切进旁白
         d = dur or 0
@@ -352,6 +404,7 @@ def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpe
     wins, intro = V.shot_windows(s2)
     slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
     narr = narration_path(sl, shots_dir)
+    lefts = left_spans(s2, wins, intro)
     outs = []
     for sid in stories:
         if sid:
@@ -370,7 +423,8 @@ def build(sl, shots_dir, out_dir, stories=(None,), log=print, runner=V.run_ffmpe
         ass = f"{name}.ass"
         with open(os.path.join(out_dir, ass), "w", encoding="utf-8") as f:
             f.write(build_ass(s2, wins, intro, t0, t1, brand=brand))
-        compose(clean, ass, f"{name}.mp4", out_dir, t0=t0, dur=(t1 - t0) if t1 else None, runner=runner)
+        compose(clean, ass, f"{name}.mp4", out_dir, t0=t0, dur=(t1 - t0) if t1 else None, runner=runner,
+                cx=crop_x(lefts, t0, t1))
         mp4 = os.path.join(out_dir, f"{name}.mp4")
         log(f"竖屏 ✓ {os.path.relpath(mp4, ROOT)} · {V.probe(mp4)}s")
         outs.append(mp4)
