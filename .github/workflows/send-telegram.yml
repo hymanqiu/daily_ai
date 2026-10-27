@@ -1,0 +1,44 @@
+name: 发文件到作者的 Telegram（手动）
+
+# 把仓库 docs/ 下的一个文件（工作流图之类）用 @AIDNewsbot 发给作者，原图不压缩（sendDocument）。
+# 本机没有 Telegram 密钥，要发图只能走这里。只允许 docs/ 下的文件，免得把别的仓库内容发出去。
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'docs/ 下的文件路径'
+        required: true
+        default: 'docs/工作流.png'
+      caption:
+        description: '附言（可空）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 发送
+        env:
+          FILE_PATH: ${{ inputs.path }}
+          CAPTION: ${{ inputs.caption }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          case "$FILE_PATH" in
+            docs/*) ;;
+            *) echo "只发 docs/ 下的文件：$FILE_PATH"; exit 1 ;;
+          esac
+          real=$(realpath "$FILE_PATH")
+          case "$real" in "$GITHUB_WORKSPACE"/docs/*) ;; *) echo "路径跑出了 docs/：$FILE_PATH"; exit 1 ;; esac
+          [ -f "$real" ] || { echo "没有这个文件：$FILE_PATH"; exit 1; }
+          curl -sS --fail-with-body -F chat_id="$TELEGRAM_CHAT_ID" -F document=@"$real" -F caption="$CAPTION" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" -o resp.json \
+            || { python3 -c "import json;print(json.load(open('resp.json')).get('description'))"; exit 1; }
+          python3 -c "import json;r=json.load(open('resp.json'));print('已发送' if r.get('ok') else r.get('description'))"
