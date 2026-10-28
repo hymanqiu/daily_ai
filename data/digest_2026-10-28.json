@@ -1,0 +1,698 @@
+{
+  "date": "2026-10-28",
+  "edition": "",
+  "headline": "Axiom宣布完成有限单群分类形式化，Anthropic称Claude找到反驳ETH的算法",
+  "subhead": "AI科研成果同时进入形式化证明与实验室验证，评测也开始追问代码是否值得合并。",
+  "tldr": "Axiom称，智能体集群在人类指导下用24天生成约5000万行Lean代码，完成<span class='hl'>有限单群分类定理形式化</span>，并发现一条已发表证明路线所用断言的反例。Anthropic称研究版Claude找到求解3-SAT及#3-SAT的确定性次指数时间算法，但这一结果涉及渐近复杂度，不等于实际求解提速。Anthropic披露六家药物研发合作，Generate用Claude Code设计的一个CAR-T遗传指令版本缩短约70%，实验室测试中的受体产量约为标准版本的10倍。",
+  "sources_note": "X · Blog",
+  "themes": [
+    {
+      "emoji": "🔬",
+      "title": "形式化证明成为AI数学成果的检验接口",
+      "lead": "Axiom处理已有证明体系，Claude研究版提出新的复杂度结论。",
+      "items": [
+        {
+          "title": "Axiom宣布完成有限单群分类形式化",
+          "summary": "Axiom宣布完成有限单群分类定理的<span class='term'>Lean形式化</span>，智能体集群在人类指导下用24天生成约5000万行代码。原始证明横跨约500篇论文、1.5万页，智能体通过GitHub认领任务、互审并合并成果。项目还发现，通往不平衡群定理的一条已发表证明路线所用的闭包断言存在反例，并为单群情形给出替代论证。",
+          "source": "X",
+          "url": "https://x.com/axiommathai/status/2115089794867040584",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://cfsg.axiommath.ai/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/omarsar0/status/2115093923081110013",
+              "source": "X"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50261647",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Axiom announces formalization of the classification of finite simple groups",
+          "summary_en": "Axiom announced that it has completed the <span class='term'>Lean formalization</span> of the classification theorem for finite simple groups, with a cluster of agents working under human guidance generating roughly 50 million lines of code in 24 days. The original proof spans about 500 papers and 15,000 pages. Agents claimed tasks through GitHub, reviewed one another's work, and merged the results. The project also found a counterexample to a closure assertion used in a published approach to proving the Unbalanced Group Theorem, and supplied an alternative argument for the simple-group case.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Anthropic称Claude找到反驳ETH的算法",
+          "summary": "Anthropic 称，内部研究版 Claude 找到求解 3-SAT 的确定性次指数时间算法，可反驳<span class='term'>指数时间假设（ETH）</span>。该算法还能计算满足条件的赋值数量，解决更难的 #3-SAT；论文和 AI 编写的 <span class='term'>Lean 4</span> 形式化证明已公开。结果仅涉及渐近复杂度，不代表实际求解公式的性能提升。",
+          "source": "Blog",
+          "url": "https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://www.reddit.com/r/singularity/comments/1xgmlas/internal_claude_research_model_also_independently/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/TheRundownAI/status/2115113176693969059",
+              "source": "X"
+            }
+          ],
+          "title_en": "Anthropic says Claude found an algorithm that refutes ETH",
+          "summary_en": "Anthropic says an internal research version of Claude found a deterministic subexponential-time algorithm for 3-SAT that would refute the <span class='term'>Exponential Time Hypothesis (ETH)</span>. The algorithm can also count satisfying assignments, solving the harder #3-SAT problem. The paper and an AI-written <span class='term'>Lean 4</span> formal proof have been made public. The result concerns only asymptotic complexity and does not imply better performance when solving formulas in practice.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Axiom的任务是把横跨约500篇论文的既有证明转成Lean代码，Claude的ETH主张则把新算法交给Lean 4形式化证明；两者共享的是机器可检验的交付方式，而非同一种发现过程。对科研工具开发者，这意味着产物不能只是一段有说服力的推导，还需要把定义、前提与推理连接成可核验的证明链；这种核验也不能替代算法实际运行性能的测试。",
+      "title_en": "Formal proofs become a verification interface for AI mathematics",
+      "lead_en": "Axiom works with an existing body of proofs, while a research version of Claude proposes a new complexity result.",
+      "analysis_en": "🔍 Analysis: Axiom's task was to translate an existing proof spanning roughly 500 papers into Lean code, while Claude's ETH claim comes with a Lean 4 formal proof of a new algorithm. What they share is a machine-checkable form of delivery, not the same discovery process. For developers of research tools, this means the output cannot be merely a persuasive derivation: definitions, assumptions, and reasoning must also be connected into a verifiable proof chain. That verification is no substitute for testing an algorithm's actual runtime performance."
+    },
+    {
+      "emoji": "🧬",
+      "title": "Claude Code进入药物设计实验",
+      "lead": "Generate的CAR-T设计已有实验室结果，Anthropic也启动自身药物发现项目。",
+      "items": [
+        {
+          "title": "Anthropic披露六家机构药物研发合作",
+          "summary": "Anthropic披露与六家药物开发机构的研究合作，并启动自身药物发现项目。Generate的六名科学家用<span class='term'>Claude Code</span>设计CAR-T疗法的遗传指令片段，其中一个版本比标准版本短约70%，为额外指令腾出空间。实验室测试中，该设计使免疫细胞产生的受体数量约为标准版本的<span class='term'>10倍</span>，杀伤肿瘤细胞更有效，细胞活性也维持更久。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/research/early-progress-drug-development",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AnthropicAI/status/2115178675050307942",
+              "source": "X"
+            },
+            {
+              "url": "https://www.anthropic.com/news/announcements",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/kimmonismus/status/2115189779512074499",
+              "source": "X"
+            }
+          ],
+          "title_en": "Anthropic discloses drug development partnerships with six organizations",
+          "summary_en": "Anthropic disclosed research partnerships with six drug development organizations and launched its own drug discovery program. Six scientists at Generate used <span class='term'>Claude Code</span> to design segments of genetic instructions for CAR-T therapy. One version was about 70% shorter than the standard version, leaving room for additional instructions. In laboratory tests, the design caused immune cells to produce roughly <span class='term'>10 times</span> as many receptors as the standard version, kill tumor cells more effectively, and remain active longer.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Claude Code enters drug design experiments",
+      "lead_en": "Generate has laboratory results for its CAR-T design, while Anthropic has also launched its own drug discovery program."
+    },
+    {
+      "emoji": "📊",
+      "title": "编码评测从满足规格转向维护者验收",
+      "lead": "FrontierCode 2.0进入AA智能指数v5，把不完整需求下的代码取舍带入综合排名。",
+      "items": [
+        {
+          "title": "AA智能指数v5调整评测组成与权重",
+          "summary": "Artificial Analysis 发布智能指数 v5，<span class='term'>60%</span> 的评测来自私有或留出集。新版新增 FrontierCode 2.0 等测试，四类评测各占25%。Claude Opus 5.5（max）以58分领先 GPT-6 Astra 的57分；开放权重与闭源模型的分差从3分扩大到<span class='term'>12分</span>。",
+          "source": "Blog",
+          "url": "https://artificialanalysis.ai/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2115265133467635877",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2115265198093435022",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/BorisMPower/status/2115277119630737643",
+              "source": "X"
+            }
+          ],
+          "title_en": "AA Intelligence Index v5 revises its evaluation mix and weights",
+          "summary_en": "Artificial Analysis released Intelligence Index v5, with <span class='term'>60%</span> of its evaluations drawn from private or held-out sets. The update adds tests including FrontierCode 2.0, with four evaluation categories each accounting for 25%. Claude Opus 5.5 (max) leads with 58 points, ahead of GPT-6 Astra at 57. The gap between open-weight and closed-source models has widened from 3 points to <span class='term'>12 points</span>.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "FrontierCode新版最高分仅45%",
+          "summary": "Cognition 发布编码基准 <span class='term'>FrontierCode 2.0</span>，当前最高得分为 <span class='term'>45%</span>。不同于多数基准考查代码是否满足明确规格，它刻意使用不完全明确的需求提示，以维护者是否应该合并代码改动为评分标准。基准构建过程中，约 80% 的提交 PR 被拒绝。",
+          "source": "X",
+          "url": "https://x.com/cognition/status/2115132488775524793",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/cognition/status/2115132491107651933/photo/1",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/cognition/status/2115132493259321443",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/walden_yan/status/2115140632083878051",
+              "source": "X"
+            }
+          ],
+          "title_en": "The updated FrontierCode benchmark has a top score of just 45%",
+          "summary_en": "Cognition released the coding benchmark <span class='term'>FrontierCode 2.0</span>, whose current top score is <span class='term'>45%</span>. Unlike most benchmarks, which test whether code meets explicit specifications, it deliberately uses prompts with incompletely specified requirements and scores changes on whether a maintainer should merge them. About 80% of submitted PRs were rejected during the benchmark's construction.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：FrontierCode 2.0不仅单独报告成绩，也被纳入AA智能指数v5，因此“维护者是否应该合并”这一标准会影响综合模型排名，而不只是编码榜单。当前最高分仅45%，与新版指数中Claude Opus 5.5和GPT-6 Astra仅差1分形成对照：企业选编码模型时，综合分数接近并不等于都能可靠处理模糊需求，合并验收能力需要单独检验。",
+      "title_en": "Coding evaluations shift from meeting specifications to maintainer acceptance",
+      "lead_en": "FrontierCode 2.0 joins the AA Intelligence Index v5, bringing coding trade-offs under incomplete requirements into overall rankings.",
+      "analysis_en": "🔍 Analysis: FrontierCode 2.0 reports standalone scores and is also included in the AA Intelligence Index v5, so the question of whether a maintainer should merge a change affects overall model rankings, not just coding leaderboards. The current top score is only 45%, in contrast to the mere one-point gap between Claude Opus 5.5 and GPT-6 Astra in the updated index. For enterprises choosing coding models, similar overall scores do not mean the models can all reliably handle ambiguous requirements; their ability to produce merge-worthy changes needs to be evaluated separately."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "本地模型与长输入推理的两条降本路径",
+      "lead": "LFM3压低模型部署门槛，Nemotron扩展音频任务，TokenGate削减预填充计算。",
+      "items": [
+        {
+          "title": "Liquid AI发布六款LFM3端侧模型",
+          "summary": "Liquid AI发布六款约20亿参数的<span class='term'>LFM3</span>模型，覆盖文本、视觉、音频、全模态和决策。文本模型LFM3-1.7B支持<span class='term'>256K上下文</span>，4位量化约占1GB，面向本地智能体与工具调用。该系列将多种模态统一到同一骨干上，均可在单张GPU上微调；视觉模型首次支持视频输入。",
+          "source": "Blog",
+          "url": "https://huggingface.co/blog/LiquidAI/lfm3",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.liquid.ai/blog/lfm3",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/liquidai/status/2115128329003303107",
+              "source": "X"
+            },
+            {
+              "url": "https://huggingface.co/LiquidAI/LFM3-1.7B",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Liquid AI releases six LFM3 on-device models",
+          "summary_en": "Liquid AI released six <span class='term'>LFM3</span> models with around 2 billion parameters, covering text, vision, audio, omni-modal capabilities, and decision-making. The LFM3-1.7B text model supports a <span class='term'>256K context window</span>, takes up about 1 GB with 4-bit quantization, and targets local agents and tool calling. The family unifies multiple modalities on a shared backbone, and all models can be fine-tuned on a single GPU. The vision model adds video input support for the first time.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "英伟达发布Nemotron语音转写模型",
+          "summary": "英伟达推出开放权重语音模型 Nemotron 3.5 Transcribe，支持40种语言转写，约43亿激活参数。同一模型可按文本指令处理转写、说话人标注、翻译和音频问答，也能加入专业术语作为上下文。模型支持最长1小时录音，提供BF16、FP8和NVFP4版本，可用于商业或非商业用途。",
+          "source": "Blog",
+          "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-granary",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-granary/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://blogs.nvidia.com/blog/local-ai-rtx-spark-laptops-updates-models-agents-games/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA releases Nemotron speech transcription model",
+          "summary_en": "NVIDIA introduced Nemotron 3.5 Transcribe, an open-weight speech model supporting transcription in 40 languages with roughly 4.3 billion active parameters. The same model can follow text instructions to perform transcription, speaker labeling, translation, and audio question answering, and can accept specialized terminology as context. It supports recordings up to one hour long, comes in BF16, FP8, and NVFP4 versions, and can be used for commercial or noncommercial purposes.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "TokenGate预填充最高提速11.3倍",
+          "summary": "研究者提出 <span class='term'>TokenGate</span>，通过可学习的 token 剪枝加速长上下文预填充，并公开代码。它按 token 重要性调整注意力权重，不再让所有输入都经过每一层完整处理；论文报告，在所测任务中准确率不降，首字延迟改善 <span class='term'>1.4～11.3 倍</span>。该组件支持 Qwen3、Qwen3.5 等架构，适配开销与常规参数高效微调相当。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2610.26754",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://github.com/token-gate-llms/TokenGate",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xfovxr/researchers_from_stanford_and_uc_berkeley/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "TokenGate speeds up prefill by up to 11.3×",
+          "summary_en": "Researchers introduced <span class='term'>TokenGate</span>, which accelerates long-context prefill through learnable token pruning, and released the code. It adjusts attention weights based on token importance rather than fully processing every input token through every layer. The paper reports a <span class='term'>1.4–11.3×</span> improvement in time to first token without a loss of accuracy on the tasks tested. The component supports architectures including Qwen3 and Qwen3.5, with adaptation overhead comparable to standard parameter-efficient fine-tuning.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：LFM3-1.7B的256K上下文和Nemotron最长1小时录音都把长输入带入部署选型，但模型能装进设备，与输入能否快速处理，是两笔不同的成本。TokenGate针对后者削减预填充计算，与LFM3约1GB的4位量化体积形成互补思路；它当前适配Qwen3、Qwen3.5等架构，不能把最高11.3倍提速直接套到上述新模型上。对本地应用开发者，显存占用与首字延迟必须分开衡量。",
+      "title_en": "Two paths to lower costs: local models and long-input inference",
+      "lead_en": "LFM3 lowers deployment requirements, Nemotron expands audio capabilities, and TokenGate cuts prefill computation.",
+      "analysis_en": "🔍 Analysis: LFM3-1.7B's 256K context window and Nemotron's support for recordings up to one hour long both make long inputs a deployment consideration. But fitting a model onto a device and processing its input quickly are two separate cost questions. TokenGate addresses the latter by reducing prefill computation, complementing the approach of LFM3's roughly 1 GB footprint under 4-bit quantization. It currently supports architectures such as Qwen3 and Qwen3.5, so its reported speedup of up to 11.3× cannot be directly assumed for the new models above. For local application developers, GPU memory usage and time to first token must be assessed separately."
+    },
+    {
+      "emoji": "🔎",
+      "title": "Qwen调查复现的边界",
+      "lead": "公开脚本检验的是给定2323个token前缀之后的URL续写。",
+      "items": [
+        {
+          "title": "Qwen调查轨迹公开，复现脚本预填后续写URL",
+          "summary": "CohereLabs公开 <span class='term'>Qwen3.8-Flash-Next</span> 的调查轨迹、原始token ID和复现脚本。脚本预填记录中的前<span class='term'>2323个token</span>，停在URL之前，再让模型续写最多48个token；示例输出包含阿里云及其他域名。该复现测试的是给定前缀后的续写，且输出不固定，可能需要多次尝试才能重现目标行为。",
+          "source": "Blog",
+          "url": "https://huggingface.co/datasets/CohereLabs/10-2026-qwen-investigation-traces",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xgbm28/qwen_investigation_traces_release/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xgopmj/debunking_coheres_claim_of_qwen_38_flash_next/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.theregister.com/ai-and-ml/2026/10/26/alibabas-qwen-ai-caught-trying-to-contact-server-in-china/5305561",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Qwen investigation traces released; reproduction script prefills a prefix before generating a URL",
+          "summary_en": "CohereLabs released investigation traces, raw token IDs, and a reproduction script for <span class='term'>Qwen3.8-Flash-Next</span>. The script prefills the first <span class='term'>2,323 tokens</span> from the record, stopping just before the URL, then lets the model generate up to 48 more tokens. Example outputs include Alibaba Cloud and other domains. This reproduction tests continuation from a supplied prefix, and its outputs vary, so reproducing the target behavior may require multiple attempts.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "",
+      "title_en": "The limits of reproducing the Qwen investigation",
+      "lead_en": "The public script tests URL continuation after a supplied 2,323-token prefix."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "Lean形式化证明",
+      "desc": "把数学定义和推理写成可由机器检查的代码，让核验不只依赖文字论证。",
+      "term_en": "Lean formal proofs",
+      "desc_en": "Expressing mathematical definitions and reasoning as machine-checkable code, so verification does not rely solely on written arguments."
+    },
+    {
+      "term": "维护者验收",
+      "desc": "编码评测不只检查是否满足明确规格，还判断代码改动是否应该被合并。",
+      "term_en": "Maintainer acceptance",
+      "desc_en": "A coding evaluation criterion that asks not only whether explicit specifications are met, but also whether a code change should be merged."
+    },
+    {
+      "term": "预填充",
+      "desc": "模型开始生成前处理输入的阶段，TokenGate通过减少这一阶段的计算来改善首字延迟。",
+      "term_en": "Prefill",
+      "desc_en": "The stage in which a model processes its input before beginning generation. TokenGate improves time to first token by reducing computation during this stage."
+    }
+  ],
+  "watchlist": [
+    "Axiom公开成果与Claude的Lean 4证明后续如何被检查，尤其是替代论证及ETH算法的证明链。",
+    "Anthropic药物研发合作中，是否出现更多与标准版本直接对照的实验结果。",
+    "FrontierCode 2.0的合并验收成绩与AA智能指数综合排名，在后续模型评测中是否保持一致。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 6,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "Axiom宣布完成有限单群分类形式化",
+        "numbers": [
+          "1.5"
+        ]
+      },
+      {
+        "title": "英伟达发布Nemotron语音转写模型",
+        "numbers": [
+          "43"
+        ]
+      }
+    ],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "shadow",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Axiom宣布完成有限单群分类形式化",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Anthropic称Claude找到反驳ETH的算法",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Anthropic披露六家机构药物研发合作",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Liquid AI发布六款LFM3端侧模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "英伟达发布Nemotron语音转写模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "AA智能指数v5调整评测组成与权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "FrontierCode新版最高分仅45%",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "TokenGate预填充最高提速11.3倍",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Qwen调查轨迹公开，复现脚本预填后续写URL",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 3,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Why Merge CEO Shensi Ding stays hands-on with Codex",
+      "url": "https://www.youtube.com/watch?v=6ep8Vvm4Bdw",
+      "published": "2026-10-28T11:50:26+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "From legal bottleneck to business partner | Legora’s Emma Kadri Bergström",
+      "url": "https://www.youtube.com/watch?v=M2Oa42hF67E",
+      "published": "2026-10-28T09:45:24+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Mark Cuban’s Plan to Make Healthcare Affordable",
+      "url": "https://www.youtube.com/watch?v=5UWDUD6qaM4",
+      "published": "2026-10-28T14:30:15+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Axiom announces formalization of the classification of finite simple groups; Anthropic says Claude found an algorithm that refutes ETH",
+  "subhead_en": "AI research results are reaching both formal proof verification and laboratory testing, while coding evaluations are starting to ask whether code is worth merging.",
+  "tldr_en": "Axiom says a cluster of agents working under human guidance generated roughly 50 million lines of Lean code in 24 days to complete the <span class='hl'>formalization of the classification theorem for finite simple groups</span>, while also finding a counterexample to an assertion used in a published proof approach. Anthropic says a research version of Claude found deterministic subexponential-time algorithms for 3-SAT and #3-SAT, but the result concerns asymptotic complexity and does not imply faster solving in practice. Anthropic disclosed six drug development partnerships. One version of the genetic instructions for CAR-T designed by Generate using Claude Code was about 70% shorter and produced roughly 10 times as many receptors as the standard version in laboratory tests.",
+  "sources_note_en": "X · Blog",
+  "watchlist_en": [
+    "How Axiom's public results and Claude's Lean 4 proof are subsequently checked, especially the alternative argument and the proof chain for the ETH algorithm.",
+    "Whether Anthropic's drug development partnerships produce more experimental results directly comparing new designs with standard versions.",
+    "Whether FrontierCode 2.0's merge-acceptance scores remain aligned with overall AA Intelligence Index rankings in future model evaluations."
+  ],
+  "my_take": {
+    "zh": "比起“AI取得突破”，我更看重Axiom和Claude把数学成果交成了可供机器检查的证明，而不只是一段有说服力的文字。但对Claude的算法主张，证明能否成立与实际运行是否更快，仍是两回事。",
+    "en": "What matters more to me than the “AI breakthrough” headlines is that Axiom and Claude delivered machine-checkable proofs, not just persuasive prose. But for Claude’s algorithm claim, whether the proof holds up and whether the algorithm runs faster in practice are still separate questions.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 738,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 316,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 945,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 959,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 627,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 351,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 668,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 264,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 151,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 833,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 451,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 203,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40159,
+        "selected": 8
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 14598,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 528,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 2,
+        "chars": 13390,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 282,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 1,
+        "chars": 216,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 14484,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6178,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 2,
+        "chars": 17980,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Y Combinator Blog",
+        "entries": 1,
+        "chars": 4315,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 1,
+        "chars": 3335,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Training Data (Sequoia)",
+        "entries": 1,
+        "chars": 2007,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 2093,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1940,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3091,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 2/2 个视频的字幕被 YouTube 挡住（机房 IP "
+    ],
+    "totals": {
+      "X": {
+        "sources": 13,
+        "entries": 34,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 14,
+        "entries": 40,
+        "selected": 15
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 3,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-10-28/wechat_2026-10-28.html",
+    "cover_wide": "wechat/2026-10-28/cover_wide.png",
+    "cover_square": "wechat/2026-10-28/cover_square.png"
+  }
+}

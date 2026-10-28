@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Axiom says a cluster of agents working under human guidance generated roughly 50 million lines of Lean code in 24 days to complete the formalization of the classification theorem for finite simple gro">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-28.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-28.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-28.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Axiom announces formalization of the classification of finite simple groups; Anthropic says Claude found an algorithm that refutes ETH">
+<meta property="og:description" content="Axiom says a cluster of agents working under human guidance generated roughly 50 million lines of Lean code in 24 days to complete the formalization of the classification theorem f">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-28.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-28/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · October 28, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-10-28.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Axiom announces formalization of the classification of finite simple groups; Anthropic says Claude found an algorithm that refutes ETH<span class="sub">AI research results are reaching both formal proof verification and laboratory testing, while coding evaluations are starting to ask whether code is worth merging.</span></h1>
+    <div class="mast-meta">
+      <span><b>October 28, 2026</b> Wednesday</span>
+      <span>Sources · X · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Axiom says a cluster of agents working under human guidance generated roughly 50 million lines of Lean code in 24 days to complete the <span class="hl">formalization of the classification theorem for finite simple groups</span>, while also finding a counterexample to an assertion used in a published proof approach. Anthropic says a research version of Claude found deterministic subexponential-time algorithms for 3-SAT and #3-SAT, but the result concerns asymptotic complexity and does not imply faster solving in practice. Anthropic disclosed six drug development partnerships. One version of the genetic instructions for CAR-T designed by Generate using Claude Code was about 70% shorter and produced roughly 10 times as many receptors as the standard version in laboratory tests.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>Formal proofs become a verification interface for AI mathematics</h2><div class="sec-rule"></div><p class="sec-lead">Axiom works with an existing body of proofs, while a research version of Claude proposes a new complexity result.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Axiom announces formalization of the classification of finite simple groups</span><span class="tagchip">Research</span></div><p>Axiom announced that it has completed the <span class="term">Lean formalization</span> of the classification theorem for finite simple groups, with a cluster of agents working under human guidance generating roughly 50 million lines of code in 24 days. The original proof spans about 500 papers and 15,000 pages. Agents claimed tasks through GitHub, reviewed one another&#x27;s work, and merged the results. The project also found a counterexample to a closure assertion used in a published approach to proving the Unbalanced Group Theorem, and supplied an alternative argument for the simple-group case.</p><a class="more" href="https://x.com/axiommathai/status/2115089794867040584" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic says Claude found an algorithm that refutes ETH</span><span class="tagchip">Research</span></div><p>Anthropic says an internal research version of Claude found a deterministic subexponential-time algorithm for 3-SAT that would refute the <span class="term">Exponential Time Hypothesis (ETH)</span>. The algorithm can also count satisfying assignments, solving the harder #3-SAT problem. The paper and an AI-written <span class="term">Lean 4</span> formal proof have been made public. The result concerns only asymptotic complexity and does not imply better performance when solving formulas in practice.</p><a class="more" href="https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Axiom&#x27;s task was to translate an existing proof spanning roughly 500 papers into Lean code, while Claude&#x27;s ETH claim comes with a Lean 4 formal proof of a new algorithm. What they share is a machine-checkable form of delivery, not the same discovery process. For developers of research tools, this means the output cannot be merely a persuasive derivation: definitions, assumptions, and reasoning must also be connected into a verifiable proof chain. That verification is no substitute for testing an algorithm&#x27;s actual runtime performance.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧬</span>Claude Code enters drug design experiments</h2><div class="sec-rule"></div><p class="sec-lead">Generate has laboratory results for its CAR-T design, while Anthropic has also launched its own drug discovery program.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic discloses drug development partnerships with six organizations</span><span class="tagchip">Research</span></div><p>Anthropic disclosed research partnerships with six drug development organizations and launched its own drug discovery program. Six scientists at Generate used <span class="term">Claude Code</span> to design segments of genetic instructions for CAR-T therapy. One version was about 70% shorter than the standard version, leaving room for additional instructions. In laboratory tests, the design caused immune cells to produce roughly <span class="term">10 times</span> as many receptors as the standard version, kill tumor cells more effectively, and remain active longer.</p><a class="more" href="https://www.anthropic.com/research/early-progress-drug-development" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">📊</span>Coding evaluations shift from meeting specifications to maintainer acceptance</h2><div class="sec-rule"></div><p class="sec-lead">FrontierCode 2.0 joins the AA Intelligence Index v5, bringing coding trade-offs under incomplete requirements into overall rankings.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">AA Intelligence Index v5 revises its evaluation mix and weights</span><span class="tagchip">Research</span></div><p>Artificial Analysis released Intelligence Index v5, with <span class="term">60%</span> of its evaluations drawn from private or held-out sets. The update adds tests including FrontierCode 2.0, with four evaluation categories each accounting for 25%. Claude Opus 5.5 (max) leads with 58 points, ahead of GPT-6 Astra at 57. The gap between open-weight and closed-source models has widened from 3 points to <span class="term">12 points</span>.</p><a class="more" href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">The updated FrontierCode benchmark has a top score of just 45%</span><span class="tagchip">Research</span></div><p>Cognition released the coding benchmark <span class="term">FrontierCode 2.0</span>, whose current top score is <span class="term">45%</span>. Unlike most benchmarks, which test whether code meets explicit specifications, it deliberately uses prompts with incompletely specified requirements and scores changes on whether a maintainer should merge them. About 80% of submitted PRs were rejected during the benchmark&#x27;s construction.</p><a class="more" href="https://x.com/cognition/status/2115132488775524793" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: FrontierCode 2.0 reports standalone scores and is also included in the AA Intelligence Index v5, so the question of whether a maintainer should merge a change affects overall model rankings, not just coding leaderboards. The current top score is only 45%, in contrast to the mere one-point gap between Claude Opus 5.5 and GPT-6 Astra in the updated index. For enterprises choosing coding models, similar overall scores do not mean the models can all reliably handle ambiguous requirements; their ability to produce merge-worthy changes needs to be evaluated separately.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>Two paths to lower costs: local models and long-input inference</h2><div class="sec-rule"></div><p class="sec-lead">LFM3 lowers deployment requirements, Nemotron expands audio capabilities, and TokenGate cuts prefill computation.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Liquid AI releases six LFM3 on-device models</span><span class="tagchip">Launch</span></div><p>Liquid AI released six <span class="term">LFM3</span> models with around 2 billion parameters, covering text, vision, audio, omni-modal capabilities, and decision-making. The LFM3-1.7B text model supports a <span class="term">256K context window</span>, takes up about 1 GB with 4-bit quantization, and targets local agents and tool calling. The family unifies multiple modalities on a shared backbone, and all models can be fine-tuned on a single GPU. The vision model adds video input support for the first time.</p><a class="more" href="https://huggingface.co/blog/LiquidAI/lfm3" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA releases Nemotron speech transcription model</span><span class="tagchip">Launch</span></div><p>NVIDIA introduced Nemotron 3.5 Transcribe, an open-weight speech model supporting transcription in 40 languages with roughly 4.3 billion active parameters. The same model can follow text instructions to perform transcription, speaker labeling, translation, and audio question answering, and can accept specialized terminology as context. It supports recordings up to one hour long, comes in BF16, FP8, and NVFP4 versions, and can be used for commercial or noncommercial purposes.</p><a class="more" href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">TokenGate speeds up prefill by up to 11.3×</span><span class="tagchip">Research</span></div><p>Researchers introduced <span class="term">TokenGate</span>, which accelerates long-context prefill through learnable token pruning, and released the code. It adjusts attention weights based on token importance rather than fully processing every input token through every layer. The paper reports a <span class="term">1.4–11.3×</span> improvement in time to first token without a loss of accuracy on the tasks tested. The component supports architectures including Qwen3 and Qwen3.5, with adaptation overhead comparable to standard parameter-efficient fine-tuning.</p><a class="more" href="https://arxiv.org/abs/2610.26754" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: LFM3-1.7B&#x27;s 256K context window and Nemotron&#x27;s support for recordings up to one hour long both make long inputs a deployment consideration. But fitting a model onto a device and processing its input quickly are two separate cost questions. TokenGate addresses the latter by reducing prefill computation, complementing the approach of LFM3&#x27;s roughly 1 GB footprint under 4-bit quantization. It currently supports architectures such as Qwen3 and Qwen3.5, so its reported speedup of up to 11.3× cannot be directly assumed for the new models above. For local application developers, GPU memory usage and time to first token must be assessed separately.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔎</span>The limits of reproducing the Qwen investigation</h2><div class="sec-rule"></div><p class="sec-lead">The public script tests URL continuation after a supplied 2,323-token prefix.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Qwen investigation traces released; reproduction script prefills a prefix before generating a URL</span><span class="tagchip">Security</span></div><p>CohereLabs released investigation traces, raw token IDs, and a reproduction script for <span class="term">Qwen3.8-Flash-Next</span>. The script prefills the first <span class="term">2,323 tokens</span> from the record, stopping just before the URL, then lets the model generate up to 48 more tokens. Example outputs include Alibaba Cloud and other domains. This reproduction tests continuation from a supplied prefix, and its outputs vary, so reproducing the target behavior may require multiple attempts.</p><a class="more" href="https://huggingface.co/datasets/CohereLabs/10-2026-qwen-investigation-traces" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Lean formal proofs</div><div class="d">Expressing mathematical definitions and reasoning as machine-checkable code, so verification does not rely solely on written arguments.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Maintainer acceptance</div><div class="d">A coding evaluation criterion that asks not only whether explicit specifications are met, but also whether a code change should be merged.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Prefill</div><div class="d">The stage in which a model processes its input before beginning generation. TokenGate improves time to first token by reducing computation during this stage.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How Axiom&#x27;s public results and Claude&#x27;s Lean 4 proof are subsequently checked, especially the alternative argument and the proof chain for the ETH algorithm.</li><li>Whether Anthropic&#x27;s drug development partnerships produce more experimental results directly comparing new designs with standard versions.</li><li>Whether FrontierCode 2.0&#x27;s merge-acceptance scores remain aligned with overall AA Intelligence Index rankings in future model evaluations.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 3</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=6ep8Vvm4Bdw" target="_blank" rel="noopener">Why Merge CEO Shensi Ding stays hands-on with Codex</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=M2Oa42hF67E" target="_blank" rel="noopener">From legal bottleneck to business partner | Legora’s Emma Kadri Bergström</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=5UWDUD6qaM4" target="_blank" rel="noopener">Mark Cuban’s Plan to Make Healthcare Affordable</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · October 28, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
