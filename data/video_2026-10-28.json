@@ -28,7 +28,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Axiom announced that it has completed the Lean formalization of the classification theorem for finite simple groups, with a cluster of agents working under human guidance generating roughly 50 million lines of code in 24 days. The original proof spans about 500 papers and 15,000 pages. Agents claimed tasks through GitHub, reviewed one another's work, and merged the results. The project also found a counterexample to a closure assertion used in a published approach to proving the Unbalanced Group Theorem, and supplied an alternative argument for the simple-group case."
+      "summary_en": "Axiom announced that it has completed the Lean formalization of the classification theorem for finite simple groups, with a cluster of agents working under human guidance generating roughly 50 million lines of code in 24 days. The original proof spans about 500 papers and 15,000 pages. Agents claimed tasks through GitHub, reviewed one another's work, and merged the results. The project also found a counterexample to a closure assertion used in a published approach to proving the Unbalanced Group Theorem, and supplied an alternative argument for the simple-group case.",
+      "linked_url": "",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
     },
     {
       "id": "s2",
@@ -47,7 +52,10 @@
           "source": "X"
         }
       ],
-      "summary_en": "Anthropic says an internal research version of Claude found a deterministic subexponential-time algorithm for 3-SAT that would refute the Exponential Time Hypothesis (ETH). The algorithm can also count satisfying assignments, solving the harder #3-SAT problem. The paper and an AI-written Lean 4 formal proof have been made public. The result concerns only asymptotic complexity and does not imply better performance when solving formulas in practice."
+      "summary_en": "Anthropic says an internal research version of Claude found a deterministic subexponential-time algorithm for 3-SAT that would refute the Exponential Time Hypothesis (ETH). The algorithm can also count satisfying assignments, solving the harder #3-SAT problem. The paper and an AI-written Lean 4 formal proof have been made public. The result concerns only asymptotic complexity and does not imply better performance when solving formulas in practice.",
+      "media": [
+        "story_s2_m1.png"
+      ]
     },
     {
       "id": "s3",
@@ -70,7 +78,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "Anthropic disclosed research partnerships with six drug development organizations and launched its own drug discovery program. Six scientists at Generate used Claude Code to design segments of genetic instructions for CAR-T therapy. One version was about 70% shorter than the standard version, leaving room for additional instructions. In laboratory tests, the design caused immune cells to produce roughly 10 times as many receptors as the standard version, kill tumor cells more effectively, and remain active longer."
+      "summary_en": "Anthropic disclosed research partnerships with six drug development organizations and launched its own drug discovery program. Six scientists at Generate used Claude Code to design segments of genetic instructions for CAR-T therapy. One version was about 70% shorter than the standard version, leaving room for additional instructions. In laboratory tests, the design caused immune cells to produce roughly 10 times as many receptors as the standard version, kill tumor cells more effectively, and remain active longer.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png"
+      ]
     },
     {
       "id": "s4",
@@ -93,194 +105,767 @@
           "source": "X"
         }
       ],
-      "summary_en": "Cognition released the coding benchmark FrontierCode 2.0, whose current top score is 45%. Unlike most benchmarks, which test whether code meets explicit specifications, it deliberately uses prompts with incompletely specified requirements and scores changes on whether a maintainer should merge them. About 80% of submitted PRs were rejected during the benchmark's construction."
+      "summary_en": "Cognition released the coding benchmark FrontierCode 2.0, whose current top score is 45%. Unlike most benchmarks, which test whether code meets explicit specifications, it deliberately uses prompts with incompletely specified requirements and scores changes on whether a maintainer should merge them. About 80% of submitted PRs were rejected during the benchmark's construction.",
+      "linked_url": "",
+      "media": [
+        "story_s4_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Axiom宣布完成有限单群分类定理形式化。智能体在人类指导下生成约5000万行Lean代码。",
+      "id": 1,
       "number": "5000万",
       "label": "Lean代码行数",
-      "id": 1,
-      "tts_text": "“Axiom”宣布完成有限单群分类定理形式化。智能体在人类指导下生成约5000万行“Lean”代码。"
+      "tts_text": "“Axiom”宣布完成有限单群分类定理形式化。智能体在人类指导下生成约5000万行“Lean”代码。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 8.29,
+      "cues": [
+        {
+          "text": "Axiom宣布完成有限单群分类定理形式化。",
+          "start": 0.0,
+          "dur": 3.866
+        },
+        {
+          "text": "智能体在人类指导下生成约5000万行Lean代码。",
+          "start": 4.016,
+          "dur": 4.274
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Axiom把有限单群分类定理的既有证明，转成了机器可以检查的Lean代码。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "数学分类定理完成形式化",
-      "id": 2,
-      "tts_text": "首先，“Axiom”把有限单群分类定理的既有证明，转成了机器可以检查的“Lean”代码。"
+      "tts_text": "首先，“Axiom”把有限单群分类定理的既有证明，转成了机器可以检查的“Lean”代码。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 8.29,
+      "dur": 8.051,
+      "cues": [
+        {
+          "text": "首先，Axiom把有限单群分类定理的既有证明，",
+          "start": 9.09,
+          "dur": 4.187
+        },
+        {
+          "text": "转成了机器可以检查的Lean代码。",
+          "start": 13.277,
+          "dur": 3.064
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据Axiom公布的信息，原始证明横跨约500篇论文，总计1.5万页。形式化需要把其中的定义、前提和推理连接成可核验的证明链。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "据“Axiom”公布的信息，原始证明横跨约500篇论文，总计1.5万页。形式化需要把其中的定义、前提和推理连接成可核验的证明链。"
+      "tts_text": "据“Axiom”公布的信息，原始证明横跨约500篇论文，总计1.5万页。形式化需要把其中的定义、前提和推理连接成可核验的证明链。",
+      "image": "shot_03.png",
+      "image_kind": "tweet",
+      "image_h": 3591,
+      "host": "x.com",
+      "source": "https://x.com/axiommathai/status/2115089794867040584",
+      "start": 16.791,
+      "dur": 12.466,
+      "cues": [
+        {
+          "text": "据Axiom公布的信息，原始证明横跨约500篇论文，",
+          "start": 16.791,
+          "dur": 4.923
+        },
+        {
+          "text": "总计1.5万页。",
+          "start": 21.714,
+          "dur": 1.343
+        },
+        {
+          "text": "形式化需要把其中的定义、",
+          "start": 23.207,
+          "dur": 2.593
+        },
+        {
+          "text": "前提和推理连接成可核验的证明链。",
+          "start": 25.8,
+          "dur": 3.457
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这项工作由智能体集群在人类指导下完成，用时24天。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "24",
       "label": "智能体集群工作天数",
-      "id": 4,
-      "tts_text": "这项工作由智能体集群在人类指导下完成，用时24天。"
+      "tts_text": "这项工作由智能体集群在人类指导下完成，用时24天。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 29.708,
+      "dur": 5.234,
+      "cues": [
+        {
+          "text": "这项工作由智能体集群在人类指导下完成，",
+          "start": 29.708,
+          "dur": 4.144
+        },
+        {
+          "text": "用时24天。",
+          "start": 33.852,
+          "dur": 1.09
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "协作通过GitHub展开，智能体在平台上认领任务，相互审查，再把各自的成果合并。",
+      "id": 5,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中多条白色细线连接方格节点，审查后汇成一道微光",
       "story": "s1",
-      "id": 5,
-      "tts_text": "协作通过“GitHub”展开，智能体在平台上认领任务，相互审查，再把各自的成果合并。"
+      "tts_text": "协作通过“GitHub”展开，智能体在平台上认领任务，相互审查，再把各自的成果合并。",
+      "image": "shot_05.png",
+      "image_kind": "tweet",
+      "image_h": 3591,
+      "host": "x.com",
+      "source": "https://x.com/axiommathai/status/2115089794867040584",
+      "start": 35.392,
+      "dur": 7.635,
+      "cues": [
+        {
+          "text": "协作通过GitHub展开，智能体在平台上认领任务，",
+          "start": 35.392,
+          "dur": 4.54
+        },
+        {
+          "text": "相互审查，再把各自的成果合并。",
+          "start": 39.932,
+          "dur": 3.095
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "项目还在一条已发表的证明路线中，发现所用闭包断言存在反例。针对单群情形，团队给出了替代论证。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "quote": "项目还发现，通往不平衡群定理的一条已发表证明路线所用的闭包断言存在反例，并为单群情形给出替代论证。",
-      "id": 6,
-      "tts_text": "项目还在一条已发表的证明路线中，发现所用闭包断言存在反例。针对单群情形，团队给出了替代论证。"
+      "tts_text": "项目还在一条已发表的证明路线中，发现所用闭包断言存在反例。针对单群情形，团队给出了替代论证。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 43.477,
+      "dur": 8.457,
+      "cues": [
+        {
+          "text": "项目还在一条已发表的证明路线中，",
+          "start": 43.477,
+          "dur": 2.795
+        },
+        {
+          "text": "发现所用闭包断言存在反例。",
+          "start": 46.272,
+          "dur": 2.271
+        },
+        {
+          "text": "针对单群情形，团队给出了替代论证。",
+          "start": 48.693,
+          "dur": 3.241
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，Anthropic称，内部研究版Claude找到了可反驳指数时间假设的新算法。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
       "label": "克劳德提出新算法",
-      "id": 7,
-      "tts_text": "接下来，“Anthropic”称，内部研究版“Claude”找到了可反驳指数时间假设的新算法。"
+      "tts_text": "接下来，“Anthropic”称，内部研究版“Claude”找到了可反驳指数时间假设的新算法。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "start": 51.934,
+      "dur": 7.09,
+      "cues": [
+        {
+          "text": "接下来，Anthropic称，",
+          "start": 52.734,
+          "dur": 1.86
+        },
+        {
+          "text": "内部研究版Claude找到了可反驳指数时间假设的新算法。",
+          "start": 54.594,
+          "dur": 4.43
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic公开的项目资料称，这是一种求解3-SAT的确定性次指数时间算法。3-SAT要判断一组逻辑条件能否同时成立。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
-      "id": 8,
-      "tts_text": "“Anthropic”公开的项目资料称，这是一种求解3-S A T的确定性次指数时间算法。3-S A T要判断一组逻辑条件能否同时成立。"
+      "tts_text": "“Anthropic”公开的项目资料称，这是一种求解3-S A T的确定性次指数时间算法。3-S A T要判断一组逻辑条件能否同时成立。",
+      "image": "shot_08.png",
+      "image_kind": "page",
+      "image_h": 3480,
+      "host": "github.com",
+      "source": "https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth",
+      "evidence": {
+        "quote": "paper.pdf: A 2o(n) Time Algorithm for 3-SAT, by Claude (Anthropic).",
+        "score": 13.34,
+        "lines": [
+          {
+            "x": 813.3,
+            "y": 1837.7,
+            "width": 647.7,
+            "height": 32.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 813.3,
+          "y": 1837.7,
+          "width": 647.7,
+          "height": 32.0
+        },
+        "image_w": 2560
+      },
+      "start": 59.475,
+      "dur": 11.075,
+      "cues": [
+        {
+          "text": "Anthropic公开的项目资料称，",
+          "start": 59.475,
+          "dur": 2.845
+        },
+        {
+          "text": "这是一种求解3-SAT的确定性次指数时间算法。",
+          "start": 62.32,
+          "dur": 4.214
+        },
+        {
+          "text": "3-SAT要判断一组逻辑条件能否同时成立。",
+          "start": 66.684,
+          "dur": 3.866
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这一算法还能解决更难的计数问题#3-SAT，算出共有多少种取值方式能满足这些条件。",
+      "id": 9,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中白色分支逐层展开，少量满足条件的路径泛起冷光",
       "story": "s2",
       "quote": "该算法还能计算满足条件的赋值数量，解决更难的 #3-SAT；论文和 AI 编写的 Lean 4 形式化证明已公开。",
-      "id": 9,
-      "tts_text": "这一算法还能解决更难的计数问题#3-S A T，算出共有多少种取值方式能满足这些条件。"
+      "tts_text": "这一算法还能解决更难的计数问题#3-S A T，算出共有多少种取值方式能满足这些条件。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "start": 71.0,
+      "dur": 8.643,
+      "cues": [
+        {
+          "text": "这一算法还能解决更难的计数问题#3-SAT，",
+          "start": 71.0,
+          "dur": 4.205
+        },
+        {
+          "text": "算出共有多少种取值方式能满足这些条件。",
+          "start": 75.205,
+          "dur": 4.438
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "与算法一同公开的，还有论文和人工智能编写的Lean 4形式化证明，供外界检查推理过程。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
-      "id": 10,
-      "tts_text": "与算法一同公开的，还有论文和人工智能编写的“Lean 4”形式化证明，供外界检查推理过程。"
+      "tts_text": "与算法一同公开的，还有论文和人工智能编写的“Lean 4”形式化证明，供外界检查推理过程。",
+      "image": "shot_10.png",
+      "image_kind": "page",
+      "image_h": 3480,
+      "host": "github.com",
+      "source": "https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth",
+      "evidence": {
+        "quote": "Add eth: paper and Lean 4 formalization of \"A 2^o(n) Time Algorithm f…",
+        "score": 6.02,
+        "lines": [
+          {
+            "x": 1300.7,
+            "y": 514.7,
+            "width": 603.3,
+            "height": 25.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 1300.7,
+          "y": 514.7,
+          "width": 603.3,
+          "height": 25.3
+        },
+        "image_w": 2560
+      },
+      "start": 80.093,
+      "dur": 7.851,
+      "cues": [
+        {
+          "text": "与算法一同公开的，",
+          "start": 80.093,
+          "dur": 1.789
+        },
+        {
+          "text": "还有论文和人工智能编写的Lean 4形式化证明，",
+          "start": 81.882,
+          "dur": 4.075
+        },
+        {
+          "text": "供外界检查推理过程。",
+          "start": 85.956,
+          "dur": 1.988
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Anthropic同时说明，结果涉及输入规模不断增大时的计算量增长规律，不代表实际求解公式的性能已经提升。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
       "quote": "结果仅涉及渐近复杂度，不代表实际求解公式的性能提升。",
-      "id": 11,
-      "tts_text": "“Anthropic”同时说明，结果涉及输入规模不断增大时的计算量增长规律，不代表实际求解公式的性能已经提升。"
+      "tts_text": "“Anthropic”同时说明，结果涉及输入规模不断增大时的计算量增长规律，不代表实际求解公式的性能已经提升。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "start": 88.394,
+      "dur": 8.835,
+      "cues": [
+        {
+          "text": "Anthropic同时说明，",
+          "start": 88.394,
+          "dur": 1.731
+        },
+        {
+          "text": "结果涉及输入规模不断增大时的计算量增长规律，",
+          "start": 90.125,
+          "dur": 4.008
+        },
+        {
+          "text": "不代表实际求解公式的性能已经提升。",
+          "start": 94.132,
+          "dur": 3.097
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看药物研发，Anthropic披露与6家药物开发机构合作，并启动自身药物发现项目。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "label": "克劳德参与药物设计",
-      "id": 12,
-      "tts_text": "再来看药物研发，“Anthropic”披露与6家药物开发机构合作，并启动自身药物发现项目。"
+      "tts_text": "再来看药物研发，“Anthropic”披露与6家药物开发机构合作，并启动自身药物发现项目。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 97.229,
+      "dur": 7.476,
+      "cues": [
+        {
+          "text": "再来看药物研发，",
+          "start": 98.03,
+          "dur": 1.405
+        },
+        {
+          "text": "Anthropic披露与6家药物开发机构合作，",
+          "start": 99.435,
+          "dur": 3.162
+        },
+        {
+          "text": "并启动自身药物发现项目。",
+          "start": 102.597,
+          "dur": 2.108
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic介绍，Generate的6名科学家用Claude Code设计CAR-T疗法的遗传指令片段。这类疗法让免疫细胞识别并攻击肿瘤细胞。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "“Anthropic”介绍，“Generate”的6名科学家用“Claude Code”设计C A R-T疗法的遗传指令片段。这类疗法让免疫细胞识别并攻击肿瘤细胞。"
+      "tts_text": "“Anthropic”介绍，“Generate”的6名科学家用“Claude Code”设计C A R-T疗法的遗传指令片段。这类疗法让免疫细胞识别并攻击肿瘤细胞。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "source": "https://www.anthropic.com/research/early-progress-drug-development",
+      "evidence": {
+        "quote": "Six Generate scientists used Claude Code to propose new designs for this part.",
+        "score": 17.29,
+        "lines": [
+          {
+            "x": 1376.0,
+            "y": 2870.8,
+            "width": 320.0,
+            "height": 32.0
+          },
+          {
+            "x": 784.0,
+            "y": 2905.5,
+            "width": 553.3,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 784.0,
+          "y": 2870.8,
+          "width": 912.0,
+          "height": 66.7
+        },
+        "image_w": 2560
+      },
+      "start": 105.155,
+      "dur": 11.027,
+      "cues": [
+        {
+          "text": "Anthropic介绍，",
+          "start": 105.155,
+          "dur": 1.387
+        },
+        {
+          "text": "Generate的6名科学家用Claude",
+          "start": 106.542,
+          "dur": 2.497
+        },
+        {
+          "text": "Code设计CAR-T疗法的遗传指令片段。",
+          "start": 109.039,
+          "dur": 2.959
+        },
+        {
+          "text": "这类疗法让免疫细胞识别并攻击肿瘤细胞。",
+          "start": 112.148,
+          "dur": 4.034
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "其中一个设计版本比标准版本短约70%，为额外的遗传指令腾出了空间。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "number": "70%",
       "label": "一个版本的指令长度缩减幅度",
-      "id": 14,
-      "tts_text": "其中一个设计版本比标准版本短约70%，为额外的遗传指令腾出了空间。"
+      "tts_text": "其中一个设计版本比标准版本短约70%，为额外的遗传指令腾出了空间。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 116.631,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "其中一个设计版本比标准版本短约70%，",
+          "start": 116.631,
+          "dur": 3.436
+        },
+        {
+          "text": "为额外的遗传指令腾出了空间。",
+          "start": 120.067,
+          "dur": 2.83
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在实验室测试中，这个设计让免疫细胞产生的受体数量，达到标准版本的约10倍。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "在实验室测试中，这个设计让免疫细胞产生的受体数量，达到标准版本的约10倍。"
+      "tts_text": "在实验室测试中，这个设计让免疫细胞产生的受体数量，达到标准版本的约10倍。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "anthropic.com",
+      "source": "https://www.anthropic.com/research/early-progress-drug-development",
+      "evidence": {
+        "quote": "Claude, connected to BigHat’s lab data system, Reccy, proposed changes to each molecule, and BigHat’s lab made and tested about 1,010 variants in about 10 weeks.",
+        "score": 17.73,
+        "lines": [
+          {
+            "x": 1126.7,
+            "y": 3836.7,
+            "width": 596.0,
+            "height": 32.0
+          },
+          {
+            "x": 784.0,
+            "y": 3871.4,
+            "width": 902.7,
+            "height": 32.0
+          },
+          {
+            "x": 784.0,
+            "y": 3906.1,
+            "width": 302.7,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 784.0,
+          "y": 3836.7,
+          "width": 938.7,
+          "height": 101.4
+        },
+        "image_w": 2560
+      },
+      "start": 123.348,
+      "dur": 7.059,
+      "cues": [
+        {
+          "text": "在实验室测试中，",
+          "start": 123.348,
+          "dur": 1.569
+        },
+        {
+          "text": "这个设计让免疫细胞产生的受体数量，",
+          "start": 124.917,
+          "dur": 3.333
+        },
+        {
+          "text": "达到标准版本的约10倍。",
+          "start": 128.25,
+          "dur": 2.157
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Anthropic还披露，采用这一设计的细胞在实验室中杀伤肿瘤细胞更有效，细胞活性也维持得更久。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
       "quote": "实验室测试中，该设计使免疫细胞产生的受体数量约为标准版本的10倍，杀伤肿瘤细胞更有效，细胞活性也维持更久。",
-      "id": 16,
-      "tts_text": "“Anthropic”还披露，采用这一设计的细胞在实验室中杀伤肿瘤细胞更有效，细胞活性也维持得更久。"
+      "tts_text": "“Anthropic”还披露，采用这一设计的细胞在实验室中杀伤肿瘤细胞更有效，细胞活性也维持得更久。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "start": 130.857,
+      "dur": 7.443,
+      "cues": [
+        {
+          "text": "Anthropic还披露，",
+          "start": 130.857,
+          "dur": 1.454
+        },
+        {
+          "text": "采用这一设计的细胞在实验室中杀伤肿瘤细胞更有效，",
+          "start": 132.311,
+          "dur": 4.106
+        },
+        {
+          "text": "细胞活性也维持得更久。",
+          "start": 136.418,
+          "dur": 1.882
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Cognition发布编码基准FrontierCode 2.0，以维护者是否应该合并代码改动为评分标准。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "label": "编码评测改看合并验收",
-      "id": 17,
-      "tts_text": "最后，“Cognition”发布编码基准“FrontierCode 2.0”，以维护者是否应该合并代码改动为评分标准。"
+      "tts_text": "最后，“Cognition”发布编码基准“FrontierCode 2.0”，以维护者是否应该合并代码改动为评分标准。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 138.3,
+      "dur": 8.843,
+      "cues": [
+        {
+          "text": "最后，Cognition发布编码基准FrontierCode 2.0，",
+          "start": 139.1,
+          "dur": 4.167
+        },
+        {
+          "text": "以维护者是否应该合并代码改动为评分标准。",
+          "start": 143.267,
+          "dur": 3.876
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Cognition介绍，多数编码基准考查代码是否满足明确规格，这次则刻意使用不完全明确的需求提示。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "“Cognition”介绍，多数编码基准考查代码是否满足明确规格，这次则刻意使用不完全明确的需求提示。"
+      "tts_text": "“Cognition”介绍，多数编码基准考查代码是否满足明确规格，这次则刻意使用不完全明确的需求提示。",
+      "image": "shot_18.png",
+      "image_kind": "tweet",
+      "image_h": 3288,
+      "host": "x.com",
+      "source": "https://x.com/cognition/status/2115132488775524793",
+      "start": 147.593,
+      "dur": 9.052,
+      "cues": [
+        {
+          "text": "Cognition介绍，",
+          "start": 147.593,
+          "dur": 1.526
+        },
+        {
+          "text": "多数编码基准考查代码是否满足明确规格，",
+          "start": 149.119,
+          "dur": 3.865
+        },
+        {
+          "text": "这次则刻意使用不完全明确的需求提示。",
+          "start": 152.984,
+          "dur": 3.661
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "在这套新版基准中，当前最高得分为45%。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
       "number": "45%",
       "label": "新版编码基准当前最高得分",
-      "id": 19,
-      "tts_text": "在这套新版基准中，当前最高得分为45%。"
+      "tts_text": "在这套新版基准中，当前最高得分为45%。",
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "start": 157.095,
+      "dur": 4.25,
+      "cues": [
+        {
+          "text": "在这套新版基准中，当前最高得分为45%。",
+          "start": 157.095,
+          "dur": 4.25
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在基准构建过程中，约80%的代码合并请求被拒绝，没有通过维护者验收。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
-      "id": 20,
-      "tts_text": "在基准构建过程中，约80%的代码合并请求被拒绝，没有通过维护者验收。"
+      "tts_text": "在基准构建过程中，约80%的代码合并请求被拒绝，没有通过维护者验收。",
+      "image": "shot_20.png",
+      "image_kind": "tweet",
+      "image_h": 3288,
+      "host": "x.com",
+      "source": "https://x.com/cognition/status/2115132488775524793",
+      "start": 161.795,
+      "dur": 6.026,
+      "cues": [
+        {
+          "text": "在基准构建过程中，约80%的代码合并请求被拒绝，",
+          "start": 161.795,
+          "dur": 4.143
+        },
+        {
+          "text": "没有通过维护者验收。",
+          "start": 165.938,
+          "dur": 1.883
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注Axiom的替代论证，以及Claude算法的Lean 4证明链如何接受检查。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 21,
-      "tts_text": "后续关注“Axiom”的替代论证，以及“Claude”算法的“Lean 4”证明链如何接受检查。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注“Axiom”的替代论证，以及“Claude”算法的“Lean 4”证明链如何接受检查。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_21.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 168.271,
+      "dur": 12.065,
+      "cues": [
+        {
+          "text": "后续关注Axiom的替代论证，",
+          "start": 168.271,
+          "dur": 2.373
+        },
+        {
+          "text": "以及Claude算法的Lean 4证明链如何接受检查。",
+          "start": 170.644,
+          "dur": 3.893
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 174.688,
+          "dur": 2.257
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 177.095,
+          "dur": 3.241
+        }
+      ]
     }
   ],
   "narration_chars": 732,
   "warnings": [],
-  "generated_at": "2026-10-28T16:05:32+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-10-28T16:05:32+00:00",
+  "cover_image": "intro.png",
+  "captured_at": "2026-10-28T16:10:10+00:00",
+  "shots_dir": "output/video/2026-10-28",
+  "audio": {
+    "file": "output/video/2026-10-28/narration.mp3",
+    "duration_sec": 180.336,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 28,
+    "voice_fixed": [],
+    "synthesized_at": "2026-10-28T16:13:03+00:00"
+  }
 }
