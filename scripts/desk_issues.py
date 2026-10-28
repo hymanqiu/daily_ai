@@ -1049,6 +1049,11 @@ def _vertical_worker(date, sl, stories, job, runner, ffmpeg_runner):
             ffmpeg_runner = V.run_ffmpeg
         step("检查干净横屏缓存…")
         outs = VV.build(copy.deepcopy(sl), video_dir(date), vertical_dir(date), stories=stories, log=log, runner=ffmpeg_runner)
+        try:                                     # 分发包里的竖屏跟着更新（失败只记一行，不算出竖屏失败）
+            import build_distribute as BD
+            BD.build(date, sl, read_base(date)[0])
+        except Exception as e:  # noqa: BLE001
+            log(f"分发包没更新：{e}")
         with _VJOBS_LOCK:
             job.update(state="done", step=f"出完了：{len(outs)} 条", files=[os.path.basename(p) for p in outs])
     except Exception as e:  # noqa: BLE001  后台线程：错误交给页面显示，不往外抛

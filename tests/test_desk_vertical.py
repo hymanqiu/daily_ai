@@ -116,6 +116,7 @@ print("3. 出竖屏：先下素材包 → 带上 ffmpeg-full 的 PATH → 每件
 FAKE_BIN = os.path.join(TMP, "ffmpeg-full-bin"); os.makedirs(FAKE_BIN)
 DI.FFMPEG_FULL_BIN = FAKE_BIN
 old_path = os.environ.get("PATH", "")
+blobs[f"data/digest_{D}.json"] = DIGEST         # 出完竖屏顺手更新分发包要读线上日报
 job = DI.start_vertical(D, runner=gh_runner, ffmpeg_runner=ff_runner, wait=True)
 check("跑完：state=done、2 条、进度 2/2", job["state"] == "done" and job["done"] == 2 and job["total"] == 2
       and job["files"] == [f"{D}_s1_vertical.mp4", f"{D}_s2_vertical.mp4"], job)
@@ -125,6 +126,10 @@ check("先重渲不烧字幕的横屏、再逐条合成竖屏（只出单件，�
       os.path.isfile(os.path.join(DI.vertical_dir(D), "clean.mp4"))
       and [a[-1] for a in ff_calls[-2:]] == [f"{D}_s1_vertical.mp4", f"{D}_s2_vertical.mp4"]
       and not any(a[-1] == f"{D}_vertical.mp4" for a in ff_calls))
+_dist = os.path.join(TMP, "output", "distribute", D)
+check("出完竖屏顺手更新分发包：两条竖屏都链接进去",
+      sorted(n for n in os.listdir(_dist) if n.startswith("竖屏_")) == ["竖屏_s1_第一件事的标题.mp4", "竖屏_s2_HybridAgent融合潜空间推理与文本行动.mp4"]
+      if os.path.isdir(_dist) else False, os.listdir(_dist) if os.path.isdir(_dist) else "没有分发包目录")
 check("日志与用时在快照里", job["log"] and job["log"][-1].startswith("竖屏 ✓") and isinstance(job["elapsed_sec"], int))
 st = DI.vertical_state(D, DIGEST)
 check("状态：两条都在本机、带大小", all(s["file"] and s["size_mb"] is not None for s in st["stories"]) and st["pack_local"])

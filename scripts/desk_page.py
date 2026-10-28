@@ -934,6 +934,10 @@ function renderVideo(){
     <div class="ref" style="margin-top:8px">装进软件后，草稿列表里找「一手 AI 日报 ${esc(DATE || '')}」；已有同名草稿不会被覆盖（会自动加后缀）。
     换画面的建议在 output/video/${esc(DATE || '')}/capcut/broll_${esc(DATE || '')}.md。</div></div>`);
   h.push(`<div class="tw" id="vertBox">${renderVertical(v.vertical)}</div>`);
+  h.push(`<div class="tw"><b>分发包（B站 / 视频号 / 抖音 / 小红书）</b>
+    <div class="ref" style="margin:6px 0">一个文件夹 output/distribute/${esc(DATE || '')}/：横屏整期、竖屏单件、封面，加每个平台一份按字数上限截好的标题 / 简介 / 话题（txt）。
+    拖进蚁小二 / 易媒助手这类一键分发工具，或照着 txt 逐个平台发。每小时自动拉片、出完竖屏都会顺手更新。</div>
+    <div class="row"><button class="btn" data-vact="distribute" ${dis(VBUSY || STATUS === 'draft')}>生成并在访达里打开</button></div></div>`);
   if (v.rendered) {                       // 以前全自动合成过 mp4：照旧可下载 / 预览
     h.push(`<div class="tw"><b>全自动成片</b><dl style="margin-top:6px">
       <dt>时长</dt><dd>${v.duration_sec ? esc(fmtDur(v.duration_sec)) : '—'}</dd>
@@ -1108,6 +1112,10 @@ $('vidv').addEventListener('click', async (e) => {
     try { const j = await api('/api/video/vertical', {date: DATE}); if (j.ok) VIDEO.vertical = j; else VERR = j.error; }
     catch (err) { VERR = '出竖屏出错：' + err; }
     finally { VBUSY = false; renderVideo(); }
+  } else if (act === 'distribute') {
+    try { const j = await api('/api/video/distribute', {date: DATE}); if (j.ok) VMSG = j.message; else VERR = j.error; }
+    catch (err) { VERR = '做分发包出错：' + err; }
+    renderVideo();
   } else if (act === 'reveal-vertical') {
     try { const j = await api('/api/video/reveal', {date: DATE, kind: 'vertical', name: a.dataset.name}); if (!j.ok) { VERR = j.error; renderVideo(); } }
     catch (err) { VERR = '' + err; renderVideo(); }

@@ -447,6 +447,24 @@ def _sentences(text):
     return [s.strip() for s in _SENT_RE.findall(text or "") if s.strip()]
 
 
+def cut_title(title, limit):
+    """标题截到 limit 字以内：英文 / 数字整词，不拆半个单词；截完离开头 8 字以后有逗号 / 冒号就在那里断。没超 → 原样。"""
+    if len(title) <= limit:
+        return title
+    cut = ""
+    for t, _ in _tokens(title):
+        if len(cut) + len(t) > limit:
+            break
+        cut += t
+    cut = cut.strip()
+    for p in "，、：；,":
+        i = cut.rfind(p)
+        if i >= 8:
+            cut = cut[:i]
+            break
+    return cut
+
+
 def post_texts(sl, digest):
     """每件事一份发布文案：标题（≤20 字，用这件事的标题）、正文（日报里这条的摘要前两句；不够两句才补分镜里的「为什么值得看」，
     只用已有文字）、话题标签；正文结尾用小红书那套订阅口号。不放链接 / 域名 / 微信号。
@@ -461,17 +479,7 @@ def post_texts(sl, digest):
         warns = []
         title = BX.plain(it.get("title") or s.get("title"))
         if len(title) > BX.TITLE_MAX:
-            cut = ""
-            for t, _ in _tokens(title):                    # 英文 / 数字整词，不拆半个单词
-                if len(cut) + len(t) > BX.TITLE_MAX:
-                    break
-                cut += t
-            cut = cut.strip()
-            for p in "，、：；,":
-                i = cut.rfind(p)
-                if i >= 8:
-                    cut = cut[:i]
-                    break
+            cut = cut_title(title, BX.TITLE_MAX)
             warns.append(f"标题超过 {BX.TITLE_MAX} 字，已截成「{cut}」，请自己改一句")
             title = cut
         sents = _sentences(BX.plain(it.get("summary")))[:2]

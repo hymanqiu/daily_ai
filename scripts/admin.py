@@ -541,6 +541,18 @@ class Handler(BaseHTTPRequestHandler):
         subprocess.run(["open", d], check=False)
         return {"ok": True, "path": d}
 
+    def _distribute(self, payload):
+        """做 / 更新这期的分发包（output/distribute/<date>/），macOS 上顺手在访达里打开。用线上版本（已发布的那份）。"""
+        import build_distribute
+        date = desk_issues.check_date(payload.get("date"))
+        res = build_distribute.build_online(date)
+        print(f"   📤 {datetime.now():%H:%M:%S} {date}：分发包 {len(res['changed'])} 个文件有更新")
+        opened = sys.platform == "darwin"
+        if opened:
+            subprocess.run(["open", res["path"]], check=False)
+        return {"ok": True, "path": res["path"], "missing": res["missing"],
+                "message": build_distribute.summary(res) + ("" if opened else "\n（这个系统没法替你打开文件夹）")}
+
     def _translate(self, payload):
         """把「中文改了、英文没改」的地方译成英文，回给页面填进英文栏。不保存、不推送。"""
         date = desk_issues.check_date(payload.get("date"))
@@ -725,6 +737,8 @@ class Handler(BaseHTTPRequestHandler):
                 ids = desk_issues.render_board(date, digest)
                 print(f"   🖼  {datetime.now():%H:%M:%S} {date}：分镜画面 {len(ids)} 张")
                 self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, digest)})
+            elif path == "/api/video/distribute":
+                self._send_json(200, self._distribute(self._read_json_body()))     # 不占写锁：只写 output/distribute/
             elif path == "/api/video/reveal":
                 payload = self._read_json_body()
                 date = desk_issues.check_date(payload.get("date"))
