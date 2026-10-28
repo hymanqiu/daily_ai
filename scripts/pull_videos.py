@@ -176,7 +176,11 @@ def pull_packs(dates, force=False, log=print, video_state=None, download_pack=No
 def refresh_distribute(dates, log=print, build=None, has_media=None):
     """本机有横屏成片或竖屏的期次 → 更新分发包。返回 {日期: "ok" / "same" / "skip" / "failed: …"}；出错不影响拉片。"""
     if build is None:
-        import build_distribute as BD
+        try:
+            import build_distribute as BD
+        except Exception as e:  # noqa: BLE001  分发包模块本身坏了也不能拖垮拉片
+            log(f"✗ 分发包模块载入失败：{e}")
+            return {d: f"failed: {e}" for d in dates}
         build = BD.build_online
     has_media = has_media or (lambda d: os.path.isfile(os.path.join(DI.video_dir(d), f"{d}.mp4"))
                               or os.path.isdir(DI.vertical_dir(d)))

@@ -20,7 +20,10 @@
   · 视频号：整期一条（横屏）+ 每件事一条（竖屏）。短标题 6～16 字；正文不放链接（点不了，还可能限流）。
   · 抖音 / 小红书（竖屏单件）：正文 = 编辑台竖屏区块那份发布文案（build_vertical_video.post_texts）；
     抖音标题 30 字以内（用完整标题），小红书 20 字（超了截短并提示你改）；抖音话题最多 5 个。
-重跑只改有变化的文件（文件夹开着也不会闪），不在这期里的旧文件会删掉——别把自己的文件放进这个目录。
+重跑只改有变化的文件（文件夹开着也不会闪），不在这期里的旧文件会删掉——别把自己的文件放进这个目录
+（. 开头的不动：访达的 .DS_Store）。同一期同时只做一份（文件锁 output/distribute/.<date>.lock：编辑台按钮、
+出竖屏的线程、每小时的 pull_videos.py 可能撞在一起）。视频是硬链接：别在这个文件夹里原地改视频（会连 output/video/ 里的一起改）；
+删 output/video/ 腾地方时，这里的同名视频也要删，空间才会真的空出来。
 
 谁来调用：
   · 每小时的 pull_videos.py 拉完片顺手更新最近几期；
@@ -36,9 +39,12 @@ import os
 import re
 import sys
 import json
+import time
+import fcntl
 import shutil
 import argparse
 import subprocess
+import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -53,6 +59,7 @@ DOUYIN_TITLE_MAX, DOUYIN_TAGS_MAX = 30, 5
 EPISODE_TAGS = ["AI", "人工智能", "AI日报", "科技资讯"]
 MANIFEST = "manifest.json"
 README = "00_先看我.txt"
+TMP_STALE_SEC = 600                           # 比这还旧的 .xxx.tmp 是上次中途挂掉留下的，清掉
 _BAD_NAME = re.compile(r'[\\/:*?"<>|\s]+')
 
 PLATFORM_FILES = {"bilibili": "B站.txt", "channels": "视频号.txt", "douyin": "抖音.txt", "xiaohongshu": "小红书.txt"}
@@ -133,8 +140,10 @@ def posts(sl, digest, files):
         t = re.sub(r"\s+", "", t)[:BILI_TAG_LEN]
         if t and t not in btags:
             btags.append(t)
-    out["bilibili"].append({"story": None, "video": horiz, "title": VV.cut_title(title, BILI_TITLE_MAX),
-                            "description": _cut_desc(desc, BILI_DESC_MAX), "tags": btags[:BILI_TAGS_MAX], "warns": []})
+    btitle = VV.cut_title(title, BILI_TITLE_MAX)
+    bwarns = [] if btitle == title else [f"标题超过 {BILI_TITLE_MAX} 字，已截成「{btitle}」，请自己改一句"]
+    out["bilibili"].append({"story": None, "video": horiz, "title": btitle,
+                            "description": _cut_desc(desc, BILI_DESC_MAX), "tags": btags[:BILI_TAGS_MAX], "warns": bwarns})
 
     headline = YT.plain(sl.get("headline") or digest.get("headline"))
     lead = _no_links(YT.plain(digest.get("tldr")))
@@ -152,6 +161,8 @@ def posts(sl, digest, files):
     labels = _chapter_labels(sl)
     for p in VV.post_texts(sl, digest):
         sid = p["id"]
+        if not sid:                                # 分镜里没 id 的件：竖屏也出不了（编辑台同样跳过）
+            continue
         st = stories.get(sid) or {}
         full = BX.plain((items.get(st.get("url")) or {}).get("title") or st.get("title"))
         video = vert.get(sid)
@@ -229,7 +240,7 @@ def plan_files(date, sl):
             files[kind] = dst
     if not files["horizontal"]:
         missing.append("横屏成片：还没拉到本机（等每小时的自动拉取，或编辑台「视频」→「下载成片」）")
-    titles = {s.get("id"): s.get("title") for s in BX.dicts(sl.get("stories"))}
+    titles = {s.get("id"): s.get("title") for s in BX.dicts(sl.get("stories")) if s.get("id")}
     no_vert = []
     for sid in titles:
         p = os.path.join(DI.vertical_dir(date), f"{slug}_{sid}_vertical.mp4")
@@ -252,18 +263,27 @@ def _same(src, dst):
     return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) or (a.st_size == b.st_size and int(a.st_mtime) == int(b.st_mtime))
 
 
+def _tmp_path(dst):
+    """dst 同目录下的临时名：. 开头（清理旧文件时不会被当成这期以外的文件删掉）、带进程 / 线程号（不和别人撞）。"""
+    d, n = os.path.split(dst)
+    return os.path.join(d, f".{n}.{os.getpid()}.{threading.get_ident()}.tmp")
+
+
 def _sync_file(src, dst):
-    """dst 和 src 不是同一个文件（硬链接）或大小 / 修改时间对不上 → 重新链接（跨盘就复制）。返回有没有改。"""
+    """dst 和 src 不是同一个文件（硬链接）或大小 / 修改时间对不上 → 重新链接（跨盘就复制）。返回有没有改。
+    先链到临时名再 os.replace：替换的是目录项，dst 原先链着的旧文件内容不会被写。"""
     if _same(src, dst):
         return False
-    tmp = dst + ".tmp"
-    if os.path.lexists(tmp):
-        os.remove(tmp)
+    tmp = _tmp_path(dst)
     try:
-        os.link(src, tmp)
-    except OSError:
-        shutil.copy2(src, tmp)
-    os.replace(tmp, dst)
+        try:
+            os.link(src, tmp)
+        except OSError:
+            shutil.copy2(src, tmp)
+        os.replace(tmp, dst)
+    finally:
+        if os.path.lexists(tmp):
+            os.remove(tmp)
     return True
 
 
@@ -274,9 +294,33 @@ def _write_text(path, text):
                 return False
     except OSError:
         pass
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+    tmp = _tmp_path(path)
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.lexists(tmp):
+            os.remove(tmp)
     return True
+
+
+def _cleanup(d, keep):
+    """删掉不在这期里的旧文件（换了标题的竖屏、删掉的件）；. 开头的不动（.DS_Store），只清自己挂掉留下的旧临时文件。"""
+    removed = []
+    now = time.time()
+    for n in os.listdir(d):
+        p = os.path.join(d, n)
+        if not (os.path.isfile(p) or os.path.islink(p)):
+            continue
+        if n.startswith("."):
+            if n.endswith(".tmp") and now - os.lstat(p).st_mtime > TMP_STALE_SEC:
+                os.remove(p)
+            continue
+        if n not in keep:
+            os.remove(p)
+            removed.append(n)
+    return removed
 
 
 def build(date, sl, digest):
@@ -284,6 +328,12 @@ def build(date, sl, digest):
     date = DI.check_date(date)
     d = out_dir(date)
     os.makedirs(d, exist_ok=True)
+    with open(os.path.join(os.path.dirname(d), f".{date}.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)          # 同一期同时只做一份（别的线程 / 进程在做就等它做完）
+        return _build_locked(date, d, sl, digest)
+
+
+def _build_locked(date, d, sl, digest):
     links, files, missing = plan_files(date, sl)
     pl = posts(sl, digest, files)
     texts = {README: readme_text(date, files, missing)}
@@ -293,12 +343,7 @@ def build(date, sl, digest):
                                  ensure_ascii=False, indent=1) + "\n"
     changed = [n for n, src in links.items() if _sync_file(src, os.path.join(d, n))]
     changed += [n for n, t in texts.items() if _write_text(os.path.join(d, n), t)]
-    for n in os.listdir(d):                       # 不在这期里的旧文件（换了标题的竖屏、删掉的件）
-        if n not in links and n not in texts:
-            p = os.path.join(d, n)
-            if os.path.isfile(p) or os.path.islink(p):
-                os.remove(p)
-                changed.append(n)
+    changed += _cleanup(d, set(links) | set(texts))
     return {"path": d, "changed": changed, "files": files, "missing": missing, "posts": pl}
 
 

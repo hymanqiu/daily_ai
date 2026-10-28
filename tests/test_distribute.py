@@ -3,7 +3,7 @@
 没变化不改文件、旧文件清掉、缺什么写进 00_先看我.txt；pull_videos 拉完顺手更新。
 全部离线：output/ 落在临时目录，线上日报 / 分镜表用假 _blob。"""
 
-import os, sys, json, tempfile, threading, http.client
+import os, sys, json, time, hashlib, tempfile, threading, subprocess, http.client
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
@@ -129,6 +129,47 @@ for bad, why in (("2026-10-19", "没有分镜表"), ("../x", "日期")):
         check(f"{bad} → DeskError", False)
     except DI.DeskError as e:
         check(f"{bad} → DeskError（{why}）", True, str(e))
+
+print("4b. 推演出来的边界情况")
+put(os.path.join(out, ".DS_Store"))
+res = BD.build_online(D)
+check("访达的 .DS_Store 不删、不算改动", os.path.exists(os.path.join(out, ".DS_Store")) and res["changed"] == [], res["changed"])
+stale = os.path.join(out, ".横屏_整期.mp4.1.2.tmp"); put(stale); os.utime(stale, (time.time() - 3600,) * 2)
+fresh = os.path.join(out, ".B站.txt.3.4.tmp"); put(fresh)
+BD.build_online(D)
+check("挂掉留下的旧临时文件清掉；刚建的（可能别人正在用）不动", not os.path.exists(stale) and os.path.exists(fresh))
+if os.path.exists(fresh): os.remove(fresh)
+src = os.path.join(vdir, f"{D}.mp4")
+h0 = hashlib.md5(open(src, "rb").read()).hexdigest()
+errs = []
+def go():
+    try: BD.build_online(D)
+    except Exception as e: errs.append(repr(e))
+for _ in range(10):
+    for n in os.listdir(out):
+        os.remove(os.path.join(out, n))
+    ts = [threading.Thread(target=go) for _ in range(4)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+check("4 个线程同时做同一期：不报错", errs == [], errs[:2])
+code = ("import sys,json;sys.path.insert(0,'scripts');import build_distribute as B;"
+        f"B.build({D!r},json.loads(sys.argv[1]),json.loads(sys.argv[2]))")
+for n in os.listdir(out):
+    os.remove(os.path.join(out, n))
+ps = [subprocess.Popen([sys.executable, "-c", code, json.dumps(SL), json.dumps(DIGEST)], stderr=subprocess.PIPE) for _ in range(3)]
+rcs = [p.wait() for p in ps]
+check("3 个进程同时做同一期（编辑台 + 每小时拉片）：都成功", rcs == [0, 0, 0], [p.stderr.read()[-300:] for p in ps])
+check("并发之后源成片完好、没有残留临时文件", hashlib.md5(open(src, "rb").read()).hexdigest() == h0
+      and not [n for n in os.listdir(out) if n.endswith(".tmp")])
+sl_noid = json.loads(json.dumps(SL)); sl_noid["stories"].append({"url": "https://e.com/x", "title": "没 id 的件"})
+try:
+    r = BD.build(D, sl_noid, DIGEST)
+    check("分镜里有件没 id：跳过、不崩", not any("None" in m for m in r["missing"])
+          and all(p["story"] for k in ("douyin", "xiaohongshu") for p in r["posts"][k]), r["missing"])
+except Exception as e:
+    check("分镜里有件没 id：跳过、不崩", False, repr(e))
+p = BD.posts(dict(SL, headline="很长" * 45), DIGEST, {"vertical": {}})["bilibili"][0]
+check("B站标题超 80 字：截短并提示", len(p["title"]) <= 80 and any("80 字" in w for w in p["warns"]), p["warns"])
+BD.build_online(D)                                  # 恢复成正常的一份，给后面的 HTTP 测试用
 
 print("5. pull_videos 拉完顺手更新分发包")
 calls = []
