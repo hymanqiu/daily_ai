@@ -8,9 +8,11 @@ B站没有个人能直接用的发布接口，这里用 biliup 的 Python 绑定
   - 标题 / 简介 / 标签：和分发包 B站.txt 同一份（build_distribute.bilibili_post：YouTube 那套，按 B站上限截好）；
   - 封面：YouTube 那步缩好的 thumbnail_1280x720.jpg，没有就用片头卡 intro.png；
   - 分区 BILIBILI_TID（默认 231 = 科技 · 计算机技术，老分区号；新版分区号 BILIBILI_TID_V2 可选），自制（copyright=1）；
-  - **定时发布**：默认投稿后 BILIBILI_DELAY_HOURS=3 小时才公开（B站要求 2 小时～15 天），中间给作者发提醒：
-    去创作中心给这条勾「创作声明 → 使用 AI 合成技术」（配音是合成声音）。投稿接口里 AI 声明的字段没有公开文档，
-    这里不猜；以后从网页投稿请求里抓到字段名，用 BILIBILI_EXTRA_FIELDS（JSON 对象）带上即可。设 0 = 立即公开（不推荐）。
+  - **AI 创作声明要在投稿时带上**（2026-10-29 实测：投稿后网页上「创作声明」是灰的、改不了）。作者在网页投稿时选了声明、
+    抓到的请求是 "copyright": 3 + "creation_statement": {"id": 1}：仓库变量 BILIBILI_COPYRIGHT=3、
+    BILIBILI_EXTRA_FIELDS={"creation_statement":{"id":1}}。没设就照旧自制（copyright=1）、不带声明，提醒里会写明。
+  - **定时发布**：默认投稿后 BILIBILI_DELAY_HOURS=3 小时才公开（B站要求 2 小时～15 天），给作者留出核对 / 删掉的时间。
+    设 0 = 审核通过就公开。
   - 投稿接口 BILIBILI_SUBMIT：web（默认，biliup 的默认）/ app / bcutandroid。2026 年有人报 web 接口常回 603
     （「系统检测到异常行为」，账号级风控）：遇到就换 app 或 bcutandroid，或改到本机跑。
   - 成功后把 {submitted_at, publish_at, title, submit} 写回分镜表 video.bilibili（stream_gears 不返回 bvid）；
@@ -51,6 +53,10 @@ DEFAULT_TID = 231                         # 科技 · 计算机技术（老分�
 MIN_DELAY_SEC = 2 * 3600 + 15 * 60        # B站定时发布最早是提交后 2 小时；上传本身要几分钟，留 15 分钟余量
 MAX_DELAY_SEC = 15 * 86400 - 3600
 SUBMITS = ("web", "app", "bcutandroid")
+COPYRIGHTS = (1, 2, 3)                    # 1 自制、2 转载；3 是 2026-10 网页投稿选了「创作声明」后发出的值（作者抓包），配合 creation_statement
+# stream_gears 自己有参数的字段：extra_fields 是平铺进投稿请求的，再写一遍会出现两个同名键（B站认哪个说不准）→ 拒绝
+FIRST_CLASS = ("title", "tid", "tid_v2", "tag", "copyright", "source", "desc", "dynamic", "cover", "dtime", "videos",
+               "no_reprint", "up_close_reply", "up_selection_reply", "up_close_danmu", "dolby", "lossless_music")
 BEIJING = datetime.timezone(datetime.timedelta(hours=8))
 MANAGE_URL = "https://member.bilibili.com/platform/upload-manager/article"
 
@@ -80,19 +86,26 @@ def settings(env=None):
     tid = _env_int(env, "BILIBILI_TID", DEFAULT_TID)
     tid_v2 = _env_int(env, "BILIBILI_TID_V2", 0) or None
     delay_h = _env_int(env, "BILIBILI_DELAY_HOURS", 3)
+    copyright_ = _env_int(env, "BILIBILI_COPYRIGHT", 1)
+    if copyright_ not in COPYRIGHTS:
+        raise ValueError(f"BILIBILI_COPYRIGHT={copyright_} 只能是 1（自制）/ 2（转载）/ 3（带创作声明）")
     submit = (env.get("BILIBILI_SUBMIT") or "web").strip().lower()
     if submit not in SUBMITS:
         raise ValueError(f"BILIBILI_SUBMIT={submit!r} 只能是 {' / '.join(SUBMITS)}")
     extra = (env.get("BILIBILI_EXTRA_FIELDS") or "").strip()
     if extra:
         try:
-            if not isinstance(json.loads(extra), dict):
+            fields = json.loads(extra)
+            if not isinstance(fields, dict):
                 raise ValueError
         except ValueError:
             raise ValueError("BILIBILI_EXTRA_FIELDS 要是一个 JSON 对象，比如 {\"字段\": 1}") from None
+        dup = [k for k in fields if k in FIRST_CLASS]
+        if dup:
+            raise ValueError(f"BILIBILI_EXTRA_FIELDS 里别写 {', '.join(dup)}：这些有专门的设置（版权用 BILIBILI_COPYRIGHT，分区用 BILIBILI_TID）")
     if delay_h < 0:
         raise ValueError("BILIBILI_DELAY_HOURS 不能是负数")
-    return {"tid": tid, "tid_v2": tid_v2, "delay_h": delay_h, "submit": submit, "extra_fields": extra}
+    return {"tid": tid, "tid_v2": tid_v2, "delay_h": delay_h, "submit": submit, "extra_fields": extra, "copyright": copyright_}
 
 
 def publish_time(delay_h, now=None):
@@ -136,18 +149,25 @@ def _fail(what, e):
     _gh_output(bili_ok="0")
 
 
-def _notify(title, publish_at, sl_date):
-    """投上了：提醒作者去勾 AI 声明（定时发布前）。尽力而为。"""
+def _notify(title, publish_at, sl_date, declared=False):
+    """投上了：提醒作者核对（没带 AI 创作声明时，提醒在公开前处理）。尽力而为。"""
     try:
         import notify_author
     except Exception:  # noqa: BLE001
         return
     when = (datetime.datetime.fromtimestamp(publish_at, BEIJING).strftime("%m-%d %H:%M") + "（北京时间）"
             if publish_at else "审核通过后立即")
-    body = (f"<p>{sl_date} 的日播已投到 B站：<b>{title}</b></p>"
-            f"<p>{when}公开。公开前去 <a href=\"{MANAGE_URL}\">创作中心 · 稿件管理</a> 编辑这条："
-            "更多设置 → 创作声明 → 勾「使用 AI 合成技术」（配音是合成声音），顺手核对分区。</p>")
-    notify_author.send(f"B站已投稿，{when}公开：去勾 AI 声明", body, to=[notify_author.author_address()], label="bilibili")
+    if declared:
+        body = (f"<p>{sl_date} 的日播已投到 B站：<b>{title}</b></p>"
+                f"<p>{when}公开，已带 AI 创作声明。有空去 <a href=\"{MANAGE_URL}\">创作中心 · 稿件管理</a> 看一眼标题、封面、分区。</p>")
+        subject = f"B站已投稿（带 AI 声明），{when}公开"
+    else:
+        body = (f"<p>{sl_date} 的日播已投到 B站：<b>{title}</b></p>"
+                f"<p>{when}公开。<b>这条没带 AI 创作声明</b>（投稿后网页上改不了）：没设 BILIBILI_COPYRIGHT=3 和 "
+                "BILIBILI_EXTRA_FIELDS={\"creation_statement\":{\"id\":1}}，见部署指南「自动投 B站」。"
+                f"不想让它这样公开，就在公开前去 <a href=\"{MANAGE_URL}\">稿件管理</a> 删掉。</p>")
+        subject = f"B站已投稿，{when}公开：没带 AI 声明"
+    notify_author.send(subject, body, to=[notify_author.author_address()], label="bilibili")
 
 
 def _write_back(video_path, video, rec):
@@ -196,6 +216,7 @@ def run(path, dry_run=False, sg=None, now=None):
     cover = cover_for(mp4) if mp4 else ""
     print(f"准备投 B站：{mp4}\n  标题：{post['title']}\n  分区：{cfg['tid']}" + (f"（新版 {cfg['tid_v2']}）" if cfg["tid_v2"] else "")
           + f"\n  标签：{','.join(post['tags'])}\n  封面：{cover or '（不设，B站自动截帧）'}\n  接口：{cfg['submit']}"
+          + f"\n  版权：{cfg['copyright']}" + (f"\n  附加字段：{cfg['extra_fields']}" if cfg["extra_fields"] else "")
           + "\n  公开：" + (datetime.datetime.fromtimestamp(dtime, BEIJING).strftime("%Y-%m-%d %H:%M 北京时间") if dtime else "审核通过后立即"))
     for w in post["warns"]:
         print(f"  ⚠ {w}")
@@ -230,7 +251,7 @@ def run(path, dry_run=False, sg=None, now=None):
                 return "0"
             try:
                 sg.upload([mp4], cookie, post["title"], tid=cfg["tid"], tid_v2=cfg["tid_v2"], tag=",".join(post["tags"]),
-                          copyright=1, desc=post["description"], cover=cover, dtime=dtime,
+                          copyright=cfg["copyright"], desc=post["description"], cover=cover, dtime=dtime,
                           extra_fields=cfg["extra_fields"], submit=cfg["submit"])
             except Exception as e:  # noqa: BLE001
                 _fail("B站投稿失败", e)
@@ -245,9 +266,9 @@ def run(path, dry_run=False, sg=None, now=None):
     print(f"✅ 已投 B站（{'定时 ' + rec['publish_at'] if dtime else '审核后公开'}）：稿件管理 {MANAGE_URL}")
     _gh_output(bili_ok="1")                # 先记成功：提醒发不出去也不能把已经投上的这次标成失败
     try:
-        _notify(post["title"], dtime, video.get("date", ""))
+        _notify(post["title"], dtime, video.get("date", ""), declared="creation_statement" in (cfg["extra_fields"] or ""))
     except Exception as e:  # noqa: BLE001
-        print(f"警告：投稿提醒没发出去（{str(e)[:200]}），记得自己去创作中心勾 AI 声明。", file=sys.stderr)
+        print(f"警告：投稿提醒没发出去（{str(e)[:200]}），记得自己去创作中心看一眼这条稿件。", file=sys.stderr)
     return "1"
 
 
