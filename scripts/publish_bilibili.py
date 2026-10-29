@@ -8,7 +8,7 @@ B站没有个人能直接用的发布接口，这里用 biliup 的 Python 绑定
   - 标题 / 简介 / 标签：和分发包 B站.txt 同一份（build_distribute.bilibili_post：YouTube 那套，按 B站上限截好）；
   - 封面：片头卡 intro.png（没有就用 YouTube 缩好的 jpg）做成「4:3 安全」的 16:9 封面（bili_cover：卡片缩到中间 4:3 那块、
     四周铺模糊底），B站居中裁 4:3 时标题不会被切掉；
-  - 分区 BILIBILI_TID（默认 231 = 科技 · 计算机技术，老分区号；新版分区号 BILIBILI_TID_V2 可选），自制（copyright=1）；
+  - 分区 BILIBILI_TID（默认 231 = 科技 · 计算机技术，老分区号；新版分区号 BILIBILI_TID_V2 可选），版权 BILIBILI_COPYRIGHT（默认 1 自制，配 AI 声明时是 3）；
   - **AI 创作声明要在投稿时带上**（2026-10-29 实测：投稿后网页上「创作声明」是灰的、改不了）。作者在网页投稿时选了声明、
     抓到的请求是 "copyright": 3 + "creation_statement": {"id": 1}：仓库变量 BILIBILI_COPYRIGHT=3、
     BILIBILI_EXTRA_FIELDS={"creation_statement":{"id":1}}。没设就照旧自制（copyright=1）、不带声明，提醒里会写明。
@@ -402,7 +402,7 @@ def login(cookie_file):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="把新闻视频投到 B站（定时公开，公开前提醒作者勾 AI 声明）")
+    ap = argparse.ArgumentParser(description="把新闻视频投到 B站（带 AI 创作声明；投完提醒作者核对）")
     ap.add_argument("path", nargs="?", help="data/video_<date>.json")
     ap.add_argument("--dry-run", action="store_true", help="只打印标题 / 简介 / 标签 / 定时，不投")
     ap.add_argument("--login", action="store_true", help="一次性扫码登录，存 cookie 文件")
