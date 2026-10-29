@@ -29,3 +29,8 @@ config/.admin_auth.json
 
 # 编辑台存在本机的改稿（scripts/desk_issues.py；推送后自动清掉，勿入库）
 .desk/
+
+# B站登录 cookie（publish_bilibili.py --login；默认存在 ~/.config/daily_ai/，这里防止 --cookie-file 指到仓库里被提交）
+bilibili_cookies.json
+cookies.json
+upload.log

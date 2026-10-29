@@ -227,6 +227,31 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
+      # B站（2026-10-29 起）：没配 BILIBILI_COOKIES 就跳过、不装 biliup。只装 biliup 的原生扩展（--no-deps，几秒）。
+      # 默认定时 3 小时后公开、投完提醒作者去勾 AI 声明（接口里 AI 声明的字段没有文档），细节见 scripts/publish_bilibili.py 文件头。
+      - name: 投 B站（YouTube 之后；仅「日播」模式；没配 cookie 自动跳过；质检拦下时不投）
+        id: bili
+        if: steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1'
+        continue-on-error: true
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          BILIBILI_TID: ${{ vars.BILIBILI_TID }}
+          BILIBILI_TID_V2: ${{ vars.BILIBILI_TID_V2 }}
+          BILIBILI_DELAY_HOURS: ${{ vars.BILIBILI_DELAY_HOURS }}
+          BILIBILI_SUBMIT: ${{ vars.BILIBILI_SUBMIT }}
+          BILIBILI_EXTRA_FIELDS: ${{ vars.BILIBILI_EXTRA_FIELDS }}
+          BILIBILI_REUPLOAD: ${{ vars.BILIBILI_REUPLOAD }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 投完提醒作者去勾 AI 声明（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          if [ -n "$BILIBILI_COOKIES" ]; then pip install --quiet --no-deps biliup==1.2.9; fi
+          python scripts/publish_bilibili.py "${{ steps.shotlist.outputs.video_json }}"
+
       # 成片 mp4 + 字幕每次都留：作者本机要一份（scripts/pull_videos.py 自动拉、编辑台「下载 mp4」也从这里取），
       # YouTube 没传上时也能下载后手动传。留 1 天：私有仓库产物存储免费 500 MB，成片每期 100 多 MB（见文件头）。
       - name: 成片留作 Actions 产物（1 天；mp4 + 字幕）
@@ -306,6 +331,13 @@ jobs:
         if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
         run: |
           echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 被撤销 / 失效（改过 Google 密码、撤销过授权、或应用被改回测试状态）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 3 天），可下载后手动传。"
+          exit 1
+
+      # B站同理：没配 cookie 的「跳过」不算失败；bili_ok 既不是 1 也不是 skipped（含装 biliup 就挂了、脚本没写出 bili_ok）都算失败
+      - name: 日播成片已出但 B站投稿失败 → 让运行失败（触发告警）
+        if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1' && steps.bili.outputs.bili_ok != '1' && steps.bili.outputs.bili_ok != 'skipped'
+        run: |
+          echo "::error::成片已出但 B站投稿失败，见上面「投 B站」那步的日志（cookie 失效就本机重新扫码：python scripts/publish_bilibili.py --login；603 是风控，换 BILIBILI_SUBMIT）。不影响 YouTube 和日报。"
           exit 1
 
       - name: 失败告警（视频这条线挂了也别静默）
