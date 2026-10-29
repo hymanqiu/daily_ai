@@ -113,6 +113,10 @@ check("隔两天：记快照但不算（不是一天的涨粉）", g == {} and l
 st2 = {"entries": {}}
 AS.followers(st2, found, yt_key="", get=fake_get, now=T, log=lambda m: None)
 check("没配 YouTube key → 不记 YouTube 快照", "youtube" not in st2["follower_totals"] and "bilibili" in st2["follower_totals"])
+stx = {"entries": {"2026-10-29": {"bilibili": {"posts": 2, "views": 100, "followers": 8, "source": "auto", "updated_at": "x"}}}}
+AS.merge(stx, "2026-10-29", {"bilibili": {"posts": 2, "views": 150}}, now=T0)
+check("同一晚重跑（这次没算出涨粉）：刷新播放、保留第一次算好的涨粉", stx["entries"]["2026-10-29"]["bilibili"]["views"] == 150
+      and stx["entries"]["2026-10-29"]["bilibili"]["followers"] == 8, stx)
 check("掉粉写得进去（涨粉允许负数）", PS.clean_row("bilibili", {"followers": -3}) == {"followers": -3})
 
 print("4. 挑期次（发布 20～48 小时）")
@@ -128,9 +132,15 @@ AS.collect = lambda sl, yt_key=None, get=None, log=print, found=None: {"bilibili
 AS.followers = lambda stats, found, yt_key=None, get=None, now=None, log=print: {"bilibili": 5}
 AS.main(["--date", "2026-10-29"])
 saved = json.load(open(AS.STATS_PATH))
-check("涨粉记给正在填的那一期", saved["entries"]["2026-10-29"]["bilibili"]["followers"] == 5, saved["entries"])
 check("写进 data/platform_stats.json（格式和编辑台一样：indent=1 + 换行）", saved["entries"]["2026-10-29"]["bilibili"]["views"] == 42
       and open(AS.STATS_PATH).read() == json.dumps(saved, ensure_ascii=False, indent=1) + "\n")
+_pick = AS.pick_dates
+AS.pick_dates = lambda data_dir, now=None: ["2026-10-29"]
+os.remove(AS.STATS_PATH); AS.main([])
+check("按时间挑出来的那一期：涨粉记给它", json.load(open(AS.STATS_PATH))["entries"]["2026-10-29"]["bilibili"]["followers"] == 5)
+os.remove(AS.STATS_PATH); AS.main(["--date", "2026-10-29"])
+check("--date 手动补填：今天的涨粉不记给它", "followers" not in json.load(open(AS.STATS_PATH))["entries"]["2026-10-29"]["bilibili"])
+AS.pick_dates = _pick
 AS.main(["--date", "2026-10-29", "--dry-run"])
 check("dry-run 不写", json.load(open(AS.STATS_PATH)) == saved)
 open(AS.STATS_PATH, "w").write("{坏")

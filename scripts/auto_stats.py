@@ -219,6 +219,8 @@ def merge(stats, date, rows, now=None):
             continue                                   # 手填的不覆盖
         clean = PS.clean_row(p, row) or {}
         new = dict(clean, source="auto")
+        if "followers" not in new and old and old.get("followers") is not None:
+            new["followers"] = old["followers"]          # 同一晚重跑（6 小时内）不算涨粉：别把第一次算好的抹掉
         if {k: v for k, v in (old or {}).items() if k != "updated_at"} != new:
             day[p] = dict(new, updated_at=stamp)
             changed.append(p)
@@ -275,7 +277,7 @@ def main(argv=None):
         per_date[d] = collect(sl, yt_key=key, found=found)
     if not args.dry_run:
         gains = followers(stats, found, yt_key=key)       # 没有当天期次也记快照
-        if len(per_date) == 1:                            # 涨粉只记给正在填的那一期（--date 补填旧期次时算不准，不记）
+        if len(per_date) == 1 and not args.date:          # 涨粉只记给按时间挑出来的那一期（--date 补填旧期次时今天的涨粉不算它的）
             (d, rows), = per_date.items()
             for p, g in gains.items():
                 if p in rows:
