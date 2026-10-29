@@ -93,6 +93,7 @@ def settings(env=None):
     if submit not in SUBMITS:
         raise ValueError(f"BILIBILI_SUBMIT={submit!r} 只能是 {' / '.join(SUBMITS)}")
     extra = (env.get("BILIBILI_EXTRA_FIELDS") or "").strip()
+    fields = {}
     if extra:
         try:
             fields = json.loads(extra)
@@ -103,9 +104,15 @@ def settings(env=None):
         dup = [k for k in fields if k in FIRST_CLASS]
         if dup:
             raise ValueError(f"BILIBILI_EXTRA_FIELDS 里别写 {', '.join(dup)}：这些有专门的设置（版权用 BILIBILI_COPYRIGHT，分区用 BILIBILI_TID）")
+    # 抓包里这两个是一起出现的：只设一个，B站会怎么处理不知道 → 拦下
+    declared = "creation_statement" in fields
+    if declared != (copyright_ == 3):
+        raise ValueError("AI 创作声明要两个一起设：BILIBILI_COPYRIGHT=3 和 BILIBILI_EXTRA_FIELDS={\"creation_statement\":{\"id\":1}}"
+                         f"（现在版权是 {copyright_}，附加字段里{'有' if declared else '没有'} creation_statement）")
     if delay_h < 0:
         raise ValueError("BILIBILI_DELAY_HOURS 不能是负数")
-    return {"tid": tid, "tid_v2": tid_v2, "delay_h": delay_h, "submit": submit, "extra_fields": extra, "copyright": copyright_}
+    return {"tid": tid, "tid_v2": tid_v2, "delay_h": delay_h, "submit": submit, "extra_fields": extra, "copyright": copyright_,
+            "declared": declared}
 
 
 def publish_time(delay_h, now=None):
@@ -266,7 +273,7 @@ def run(path, dry_run=False, sg=None, now=None):
     print(f"✅ 已投 B站（{'定时 ' + rec['publish_at'] if dtime else '审核后公开'}）：稿件管理 {MANAGE_URL}")
     _gh_output(bili_ok="1")                # 先记成功：提醒发不出去也不能把已经投上的这次标成失败
     try:
-        _notify(post["title"], dtime, video.get("date", ""), declared="creation_statement" in (cfg["extra_fields"] or ""))
+        _notify(post["title"], dtime, video.get("date", ""), declared=cfg["declared"])
     except Exception as e:  # noqa: BLE001
         print(f"警告：投稿提醒没发出去（{str(e)[:200]}），记得自己去创作中心看一眼这条稿件。", file=sys.stderr)
     return "1"

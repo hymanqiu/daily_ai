@@ -61,16 +61,18 @@ class FakeSG:
 
 print("1. 设置：默认值、校验")
 cfg = PB.settings({})
-check("默认：分区 231、不设新版分区、3 小时后公开、web 接口", cfg == {"tid": 231, "tid_v2": None, "delay_h": 3, "submit": "web", "extra_fields": "", "copyright": 1}, cfg)
+check("默认：分区 231、不设新版分区、3 小时后公开、web 接口", cfg == {"tid": 231, "tid_v2": None, "delay_h": 3, "submit": "web", "extra_fields": "", "copyright": 1, "declared": False}, cfg)
 check("仓库变量能改", PB.settings({"BILIBILI_TID": "201", "BILIBILI_TID_V2": "2097", "BILIBILI_SUBMIT": "APP",
                                     "BILIBILI_DELAY_HOURS": "0", "BILIBILI_EXTRA_FIELDS": '{"x": 1}'})
-      == {"tid": 201, "tid_v2": 2097, "delay_h": 0, "submit": "app", "extra_fields": '{"x": 1}', "copyright": 1})
+      == {"tid": 201, "tid_v2": 2097, "delay_h": 0, "submit": "app", "extra_fields": '{"x": 1}', "copyright": 1, "declared": False})
 check("AI 创作声明（作者抓包）：版权 3 + creation_statement", PB.settings({"BILIBILI_COPYRIGHT": "3", "BILIBILI_EXTRA_FIELDS": '{"creation_statement": {"id": 1}}'})
-      ["copyright"] == 3)
+      ["declared"] is True)
 for env, why in (({"BILIBILI_SUBMIT": "foo"}, "只能是"), ({"BILIBILI_TID": "abc"}, "数字"), ({"BILIBILI_EXTRA_FIELDS": "[1]"}, "JSON 对象"),
                  ({"BILIBILI_DELAY_HOURS": "-1"}, "负数"), ({"BILIBILI_COPYRIGHT": "4"}, "只能是"),
                  ({"BILIBILI_EXTRA_FIELDS": '{"copyright": 3}'}, "BILIBILI_COPYRIGHT"),
-                 ({"BILIBILI_EXTRA_FIELDS": '{"tid": 1, "title": "x"}'}, "别写")):
+                 ({"BILIBILI_EXTRA_FIELDS": '{"tid": 1, "title": "x"}'}, "别写"),
+                 ({"BILIBILI_COPYRIGHT": "3"}, "两个一起设"),
+                 ({"BILIBILI_EXTRA_FIELDS": '{"creation_statement": {"id": 1}}'}, "两个一起设")):
     try:
         PB.settings(env); check(f"{env} → ValueError", False)
     except ValueError as e:
