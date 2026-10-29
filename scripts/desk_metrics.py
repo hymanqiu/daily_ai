@@ -5,9 +5,11 @@
 取不到最新的（离线）就用本机上次取到的，页面上写明。页面内联、无外部依赖。
 """
 
+import os
 import json
 
 import desk_issues as DI
+import platform_stats as PS
 
 METRICS_BRANCH = "metrics"
 
@@ -26,17 +28,26 @@ def load(fetch=True):
     warning = ""
     if fetch:
         try:
+            # 一次取两个分支：metrics（监控快照）+ main（各平台手填数据）；断网时只等一次超时
             rc, _, err = DI._git("fetch", "--quiet", DI.REMOTE, f"+refs/heads/{METRICS_BRANCH}:refs/remotes/{DI.REMOTE}/{METRICS_BRANCH}",
-                                 check=False, timeout=45)
-            if rc != 0:
+                                 f"+refs/heads/{DI.BRANCH}:refs/remotes/{DI.REMOTE}/{DI.BRANCH}", check=False, timeout=45,
+                                 env=dict(os.environ, LC_ALL="C"))       # 报错用英文：下面要认「couldn't find remote ref」
+            if rc != 0 and "couldn't find remote ref" in err:   # 还没有 metrics 分支（网络是通的）：main 照样取
+                DI.fetch()
+                warning = "没取到最新数据（远端还没有 metrics 分支），下面是本机上次取到的。"
+            elif rc != 0:
                 warning = "没取到最新数据（" + (err.strip().splitlines() or ["网络问题？"])[-1][:120] + "），下面是本机上次取到的。"
         except DI.DeskError as e:
             warning = f"没取到最新数据（{e}），下面是本机上次取到的。"
     latest = _show("metrics/latest.json")
+    try:                                   # 各平台发布数据（手填，在 main 上）：和监控快照分开取，任一边没有都不拖垮另一边
+        platform = PS.state(fetch=False)
+    except DI.DeskError as e:
+        platform = {"ok": False, "error": str(e)}
     if latest is None:
         return {"ok": False, "error": "还没有监控数据：到 GitHub Actions 手动跑一次「监控数据」工作流（metrics.yml），之后每天自动更新。",
-                "warning": warning}
-    return {"ok": True, "latest": latest, "history": _show("metrics/history.json") or [], "warning": warning}
+                "warning": warning, "platform": platform}
+    return {"ok": True, "latest": latest, "history": _show("metrics/history.json") or [], "warning": warning, "platform": platform}
 
 
 METRICS_HTML = r"""<!doctype html>
@@ -85,6 +96,13 @@ METRICS_HTML = r"""<!doctype html>
   .tabbtn { background: transparent; color: var(--muted); border: 0; border-radius: 8px; padding: 6px 13px; cursor: pointer; font: inherit; }
   .tabbtn:hover { color: var(--fg); } .tabbtn.on { color: var(--fg); background: var(--panel); box-shadow: var(--shadow); font-weight: 600; }
   .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: #fff; font-size: 11px; font-weight: 600; text-align: center; }
+  .pf { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 8px 0 10px; }
+  .pf .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .pf .card b { display: block; margin-bottom: 6px; } .pf .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .pf label { display: block; color: var(--muted); font-size: 12px; } .pf .card.has { border-color: var(--accent); }
+  .pf input, .pf textarea, .pfbar input { width: 100%; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line2);
+    border-radius: 7px; padding: 4px 7px; } .pf textarea { min-height: 38px; resize: vertical; margin-top: 6px; font-size: 12px; }
+  .pfbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .pfbar input { width: auto; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { body { display: block; } header { padding: 10px 14px; } main { padding: 14px 12px 30px; } }
 </style>
@@ -129,20 +147,23 @@ function table(head, rows) {
 const rateTag = (r) => r == null ? '<span class="muted">—</span>' : `<span class="tag ${r >= .95 ? 'ok' : r >= .8 ? 'warn' : 'err'}">${pct(r)}</span>`;
 
 function render(j) {
-  const L = j.latest, H = j.history || [];
-  $('#meta').textContent = `${L.date} · 生成于 ${(L.generated_at || '').replace('T', ' ').slice(0, 16)} UTC`;
+  const L = j.latest || {}, H = j.history || [];
+  $('#meta').textContent = L.date ? `${L.date} · 生成于 ${(L.generated_at || '').replace('T', ' ').slice(0, 16)} UTC` : '';
   const out = [], T = [];
   if (j.warning) out.push(`<div class="alert warn">${esc(j.warning)}</div>`);
+  if (!j.ok && j.error) out.push(`<div class="alert warn">${esc(j.error)}</div>`);
   // 一类一个标签页；标签上的数字 = 这一类的告警条数（info 级不算）
   const TAB_OF = {stale: 'sources', srcerr: 'sources', rate: 'runs', lastfail: 'runs', repo_size: 'capacity', artifacts: 'capacity',
                   spike: 'usage', budget: 'usage', fcblock: 'quality', 'collect:github': 'capacity', 'collect:runs': 'runs', 'collect:buttondown': 'subs'};
   const badge = {};
-  for (const a of (j.latest.alerts || [])) {
+  for (const a of (L.alerts || [])) {
     if (a.level === 'info') continue;
     const k = a.key || ''; const t = TAB_OF[k.split(':')[0]] || TAB_OF[k.split(':').slice(0, 2).join(':')];
     if (t) badge[t] = (badge[t] || 0) + 1;
   }
   const tab = (id, name, html) => T.push({id, name, html});
+  PF.data = j.platform || null; PF.history = H;
+  tab('platform', '各平台', '<div id="pfPane">' + platformHtml() + '</div>');
   // 告警
   const al = L.alerts || [];
   tab('alerts', '告警', `<section><h2>告警（${al.length}）</h2>${al.length ? al.map((a) => `<div class="alert ${esc(a.level)}">${esc(a.text)}</div>`).join('') : '<p class="muted">没有告警。</p>'}</section>`);
@@ -209,7 +230,7 @@ function render(j) {
   badge.alerts = (L.alerts || []).filter((a) => a.level !== 'info').length;
   let cur = (location.hash || '').slice(1);
   if (!T.some((t) => t.id === cur)) { try { cur = localStorage.getItem('metricsTab') || ''; } catch (e) { cur = ''; } }
-  if (!T.some((t) => t.id === cur)) cur = 'alerts';
+  if (!T.some((t) => t.id === cur)) cur = j.ok ? 'alerts' : 'platform';     // 还没有监控快照时先看各平台
   out.push(`<nav class="tabs" role="tablist">${T.map((t) => `<button class="tabbtn${t.id === cur ? ' on' : ''}" role="tab" aria-selected="${t.id === cur}" data-tab="${t.id}">${esc(t.name)}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ''}</button>`).join('')}</nav>`);
   out.push(T.map((t) => `<div class="pane" data-pane="${t.id}"${t.id === cur ? '' : ' hidden'}>${t.html}</div>`).join(''));
   $('#main').innerHTML = out.join('');
@@ -225,13 +246,81 @@ async function logout() {
   try { await fetch('/api/logout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}); } catch (e) {}
   location.replace('/login');
 }
+// 各平台发布数据（手填 → data/platform_stats.json）：汇总对比 + 填一天 + 近 14 天明细
+const PF = {data: null, history: [], date: '', busy: false, msg: '', err: '', drafts: {}};   // drafts：还没存上的输入（按日期），存失败 / 切日期都不丢
+function pfYesterday() { const d = new Date(Date.now() - 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+function pfSubs(since, until) {                // 同期邮件订阅变化（监控快照每天一行；不分来源，只能对着时间看）
+  const rows = (PF.history || []).filter((h) => h.subscribers != null && h.date >= since && h.date <= until);
+  if (rows.length < 2) return '';
+  const a = rows[0].subscribers, b = rows[rows.length - 1].subscribers, d = b - a;
+  return `同期邮件订阅 <b>${d >= 0 ? '+' : ''}${num(d)}</b>（${esc(rows[0].date)} ${num(a)} → ${esc(rows[rows.length - 1].date)} ${num(b)}）。订阅不分平台来源，对着各平台的发布节奏看。`;
+}
+function platformHtml() {
+  const P = PF.data;
+  if (!P) return '<section><p class="muted">读取中…</p></section>';
+  if (!P.ok) return `<section><p>${esc(P.error || '各平台数据没取到')}</p></section>`;
+  PF.date = PF.date || pfYesterday();
+  const S = P.summary || {}, rows = S.platforms || [];
+  const head = [['平台'], ['发布天数', 'n'], ['条数', 'n'], ['播放', 'n'], ['每条播放', 'n'], ['互动率', 'n'], ['涨粉', 'n'], ['每条涨粉', 'n']];
+  const sum = table(head, rows.filter((r) => r.days).map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${num(r.days)}</td><td class="n">${num(r.posts)}</td>
+    <td class="n">${kfmt(r.views)}</td><td class="n">${kfmt(r.views_per_post)}</td><td class="n">${r.engagement_rate == null ? '—' : (r.engagement_rate * 100).toFixed(1) + '%'}</td>
+    <td class="n">${num(r.followers)}</td><td class="n">${r.followers_per_post == null ? '—' : r.followers_per_post}</td></tr>`));
+  const saved = (P.entries || {})[PF.date] || {}, draft = PF.drafts[PF.date];
+  const day = draft || saved;
+  const v = (x) => x == null ? '' : esc(x);
+  const cards = (P.platforms || []).map((p) => { const r = day[p.key] || {};
+    return `<div class="card${saved[p.key] ? ' has' : ''}" data-pf="${esc(p.key)}"><b>${esc(p.name)}</b><div class="grid">
+      ${(P.fields || []).map((f) => `<div><label>${esc(f.name)}</label><input inputmode="decimal" data-f="${esc(f.key)}" value="${v(r[f.key])}" placeholder="—"></div>`).join('')}</div>
+      <textarea data-f="links" placeholder="作品链接（一行一个，可空）">${esc((r.links || []).join('\n'))}</textarea></div>`; }).join('');
+  const dates = Object.keys(P.entries || {}).sort().reverse();
+  const detail = table([['日期']].concat((P.platforms || []).map((p) => [p.name, 'n'])), dates.map((d) => `<tr><td><a href="#platform" data-pfdate="${esc(d)}">${esc(d)}</a></td>${(P.platforms || []).map((p) => {
+      const r = (P.entries[d] || {})[p.key]; return `<td class="n">${r ? `${kfmt(r.views)}<div class="muted">${r.followers == null ? '' : '+' + num(r.followers) + ' 粉'}</div>` : '<span class="muted">·</span>'}</td>`; }).join('')}</tr>`));
+  return `<section><h2>各平台对比（近 ${num(S.days)} 天：${esc(S.since)} ～ ${esc(S.until)}）</h2>
+    ${rows.some((r) => r.days) ? sum : '<p class="muted">还没有数据：在下面填第一天。攒够两周再看留哪几个平台。</p>'}
+    <p class="muted">互动率 =（点赞 + 收藏 + 评论）÷ 播放，只算播放和互动数都填了的天。${pfSubs(S.since, S.until)}</p></section>
+  <section><h2>填一天的数据</h2>
+    <div class="pfbar"><span>日期</span><input type="date" id="pfDate" value="${esc(PF.date)}" max="${esc(P.today)}">
+      <span class="muted">每个平台填当天发的那几条的合计（发布后约 24 小时看）。没看的格子空着别填 0；一个平台全空 = 删掉这一行。可写 1.2万 / 3k。</span></div>
+    <div class="pf">${cards}</div>
+    <div class="pfbar"><button class="btn" id="pfSave" ${PF.busy ? 'disabled' : ''}>${PF.busy ? '保存中…' : '保存这一天（推到 GitHub）'}</button>
+      ${draft && !PF.busy ? '<span class="tag warn">有没存的改动</span>' : ''}
+      ${PF.msg ? `<span class="muted">${esc(PF.msg)}</span>` : ''}${PF.err ? `<span class="tag err">${esc(PF.err)}</span>` : ''}</div>
+    ${P.warning ? `<p class="muted">${esc(P.warning)}</p>` : ''}</section>
+  <section><h2>近 14 天明细</h2><p class="muted">每格：播放 / 涨粉。点日期回到上面改那一天。</p>${detail}</section>`;
+}
+function pfRender() { const el = $('#pfPane'); if (el) el.innerHTML = platformHtml(); }
+function pfCollect() {                         // 表单里现在的值 → {平台: {字段: 文本}}（链接按空白拆）
+  const rows = {};
+  document.querySelectorAll('.pf .card').forEach((c) => {
+    const r = {}; c.querySelectorAll('[data-f]').forEach((i) => { r[i.dataset.f] = i.dataset.f === 'links' ? i.value.split(/\s+/).filter(Boolean) : i.value; });
+    rows[c.dataset.pf] = r;
+  });
+  return rows;
+}
+document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.pf .card')) PF.drafts[PF.date] = pfCollect(); });
+document.addEventListener('change', (e) => { if (e.target.id === 'pfDate' && e.target.value) { PF.date = e.target.value; PF.msg = PF.err = ''; pfRender(); } });
+document.addEventListener('click', async (e) => {
+  const d = e.target.closest('[data-pfdate]');
+  if (d) { e.preventDefault(); PF.date = d.dataset.pfdate; PF.msg = PF.err = ''; pfRender(); window.scrollTo(0, 0); return; }
+  if (e.target.id !== 'pfSave' || PF.busy) return;
+  const date = PF.date, rows = pfCollect();
+  PF.drafts[date] = rows;
+  PF.busy = true; PF.msg = PF.err = ''; pfRender();
+  try {
+    const r = await fetch('/api/metrics/platform', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({date, rows})});
+    if (r.status === 401) { location.replace('/login'); return; }
+    const j = await r.json();
+    if (j.ok) { PF.data = j; PF.msg = j.message || '已保存'; delete PF.drafts[date]; } else PF.err = j.error || '没存上';
+  } catch (err) { PF.err = '没存上：' + err.message; }
+  PF.busy = false; pfRender();
+});
 async function boot() {
   $('#main').innerHTML = '<p class="muted">读取中…（会先从 GitHub 取最新的 metrics 分支）</p>';
   try {
     const r = await fetch('/api/metrics');
     if (r.status === 401) { location.replace('/login'); return; }
     const j = await r.json();
-    if (!j.ok) { $('#main').innerHTML = `<section><p>${esc(j.error)}</p>${j.warning ? `<p class="muted">${esc(j.warning)}</p>` : ''}</section>`; return; }
+    if (!j.ok && !(j.platform || {}).ok) { $('#main').innerHTML = `<section><p>${esc(j.error)}</p>${j.warning ? `<p class="muted">${esc(j.warning)}</p>` : ''}</section>`; return; }
     render(j);
   } catch (e) { $('#main').innerHTML = `<section><p>读取失败：${esc(e.message)}</p></section>`; }
 }

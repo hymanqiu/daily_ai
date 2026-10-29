@@ -431,7 +431,8 @@ def collect(today, data_dir=DATA, config_dir=CONFIG, network=True, log=print):
         if snap["buttondown"].get("errors"):
             snap["errors"]["buttondown"] = "；".join(snap["buttondown"]["errors"])[:200]
     snap["pending"] = ["YouTube 统计（播放 / 点击率，需要重新授权一次）", "Cloudflare（网站访问、邮件转发、域名到期）",
-                       "OpenAI 实际花费（需要管理员密钥）", "Vercel 用量", "火山引擎余额", "小红书 / X（手填）"]
+                       "OpenAI 实际花费（需要管理员密钥）", "Vercel 用量", "火山引擎余额",
+                       "各平台数据自动取（B站 / YouTube 有接口；现在在「各平台」标签手填）"]
     snap["alerts"] = alerts(snap, cfg)
     return snap
 
