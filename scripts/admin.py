@@ -741,7 +741,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/metrics/platform":         # 各平台发布数据：存一天（推到 main）
                 payload = self._read_json_body()
                 with _WRITE_LOCK:
-                    res = platform_stats.save(payload.get("date"), payload.get("rows"))
+                    res = platform_stats.save(payload.get("date"), payload.get("rows"), base=payload.get("base"))
                 print(f"   📊 {datetime.now():%H:%M:%S} {payload.get('date')}：各平台发布数据 {res.get('message', '')}")
                 self._send_json(200, dict(res, ok=True))
             elif path == "/api/video/distribute":

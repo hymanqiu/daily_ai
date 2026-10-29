@@ -279,11 +279,11 @@ function platformHtml() {
     ${rows.some((r) => r.days) ? sum : '<p class="muted">还没有数据：在下面填第一天。攒够两周再看留哪几个平台。</p>'}
     <p class="muted">互动率 =（点赞 + 收藏 + 评论）÷ 播放，只算播放和互动数都填了的天。${pfSubs(S.since, S.until)}</p></section>
   <section><h2>填一天的数据</h2>
-    <div class="pfbar"><span>日期</span><input type="date" id="pfDate" value="${esc(PF.date)}" max="${esc(P.today)}">
+    <div class="pfbar"><span>日期</span><input type="date" id="pfDate" value="${esc(PF.date)}" min="${esc(S.since)}" max="${esc(P.today)}">
       <span class="muted">每个平台填当天发的那几条的合计（发布后约 24 小时看）。没看的格子空着别填 0；一个平台全空 = 删掉这一行。可写 1.2万 / 3k。</span></div>
     <div class="pf">${cards}</div>
     <div class="pfbar"><button class="btn" id="pfSave" ${PF.busy ? 'disabled' : ''}>${PF.busy ? '保存中…' : '保存这一天（推到 GitHub）'}</button>
-      ${draft && !PF.busy ? '<span class="tag warn">有没存的改动</span>' : ''}
+      ${draft && !PF.busy ? '<span class="tag warn" title="点「刷新」会丢掉">有没存的改动</span>' : ''}
       ${PF.msg ? `<span class="muted">${esc(PF.msg)}</span>` : ''}${PF.err ? `<span class="tag err">${esc(PF.err)}</span>` : ''}</div>
     ${P.warning ? `<p class="muted">${esc(P.warning)}</p>` : ''}</section>
   <section><h2>近 14 天明细</h2><p class="muted">每格：播放 / 涨粉。点日期回到上面改那一天。</p>${detail}</section>`;
@@ -297,17 +297,30 @@ function pfCollect() {                         // 表单里现在的值 → {平
   });
   return rows;
 }
+function pfSame(r, s) {                         // 表单里的一行和已存的一行一样吗（数字按文本比，链接按列表比）
+  for (const f of ((PF.data || {}).fields || [])) { if (String(r[f.key] == null ? '' : r[f.key]).trim() !== String(s[f.key] == null ? '' : s[f.key])) return false; }
+  return (r.links || []).join('\n') === (s.links || []).join('\n');
+}
 document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('.pf .card')) PF.drafts[PF.date] = pfCollect(); });
-document.addEventListener('change', (e) => { if (e.target.id === 'pfDate' && e.target.value) { PF.date = e.target.value; PF.msg = PF.err = ''; pfRender(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'pfDate' && e.target.value) {
+  const S = ((PF.data || {}).summary) || {};                   // 只能填近 14 天（页面只有这几天的数据，更早的会被当成「别处改过」）
+  if (S.since && (e.target.value < S.since || e.target.value > PF.data.today)) { PF.err = `只能填 ${S.since} ～ ${PF.data.today}`; pfRender(); return; } PF.date = e.target.value; PF.msg = PF.err = ''; pfRender(); } });
 document.addEventListener('click', async (e) => {
   const d = e.target.closest('[data-pfdate]');
   if (d) { e.preventDefault(); PF.date = d.dataset.pfdate; PF.msg = PF.err = ''; pfRender(); window.scrollTo(0, 0); return; }
   if (e.target.id !== 'pfSave' || PF.busy) return;
-  const date = PF.date, rows = pfCollect();
-  PF.drafts[date] = rows;
+  const date = PF.date, all = pfCollect(), saved = ((PF.data || {}).entries || {})[date] || {};
+  PF.drafts[date] = all;
+  // 只交改过的平台，并带上打开时这一行的版本（updated_at）：手机和电脑同时开着时不会把对方刚存的数清掉
+  const rows = {}, base = {};
+  for (const [k, r] of Object.entries(all)) {
+    if (pfSame(r, saved[k] || {})) continue;
+    rows[k] = r; base[k] = (saved[k] || {}).updated_at || null;
+  }
+  if (!Object.keys(rows).length) { PF.msg = '没有改动。'; PF.err = ''; delete PF.drafts[date]; pfRender(); return; }
   PF.busy = true; PF.msg = PF.err = ''; pfRender();
   try {
-    const r = await fetch('/api/metrics/platform', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({date, rows})});
+    const r = await fetch('/api/metrics/platform', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({date, rows, base})});
     if (r.status === 401) { location.replace('/login'); return; }
     const j = await r.json();
     if (j.ok) { PF.data = j; PF.msg = j.message || '已保存'; delete PF.drafts[date]; } else PF.err = j.error || '没存上';
@@ -315,6 +328,7 @@ document.addEventListener('click', async (e) => {
   PF.busy = false; pfRender();
 });
 async function boot() {
+  PF.drafts = {}; PF.msg = PF.err = '';         // 「刷新」= 看最新的：丢掉没存的改动（冲突提示里让点的就是它）
   $('#main').innerHTML = '<p class="muted">读取中…（会先从 GitHub 取最新的 metrics 分支）</p>';
   try {
     const r = await fetch('/api/metrics');

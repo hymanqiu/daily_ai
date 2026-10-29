@@ -79,8 +79,10 @@ def clean_row(platform, row):
         s = safe_url(str(u).strip()) if str(u).strip() else ""
         if str(u).strip() and not s:
             raise DeskError(f"链接「{str(u)[:60]}」不是 http / https 地址")
+        if len(s) > 500:
+            raise DeskError(f"链接「{s[:60]}…」太长（超过 500 字）")
         if s and s not in links:
-            links.append(s[:500])
+            links.append(s)
     if len(links) > MAX_LINKS:
         raise DeskError(f"链接最多 {MAX_LINKS} 个")
     if links:
@@ -88,8 +90,10 @@ def clean_row(platform, row):
     return out or None
 
 
-def apply_rows(stats, date, rows, now=None):
-    """把编辑台交上来的一天（{平台: 一行}）套进 stats（就地改、也返回）。没交的平台不动；交了全空的 = 删掉。"""
+def apply_rows(stats, date, rows, now=None, base=None):
+    """把编辑台交上来的一天（{平台: 一行}）套进 stats（就地改、也返回）。没交的平台不动；交了全空的 = 删掉。
+    base = {平台: 页面打开时这一行的 updated_at（没有这一行 → None）}：线上这一行已经不是那一版（手机和电脑同时开着、
+    别处先存了）→ DeskError，不覆盖别人刚存的数。不给 base 就不查（命令行 / 测试）。"""
     date = DI.check_date(date)
     if not isinstance(rows, dict) or not rows:
         raise DeskError("没有要保存的数据")
@@ -98,6 +102,12 @@ def apply_rows(stats, date, rows, now=None):
     entries = stats.setdefault("entries", {})
     day = dict(entries.get(date) or {})
     stamp = (now or datetime.datetime.now(datetime.timezone.utc)).isoformat(timespec="seconds")
+    if base is not None and not isinstance(base, dict):
+        raise DeskError("base 要是 {平台: updated_at}")
+    for p in rows:
+        if base is not None and p in base and (day.get(p) or {}).get("updated_at") != base[p]:
+            name = dict(PLATFORMS).get(p, p)
+            raise DeskError(f"{date} 的{name}在别处（另一台设备 / 另一个页面）刚改过：点「刷新」看最新的再改，这次没存。")
     for p, row in rows.items():
         r = clean_row(p, row)
         if r is None:
@@ -176,14 +186,14 @@ def state(today=None, fetch=True):
             "summary": summary(stats, today)}
 
 
-def save(date, rows, now=None):
+def save(date, rows, now=None, base=None):
     """存一天的数据并推到 main。返回最新的 state。被别的提交抢先 → 重取再来一次；推不上 → DeskError（什么都没推出去）。"""
     date = DI.check_date(date)
     last_err = ""
     for _ in range(2):
         DI.fetch()
         parent = DI.tip()
-        stats = apply_rows(load_remote(), date, rows, now=now)
+        stats = apply_rows(load_remote(), date, rows, now=now, base=base)
         text = json.dumps(stats, ensure_ascii=False, indent=1) + "\n"
         _, old = DI._blob(PATH)
         if old == text:

@@ -56,6 +56,7 @@ check("负数 / 乱写 / 布尔 → 人话错误", raises(lambda: PS.clean_row("
 check("不认识的平台 → 错误", raises(lambda: PS.clean_row("weibo", {"views": 1}), "不认识"))
 check("链接：去重、只认 http(s)、字符串按空白拆", PS.clean_row("bilibili", {"links": "https://b23.tv/a https://b23.tv/a\nhttps://b23.tv/b"})
       == {"links": ["https://b23.tv/a", "https://b23.tv/b"]})
+check("超长链接 → 错误（不截断成坏链接）", raises(lambda: PS.clean_row("bilibili", {"links": ["https://e.com/" + "a" * 600]}), "太长"))
 check("javascript: 链接 → 错误", raises(lambda: PS.clean_row("bilibili", {"links": ["javascript:alert(1)"]}), "http"))
 check("链接超 5 个 → 错误", raises(lambda: PS.clean_row("bilibili", {"links": [f"https://e.com/{i}" for i in range(6)]}), "最多"))
 
@@ -70,6 +71,14 @@ PS.apply_rows(st, "2026-10-28", {"bilibili": {"views": 50}}, now=T1)
 check("没交的平台不动", set(st["entries"]["2026-10-28"]) == {"douyin", "bilibili"})
 PS.apply_rows(st, "2026-10-28", {"douyin": {}, "bilibili": {"views": ""}}, now=T1)
 check("全空 → 删掉；一天都空了这一天也删", "2026-10-28" not in st["entries"])
+st2 = PS.apply_rows({}, "2026-10-28", {"douyin": {"views": 1}}, now=T0)
+check("base 对得上（打开时没有这一行 → None）→ 存", PS.apply_rows(st2, "2026-10-28", {"xiaohongshu": {"views": 2}}, now=T1, base={"xiaohongshu": None})
+      ["entries"]["2026-10-28"]["xiaohongshu"]["views"] == 2)
+check("base 对不上（别处刚存了这一行）→ 拒绝、提示刷新",
+      raises(lambda: PS.apply_rows(st2, "2026-10-28", {"douyin": {"views": 9}}, now=T1, base={"douyin": None}), "刷新")
+      and st2["entries"]["2026-10-28"]["douyin"]["views"] == 1)
+check("base 是这一行的 updated_at → 能改", PS.apply_rows(st2, "2026-10-28", {"douyin": {"views": 9}}, now=T1,
+      base={"douyin": "2026-10-29T12:00:00+00:00"})["entries"]["2026-10-28"]["douyin"]["views"] == 9)
 check("没东西可存 / 日期不对 → 错误", raises(lambda: PS.apply_rows({}, "2026-10-28", {}), "没有")
       and raises(lambda: PS.apply_rows({}, "../x", {"douyin": {"views": 1}}), "日期"))
 
@@ -156,6 +165,14 @@ check("坏数据 → 400 + 人话", st_ == 400 and "播放" in j["error"], (st_,
 st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": "1.2万", "followers": 3, "links": ["https://xhslink.com/a"]}}})
 check("正常 → 200、推上去、返回新汇总", st_ == 200 and j["ok"] and remote_stats()["entries"]["2026-10-29"]["xiaohongshu"]["views"] == 12000
       and next(p for p in j["summary"]["platforms"] if p["platform"] == "xiaohongshu")["followers"] == 3, (st_, j.get("error")))
+# 两台设备：手机先存了 10-29 的抖音；电脑页面打开得早（没看到抖音），只改了小红书 → 只交小红书，抖音不受影响
+st_, j = post({"date": "2026-10-29", "rows": {"douyin": {"views": 77}}, "base": {"douyin": None}})
+st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": 11}},
+               "base": {"xiaohongshu": remote_stats()["entries"]["2026-10-29"]["xiaohongshu"]["updated_at"]}})
+day = remote_stats()["entries"]["2026-10-29"]
+check("两台设备各改各的平台：都在", st_ == 200 and day["douyin"]["views"] == 77 and day["xiaohongshu"]["views"] == 11, (st_, day))
+st_, j = post({"date": "2026-10-29", "rows": {"douyin": {"views": 1}}, "base": {"douyin": None}})
+check("同一个平台别处刚改过 → 400 + 提示刷新、没覆盖", st_ == 400 and "刷新" in j["error"] and remote_stats()["entries"]["2026-10-29"]["douyin"]["views"] == 77, (st_, j))
 server.shutdown()
 
 print(f"\n{ok} passed, {fail} failed")
