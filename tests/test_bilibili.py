@@ -104,6 +104,14 @@ rec = json.load(open(VJ))["video"].get("bilibili") or {}
 check("记录写回分镜表 video.bilibili", rec.get("submitted_at") and rec.get("publish_at") and rec.get("submit") == "web", rec)
 check("投完提醒作者去勾 AI 声明，带公开时间", sent and "AI 声明" in sent[0][0] and "北京时间" in sent[0][0], sent)
 
+def boom(*a, **k): raise RuntimeError("Telegram 挂了")
+_send = notify_author.send; notify_author.send = boom
+reset_sl(); gh_out()
+r = PB.run(VJ, sg=FakeSG(), now=N)
+check("提醒发不出去：投稿仍算成功（bili_ok=1）、记录照写", r == "1" and "bili_ok=1" in gh_out()
+      and (json.load(open(VJ))["video"].get("bilibili") or {}).get("submitted_at"), r)
+notify_author.send = _send
+
 print("5. 投过不重投；BILIBILI_REUPLOAD=1 再投")
 sg2 = FakeSG()
 check("已有记录 → 跳过、算 1", PB.run(VJ, sg=sg2, now=N) == "1" and not sg2.calls and "bili_ok=1" in gh_out())

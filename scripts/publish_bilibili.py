@@ -243,8 +243,11 @@ def run(path, dry_run=False, sg=None, now=None):
            "title": post["title"], "submit": cfg["submit"]}
     _write_back(video_path, video, rec)
     print(f"✅ 已投 B站（{'定时 ' + rec['publish_at'] if dtime else '审核后公开'}）：稿件管理 {MANAGE_URL}")
-    _notify(post["title"], dtime, video.get("date", ""))
-    _gh_output(bili_ok="1")
+    _gh_output(bili_ok="1")                # 先记成功：提醒发不出去也不能把已经投上的这次标成失败
+    try:
+        _notify(post["title"], dtime, video.get("date", ""))
+    except Exception as e:  # noqa: BLE001
+        print(f"警告：投稿提醒没发出去（{str(e)[:200]}），记得自己去创作中心勾 AI 声明。", file=sys.stderr)
     return "1"
 
 
@@ -289,7 +292,15 @@ def login(cookie_file):
     print(f"用手机 B站 App 扫码（或把这个链接转成二维码）：\n{url}\n等你扫码确认…")
     cookie_file = os.path.abspath(cookie_file)
     os.makedirs(os.path.dirname(cookie_file), exist_ok=True)
-    sg.login_by_qrcode(ret, file=cookie_file)
+    cwd = os.getcwd()
+    with tempfile.TemporaryDirectory(prefix="bili_login_") as tmp:
+        os.chdir(tmp)                      # 同投稿：upload.log 别落进仓库
+        try:
+            sg.login_by_qrcode(ret, file=cookie_file)
+        finally:
+            os.chdir(cwd)
+    if not os.path.isfile(cookie_file):
+        sys.exit(f"扫码像是成功了，但 {cookie_file} 没写出来；换个 --cookie-file 路径再试。")
     os.chmod(cookie_file, 0o600)
     print(f"✅ 登录成功，cookie 存在 {cookie_file}（别提交进仓库）。配进 GitHub：\n"
           f"  gh secret set BILIBILI_COOKIES < {cookie_file}")
