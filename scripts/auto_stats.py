@@ -48,11 +48,18 @@ def _get_json(url, headers=None, timeout=20):
         return json.loads(r.read().decode("utf-8"))
 
 
+BILI_NOT_VISIBLE = (-404, 62002, 62004, 62012)   # 稿件不存在 / 不可见 / 审核中 / 仅自己可见：还没公开，跳过不算出错
+
+
 def bili_stat(bvid, get=_get_json):
-    """一条 B站稿件的 {views, likes, saves, comments}；没公开 / 审核中 / 接口报错 → None。"""
+    """一条 B站稿件的 {views, likes, saves, comments}；还没公开 / 审核中 → None；
+    别的错误码（比如海外 IP 被风控的 -352 / -412）→ ValueError，带上 B站给的原因（别当成「审核中」糊弄过去）。"""
     d = get(BILI_VIEW.format(urllib.parse.quote(bvid)), {"Referer": "https://www.bilibili.com/"})
-    if not isinstance(d, dict) or d.get("code") != 0:
+    code = d.get("code") if isinstance(d, dict) else None
+    if code in BILI_NOT_VISIBLE:
         return None
+    if code != 0:
+        raise ValueError(f"B站返回 code {code}：{(d or {}).get('message') if isinstance(d, dict) else d}")
     st = (d.get("data") or {}).get("stat") or {}
     return {"views": st.get("view"), "likes": st.get("like"), "saves": st.get("favorite"), "comments": st.get("reply")}
 

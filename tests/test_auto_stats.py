@@ -21,7 +21,8 @@ def check(name, cond, extra=""):
 
 BILI = {"BV1H": {"code": 0, "data": {"stat": {"view": 1000, "like": 50, "favorite": 20, "reply": 7, "coin": 3}}},
         "BV1S1": {"code": 0, "data": {"stat": {"view": 300, "like": 10, "favorite": 2, "reply": 1}}},
-        "BV1S2": {"code": 62002, "message": "稿件不可见"}}
+        "BV1S2": {"code": 62002, "message": "稿件不可见"},
+        "BVRISK": {"code": -352, "message": "风控校验失败"}}
 YT = {"items": [{"id": "yt1", "statistics": {"viewCount": "500", "likeCount": "40", "commentCount": "3"}},
                 {"id": "sh1", "statistics": {"viewCount": "800", "likeCount": "60"}}]}
 calls = []
@@ -42,6 +43,13 @@ print("1. 解析")
 check("B站：播放 / 点赞 / 收藏 / 评论", AS.bili_stat("BV1H", get=fake_get) == {"views": 1000, "likes": 50, "saves": 20, "comments": 7})
 check("B站请求带浏览器 UA 和 Referer", calls[-1][1] == {"Referer": "https://www.bilibili.com/"})
 check("B站：稿件不可见（还没公开）→ None", AS.bili_stat("BV1S2", get=fake_get) is None)
+try:
+    AS.bili_stat("BVRISK", get=fake_get); check("风控 -352 → 报错带原因", False)
+except ValueError as e:
+    check("风控 -352 → 报错带原因（不当成审核中）", "-352" in str(e) and "风控" in str(e), str(e))
+logs_r = []
+AS.collect({"video": {"bilibili": {"bvid": "BVRISK"}}}, get=fake_get, log=logs_r.append)
+check("collect 里风控那条写进日志、带原因", any("-352" in l for l in logs_r), logs_r)
 ys = AS.youtube_stats(["yt1", "sh1", "gone"], "KEY", get=fake_get)
 check("YouTube：数字是字符串 → int；没有的字段为空；查不到的 id 不在结果里",
       ys == {"yt1": {"views": 500, "likes": 40, "comments": 3}, "sh1": {"views": 800, "likes": 60, "comments": None}}, ys)
