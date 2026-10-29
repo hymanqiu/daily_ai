@@ -36,6 +36,17 @@ check("投 B站：质检拦下不投、非阻断、cookie 只经 secrets 进 env
       "qc_block != '1'" in _bsec and "continue-on-error: true" in _bsec and "secrets.BILIBILI_COOKIES" in _bsec
       and "${{ secrets.BILIBILI_COOKIES }}" not in _bsec.split("run:")[1], _bsec[:300])
 check("投 B站：没配 cookie 不装 biliup；版本钉死、只装原生扩展", 'if [ -n "$BILIBILI_COOKIES" ]' in _bsec and "--no-deps biliup==" in _bsec)
+_sh = WF.split("\n  shorts:")[1] if "\n  shorts:" in WF else ""
+_snames = re.findall(r"^      - name: (.+)$", _sh, re.M)
+_ip = next((i for i, n in enumerate(_snames) if n.startswith("竖屏 + 文案发到手机")), -1)
+_is = next((i for i, n in enumerate(_snames) if n.startswith("出竖屏 + 传 Shorts")), -1)
+_ic = next((i for i, n in enumerate(_snames) if n.startswith("把 Shorts 记录提交回仓库")), -1)
+check("手机发布包在 shorts job：Shorts 之后（复用干净横屏）、提交之前（phone_pack 记录要一起提交）", -1 < _is < _ip < _ic, (_is, _ip, _ic))
+_psec = _sh.split("- name: 竖屏 + 文案发到手机")[1].split("\n      - name:")[0] if _ip >= 0 else ""
+check("手机发布包：非阻断、Telegram 只经 secrets 进 env", "continue-on-error: true" in _psec and "secrets.TELEGRAM_BOT_TOKEN" in _psec
+      and "secrets.TELEGRAM" not in _psec.split("run:")[1], _psec[:200])
+check("手机发布包没发成会标红：phone_ok 不是 1 也不是 skipped",
+      "steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'" in _sh)
 check("B站投稿失败会标红：bili_ok 不是 1 也不是 skipped",
       "steps.bili.outputs.bili_ok != '1' && steps.bili.outputs.bili_ok != 'skipped'" in WF)
 check("① 只给已发布期次（--require-published），日期经 env", "--require-published" in WF and 'VIDEO_DATE: ${{ inputs.date }}' in WF and '--date "$VIDEO_DATE"' in WF)
