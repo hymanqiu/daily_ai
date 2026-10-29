@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Gemini 4 Carbon以59分登顶Artificial Analysis智能指数v5，先向部分网络防御人员开放。Mistral Large 4开放万亿参数权重，编码智能体评测与GLM-5.3基本持平，每任务平均少用47%的token。Copilot Fusion通过多模型编排，以5.59美元单任务成本取得比Opus 5.5搭配Claude Code低2分的成绩，对照组合成本为11.42美元">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-29.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-29.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-29.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Mistral Large 4开放权重，Copilot Fusion以约半价逼近Opus 5.5组合">
+<meta property="og:description" content="Gemini 4 Carbon以59分登顶Artificial Analysis智能指数v5，先向部分网络防御人员开放。Mistral Large 4开放万亿参数权重，编码智能体评测与GLM-5.3基本持平，每任务平均少用47%的token。Copilot Fusion通过多模型编排，以5.59美元单任务成本取得比Opus 5.5搭配Claude Code低">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-29.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-29/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月29日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-29.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Mistral Large 4开放权重，Copilot Fusion以约半价逼近Opus 5.5组合<span class="sub">编码任务开始比拼接近成绩下的资源消耗；Gemini 4 Carbon登顶智能指数，但访问仍分阶段开放。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月29日</b> 周四</span>
+      <span>来源 · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Gemini 4 Carbon以59分登顶Artificial Analysis智能指数v5，先向部分网络防御人员开放。Mistral Large 4开放万亿参数权重，编码智能体评测与GLM-5.3基本持平，每任务平均少用47%的token。Copilot Fusion通过多模型编排，以<span class="hl">5.59美元单任务成本</span>取得比Opus 5.5搭配Claude Code低2分的成绩，对照组合成本为11.42美元。DecoyCount的1660张真实图像测试中，<span class="hl-d">受测前沿模型准确率均低于50%</span>，更多思考预算也未必缩小提示带来的差距。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>编码智能体开始算成本账</h2><div class="sec-rule"></div><p class="sec-lead">接近的评测成绩，可以通过减少token消耗或运行时编排来争取。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral Large 4开放万亿参数权重</span><span class="tagchip">发布</span></div><p>Mistral 开放万亿参数多模态模型 <span class="term">Large 4</span> 的改进版权重，支持自托管部署。相比本月公开预览版，新版追加了三周强化学习；Mistral 称其在 AA 编码智能体指数得分 48%，与 GLM-5.3 基本持平，每任务平均少用 <span class="term">47%</span> 的 token。模型同时提供三档推理模式，供开发者权衡性能与成本。</p><a class="more" href="https://mistral.ai/news/mistral-large-4-oss/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Copilot Fusion上线多模型编排</span><span class="tagchip">发布</span></div><p>GitHub 在 Copilot 中推出 <span class="term">Fusion</span>，在运行时编排 Anthropic 和 OpenAI 模型。AA 编码智能体指数评测中，它比 Opus 5.5 搭配 Claude Code 低 2 分。单任务成本为 <span class="term">5.59 美元</span>，对照组合为 11.42 美元，即以约一半成本取得接近的评测成绩。</p><a class="more" href="https://x.com/ArtificialAnlys/status/2115477376981508419" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Mistral Large 4与Copilot Fusion在同一AA编码智能体指数上选择了不同的效率路线：前者优化单个模型的token消耗，后者编排Anthropic和OpenAI模型，以较小分差换取更低单任务成本。对开发者而言，模型得分不再足以决定选型，还要比较完成任务的实际费用与部署方式；少用47%的token也不能直接等同于节省47%的总成本。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>综合榜首与视觉短板并存</h2><div class="sec-rule"></div><p class="sec-lead">Gemini 4 Carbon刷新综合排名，DecoyCount则检验模型能否抵抗视觉干扰。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Gemini 4 Carbon 登顶智能指数</span><span class="tagchip">发布</span></div><p>Google 发布 <span class="term">Gemini 4 Carbon</span>，以 <span class="term">59 分</span>位列 Artificial Analysis 智能指数 v5 第一。内部测试中，其安全代码生成成功率超过两周前发布的 Argon 的两倍。本周起先向部分网络防御人员开放，再通过 Fairwind Program 逐步扩至更多可信伙伴。</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DecoyCount用1660张图测视觉计数</span><span class="tagchip">研究</span></div><p>视觉计数基准 <span class="term">DecoyCount</span> 收录1660张真实图像，设计七类干扰机制，并用普通提问、提示引导和多图多跳问题区分感知与推理错误。受测前沿模型准确率均低于50%，有无提示的准确率差达<span class="term">11.8—22.1个百分点</span>。更强的模型、更多思考预算和智能体流程往往反而扩大这一差距；加入场景背景也未改善整体表现。</p><a class="more" href="https://arxiv.org/abs/2610.34855" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Gemini 4 Carbon的59分来自综合智能指数，DecoyCount则把真实图像中的计数错误拆到感知与推理环节，两者衡量的不是同一种可靠性。DecoyCount中增加思考预算往往扩大提示前后的准确率差距，意味着视觉任务不能把“多想一会儿”当作通用补救；开发者仍需围绕具体干扰机制验证，而不能用综合排名替代任务验收。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>训练效率与执行栈各解一道约束</h2><div class="sec-rule"></div><p class="sec-lead">H-Net v2尝试改变分词方式，MAX则开放跨加速器执行的完整技术栈。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">H-Net v2称效率提升3至5倍</span><span class="tagchip">研究</span></div><p>Cartesia 的 <span class="term">H-Net v2</span> 从原始字节端到端学习分词，称受控扩展实验中效率提升 <span class="term">3～5 倍</span>。更大规模实验中，它用约十分之一的数据和计算量，匹配了一个训练于 11 万亿 token 的开放模型。它还能学会将变量名单独作为 token，在代码上的扩展表现优于 BPE。</p><a class="more" href="https://x.com/tri_dao/status/2115531348161028374" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Modular开放MAX完整源码</span><span class="tagchip">发布</span></div><p>Modular 开放 <span class="term">MAX</span> 完整源码，涵盖编译器、运行时和硬件后端。开发者可以一次编写代码，在不同加速器上运行，开放范围覆盖整个执行栈。基于 MAX 构建商业产品也无需支付<span class="term">许可费或版税</span>。</p><a class="more" href="https://x.com/cristianoamon/status/2115472898005873133" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：H-Net v2把效率改进放在模型如何从字节学习表示，MAX则把可控性放在编译器、运行时与硬件后端，分别作用于训练和部署环节。前者的3～5倍效率结果不能直接推算为生产推理成本下降，后者免许可费也不等于运行免费；对自建模型栈的团队，训练计算、硬件适配和软件授权需要分开核算。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏢</span>企业落地：工作流接入与节时验证</h2><div class="sec-rule"></div><p class="sec-lead">OpenAI与ServiceNow扩大双向集成，犹他州试点提供了一组使用反馈。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI与ServiceNow扩展双向集成</span><span class="tagchip">落地</span></div><p>OpenAI 与 ServiceNow 扩大合作，围绕企业工作流推进双向集成。OpenAI 的模型与智能体将引入 <span class="term">ServiceNow</span>。反过来，ServiceNow 的工作流也将接入 <span class="term">ChatGPT 和 Codex</span>，合作不只是把模型接入企业平台。</p><a class="more" href="https://openai.com/index/openai-servicenow-partnership-expansion" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">犹他州34名开发者试点Claude Code</span><span class="tagchip">落地</span></div><p>犹他州向10个州政府机构的<span class="term">34名开发者</span>提供Claude Code，开展为期四周的试点。80%的参与者在30分钟内完成可用环境搭建，体现了部署上手的速度。试点结束时，<span class="term">71%</span>的参与者报告累计节省超过20小时；这一节时指标来自参与者自报。</p><a class="more" href="https://www.anthropic.com/news/expanding-partnership-gsa" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：OpenAI与ServiceNow把企业接入从“平台调用模型”扩展到“ChatGPT和Codex调用工作流”，犹他州试点则检验工具进入开发岗位后能否产生收益。两者对应落地的两个关口：业务流程能否接通，以及接通后能否节时；34名开发者中71%自报节省超过20小时，适合作为进一步核验的线索，而不是直接折算为组织整体生产率提升。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📊</span>GitHub开发活动规模跃升</h2><div class="sec-rule"></div><p class="sec-lead">月合并拉取请求达到2.2亿次，月提交量达到73.8亿次。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">GitHub月合并拉取请求增至2.2亿次</span><span class="tagchip">研究</span></div><p>GitHub 在 Universe 大会发布 Octoverse 2026 报告：月合并拉取请求量不到一年增至三倍，达到 <span class="term">2.2亿次</span>。月提交量增至原来的三倍以上，达 <span class="term">73.8亿次</span>，增量大多集中在今年下半年。月新增仓库数量也翻倍至3030万个；报告还新增行业维度数据，并单独统计涉及互操作或逆向工程的仓库。</p><a class="more" href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">编码任务成本</div><div class="d">比较编码智能体时，既看评测成绩，也看完成每个任务需要多少token和费用。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">端到端分词</div><div class="d">H-Net v2从原始字节学习如何划分token，把分词本身纳入模型学习过程。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">双向工作流集成</div><div class="d">既让企业平台使用模型与智能体，也让ChatGPT和Codex接入企业平台的工作流。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Gemini 4 Carbon通过Fairwind Program扩大开放的范围与节奏。</li><li>Mistral Large 4三档推理模式下的任务成绩、token消耗与实际部署成本如何对应。</li><li>犹他州试点的自报节时结果能否得到任务耗时等记录的交叉验证。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 3</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=ujmyzWSj8IU" target="_blank" rel="noopener">API credits, now in ChatGPT Pro and Business plans</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=pryCaGv8wuo" target="_blank" rel="noopener">DeepSeek&#x27;s New AI Is An Absolute Monster</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=cRJ7CfaK1Vc" target="_blank" rel="noopener">Why Founders Are Betting Big on Factories, Mines, and Energy</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月29日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "date": "2026-10-29",
+  "edition": "",
+  "headline": "Mistral Large 4开放权重，Copilot Fusion以约半价逼近Opus 5.5组合",
+  "cover_title": "Mistral少用47%词元",
+  "take_approved": true,
+  "source_hash": "2c2143a4fd98",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://mistral.ai/news/mistral-large-4-oss/",
+      "title": "Mistral Large 4开放万亿参数权重",
+      "source": "Blog",
+      "theme": "编码智能体开始算成本账",
+      "why": "开放权重支持自托管，并提供编码任务成绩和词元消耗的具体对照。",
+      "extra_urls": [
+        {
+          "url": "https://mistral.ai/news/mistral-large-4-oss",
+          "source": "Blog"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50289418",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Mistral has released improved weights for its trillion-parameter multimodal model, Large 4, with support for self-hosted deployment. Compared with the public preview released this month, the new version adds three weeks of reinforcement learning. Mistral says it scores 48% on the AA coding agent index, roughly matching GLM-5.3 while using 47% fewer tokens per task on average. The model also offers three reasoning modes so developers can balance performance and cost."
+    },
+    {
+      "id": "s2",
+      "url": "https://x.com/ArtificialAnlys/status/2115477376981508419",
+      "title": "Copilot Fusion上线多模型编排",
+      "source": "X",
+      "theme": "编码智能体开始算成本账",
+      "why": "多模型编排取得接近对照组合的成绩，单任务成本有明确比较。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/kdaigle/status/2115490644143874425",
+          "source": "X"
+        },
+        {
+          "url": "https://latent.space/p/ainews-gemini-4-carbon/",
+          "source": "Latent Space"
+        }
+      ],
+      "summary_en": "GitHub has introduced Fusion in Copilot, orchestrating Anthropic and OpenAI models at runtime. On the AA coding agent index, it scores 2 points below Opus 5.5 paired with Claude Code. Its cost per task is $5.59, versus $11.42 for the comparison setup, delivering a comparable benchmark result at about half the cost."
+    },
+    {
+      "id": "s3",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+      "title": "Gemini 4 Carbon 登顶智能指数",
+      "source": "Blog",
+      "theme": "综合榜首与视觉短板并存",
+      "why": "谷歌新模型登顶综合智能指数，并公布网络防御领域的开放安排。",
+      "extra_urls": [
+        {
+          "url": "https://deepmind.google/blog/gemini-4-carbon-our-next-frontier-model/",
+          "source": "Blog"
+        },
+        {
+          "url": "https://artificialanalysis.ai/articles/gemini-4-carbon-new-number-1",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2115494553780367384",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Google has released Gemini 4 Carbon, which ranks first on the Artificial Analysis Intelligence Index v5 with 59 points. In internal testing, its success rate for secure code generation was more than twice that of Argon, released two weeks earlier. Access begins this week for select cyber defenders, followed by a gradual expansion to more trusted partners through the Fairwind Program."
+    },
+    {
+      "id": "s4",
+      "url": "https://arxiv.org/abs/2610.34855",
+      "title": "DecoyCount用1660张图测视觉计数",
+      "source": "Blog",
+      "theme": "综合榜首与视觉短板并存",
+      "why": "真实图像测试揭示视觉计数短板，并检验提示和思考预算的影响。",
+      "extra_urls": [
+        {
+          "url": "https://elorian.ai/blog/introducing-glimpse",
+          "source": "Blog"
+        },
+        {
+          "url": "https://latent.space/p/elorian/",
+          "source": "Latent Space"
+        },
+        {
+          "url": "https://x.com/ElorianAI/status/2111142036208501070",
+          "source": "X"
+        }
+      ],
+      "summary_en": "The visual counting benchmark DecoyCount contains 1,660 real-world images and seven types of distraction mechanisms. It uses standard questions, questions with hints, and multi-image, multi-hop questions to distinguish perception errors from reasoning errors. All tested frontier models scored below 50% accuracy, with gaps of 11.8–22.1 percentage points between responses with and without hints. Stronger models, larger thinking budgets, and agentic workflows often widened this gap instead; adding scene context did not improve overall performance either."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Mistral 开放新版模型权重。官方称编码评测接近 GLM-5.3，每任务少用 47% 词元。",
+      "number": "47%",
+      "label": "每任务平均词元用量降幅",
+      "id": 1,
+      "tts_text": "“Mistral” 开放新版模型权重。官方称编码评测接近 G L M-5.3，每任务少用 47% 词元。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，Mistral 发布 Large 4 改进版权重，支持自托管部署。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Mistral开放模型权重",
+      "id": 2,
+      "tts_text": "首先，“Mistral” 发布 “Large 4” 改进版权重，支持自托管部署。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Mistral 介绍，Large 4 是万亿参数多模态模型。这次开放的是本月公开预览版的改进版本。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "据 “Mistral” 介绍，“Large 4” 是万亿参数多模态模型。这次开放的是本月公开预览版的改进版本。"
+    },
+    {
+      "kind": "number",
+      "narration": "Mistral 公布，新版在 Artificial Analysis 编码智能体指数中的得分为 48%。这项评测考察模型执行编码任务的表现。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "48%",
+      "label": "编码智能体指数得分",
+      "id": 4,
+      "tts_text": "“Mistral” 公布，新版在 “Artificial Analysis” 编码智能体指数中的得分为 48%。这项评测考察模型执行编码任务的表现。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "相比公开预览版，新版追加了 3 周强化学习。强化学习通过任务反馈来调整模型的行为。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "相比公开预览版，新版追加了 3 周强化学习。强化学习通过任务反馈来调整模型的行为。"
+    },
+    {
+      "kind": "quote",
+      "narration": "在部署选择上，Large 4 同时提供 3 档推理模式，用于权衡性能与成本。词元用量减少，并不等于总成本按相同比例下降。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "模型同时提供三档推理模式，供开发者权衡性能与成本。",
+      "id": 6,
+      "tts_text": "在部署选择上，“Large 4” 同时提供 3 档推理模式，用于权衡性能与成本。词元用量减少，并不等于总成本按相同比例下降。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，GitHub 在 Copilot 中推出 Fusion，通过多模型编排执行任务。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "多模型编排降低任务成本",
+      "id": 7,
+      "tts_text": "接下来，“GitHub” 在 “Copilot” 中推出 “Fusion”，通过多模型编排执行任务。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Artificial Analysis 发布的评测信息，Fusion 在运行时编排 Anthropic 和 OpenAI 的模型，由系统组织不同模型参与任务。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中多个白色光点沿不同路径汇入同一发光节点，无文字",
+      "story": "s2",
+      "id": 8,
+      "tts_text": "据 “Artificial Analysis” 发布的评测信息，“Fusion” 在运行时编排 “Anthropic” 和 “OpenAI” 的模型，由系统组织不同模型参与任务。"
+    },
+    {
+      "kind": "number",
+      "narration": "在同一编码智能体指数中，Fusion 比 Opus 5.5 搭配 Claude Code 的组合低 2 分。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "2",
+      "label": "与对照组合的评测分差",
+      "id": 9,
+      "tts_text": "在同一编码智能体指数中，“Fusion” 比 “Opus 5.5” 搭配 “Claude Code” 的组合低 2 分。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "成本方面，Artificial Analysis 给出的 Fusion 单任务费用为 5.59 美元，衡量的是完成任务所需的费用。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 10,
+      "tts_text": "成本方面，“Artificial Analysis” 给出的 “Fusion” 单任务费用为 5.59 美元，衡量的是完成任务所需的费用。"
+    },
+    {
+      "kind": "number",
+      "narration": "作为对照，Opus 5.5 搭配 Claude Code 的单任务成本为 11.42 美元。此次评测中，Fusion 的费用约为这一组合的一半。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "11.42",
+      "label": "对照组合单任务成本（美元）",
+      "id": 11,
+      "tts_text": "作为对照，“Opus 5.5” 搭配 “Claude Code” 的单任务成本为 11.42 美元。此次评测中，“Fusion” 的费用约为这一组合的一半。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看谷歌，Gemini 4 Carbon 发布，并登顶综合智能指数。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "谷歌新模型登顶智能指数",
+      "id": 12,
+      "tts_text": "再来看谷歌，“Gemini 4 Carbon” 发布，并登顶综合智能指数。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "谷歌公布，Gemini 4 Carbon 在 Artificial Analysis 智能指数 v5 中获得 59 分，位列第一。这是综合智能评测，与前面的编码智能体指数不同。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 13,
+      "tts_text": "谷歌公布，“Gemini 4 Carbon” 在 “Artificial Analysis” 智能指数 v5 中获得 59 分，位列第一。这是综合智能评测，与前面的编码智能体指数不同。"
+    },
+    {
+      "kind": "quote",
+      "narration": "谷歌还表示，在内部测试中，Carbon 的安全代码生成成功率超过 Argon 的 2 倍。Argon 是谷歌在 2 周前发布的模型。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "内部测试中，其安全代码生成成功率超过两周前发布的 Argon 的两倍。",
+      "id": 14,
+      "tts_text": "谷歌还表示，在内部测试中，“Carbon” 的安全代码生成成功率超过 “Argon” 的 2 倍。“Argon” 是谷歌在 2 周前发布的模型。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "开放安排上，Carbon 从本周起先向部分网络防御人员提供，再通过 Fairwind Program 逐步扩大到更多可信伙伴。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 15,
+      "tts_text": "开放安排上，“Carbon” 从本周起先向部分网络防御人员提供，再通过 “Fairwind Program” 逐步扩大到更多可信伙伴。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，视觉计数基准 DecoyCount 发布测试结果，受测前沿模型均未达到一半准确率。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "视觉计数测试暴露短板",
+      "id": 16,
+      "tts_text": "最后，视觉计数基准 “DecoyCount” 发布测试结果，受测前沿模型均未达到一半准确率。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这篇发布在 arXiv 上的论文介绍，DecoyCount 收录 1660 张真实图像，并设计了 7 类干扰机制，检验模型能否准确计数。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 17,
+      "tts_text": "这篇发布在 “arXiv” 上的论文介绍，“DecoyCount” 收录 1660 张真实图像，并设计了 7 类干扰机制，检验模型能否准确计数。"
+    },
+    {
+      "kind": "quote",
+      "narration": "测试采用普通提问、提示引导，以及需要关联多张图像的问题，区分错误出在看清对象，还是后续推理。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上多层半透明图形交错遮挡，白色光束依次穿过并连接，无文字",
+      "story": "s4",
+      "quote": "并用普通提问、提示引导和多图多跳问题区分感知与推理错误。",
+      "id": 18,
+      "tts_text": "测试采用普通提问、提示引导，以及需要关联多张图像的问题，区分错误出在看清对象，还是后续推理。"
+    },
+    {
+      "kind": "number",
+      "narration": "有提示和没有提示时，模型准确率的差距达到 11.8 至 22.1 个百分点，提示条件明显影响了测试结果。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "11.8—22.1",
+      "label": "有无提示的准确率差（百分点）",
+      "id": 19,
+      "tts_text": "有提示和没有提示时，模型准确率的差距达到 11.8 至 22.1 个百分点，提示条件明显影响了测试结果。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "论文还发现，更强的模型、更多思考预算，以及智能体流程，往往反而扩大这一差距。加入场景背景，也没有改善整体表现。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 20,
+      "tts_text": "论文还发现，更强的模型、更多思考预算，以及智能体流程，往往反而扩大这一差距。加入场景背景，也没有改善整体表现。"
+    },
+    {
+      "kind": "outro",
+      "narration": "后续关注 Gemini 4 Carbon 通过 Fairwind Program 扩大开放的范围与节奏。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 21,
+      "tts_text": "后续关注 “Gemini 4 Carbon” 通过 “Fairwind Program” 扩大开放的范围与节奏。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 744,
+  "warnings": [
+    "第 3 镜疑似复述（没有新事实，删掉这句即可）：「这次开放的是本月公开预览版的改进版本。」",
+    "第 4 镜疑似复述（没有新事实，删掉这句即可）：「这项评测考察模型执行编码任务的表现。」",
+    "第 13 镜疑似复述（没有新事实，删掉这句即可）：「这是综合智能评测，与前面的编码智能体指数不同。」"
+  ],
+  "generated_at": "2026-10-29T16:05:52+00:00"
+}
