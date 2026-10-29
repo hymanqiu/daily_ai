@@ -431,6 +431,32 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/send_phone_pack.py "data/video_${{ needs.video.outputs.date }}.json"
 
+      # B站竖屏（2026-10-29 起）：前 BILIBILI_SHORTS_MAX 件（默认 2）用 NeuronX 竖屏投 B站，按北京时间 BILIBILI_SHORTS_TIMES（默认 08:00,12:30）定时公开，一条一个时间点。
+      # 和横屏共用 cookie / AI 创作声明 / 分区；没配 cookie 跳过、不装 biliup。投过的件记在 video.bilibili_shorts，重跑只补没投的。
+      - name: 投 B站竖屏（前 2 件，北京时间 8:00 / 12:30 定时；没配 cookie 跳过）
+        id: bili_shorts
+        continue-on-error: true
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          BILIBILI_TID: ${{ vars.BILIBILI_TID }}
+          BILIBILI_TID_V2: ${{ vars.BILIBILI_TID_V2 }}
+          BILIBILI_SUBMIT: ${{ vars.BILIBILI_SUBMIT }}
+          BILIBILI_COPYRIGHT: ${{ vars.BILIBILI_COPYRIGHT }}
+          BILIBILI_EXTRA_FIELDS: ${{ vars.BILIBILI_EXTRA_FIELDS }}
+          BILIBILI_REUPLOAD: ${{ vars.BILIBILI_REUPLOAD }}
+          BILIBILI_SHORTS_MAX: ${{ vars.BILIBILI_SHORTS_MAX }}
+          BILIBILI_SHORTS_TIMES: ${{ vars.BILIBILI_SHORTS_TIMES }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 投完提醒作者（notify_author.py）
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          if [ -n "$BILIBILI_COOKIES" ]; then pip install --quiet --no-deps biliup==1.2.9; fi
+          python scripts/publish_bilibili_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
+
       - name: 把 Shorts 记录提交回仓库
         if: always()
         env:
@@ -451,6 +477,12 @@ jobs:
         if: steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
         run: |
           echo "::error::竖屏 / 文案没发到 Telegram，见「竖屏 + 文案发到手机」那步的日志（出竖屏失败、Telegram 报错、视频超 50 MB 以外的问题）；已发的件记在 video.phone_pack，重跑新闻视频只补剩下的。"
+          exit 1
+
+      - name: B站竖屏没投成 → 让运行失败（触发告警邮件）
+        if: steps.bili_shorts.outputs.bili_shorts_ok != '1' && steps.bili_shorts.outputs.bili_shorts_ok != 'skipped'
+        run: |
+          echo "::error::B站竖屏没投成，见「投 B站竖屏」那步的日志（cookie 失效 / 603 风控 / 出竖屏失败）；已投的件记在 video.bilibili_shorts，重跑新闻视频只补剩下的。不影响横屏、YouTube 和日报。"
           exit 1
 
       - name: Shorts 没传上 → 让运行失败（触发告警邮件）
