@@ -61,12 +61,18 @@ class FakeSG:
 
 print("1. 设置：默认值、校验")
 cfg = PB.settings({})
-check("默认：分区 231、不设新版分区、3 小时后公开、web 接口", cfg == {"tid": 231, "tid_v2": None, "delay_h": 3, "submit": "web", "extra_fields": ""}, cfg)
+check("默认：分区 231、不设新版分区、3 小时后公开、web 接口", cfg == {"tid": 231, "tid_v2": None, "delay_h": 3, "submit": "web", "extra_fields": "", "copyright": 1, "declared": False}, cfg)
 check("仓库变量能改", PB.settings({"BILIBILI_TID": "201", "BILIBILI_TID_V2": "2097", "BILIBILI_SUBMIT": "APP",
                                     "BILIBILI_DELAY_HOURS": "0", "BILIBILI_EXTRA_FIELDS": '{"x": 1}'})
-      == {"tid": 201, "tid_v2": 2097, "delay_h": 0, "submit": "app", "extra_fields": '{"x": 1}'})
+      == {"tid": 201, "tid_v2": 2097, "delay_h": 0, "submit": "app", "extra_fields": '{"x": 1}', "copyright": 1, "declared": False})
+check("AI 创作声明（作者抓包）：版权 3 + creation_statement", PB.settings({"BILIBILI_COPYRIGHT": "3", "BILIBILI_EXTRA_FIELDS": '{"creation_statement": {"id": 1}}'})
+      ["declared"] is True)
 for env, why in (({"BILIBILI_SUBMIT": "foo"}, "只能是"), ({"BILIBILI_TID": "abc"}, "数字"), ({"BILIBILI_EXTRA_FIELDS": "[1]"}, "JSON 对象"),
-                 ({"BILIBILI_DELAY_HOURS": "-1"}, "负数")):
+                 ({"BILIBILI_DELAY_HOURS": "-1"}, "负数"), ({"BILIBILI_COPYRIGHT": "4"}, "只能是"),
+                 ({"BILIBILI_EXTRA_FIELDS": '{"copyright": 3}'}, "BILIBILI_COPYRIGHT"),
+                 ({"BILIBILI_EXTRA_FIELDS": '{"tid": 1, "title": "x"}'}, "别写"),
+                 ({"BILIBILI_COPYRIGHT": "3"}, "两个一起设"),
+                 ({"BILIBILI_EXTRA_FIELDS": '{"creation_statement": {"id": 1}}'}, "两个一起设")):
     try:
         PB.settings(env); check(f"{env} → ValueError", False)
     except ValueError as e:
@@ -93,7 +99,7 @@ r = PB.run(VJ, sg=sg, now=N)
 check("投上了 → 1", r == "1" and "bili_ok=1" in gh_out(), r)
 paths, cookie, title, kw = sg.calls[0]
 check("传的是成片、标题和分发包同一份", paths == [MP4] and title.startswith("今天的标题｜"), (paths, title))
-check("分区 / 自制 / 定时 / 接口 / 封面", kw["tid"] == 231 and kw["copyright"] == 1 and kw["dtime"] == N + 3 * 3600
+check("分区 / 自制（默认版权 1）/ 定时 / 接口 / 封面", kw["tid"] == 231 and kw["copyright"] == 1 and kw["dtime"] == N + 3 * 3600
       and kw["submit"] == "web" and kw["cover"].endswith("intro.png") and kw["tid_v2"] is None, kw)
 check("标签逗号分隔、简介带合成声音声明", "," in kw["tag"] and " " not in kw["tag"] and "合成声音" in kw["desc"], kw["tag"])
 check("cookie 临时文件：内容就是 secret、权限 0600", sg.cookie_seen[1] == '{"cookie_info": "secret"}' and sg.cookie_seen[2] == 0o600, sg.cookie_seen)
@@ -102,7 +108,8 @@ check("投稿时工作目录在临时目录（upload.log 不落进仓库）、�
       os.path.dirname(sg.cookie_seen[0]) == sg.cwd_seen and os.getcwd() == _ROOT, (sg.cwd_seen, os.getcwd()))
 rec = json.load(open(VJ))["video"].get("bilibili") or {}
 check("记录写回分镜表 video.bilibili", rec.get("submitted_at") and rec.get("publish_at") and rec.get("submit") == "web", rec)
-check("投完提醒作者去勾 AI 声明，带公开时间", sent and "AI 声明" in sent[0][0] and "北京时间" in sent[0][0], sent)
+check("没带 AI 声明：提醒里说清楚、给公开时间和怎么设", sent and "没带 AI 声明" in sent[0][0] and "北京时间" in sent[0][0]
+      and "BILIBILI_COPYRIGHT" in sent[0][1], sent)
 
 def boom(*a, **k): raise RuntimeError("Telegram 挂了")
 _send = notify_author.send; notify_author.send = boom
@@ -112,6 +119,13 @@ check("提醒发不出去：投稿仍算成功（bili_ok=1）、记录照写", r
       and (json.load(open(VJ))["video"].get("bilibili") or {}).get("submitted_at"), r)
 notify_author.send = _send
 
+os.environ["BILIBILI_COPYRIGHT"], os.environ["BILIBILI_EXTRA_FIELDS"] = "3", '{"creation_statement": {"id": 1}}'
+reset_sl(); sg_ai = FakeSG(); sent.clear(); PB.run(VJ, sg=sg_ai, now=N)
+kw_ai = sg_ai.calls[0][3]
+check("设了 AI 声明：提醒里写「带 AI 声明」", "带 AI 声明" in sent[-1][0] and "没带" not in sent[-1][0], sent[-1][0])
+check("设了 AI 声明：版权 3 走专门参数、creation_statement 走附加字段", kw_ai["copyright"] == 3
+      and json.loads(kw_ai["extra_fields"]) == {"creation_statement": {"id": 1}}, kw_ai)
+del os.environ["BILIBILI_COPYRIGHT"], os.environ["BILIBILI_EXTRA_FIELDS"]
 print("5. 投过不重投；BILIBILI_REUPLOAD=1 再投")
 sg2 = FakeSG()
 check("已有记录 → 跳过、算 1", PB.run(VJ, sg=sg2, now=N) == "1" and not sg2.calls and "bili_ok=1" in gh_out())

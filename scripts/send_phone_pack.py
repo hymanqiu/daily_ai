@@ -155,7 +155,7 @@ def header_message(sl, n, bili):
     lines = [f"📱 <b>{_e(date)} 手机发布包</b>：竖屏 {n} 条，每条下面是抖音 / 小红书 / 视频号的文案（标题点一下就复制）。",
              "发布时都要勾 AI 生成声明（配音是合成声音）；保存原片再传，别用别的平台下载的带水印版本。"]
     if bili:
-        lines.append("B站已自动投了整期横屏，公开前记得去创作中心勾 AI 声明。")
+        lines.append("B站已自动投了整期横屏（有没有带 AI 声明看那条 B站提醒）。")
     return "\n".join(lines)
 
 
