@@ -6,7 +6,8 @@
 B站没有个人能直接用的发布接口，这里用 biliup 的 Python 绑定 stream_gears（`pip install --no-deps biliup==1.2.9`，
 只要它的原生扩展，不要整套录播程序），用扫码登录存下的 cookie 投稿：
   - 标题 / 简介 / 标签：和分发包 B站.txt 同一份（build_distribute.bilibili_post：YouTube 那套，按 B站上限截好）；
-  - 封面：YouTube 那步缩好的 thumbnail_1280x720.jpg，没有就用片头卡 intro.png；
+  - 封面：片头卡 intro.png（没有就用 YouTube 缩好的 jpg）做成「4:3 安全」的 16:9 封面（bili_cover：卡片缩到中间 4:3 那块、
+    四周铺模糊底），B站居中裁 4:3 时标题不会被切掉；
   - 分区 BILIBILI_TID（默认 231 = 科技 · 计算机技术，老分区号；新版分区号 BILIBILI_TID_V2 可选），自制（copyright=1）；
   - **AI 创作声明要在投稿时带上**（2026-10-29 实测：投稿后网页上「创作声明」是灰的、改不了）。作者在网页投稿时选了声明、
     抓到的请求是 "copyright": 3 + "creation_statement": {"id": 1}：仓库变量 BILIBILI_COPYRIGHT=3、
@@ -15,7 +16,8 @@ B站没有个人能直接用的发布接口，这里用 biliup 的 Python 绑定
     设 0 = 审核通过就公开。
   - 投稿接口 BILIBILI_SUBMIT：web（默认，biliup 的默认）/ app / bcutandroid。2026 年有人报 web 接口常回 603
     （「系统检测到异常行为」，账号级风控）：遇到就换 app 或 bcutandroid，或改到本机跑。
-  - 成功后把 {submitted_at, publish_at, title, submit} 写回分镜表 video.bilibili（stream_gears 不返回 bvid）；
+  - 成功后把 {submitted_at, publish_at, title, submit, bvid, url} 写回分镜表 video.bilibili（stream_gears 不返回 bvid，
+    upload_capture 从它打的日志里认出来；auto_stats.py 每天按 bvid 抓播放 / 点赞）；
     已有这条记录就不再投（重跑新闻视频时常见），确实要再投一次设 BILIBILI_REUPLOAD=1。
 
 诚实边界：退出码恒为 0，绝不阻断发布；结局写进 GITHUB_OUTPUT 的 bili_ok：
@@ -36,9 +38,11 @@ news-video.yml 看到成片已出但 bili_ok=0 会把运行标红并发告警。
 """
 
 import os
+import re
 import sys
 import json
 import time
+import subprocess
 import argparse
 import datetime
 import tempfile
@@ -126,10 +130,70 @@ def publish_time(delay_h, now=None):
 
 def cover_for(mp4):
     d = os.path.dirname(mp4)
-    for name in (YT.THUMB_NAME, "intro.png"):
+    for name in ("intro.png", YT.THUMB_NAME):          # 片头卡原图分辨率更高，B站封面先用它（4:3 版要再缩一次）
         p = os.path.join(d, name)
         if os.path.isfile(p):
             return p
+    return ""
+
+
+BILI_COVER = "bilibili_cover.jpg"
+
+
+def bili_cover(src, dst, runner=subprocess.run):
+    """「4:3 安全」的 16:9 封面：片头卡缩到画面高度的 3/4、放在正中间（宽度正好是中间 4:3 那块），四周铺同一张图的模糊压暗版。
+    B站另要一张 4:3 封面（网页投稿请求里的 cover43），不给就从 16:9 封面居中裁；原片头卡字靠左排，一裁就切掉标题开头
+    （2026-10-28 实测：「5000万行证明代码」只剩「00万行证明代码」）。这样居中裁出来的 4:3 正好是整张卡。
+    成功返回 dst，ffmpeg 不在 / 失败返回 src（照旧用原图）。"""
+    vf = ("[0:v]split=2[a][b];[a]boxblur=24:2,eq=brightness=-0.22[bg];"
+          "[b]scale=trunc(ih*4/3/2)*2:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2")
+    try:
+        r = runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-filter_complex", vf,
+                    "-frames:v", "1", "-q:v", "3", dst], capture_output=True, timeout=120)
+        if r.returncode == 0 and os.path.isfile(dst) and os.path.getsize(dst) > 0:
+            return dst
+        print(f"警告：B站封面没做成（{(r.stderr or b'').decode('utf-8', 'replace')[-200:]}），用原图。", file=sys.stderr)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"警告：B站封面没做成（{e}），用原图。", file=sys.stderr)
+    return src
+
+
+_BVID_RE = (re.compile(r'"bvid":\s*String\("(BV[0-9A-Za-z]{10})"\)'), re.compile(r"\b(BV[0-9A-Za-z]{10})\b"))
+
+
+def upload_capture(sg, *args, **kwargs):
+    """调 sg.upload，顺便把 B站返回的 bvid 抓出来（stream_gears 不返回它，只在日志里打「ResponseData … "bvid": String("BV…")」）。
+    日志是 Rust 直接写进 1 / 2 号文件描述符的，Python 层接不到：上传期间把两个描述符临时指到一个文件，结束后原样打回日志。
+    返回 bvid，没认出来返回 ""；上传抛的异常照样抛出（日志也照样打回）。"""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    with tempfile.TemporaryFile() as cap:
+        saved = (os.dup(1), os.dup(2))
+        os.dup2(cap.fileno(), 1)
+        os.dup2(cap.fileno(), 2)
+        err = None
+        try:
+            sg.upload(*args, **kwargs)
+        except Exception as e:  # noqa: BLE001  先把描述符还原、日志打回，再抛
+            err = e
+        finally:
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.dup2(saved[0], 1)
+            os.dup2(saved[1], 2)
+            os.close(saved[0])
+            os.close(saved[1])
+        cap.seek(0)
+        out = cap.read().decode("utf-8", "replace")
+    if out:
+        sys.stdout.write(out if out.endswith("\n") else out + "\n")
+        sys.stdout.flush()
+    if err is not None:
+        raise err
+    for rx in _BVID_RE:
+        m = rx.search(out)
+        if m:
+            return m.group(1)
     return ""
 
 
@@ -249,6 +313,8 @@ def run(path, dry_run=False, sg=None, now=None):
                 _gh_output(bili_ok="skipped")
                 return "skipped"
         mp4, cover, cwd = os.path.abspath(mp4), (os.path.abspath(cover) if cover else ""), os.getcwd()
+        if cover:
+            cover = bili_cover(cover, os.path.join(tmp, BILI_COVER))
         os.chdir(tmp)                      # stream_gears 在当前目录写 upload.log（请求日志可能带 token）：写进临时目录，用完一起删
         try:
             try:
@@ -257,9 +323,9 @@ def run(path, dry_run=False, sg=None, now=None):
                 _fail("B站登录失败（cookie 失效？）", e)
                 return "0"
             try:
-                sg.upload([mp4], cookie, post["title"], tid=cfg["tid"], tid_v2=cfg["tid_v2"], tag=",".join(post["tags"]),
-                          copyright=cfg["copyright"], desc=post["description"], cover=cover, dtime=dtime,
-                          extra_fields=cfg["extra_fields"], submit=cfg["submit"])
+                bvid = upload_capture(sg, [mp4], cookie, post["title"], tid=cfg["tid"], tid_v2=cfg["tid_v2"],
+                                      tag=",".join(post["tags"]), copyright=cfg["copyright"], desc=post["description"],
+                                      cover=cover, dtime=dtime, extra_fields=cfg["extra_fields"], submit=cfg["submit"])
             except Exception as e:  # noqa: BLE001
                 _fail("B站投稿失败", e)
                 return "0"
@@ -268,9 +334,10 @@ def run(path, dry_run=False, sg=None, now=None):
     rec = {"submitted_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "publish_at": (datetime.datetime.fromtimestamp(dtime, datetime.timezone.utc).isoformat(timespec="seconds")
                           if dtime else ""),
-           "title": post["title"], "submit": cfg["submit"]}
+           "title": post["title"], "submit": cfg["submit"], "bvid": bvid,
+           "url": f"https://www.bilibili.com/video/{bvid}" if bvid else ""}
     _write_back(video_path, video, rec)
-    print(f"✅ 已投 B站（{'定时 ' + rec['publish_at'] if dtime else '审核后公开'}）：稿件管理 {MANAGE_URL}")
+    print(f"✅ 已投 B站 {bvid or '（日志里没认出 bvid）'}（{'定时 ' + rec['publish_at'] if dtime else '审核后公开'}）：稿件管理 {MANAGE_URL}")
     _gh_output(bili_ok="1")                # 先记成功：提醒发不出去也不能把已经投上的这次标成失败
     try:
         _notify(post["title"], dtime, video.get("date", ""), declared=cfg["declared"])

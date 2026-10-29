@@ -53,6 +53,8 @@ class FakeSG:
     def upload(self, paths, cookie, title, **kw):
         self.calls.append((paths, title, kw))
         if self.fail_on and self.fail_on in paths[0]: raise RuntimeError("code: 603 系统检测到异常行为")
+        n = len(self.calls)
+        os.write(1, f'"bvid": String("BV1SHORT000{n}")\n'.encode())
 naps, built = [], []
 def fake_build(sl, shots_dir, out_dir, stories=(), brand=""):
     built.append((list(stories), brand))
@@ -107,6 +109,7 @@ check("和横屏一样带 AI 声明（版权 3 + creation_statement）", kw1["co
 check("竖屏封面交给 B站自动截帧；标签里有标题里的公司名", kw1["cover"] == "" and "OpenAI" in kw1["tag"] and " " not in kw1["tag"], kw1["tag"])
 check("连投之间停 30 秒（只停一次）", naps == [30], naps)
 rec = json.load(open(VJ))["video"]["bilibili_shorts"]
+check("每件记下 bvid（从日志里认出来）", rec["s1"]["bvid"] == "BV1SHORT0001" and rec["s2"]["bvid"] == "BV1SHORT0002", rec)
 check("每件记下（提交时间 / 公开时间 / 标题）", set(rec) == {"s1", "s2"} and rec["s1"]["publish_at"] and rec["s1"]["title"].startswith("第1件事"), rec)
 check("提醒：几条、带 AI 声明、各自公开时间", sent and "已投 2 条（带 AI 声明）" in sent[-1][0] and "08:00" in sent[-1][1], sent[-1:])
 

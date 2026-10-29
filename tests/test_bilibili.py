@@ -56,6 +56,9 @@ class FakeSG:
         return True
     def upload(self, paths, cookie, title, **kw):
         self.calls.append((paths, cookie, title, kw))
+        # 和真 stream_gears 一样：Rust 直接往 1 号描述符写日志，bvid 只在这里出现
+        os.write(1, b'INFO biliup::uploader::bilibili: ResponseData { code: 0, data: Some(Object {"aid": Number(1175), '
+                    b'"bvid": String("BV1yusf6BE8N")}), message: "OK" }\n')
         if self.upload_err: raise RuntimeError(self.upload_err)
 
 
@@ -108,6 +111,7 @@ check("投稿时工作目录在临时目录（upload.log 不落进仓库）、�
       os.path.dirname(sg.cookie_seen[0]) == sg.cwd_seen and os.getcwd() == _ROOT, (sg.cwd_seen, os.getcwd()))
 rec = json.load(open(VJ))["video"].get("bilibili") or {}
 check("记录写回分镜表 video.bilibili", rec.get("submitted_at") and rec.get("publish_at") and rec.get("submit") == "web", rec)
+check("从 stream_gears 的日志里认出 bvid、记下链接", rec.get("bvid") == "BV1yusf6BE8N" and rec.get("url") == "https://www.bilibili.com/video/BV1yusf6BE8N", rec)
 check("没带 AI 声明：提醒里说清楚、给公开时间和怎么设", sent and "没带 AI 声明" in sent[0][0] and "北京时间" in sent[0][0]
       and "BILIBILI_COPYRIGHT" in sent[0][1], sent)
 
@@ -156,12 +160,37 @@ r, err, out = run_err(FakeSG())
 check("设置不合法 → 0、提示哪里不对", r == "0" and "BILIBILI_SUBMIT" in err, err)
 del os.environ["BILIBILI_SUBMIT"]
 
+print("6b. upload_capture：抓 bvid、日志照样打回、出错也还原描述符")
+import subprocess as _sp
+code = r"""
+import os, sys
+sys.path.insert(0, 'scripts')
+import publish_bilibili as PB
+class G:
+    def upload(self, *a, **k):
+        os.write(1, b'"bvid": String("BV1AAAAAAAAA")\n'); os.write(2, b'stderr line\n')
+        if k.get('boom'): raise RuntimeError('boom')
+print('bvid=' + PB.upload_capture(G(), 'x'))
+try:
+    PB.upload_capture(G(), 'x', boom=True)
+except RuntimeError as e:
+    print('raised=' + str(e))
+print('still-works')
+"""
+r_ = _sp.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=_ROOT)
+check("认出 bvid；日志（含 stderr 那行）原样打回 stdout", "bvid=BV1AAAAAAAAA" in r_.stdout and r_.stdout.count("stderr line") == 2, r_.stdout + r_.stderr)
+check("上传抛错：照样抛出、之后 print 还能正常输出（描述符已还原）", "raised=boom" in r_.stdout and r_.stdout.rstrip().endswith("still-works"), r_.stdout)
+check("日志里没有 bvid → 返回空", PB.upload_capture(type("N", (), {"upload": lambda self, *a, **k: None})(), "x") == "")
+
 print("7. dry-run / 封面优先缩好的 jpg / 扫码链接")
 sg3 = FakeSG(); reset_sl()
 check("dry-run 不投、不写记录", PB.run(VJ, dry_run=True, sg=sg3) == "dry-run" and not sg3.calls
       and not (json.load(open(VJ)).get("video") or {}).get("bilibili"))
 open(os.path.join(VDIR, PB.YT.THUMB_NAME), "wb").write(b"jpg")
-check("有 YouTube 缩好的 1280×720 jpg 就用它", PB.cover_for(MP4).endswith(PB.YT.THUMB_NAME))
+check("封面优先用片头卡原图（分辨率高）", PB.cover_for(MP4).endswith("intro.png"))
+os.remove(os.path.join(VDIR, "intro.png"))
+check("没有片头卡才用 YouTube 缩好的 jpg", PB.cover_for(MP4).endswith(PB.YT.THUMB_NAME))
+open(os.path.join(VDIR, "intro.png"), "wb").write(b"png")
 check("扫码链接：嵌套里找 url", PB._qr_url('{"code":0,"data":{"url":"https://passport.bilibili.com/x?a=1","auth_code":"z"}}')
       == "https://passport.bilibili.com/x?a=1")
 check("扫码链接：认不出 → None", PB._qr_url("not json") is None and PB._qr_url('{"a": "b"}') is None)
