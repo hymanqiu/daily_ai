@@ -418,6 +418,18 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
 
+      # 手机发布包（2026-10-29 起）：每件事一条小红书人设的竖屏（顶部 AI晨读，和 Shorts 的 NeuronX 分开）+ 抖音 / 小红书 / 视频号文案
+      # 推到作者的 Telegram，手机上直接发。和 Shorts 共用干净横屏缓存，每条只合成几十秒。发过的件记进 video.phone_pack，重跑只补没发的。
+      - name: 竖屏 + 文案发到手机（Telegram；没配跳过）
+        id: phone
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PHONE_PACK_RESEND: ${{ vars.PHONE_PACK_RESEND }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/send_phone_pack.py "data/video_${{ needs.video.outputs.date }}.json"
+
       - name: 把 Shorts 记录提交回仓库
         if: always()
         env:
@@ -433,6 +445,12 @@ jobs:
             echo "推送冲突，重试…"; sleep 3
           done
           echo "推送失败。" >&2; exit 1
+
+      - name: 手机发布包没发成 → 让运行失败（触发告警邮件）
+        if: steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
+        run: |
+          echo "::error::竖屏 / 文案没发到 Telegram，见「竖屏 + 文案发到手机」那步的日志（出竖屏失败、Telegram 报错、视频超 50 MB 以外的问题）；已发的件记在 video.phone_pack，重跑新闻视频只补剩下的。"
+          exit 1
 
       - name: Shorts 没传上 → 让运行失败（触发告警邮件）
         if: steps.shorts.outputs.shorts_ok != '1' && steps.shorts.outputs.shorts_ok != 'skipped'

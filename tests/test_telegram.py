@@ -71,8 +71,12 @@ src = lambda p: io.open(p, encoding="utf-8").read()  # noqa: E731
 check("不在日志里打出 token（报错只打原因）", "TELEGRAM_BOT_TOKEN" not in re.sub(r'os\.environ(\.get)?\[?\(?"TELEGRAM_BOT_TOKEN"', "", src("scripts/notify_author.py")).split("def _post")[1].split("def split_message")[0])
 for wf in ("daily-ai", "review", "news-video", "weekly", "metrics"):
     w = src(f".github/workflows/{wf}.yml")
-    check(f"{wf}.yml：发提醒的步骤都带 TELEGRAM_BOT_TOKEN / CHAT_ID", w.count("RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}") == w.count("TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}")
-          == w.count("TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}") > 0)
+    # 按步骤看：带邮件密钥（会发提醒）的步骤都要带 Telegram；只用 Telegram 的步骤（手机发布包）不要求邮件
+    steps = re.split(r"\n      - (?:name|uses):", w)
+    mail = [st for st in steps if "RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}" in st]
+    check(f"{wf}.yml：发提醒的步骤都带 TELEGRAM_BOT_TOKEN / CHAT_ID", mail and all(
+        "TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}" in st and "TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}" in st
+        for st in mail), [st[:60] for st in mail if "TELEGRAM_BOT_TOKEN" not in st])
 
 # ── 3. 每日汇总 ───────────────────────────────────────────────
 print("3. 每日汇总")
