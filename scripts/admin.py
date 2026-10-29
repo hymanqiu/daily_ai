@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desk_auth  # noqa: E402
 import desk_issues  # noqa: E402
 import desk_metrics  # noqa: E402
+import platform_stats  # noqa: E402
 import desk_theme  # noqa: E402
 import desk_podcast  # noqa: E402
 import desk_translate  # noqa: E402
@@ -737,6 +738,12 @@ class Handler(BaseHTTPRequestHandler):
                 ids = desk_issues.render_board(date, digest)
                 print(f"   🖼  {datetime.now():%H:%M:%S} {date}：分镜画面 {len(ids)} 张")
                 self._send_json(200, {"ok": True, "board": desk_issues.video_board(date, digest)})
+            elif path == "/api/metrics/platform":         # 各平台发布数据：存一天（推到 main）
+                payload = self._read_json_body()
+                with _WRITE_LOCK:
+                    res = platform_stats.save(payload.get("date"), payload.get("rows"), base=payload.get("base"))
+                print(f"   📊 {datetime.now():%H:%M:%S} {payload.get('date')}：各平台发布数据 {res.get('message', '')}")
+                self._send_json(200, dict(res, ok=True))
             elif path == "/api/video/distribute":
                 self._send_json(200, self._distribute(self._read_json_body()))     # 不占写锁：只写 output/distribute/
             elif path == "/api/video/reveal":
