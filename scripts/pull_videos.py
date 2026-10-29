@@ -12,6 +12,8 @@ news-video.yml 每次都把成片 mp4 + 字幕留成 Actions 产物 news-video-<
   4. 素材包 news-pack-<日期>（截图 + 配音 + 原文划亮片段，约 80 MB）也一起拉：线上分镜表有时间轴、本机没有或是这期
      重跑之前的旧包（desk_issues.pack_fresh）→ desk_issues.download_pack。竖屏 build_vertical_video.py 要重渲横屏，离不开素材包，
      产物 1 天就过期，过期前没拉下来那一期要用「素材包」模式重跑 news-video.yml 才能出竖屏。
+  5. 拉完顺手更新这几期的分发包 output/distribute/<日期>/（build_distribute.py：横屏 / 竖屏硬链接 + 各平台文案；
+     本机有成片或竖屏的期次才做，没变化不改文件）。
 每期最多试 MAX_TRIES 次，mp4 和素材包分开记（.desk/video_pull.json 的 "video" / "pack"）：10-19 之前的期次产物里没有 mp4、
 产物过期了，都别每小时白拉一遍。
 不想拉素材包（占地方）：加 --no-pack，或环境变量 / .env 里设 DAILYAI_PULL_PACK=0。
@@ -171,6 +173,33 @@ def pull_packs(dates, force=False, log=print, video_state=None, download_pack=No
     return out
 
 
+def refresh_distribute(dates, log=print, build=None, has_media=None):
+    """本机有横屏成片或竖屏的期次 → 更新分发包。返回 {日期: "ok" / "same" / "skip" / "failed: …"}；出错不影响拉片。"""
+    if build is None:
+        try:
+            import build_distribute as BD
+        except Exception as e:  # noqa: BLE001  分发包模块本身坏了也不能拖垮拉片
+            log(f"✗ 分发包模块载入失败：{e}")
+            return {d: f"failed: {e}" for d in dates}
+        build = BD.build_online
+    has_media = has_media or (lambda d: os.path.isfile(os.path.join(DI.video_dir(d), f"{d}.mp4"))
+                              or os.path.isdir(DI.vertical_dir(d)))
+    out = {}
+    for d in dates:
+        if not has_media(d):
+            out[d] = "skip"
+            continue
+        try:
+            res = build(d)
+            out[d] = "ok" if res["changed"] else "same"
+            if res["changed"]:
+                log(f"✓ {d} 分发包已更新：{res['path']}")
+        except Exception as e:  # noqa: BLE001  分发包只是顺手做，挂了不影响拉片
+            out[d] = f"failed: {e}"
+            log(f"✗ {d} 分发包没做成：{e}")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="把最近几期的日播成片 mp4 和素材包拉到本机")
     ap.add_argument("--days", type=int, default=3, help="往前看几天（默认 3，和产物保留天数一致）")
@@ -190,6 +219,8 @@ def main():
         pres = pull_packs(dates, force=bool(args.date), state=state["pack"])
         line += "  | 素材包 " + "  ".join(f"{d}:{r}" for d, r in pres.items())
     save_state(state)
+    dres = refresh_distribute(dates)
+    line += "  | 分发包 " + "  ".join(f"{d}:{r}" for d, r in dres.items())
     print(f"[{stamp}] " + line)
     return 0
 
