@@ -37,7 +37,7 @@ def platform_keys():
 
 
 def _number(name, v):
-    """空 → None；整数（容忍「1,234」「1.2万」「3k」）→ int；负数 / 乱写 → DeskError。"""
+    """空 → None；整数（容忍「1,234」「1.2万」「3k」）→ int；负数 / 乱写 → DeskError。涨粉可以是负数（那天掉粉）。"""
     if v is None or (isinstance(v, str) and not v.strip()):
         return None
     if isinstance(v, bool):
@@ -55,7 +55,8 @@ def _number(name, v):
             n = float(s) * mult
         except ValueError:
             raise DeskError(f"{FIELD_NAMES[name]}「{v}」不是数字") from None
-    if n != n or n < 0 or n > MAX_NUMBER:            # NaN / 负数 / 大得离谱
+    low = -MAX_NUMBER if name == "followers" else 0
+    if n != n or n < low or n > MAX_NUMBER:          # NaN / 负数（涨粉除外）/ 大得离谱
         raise DeskError(f"{FIELD_NAMES[name]}「{v}」不对")
     return int(round(n))
 

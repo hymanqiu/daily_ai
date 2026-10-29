@@ -120,6 +120,40 @@ os.remove(os.path.join(_TMP, f"digest_{D}.json"))
 text, bad = DR.report(D, data_dir=_TMP, event={"path": ".github/workflows/daily-ai.yml", "conclusion": "failure", "url": "https://gh/run/1"})
 check("出刊失败：❌ 出刊没生成 + 运行链接", bad and "❌ 出刊：没生成" in text and "gh/run/1" in text, text)
 
+print("3b. 每日汇总：B站横屏 / B站竖屏 / 手机发布包")
+put(f"digest_{D}.json", digest)
+put("podcast_episodes.json", {"episodes": [{"date": D, "duration_sec": 156.6}]})
+STO = [{"id": f"s{i}"} for i in range(1, 5)]
+full = {"file": "x.mp4", "duration_sec": 158, "youtube": {"url": "https://youtu.be/abc"}, "shorts": {f"s{i}": {} for i in range(1, 5)},
+        "bilibili": {"submitted_at": "x", "publish_at": "", "bvid": "BV1abc"},
+        "bilibili_shorts": {"s1": {"publish_at": "2026-10-27T00:00:00+00:00"}, "s2": {"publish_at": "2026-10-27T04:30:00+00:00"}},
+        "phone_pack": {"sent": ["s1", "s2", "s3", "s4"]}}
+put(f"video_{D}.json", {"stories": STO, "qc": {}, "video": full})
+env(BILIBILI_ENABLED="true")
+text, bad = DR.report(D, data_dir=_TMP, event=ev)
+plain = re.sub(r"<[^>]+>", "", text)
+for line in ("✅ B站横屏：BV1abc · 审核过就公开", "✅ B站竖屏：2/2 · 08:00 / 12:30 公开（北京）", "✅ 手机发布包：4/4 已发到 Telegram"):
+    check(f"都成了：{line}", line in plain, plain)
+check("都成了：没有 ❌", not bad, plain)
+part = dict(full, bilibili={}, bilibili_shorts={"s1": {"publish_at": "2026-10-27T00:00:00+00:00"}}, phone_pack={"sent": ["s1"]})
+put(f"video_{D}.json", {"stories": STO, "qc": {}, "video": part})
+text, bad = DR.report(D, data_dir=_TMP, event=dict(ev, conclusion="failure"))
+plain = re.sub(r"<[^>]+>", "", text)
+check("视频跑完还缺：B站横屏没投上 ❌、竖屏 1/2 ❌、手机发布包 1/4 ❌，都附运行链接", bad and "❌ B站横屏：没投上 查看运行" in plain
+      and "❌ B站竖屏：1/2 · 08:00 公开（北京） 查看运行" in plain and "❌ 手机发布包：1/4 已发到 Telegram 查看运行" in plain, plain)
+text, bad = DR.report(D, data_dir=_TMP, event={"path": ".github/workflows/review.yml", "conclusion": "success", "url": "u"})
+check("视频还没跑完（别的阶段发的汇总）：缺的不算 ❌", "B站横屏：没投上" not in text and "❌ B站竖屏" not in text, text)
+env(BILIBILI_ENABLED="false")
+put(f"video_{D}.json", {"stories": STO, "qc": {}, "video": full})
+text, bad = DR.report(D, data_dir=_TMP, event=ev)
+check("没配 B站 cookie：不列 B站两行，手机发布包照列", "B站" not in text and "手机发布包：4/4" in text, text)
+env(BILIBILI_ENABLED="true", BILIBILI_SHORTS_MAX="0")
+text, bad = DR.report(D, data_dir=_TMP, event=ev)
+check("BILIBILI_SHORTS_MAX=0：不列 B站竖屏", "B站竖屏" not in text and "B站横屏" in text, text)
+env()
+for _k in ("BILIBILI_ENABLED", "BILIBILI_SHORTS_MAX"):     # env() 只清它自己那几个变量
+    os.environ.pop(_k, None)
+
 print("4. 什么时候发")
 pub, draft = {"status": "published"}, {"status": "draft"}
 check("新闻视频跑完：不论成败都发", DR.should_send("news-video.yml", "success", pub) and DR.should_send("news-video.yml", "failure", pub))

@@ -17,6 +17,9 @@ daily-report.yml 在出刊 / 发布 / 新闻视频工作流结束时触发（wor
   ✅ 播客：已进订阅源（2:37）
   ✅ YouTube：youtu.be/xxxx
   ❌ Shorts：0/4 → 查看运行
+  ✅ B站横屏：BV1xxxx · 审核过就公开（带 AI 声明）
+  ✅ B站竖屏：2/2 · 08:00 / 12:30 公开（北京）
+  ✅ 手机发布包：4/4 已发到 Telegram
   ⚠️ 请核对数字：2 条
   💰 今天 tokens 7.2 万 · 配音 1,200 字
   🎙 豆包 2.0 额度：剩 16,600 字（约 16 期）
@@ -90,6 +93,17 @@ def tts2_quota_line(date, data_dir=DATA, config_dir=None):
     return f"{WARN if left < int(cfg.get('warn_below') or 0) else '🎙'} 豆包 2.0 额度：剩 {left:,} 字（约 {int(left // ep)} 期）"
 
 
+BEIJING = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def _bj(iso):
+    """B站定时公开时间（UTC ISO）→ 北京时间 HH:MM；没有 → ""。"""
+    try:
+        return datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(BEIJING).strftime("%H:%M")
+    except ValueError:
+        return ""
+
+
 def report(date, data_dir=DATA, event=None, shorts_max=4):
     """→ (消息 HTML, 有没有 ❌)。event = {path, conclusion, url}。"""
     ev = event or {}
@@ -161,6 +175,7 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
         lines.append(f"{BAD if sb else OK} Shorts：{len(shorts)}/{want}" + (f" {video_run}" if sb and video_run else "")); bad |= sb
     elif stage == "news-video.yml":
         lines.append(f"{NA} Shorts：横屏没传上，跳过")
+    bad |= _bili_and_phone(lines, v, vid, yt, video_run, stage)
 
     # 提醒
     nums, weak = len(p.get("check_numbers") or []), len(p.get("weak_links") or [])
@@ -179,6 +194,41 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
     if q:
         lines.append(q)
     return "\n".join(lines), bad
+
+
+def _bili_and_phone(lines, v, vid, yt, video_run, stage):
+    """B站横屏 / B站竖屏 / 手机发布包三行（2026-10-29 起）。返回有没有 ❌。
+    B站没配 cookie（BILIBILI_ENABLED 不是 true）就不列 B站；竖屏条数 BILIBILI_SHORTS_MAX（默认 2，0 = 不投）。
+    这几步都在 YouTube 之后，横屏没传上 YouTube 就整段不列（上面 Shorts 那行已经说了）。"""
+    if not (yt or vid.get("bilibili") or vid.get("phone_pack")):
+        return False
+    bad = False
+    final = stage == "news-video.yml"                  # 只有视频工作流跑完那次，「还没有」才算没做成
+    n_stories = len([s for s in v.get("stories") or [] if isinstance(s, dict) and s.get("id")])
+    if (os.environ.get("BILIBILI_ENABLED") or "").lower() == "true":
+        b = vid.get("bilibili") or {}
+        if b.get("submitted_at"):
+            when = f"{_bj(b['publish_at'])} 公开（北京）" if b.get("publish_at") else "审核过就公开"
+            lines.append(f"{OK} B站横屏：{b.get('bvid') or '已投'} · {when}")
+        elif final:
+            lines.append(f"{BAD} B站横屏：没投上 {video_run}".rstrip()); bad = True
+        try:
+            want = min(int(os.environ.get("BILIBILI_SHORTS_MAX") or 2), n_stories)
+        except ValueError:
+            want = min(2, n_stories)
+        if want > 0:
+            got = vid.get("bilibili_shorts") or {}
+            times = " / ".join(t for t in (_bj(r.get("publish_at")) for r in got.values()) if t)
+            short_bad = final and len(got) < want
+            lines.append(f"{BAD if short_bad else OK} B站竖屏：{len(got)}/{want}" + (f" · {times} 公开（北京）" if times else "")
+                         + (f" {video_run}" if short_bad and video_run else ""))
+            bad |= short_bad
+    pp = (vid.get("phone_pack") or {}).get("sent") or []
+    if n_stories and (pp or final):
+        pb = final and len(pp) < n_stories
+        lines.append(f"{BAD if pb else OK} 手机发布包：{len(pp)}/{n_stories} 已发到 Telegram" + (f" {video_run}" if pb and video_run else ""))
+        bad |= pb
+    return bad
 
 
 def auto_publish_follows(digest, auto_publish=None):

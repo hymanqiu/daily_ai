@@ -68,6 +68,26 @@ jobs:
           done
           echo "::warning::各平台数据没推上去（连着冲突），明天会再试。"; exit 1
 
+      # 各平台周报（2026-10-29 起）：周一（定时延迟到周二也补）把上周各平台数据 + 邮件订阅变化发到 Telegram；
+      # 发过的周记在 data/platform_stats.json 的 weekly_review_sent，同一周不重复发。脚本自己判断今天要不要发。非阻断。
+      - name: 各平台周报（周一发到 Telegram）
+        continue-on-error: true
+        env:
+          DAILY_AI_TZ: Europe/Amsterdam
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          git pull --rebase --autostash -q || true
+          python scripts/weekly_review.py --history "$RUNNER_TEMP/metrics-branch/metrics/history.json"
+          git add -- data/platform_stats.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "各平台周报：已发"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q && git push && exit 0
+            sleep 3
+          done
+          echo "::warning::周报标记没推上去：明天（周二）可能再发一次。"; exit 1
+
       - name: 失败告警
         if: failure()
         env:

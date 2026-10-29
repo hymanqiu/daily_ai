@@ -8,7 +8,9 @@
     公开接口 api.bilibili.com/x/web-interface/view → 播放 / 点赞 / 收藏 / 评论（不用登录）；
   · YouTube：video.youtube.id（日播）+ video.shorts[*].id（Shorts），YouTube Data API videos.list（要 YOUTUBE_API_KEY，
     公开数据用 API Key 就行，不动上传用的 OAuth 授权）→ 播放 / 点赞 / 评论（YouTube 没有收藏数）。
-  同一平台当天几条加起来写进「这一期日期 × 平台」那一行，条数 = 抓到的视频数；涨粉拿不到，留给手填。
+  同一平台当天几条加起来写进「这一期日期 × 平台」那一行，条数 = 抓到的视频数。
+  涨粉：每晚记一次账号粉丝总数快照（B站按稿件里的 UP 主 id 查公开粉丝数；YouTube 按频道 id 查订阅数），
+  和约一天前那次相减，写进正在填的那一期（data/platform_stats.json 的 follower_totals 存快照）。
 哪一期：成片渲染时间（video.rendered_at）距现在 20～48 小时的期次——metrics.yml 每天荷兰 22:30 跑一次，正好落在前一期发布后
 约 29 小时，每期只填一次；--date 指定某一期则不看时间。
 **不覆盖手填**：这一行已经有、且不是自动填的（没有 "source": "auto"）→ 这个平台跳过。自动填的行在编辑台里改过一次
@@ -38,7 +40,12 @@ DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 STATS_PATH = os.path.join(DATA, "platform_stats.json")
 WINDOW_H = (20, 48)
 BILI_VIEW = "https://api.bilibili.com/x/web-interface/view?bvid={}"
-YT_VIDEOS = "https://www.googleapis.com/youtube/v3/videos?part=statistics&id={}&key={}"
+YT_VIDEOS = "https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id={}&key={}"
+YT_CHANNEL = "https://www.googleapis.com/youtube/v3/channels?part=statistics&id={}&key={}"
+BILI_RELATION = "https://api.bilibili.com/x/relation/stat?vmid={}"
+SNAP_KEEP = 90                            # 粉丝数快照留最近 90 次
+SNAP_GAP_H = (18, 30)                     # 和上一次快照隔 18～30 小时才算「一天的涨粉」（定时常延迟几个小时）
+SNAP_MIN_H = 6                            # 6 小时内重跑不再记新快照（手动重跑别打乱每天一次的节奏）
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
 
@@ -60,8 +67,10 @@ def bili_stat(bvid, get=_get_json):
         return None
     if code != 0:
         raise ValueError(f"B站返回 code {code}：{(d or {}).get('message') if isinstance(d, dict) else d}")
-    st = (d.get("data") or {}).get("stat") or {}
-    return {"views": st.get("view"), "likes": st.get("like"), "saves": st.get("favorite"), "comments": st.get("reply")}
+    data = d.get("data") or {}
+    st = data.get("stat") or {}
+    return {"views": st.get("view"), "likes": st.get("like"), "saves": st.get("favorite"), "comments": st.get("reply"),
+            "mid": (data.get("owner") or {}).get("mid")}          # UP 主 id：查粉丝数用
 
 
 def youtube_stats(ids, key, get=_get_json):
@@ -73,8 +82,26 @@ def youtube_stats(ids, key, get=_get_json):
     for it in (d or {}).get("items") or []:
         st = it.get("statistics") or {}
         out[it.get("id")] = {"views": _int(st.get("viewCount")), "likes": _int(st.get("likeCount")),
-                             "comments": _int(st.get("commentCount"))}
+                             "comments": _int(st.get("commentCount")), "channel": (it.get("snippet") or {}).get("channelId")}
     return out
+
+
+def bili_followers(mid, get=_get_json):
+    """B站账号的粉丝总数（公开接口）；拿不到 → None。"""
+    d = get(BILI_RELATION.format(urllib.parse.quote(str(mid))), {"Referer": "https://www.bilibili.com/"})
+    if not isinstance(d, dict) or d.get("code") != 0:
+        raise ValueError(f"B站粉丝数返回 code {(d or {}).get('code') if isinstance(d, dict) else d}：{(d or {}).get('message', '')}")
+    return _int((d.get("data") or {}).get("follower"))
+
+
+def yt_subscribers(channel, key, get=_get_json):
+    """YouTube 频道订阅数；频道隐藏了订阅数 → None（YouTube 公开的订阅数过千会取 3 位有效数字，涨粉是个大概）。"""
+    d = get(YT_CHANNEL.format(urllib.parse.quote(channel), urllib.parse.quote(key)))
+    items = (d or {}).get("items") or []
+    if not items:
+        return None
+    st = items[0].get("statistics") or {}
+    return None if st.get("hiddenSubscriberCount") else _int(st.get("subscriberCount"))
 
 
 def _int(v):
@@ -102,8 +129,9 @@ def _sum(stats):
     return row
 
 
-def collect(sl, yt_key=None, get=_get_json, log=print):
-    """一期的 {平台: 一行}（抓不到任何一条的平台不在结果里）。"""
+def collect(sl, yt_key=None, get=_get_json, log=print, found=None):
+    """一期的 {平台: 一行}（抓不到任何一条的平台不在结果里）。found：顺手记下 B站 UP 主 id / YouTube 频道 id（查粉丝数用）。"""
+    found = {} if found is None else found
     ids = video_ids(sl)
     rows = {}
     got = []
@@ -115,6 +143,8 @@ def collect(sl, yt_key=None, get=_get_json, log=print):
             continue
         if s:
             got.append(s)
+            if s.get("mid"):
+                found["bilibili"] = s["mid"]
         else:
             log(f"  B站 {b} 还没公开 / 审核中，跳过")
     if got:
@@ -125,11 +155,56 @@ def collect(sl, yt_key=None, get=_get_json, log=print):
         else:
             try:
                 ys = youtube_stats(ids["youtube"], yt_key, get=get)
+                for y in ys.values():
+                    if y.get("channel"):
+                        found["youtube"] = y["channel"]
                 if ys:
                     rows["youtube"] = _sum([ys[i] for i in ids["youtube"] if i in ys])
             except Exception as e:  # noqa: BLE001
                 log(f"  YouTube 没取到：{str(e)[:120]}")
     return rows
+
+
+def follower_delta(stats, platform, account, count, now):
+    """记一次粉丝总数快照（stats["follower_totals"][平台]），返回和约一天前那次的差（涨粉）；算不出 → None。
+    上一次快照离现在 SNAP_GAP_H 小时以内才算（隔太久就不是「一天」的涨粉了）；SNAP_MIN_H 小时内重跑不记新快照。"""
+    box = stats.setdefault("follower_totals", {}).setdefault(platform, {"account": account, "snaps": []})
+    box["account"] = account
+    snaps = box.setdefault("snaps", [])
+    last = snaps[-1] if snaps else None
+    age_h = (now - _ts(last[0])) / 3600 if last and _ts(last[0]) else None
+    if age_h is not None and age_h < SNAP_MIN_H:
+        return None
+    snaps.append([datetime.datetime.fromtimestamp(now, datetime.timezone.utc).isoformat(timespec="seconds"), count])
+    del snaps[:-SNAP_KEEP]
+    if age_h is not None and SNAP_GAP_H[0] <= age_h <= SNAP_GAP_H[1]:
+        return count - last[1]
+    return None
+
+
+def followers(stats, found, yt_key=None, get=_get_json, now=None, log=print):
+    """B站 / YouTube 的涨粉 {平台: 数}（算得出的才在里面）。账号 id 优先用这次从稿件里认出的，没有就用上次记下的
+    （没有当天期次的晚上也照样记快照，节奏不断）。"""
+    now = now if now is not None else datetime.datetime.now(datetime.timezone.utc).timestamp()
+    known = stats.get("follower_totals") or {}
+    out = {}
+    for p, fetch in (("bilibili", lambda a: bili_followers(a, get=get)),
+                     ("youtube", lambda a: yt_subscribers(a, yt_key, get=get) if yt_key else None)):
+        account = found.get(p) or (known.get(p) or {}).get("account")
+        if not account or (p == "youtube" and not yt_key):
+            continue
+        try:
+            count = fetch(account)
+        except Exception as e:  # noqa: BLE001
+            log(f"  {p} 粉丝数没取到：{str(e)[:120]}")
+            continue
+        if count is None:
+            continue
+        d = follower_delta(stats, p, account, count, now)
+        log(f"  {p} 粉丝 {count}" + (f"（涨粉 {d:+d}）" if d is not None else "（第一次记 / 隔太久，今天不算涨粉）"))
+        if d is not None:
+            out[p] = d
+    return out
 
 
 def merge(stats, date, rows, now=None):
@@ -181,9 +256,6 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="只打印，不写文件")
     args = ap.parse_args(argv)
     dates = [args.date] if args.date else pick_dates(DATA)
-    if not dates:
-        print("各平台自动填：没有发布约 24 小时的期次，跳过。")
-        return 0
     try:
         stats = json.load(open(STATS_PATH, encoding="utf-8"))
     except FileNotFoundError:
@@ -191,25 +263,37 @@ def main(argv=None):
     except ValueError:
         print(f"警告：{STATS_PATH} 不是合法 JSON，不覆盖（先修好它）。", file=sys.stderr)
         return 0
+    before = json.dumps(stats, ensure_ascii=False, sort_keys=True)
     key = (os.environ.get("YOUTUBE_API_KEY") or "").strip()
-    total = []
+    found, per_date = {}, {}
     for d in dates:
         try:
             sl = json.load(open(os.path.join(DATA, f"video_{d}.json"), encoding="utf-8"))
         except (OSError, ValueError):
             print(f"  {d}：没有分镜表，跳过")
             continue
-        rows = collect(sl, yt_key=key)
+        per_date[d] = collect(sl, yt_key=key, found=found)
+    if not args.dry_run:
+        gains = followers(stats, found, yt_key=key)       # 没有当天期次也记快照
+        if len(per_date) == 1:                            # 涨粉只记给正在填的那一期（--date 补填旧期次时算不准，不记）
+            (d, rows), = per_date.items()
+            for p, g in gains.items():
+                if p in rows:
+                    rows[p]["followers"] = g
+    total = []
+    for d, rows in per_date.items():
         print(f"  {d}：" + ("；".join(f"{p} {r}" for p, r in rows.items()) or "什么都没取到"))
         if not args.dry_run:
-            ch = merge(stats, d, rows)
-            total += [f"{d}/{p}" for p in ch]
-    if args.dry_run or not total:
-        print("各平台自动填：没有要写的。" if not args.dry_run else "（dry-run，不写文件）")
+            total += [f"{d}/{p}" for p in merge(stats, d, rows)]
+    if args.dry_run:
+        print("（dry-run，不写文件）")
+        return 0
+    if json.dumps(stats, ensure_ascii=False, sort_keys=True) == before:
+        print("各平台自动填：没有要写的。")
         return 0
     with open(STATS_PATH, "w", encoding="utf-8") as f:
         f.write(json.dumps(stats, ensure_ascii=False, indent=1) + "\n")
-    print(f"各平台自动填：更新了 {'、'.join(total)}")
+    print("各平台自动填：" + (f"更新了 {'、'.join(total)}" if total else "只记了粉丝数快照"))
     return 0
 
 
