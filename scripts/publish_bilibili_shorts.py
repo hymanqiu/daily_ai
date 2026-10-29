@@ -124,6 +124,9 @@ def _save(sl, path):
 
 def run(path, shots_dir=None, dry_run=False, sg=None, build=None, now=None, sleep=time.sleep, log=print):
     """sg = stream_gears（测试传假的）；build = build_vertical_video.build（测试传假的）。返回 bili_shorts_ok 的值。"""
+    # 投稿时会 chdir 到临时目录（upload.log 别落进仓库），之后写回分镜表必须用绝对路径
+    # （2026-10-29 实跑：工作流传的是相对路径 data/video_<日期>.json，第一条投上后写记录时找不到文件、崩了，第二条没投）
+    path = os.path.abspath(path)
     with open(path, encoding="utf-8") as f:
         sl = json.load(f)
     try:
@@ -142,9 +145,14 @@ def run(path, shots_dir=None, dry_run=False, sg=None, build=None, now=None, slee
         return "1"
     digest = PB.YT.load_inputs(path)[1]
     now = time.time() if now is None else now
+    # 时间点按「前 N 件」里的位置分：补投第 2 件时它拿第 2 个时间点（12:30），不和已投的第 1 件抢 08:00
+    first = [s.get("id") for s in sl.get("stories") or [] if isinstance(s, dict) and s.get("id")][:sc["max"]]
+    slots = slot_times(sc["times"], len(first), now)
     plan = []
-    for sid, dtime in zip(todo, slot_times(sc["times"], len(todo), now)):
+    for sid in todo:
+        i = first.index(sid)
         post = BD.bilibili_short_post(sl, digest, sid)
+        dtime = slots[i] if i < len(slots) else None
         plan.append((sid, post, dtime))
         log(f"B站竖屏 {sid}：{post['title']}\n  公开：{_when(dtime)}\n  标签：{','.join(post['tags'])}"
             + "".join(f"\n  ⚠ {w}" for w in post["warns"]))

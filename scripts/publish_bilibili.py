@@ -265,6 +265,7 @@ def cookie_file_from_env(tmpdir):
 
 def run(path, dry_run=False, sg=None, now=None):
     """投稿一期。sg = stream_gears 模块（测试传假的）。返回 bili_ok 的值。"""
+    path = os.path.abspath(path) if path else path    # 投稿时会 chdir 到临时目录，写回分镜表要绝对路径
     if not (path and os.path.exists(path)):
         print(f"提示：找不到分镜表（{path}），没法投 B站。", file=sys.stderr)
         _gh_output(bili_ok="0")
