@@ -127,13 +127,8 @@ def _items(digest):
     return {it.get("url"): it for t in BX.dicts(digest.get("themes")) for it in BX.dicts(t.get("items"))}
 
 
-def posts(sl, digest, files):
-    """{平台: [帖子]}。帖子 = {"story", "video", "title", "description", "tags", "warns"}，视频号多一个 "short_title"。
-    files = plan_files 的结果（只用来填 "video"：这期本机没有的那条视频填 None）。"""
-    horiz = files.get("horizontal")
-    vert = files.get("vertical") or {}
-    out = {k: [] for k in PLATFORM_FILES}
-
+def bilibili_post(sl, digest):
+    """B站整期横屏那一条（分发包和 publish_bilibili.py 自动投稿共用）：YouTube 那套标题 / 简介 / 标签，按 B站上限截好。"""
     title, desc, tags = YT.build_metadata(digest, sl)
     btags = []
     for t in tags:
@@ -142,8 +137,18 @@ def posts(sl, digest, files):
             btags.append(t)
     btitle = VV.cut_title(title, BILI_TITLE_MAX)
     bwarns = [] if btitle == title else [f"标题超过 {BILI_TITLE_MAX} 字，已截成「{btitle}」，请自己改一句"]
-    out["bilibili"].append({"story": None, "video": horiz, "title": btitle,
-                            "description": _cut_desc(desc, BILI_DESC_MAX), "tags": btags[:BILI_TAGS_MAX], "warns": bwarns})
+    return {"story": None, "video": None, "title": btitle, "description": _cut_desc(desc, BILI_DESC_MAX),
+            "tags": btags[:BILI_TAGS_MAX], "warns": bwarns}
+
+
+def posts(sl, digest, files):
+    """{平台: [帖子]}。帖子 = {"story", "video", "title", "description", "tags", "warns"}，视频号多一个 "short_title"。
+    files = plan_files 的结果（只用来填 "video"：这期本机没有的那条视频填 None）。"""
+    horiz = files.get("horizontal")
+    vert = files.get("vertical") or {}
+    out = {k: [] for k in PLATFORM_FILES}
+
+    out["bilibili"].append(dict(bilibili_post(sl, digest), video=horiz))
 
     headline = YT.plain(sl.get("headline") or digest.get("headline"))
     lead = _no_links(YT.plain(digest.get("tldr")))

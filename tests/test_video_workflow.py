@@ -27,6 +27,17 @@ DAILY = io.open(".github/workflows/daily-ai.yml", encoding="utf-8").read()
 print("1. news-video.yml：五步顺序、闸门、非阻断、产物")
 names = re.findall(r"^      - name: (.+)$", WF, re.M)
 check("五步按顺序", [n[:1] for n in names if n[:1] in "①②③④⑤"] == ["①", "②", "③", "④", "⑤"], names)
+_bili = next((i for i, n in enumerate(names) if n.startswith("投 B站")), -1)
+_yt = next((i for i, n in enumerate(names) if n.startswith("⑤")), -1)
+_commit = next((i for i, n in enumerate(names) if n.startswith("把分镜表")), -1)
+check("投 B站在 YouTube 之后、提交回仓库之前（video.bilibili 记录要一起提交）", -1 < _yt < _bili < _commit, (_yt, _bili, _commit))
+_bsec = WF.split("- name: 投 B站")[1].split("\n      - name:")[0] if "- name: 投 B站" in WF else ""
+check("投 B站：质检拦下不投、非阻断、cookie 只经 secrets 进 env",
+      "qc_block != '1'" in _bsec and "continue-on-error: true" in _bsec and "secrets.BILIBILI_COOKIES" in _bsec
+      and "${{ secrets.BILIBILI_COOKIES }}" not in _bsec.split("run:")[1], _bsec[:300])
+check("投 B站：没配 cookie 不装 biliup；版本钉死、只装原生扩展", 'if [ -n "$BILIBILI_COOKIES" ]' in _bsec and "--no-deps biliup==" in _bsec)
+check("B站投稿失败会标红：bili_ok 不是 1 也不是 skipped",
+      "steps.bili.outputs.bili_ok != '1' && steps.bili.outputs.bili_ok != 'skipped'" in WF)
 check("① 只给已发布期次（--require-published），日期经 env", "--require-published" in WF and 'VIDEO_DATE: ${{ inputs.date }}' in WF and '--date "$VIDEO_DATE"' in WF)
 check("②③④ 都看 shotlist_ok", WF.count("if: steps.shotlist.outputs.shotlist_ok == '1'") >= 4)
 check("⑤ 上传只在全自动成片出了片时跑、非阻断", "if: steps.video.outputs.video_ok == '1'" in WF.split("⑤")[1][:200] and WF.index("continue-on-error: true", WF.index("⑤")) > 0)
