@@ -141,6 +141,44 @@ def bilibili_post(sl, digest):
             "tags": btags[:BILI_TAGS_MAX], "warns": bwarns}
 
 
+BILI_SHORT_BASE_TAGS = ["AI", "人工智能", "AI日报", "AI新闻", "竖屏"]
+
+
+def bilibili_short_post(sl, digest, sid):
+    """B站单件竖屏（publish_bilibili_shorts.py）：标题 = 这件事的完整标题（80 字内）；简介 = 摘要前两句 + 原文 + 整期图文 +
+    合成声音声明（B站简介里放链接问题不大）；标签 = 标题里的公司 / 产品名 + 通用几个，最多 10 个、不带空格。"""
+    import os
+    items = _items(digest)
+    st = next((s for s in BX.dicts(sl.get("stories")) if s.get("id") == sid), {})
+    it = items.get(st.get("url")) or {}
+    full = BX.plain(it.get("title") or st.get("title"))
+    title = VV.cut_title(full, BILI_TITLE_MAX)
+    warns = [] if title == full else [f"标题超过 {BILI_TITLE_MAX} 字，已截成「{title}」"]
+    parts = []
+    sents = VV._sentences(BX.plain(it.get("summary")))[:2]
+    if sents:
+        parts.append("".join(sents))
+    else:
+        warns.append("这件事在日报里没有摘要，简介只有链接")
+    from safe_url import safe_url
+    u = safe_url(st.get("url"))
+    if u:
+        parts.append(f"原文：{u}")
+    date_iso = sl.get("date") or digest.get("date") or ""
+    slug = date_iso + (f"_{sl['edition']}" if sl.get("edition") else "")
+    base = (os.environ.get("SITE_BASE_URL") or "").rstrip("/")
+    if base and date_iso:
+        parts.append(f"这一期完整图文和订阅：{base}/digests/digest_{slug}.html")
+    parts.append(f"{YT.BRAND_ZH} · {YT.PRODUCT_ZH}。{YT.NOTE}")
+    tags = []
+    for t in YT.TAG_RE.findall(full) + BILI_SHORT_BASE_TAGS + [YT.BRAND_ZH]:
+        t = re.sub(r"\s+", "", t)[:BILI_TAG_LEN]
+        if t and t not in tags:
+            tags.append(t)
+    return {"story": sid, "video": None, "title": title, "description": _cut_desc("\n\n".join(parts), BILI_DESC_MAX),
+            "tags": tags[:BILI_TAGS_MAX], "warns": warns}
+
+
 def posts(sl, digest, files):
     """{平台: [帖子]}。帖子 = {"story", "video", "title", "description", "tags", "warns"}，视频号多一个 "short_title"。
     files = plan_files 的结果（只用来填 "video"：这期本机没有的那条视频填 None）。"""

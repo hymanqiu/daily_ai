@@ -45,6 +45,13 @@ check("手机发布包在 shorts job：Shorts 之后（复用干净横屏）、�
 _psec = _sh.split("- name: 竖屏 + 文案发到手机")[1].split("\n      - name:")[0] if _ip >= 0 else ""
 check("手机发布包：非阻断、Telegram 只经 secrets 进 env", "continue-on-error: true" in _psec and "secrets.TELEGRAM_BOT_TOKEN" in _psec
       and "secrets.TELEGRAM" not in _psec.split("run:")[1], _psec[:200])
+_ib = next((i for i, n in enumerate(_snames) if n.startswith("投 B站竖屏")), -1)
+check("B站竖屏在 shorts job：手机发布包之后、提交之前（bilibili_shorts 记录要一起提交）", -1 < _ip < _ib < _ic, (_ip, _ib, _ic))
+_bs = _sh.split("- name: 投 B站竖屏")[1].split("\n      - name:")[0] if _ib >= 0 else ""
+check("B站竖屏：非阻断、cookie 只经 secrets、没配 cookie 不装 biliup、和横屏共用 AI 声明变量",
+      "continue-on-error: true" in _bs and "secrets.BILIBILI_COOKIES" in _bs and 'if [ -n "$BILIBILI_COOKIES" ]' in _bs
+      and "vars.BILIBILI_COPYRIGHT" in _bs and "vars.BILIBILI_EXTRA_FIELDS" in _bs, _bs[:200])
+check("B站竖屏没投成会标红", "steps.bili_shorts.outputs.bili_shorts_ok != '1' && steps.bili_shorts.outputs.bili_shorts_ok != 'skipped'" in _sh)
 check("手机发布包没发成会标红：phone_ok 不是 1 也不是 skipped",
       "steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'" in _sh)
 check("B站投稿失败会标红：bili_ok 不是 1 也不是 skipped",
