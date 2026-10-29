@@ -53,6 +53,8 @@ class FakeSG:
     def upload(self, paths, cookie, title, **kw):
         self.calls.append((paths, title, kw))
         if self.fail_on and self.fail_on in paths[0]: raise RuntimeError("code: 603 系统检测到异常行为")
+        n = len(self.calls)
+        os.write(1, f'"bvid": String("BV1SHORT000{n}")\n'.encode())
 naps, built = [], []
 def fake_build(sl, shots_dir, out_dir, stories=(), brand=""):
     built.append((list(stories), brand))
@@ -107,8 +109,28 @@ check("和横屏一样带 AI 声明（版权 3 + creation_statement）", kw1["co
 check("竖屏封面交给 B站自动截帧；标签里有标题里的公司名", kw1["cover"] == "" and "OpenAI" in kw1["tag"] and " " not in kw1["tag"], kw1["tag"])
 check("连投之间停 30 秒（只停一次）", naps == [30], naps)
 rec = json.load(open(VJ))["video"]["bilibili_shorts"]
+check("每件记下 bvid（从日志里认出来）", rec["s1"]["bvid"] == "BV1SHORT0001" and rec["s2"]["bvid"] == "BV1SHORT0002", rec)
 check("每件记下（提交时间 / 公开时间 / 标题）", set(rec) == {"s1", "s2"} and rec["s1"]["publish_at"] and rec["s1"]["title"].startswith("第1件事"), rec)
 check("提醒：几条、带 AI 声明、各自公开时间", sent and "已投 2 条（带 AI 声明）" in sent[-1][0] and "08:00" in sent[-1][1], sent[-1:])
+
+print("3b. 2026-10-29 实跑踩到的两个坑")
+# ① 工作流传的是相对路径 data/video_<日期>.json；投稿时 chdir 到临时目录，写回记录找不到文件 → 第一条投上就崩、第二条没投
+reset(); put_short("s1"); put_short("s2")
+_cwd = os.getcwd(); os.chdir(TMP)
+try:
+    sg_rel = FakeSG(); naps.clear(); built.clear()
+    with contextlib.redirect_stderr(io.StringIO()):
+        r_rel = S.run(os.path.basename(VJ), shots_dir=SHOTS, sg=sg_rel, build=fake_build, now=NOW, sleep=naps.append, log=lambda m: None)
+finally:
+    os.chdir(_cwd)
+check("相对路径：两条都投上、记录都写回（不崩）", r_rel == "1" and len(sg_rel.calls) == 2
+      and set(json.load(open(VJ))["video"]["bilibili_shorts"]) == {"s1", "s2"}, (r_rel, json.load(open(VJ))["video"].get("bilibili_shorts")))
+# ② s1 已投、补投 s2：s2 拿第 2 个时间点（12:30），不和 s1 抢 08:00
+reset(bilibili_shorts={"s1": {"submitted_at": "x", "bvid": "BV17SxF6FEKw"}}); gh_out()
+sg_fill = FakeSG(); r, _ = go(sg=sg_fill)
+check("补投 s2：只投 s2，定时是北京 12:30（按它在前 2 件里的位置）", r == "1" and len(sg_fill.calls) == 1
+      and sg_fill.calls[0][0][0].endswith("_s2_shorts.mp4") and bj(sg_fill.calls[0][2]["dtime"]) == "10-30 12:30",
+      [(c[0][0], bj(c[2]["dtime"])) for c in sg_fill.calls])
 
 print("4. 重跑只补、REUPLOAD 重投")
 sg2 = FakeSG()

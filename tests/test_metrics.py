@@ -249,5 +249,11 @@ check("数据页：七块都在、内联无外部依赖、输出都转义", all(
       and "<script src" not in html and "http://" not in html.replace("http://www.w3.org", "") and "esc(" in html)
 
 shutil.rmtree(_TMP, ignore_errors=True)
+_mw = io.open(".github/workflows/metrics.yml", encoding="utf-8").read()
+_as = _mw.split("- name: 各平台数据自动填")[1].split("\n      - name:")[0] if "- name: 各平台数据自动填" in _mw else ""
+check("metrics.yml：各平台数据自动填在推 metrics 分支之后、非阻断、YouTube key 只经 secrets 进 env、只提交 platform_stats.json",
+      _mw.index("推到 metrics 分支") < _mw.index("各平台数据自动填") and "continue-on-error: true" in _as
+      and "secrets.YOUTUBE_API_KEY" in _as and "secrets." not in _as.split("run:")[1]
+      and "git add -- data/platform_stats.json" in _as, _as[:300])
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

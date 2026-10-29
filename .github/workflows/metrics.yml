@@ -48,6 +48,26 @@ jobs:
       - name: 推到 metrics 分支
         run: bash scripts/metrics_branch.sh publish "$RUNNER_TEMP/metrics-branch"
 
+      # 各平台数据自动填（2026-10-29 起）：发布约 24 小时的那一期，按记下的 bvid / YouTube 视频 id 抓播放、点赞等，
+      # 写进 main 上的 data/platform_stats.json（编辑台「数据」→「各平台」）。手填过的行不覆盖；没配 YOUTUBE_API_KEY 只填 B站。非阻断。
+      - name: 各平台数据自动填（B站 / YouTube → data/platform_stats.json）
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q || { git rebase --abort 2>/dev/null; sleep 3; continue; }
+            python scripts/auto_stats.py
+            git add -- data/platform_stats.json
+            if git diff --cached --quiet; then echo "各平台数据没有变化。"; exit 0; fi
+            git commit -q -m "各平台数据（自动）：B站 / YouTube"
+            git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            git reset -q --hard HEAD~1; sleep 3
+          done
+          echo "::warning::各平台数据没推上去（连着冲突），明天会再试。"; exit 1
+
       - name: 失败告警
         if: failure()
         env:

@@ -228,7 +228,8 @@ jobs:
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
       # B站（2026-10-29 起）：没配 BILIBILI_COOKIES 就跳过、不装 biliup。只装 biliup 的原生扩展（--no-deps，几秒）。
-      # 默认定时 3 小时后公开、投完提醒作者去勾 AI 声明（接口里 AI 声明的字段没有文档），细节见 scripts/publish_bilibili.py 文件头。
+      # AI 创作声明投稿时带上（BILIBILI_COPYRIGHT=3 + BILIBILI_EXTRA_FIELDS，投稿后网页上改不了）；公开时间看 BILIBILI_DELAY_HOURS（默认 3，0 = 审核过就公开）。
+      # 投完提醒作者核对，细节见 scripts/publish_bilibili.py 文件头。
       - name: 投 B站（YouTube 之后；仅「日播」模式；没配 cookie 自动跳过；质检拦下时不投）
         id: bili
         if: steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1'
@@ -243,7 +244,7 @@ jobs:
           BILIBILI_EXTRA_FIELDS: ${{ vars.BILIBILI_EXTRA_FIELDS }}
           BILIBILI_REUPLOAD: ${{ vars.BILIBILI_REUPLOAD }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 投完提醒作者去勾 AI 声明（notify_author.py）
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 投完提醒作者核对（notify_author.py）
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}

@@ -24,7 +24,7 @@ h2{font:700 19px/1.3 "PingFang SC",sans-serif;margin:0 0 10px}
 .foot{color:var(--mute);font-size:12.5px;margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 </style></head><body>
 <h1>一手 AI 日报 · 每日工作流</h1>
-<div class="sub">2026-10-27 更新 · 荷兰时间 · <span style="color:var(--red)">红框</span> = 本周新改的</div>
+<div class="sub">2026-10-29 更新 · 荷兰时间 · <span style="color:var(--red)">红框</span> = 本周新改的</div>
 
 <div class="sec">
   <h2><span class="tag t-time">17:00</span>出刊 <span style="font-weight:400;color:var(--mute);font-size:14px">daily-ai.yml · cron-job.org 触发（GitHub 兜底定时 19:17，已有这期就跳过）</span></h2>
@@ -53,13 +53,18 @@ h2{font:700 19px/1.3 "PingFang SC",sans-serif;margin:0 0 10px}
   <div class="row">
     <div class="box"><b>① 分镜稿</b><span>第三人称新闻播报；朗读稿里英文名加引号</span></div>
     <div class="box"><b>② 抓画面</b><span>网页 / 推文截图、原文划亮片段；抓不到退成标题卡</span></div>
-    <div class="box new"><b>③ 配音</b><span>豆包语音合成 2.0 · 刘飞 2.0，逐句合成，不再串成女声；失败整期回退播客模型</span></div>
+    <div class="box"><b>③ 配音</b><span>豆包语音合成 2.0 · 刘飞 2.0，逐句合成，不再串成女声；失败整期回退播客模型</span></div>
   </div>
   <div class="row" style="margin-top:10px">
     <div class="box"><b>④ 合成</b><span>2560×1440 成片 + 字幕 + 背景音乐；素材包先推回仓库</span></div>
     <div class="box"><b>⑤ 质检</b><span>语速、静音、缺画面、对照日报核内容；错误才拦上传</span></div>
     <div class="box"><b>⑥ 播客 + YouTube</b><span>mp3 进订阅源（Spotify / 小宇宙）；成片传 YouTube</span></div>
-    <div class="box new"><b>⑦ Shorts</b><span>每件事一条竖屏（4:3 放大 + 模糊铺底，无章节卡），前 4 件传 YouTube Shorts</span></div>
+    <div class="box"><b>⑦ Shorts</b><span>每件事一条竖屏（4:3 放大 + 模糊铺底，无章节卡），前 4 件传 YouTube Shorts</span></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="box new"><b>⑧ B站横屏</b><span>YouTube 之后投整期，带 AI 创作声明，审核过就公开；封面做成 4:3 不切标题</span></div>
+    <div class="box new"><b>⑨ 手机发布包</b><span>「AI晨读」竖屏 + 抖音 / 小红书 / 视频号文案发到 Telegram，手机上直接发</span></div>
+    <div class="box new"><b>⑩ B站竖屏</b><span>前 2 件 NeuronX 竖屏，北京时间 8:00 / 12:30 定时公开</span></div>
   </div>
 </div>
 <div class="arrow">每一步结束都会触发</div>
@@ -68,8 +73,8 @@ h2{font:700 19px/1.3 "PingFang SC",sans-serif;margin:0 0 10px}
   <h2><span class="tag t-tg">Telegram</span>每日汇总 <span style="font-weight:400;color:var(--mute);font-size:14px">daily-report.yml · @AIDNewsbot</span></h2>
   <div class="row">
     <div class="box"><b>完整版（视频跑完）</b><span>出刊 / 发布 / 日播 / 播客 / YouTube / Shorts 的 ✅❌ + 质检警告 + 当天用量</span></div>
-    <div class="box new"><b>豆包 2.0 额度</b><span>还剩多少字、约几期；快用完 ⚠️</span></div>
-    <div class="box new"><b>马上发的提醒</b><span>出刊 / 发布失败、真的停在草稿（自动发布接着跑时不再误报）</span></div>
+    <div class="box"><b>豆包 2.0 额度</b><span>还剩多少字、约几期；快用完 ⚠️</span></div>
+    <div class="box"><b>马上发的提醒</b><span>出刊 / 发布失败、真的停在草稿（自动发布接着跑时不再误报）</span></div>
   </div>
 </div>
 
@@ -77,20 +82,20 @@ h2{font:700 19px/1.3 "PingFang SC",sans-serif;margin:0 0 10px}
   <div class="sec">
     <h2><span class="tag t-mac">本机 Mac</span>编辑台 + 小红书</h2>
     <div class="row" style="flex-direction:column">
-      <div class="box"><b>每小时自动拉取</b><span>成片 mp4 + 素材包到 output/video/</span></div>
-      <div class="box"><b>编辑台（tailnet :8443）</b><span>看稿改稿、数据页、播客单集</span></div>
-      <div class="box new"><b>出竖屏 → 小红书 / 抖音</b><span>「AI晨读」版式，附发布文案；手动上传</span></div>
+      <div class="box new"><b>每小时自动拉取</b><span>成片 mp4 + 素材包到 output/video/，顺手更新分发包（各平台标题 / 简介 / 话题）</span></div>
+      <div class="box new"><b>编辑台（tailnet :8443）</b><span>看稿改稿、播客单集；数据页「各平台」每天填一行</span></div>
+      <div class="box"><b>出竖屏 → 小红书 / 抖音</b><span>「AI晨读」版式，附发布文案；手动上传</span></div>
     </div>
   </div>
   <div class="sec">
     <h2><span class="tag t-time">定时</span>其他工作流</h2>
     <div class="row" style="flex-direction:column">
       <div class="box"><b>周刊 · 周一 07:00</b><span>weekly.yml：上周精选，自动发布</span></div>
-      <div class="box"><b>监控 · 每晚 22:30</b><span>metrics.yml → metrics 分支 → 编辑台「数据」页</span></div>
-      <div class="box"><b>测试 · 每次推送</b><span>tests.yml，3100+ 条</span></div>
+      <div class="box new"><b>监控 · 每晚 22:30</b><span>metrics.yml → metrics 分支 → 编辑台「数据」页；B站 / YouTube 数据自动填进「各平台」</span></div>
+      <div class="box"><b>测试 · 每次推送</b><span>tests.yml，3300+ 条</span></div>
       <div class="box"><b>配音实验 · 手动</b><span>voice-ab.yml：比较音色 / 整期试配</span></div>
     </div>
   </div>
 </div>
-<div class="foot">时间为荷兰冬令时、实际耗时；YouTube 已传过的期次重跑不重传。</div>
+<div class="foot">时间为荷兰冬令时、实际耗时；YouTube / B站已传过的期次重跑不重传。</div>
 </body></html>
