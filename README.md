@@ -102,7 +102,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/send_buttondown.py` | **发给订阅者**：把已发布的一期交给 Buttondown 群发（`check` 只检查 / `list` 按状态列订阅者 / `draft` 建草稿 / `send` 群发）；草稿期次不发。正文复用 `send_email` 的渲染，Buttondown 负责信纸与退订链接 |
 | `scripts/send_email.py` | **Option B**：Resend 发「速读 + 专题 + 全文链接 + 音频」读者邮件；草稿期次拒发（`ALLOW_DRAFT_EMAIL=1` 放行） |
 | `scripts/notify_author.py` | **发给作者的提醒**（失败告警、审核提醒、请核对数字 / 核对改动、视频质检、监控告警）：先发 Telegram（`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`），没配或出错再发邮件 |
-| `scripts/daily_report.py` · `.github/workflows/daily-report.yml` | **每日汇总**（Telegram）：出刊 / 发布 / 日播 / 播客 / YouTube / Shorts 哪些 ✅ 哪些 ❌，附出问题那次运行的链接、请核对数字、当天用量；新闻视频跑完发完整版，出刊 / 发布失败或停在草稿马上发 |
+| `scripts/daily_report.py` · `.github/workflows/daily-report.yml` | **每日汇总**（Telegram）：出刊 / 发布 / 日播 / 播客 / YouTube / Shorts / B站横屏 / B站竖屏 / 手机发布包 哪些 ✅ 哪些 ❌，附出问题那次运行的链接、请核对数字、当天用量；新闻视频跑完发完整版，出刊 / 发布失败或停在草稿马上发 |
 | `.github/workflows/send-telegram.yml` · `docs/工作流.png` | **发文件到作者的 Telegram**（手动）：把 `docs/` 下的文件原图发过去（本机没有 Telegram 密钥）。`docs/工作流.png` 是当前每日工作流图，源文件 `docs/工作流.html`（浏览器打开 / Playwright 截图重出） |
 | `scripts/notify_failure.py` | **Option B**：流水线任一步失败时发告警邮件，避免静默断更（`if: failure()` 触发，尽力而为）|
 | `scripts/collect_metrics.py` · `scripts/metrics_branch.sh` · `.github/workflows/metrics.yml` · `config/metrics.json` | **监控面板（一期）**：每天汇总用量（tokens / 配音 / 发信，填了单价就估花费）、信息源（来了多少、用上多少、几天没更新）、工作流成功率、内容质量、Buttondown 订阅、仓库与 Actions 产物容量，算告警（新告警才发邮件）；数据推到单独的 `metrics` 分支（不部署）。见部署指南「监控面板」 |
@@ -110,7 +110,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/publish_bilibili.py` | **B站横屏投稿**（news-video.yml，YouTube 之后）：biliup 的 `stream_gears`，扫码登录的 cookie 存 Secret `BILIBILI_COOKIES`（`--login` 一次性扫码）；带 AI 创作声明（`BILIBILI_COPYRIGHT=3` + `BILIBILI_EXTRA_FIELDS`，投稿后网页上改不了）、「4:3 安全」封面、默认审核过就公开（`BILIBILI_DELAY_HOURS`）；从 biliup 日志里认出 bvid 记进分镜表 `video.bilibili`。见部署指南「自动投 B站」 |
 | `scripts/publish_bilibili_shorts.py` | **B站竖屏**（shorts job）：每期前 2 件 NeuronX 竖屏（`BILIBILI_SHORTS_MAX`），按北京时间 `BILIBILI_SHORTS_TIMES`（默认 08:00,12:30）定时公开，共用横屏的 cookie 和 AI 声明；投上的件记进 `video.bilibili_shorts` |
 | `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：每件事一条「AI晨读」竖屏 + 抖音 / 小红书 / 视频号文案发到作者 Telegram（标题点一下复制），手机上直接发；发一件记一件（`video.phone_pack`） |
-| `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 bvid / YouTube id 自动填 B站、YouTube 两行（要 `YOUTUBE_API_KEY`），手填的不覆盖 |
+| `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 bvid / YouTube id 自动填 B站、YouTube 两行，涨粉按每晚的粉丝总数快照相减（要 `YOUTUBE_API_KEY`），手填的不覆盖 |
+| `scripts/weekly_review.py` | **各平台周报**（metrics.yml，每周一 Telegram）：上周各平台条数 / 播放（比上周）/ 互动率 / 涨粉 + 同期邮件订阅变化，标出最好的平台和数据不全的平台；同一周不重复发 |
 | `scripts/source_stats.py` | 每期按源统计：解析喂给模型的素材，记下每个源来了几条、被日报用上几条 → `digest["source_stats"]` |
 | `scripts/desk_theme.py` | 本地后台三个页面（编辑台 / 数据 / 订阅频道）共用的配色和左侧导航条（浅色「报社编辑部」风格），页面里放占位符、加载时替换 |
 | `scripts/desk_metrics.py` | 编辑台「数据」页（`/metrics`）：读 `origin/metrics` 上的快照画出来，只读 |

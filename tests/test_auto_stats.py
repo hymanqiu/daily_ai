@@ -19,15 +19,20 @@ def check(name, cond, extra=""):
     if cond: ok += 1; print(f"  ✓ {name}")
     else:    fail += 1; print(f"  ✗ {name}  {extra}")
 
-BILI = {"BV1H": {"code": 0, "data": {"stat": {"view": 1000, "like": 50, "favorite": 20, "reply": 7, "coin": 3}}},
+BILI = {"BV1H": {"code": 0, "data": {"owner": {"mid": 777}, "stat": {"view": 1000, "like": 50, "favorite": 20, "reply": 7, "coin": 3}}},
         "BV1S1": {"code": 0, "data": {"stat": {"view": 300, "like": 10, "favorite": 2, "reply": 1}}},
         "BV1S2": {"code": 62002, "message": "稿件不可见"},
         "BVRISK": {"code": -352, "message": "风控校验失败"}}
-YT = {"items": [{"id": "yt1", "statistics": {"viewCount": "500", "likeCount": "40", "commentCount": "3"}},
+YT = {"items": [{"id": "yt1", "snippet": {"channelId": "UCme"}, "statistics": {"viewCount": "500", "likeCount": "40", "commentCount": "3"}},
                 {"id": "sh1", "statistics": {"viewCount": "800", "likeCount": "60"}}]}
 calls = []
+FOLLOW = {"bili": 100, "yt": 1000}
 def fake_get(url, headers=None, timeout=20):
     calls.append((url, headers))
+    if "relation/stat" in url:
+        return {"code": 0, "data": {"follower": FOLLOW["bili"]}}
+    if "/channels?" in url:
+        return {"items": [{"statistics": {"subscriberCount": str(FOLLOW["yt"])}}]}
     if "bilibili" in url:
         b = url.rsplit("=", 1)[1]
         if b == "BOOM":
@@ -40,7 +45,7 @@ SL = {"date": "2026-10-29", "video": {
     "bilibili": {"bvid": "BV1H"}, "bilibili_shorts": {"s1": {"bvid": "BV1S1"}, "s2": {"bvid": "BV1S2"}}}}
 
 print("1. 解析")
-check("B站：播放 / 点赞 / 收藏 / 评论", AS.bili_stat("BV1H", get=fake_get) == {"views": 1000, "likes": 50, "saves": 20, "comments": 7})
+check("B站：播放 / 点赞 / 收藏 / 评论 + UP 主 id", AS.bili_stat("BV1H", get=fake_get) == {"views": 1000, "likes": 50, "saves": 20, "comments": 7, "mid": 777})
 check("B站请求带浏览器 UA 和 Referer", calls[-1][1] == {"Referer": "https://www.bilibili.com/"})
 check("B站：稿件不可见（还没公开）→ None", AS.bili_stat("BV1S2", get=fake_get) is None)
 try:
@@ -52,7 +57,7 @@ AS.collect({"video": {"bilibili": {"bvid": "BVRISK"}}}, get=fake_get, log=logs_r
 check("collect 里风控那条写进日志、带原因", any("-352" in l for l in logs_r), logs_r)
 ys = AS.youtube_stats(["yt1", "sh1", "gone"], "KEY", get=fake_get)
 check("YouTube：数字是字符串 → int；没有的字段为空；查不到的 id 不在结果里",
-      ys == {"yt1": {"views": 500, "likes": 40, "comments": 3}, "sh1": {"views": 800, "likes": 60, "comments": None}}, ys)
+      ys == {"yt1": {"views": 500, "likes": 40, "comments": 3, "channel": "UCme"}, "sh1": {"views": 800, "likes": 60, "comments": None, "channel": None}}, ys)
 check("YouTube 一次请求带上所有 id 和 key", "id=yt1,sh1,gone" in calls[-1][0] and "key=KEY" in calls[-1][0], calls[-1][0])
 check("视频号：横屏在前，竖屏 / Shorts 跟着", AS.video_ids(SL) == {"bilibili": ["BV1H", "BV1S1", "BV1S2"], "youtube": ["yt1", "sh1", "gone"]})
 
@@ -88,6 +93,32 @@ st2 = {"entries": {}}
 AS.merge(st2, "2026-10-28", {}, now=T0)
 check("什么都没抓到 → 不留空的一天", st2["entries"] == {})
 
+print("3b. 涨粉：每晚一次粉丝总数快照，和约一天前那次相减")
+found = {}
+AS.collect(SL, yt_key="KEY", get=fake_get, log=lambda m: None, found=found)
+check("从稿件里认出 B站 UP 主 id、YouTube 频道 id", found == {"bilibili": 777, "youtube": "UCme"}, found)
+st = {"entries": {}}
+T = T0.timestamp()
+g = AS.followers(st, found, yt_key="KEY", get=fake_get, now=T, log=lambda m: None)
+check("第一次：只记快照、不算涨粉", g == {} and st["follower_totals"]["bilibili"]["snaps"][-1][1] == 100
+      and st["follower_totals"]["youtube"]["account"] == "UCme")
+FOLLOW.update(bili=108, yt=990)
+g = AS.followers(st, {}, yt_key="KEY", get=fake_get, now=T + 24 * 3600, log=lambda m: None)
+check("隔 24 小时：涨粉 = 差值（掉粉是负数）；没有当天期次也能用上次记下的账号 id", g == {"bilibili": 8, "youtube": -10}, g)
+g = AS.followers(st, {}, yt_key="KEY", get=fake_get, now=T + 26 * 3600, log=lambda m: None)
+check("6 小时内重跑：不记新快照、不算涨粉", g == {} and len(st["follower_totals"]["bilibili"]["snaps"]) == 2)
+FOLLOW.update(bili=130)
+g = AS.followers(st, {}, yt_key="KEY", get=fake_get, now=T + 24 * 3600 * 3, log=lambda m: None)
+check("隔两天：记快照但不算（不是一天的涨粉）", g == {} and len(st["follower_totals"]["bilibili"]["snaps"]) == 3)
+st2 = {"entries": {}}
+AS.followers(st2, found, yt_key="", get=fake_get, now=T, log=lambda m: None)
+check("没配 YouTube key → 不记 YouTube 快照", "youtube" not in st2["follower_totals"] and "bilibili" in st2["follower_totals"])
+stx = {"entries": {"2026-10-29": {"bilibili": {"posts": 2, "views": 100, "followers": 8, "source": "auto", "updated_at": "x"}}}}
+AS.merge(stx, "2026-10-29", {"bilibili": {"posts": 2, "views": 150}}, now=T0)
+check("同一晚重跑（这次没算出涨粉）：刷新播放、保留第一次算好的涨粉", stx["entries"]["2026-10-29"]["bilibili"]["views"] == 150
+      and stx["entries"]["2026-10-29"]["bilibili"]["followers"] == 8, stx)
+check("掉粉写得进去（涨粉允许负数）", PS.clean_row("bilibili", {"followers": -3}) == {"followers": -3})
+
 print("4. 挑期次（发布 20～48 小时）")
 now = T0.timestamp()
 for d, h in (("2026-10-26", 100), ("2026-10-28", 53), ("2026-10-29", 29), ("2026-10-30", 5)):
@@ -97,11 +128,19 @@ check("只挑发布约 29 小时的那一期（太新 / 太旧都不挑）", AS.
 
 print("5. main：写文件、手填文件坏了不覆盖")
 json.dump(SL, open(os.path.join(TMP, "video_2026-10-29.json"), "w"))
-AS.collect = lambda sl, yt_key=None, get=None, log=print: {"bilibili": {"posts": 1, "views": 42}}
+AS.collect = lambda sl, yt_key=None, get=None, log=print, found=None: {"bilibili": {"posts": 1, "views": 42}}
+AS.followers = lambda stats, found, yt_key=None, get=None, now=None, log=print: {"bilibili": 5}
 AS.main(["--date", "2026-10-29"])
 saved = json.load(open(AS.STATS_PATH))
 check("写进 data/platform_stats.json（格式和编辑台一样：indent=1 + 换行）", saved["entries"]["2026-10-29"]["bilibili"]["views"] == 42
       and open(AS.STATS_PATH).read() == json.dumps(saved, ensure_ascii=False, indent=1) + "\n")
+_pick = AS.pick_dates
+AS.pick_dates = lambda data_dir, now=None: ["2026-10-29"]
+os.remove(AS.STATS_PATH); AS.main([])
+check("按时间挑出来的那一期：涨粉记给它", json.load(open(AS.STATS_PATH))["entries"]["2026-10-29"]["bilibili"]["followers"] == 5)
+os.remove(AS.STATS_PATH); AS.main(["--date", "2026-10-29"])
+check("--date 手动补填：今天的涨粉不记给它", "followers" not in json.load(open(AS.STATS_PATH))["entries"]["2026-10-29"]["bilibili"])
+AS.pick_dates = _pick
 AS.main(["--date", "2026-10-29", "--dry-run"])
 check("dry-run 不写", json.load(open(AS.STATS_PATH)) == saved)
 open(AS.STATS_PATH, "w").write("{坏")

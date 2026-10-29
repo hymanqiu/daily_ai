@@ -250,6 +250,11 @@ check("数据页：七块都在、内联无外部依赖、输出都转义", all(
 
 shutil.rmtree(_TMP, ignore_errors=True)
 _mw = io.open(".github/workflows/metrics.yml", encoding="utf-8").read()
+_wr = _mw.split("- name: 各平台周报")[1].split("\n      - name:")[0] if "- name: 各平台周报" in _mw else ""
+check("metrics.yml：各平台周报在自动填之后、非阻断、Telegram 只经 secrets 进 env、读监控快照的 history.json",
+      _mw.index("各平台数据自动填") < _mw.index("各平台周报") and "continue-on-error: true" in _wr
+      and "secrets.TELEGRAM_BOT_TOKEN" in _wr and "secrets." not in _wr.split("run:")[1]
+      and "metrics-branch/metrics/history.json" in _wr, _wr[:300])
 _as = _mw.split("- name: 各平台数据自动填")[1].split("\n      - name:")[0] if "- name: 各平台数据自动填" in _mw else ""
 check("metrics.yml：各平台数据自动填在推 metrics 分支之后、非阻断、YouTube key 只经 secrets 进 env、只提交 platform_stats.json",
       _mw.index("推到 metrics 分支") < _mw.index("各平台数据自动填") and "continue-on-error: true" in _as
