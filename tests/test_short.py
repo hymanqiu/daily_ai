@@ -1,0 +1,152 @@
+# -*- coding: utf-8 -*-
+"""竖屏精修版（build_short.py）：选题（纯融资顺延）、数字核对、短稿校验（钩子卡、数字卡降级、打回规则）、打回后重写、
+自动补画面、三个平台文案的品牌（小红书 AI晨读 / 抖音视频号 NeuronX）、截图裁切框、画面分段、时间轴、ASS。
+全部离线：模型是假的，不调 ffmpeg / TTS。"""
+
+import os, sys, json, tempfile
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+TMP = tempfile.mkdtemp(prefix="daily_ai_short_")
+os.environ["DAILY_AI_DATA_DIR"] = TMP
+os.environ["DAILY_AI_USAGE"] = "0"
+import build_short as BS
+
+ok = fail = 0
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond: ok += 1; print(f"  ✓ {name}")
+    else:    fail += 1; print(f"  ✗ {name}  {extra}")
+
+U1, U2 = "https://e.com/a", "https://e.com/b"
+DIGEST = {"date": "2026-10-30", "themes": [{"title": "安全", "analysis": "", "items": [
+    {"url": U1, "title": "Claude Code扩展遭植入后门", "summary": "恶意扩展最多影响5000名用户，卸载后仍可能留下密钥。"}]}]}
+SL = {"date": "2026-10-30",
+      "stories": [{"id": "s1", "url": U1, "title": "Claude Code扩展遭植入后门", "why": "最多影响5000名用户"},
+                  {"id": "s2", "url": U2, "title": "Cohere完成E轮首关"}],
+      "shots": [{"id": 1, "kind": "hook", "narration": "冒牌扩展植入后门，版本 2.1.313。"},
+                {"id": 3, "kind": "screenshot", "story": "s1", "image": "shot_03.png", "image_kind": "page", "host": "cursor.com",
+                 "narration": "10月29日出现恶意版本。", "evidence": {"quote": "between 2:27 and 1:35", "rect": {"x": 400, "y": 1800, "width": 1000, "height": 70},
+                                                                   "lines": [{"x": 400, "y": 1800, "width": 1000, "height": 36}]}},
+                {"id": 4, "kind": "number", "story": "s1", "number": "5000", "label": "受影响用户上限"}]}
+SRC = BS.source_text(SL, DIGEST, "s1")
+ASSETS = [{"id": "fx:3", "kind": "fx", "file": "fx_03.mp4", "host": "cursor.com", "desc": ""},
+          {"id": "page:3", "kind": "page", "file": "shot_03.png", "host": "cursor.com", "desc": ""},
+          {"id": "media:1", "kind": "media", "file": "story_s1_m1.png", "host": "", "desc": ""}]
+
+def good(**over):
+    obj = {"hook": {"big": "卸载仍可能有残留", "number": "5000人"},
+           "lines": [{"text": "最多5000名用户可能受影响，卸载也未必清得干净。", "visual": "number"},
+                     {"text": "10月29日，扩展市场出现了恶意版 Claude Code 2.1.313。", "visual": "fx:3"},
+                     {"text": "它会收集电脑信息，还会写入可以远程登录的密钥。", "visual": "number", "number": "5000人", "label": "受影响用户上限"},
+                     {"text": "装过这个版本的人，单纯卸载可能清不掉这些残留。", "visual": "bogus:9"},
+                     {"text": "多数电脑因为权限限制没能启用远程登录，但密钥和脚本仍被写入。", "visual": "page:3"}],
+           "question": "你装过这个扩展吗",
+           "titles": {"xhs": "最多5000人受影响，卸载也有残留", "douyin": "恶意扩展最多影响5000名用户", "channels": "恶意扩展卸载仍有残留"},
+           "cover": {"big": "卸载仍有残留", "sub": "Cursor 市场的冒牌扩展", "number": "5000"},
+           "body": "Cursor 扩展市场出现冒牌 Claude Code。装过的用户要检查密钥。", "tags": ["AI安全", "#Claude", "x"]}
+    obj.update(over)
+    return obj
+
+print("1. 选题：默认 s1；s1 是融资新闻就顺延")
+check("s1 不是融资 → s1", BS.pick_story(SL) == "s1")
+sl2 = json.loads(json.dumps(SL)); sl2["stories"].reverse()
+check("排第一的是融资（E轮首关）→ 顺延到下一件", BS.pick_story(sl2) == "s1")
+sl3 = {"stories": [{"id": "s1", "title": "A公司估值100亿"}, {"id": "s2", "title": "B公司完成收购"}]}
+check("全是融资 → 还用 s1", BS.pick_story(sl3) == "s1")
+
+print("2. 数字核对：完整数字比，5 不混进 5000，千分位逗号不计")
+check("材料里有的数字通过", BS.bad_numbers("5000名用户，版本 2.1.313", SRC) == [])
+check("5 不算出现过", BS.bad_numbers("影响5名用户", SRC) == ["5"])
+check("千分位逗号不计", BS.bad_numbers("5,000 名", SRC) == [])
+check("材料里没有的数字被挑出", BS.bad_numbers("增长了30%", SRC) == ["30"])
+
+print("3. 校验：钩子卡强制、数字卡降级、提问补问号、话题清洗、画面自动补")
+script, warns = BS.validate(good(), SRC, ASSETS)
+vis = [l["visual"] for l in script["lines"]]
+check("第一句强制钩子卡并告警", vis[0] == "hook" and any("钩子卡" in w for w in warns), (vis, warns))
+check("合格的数字卡保留 number / label", script["lines"][2].get("number") == "5000人" and vis[2] == "number", script["lines"][2])
+check("不在清单里的画面自动换成素材", vis[3] in {"fx:3", "page:3", "media:1"} and vis[3] != vis[2], vis)
+check("提问补问号", script["question"].endswith("？"))
+check("话题去 # 去太短", script["tags"] == ["AI安全", "Claude"], script["tags"])
+bad_num = good(); bad_num["lines"][2]["number"] = "7000人"
+script2, w2 = BS.validate(bad_num, SRC, ASSETS)
+check("数字卡的数字不在材料里 → 降级成素材画面", script2["lines"][2]["visual"] != "number" and any("数字卡" in w for w in w2))
+
+print("4. 打回：编数字、情绪词、账号名、链接、标题超长、太短")
+def raises(obj, word):
+    try:
+        BS.validate(obj, SRC, ASSETS)
+        return False, ""
+    except BS.ShortError as e:
+        return word in str(e), str(e)
+o = good(); o["lines"][1]["text"] = "扩展市场出现了恶意版本，下载量达到12000次。"
+r = raises(o, "12000"); check("编出来的数字打回并点名", r[0], r[1])
+o = good(); o["lines"][3]["text"] = "这件事细思极恐，装过的人要小心。"
+r = raises(o, "细思极恐"); check("情绪词打回", r[0], r[1])
+o = good(); o["body"] = "关注 AI晨读，每天一条。"
+r = raises(o, "AI晨读"); check("账号名打回", r[0], r[1])
+o = good(); o["body"] = "详情见 cursor.com 公告。"
+r = raises(o, "cursor.com"); check("域名打回", r[0], r[1])
+o = good(); o["titles"]["xhs"] = "最多5000人受影响而且卸载以后也可能残留"
+r = raises(o, "xhs 标题"); check("小红书标题超 20 字打回", r[0], r[1])
+o = good(); o["lines"] = o["lines"][:2]
+r = raises(o, "lines"); check("句数不够打回", r[0], r[1])
+
+print("5. 打回后把原因喂回去重写一次")
+calls = []
+def llm(prompt, label=""):
+    calls.append(prompt)
+    if len(calls) == 1:
+        o = good(); o["lines"][1]["text"] = "下载量达到12000次。"
+        return json.dumps(o, ensure_ascii=False)
+    return json.dumps(good(), ensure_ascii=False)
+s, _ = BS.generate(SRC, ASSETS, llm=llm)
+check("第二次成功", len(calls) == 2 and s["lines"][0]["visual"] == "hook")
+check("第二次的提示词里带上次的打回原因", "12000" in calls[1] and "上次被打回的原因" in calls[1])
+check("提示词带原始材料和素材清单", "<原始材料>" in calls[0] and "fx:3" in calls[0])
+
+print("6. 文案：小红书 AI晨读，抖音 / 视频号 NeuronX")
+p = BS.posts(script)
+check("小红书正文用 AI晨读 结尾", "AI晨读" in p["xhs"]["body"] and "NeuronX" not in p["xhs"]["body"])
+check("抖音、视频号用 NeuronX，不出现 AI晨读",
+      all("NeuronX" in p[k]["body"] and "AI晨读" not in p[k]["body"] for k in ("douyin", "channels")))
+check("抖音话题不超过 5 个", len(p["douyin"]["tags"]) <= 5)
+check("三个平台正文都带结尾提问", all(script["question"] in p[k]["body"] for k in p))
+check("竖屏顶部品牌：xhs=AI晨读，neuronx=NeuronX", "AI晨读" in BS.BRANDS["xhs"]["top"] and "NeuronX" in BS.BRANDS["neuronx"]["top"])
+
+print("7. 截图裁切框：围着划亮句、4:3、不出界；没有划亮句取中间一半宽")
+x, y, w, h = BS.page_crop({"rect": {"x": 400, "y": 1800, "width": 1000, "height": 70}}, 2560, 4320)
+check("4:3 且包住划亮句", abs(w / h - 4 / 3) < 0.01 and x <= 400 and x + w >= 1400 and y <= 1800 <= y + h, (x, y, w, h))
+x, y, w, h = BS.page_crop({"rect": {"x": 2400, "y": 4300, "width": 150, "height": 20}}, 2560, 4320)
+check("贴边也不出界", x >= 0 and y >= 0 and x + w <= 2560 and y + h <= 4320, (x, y, w, h))
+x, y, w, h = BS.page_crop({}, 2560, 4320)
+check("没有划亮句：一半宽、居中、跳过顶栏", w == 1280 and x == 640 and y > 0, (x, y, w, h))
+
+print("8. 时间轴与分段：首句 0.15 秒开口、结尾卡多停、同画面合并")
+spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
+check("首句 0.15 秒开口、句间 0.1 秒", spans[0] == (0.15, 3.0) and abs(spans[1][0] - 3.25) < 1e-6, spans)
+check("总长 = 最后一句结束 + 结尾停留", abs(total - (spans[-1][0] + 2.0 + BS.TAIL)) < 1e-6, total)
+sc = {"lines": [{"text": "a", "visual": "hook"}, {"text": "b", "visual": "page:3"}, {"text": "c", "visual": "page:3"},
+                {"text": "d", "visual": "number", "number": "5000", "label": "x"}], "question": "q？"}
+sp, tt = BS.timeline(sc, [2, 2, 2, 2, 1])
+segs = BS.segments(sc, sp, tt)
+check("相邻同素材合并成一段", [s["visual"] for s in segs] == ["hook", "page:3", "number", "end"], [s["visual"] for s in segs])
+check("第一段从 0 开始，最后一段到结尾", segs[0]["start"] == 0.0 and segs[-1]["end"] == tt)
+check("段与段首尾相接", all(abs(a["end"] - b["start"]) < 1e-6 for a, b in zip(segs, segs[1:])))
+
+print("9. ASS：品牌、钩子数字、结尾卡关注引导、来源角标、字幕高亮")
+spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
+for brand, name in (("xhs", "AI晨读"), ("neuronx", "NeuronX")):
+    a = BS.build_ass(script, spans, total, "Claude Code扩展遭植入后门", brand, "10.30", ASSETS)
+    check(f"{brand}：顶部和结尾卡都是 {name}", a.count(name) >= 2, brand)
+a = BS.build_ass(script, spans, total, "Claude Code扩展遭植入后门", "neuronx", "10.30", ASSETS)
+check("钩子卡大数字", ",Num,," in a and "5000人" in a)
+subs = [l for l in a.splitlines() if ",Sub,," in l]
+check("字幕里的数字高亮成强调色", any("{\\c" + BS.ACCENT + "}5000" in l for l in subs), subs[:2])
+check("结尾卡写提问", script["question"] in a)
+check("AI晨读 不出现在 NeuronX 版里", "AI晨读" not in a)
+
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)

@@ -1,0 +1,776 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+一手 AI 日报 · 竖屏精修版（data/video_<date>.json + 素材包 → output/video/<date>/short/）
+══════════════════════════════════════════════════════════════════════════
+国内三个平台（小红书 / 抖音 / 视频号）每天只发一条：当天头条 s1（s1 是纯融资 / 估值新闻就顺延到下一件）。
+和试水版 build_vertical_video.py（从整期横屏里切一段）不同，这条是单独做的：
+
+  1. 短稿：一次模型调用（prompts/build-short.md），30～45 秒、约 120～220 字：第一句钩子 → 3～4 句讲清楚 → 影响 → 结尾提问；
+     每个阿拉伯数字都必须原样出自这件事的原始材料（日报条目 + 分镜旁白 + 原文划亮句），不合格把原因喂回去重写一次。
+     同时出：钩子卡大字、三个平台的标题、封面字、发布文案正文、话题。
+  2. 配音：逐句单独合成（默认和日播同一个声音 doubao2 · 刘飞 2.0），去首尾静音、略提速（SHORT_SPEED，默认 1.08），句间 0.1 秒。
+     本机没有豆包密钥时退回 macOS 声音出样片（日志里说明）。
+  3. 画面：原生竖屏，不再裁横屏——
+       ┌────────────────┐  y ≈190      品牌小字 + 日期（小红书：AI晨读 · 每日晨读；抖音 / 视频号：NeuronX · 一手 AI 日报）
+       │ 这件事的标题    │  y ≈250~     大标题，最多 2 行
+       │┌──────────────┐│  y 520~1330  画面框 1080×810：原文划亮片段 / 截图里划亮那一段放大 / 配图，慢推；
+       ││   钩子卡 /    ││              卡片镜（钩子 / 数字 / 引语 / 结尾）框里不放图，大字直接写在模糊底上
+       ││   数字卡 …    ││
+       │└──────────────┘│
+       │        来源 · x │
+       │  逐句大字幕      │  y ≈1400~    数字、英文名高亮
+       └────────────────┘  y >1600     留空（平台按钮 / 文案区）
+     第 1 帧就是钩子卡（小红书默认拿首帧当封面），结尾卡 = 提问 + 关注引导（账号名只出现在画面上，旁白里不提）。
+  4. 封面：3:4（1080×1440）一张，大数字 + 大字 + 小字，两个品牌各一张。
+
+输出（--brands 默认两个都出）：
+  short/<date>_<sid>_short_xhs.mp4 / _neuronx.mp4      小红书用 xhs；抖音、视频号用 neuronx
+  short/<date>_<sid>_cover_xhs.png / _neuronx.png
+  short/short.json                                     稿子、三个平台的发布文案、时间轴、警告（--reuse 时复用稿子不再调模型）
+
+用法：
+  python scripts/build_short.py data/video_2026-10-29.json                 # 素材包在 output/video/<date>/
+  python scripts/build_short.py data/video_2026-10-29.json --reuse         # 改了画面代码，只重渲（不调模型；配音有缓存）
+  python scripts/build_short.py data/video_2026-10-29.json --story s2      # 指定这件事
+环境变量：OPENAI_API_KEY / OPENAI_MODEL（同分镜表）、SHORT_TTS_PROVIDER（默认 VIDEO 的 TTS_PROVIDER，再默认 doubao2）、
+         SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）。
+依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
+"""
+
+import os
+import re
+import sys
+import json
+import glob
+import shutil
+import hashlib
+import argparse
+import datetime
+import subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import build_news_video as V  # noqa: E402
+import build_shotlist as SL  # noqa: E402
+import build_vertical_video as VV  # noqa: E402
+import build_xhs as BX  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
+from pipeline_v2 import GUARD, extract_json  # noqa: E402
+
+PROMPT = os.path.join(ROOT, "prompts", "build-short.md")
+VW, VH = 1080, 1920
+BOX_Y, BOX_W, BOX_H = 520, 1080, 810
+BOX_MID = BOX_Y + BOX_H // 2
+CW, CH = 1080, 1440                                  # 封面 3:4
+FPS = 30
+SIDE = 64
+GLYPH = VV.GLYPH
+ACCENT = "&H004AD5FF&"                               # #FFD54A（ASS 是 BGR）
+WHITE = "&H00FFFFFF&"
+SPEED = float(os.environ.get("SHORT_SPEED") or 1.08)
+GAP = 0.10                                           # 句间停顿
+TAIL = 1.4                                           # 提问念完后结尾卡多停一会
+CRF = os.environ.get("SHORT_CRF") or "20"
+
+# 品牌：顶部小字、结尾卡的关注引导、封面角标。只有小红书用 AI晨读 人设，抖音 / 视频号用 NeuronX（2026-10-30 作者定）
+BRANDS = {
+    "xhs": {"top": f"{BX.ACCOUNT_ZH} · {BX.COLLECTION_ZH}", "cta": f"关注 {BX.ACCOUNT_ZH} · 每天一条",
+            "foot": BX.COLLECTION_ZH},
+    "neuronx": {"top": f"{BRAND_ZH} · {PRODUCT_ZH}", "cta": f"关注 {BRAND_ZH} · 每天一条", "foot": PRODUCT_ZH},
+}
+NEURONX_OUTRO = f"每天替你读完英文一手信源，关注 {BRAND_ZH} 就行。"
+
+LINES_MIN, LINES_MAX = 3, 7
+TOTAL_MIN, TOTAL_MAX = 90, 260                       # 硬界限（提示词里要的是 120～220）
+LINE_MAX = 40
+HOOK_BIG_MAX, COVER_BIG_MAX, COVER_SUB_MAX = 14, 10, 16
+NUMBER_MAX, LABEL_MAX, QUOTE_MAX = 8, 12, 30
+XHS_TITLE_MAX, DOUYIN_TITLE_MAX, CH_MIN, CH_MAX = 20, 30, 6, 16
+BODY_MAX = 160
+FUNDING_RE = re.compile(r"融资|估值|[A-H]\+?轮|首关|收购|并购|IPO|上市|募资")
+BANNED_RE = re.compile(r"我认为|我觉得|我们认为|重磅|炸裂|王炸|颠覆|吊打|值得关注|意义重大|细思极恐|震惊")
+ACCOUNT_RE = re.compile(r"AI\s*晨读|晨读|NeuronX|一手\s*AI\s*日报", re.I)
+NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+class ShortError(ValueError):
+    pass
+
+
+# ─────────────────────────────────────────────────────────
+# 选题与原始材料
+# ─────────────────────────────────────────────────────────
+def pick_story(sl):
+    """默认 s1（头条）；它是纯融资 / 估值 / 收购新闻就顺延到第一件不是的。全是就还用 s1。"""
+    stories = [s for s in sl.get("stories") or [] if isinstance(s, dict) and s.get("id")]
+    if not stories:
+        raise ShortError("分镜表里没有 stories")
+    for s in stories:
+        if not FUNDING_RE.search(s.get("title") or ""):
+            return s["id"]
+    return stories[0]["id"]
+
+
+def story_shots(sl, sid):
+    return [s for s in sl.get("shots") or [] if s.get("story") == sid]
+
+
+def source_text(sl, digest, sid):
+    """这件事的全部原始材料（给模型看，也是数字核对的依据）：日报条目标题 / 摘要 / 英文摘要 / 所在专题解读 + 分镜里这件事的旁白、
+    数字卡、引语、原文划亮句；它是头条时再加开场镜。"""
+    st = next(s for s in sl["stories"] if s["id"] == sid)
+    info = SL.story_pool(digest).get(st.get("url"), {})
+    parts = [st.get("title"), st.get("why"), st.get("summary_en"), st.get("source"),
+             info.get("title"), info.get("summary"), info.get("summary_en"), info.get("analysis")]
+    shots = story_shots(sl, sid)
+    first = (sl.get("stories") or [{}])[0].get("id") == sid
+    if first:
+        shots = [s for s in sl.get("shots") or [] if s.get("kind") == "hook"] + shots
+    for s in shots:
+        parts += [s.get("narration"), s.get("number"), s.get("label"), s.get("quote"), (s.get("evidence") or {}).get("quote")]
+    seen, out = set(), []
+    for p in parts:
+        p = SL.plain(p)
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    return "\n".join(out)
+
+
+def _norm_num_src(text):
+    return re.sub(r"\s+", "", text or "").replace(",", "").replace("，", "")
+
+
+def bad_numbers(text, source):
+    """text 里不在原始材料里的阿拉伯数字（按完整数字比，不让 5 混进 5000；千分位逗号不计）。"""
+    src = _norm_num_src(source)
+    out = []
+    for m in NUM_RE.findall(text or ""):
+        n = m.replace(",", "")
+        if not re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d])", src):
+            out.append(m)
+    return out
+
+
+def asset_list(sl, shots_dir, sid):
+    """这件事能用的画面：原文划亮片段（fx:<镜号>）、截图（page:<镜号>，有划亮句就放大那一段）、配图（media:<n>）。"""
+    out, seen = [], set()
+    for s in story_shots(sl, sid):
+        if s.get("kind") not in ("screenshot", "tweet") or not s.get("image") or s.get("image_kind") == "bg":
+            continue
+        n = s.get("id")
+        ev = s.get("evidence") or {}
+        fx = f"fx_{int(n):02d}.mp4" if isinstance(n, int) else ""
+        if fx and os.path.exists(os.path.join(shots_dir, fx)):
+            out.append({"id": f"fx:{n}", "kind": "fx", "file": fx, "host": s.get("host") or "",
+                        "desc": "原文划亮动画：" + SL.plain(ev.get("quote") or s.get("narration"))[:140]})
+        img = s["image"]
+        if img in seen or not os.path.exists(os.path.join(shots_dir, img)):
+            continue
+        seen.add(img)
+        out.append({"id": f"page:{n}", "kind": "page", "file": img, "host": s.get("host") or "",
+                    "rect": ev.get("rect"), "lines": ev.get("lines") or [], "image_w": ev.get("image_w"),
+                    "desc": ("来源网页截图，放大划亮句：" + SL.plain(ev.get("quote"))[:140]) if ev.get("rect")
+                    else "来源网页截图：" + SL.plain(s.get("narration"))[:80]})
+    for p in sorted(glob.glob(os.path.join(shots_dir, f"story_{sid}_m*.png"))):
+        m = re.search(r"_m(\d+)\.png$", p)
+        out.append({"id": f"media:{m.group(1)}", "kind": "media", "file": os.path.basename(p), "host": "",
+                    "desc": "这件事的配图（来源页的封面图 / 正文图）"})
+    return out
+
+
+# ─────────────────────────────────────────────────────────
+# 短稿：提示词 → 校验
+# ─────────────────────────────────────────────────────────
+def build_prompt(source, assets, feedback=""):
+    with open(PROMPT, encoding="utf-8") as f:
+        rules = f.read()
+    lst = "\n".join(f"- {a['id']}：{a['desc']}" for a in assets) or "（没有素材，只能用 hook / number / quote 卡）"
+    fb = f"\n\n<上次被打回的原因>\n{feedback}\n</上次被打回的原因>\n请改正后重新输出完整 JSON。" if feedback else ""
+    return f"{GUARD}{rules}\n\n<原始材料>\n{source}\n</原始材料>\n\n<素材清单>\n{lst}\n</素材清单>{fb}"
+
+
+def _s(v):
+    return SL.plain(v if isinstance(v, str) else "")
+
+
+def validate(obj, source, assets):
+    """→ (script, warnings)。事实 / 规则问题抛 ShortError（会喂回模型重写）；格式小问题就地修、记警告。"""
+    if not isinstance(obj, dict):
+        raise ShortError("输出不是 JSON 对象")
+    warns, errs = [], []
+    raw = [x for x in obj.get("lines") or [] if isinstance(x, dict) and _s(x.get("text"))]
+    if not LINES_MIN <= len(raw) <= LINES_MAX:
+        raise ShortError(f"lines 要 {LINES_MIN}～{LINES_MAX} 句，现在 {len(raw)} 句")
+    question = _s(obj.get("question"))
+    if not question:
+        raise ShortError("缺 question（结尾提问）")
+    if question[-1] not in "？?":
+        question = question.rstrip("。.!！") + "？"
+    hook = obj.get("hook") if isinstance(obj.get("hook"), dict) else {}
+    hook = {"big": _s(hook.get("big")), "number": _s(hook.get("number"))}
+    if not hook["big"]:
+        raise ShortError("缺 hook.big（钩子卡大字）")
+    if SL.label_width(hook["big"]) > HOOK_BIG_MAX + 2:
+        errs.append(f"hook.big 超过 {HOOK_BIG_MAX} 字：{hook['big']}")
+    ids = {a["id"] for a in assets}
+    used, lines, n_number, n_quote = {}, [], 0, 0
+    for i, x in enumerate(raw):
+        text = _s(x.get("text"))
+        vis = _s(x.get("visual"))
+        ln = {"text": text, "visual": vis}
+        if SL.narration_len(text) > LINE_MAX:
+            errs.append(f"第 {i + 1} 句太长（{SL.narration_len(text)} 字，上限 {LINE_MAX}）：{text}")
+        if i == 0:
+            if vis != "hook":
+                warns.append("第一句的画面不是 hook，已改成钩子卡")
+            ln["visual"] = "hook"
+        elif vis == "hook":
+            ln["visual"] = ""
+        elif vis == "number":
+            num, label = _s(x.get("number")), _s(x.get("label"))
+            if n_number >= 2 or not num or not re.search(r"\d", num) or len(num) > NUMBER_MAX or bad_numbers(num, source) \
+                    or not label or re.search(r"\d", label):
+                warns.append(f"第 {i + 1} 句的数字卡不合格（{num!r} / {label!r}），改用素材画面")
+                ln["visual"] = ""
+            else:
+                ln.update(number=num, label=SL.clip_label(label, LABEL_MAX))
+                n_number += 1
+        elif vis == "quote":
+            q = _s(x.get("quote"))
+            if n_quote >= 1 or not q:
+                ln["visual"] = ""
+            else:
+                ln["quote"] = q[:QUOTE_MAX + 6]
+                n_quote += 1
+        elif vis in ids:
+            used[vis] = used.get(vis, 0) + 1
+            if used[vis] > 2:
+                ln["visual"] = ""
+        else:
+            if vis:
+                warns.append(f"第 {i + 1} 句的画面 {vis!r} 不在素材清单里，自动换一个")
+            ln["visual"] = ""
+        lines.append(ln)
+    titles = obj.get("titles") if isinstance(obj.get("titles"), dict) else {}
+    titles = {k: _s(titles.get(k)) for k in ("xhs", "douyin", "channels")}
+    cover = obj.get("cover") if isinstance(obj.get("cover"), dict) else {}
+    cover = {"big": _s(cover.get("big")), "sub": _s(cover.get("sub")), "number": _s(cover.get("number"))}
+    body = _s(obj.get("body"))
+    tags = [re.sub(r"[\s#]+", "", _s(t)) for t in obj.get("tags") or [] if isinstance(t, str)]
+    tags = [t for t in tags if 2 <= len(t) <= 10][:5]
+
+    for k, lim in (("xhs", XHS_TITLE_MAX), ("douyin", DOUYIN_TITLE_MAX), ("channels", CH_MAX)):
+        if len(titles[k]) > lim:
+            errs.append(f"{k} 标题 {len(titles[k])} 字，上限 {lim} 字：{titles[k]}")
+    spoken = "".join(ln["text"] for ln in lines) + question
+    total = SL.narration_len(spoken)
+    if not TOTAL_MIN <= total <= TOTAL_MAX:
+        errs.append(f"整条旁白 {total} 字，要在 {TOTAL_MIN}～{TOTAL_MAX} 之间（目标 120～220）")
+    every = [spoken, hook["big"], hook["number"], cover["big"], cover["sub"], cover["number"], body] + list(titles.values()) \
+        + [ln.get("label", "") + ln.get("quote", "") for ln in lines]
+    blob = "\n".join(every)
+    nums = sorted(set(bad_numbers(blob, source)))
+    if nums:
+        errs.append("这些数字在原始材料里找不到（必须原样出自材料，不换算）：" + "、".join(nums))
+    for pat, what in ((BANNED_RE, "判断 / 情绪词"), (ACCOUNT_RE, "账号名 / 栏目名"), (VV._LINK_RE, "链接 / 域名 / 微信")):
+        hit = sorted(set(m.group(0) for m in pat.finditer(blob)))
+        if hit:
+            errs.append(f"出现了{what}：" + "、".join(hit))
+    if errs:
+        raise ShortError("；".join(errs))
+    for key in ("number",):
+        for d, name in ((hook, "hook.number"), (cover, "cover.number")):
+            if d[key] and (len(d[key]) > NUMBER_MAX or not re.search(r"\d", d[key])):
+                warns.append(f"{name} {d[key]!r} 不像一个短数字，去掉")
+                d[key] = ""
+    if SL.label_width(cover["big"]) > COVER_BIG_MAX:
+        warns.append(f"封面大字超过 {COVER_BIG_MAX} 字，已截短")
+        cover["big"] = SL.clip_label(cover["big"], COVER_BIG_MAX)
+    if not cover["big"]:
+        cover["big"] = SL.clip_label(hook["big"], COVER_BIG_MAX)
+    if SL.label_width(cover["sub"]) > COVER_SUB_MAX:
+        warns.append(f"封面小字超过 {COVER_SUB_MAX} 字，已截短")
+        cover["sub"] = SL.clip_label(cover["sub"], COVER_SUB_MAX)
+    for k, lim in (("xhs", XHS_TITLE_MAX), ("douyin", DOUYIN_TITLE_MAX), ("channels", CH_MAX)):
+        if not titles[k]:
+            titles[k] = VV.cut_title(hook["big"], lim)
+            warns.append(f"缺 {k} 标题，先用钩子大字")
+        elif len(titles[k]) > lim:
+            cut = VV.cut_title(titles[k], lim)
+            warns.append(f"{k} 标题超过 {lim} 字，已截成「{cut}」，发布前看一眼")
+            titles[k] = cut
+    if len(titles["channels"]) < CH_MIN:
+        warns.append(f"视频号短标题不足 {CH_MIN} 字，发布时补一下")
+    if len(body) > BODY_MAX:
+        body = "".join(VV._sentences(body)[:3])[:BODY_MAX]
+    assign_visuals(lines, assets)
+    return {"hook": hook, "lines": lines, "question": question, "titles": titles, "cover": cover,
+            "body": body, "tags": tags}, warns
+
+
+def assign_visuals(lines, assets):
+    """没指定画面的句子按顺序补：先用还没用过的素材（划亮片段 → 截图 → 配图），用完了轮流复用；一个素材都没有就用纯文字底。
+    相邻两句尽量不用同一个。"""
+    order = sorted(assets, key=lambda a: ("fx", "page", "media").index(a["kind"]))
+    count = {a["id"]: 0 for a in order}
+    for ln in lines:
+        if ln["visual"] in count:
+            count[ln["visual"]] += 1
+    prev = None
+    for ln in lines:
+        if not ln["visual"]:
+            cands = sorted((a for a in order if a["id"] != prev), key=lambda a: count[a["id"]]) or order
+            if cands:
+                ln["visual"] = cands[0]["id"]
+                count[ln["visual"]] += 1
+            else:
+                ln["visual"] = "plain"
+        prev = ln["visual"]
+
+
+def call_llm(prompt, label="short"):
+    return SL.call_llm(prompt, label=label)
+
+
+def generate(source, assets, llm=None, retries=1):
+    llm = llm or call_llm
+    feedback = ""
+    for attempt in range(retries + 1):
+        raw = llm(build_prompt(source, assets, feedback), label="short" if not attempt else f"short-retry{attempt}")
+        try:
+            return validate(extract_json(raw), source, assets)
+        except (ShortError, ValueError, json.JSONDecodeError) as e:
+            feedback = str(e)
+            print(f"  短稿打回（第 {attempt + 1} 次）：{feedback}", file=sys.stderr)
+    raise ShortError(f"短稿 {retries + 1} 次都不合格：{feedback}")
+
+
+# ─────────────────────────────────────────────────────────
+# 发布文案（三个平台各一份；小红书 AI晨读 人设，抖音 / 视频号 NeuronX）
+# ─────────────────────────────────────────────────────────
+def posts(script):
+    body, tags = script["body"], script["tags"]
+    t = script["titles"]
+    xhs_tags = list(dict.fromkeys(tags + BX.BASE_TAGS))[:BX.MAX_TAGS]
+    short_tags = list(dict.fromkeys(tags + ["AI", "人工智能"]))[:5]
+    q = script["question"]
+    return {
+        "xhs": {"title": t["xhs"], "body": f"{body}\n\n{q}\n\n{BX.OUTRO_LINE_ZH}", "tags": xhs_tags},
+        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{q}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+        "channels": {"title": t["channels"], "body": f"{body}\n\n{q}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+    }
+
+
+# ─────────────────────────────────────────────────────────
+# 配音
+# ─────────────────────────────────────────────────────────
+def tts_provider(want=None, log=print):
+    import tts
+    p = (want or os.environ.get("SHORT_TTS_PROVIDER") or os.environ.get("TTS_PROVIDER") or "doubao2").lower()
+    if p == "doubao2" and not tts._v3_credentials():
+        log("⚠️ 没有豆包语音合成 2.0 的密钥（VOLC_TTS2_* 等）：用 macOS 声音出样片，CI 里会是刘飞 2.0")
+        return "macos"
+    return p
+
+
+def voice_lines(lines, work, provider, synth=None, runner=subprocess.run, log=print):
+    """逐句合成 → 去首尾静音、提速 → wav；按 (文字, 引擎, 声音, 语速) 缓存。返回每句的 (wav 路径, 秒数)。"""
+    import tts
+    synth = synth or tts.synthesize
+    voice = os.environ.get("TTS_VOICE") or tts._DEFAULT_VOICE.get(provider)
+    os.makedirs(work, exist_ok=True)
+    out = []
+    for text in lines:
+        say = SL.tts_text(text)
+        key = hashlib.sha1(json.dumps([say, provider, voice, SPEED]).encode()).hexdigest()[:16]
+        wav = os.path.join(work, f"{key}.wav")
+        if not os.path.exists(wav):
+            mp3 = os.path.join(work, f"{key}.mp3")
+            synth(say, mp3, voice=voice, provider=provider)
+            af = tts._TRIM_AF + (f",atempo={SPEED:.3f}" if abs(SPEED - 1) > 1e-3 else "")
+            runner(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", mp3, "-af", af,
+                    "-ar", "48000", "-ac", "1", wav], check=True, capture_output=True)
+            os.remove(mp3)
+        out.append((wav, V.probe(wav) or tts._estimate_duration(text) / SPEED))
+    return out
+
+
+def timeline(script, durs):
+    """每句的起止（秒）。lines 之后是提问；第一句从 0.15 秒开口（首帧先是静止的钩子卡）。"""
+    t, out = 0.15, []
+    for d in durs:
+        out.append((round(t, 3), round(d, 3)))
+        t += d + GAP
+    return out, round(t - GAP + TAIL, 3)
+
+
+def mix_audio(wavs, spans, total, out_path, runner=subprocess.run):
+    """把各句按时间轴摆好（adelay）混成一条，尾部补静音到 total。"""
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+    for w in wavs:
+        args += ["-i", w]
+    fl = "".join(f"[{i}]adelay={int(st * 1000)}:all=1[a{i}];" for i, (st, _) in enumerate(spans))
+    fl += "".join(f"[a{i}]" for i in range(len(wavs))) + f"amix=inputs={len(wavs)}:normalize=0,apad,atrim=0:{total:.3f}[out]"
+    runner(args + ["-filter_complex", fl, "-map", "[out]", "-ar", "48000", "-ac", "2", out_path], check=True, capture_output=True)
+
+
+# ─────────────────────────────────────────────────────────
+# 字幕 / 大字（ASS）
+# ─────────────────────────────────────────────────────────
+HILITE_RE = re.compile(r"\d+(?:[.,]\d+)*\s*(?:%|％|倍|亿|万|美元|欧元|元|名|个|天|周|小时|分钟|秒)?|[A-Za-z][A-Za-z0-9.\-+]*(?:\s[A-Z0-9][A-Za-z0-9.\-+]*)*")
+
+
+def hilite(text):
+    """数字和英文名换成强调色（已转义过的文字）。"""
+    return HILITE_RE.sub(lambda m: f"{{\\c{ACCENT}}}{m.group(0)}{{\\c{WHITE}}}", text)
+
+
+def chunks(text, limit=15):
+    """一句旁白切成几段字幕：在逗号 / 分号 / 冒号处断，每段不超过 limit 字左右。"""
+    parts = [p for p in re.split(r"(?<=[，、；：,;:])", text) if p.strip()]
+    out, cur = [], ""
+    for p in parts:
+        if cur and SL.narration_len(cur + p) > limit:
+            out.append(cur)
+            cur = p
+        else:
+            cur += p
+    if cur:
+        out.append(cur)
+    return out
+
+
+def ass_header(w=VW, h=VH):
+    f = V.SUB_FONT
+    st = lambda name, size, color, align, bold=1, outline=0, ml=SIDE, mr=SIDE, mv=0, border=1: (  # noqa: E731
+        f"Style: {name},{f},{size},{color},&H00FFFFFF,&H00000000,&H64000000,{bold},0,0,0,100,100,0,0,{border},{outline},0,"
+        f"{align},{ml},{mr},{mv},1\n")
+    return (f"[Script Info]\nScriptType: v4.00+\nPlayResX: {w}\nPlayResY: {h}\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
+            "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+            "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+            "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+            + st("Top", 34, "&H00AAAAAA", 7)
+            + st("Title", 76, "&H00FFFFFF", 7)
+            + st("Sub", 70, "&H00FFFFFF", 8, outline=4)
+            + st("Badge", 30, "&H00BBBBBB", 9, bold=0)
+            + st("Big", 100, "&H00FFFFFF", 5, outline=0)
+            + st("Num", 220, ACCENT.rstrip("&"), 5)
+            + st("Label", 60, "&H00DDDDDD", 5)
+            + st("Quote", 76, "&H00FFFFFF", 4)
+            + st("Mark", 200, ACCENT.rstrip("&"), 7)
+            + st("Cta", 54, ACCENT.rstrip("&"), 5)
+            + st("Foot", 40, "&H00AAAAAA", 5, bold=0)
+            + "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+
+
+def _wrap(text, size, lines, width=VW - 2 * SIDE):
+    return r"\N".join(V._esc_ass(x) for x in VV.wrap(text, width / (size * GLYPH), lines))
+
+
+def build_ass(script, spans, total, title, brand, date, assets):
+    """整条竖屏的 ASS。spans[i] 对应 lines[i]，最后一个是提问。"""
+    ev = []
+    t = lambda x: V._ass_time(x)  # noqa: E731
+
+    def add(layer, st, en, style, text, pos=None):
+        if en - st > 0.04 and text:
+            p = f"{{\\pos({pos[0]},{pos[1]})}}" if pos else ""
+            ev.append(f"Dialogue: {layer},{t(st)},{t(en)},{style},,0,0,0,,{p}{text}")
+
+    lines = script["lines"]
+    q_st = spans[-1][0]
+    add(0, 0, total, "Top", V._esc_ass(f"{BRANDS[brand]['top']}  {date}"), (SIDE, 190))
+    add(0, 0, q_st - GAP / 2, "Title", _wrap(title, 76, 2, VW - 2 * SIDE - 40), (SIDE, 250))
+    host = {a["id"]: a.get("host") for a in assets}
+    segs = segments(script, spans, total)
+    for sg in segs:
+        st, en, ln = sg["start"], sg["end"], sg["line"]
+        vis = sg["visual"]
+        if vis == "hook":
+            h = script["hook"]
+            if h["number"]:
+                add(1, st, en, "Num", V._esc_ass(h["number"]), (VW // 2, BOX_MID - 150))
+                add(1, st, en, "Big", r"{\fs88}" + _wrap(h["big"], 88, 2), (VW // 2, BOX_MID + 120))
+            else:
+                add(1, st, en, "Big", r"{\fs110}" + _wrap(h["big"], 110, 3), (VW // 2, BOX_MID))
+        elif vis == "number":
+            pop = r"{\fscx70\fscy70\t(0,180,\fscx112\fscy112)\t(180,320,\fscx100\fscy100)}"
+            add(1, st, en, "Num", pop + V._esc_ass(ln["number"]), (VW // 2, BOX_MID - 70))
+            add(1, st, en, "Label", r"{\fad(200,0)}" + _wrap(ln["label"], 60, 2), (VW // 2, BOX_MID + 130))
+        elif vis == "quote":
+            add(1, st, en, "Mark", "“", (SIDE - 10, BOX_Y + 10))
+            add(1, st, en, "Quote", r"{\fad(200,0)}" + _wrap(ln["quote"], 76, 5, VW - 2 * SIDE - 40), (SIDE + 20, BOX_MID + 30))
+        elif vis == "end":
+            add(1, st, en, "Big", r"{\fs86\fad(200,0)}" + _wrap(script["question"], 86, 3), (VW // 2, BOX_MID - 60))
+            add(1, st, en, "Cta", V._esc_ass(BRANDS[brand]["cta"]), (VW // 2, BOX_Y + BOX_H - 40))
+            add(1, st, en, "Foot", V._esc_ass(f"{BRANDS[brand]['foot']} · {date}"), (VW // 2, BOX_Y + BOX_H + 40))
+        elif host.get(vis):
+            add(1, st, en, "Badge", "来源 · " + V._esc_ass(host[vis]), (VW - SIDE, BOX_Y + BOX_H + 14))
+    for (st, d), text in zip(spans[:-1], [ln["text"] for ln in lines]):
+        parts = chunks(text)
+        n = sum(SL.narration_len(p) or 1 for p in parts)
+        cur = st
+        for p in parts:
+            dd = d * (SL.narration_len(p) or 1) / n
+            add(2, cur, cur + dd + (GAP if p is parts[-1] else 0), "Sub",
+                r"\N".join(hilite(V._esc_ass(x).rstrip("，、；：")) for x in VV.wrap(p, (VW - 2 * SIDE - 40) / (70 * GLYPH), 2)),
+                (VW // 2, 1400))
+            cur += dd
+    return ass_header() + "\n".join(ev) + "\n"
+
+
+# ─────────────────────────────────────────────────────────
+# 画面
+# ─────────────────────────────────────────────────────────
+def segments(script, spans, total):
+    """画面段：每句一段（相邻同画面合并），提问那段是结尾卡，一直到 total。"""
+    out = []
+    for i, (ln, (st, d)) in enumerate(zip(script["lines"], spans)):
+        nxt = spans[i + 1][0]
+        en = nxt
+        if out and out[-1]["visual"] == ln["visual"] and ln["visual"] not in ("number", "quote", "hook"):
+            out[-1]["end"] = en
+            continue
+        out.append({"start": 0.0 if i == 0 else st, "end": en, "visual": ln["visual"], "line": ln})
+    out.append({"start": spans[-1][0], "end": total, "visual": "end", "line": {}})
+    return out
+
+
+def page_crop(a, iw, ih):
+    """截图里划亮那一段的 4:3 裁切框（x, y, w, h）；没有划亮句就取页面上部。"""
+    r = a.get("rect")
+    if r:
+        w = min(iw, max(1200, int(r["width"] * 1.3)))
+        h = min(ih, w * 3 // 4)
+        w = h * 4 // 3
+        cx, cy = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
+        x = int(min(max(cx - w / 2, 0), iw - w))
+        y = int(min(max(cy - h / 2, 0), ih - h))
+    else:                                              # 正文栏一般在页面中间：取中间一半宽、从页面 6% 处往下（跳过导航栏），手机上才读得出
+        w = min(iw, max(1200, iw // 2))
+        h = min(ih, w * 3 // 4)
+        w = h * 4 // 3
+        x, y = (iw - w) // 2, min(int(ih * 0.06), ih - h)
+    return x, y, w, h
+
+
+def _dims(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                          "-of", "csv=p=0", path], capture_output=True, text=True, timeout=30).stdout.strip()
+    w, h = out.split(",")[:2]
+    return int(w), int(h)
+
+
+def _bg_chain(src, dark):
+    """[src] → 铺满 1080×1920 的模糊压暗底 [bg]。在 1/4 尺寸上模糊再放大（快）。"""
+    return (f"[{src}]scale={VW // 4}:{VH // 4}:force_original_aspect_ratio=increase,crop={VW // 4}:{VH // 4},"
+            f"gblur=sigma=14,eq=saturation=0.35,lutyuv=y=16+(val-16)*{dark},scale={VW}:{VH}:flags=bicubic,setsar=1[bg];")
+
+
+def render_segment(sg, assets, shots_dir, bg_file, out, dims=_dims, runner=V.run_ffmpeg):
+    """一段画面（无声、无字）→ out。卡片段只有模糊底；素材段 = 模糊底 + 画面框里的素材（截图 / 配图慢推，划亮片段原速播完定格）。"""
+    d = max(sg["end"] - sg["start"], 0.2)
+    frames = int(round(d * FPS))
+    a = next((x for x in assets if x["id"] == sg["visual"]), None)
+    enc = ["-c:v", "libx264", "-preset", V.PRESET, "-crf", CRF, "-r", str(FPS), "-pix_fmt", "yuv420p", "-an",
+           "-t", f"{d:.3f}", out]
+    if a is None:                                      # 卡片 / 结尾 / 没素材
+        if bg_file:
+            args = ["-loop", "1", "-t", f"{d:.3f}", "-i", bg_file,
+                    "-filter_complex", _bg_chain("0", 0.22).rstrip(";").replace("[bg]", "[v]"), "-map", "[v]"]
+        else:
+            args = ["-f", "lavfi", "-t", f"{d:.3f}", "-i", f"color=c=0x101418:s={VW}x{VH}:r={FPS}", "-map", "0:v"]
+        runner(args + enc, shots_dir)
+        return
+    path = os.path.join(shots_dir, a["file"])
+    zoom = (f"zoompan=z='1+0.05*on/{max(frames, 1)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:"
+            f"s={BOX_W}x{BOX_H}:fps={FPS}")
+    if a["kind"] == "fx":
+        iw, ih = dims(path)
+        cw = min(iw, ih * 4 // 3)
+        box = (f"[0]crop={cw}:{ih}:{(iw - cw) // 2}:0,scale={BOX_W}:{BOX_H}:flags=lanczos,fps={FPS},"
+               f"tpad=stop_mode=clone:stop_duration={d:.3f},trim=duration={d:.3f},setpts=PTS-STARTPTS,setsar=1[box];")
+        inp = ["-i", path]
+        pre = box + "[box]split[box1][bsrc];"
+        fl = pre + _bg_chain("bsrc", 0.35) + f"[bg][box1]overlay=0:{BOX_Y}[v]"
+    elif a["kind"] == "page":
+        iw, ih = dims(path)
+        x, y, w, h = page_crop(a, iw, ih)
+        k = 2160 / w
+        boxes = "".join(
+            f",drawbox=x={int((ln['x'] - x) * k)}:y={int((ln['y'] - y) * k)}:w={int(ln['width'] * k)}:h={int(ln['height'] * k)}:"
+            f"color=0xFFD54A@0.32:t=fill"
+            for ln in a.get("lines") or [] if y <= ln["y"] <= y + h)
+        fl = (f"[0]crop={w}:{h}:{x}:{y},scale=2160:1620:flags=lanczos{boxes},{zoom},setsar=1,split[box1][bsrc];"
+              + _bg_chain("bsrc", 0.35) + f"[bg][box1]overlay=0:{BOX_Y}[v]")
+        inp = ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", path]
+    else:                                              # 配图：完整放进框里（不裁），框里空出来的地方用它自己的模糊版
+        fl = ("[0]split[m1][m2];"
+              "[m1]scale=2160:1620:force_original_aspect_ratio=increase,crop=2160:1620,gblur=sigma=30,lutyuv=y=16+(val-16)*0.5[mb];"
+              "[m2]scale=2160:1620:force_original_aspect_ratio=decrease[mf];"
+              f"[mb][mf]overlay=(W-w)/2:(H-h)/2,{zoom},setsar=1,split[box1][bsrc];"
+              + _bg_chain("bsrc", 0.35) + f"[bg][box1]overlay=0:{BOX_Y}[v]")
+        inp = ["-loop", "1", "-framerate", str(FPS), "-t", f"{d:.3f}", "-i", path]
+    runner(inp + ["-filter_complex", fl, "-map", "[v]"] + enc, shots_dir)
+
+
+def card_bg(assets, shots_dir):
+    """卡片段的模糊底用哪张图：第一张配图 → 第一张截图；都没有就纯色。"""
+    for kind in ("media", "page"):
+        a = next((x for x in assets if x["kind"] == kind), None)
+        if a:
+            return os.path.join(shots_dir, a["file"])
+    return None
+
+
+def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, title, brand, date, runner=V.run_ffmpeg,
+                 dims=_dims):
+    """各段画面 → 拼接 → 烧 ASS + 配音。段落画面两个品牌共用（缓存在 work/seg_*.mp4），只有 ASS 不同。"""
+    os.makedirs(work, exist_ok=True)
+    bg = card_bg(assets, shots_dir)
+    segs = segments(script, spans, total)
+    names = []
+    for i, sg in enumerate(segs):
+        key = hashlib.sha1(json.dumps([sg["visual"], round(sg["end"] - sg["start"], 3), bg, "v3"]).encode()).hexdigest()[:12]
+        name = os.path.join(work, f"seg_{i:02d}_{key}.mp4")
+        if not os.path.exists(name):
+            render_segment(sg, assets, shots_dir, bg, name, dims=dims, runner=runner)
+        names.append(name)
+    lst = os.path.join(work, "concat.txt")
+    with open(lst, "w", encoding="utf-8") as f:
+        f.write("".join(f"file '{n}'\n" for n in names))
+    ass = os.path.join(work, f"{brand}.ass")
+    with open(ass, "w", encoding="utf-8") as f:
+        f.write(build_ass(script, spans, total, title, brand, date, assets))
+    fade = f"fade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4"
+    runner(["-f", "concat", "-safe", "0", "-i", lst, "-i", audio,
+            "-filter_complex", f"[0:v]ass={os.path.basename(ass)},{fade},format=yuv420p[v]",
+            "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", V.PRESET, "-crf", CRF, "-r", str(FPS),
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-t", f"{total:.3f}",
+            "-movflags", "+faststart", out_mp4], work)
+
+
+def render_cover(script, assets, shots_dir, work, out_png, brand, date, runner=V.run_ffmpeg):
+    """3:4 封面：模糊压暗的配图做底 + 品牌小字 + 大数字 + 大字 + 小字。"""
+    c = script["cover"]
+    bg = card_bg(assets, shots_dir)
+    ev = []
+
+    def add(style, text, x, y, extra=""):
+        if text:
+            ev.append(f"Dialogue: 1,0:00:00.00,0:00:05.00,{style},,0,0,0,,{{\\pos({x},{y}){extra}}}{text}")
+
+    add("Top", V._esc_ass(f"{BRANDS[brand]['top']}  {date}"), SIDE, 90)
+    y = 560
+    if c["number"]:
+        add("Num", V._esc_ass(c["number"]), CW // 2, 470, r"\fs260")
+        y = 820
+    add("Big", _wrap(c["big"], 120, 2, CW - 2 * SIDE), CW // 2, y, r"\fs120")
+    add("Label", _wrap(c["sub"], 56, 2, CW - 2 * SIDE), CW // 2, y + 240, r"\fs56")
+    add("Cta", V._esc_ass(BRANDS[brand]["cta"]), CW // 2, CH - 120, r"\fs44")
+    ass = os.path.join(work, f"cover_{brand}.ass")
+    with open(ass, "w", encoding="utf-8") as f:
+        f.write(ass_header(CW, CH) + "\n".join(ev) + "\n")
+    if bg:
+        inp = ["-i", bg]
+        fl = (f"[0]scale={CW // 4}:{CH // 4}:force_original_aspect_ratio=increase,crop={CW // 4}:{CH // 4},gblur=sigma=10,"
+              f"eq=saturation=0.35,lutyuv=y=16+(val-16)*0.25,scale={CW}:{CH}:flags=bicubic,ass={os.path.basename(ass)}[v]")
+    else:
+        inp = ["-f", "lavfi", "-i", f"color=c=0x101418:s={CW}x{CH}"]
+        fl = f"[0]ass={os.path.basename(ass)}[v]"
+    runner(inp + ["-filter_complex", fl, "-map", "[v]", "-frames:v", "1", out_png], work)
+
+
+# ─────────────────────────────────────────────────────────
+# 总流程
+# ─────────────────────────────────────────────────────────
+def load_digest(sl, shotlist_path):
+    d = sl.get("date", "")
+    for p in (os.path.join(os.path.dirname(os.path.abspath(shotlist_path)), f"digest_{d}.json"),
+              os.path.join(SL.DATA, f"digest_{d}.json")):
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+    return {"date": d}
+
+
+def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", "neuronx"), provider=None,
+          llm=None, synth=None, log=print):
+    """出精修版。返回 short.json 的内容（含输出文件路径）。"""
+    sid = sid or pick_story(sl)
+    st = next((s for s in sl.get("stories") or [] if s.get("id") == sid), None)
+    if not st:
+        raise ShortError(f"分镜表里没有 {sid}")
+    os.makedirs(out_dir, exist_ok=True)
+    meta_path = os.path.join(out_dir, "short.json")
+    source = source_text(sl, digest, sid)
+    assets = asset_list(sl, shots_dir, sid)
+    src_hash = hashlib.sha1(source.encode()).hexdigest()[:12]
+    old = {}
+    if os.path.exists(meta_path):
+        with open(meta_path, encoding="utf-8") as f:
+            old = json.load(f)
+    if reuse and old.get("story") == sid and old.get("script"):
+        script, warns = old["script"], old.get("warnings", [])
+        log(f"复用短稿（{sid}）")
+    else:
+        log(f"写短稿：{sid} {st.get('title')}")
+        script, warns = generate(source, assets, llm=llm)
+    provider = tts_provider(provider, log=log)
+    texts = [ln["text"] for ln in script["lines"]] + [script["question"]]
+    voiced = voice_lines(texts, os.path.join(out_dir, "tts"), provider, synth=synth)
+    spans, total = timeline(script, [d for _, d in voiced])
+    audio = os.path.join(out_dir, "narration_short.wav")
+    mix_audio([w for w, _ in voiced], spans, total, audio)
+    date = (sl.get("date") or "").replace("-", ".")[5:]
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    title = st.get("title") or script["hook"]["big"]
+    files = {}
+    for b in brands:
+        mp4 = os.path.join(out_dir, f"{slug}_{sid}_short_{b}.mp4")
+        png = os.path.join(out_dir, f"{slug}_{sid}_cover_{b}.png")
+        render_video(script, spans, total, assets, shots_dir, os.path.join(out_dir, "work"), mp4, audio, title, b, date)
+        render_cover(script, assets, shots_dir, os.path.join(out_dir, "work"), png, b, date)
+        files[b] = {"video": os.path.relpath(mp4, out_dir), "cover": os.path.relpath(png, out_dir)}
+        log(f"精修版 ✓ {b}: {os.path.relpath(mp4, ROOT) if mp4.startswith(ROOT) else mp4} · {V.probe(mp4)}s")
+    meta = {"date": sl.get("date"), "story": sid, "title": title, "source_hash": src_hash, "script": script,
+            "warnings": warns, "posts": posts(script), "duration_sec": total, "tts_provider": provider,
+            "spans": spans, "files": files,
+            "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    for w in warns:
+        log(f"  ⚠️ {w}")
+    return meta
+
+
+def main():
+    ap = argparse.ArgumentParser(description="新闻视频 → 竖屏精修版（国内三平台每天一条）")
+    ap.add_argument("shotlist_path")
+    ap.add_argument("--story", help="指定这件事（s1…）；不填 = 头条（纯融资新闻顺延）")
+    ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
+    ap.add_argument("--reuse", action="store_true", help="复用 short.json 里的稿子，不调模型")
+    ap.add_argument("--brands", default="xhs,neuronx", help="xhs（小红书）/ neuronx（抖音、视频号），逗号分隔")
+    ap.add_argument("--tts-provider", help="配音引擎（默认 SHORT_TTS_PROVIDER → TTS_PROVIDER → doubao2）")
+    args = ap.parse_args()
+    with open(args.shotlist_path, encoding="utf-8") as f:
+        sl = json.load(f)
+    slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
+    shots_dir = os.path.abspath(args.shots_dir or os.path.join(V.OUTPUT_BASE, "video", slug))
+    if not os.path.isdir(shots_dir):
+        sys.exit(f"错误：没有素材包目录 {shots_dir}")
+    if not V.has_libass():
+        sys.exit("错误：ffmpeg 没有 libass，烧不了字幕（macOS：PATH 里放 /opt/homebrew/opt/ffmpeg-full/bin）")
+    brands = [b.strip() for b in args.brands.split(",") if b.strip() in BRANDS]
+    try:
+        build(sl, load_digest(sl, args.shotlist_path), shots_dir, os.path.join(shots_dir, "short"), sid=args.story,
+              reuse=args.reuse, brands=brands, provider=args.tts_provider)
+    except ShortError as e:
+        sys.exit(f"错误：{e}")
+
+
+if __name__ == "__main__":
+    main()
