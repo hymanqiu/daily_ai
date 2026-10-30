@@ -81,9 +81,10 @@ jobs:
           # 内容流水线：v2 = 选题 → 读原文 → 逐条写作 → 汇编（scripts/pipeline_v2.py）；任何一段失败自动回落 v1。
           # 想退回一次调用的老流水线，把这里改成 v1。
           DAILY_AI_PIPELINE: v2
-          # 发布前事实核对（scripts/fact_check.py）：shadow = 只核对、只记录（默认，先看几天误报）；on = 按判定重写 / 删句 / 拿掉；off = 跳过。
-          # 仓库变量 FACT_CHECK 可改；FACT_CHECK_MODEL 可换一个核对模型（默认同写作模型）。
-          FACT_CHECK: ${{ vars.FACT_CHECK || 'shadow' }}
+          # 发布前事实核对（scripts/fact_check.py）：on = 按判定重写 / 删句 / 拿掉、拿掉太多停在草稿（默认）；shadow = 只核对、只记录；off = 跳过。
+          # 10-26～10-29 shadow 跑了 4 期 33 条：只标了 2 处，都是真问题（没依据的人名身份、给读者的建议），没有误报 → 10-30 起默认 on。
+          # 仓库变量 FACT_CHECK 可改（想退回只记录：gh variable set FACT_CHECK --body shadow）；FACT_CHECK_MODEL 可换一个核对模型（默认同写作模型）。
+          FACT_CHECK: ${{ vars.FACT_CHECK || 'on' }}
           FACT_CHECK_MODEL: ${{ vars.FACT_CHECK_MODEL }}
           # 源3 YouTube 字幕用的住宅代理（可选）。YouTube 会限流 GitHub Actions 的机房 IP，
           # 不配就是直连——取不到字幕时自动降级成「标题+简介」，不会让当天断更。

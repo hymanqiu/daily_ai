@@ -328,6 +328,9 @@ def git_sync(push=False):
 
 # ────────────────────────────── HTTP 处理 ──────────────────────────────
 
+LOGIN_NEXT = ("/metrics", "/sources")       # 没登录被赶去 /login 时，登录完可以回的页面（白名单，防开放跳转）
+
+
 class Handler(BaseHTTPRequestHandler):
     """每个请求先过三关：Host 是本机 → （写操作）来源是后台自己 → 已登录。"""
 
@@ -398,15 +401,16 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/login":
             if self._logged_in():
-                self._redirect("/")
+                nxt = (parse_qs(urlsplit(self.path).query).get("next") or [""])[0]
+                self._redirect(nxt if nxt in LOGIN_NEXT else "/")
             else:
                 self._send(200, desk_auth.LOGIN_HTML, "text/html; charset=utf-8")
             return
         if not self._logged_in():
             if path.startswith("/api/"):
                 self._send_json(401, {"ok": False, "error": "未登录"})
-            else:
-                self._redirect("/login")
+            else:                                       # 登录完回这一页（只认白名单；# 后面的部分浏览器会自己带着）
+                self._redirect("/login" + (f"?next={path}" if path in LOGIN_NEXT else ""))
             return
 
         query = parse_qs(urlsplit(self.path).query)

@@ -44,7 +44,7 @@ def reset(**video):
     sl = json.loads(json.dumps(SL)); sl["video"].update(video)
     json.dump(sl, open(VJ, "w"), ensure_ascii=False)
 
-built, texts, videos = [], [], []
+built, texts, videos, photos = [], [], [], []
 def fake_build(sl, shots_dir, out_dir, stories=(), brand=""):
     built.append((list(stories), brand, out_dir))
     os.makedirs(out_dir, exist_ok=True)
@@ -57,10 +57,12 @@ def fake_build(sl, shots_dir, out_dir, stories=(), brand=""):
 BIG = None
 def fake_text(t): texts.append(t)
 def fake_video(p, cap, duration=None): videos.append((os.path.basename(p), cap, duration))
+def fake_photos(paths, cap): photos.append(([os.path.basename(p) for p in paths], cap))
 def go(**kw):
-    built.clear(); texts.clear(); videos.clear()
+    built.clear(); texts.clear(); videos.clear(); photos.clear()
     return PP.run(VJ, shots_dir=SHOTS, build=kw.pop("build", fake_build), send_text=kw.pop("send_text", fake_text),
-                  send_video=kw.pop("send_video", fake_video), probe=lambda p: 41.6, log=lambda m: None, **kw)
+                  send_video=kw.pop("send_video", fake_video), send_photos=kw.pop("send_photos", fake_photos),
+                  probe=lambda p: 41.6, log=lambda m: None, **kw)
 
 print("1. 没配 Telegram → skipped，不出竖屏")
 reset()
@@ -80,14 +82,17 @@ check("每件事一条文案，抖音 / 小红书 / 视频号三段", all(f"<b>{
 check("标题放 <code>（点一下复制）、正文 + 话题放 <pre>", "标题：<code>" in s1msg and "短标题：<code>第一件事小标题</code>" in s1msg
       and "<pre>" in s1msg and "#AI" in s1msg, s1msg)
 check("文案里的 < > & 都转义了（Telegram HTML 不会解析失败）", "<b>事</b>" not in s1msg.replace("<b>抖音</b>", "") and "&amp;" in s1msg, s1msg)
-check("消息顺序：说明、s1 视频后跟 s1 文案、再 s2", len(texts) == 3 and "第二件事" in texts[2], [t[:20] for t in texts])
+check("消息顺序：说明、s1 视频后跟 s1 文案、再 s2、最后小红书图文", len(texts) == 4 and "第二件事" in texts[2] and texts[3].startswith("<b>小红书图文</b>"),
+      [t[:20] for t in texts])
+check("素材包里没有图文卡：不发相册，文案里提示去编辑台出图", not photos and "没出成" in texts[3], texts[3][:80])
 rec = json.load(open(VJ))["video"]["phone_pack"]
-check("记下已发的件", rec["sent"] == ["s1", "s2"] and rec["sent_at"], rec)
+check("记下已发的件和图文", rec["sent"] == ["s1", "s2"] and rec["sent_at"] and rec["xhs_sent_at"] and rec["xhs_cards"] == 0, rec)
+check("没设 DESK_URL：不带「发完记一笔」", not any("记一笔" in t for t in texts))
 
 print("3. 重跑：都发过 → 跳过；PHONE_PACK_RESEND=1 全部重发")
 check("都发过 → 1、不出竖屏、不发", go() == "1" and not built and not texts and "phone_ok=1" in gh_out())
 os.environ["PHONE_PACK_RESEND"] = "1"
-check("RESEND=1 → 再发两件", go() == "1" and len(videos) == 2)
+check("RESEND=1 → 再发两件 + 图文", go() == "1" and len(videos) == 2 and texts[-1].startswith("<b>小红书图文</b>"))
 del os.environ["PHONE_PACK_RESEND"]
 
 print("4. 发到一半挂了：已发的记下，重跑只补剩下的、不重复说明")
@@ -103,6 +108,7 @@ check("s1 已记下", json.load(open(VJ))["video"]["phone_pack"]["sent"] == ["s1
 r = go()
 check("重跑只出 / 发 s2，不再发说明", r == "1" and built[0][0] == ["s2"] and len(videos) == 1 and not any("手机发布包" in t for t in texts),
       (built, texts[:1]))
+check("图文在竖屏之后：第一次挂在半路没发，重跑补上", texts[-1].startswith("<b>小红书图文</b>"))
 
 print("5. 超 50 MB 只发文案；出竖屏失败 → 0")
 reset(); BIG = "s2"
@@ -173,6 +179,49 @@ try:
     check("连着 429 → 抛错", False)
 except RuntimeError as e:
     check("连着 429 → 只重试一次、最多等 60 秒、然后抛错带原因", naps == [60] and "Too Many Requests" in str(e), (naps, str(e)))
+
+print("9. 小红书图文卡 + 「发完记一笔」链接")
+import build_xhs as XH
+pack = XH.build_pack(DIGEST)
+XD = os.path.join(SHOTS, PP.XHS_DIR); os.makedirs(XD, exist_ok=True)
+for c in pack["cards"]:
+    open(os.path.join(XD, c["name"]), "wb").write(b"\x89PNG")
+os.environ["DESK_URL"] = "https://cut.tail.ts.net:8443/"
+reset(phone_pack={"sent": ["s1", "s2"], "sent_at": "x"})
+r = go()
+check("竖屏都发过、图文没发过 → 只发图文（不出竖屏、不发说明）", r == "1" and not built and not videos and len(texts) == 1, [t[:20] for t in texts])
+check("相册：按卡片清单的顺序、一组发完、说明写张数", photos and photos[0][0] == [c["name"] for c in pack["cards"]] and f"{len(pack['cards'])} 张" in photos[0][1], photos)
+x = texts[0]
+check("图文文案：标题 <code>、正文 + 话题 <pre>", f"标题：<code>{PP._e(pack['title'])}</code>" in x and "<pre>" in x and "#" in x, x[:200])
+check("图文文案带链接：编辑台各平台、日期 + 小红书", f'href="https://cut.tail.ts.net:8443/metrics#platform:{D}:xiaohongshu"' in x, x[-200:])
+check("记下图文发过、几张", json.load(open(VJ))["video"]["phone_pack"]["xhs_cards"] == len(pack["cards"]))
+check("再跑：图文也发过 → 什么都不发", go() == "1" and not texts and not photos)
+os.remove(os.path.join(XD, pack["cards"][-1]["name"]))
+reset(phone_pack={"sent": ["s1", "s2"]})
+go()
+check("缺一张卡 → 不发残缺的一组，只发文案 + 提示", not photos and "没出成" in texts[0])
+reset()
+go()
+m = texts[1]
+for key, name in PP.PLATFORMS:
+    check(f"每件事的文案：{name}一段下面有自己平台的链接", f"#platform:{D}:{key}" in m, m[-300:])
+check("链接是 <a href>，& 等转义（Telegram HTML 合法）", m.count('<a href="') == 3 and m.count("</a>") == 3)
+os.environ["DESK_URL"] = "javascript:alert(1)"
+check("DESK_URL 不是 http(s) → 不带链接", PP.desk_link(D, "douyin") == "")
+os.environ.pop("DESK_URL")
+seen.clear()
+p1, p2 = os.path.join(TMP, "a.png"), os.path.join(TMP, "b.png")
+open(p1, "wb").write(b"PNG1"); open(p2, "wb").write(b"PNG2")
+PP.tg_photos([p1, p2], "<b>图文</b>", opener=opener_ok)
+req = seen[-1]; body = req.data
+media = json.loads(body.split(b'name="media"\r\n\r\n')[1].split(b"\r\n--")[0])
+check("sendMediaGroup：两张图都在、attach:// 对上、说明只挂第一张", req.full_url.endswith("/sendMediaGroup")
+      and [m["media"] for m in media] == ["attach://p0", "attach://p1"] and media[0]["caption"] == "<b>图文</b>" and "caption" not in media[1]
+      and b'name="p0"; filename="a.png"' in body and b"PNG2" in body and b"Content-Type: image/png" in body, media)
+wf = open(os.path.join(_ROOT, ".github", "workflows", "news-video.yml"), encoding="utf-8").read()
+i_x, i_art = wf.find("python scripts/build_xhs.py"), wf.find("name: news-pack-")
+check("工作流：视频 job 在上传素材包之前出图文卡到 xhs/，素材包带上", 0 < i_x < i_art and "output/video/*/xhs/*.png" in wf, (i_x, i_art))
+check("工作流：手机发布包带 DESK_URL", "DESK_URL: ${{ secrets.DESK_URL }}" in wf)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

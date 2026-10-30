@@ -14,6 +14,8 @@
     · 内容核对（OPENAI_API_KEY 在时）：模型对照日报原文看旁白，只报确定的问题——日报里没有的事实 / 数字 / 人名、
       和日报矛盾、句子残缺或乱码、出现第一人称「我」等。
 
+配音之前 fix_narration.py 已经对照日报核过旁白、删掉了能删的句子（narration_fix.reviewed）→ 这里不再重复跑内容核对，
+只把它删了哪几句（qc.fixed，✂️）、删不了留着的（警告）带进来。
 结果写回分镜表 qc 字段、Step Summary；GITHUB_OUTPUT：qc_block=1（有错误）、qc_problems=<条数>。
 有问题就给作者发一封邮件（AUTHOR_EMAIL，没设用 TO_EMAIL 第一个地址）。退出码恒为 0：拦不拦上传由工作流按 qc_block 决定。
 
@@ -45,6 +47,7 @@ if EXPECTED_PROVIDER == "podcast":                  # build_video_audio 把 podc
 CPS_RANGE = (3.0, 7.0)              # 豆包实测约 4.7 字 / 秒；出了这个范围多半是配音缺句或拖长
 SILENCE_DB, SILENCE_SEC = -40, 4.0  # 配音中间超过 4 秒低于 -40 dB 算长静音（新闻间停顿只有 0.8 秒）
 MEAN_DB_MIN = -45                   # 整条平均音量低于它 = 基本没声音
+MULTI_VOICE = {"doubao_podcast"}   # 会串成另一位主持人的引擎（双人播客模型）；单人引擎不做「像女声」扫描
 VOICE_FIXED_MAX = 3                 # 串音重配超过这么多句提醒听一下
 CARD_MAX = 3                        # 素材镜头退成标题卡超过这么多
 DUR_RANGE = (60, 15 * 60)
@@ -118,8 +121,9 @@ def tech_checks(sl, probe=None, volume=mean_volume, silences=long_silences, exis
             warns.append(f"配音后处理跳过了（{audio['polish_skipped']}），串音没检查")
         if audio.get("voice_unfixed"):
             warns.append(f"第 {', '.join(map(str, audio['voice_unfixed']))} 句串了音色（像换了个人），重配也没成功，听一下")
-        # 重配之后成品里还剩的女声（豆包念英文词时常串成女声，10-26 的「OpenAI」）
-        left = voice_scan(a_path) if voice_scan else None
+        # 重配之后成品里还剩的女声（豆包播客大模型念英文词时常串成女声，10-26 的「OpenAI」）。只查播客大模型：
+        # 单人引擎（doubao2 刘飞 2.0 等）没有第二位主持人可串，语调一扬就超过阈值——10-28 / 10-29 每天报 3 处，全是误报
+        left = voice_scan(a_path) if voice_scan and prov in MULTI_VOICE else None
         if left:
             warns.append(f"配音里还有 {len(left)} 处像女声（" + "、".join(f"{a:.0f}s" for a, _, _ in left[:6]) + "），听一下")
         if len(audio.get("voice_fixed") or []) > VOICE_FIXED_MAX:
@@ -210,7 +214,7 @@ def content_review(sl, digest, llm=None):
 # ─────────────────────────────────────────────────────────
 # 提醒
 # ─────────────────────────────────────────────────────────
-def render_email(sl, errors, warns, run_url):
+def render_email(sl, errors, warns, run_url, fixed=()):
     date = sl.get("date") or ""
     subject = (f"[视频有问题，已拦下上传] {PRODUCT_ZH} · {date}" if errors
                else f"[视频质检提醒] {PRODUCT_ZH} · {date} · {len(warns)} 处要看一眼")
@@ -223,6 +227,7 @@ def render_email(sl, errors, warns, run_url):
       <h1 style="font-family:Georgia,serif;font-size:20px;margin:0 0 10px;">{html.escape(date)} 的日播视频质检</h1>
       {'<p><b>错误（YouTube / Shorts 没有上传）：</b></p><ul style="padding-left:18px;">' + li(errors, '#c0392b') + '</ul>' if errors else ''}
       {'<p><b>要看一眼（已照常上传）：</b></p><ul style="padding-left:18px;">' + li(warns, '#33302b') + '</ul>' if warns else ''}
+      {'<p><b>配音前已自动删掉（不用管，知道一下）：</b></p><ul style="padding-left:18px;">' + li(fixed, '#6f675c') + '</ul>' if fixed else ''}
       <p style="color:#6f675c;font-size:12px;">修好后到 Actions → 新闻视频 → Run workflow 填这一期的日期重跑；已经传过的 Shorts 不会重复上传。</p>
       <a href="{html.escape(run_url)}" style="display:inline-block;padding:10px 20px;background:#1c2b3a;color:#ffffff;font-weight:bold;text-decoration:none;border-radius:8px;">查看运行日志 &rarr;</a>
     </td></tr>
@@ -256,17 +261,23 @@ def main():
         sl = json.load(f)
     errors, warns = tech_checks(sl)
     note = ""
-    if not args.no_llm and os.environ.get("OPENAI_API_KEY"):
+    nf = sl.get("narration_fix") if isinstance(sl.get("narration_fix"), dict) else {}
+    fixed = [f"第 {d.get('shot')} 镜删了「{str(d.get('sentence'))[:50]}」——{d.get('why')}" for d in nf.get("dropped") or []]
+    warns += [f"配音前核对：{k}" for k in nf.get("kept") or []]
+    if nf.get("reviewed"):
+        pass                       # 配音前已经对照日报核过旁白（fix_narration.py），之后旁白没变，不再花一次模型
+    elif not args.no_llm and os.environ.get("OPENAI_API_KEY"):
         dp = os.path.join(DATA, f"digest_{sl.get('date', '')}.json")
         digest = json.load(open(dp, encoding="utf-8")) if os.path.exists(dp) else {}
         found, note = content_review(sl, digest)
         warns += found
     sl["qc"] = {"checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-                "errors": errors, "warnings": warns, **({"note": note} if note else {})}
+                "errors": errors, "warnings": warns, **({"fixed": fixed} if fixed else {}), **({"note": note} if note else {})}
     with open(args.path, "w", encoding="utf-8") as f:
         json.dump(sl, f, ensure_ascii=False, indent=2)
 
-    lines = [f"❌ {x}" for x in errors] + [f"⚠️ {x}" for x in warns] + ([f"ℹ️ {note}"] if note else [])
+    lines = ([f"❌ {x}" for x in errors] + [f"⚠️ {x}" for x in warns] + [f"✂️ {x}" for x in fixed]
+             + ([f"ℹ️ {note}"] if note else []))
     print("视频质检：" + ("全部通过 ✓" if not (errors or warns) else f"{len(errors)} 个错误、{len(warns)} 处警告"))
     for x in lines:
         print("  " + x)
@@ -275,7 +286,7 @@ def main():
     if (errors or warns) and not args.no_email:
         server, repo, run = (os.environ.get(k, "") for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"))
         run_url = f"{server or 'https://github.com'}/{repo}/actions/runs/{run}" if repo and run else "https://github.com"
-        send_email(*render_email(sl, errors, warns, run_url))
+        send_email(*render_email(sl, errors, warns, run_url, fixed))
 
 
 if __name__ == "__main__":
