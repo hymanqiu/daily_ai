@@ -82,7 +82,7 @@ jobs:
           # 想退回一次调用的老流水线，把这里改成 v1。
           DAILY_AI_PIPELINE: v2
           # 发布前事实核对（scripts/fact_check.py）：on = 按判定重写 / 删句 / 拿掉、拿掉太多停在草稿（默认）；shadow = 只核对、只记录；off = 跳过。
-          # 10-26～10-29 shadow 跑了 4 期 33 条：只标了 2 处，都是真问题（没依据的人名身份、给读者的建议），没有误报 → 10-30 起默认 on。
+          # 10-26～10-30 shadow 跑了 5 期：只标了 2 处，都是真问题（没依据的人名身份、给读者的建议），没有误报 → 之后默认 on。
           # 仓库变量 FACT_CHECK 可改（想退回只记录：gh variable set FACT_CHECK --body shadow）；FACT_CHECK_MODEL 可换一个核对模型（默认同写作模型）。
           FACT_CHECK: ${{ vars.FACT_CHECK || 'on' }}
           FACT_CHECK_MODEL: ${{ vars.FACT_CHECK_MODEL }}

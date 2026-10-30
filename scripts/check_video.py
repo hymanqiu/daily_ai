@@ -122,7 +122,7 @@ def tech_checks(sl, probe=None, volume=mean_volume, silences=long_silences, exis
         if audio.get("voice_unfixed"):
             warns.append(f"第 {', '.join(map(str, audio['voice_unfixed']))} 句串了音色（像换了个人），重配也没成功，听一下")
         # 重配之后成品里还剩的女声（豆包播客大模型念英文词时常串成女声，10-26 的「OpenAI」）。只查播客大模型：
-        # 单人引擎（doubao2 刘飞 2.0 等）没有第二位主持人可串，语调一扬就超过阈值——10-28 / 10-29 每天报 3 处，全是误报
+        # 单人引擎（doubao2 刘飞 2.0 等）没有第二位主持人可串，语调一扬就超过阈值——10-28 / 10-29 各 3 处、10-30 有 5 处，全是误报
         left = voice_scan(a_path) if voice_scan and prov in MULTI_VOICE else None
         if left:
             warns.append(f"配音里还有 {len(left)} 处像女声（" + "、".join(f"{a:.0f}s" for a, _, _ in left[:6]) + "），听一下")

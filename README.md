@@ -78,7 +78,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_xhs.py` | digest → **小红书素材包**：`data/xhs_<date>.md`（标题 ≤20 字 / 正文 / 话题 / 发布清单）+ `output/xhs/<date>/` 下 3:4 图文卡 PNG（封面、每专题一张、我的判断、收尾）；**只在本机跑、手动发布**，不进 Actions、不调接口；未审核的判断不进正文和卡片，卡片文字被截断 / 溢出会告警 |
 | `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 域名 neuronxlab.com；2026-10-26 起没有口号）：网页、邮件、微信、封面、品牌图都从这里取 |
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
-| `scripts/fact_check.py` · `prompts/fact-check.md` · `prompts/fact-check-digest.md` | **发布前事实核对**（v2 的一步）：逐句对照原文 / 素材判定，证据要逐字抄、代码校验；`FACT_CHECK=shadow` 只记录，`on` 重写 / 删句 / 拿掉、拿掉太多停在草稿；英文版数字换算比对。见部署指南「发布前事实核对」 |
+| `scripts/fact_check.py` · `prompts/fact-check.md` · `prompts/fact-check-digest.md` | **发布前事实核对**（v2 的一步）：逐句对照原文 / 素材判定，证据要逐字抄、代码校验；`FACT_CHECK=on`（2026-10-30 起默认）重写 / 删句 / 拿掉、拿掉太多停在草稿，`shadow` 只记录；英文版数字换算比对。见部署指南「发布前事实核对」 |
 | `scripts/fact_check_backtest.py` | 事实核对**回测**：对历史期次重新抓原文、跑核对（只读，不改任何期次），出一份报告看误报 |
 | `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
 | `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |

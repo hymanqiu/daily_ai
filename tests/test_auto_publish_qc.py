@@ -52,7 +52,7 @@ POD = copy.deepcopy(SL); POD["audio"]["provider"] = "doubao_podcast"
 w = C.tech_checks(POD, **dict(OK, voice_scan=lambda p: [(98.0, 99.4, 282), (125.0, 126.0, 304)]))[1]
 check("播客大模型：成品配音里还剩女声片段 → 警告并列出时间（10-26 的 OpenAI）", any("2 处像女声" in x and "98s" in x and "125s" in x for x in w), w)
 w = C.tech_checks(SL, **dict(OK, voice_scan=lambda p: [(47.0, 47.6, 270)]))[1]
-check("单人引擎 doubao2：不扫「像女声」（10-28 / 10-29 每天 3 处误报）", not any("像女声" in x for x in w), w)
+check("单人引擎 doubao2：不扫「像女声」（10-28～10-30 每天 3～5 处误报）", not any("像女声" in x for x in w), w)
 fb = copy.deepcopy(SL); fb["audio"].update(provider="doubao_podcast", fallback="RuntimeError: 2.0 额度用完")
 w = C.tech_checks(fb, **dict(OK, voice_scan=lambda p: [(47.0, 47.6, 270)]))[1]
 check("doubao2 失败回退播客大模型：照样扫", any("1 处像女声" in x for x in w), w)
