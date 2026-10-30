@@ -48,8 +48,14 @@ s = copy.deepcopy(SL); s["audio"].update(voice_unfixed=[4], voice_fixed=[1, 2, 3
 w = C.tech_checks(s, **OK)[1]
 check("串音没修好 / 重配太多 / 后处理失败都提醒", sum(("第 4 句" in x) or ("4 句串音" in x) or ("后处理" in x) for x in w) == 3, w)
 
-w = C.tech_checks(SL, **dict(OK, voice_scan=lambda p: [(98.0, 99.4, 282), (125.0, 126.0, 304)]))[1]
-check("成品配音里还剩女声片段 → 警告并列出时间（10-26 的 OpenAI）", any("2 处像女声" in x and "98s" in x and "125s" in x for x in w), w)
+POD = copy.deepcopy(SL); POD["audio"]["provider"] = "doubao_podcast"
+w = C.tech_checks(POD, **dict(OK, voice_scan=lambda p: [(98.0, 99.4, 282), (125.0, 126.0, 304)]))[1]
+check("播客大模型：成品配音里还剩女声片段 → 警告并列出时间（10-26 的 OpenAI）", any("2 处像女声" in x and "98s" in x and "125s" in x for x in w), w)
+w = C.tech_checks(SL, **dict(OK, voice_scan=lambda p: [(47.0, 47.6, 270)]))[1]
+check("单人引擎 doubao2：不扫「像女声」（10-28～10-30 每天 3～5 处误报）", not any("像女声" in x for x in w), w)
+fb = copy.deepcopy(SL); fb["audio"].update(provider="doubao_podcast", fallback="RuntimeError: 2.0 额度用完")
+w = C.tech_checks(fb, **dict(OK, voice_scan=lambda p: [(47.0, 47.6, 270)]))[1]
+check("doubao2 失败回退播客大模型：照样扫", any("1 处像女声" in x for x in w), w)
 check("扫不了（缺 numpy / ffmpeg）→ 不报", not any("像女声" in x for x in C.tech_checks(SL, **dict(OK, voice_scan=lambda p: None))[1]))
 check("几乎无声 → 错误（拦上传）", any("没有声音" in x for x in C.tech_checks(SL, **dict(OK, volume=lambda p: -70.0))[0]))
 check("长静音 → 警告", any("长静音" in x and "1:05" in x for x in C.tech_checks(SL, **dict(OK, silences=lambda p, t=None: [(65.0, 6.0)]))[1]))

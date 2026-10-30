@@ -100,6 +100,7 @@ METRICS_HTML = r"""<!doctype html>
   .pf .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   .pf .card b { display: block; margin-bottom: 6px; } .pf .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .pf label { display: block; color: var(--muted); font-size: 12px; } .pf .card.has { border-color: var(--accent); }
+  .pf .card.focus { box-shadow: 0 0 0 3px var(--accent); }
   .pf input, .pf textarea, .pfbar input { width: 100%; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line2);
     border-radius: 7px; padding: 4px 7px; } .pf textarea { min-height: 38px; resize: vertical; margin-top: 6px; font-size: 12px; }
   .pfbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .pfbar input { width: auto; }
@@ -163,6 +164,8 @@ function render(j) {
   }
   const tab = (id, name, html) => T.push({id, name, html});
   PF.data = j.platform || null; PF.history = H;
+  const hz = pfHash();
+  if (hz.id === 'platform' && hz.date) { PF.date = hz.date; PF.msg = PF.err = ''; }   // 手机发布包「发完记一笔」：日期选好
   tab('platform', '各平台', '<div id="pfPane">' + platformHtml() + '</div>');
   // 告警
   const al = L.alerts || [];
@@ -228,13 +231,28 @@ function render(j) {
     ${H.length > 1 ? `<h3>仓库大小趋势</h3>${bars(H.slice(-90), 'repo_size_mb', {h: 60})}` : ''}` : `<p class="muted">${esc((L.errors || {}).github || '没有数据')}</p>`}</section>`);
   tab('pending', '待接入', `<section><h2>还没接入（二期 / 三期）</h2><ul>${(L.pending || []).map((p) => `<li class="muted">${esc(p)}</li>`).join('')}</ul></section>`);
   badge.alerts = (L.alerts || []).filter((a) => a.level !== 'info').length;
-  let cur = (location.hash || '').slice(1);
+  let cur = hz.id;
   if (!T.some((t) => t.id === cur)) { try { cur = localStorage.getItem('metricsTab') || ''; } catch (e) { cur = ''; } }
   if (!T.some((t) => t.id === cur)) cur = j.ok ? 'alerts' : 'platform';     // 还没有监控快照时先看各平台
   out.push(`<nav class="tabs" role="tablist">${T.map((t) => `<button class="tabbtn${t.id === cur ? ' on' : ''}" role="tab" aria-selected="${t.id === cur}" data-tab="${t.id}">${esc(t.name)}${badge[t.id] ? ` <span class="badge">${badge[t.id]}</span>` : ''}</button>`).join('')}</nav>`);
   out.push(T.map((t) => `<div class="pane" data-pane="${t.id}"${t.id === cur ? '' : ' hidden'}>${t.html}</div>`).join(''));
   $('#main').innerHTML = out.join('');
   document.querySelectorAll('.tabbtn').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
+  if (cur === 'platform') pfFocus(hz.p);
+  if (hz.date || hz.p) history.replaceState(null, '', '#' + cur);   // 用过就收起来：点「刷新」不再跳回链接里的日期
+}
+// #platform:<日期>:<平台>（send_phone_pack.py 的「发完记一笔」链接）→ {id, date, p}；日期 / 平台格式不对就当没给
+function pfHash() {
+  let h = (location.hash || '').slice(1);
+  try { h = decodeURIComponent(h); } catch (e) {}
+  const [id, d, p] = h.split(':');
+  return {id: id || '', date: /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '', p: /^[a-z]+$/.test(p || '') ? p : ''};
+}
+function pfFocus(p) {                            // 滚到这个平台的卡片、亮一下边框（不自动聚焦输入框：手机上会弹键盘挡住）
+  const c = p && document.querySelector(`.pf .card[data-pf="${CSS.escape(p)}"]`);
+  if (!c) return;
+  c.classList.add('focus'); c.scrollIntoView({block: 'center'});
+  const b = c.querySelector('b'); if (b && !b.querySelector('.pfday')) b.insertAdjacentHTML('beforeend', ` <span class="muted pfday" style="font-weight:400">· ${esc(PF.date)}</span>`);
 }
 function showTab(id) {
   document.querySelectorAll('.tabbtn').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -261,6 +279,7 @@ function platformHtml() {
   if (!P.ok) return `<section><p>${esc(P.error || '各平台数据没取到')}</p></section>`;
   PF.date = PF.date || pfYesterday();
   const S = P.summary || {}, rows = S.platforms || [];
+  if (S.since && (PF.date < S.since || PF.date > P.today)) { PF.err = `${PF.date} 不在近 14 天里，只能填 ${S.since} ～ ${P.today}`; PF.date = pfYesterday(); }
   const head = [['平台'], ['发布天数', 'n'], ['条数', 'n'], ['播放', 'n'], ['每条播放', 'n'], ['互动率', 'n'], ['涨粉', 'n'], ['每条涨粉', 'n']];
   const sum = table(head, rows.filter((r) => r.days).map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${num(r.days)}</td><td class="n">${num(r.posts)}</td>
     <td class="n">${kfmt(r.views)}</td><td class="n">${kfmt(r.views_per_post)}</td><td class="n">${r.engagement_rate == null ? '—' : (r.engagement_rate * 100).toFixed(1) + '%'}</td>
@@ -333,13 +352,19 @@ async function boot() {
   $('#main').innerHTML = '<p class="muted">读取中…（会先从 GitHub 取最新的 metrics 分支）</p>';
   try {
     const r = await fetch('/api/metrics');
-    if (r.status === 401) { location.replace('/login'); return; }
+    if (r.status === 401) { location.replace('/login?next=/metrics' + location.hash); return; }
     const j = await r.json();
     if (!j.ok && !(j.platform || {}).ok) { $('#main').innerHTML = `<section><p>${esc(j.error)}</p>${j.warning ? `<p class="muted">${esc(j.warning)}</p>` : ''}</section>`; return; }
     render(j);
   } catch (e) { $('#main').innerHTML = `<section><p>读取失败：${esc(e.message)}</p></section>`; }
 }
-window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (document.querySelector(`.pane[data-pane="${CSS.escape(id)}"]`)) showTab(id); });
+window.addEventListener('hashchange', () => {
+  const h = pfHash();
+  if (!document.querySelector(`.pane[data-pane="${CSS.escape(h.id)}"]`)) return;
+  if (h.id === 'platform' && h.date && PF.data) { PF.date = h.date; PF.msg = PF.err = ''; pfRender(); }
+  showTab(h.id);
+  if (h.id === 'platform') pfFocus(h.p);
+});
 boot();
 </script>
 </body>

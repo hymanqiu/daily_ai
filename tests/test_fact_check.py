@@ -176,7 +176,7 @@ if saved is None: os.environ.pop("FACT_CHECK", None)
 else: os.environ["FACT_CHECK"] = saved
 src = lambda p: io.open(p, encoding="utf-8").read()  # noqa: E731
 daily = src(".github/workflows/daily-ai.yml")
-check("每日出刊默认 shadow，可用仓库变量改；核对模型可换", "FACT_CHECK: ${{ vars.FACT_CHECK || 'shadow' }}" in daily and "FACT_CHECK_MODEL: ${{ vars.FACT_CHECK_MODEL }}" in daily)
+check("每日出刊默认 on（shadow 跑了 5 期没误报），可用仓库变量改；核对模型可换", "FACT_CHECK: ${{ vars.FACT_CHECK || 'on' }}" in daily and "FACT_CHECK_MODEL: ${{ vars.FACT_CHECK_MODEL }}" in daily)
 check("block 时不自动发布、改发审核提醒并写明原因",
       "steps.gen.outputs.fact_check_block != '1'" in daily.split("自动发布这期")[1].split("run:")[0]
       and "steps.gen.outputs.fact_check_block == '1'" in daily and "事实核对拿掉了太多内容" in daily)

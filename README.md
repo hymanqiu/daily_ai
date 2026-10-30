@@ -78,7 +78,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_xhs.py` | digest → **小红书素材包**：`data/xhs_<date>.md`（标题 ≤20 字 / 正文 / 话题 / 发布清单）+ `output/xhs/<date>/` 下 3:4 图文卡 PNG（封面、每专题一张、我的判断、收尾）；**只在本机跑、手动发布**，不进 Actions、不调接口；未审核的判断不进正文和卡片，卡片文字被截断 / 溢出会告警 |
 | `scripts/brand.py` | **品牌名唯一真源**（主品牌 NeuronX / 栏目 一手 AI 日报 / 域名 neuronxlab.com；2026-10-26 起没有口号）：网页、邮件、微信、封面、品牌图都从这里取 |
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
-| `scripts/fact_check.py` · `prompts/fact-check.md` · `prompts/fact-check-digest.md` | **发布前事实核对**（v2 的一步）：逐句对照原文 / 素材判定，证据要逐字抄、代码校验；`FACT_CHECK=shadow` 只记录，`on` 重写 / 删句 / 拿掉、拿掉太多停在草稿；英文版数字换算比对。见部署指南「发布前事实核对」 |
+| `scripts/fact_check.py` · `prompts/fact-check.md` · `prompts/fact-check-digest.md` | **发布前事实核对**（v2 的一步）：逐句对照原文 / 素材判定，证据要逐字抄、代码校验；`FACT_CHECK=on`（2026-10-30 起默认）重写 / 删句 / 拿掉、拿掉太多停在草稿，`shadow` 只记录；英文版数字换算比对。见部署指南「发布前事实核对」 |
 | `scripts/fact_check_backtest.py` | 事实核对**回测**：对历史期次重新抓原文、跑核对（只读，不改任何期次），出一份报告看误报 |
 | `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
 | `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |
@@ -86,7 +86,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/publish_issue.py` | 发布某一期：`status` 草稿 → 已发布并记 `published_at`，其余字段不动；幂等（已发布不重复、不重发邮件） |
 | `scripts/notify_review.py` | 给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个）。2026-10-25 起只在没自动发布时发（`AUTO_PUBLISH=0`，或 v2 回落 v1，主题写明原因） |
 | `scripts/voice_ab.py` · `.github/workflows/voice-ab.yml` | **配音串音对比实验**（手动跑）：最近带英文的句子按 A 男声原文 / B 男声英文名拆开 / C 男声英文名加引号 / D 女声原文各配几遍（`only` 只跑部分方案；C 就是线上朗读稿，2026-10-27 起英文名加引号），用串音检测数句数和秒数，结果在 Step Summary、音频在产物 |
-| `scripts/check_video.py` | **视频质检**（合成后、上传前，`news-video.yml` 自动跑）：配音引擎是否用上 / 回退、串音、语速、静音、缺画面、音画时长，再让模型对照日报核对旁白；有问题发邮件，严重问题拦下 YouTube / Shorts。见部署指南「视频质检」 |
+| `scripts/fix_narration.py` | **配音前修旁白**（`news-video.yml`，分镜表之后、配音之前）：模型对照日报核旁白，确认的复述句、和原文对不上的句子直接删掉（只删不写），删不了的留给质检提醒；作者改过的稿不动；记在分镜表 `narration_fix`。`NARRATION_FIX=on/report/off`。见部署指南「配音前修旁白」 |
+| `scripts/check_video.py` | **视频质检**（合成后、上传前，`news-video.yml` 自动跑）：配音引擎是否用上 / 回退、串音（只查播客大模型）、语速、静音、缺画面、音画时长；配音前没核过旁白时再让模型对照日报核一遍；有问题发邮件，严重问题拦下 YouTube / Shorts。见部署指南「视频质检」 |
 | `scripts/publish_shorts.py` | **YouTube Shorts**：素材包 → 每件事一条竖屏（`--brand neuronx`）→ 前 `SHORTS_MAX`（默认 4）件上传，记录写回 `video.shorts`，重跑不重传 |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
@@ -109,7 +110,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_distribute.py` | **分发包**（本机）：一期的横屏 / 竖屏（硬链接）+ B站 / 视频号 / 抖音 / 小红书各一份按平台上限截好的标题、简介、话题 → `output/distribute/<date>/`，拖进一键分发工具或手动发。每小时 `pull_videos.py`、编辑台出完竖屏、「视频」页按钮都会更新；B站横屏 / 竖屏的文案（`bilibili_post` / `bilibili_short_post`）自动投稿也用这一份。见部署指南 5.3 |
 | `scripts/publish_bilibili.py` | **B站横屏投稿**（news-video.yml，YouTube 之后）：biliup 的 `stream_gears`，扫码登录的 cookie 存 Secret `BILIBILI_COOKIES`（`--login` 一次性扫码）；带 AI 创作声明（`BILIBILI_COPYRIGHT=3` + `BILIBILI_EXTRA_FIELDS`，投稿后网页上改不了）、「4:3 安全」封面、默认审核过就公开（`BILIBILI_DELAY_HOURS`）；从 biliup 日志里认出 bvid 记进分镜表 `video.bilibili`。见部署指南「自动投 B站」 |
 | `scripts/publish_bilibili_shorts.py` | **B站竖屏**（shorts job）：每期前 2 件 NeuronX 竖屏（`BILIBILI_SHORTS_MAX`），按北京时间 `BILIBILI_SHORTS_TIMES`（默认 08:00,12:30）定时公开，共用横屏的 cookie 和 AI 声明；投上的件记进 `video.bilibili_shorts` |
-| `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：每件事一条「AI晨读」竖屏 + 抖音 / 小红书 / 视频号文案发到作者 Telegram（标题点一下复制），手机上直接发；发一件记一件（`video.phone_pack`） |
+| `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：每件事一条「AI晨读」竖屏 + 抖音 / 小红书 / 视频号文案，最后小红书图文卡（一组图 + 文案）发到作者 Telegram（标题点一下复制），手机上直接发；每段带「发完记一笔」链接（`DESK_URL`，打开编辑台各平台、日期和平台选好）；发一件记一件（`video.phone_pack`） |
 | `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 bvid / YouTube id 自动填 B站、YouTube 两行，涨粉按每晚的粉丝总数快照相减（要 `YOUTUBE_API_KEY`），手填的不覆盖 |
 | `scripts/weekly_review.py` | **各平台周报**（metrics.yml，每周一 Telegram）：上周各平台条数 / 播放（比上周）/ 互动率 / 涨粉 + 同期邮件订阅变化，标出最好的平台和数据不全的平台；同一周不重复发 |
 | `scripts/source_stats.py` | 每期按源统计：解析喂给模型的素材，记下每个源来了几条、被日报用上几条 → `digest["source_stats"]` |

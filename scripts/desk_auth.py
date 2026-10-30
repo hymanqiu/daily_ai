@@ -282,6 +282,7 @@ LOGIN_HTML = r"""<!doctype html>
   <div id="msg" role="alert"></div>
 </form>
 <script>
+const NEXT_OK = ['/metrics', '/sources'];
 const f = document.getElementById('f'), b = document.getElementById('b'), msg = document.getElementById('msg');
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -290,7 +291,8 @@ f.addEventListener('submit', async (e) => {
     const r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({password: document.getElementById('p').value})});
     const j = await r.json();
-    if (j.ok) { location.replace('/'); return; }
+    // 从别的页面被赶来登录的（?next=/metrics，手机发布包里「发完记一笔」的链接）：登录完回原页，# 后面的日期 / 平台带上。只认白名单里的页面
+    if (j.ok) { const n = new URLSearchParams(location.search).get('next'); location.replace((NEXT_OK.includes(n) ? n : '/') + location.hash); return; }
     msg.textContent = j.error || '登录失败';
   } catch (err) { msg.textContent = '请求出错：' + err; }
   b.disabled = false;
