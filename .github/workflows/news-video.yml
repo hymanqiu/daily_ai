@@ -96,6 +96,7 @@ jobs:
       - name: 配音前修旁白（对照日报核一遍，能删的先删；失败不阻断）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         continue-on-error: true
+        timeout-minutes: 8           # 一次模型调用平时几十秒；接口卡住别拖住整条 job（超时算失败、不阻断，质检会自己再核）
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol

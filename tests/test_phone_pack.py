@@ -218,6 +218,14 @@ media = json.loads(body.split(b'name="media"\r\n\r\n')[1].split(b"\r\n--")[0])
 check("sendMediaGroup：两张图都在、attach:// 对上、说明只挂第一张", req.full_url.endswith("/sendMediaGroup")
       and [m["media"] for m in media] == ["attach://p0", "attach://p1"] and media[0]["caption"] == "<b>图文</b>" and "caption" not in media[1]
       and b'name="p0"; filename="a.png"' in body and b"PNG2" in body and b"Content-Type: image/png" in body, media)
+long = PP.xhs_messages({"title": "t", "body": "长<&" * 3000, "tags": ["AI"], "warns": []}, D)
+check("图文正文超长：截正文不截 HTML（<pre> 成对、在上限内、写明截断）", len(long) == 1 and len(long[0]) <= PP.TG_TEXT_MAX
+      and long[0].count("<pre>") == long[0].count("</pre>") == 1 and "截断" in long[0] and "长&lt;&amp;" in long[0], len(long[0]))
+one = dict(DIGEST); XH_cards = XH.build_pack
+XH.build_pack = lambda d: dict(XH_cards(d), cards=[{"name": "01_cover.png", "kind": "cover"}])
+open(os.path.join(XD, "01_cover.png"), "wb").write(b"\x89PNG")
+check("只有 1 张卡（sendMediaGroup 要 2～10 张）→ 不发相册，只发文案", PP.xhs_pack(SL, SHOTS, DIGEST)[1] == [])
+XH.build_pack = XH_cards
 wf = open(os.path.join(_ROOT, ".github", "workflows", "news-video.yml"), encoding="utf-8").read()
 i_x, i_art = wf.find("python scripts/build_xhs.py"), wf.find("name: news-pack-")
 check("工作流：视频 job 在上传素材包之前出图文卡到 xhs/，素材包带上", 0 < i_x < i_art and "output/video/*/xhs/*.png" in wf, (i_x, i_art))

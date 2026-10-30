@@ -53,7 +53,7 @@ TG_TEXT_MAX = 4000                        # 单条消息 4096，留余量
 SEND_GAP_SEC = 1.0                        # 同一个聊天大约每秒 1 条，连发十来条会被 429；每条之间隔一下
 RETRY_AFTER_MAX = 60                      # 429 让等多久就等多久，但最多 60 秒、只重试一次
 PLATFORMS = (("douyin", "抖音"), ("xiaohongshu", "小红书"), ("channels", "视频号"))   # 键和 platform_stats.PLATFORMS 一致
-MEDIA_GROUP_MAX = 10                      # sendMediaGroup 一组最多 10 张（图文卡最多 8 张）
+MEDIA_GROUP_MIN, MEDIA_GROUP_MAX = 2, 10   # sendMediaGroup 一组 2～10 张（图文卡 3～8 张：封面 + 专题 + 收尾）
 XHS_DIR = "xhs"                           # 素材包里图文卡的子目录（news-video.yml 视频 job 出图）
 
 
@@ -195,12 +195,15 @@ def xhs_messages(pack, date="", has_images=True):
     for w in pack.get("warns") or []:
         lines.append(f"⚠ {_e(w)}")
     lines.append(f"标题：<code>{_e(pack['title'])}</code>")
-    lines.append(f"<pre>{_e(pack['body'])}\n\n{_e(_tags(pack['tags']))}</pre>")
     link = desk_link(date, "xiaohongshu")
-    if link:
-        lines.append(_link_line(link))
-    text = "\n".join(lines)
-    return [text] if len(text) <= TG_TEXT_MAX else [text[:TG_TEXT_MAX - 20].rsplit("\n", 1)[0] + "\n…（太长，截断了）"]
+    tail = [_link_line(link)] if link else []
+    body, tags, cut = pack.get("body") or "", _tags(pack.get("tags")), False
+    while True:                                        # 超长就截正文（不能截 HTML：<pre> 没闭合 Telegram 整条拒收）
+        shown = body + ("…（太长，截断了，完整的在编辑台「小红书」）" if cut else "")
+        text = "\n".join(lines + [f"<pre>{_e(shown)}\n\n{_e(tags)}</pre>"] + tail)
+        if len(text) <= TG_TEXT_MAX or not body:
+            return [text]
+        body, cut = body[:int(len(body) * 0.9)].rstrip(), True
 
 
 def xhs_pack(sl, shots_dir, digest):
@@ -211,7 +214,7 @@ def xhs_pack(sl, shots_dir, digest):
         return None
     d = os.path.join(shots_dir, XHS_DIR)
     imgs = [os.path.join(d, c["name"]) for c in pack.get("cards") or []]
-    if not imgs or not all(os.path.isfile(p) for p in imgs) or len(imgs) > MEDIA_GROUP_MAX:
+    if not MEDIA_GROUP_MIN <= len(imgs) <= MEDIA_GROUP_MAX or not all(os.path.isfile(p) for p in imgs):
         imgs = []
     return pack, imgs
 

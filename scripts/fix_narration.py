@@ -137,8 +137,9 @@ def plan(sl, digest, llm):
         obj = BS.extract_json(raw) or {}
     except Exception as e:  # noqa: BLE001  模型挂了：什么都不删，复述照旧只提醒
         return [], [], f"配音前内容核对没跑成（{type(e).__name__}: {str(e)[:120]}），旁白没改"   # 复述提示还在分镜 warnings 里
-    issues = [x for x in obj.get("issues") or [] if isinstance(x, dict) and x.get("problem")]
-    ok_r = {("R" + str(r).strip()) if str(r).strip().isdigit() else str(r).strip().upper() for r in obj.get("restated") or []}
+    lst = lambda v: v if isinstance(v, list) else []    # noqa: E731  模型偶尔把列表写成字符串（"R12" 逐字拆开会误中 R1 / R2）
+    issues = [x for x in lst(obj.get("issues")) if isinstance(x, dict) and x.get("problem")]
+    ok_r = {("R" + str(r).strip()) if str(r).strip().isdigit() else str(r).strip().upper() for r in lst(obj.get("restated"))}
     todo, kept, seen, planned = [], [], set(), {}
 
     def add(i, j, why, label):
