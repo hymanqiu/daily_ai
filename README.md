@@ -111,7 +111,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/publish_bilibili.py` | **B站横屏投稿**（news-video.yml，YouTube 之后）：biliup 的 `stream_gears`，扫码登录的 cookie 存 Secret `BILIBILI_COOKIES`（`--login` 一次性扫码）；带 AI 创作声明（`BILIBILI_COPYRIGHT=3` + `BILIBILI_EXTRA_FIELDS`，投稿后网页上改不了）、「4:3 安全」封面、默认审核过就公开（`BILIBILI_DELAY_HOURS`）；从 biliup 日志里认出 bvid 记进分镜表 `video.bilibili`。见部署指南「自动投 B站」 |
 | `scripts/publish_bilibili_shorts.py` | **B站竖屏**（shorts job）：每期前 2 件 NeuronX 竖屏（`BILIBILI_SHORTS_MAX`），按北京时间 `BILIBILI_SHORTS_TIMES`（默认 08:00,12:30）定时公开，共用横屏的 cookie 和 AI 声明；投上的件记进 `video.bilibili_shorts` |
 | `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：每件事一条「AI晨读」竖屏 + 抖音 / 小红书 / 视频号文案，最后小红书图文卡（一组图 + 文案）发到作者 Telegram（标题点一下复制），手机上直接发；每段带「发完记一笔」链接（`DESK_URL`，打开编辑台各平台、日期和平台选好）；发一件记一件（`video.phone_pack`） |
-| `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 bvid / YouTube id 自动填 B站、YouTube 两行，涨粉按每晚的粉丝总数快照相减（要 `YOUTUBE_API_KEY`），手填的不覆盖 |
+| `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 YouTube id 自动填 YouTube 一行，涨粉按每晚的订阅数快照相减（要 `YOUTUBE_API_KEY`），手填的不覆盖；B站不带登录一律 412，2026-10-31 起改手填（`AUTO_STATS_BILIBILI=1` 才请求） |
 | `scripts/weekly_review.py` | **各平台周报**（metrics.yml，每周一 Telegram）：上周各平台条数 / 播放（比上周）/ 互动率 / 涨粉 + 同期邮件订阅变化，标出最好的平台和数据不全的平台；同一周不重复发 |
 | `scripts/source_stats.py` | 每期按源统计：解析喂给模型的素材，记下每个源来了几条、被日报用上几条 → `digest["source_stats"]` |
 | `scripts/desk_theme.py` | 本地后台三个页面（编辑台 / 数据 / 订阅频道）共用的配色和左侧导航条（浅色「报社编辑部」风格），页面里放占位符、加载时替换 |

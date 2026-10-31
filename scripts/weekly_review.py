@@ -106,7 +106,7 @@ def build(stats, history, today):
         if p["days"] < FULL_DAYS:
             partial.append(f"{p['name']}只填了 {p['days']}/7 天")
     if not has:
-        lines.append("这周各平台都没有数据：在编辑台「数据」→「各平台」每天填一行（B站 / YouTube 会自动填）。")
+        lines.append("这周各平台都没有数据：在编辑台「数据」→「各平台」每天填一行（YouTube 会自动填）。")
     elif empty:
         lines.append("这周没填：" + "、".join(empty))
     sc = subs_change(history, monday, sunday)
