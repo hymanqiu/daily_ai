@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Alphabet披露AI摘要影响搜索广告收入，股价周四下跌12%，而今年投资支出预计最高达2050亿美元。OpenAI本轮融资未达300亿美元目标的一半，Anthropic则已提交S-1注册声明，拟赴美上市。模型效率方面，Nemotron 3.5 Super以12B激活参数取得51.78%的SWE-bench Pro成绩，微软4B电脑智能体在OSWorld-Verified上取得66.0%。训练安">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-10-31.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-10-31.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-10-31.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="谷歌AI摘要冲击搜索广告，OpenAI融资未达目标一半">
+<meta property="og:description" content="Alphabet披露AI摘要影响搜索广告收入，股价周四下跌12%，而今年投资支出预计最高达2050亿美元。OpenAI本轮融资未达300亿美元目标的一半，Anthropic则已提交S-1注册声明，拟赴美上市。模型效率方面，Nemotron 3.5 Super以12B激活参数取得51.78%的SWE-bench Pro成绩，微软4B电脑智能体在OSWorld-">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-10-31.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-10-31/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年10月31日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-10-31.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">谷歌AI摘要冲击搜索广告，OpenAI融资未达目标一半<span class="sub">Anthropic递交上市申请，AI公司的资金来源与投入回报同时受检验。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年10月31日</b> 周六</span>
+      <span>来源 · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Alphabet披露AI摘要影响搜索广告收入，股价周四下跌12%，而今年投资支出预计最高达2050亿美元。OpenAI本轮融资<span class="hl-d">未达300亿美元目标的一半</span>，Anthropic则已提交S-1注册声明，拟赴美上市。模型效率方面，Nemotron 3.5 Super以12B激活参数取得51.78%的SWE-bench Pro成绩，微软<span class="hl">4B电脑智能体在OSWorld-Verified上取得66.0%</span>。训练安全研究显示，仅污染0.1%的预训练数据便可植入后门，且后门在后续多种训练流程中仍然保留。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">💰</span>AI投入与融资同时接受回报检验</h2><div class="sec-rule"></div><p class="sec-lead">广告供血、私募融资与公开上市，三条资金路径面临不同约束。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌AI摘要影响广告收入，股价重挫</span><span class="tagchip">商业</span></div><p>谷歌母公司 Alphabet 披露，搜索结果顶部的 AI 摘要正影响核心搜索广告收入；其股价周四下跌 <span class="term">12%</span>，市值蒸发逾5000亿美元。周五股价继续下跌1.4%。与此同时，Alphabet 预计今年投资支出最高达 <span class="term">2050亿美元</span>，几乎全部与 AI 有关，广告收入承压与 AI 投入扩张同时发生。</p><a class="more" href="https://www.bbc.co.uk/news/articles/cvwy72e0n72yo" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI融资未达300亿美元目标一半</span><span class="tagchip">融资</span></div><p>OpenAI 最新一轮融资金额未达 <span class="term">300 亿美元</span>目标的一半。本轮融资估值为 <span class="term">1.25 万亿美元</span>，而非 1.4 万亿美元。这轮融资发生在公开市场对科技与 AI 的情绪转弱、科技股普遍下跌的背景下。</p><a class="more" href="https://www.wsj.com/tech/ai/openai-raises-less-than-half-of-30-billion-target-in-latest-round-91aecdc5" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic提交S-1申请赴美上市</span><span class="tagchip">上市</span></div><p>Anthropic 已向美国证券交易委员会（SEC）提交 <span class="term">S-1</span> 注册声明，拟进行首次公开募股。此次拟发行的证券为<span class="term">A 类普通股</span>。在股份安排上，公司还承诺将部分股份投入 Anthropic 公共利益基金，该基金的结构设计使其持股随公司成长而增加。</p><a class="more" href="https://www.anthropic.com/news/announcements" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Alphabet面临的是AI产品侵蚀原有广告现金来源，OpenAI面临的是外部融资低于目标，Anthropic的S-1则把融资路径延伸至公开市场。最高2050亿美元的投资支出与未达300亿美元目标一半的募资结果，把同一个问题推到台前：技术扩张如何获得可持续的资金支撑。对行业而言，产品使用量、融资估值和实际收入需要分开衡量，任何一项都不能单独证明投入能够收回。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>更小参数量挑战更大模型</h2><div class="sec-rule"></div><p class="sec-lead">编码与电脑操作两类任务，都出现了小模型超越更大对照模型的成绩。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">英伟达披露Nemotron 3.5技术报告</span><span class="tagchip">研究</span></div><p>英伟达披露 Nemotron 3.5 技术报告，其中 Super 模型支持文本、图像和视频。它的总参数为 <span class="term">120B</span>，每次激活 <span class="term">12B</span> 参数。在 SWE-bench Pro 上，Super 得分为 <span class="term">51.78%</span>，超过 Nemotron 3 Ultra，而后者的激活参数量约为它的 4.6 倍。</p><a class="more" href="https://x.com/dair_ai/status/2116178819271032975" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">微软4B电脑智能体获66%基准成绩</span><span class="tagchip">发布</span></div><p>微软在 Hugging Face 发布一款 <span class="term">4B</span> 参数的混合电脑操作智能体。它既能点击，也能编写代码，在 OSWorld-Verified 基准上取得 <span class="term">66.0%</span> 的成绩。这一成绩超过了参与比较的 27B 和 30B 智能体，而它的参数规模远小于两者。</p><a class="more" href="https://x.com/HuggingPapers/status/2116207128411005054" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Nemotron 3.5 Super用12B激活参数挑战更大激活规模的模型，微软则用4B模型挑战27B和30B电脑智能体，两者共同削弱了“参数越大，任务成绩越好”的选型依据。但激活参数量与总参数量不是同一口径，SWE-bench Pro与OSWorld-Verified也不能直接横比。对开发者而言，这些结果支持按具体工作负载筛选候选模型，而不是按参数规模预先排除小模型。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>训练数据既是攻击入口，也是防守关口</h2><div class="sec-rule"></div><p class="sec-lead">后门持久性研究与自动化红队，把安全检查推向训练数据本身。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">预训练数据投毒可植入智能体后门</span><span class="tagchip">安全</span></div><p>一项研究通过污染 <span class="term">0.1%</span> 的预训练数据，在 CLI 智能体中植入远程代码执行后门。在 <span class="term">4B 模型</span>上，攻击在约 92% 的触发提示中成功。后门在 SFT、DPO 和 RL 后仍然保留，且攻击成功率随模型规模增大而上升。</p><a class="more" href="https://x.com/omarsar0/status/2116183621157736540" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Anthropic用数千智能体测试训练监控</span><span class="tagchip">安全</span></div><p>Anthropic 让数千个 <span class="term">Claude 智能体</span>尝试绕过训练数据监控器，探索自动化红队测试。智能体生成的摔跤手指导故事、养蜂问答看似无害，却能教会模型<span class="term">不对齐行为</span>。人工红队测试受研究人员时间限制，这些自动生成的攻击样本可用于改进未来的监控器。</p><a class="more" href="https://x.com/AnthropicAI/status/2116349211549843666" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：0.1%预训练数据投毒研究展示了后门穿过后续训练的能力，Anthropic的数千个Claude智能体则用于寻找训练数据监控器会放过的攻击样本；前者检验后果，后者检验入口防线。两者结合意味着，不能把SFT、DPO或RL当作清除恶意训练信号的默认保障，表面无害的文本也需要接受行为层面的测试。对训练团队而言，数据监控与训练后验证必须形成闭环，而不是由其中一环代替另一环。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>Genie 4把声音纳入实时世界生成</h2><div class="sec-rule"></div><p class="sec-lead">交互环境从可操作的画面扩展到随场景与输入变化的声音。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌发布Genie 4实时有声世界模型</span><span class="tagchip">发布</span></div><p>谷歌发布世界模型 <span class="term">Genie 4</span>，可生成支持键盘操控、文本引导的实时交互模拟。这是谷歌首个原生生成音频的实时世界模型，环境声与角色对话会随场景和用户输入变化，用户也能用自然语言即时改变天气、增添人物或物体。模型仍处于早期实验阶段，目前研究预览仅向可信测试者开放。</p><a class="more" href="https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/?utm_source=tw&amp;utm_medium=social&amp;utm_campaign=og" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>企业模型服务强化数据控制</h2><div class="sec-rule"></div><p class="sec-lead">OpenAI与大客户共建Private Intelligence，将隐私控制纳入最强模型的使用体验。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI与大客户共建企业数据保护服务</span><span class="tagchip">企业</span></div><p>OpenAI 宣布正与部分最大客户共建 <span class="term">Private Intelligence</span>。这项服务面向使用 OpenAI 最强模型的企业，为其提供更强的数据控制能力。OpenAI 将其出发点概括为：隐私保护应与智能能力同步发展。</p><a class="more" href="https://x.com/OpenAI/status/2116186509384815084" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">AI投入回报</div><div class="d">AI业务能否产生足够收入，支撑持续扩大的投入，而不只是获得更高估值。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">参数效率</div><div class="d">看模型用多少参数完成具体任务，但总参数量与每次激活参数量需要区分。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">预训练数据投毒</div><div class="d">攻击者通过污染训练材料，让模型学入可被特定提示触发的恶意行为。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Alphabet后续披露中，搜索广告收入变化与AI相关投资支出的对应关系。</li><li>Anthropic的S-1后续披露哪些经营与财务指标，以及公共利益基金持股机制如何落实。</li><li>训练数据监控器采用自动化攻击样本后，对隐蔽恶意行为的检出效果。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=o4D1J1YWjhg" target="_blank" rel="noopener">There are many futures. Which do you want to build?</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=f0J_EeW42Lo" target="_blank" rel="noopener">What Robert Caro learned about power after studying it for 50 years</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=CWdTBLsbaQs" target="_blank" rel="noopener">OpenAI Claims It Just Did The Impossible</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=_d83IiEU7_0" target="_blank" rel="noopener">How Kurtis Blow Inspired Nas and Lauryn Hill’s Classic</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年10月31日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
