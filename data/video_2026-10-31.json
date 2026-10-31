@@ -24,7 +24,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "Google parent Alphabet disclosed that AI Overviews at the top of search results are affecting its core search ad revenue. Its shares fell 12% on Thursday, wiping out more than $500 billion in market value, then declined another 1.4% on Friday. Meanwhile, Alphabet expects investment spending this year to reach as much as $205 billion, almost entirely related to AI. Pressure on advertising revenue is coinciding with expanding AI investment."
+      "summary_en": "Google parent Alphabet disclosed that AI Overviews at the top of search results are affecting its core search ad revenue. Its shares fell 12% on Thursday, wiping out more than $500 billion in market value, then declined another 1.4% on Friday. Meanwhile, Alphabet expects investment spending this year to reach as much as $205 billion, almost entirely related to AI. Pressure on advertising revenue is coinciding with expanding AI investment.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
     },
     {
       "id": "s2",
@@ -43,7 +47,10 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "OpenAI's latest funding round raised less than half its $30 billion target. The round valued the company at $1.25 trillion, rather than $1.4 trillion. It took place against a backdrop of weakening public-market sentiment toward technology and AI, alongside a broad decline in technology stocks."
+      "summary_en": "OpenAI's latest funding round raised less than half its $30 billion target. The round valued the company at $1.25 trillion, rather than $1.4 trillion. It took place against a backdrop of weakening public-market sentiment toward technology and AI, alongside a broad decline in technology stocks.",
+      "media": [
+        "story_s2_m1.png"
+      ]
     },
     {
       "id": "s3",
@@ -62,7 +69,10 @@
           "source": "X"
         }
       ],
-      "summary_en": "Anthropic has filed an S-1 registration statement with the U.S. Securities and Exchange Commission (SEC) for a planned initial public offering. The proposed offering is for Class A common stock. As part of its share arrangements, the company has also committed to allocating some shares to the Anthropic Public Benefit Fund, whose structure is designed to increase its shareholding as the company grows."
+      "summary_en": "Anthropic has filed an S-1 registration statement with the U.S. Securities and Exchange Commission (SEC) for a planned initial public offering. The proposed offering is for Class A common stock. As part of its share arrangements, the company has also committed to allocating some shares to the Anthropic Public Benefit Fund, whose structure is designed to increase its shareholding as the company grows.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -71,7 +81,11 @@
       "source": "X",
       "theme": "训练数据既是攻击入口，也是防守关口",
       "why": "研究量化了少量预训练数据投毒的攻击效果，并检验后门在后续训练中的持久性。",
-      "summary_en": "A study implanted a remote code execution backdoor in a CLI agent by poisoning 0.1% of its pretraining data. On a 4B model, the attack succeeded on about 92% of trigger prompts. The backdoor persisted after SFT, DPO and RL, and attack success rates increased with model size."
+      "summary_en": "A study implanted a remote code execution backdoor in a CLI agent by poisoning 0.1% of its pretraining data. On a 4B model, the attack succeeded on about 92% of trigger prompts. The backdoor persisted after SFT, DPO and RL, and attack success rates increased with model size.",
+      "linked_url": "",
+      "media": [
+        "story_s4_m1.png"
+      ]
     },
     {
       "id": "s5",
@@ -90,211 +104,800 @@
           "source": "X"
         }
       ],
-      "summary_en": "Google released Genie 4, a world model that generates real-time interactive simulations with keyboard controls and text guidance. It is Google's first real-time world model to generate audio natively: ambient sounds and character dialogue change with the scene and user input. Users can also use natural language to change the weather or add people or objects on the fly. The model remains at an early experimental stage, and its research preview is currently available only to trusted testers."
+      "summary_en": "Google released Genie 4, a world model that generates real-time interactive simulations with keyboard controls and text guidance. It is Google's first real-time world model to generate audio natively: ambient sounds and character dialogue change with the scene and user input. Users can also use natural language to change the weather or add people or objects on the fly. The model remains at an early experimental stage, and its research preview is currently available only to trusted testers.",
+      "media": [
+        "story_s5_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "谷歌母公司 Alphabet 披露，AI 摘要影响搜索广告收入，公司股价周四下跌12%。",
+      "id": 1,
       "number": "12%",
       "label": "周四股价跌幅",
-      "id": 1,
-      "tts_text": "谷歌母公司 “Alphabet” 披露，A I 摘要影响搜索广告收入，公司股价周四下跌12%。"
+      "tts_text": "谷歌母公司 “Alphabet” 披露，A I 摘要影响搜索广告收入，公司股价周四下跌12%。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.082,
+      "cues": [
+        {
+          "text": "谷歌母公司 Alphabet 披露，",
+          "start": 0.0,
+          "dur": 2.5
+        },
+        {
+          "text": "AI 摘要影响搜索广告收入，公司股价周四下跌12%。",
+          "start": 2.5,
+          "dur": 4.582
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，谷歌搜索结果顶部的 AI 摘要，正在影响核心搜索广告收入。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "谷歌摘要冲击广告",
-      "id": 2,
-      "tts_text": "首先，谷歌搜索结果顶部的 A I 摘要，正在影响核心搜索广告收入。"
+      "tts_text": "首先，谷歌搜索结果顶部的 A I 摘要，正在影响核心搜索广告收入。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 7.082,
+      "dur": 6.419,
+      "cues": [
+        {
+          "text": "首先，谷歌搜索结果顶部的 AI 摘要，",
+          "start": 7.883,
+          "dur": 3.1
+        },
+        {
+          "text": "正在影响核心搜索广告收入。",
+          "start": 10.983,
+          "dur": 2.518
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据英国广播公司报道，Alphabet 周四市值蒸发逾5000亿美元。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "据英国广播公司报道，“Alphabet” 周四市值蒸发逾5000亿美元。"
+      "tts_text": "据英国广播公司报道，“Alphabet” 周四市值蒸发逾5000亿美元。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "bbc.co.uk",
+      "source": "https://www.bbc.co.uk/news/articles/cvwy72e0n72yo",
+      "evidence": {
+        "quote": "Alphabet's stock market value fell sharply on Thursday, taking more than $500bn (£374bn) off its market value after it revealed the AI summaries it now provides as the top answer to search queries were affecting its core search advertising revenue.",
+        "score": 31.08,
+        "lines": [
+          {
+            "x": 793.1,
+            "y": 2207.7,
+            "width": 775.9,
+            "height": 32.0
+          },
+          {
+            "x": 793.1,
+            "y": 2242.3,
+            "width": 740.4,
+            "height": 32.0
+          },
+          {
+            "x": 793.1,
+            "y": 2277.0,
+            "width": 776.3,
+            "height": 32.0
+          },
+          {
+            "x": 793.1,
+            "y": 2311.7,
+            "width": 513.9,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 793.1,
+          "y": 2207.7,
+          "width": 776.3,
+          "height": 136.0
+        },
+        "image_w": 2560
+      },
+      "start": 13.951,
+      "dur": 5.858,
+      "cues": [
+        {
+          "text": "据英国广播公司报道，",
+          "start": 13.951,
+          "dur": 2.17
+        },
+        {
+          "text": "Alphabet 周四市值蒸发逾5000亿美元。",
+          "start": 16.121,
+          "dur": 3.688
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "到了周五，Alphabet 股价继续下跌，跌幅为1.4%。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "1.4%",
       "label": "周五股价跌幅",
-      "id": 4,
-      "tts_text": "到了周五，“Alphabet” 股价继续下跌，跌幅为1.4%。"
+      "tts_text": "到了周五，“Alphabet” 股价继续下跌，跌幅为1.4%。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 20.259,
+      "dur": 5.234,
+      "cues": [
+        {
+          "text": "到了周五，Alphabet 股价继续下跌，跌幅为1.4%。",
+          "start": 20.259,
+          "dur": 5.234
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "与此同时，Alphabet 预计今年投资支出最高达2050亿美元，几乎全部与 AI 有关。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "与此同时，“Alphabet” 预计今年投资支出最高达2050亿美元，几乎全部与 A I 有关。"
+      "tts_text": "与此同时，“Alphabet” 预计今年投资支出最高达2050亿美元，几乎全部与 A I 有关。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "bbc.co.uk",
+      "source": "https://www.bbc.co.uk/news/articles/cvwy72e0n72yo",
+      "evidence": {
+        "quote": "At the same time, Alphabet expects to spend up to $205bn this year on investments, almost entirely related to AI.",
+        "score": 29.45,
+        "lines": [
+          {
+            "x": 793.1,
+            "y": 2367.7,
+            "width": 798.9,
+            "height": 32.0
+          },
+          {
+            "x": 793.1,
+            "y": 2402.3,
+            "width": 486.0,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 793.1,
+          "y": 2367.7,
+          "width": 798.9,
+          "height": 66.6
+        },
+        "image_w": 2560
+      },
+      "start": 25.943,
+      "dur": 8.667,
+      "cues": [
+        {
+          "text": "与此同时，",
+          "start": 25.943,
+          "dur": 1.238
+        },
+        {
+          "text": "Alphabet 预计今年投资支出最高达2050亿美元，",
+          "start": 27.181,
+          "dur": 5.2
+        },
+        {
+          "text": "几乎全部与 AI 有关。",
+          "start": 32.381,
+          "dur": 2.229
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，OpenAI 最新一轮融资未能达到预定目标。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "OpenAI融资未达目标",
-      "id": 6,
-      "tts_text": "接下来，“OpenAI” 最新一轮融资未能达到预定目标。"
+      "tts_text": "接下来，“OpenAI” 最新一轮融资未能达到预定目标。",
+      "n": 2,
+      "total": 5,
+      "image": "story_s2_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 34.61,
+      "dur": 5.073,
+      "cues": [
+        {
+          "text": "接下来，OpenAI 最新一轮融资未能达到预定目标。",
+          "start": 35.41,
+          "dur": 4.273
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "《华尔街日报》报道，OpenAI 本轮融资目标为300亿美元，实际融资金额还不到目标的一半。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "《华尔街日报》报道，“OpenAI” 本轮融资目标为300亿美元，实际融资金额还不到目标的一半。"
+      "tts_text": "《华尔街日报》报道，“OpenAI” 本轮融资目标为300亿美元，实际融资金额还不到目标的一半。",
+      "image": "shot_07.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "wsj.com",
+      "start": 40.134,
+      "dur": 6.674,
+      "cues": [
+        {
+          "text": "《华尔街日报》报道，",
+          "start": 40.134,
+          "dur": 1.648
+        },
+        {
+          "text": "OpenAI 本轮融资目标为300亿美元，",
+          "start": 41.782,
+          "dur": 2.554
+        },
+        {
+          "text": "实际融资金额还不到目标的一半。",
+          "start": 44.336,
+          "dur": 2.472
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这轮融资的估值为1.25万亿美元，而非1.4万亿美元。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "1.25 万亿美元",
       "label": "本轮融资估值",
-      "id": 8,
-      "tts_text": "这轮融资的估值为1.25万亿美元，而非1.4万亿美元。"
+      "tts_text": "这轮融资的估值为1.25万亿美元，而非1.4万亿美元。",
+      "image": "story_s2_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 47.258,
+      "dur": 5.066,
+      "cues": [
+        {
+          "text": "这轮融资的估值为1.25万亿美元，",
+          "start": 47.258,
+          "dur": 3.265
+        },
+        {
+          "text": "而非1.4万亿美元。",
+          "start": 50.523,
+          "dur": 1.801
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "报道指出，这轮融资发生时，公开市场对科技与 AI 的情绪转弱，科技股普遍下跌。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "报道指出，这轮融资发生时，公开市场对科技与 A I 的情绪转弱，科技股普遍下跌。"
+      "tts_text": "报道指出，这轮融资发生时，公开市场对科技与 A I 的情绪转弱，科技股普遍下跌。",
+      "image": "shot_09.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "wsj.com",
+      "start": 52.774,
+      "dur": 7.227,
+      "cues": [
+        {
+          "text": "报道指出，这轮融资发生时，",
+          "start": 52.774,
+          "dur": 2.61
+        },
+        {
+          "text": "公开市场对科技与 AI 的情绪转弱，",
+          "start": 55.384,
+          "dur": 3.011
+        },
+        {
+          "text": "科技股普遍下跌。",
+          "start": 58.395,
+          "dur": 1.606
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看 Anthropic，公司已提交注册声明，计划赴美上市。",
+      "id": 10,
       "broll": "保留",
       "story": "s3",
       "label": "Anthropic申请上市",
-      "id": 10,
-      "tts_text": "再来看 “Anthropic”，公司已提交注册声明，计划赴美上市。"
+      "tts_text": "再来看 “Anthropic”，公司已提交注册声明，计划赴美上市。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 60.001,
+      "dur": 6.034,
+      "cues": [
+        {
+          "text": "再来看 Anthropic，公司已提交注册声明，",
+          "start": 60.801,
+          "dur": 3.797
+        },
+        {
+          "text": "计划赴美上市。",
+          "start": 64.598,
+          "dur": 1.437
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic 披露，已向美国证券交易委员会提交 S-1 注册声明，拟首次公开募股，发行 A 类普通股。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
-      "id": 11,
-      "tts_text": "“Anthropic” 披露，已向美国证券交易委员会提交 S-1 注册声明，拟首次公开募股，发行 A 类普通股。"
+      "tts_text": "“Anthropic” 披露，已向美国证券交易委员会提交 S-1 注册声明，拟首次公开募股，发行 A 类普通股。",
+      "image": "shot_11.png",
+      "image_kind": "page",
+      "image_h": 3955,
+      "host": "anthropic.com",
+      "source": "https://www.anthropic.com/news/announcements",
+      "evidence": {
+        "quote": "We’re committing a portion of Anthropic’s shares to the Anthropic Public Benefit Fund, a new entity with a structure that increases the stake as the company grows.",
+        "score": 11.66,
+        "lines": [
+          {
+            "x": 1030.1,
+            "y": 1245.9,
+            "width": 1413.4,
+            "height": 25.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 1030.1,
+          "y": 1245.9,
+          "width": 1413.4,
+          "height": 25.3
+        },
+        "image_w": 2560
+      },
+      "start": 66.485,
+      "dur": 8.451,
+      "cues": [
+        {
+          "text": "Anthropic 披露，",
+          "start": 66.485,
+          "dur": 1.509
+        },
+        {
+          "text": "已向美国证券交易委员会提交 S-1 注册声明，",
+          "start": 67.994,
+          "dur": 3.823
+        },
+        {
+          "text": "拟首次公开募股，发行 A 类普通股。",
+          "start": 71.817,
+          "dur": 3.119
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "在股份安排上，公司承诺将部分股份投入 Anthropic 公共利益基金，基金的结构设计使其持股随公司成长而增加。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "quote": "公司还承诺将部分股份投入 Anthropic 公共利益基金",
-      "id": 12,
-      "tts_text": "在股份安排上，公司承诺将部分股份投入 “Anthropic” 公共利益基金，基金的结构设计使其持股随公司成长而增加。"
+      "tts_text": "在股份安排上，公司承诺将部分股份投入 “Anthropic” 公共利益基金，基金的结构设计使其持股随公司成长而增加。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 75.386,
+      "dur": 9.483,
+      "cues": [
+        {
+          "text": "在股份安排上，",
+          "start": 75.386,
+          "dur": 1.341
+        },
+        {
+          "text": "公司承诺将部分股份投入 Anthropic 公共利益基金，",
+          "start": 76.727,
+          "dur": 4.31
+        },
+        {
+          "text": "基金的结构设计使其持股随公司成长而增加。",
+          "start": 81.037,
+          "dur": 3.832
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，一项研究通过污染预训练数据，在智能体中植入了后门。",
+      "id": 13,
       "broll": "保留",
       "story": "s4",
       "label": "研究发现训练数据后门",
-      "id": 13,
-      "tts_text": "另外，一项研究通过污染预训练数据，在智能体中植入了后门。"
+      "tts_text": "另外，一项研究通过污染预训练数据，在智能体中植入了后门。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "start": 84.869,
+      "dur": 6.035,
+      "cues": [
+        {
+          "text": "另外，一项研究通过污染预训练数据，",
+          "start": 85.67,
+          "dur": 3.178
+        },
+        {
+          "text": "在智能体中植入了后门。",
+          "start": 88.848,
+          "dur": 2.056
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "研究人员污染了0.1%的预训练数据，在命令行智能体中植入远程代码执行后门，让攻击者能借此运行代码。",
+      "id": 14,
       "broll": "保留",
       "story": "s4",
-      "id": 14,
-      "tts_text": "研究人员污染了0.1%的预训练数据，在命令行智能体中植入远程代码执行后门，让攻击者能借此运行代码。"
+      "tts_text": "研究人员污染了0.1%的预训练数据，在命令行智能体中植入远程代码执行后门，让攻击者能借此运行代码。",
+      "image": "shot_14.png",
+      "image_kind": "tweet",
+      "image_h": 5075,
+      "host": "x.com",
+      "source": "https://x.com/omarsar0/status/2116183621157736540",
+      "start": 91.354,
+      "dur": 8.427,
+      "cues": [
+        {
+          "text": "研究人员污染了0.1%的预训练数据，",
+          "start": 91.354,
+          "dur": 2.748
+        },
+        {
+          "text": "在命令行智能体中植入远程代码执行后门，",
+          "start": 94.102,
+          "dur": 3.481
+        },
+        {
+          "text": "让攻击者能借此运行代码。",
+          "start": 97.583,
+          "dur": 2.198
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "在参数量为40亿的模型上，攻击在约92%的触发提示中成功，这一比例针对的是带有触发条件的提示。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "number": "92%",
       "label": "触发提示中的攻击成功率",
-      "id": 15,
-      "tts_text": "在参数量为40亿的模型上，攻击在约92%的触发提示中成功，这一比例针对的是带有触发条件的提示。"
+      "tts_text": "在参数量为40亿的模型上，攻击在约92%的触发提示中成功，这一比例针对的是带有触发条件的提示。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "start": 100.231,
+      "dur": 8.643,
+      "cues": [
+        {
+          "text": "在参数量为40亿的模型上，",
+          "start": 100.231,
+          "dur": 2.357
+        },
+        {
+          "text": "攻击在约92%的触发提示中成功，",
+          "start": 102.588,
+          "dur": 2.75
+        },
+        {
+          "text": "这一比例针对的是带有触发条件的提示。",
+          "start": 105.338,
+          "dur": 3.536
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这些后门在后续的监督微调、直接偏好优化和强化学习之后仍然保留。这些训练分别涉及示例学习、偏好比较和奖励反馈。",
+      "id": 16,
       "broll": "概念画面",
       "visual_prompt": "黑白网格穿过数层透明滤网，一点暗红微光始终留在内部",
       "story": "s4",
-      "id": 16,
-      "tts_text": "这些后门在后续的监督微调、直接偏好优化和强化学习之后仍然保留。这些训练分别涉及示例学习、偏好比较和奖励反馈。"
+      "tts_text": "这些后门在后续的监督微调、直接偏好优化和强化学习之后仍然保留。这些训练分别涉及示例学习、偏好比较和奖励反馈。",
+      "image": "shot_16.png",
+      "image_kind": "tweet",
+      "image_h": 5075,
+      "host": "x.com",
+      "source": "https://x.com/omarsar0/status/2116183621157736540",
+      "start": 109.324,
+      "dur": 10.666,
+      "cues": [
+        {
+          "text": "这些后门在后续的监督微调、",
+          "start": 109.324,
+          "dur": 2.457
+        },
+        {
+          "text": "直接偏好优化和强化学习之后仍然保留。",
+          "start": 111.781,
+          "dur": 3.401
+        },
+        {
+          "text": "这些训练分别涉及示例学习、",
+          "start": 115.332,
+          "dur": 2.633
+        },
+        {
+          "text": "偏好比较和奖励反馈。",
+          "start": 117.965,
+          "dur": 2.025
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "研究还发现，随着模型规模增大，这类攻击的成功率也会上升。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "quote": "攻击成功率随模型规模增大而上升",
-      "id": 17,
-      "tts_text": "研究还发现，随着模型规模增大，这类攻击的成功率也会上升。"
+      "tts_text": "研究还发现，随着模型规模增大，这类攻击的成功率也会上升。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 120.44,
+      "dur": 5.45,
+      "cues": [
+        {
+          "text": "研究还发现，随着模型规模增大，",
+          "start": 120.44,
+          "dur": 2.92
+        },
+        {
+          "text": "这类攻击的成功率也会上升。",
+          "start": 123.36,
+          "dur": 2.53
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，谷歌发布 Genie 4，将原生音频加入实时世界生成。",
+      "id": 18,
       "broll": "保留",
       "story": "s5",
       "label": "谷歌发布有声世界模型",
-      "id": 18,
-      "tts_text": "最后，谷歌发布 “Genie 4”，将原生音频加入实时世界生成。"
+      "tts_text": "最后，谷歌发布 “Genie 4”，将原生音频加入实时世界生成。",
+      "n": 5,
+      "total": 5,
+      "image": "story_s5_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "start": 125.89,
+      "dur": 6.274,
+      "cues": [
+        {
+          "text": "最后，谷歌发布 Genie 4，",
+          "start": 126.69,
+          "dur": 2.409
+        },
+        {
+          "text": "将原生音频加入实时世界生成。",
+          "start": 129.099,
+          "dur": 3.065
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "谷歌介绍，Genie 4 能生成实时交互模拟，支持键盘操控和文本引导。世界模型可以生成供人探索和操作的模拟环境。",
+      "id": 19,
       "broll": "保留",
       "story": "s5",
-      "id": 19,
-      "tts_text": "谷歌介绍，“Genie 4” 能生成实时交互模拟，支持键盘操控和文本引导。世界模型可以生成供人探索和操作的模拟环境。"
+      "tts_text": "谷歌介绍，“Genie 4” 能生成实时交互模拟，支持键盘操控和文本引导。世界模型可以生成供人探索和操作的模拟环境。",
+      "image": "shot_19.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "deepmind.google",
+      "start": 132.614,
+      "dur": 10.857,
+      "cues": [
+        {
+          "text": "谷歌介绍，Genie 4 能生成实时交互模拟，",
+          "start": 132.614,
+          "dur": 3.86
+        },
+        {
+          "text": "支持键盘操控和文本引导。",
+          "start": 136.474,
+          "dur": 2.574
+        },
+        {
+          "text": "世界模型可以生成供人探索和操作的模拟环境。",
+          "start": 139.198,
+          "dur": 4.273
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这是谷歌首个原生生成音频的实时世界模型，环境声和角色对话会随着场景及用户输入而变化。",
+      "id": 20,
       "broll": "概念画面",
       "visual_prompt": "黑白几何空间缓慢变形，银白声波随空间变化向外扩散",
       "story": "s5",
       "quote": "环境声与角色对话会随场景和用户输入变化",
-      "id": 20,
-      "tts_text": "这是谷歌首个原生生成音频的实时世界模型，环境声和角色对话会随着场景及用户输入而变化。"
+      "tts_text": "这是谷歌首个原生生成音频的实时世界模型，环境声和角色对话会随着场景及用户输入而变化。",
+      "image": "story_s5_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 143.922,
+      "dur": 8.259,
+      "cues": [
+        {
+          "text": "这是谷歌首个原生生成音频的实时世界模型，",
+          "start": 143.922,
+          "dur": 3.933
+        },
+        {
+          "text": "环境声和角色对话会随着场景及用户输入而变化。",
+          "start": 147.855,
+          "dur": 4.326
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "除了操控环境，使用者还能用自然语言即时改变天气，或在场景中增添人物和物体。",
+      "id": 21,
       "broll": "保留",
       "story": "s5",
-      "id": 21,
-      "tts_text": "除了操控环境，使用者还能用自然语言即时改变天气，或在场景中增添人物和物体。"
+      "tts_text": "除了操控环境，使用者还能用自然语言即时改变天气，或在场景中增添人物和物体。",
+      "image": "shot_21.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "deepmind.google",
+      "start": 152.631,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "除了操控环境，",
+          "start": 152.631,
+          "dur": 1.185
+        },
+        {
+          "text": "使用者还能用自然语言即时改变天气，",
+          "start": 153.816,
+          "dur": 2.879
+        },
+        {
+          "text": "或在场景中增添人物和物体。",
+          "start": 156.695,
+          "dur": 2.202
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Genie 4 仍处于早期实验阶段，目前研究预览仅向可信测试者开放。",
+      "id": 22,
       "broll": "保留",
       "story": "s5",
       "quote": "模型仍处于早期实验阶段，目前研究预览仅向可信测试者开放。",
-      "id": 22,
-      "tts_text": "“Genie 4” 仍处于早期实验阶段，目前研究预览仅向可信测试者开放。"
+      "tts_text": "“Genie 4” 仍处于早期实验阶段，目前研究预览仅向可信测试者开放。",
+      "image": "story_s5_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 159.347,
+      "dur": 6.026,
+      "cues": [
+        {
+          "text": "Genie 4 仍处于早期实验阶段，",
+          "start": 159.347,
+          "dur": 2.701
+        },
+        {
+          "text": "目前研究预览仅向可信测试者开放。",
+          "start": 162.048,
+          "dur": 3.325
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注 Anthropic 的 S-1 披露哪些经营与财务指标，以及公共利益基金持股机制如何落实。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 23,
-      "tts_text": "后续关注 “Anthropic” 的 S-1 披露哪些经营与财务指标，以及公共利益基金持股机制如何落实。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注 “Anthropic” 的 S-1 披露哪些经营与财务指标，以及公共利益基金持股机制如何落实。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_23.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 165.824,
+      "dur": 12.856,
+      "cues": [
+        {
+          "text": "后续关注 Anthropic 的 S-1 披露哪些经营与财务指标，",
+          "start": 165.824,
+          "dur": 3.802
+        },
+        {
+          "text": "以及公共利益基金持股机制如何落实。",
+          "start": 169.626,
+          "dur": 2.872
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 172.648,
+          "dur": 2.257
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 175.055,
+          "dur": 3.625
+        }
+      ]
     }
   ],
   "narration_chars": 731,
   "warnings": [],
-  "generated_at": "2026-10-31T16:04:49+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-10-31T16:04:49+00:00",
+  "narration_fix": {
+    "checked_at": "2026-10-31T16:07:51+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-10-31T16:09:02+00:00",
+  "shots_dir": "output/video/2026-10-31",
+  "audio": {
+    "file": "output/video/2026-10-31/narration.mp3",
+    "duration_sec": 178.68,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 27,
+    "voice_fixed": [],
+    "synthesized_at": "2026-10-31T16:11:37+00:00"
+  }
 }
