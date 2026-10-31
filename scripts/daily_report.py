@@ -229,9 +229,9 @@ def _bili_and_phone(lines, v, vid, yt, video_run, stage):
     pp = rec.get("sent") or []
     # 2026-10-31 起每天一条、两组（小红书 AI晨读 版 + 抖音 / 视频号 NeuronX 版）；旧记录是每件事一条
     if rec.get("mode"):
-        want, kind = 2, ("精修版" if rec["mode"] == "short" else "试水版")
+        want, kind = (rec.get("want") or 2), ("精修版" if rec["mode"] == "short" else "试水版")   # 11-01 起 3 步（两条视频 + 一条文案）；10-31 那天是 2 组
     else:                                              # 旧格式（2026-10-30 及以前，每件事一条）；还没记录就按新的两组算
-        want, kind = (n_stories if pp else 2), ""
+        want, kind = (n_stories if pp else 3), ""
     if n_stories and (pp or final):
         pb = final and (len(pp) < want or rec.get("mode") == "trial")
         lines.append(f"{BAD if pb else OK} 手机发布包{('（' + kind + '）') if kind else ''}：{len(pp)}/{want} 已发到 Telegram"

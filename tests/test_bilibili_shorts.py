@@ -111,7 +111,7 @@ check("连投之间停 30 秒（只停一次）", naps == [30], naps)
 rec = json.load(open(VJ))["video"]["bilibili_shorts"]
 check("每件记下 bvid（从日志里认出来）", rec["s1"]["bvid"] == "BV1SHORT0001" and rec["s2"]["bvid"] == "BV1SHORT0002", rec)
 check("每件记下（提交时间 / 公开时间 / 标题）", set(rec) == {"s1", "s2"} and rec["s1"]["publish_at"] and rec["s1"]["title"].startswith("第1件事"), rec)
-check("提醒：几条、带 AI 声明、各自公开时间", sent and "已投 2 条（带 AI 声明）" in sent[-1][0] and "08:00" in sent[-1][1], sent[-1:])
+check("带 AI 声明：投成功不单独提醒（每日汇总里有「B站竖屏」那一行）", not sent, sent[-1:])
 
 print("3b. 2026-10-29 实跑踩到的两个坑")
 # ① 工作流传的是相对路径 data/video_<日期>.json；投稿时 chdir 到临时目录，写回记录找不到文件 → 第一条投上就崩、第二条没投

@@ -221,7 +221,7 @@ def run(path, shots_dir=None, dry_run=False, sg=None, build=None, now=None, slee
         finally:
             os.chdir(cwd)
     PB._gh_output(bili_shorts_ok="1" if ok else "0")
-    if n_done:
+    if n_done and not cfg["declared"]:   # 带了 AI 声明就不单独提醒（2026-11-01 起；每日汇总里有「B站竖屏」那一行）
         try:
             import notify_author
             lines = "".join(f"<li>{post['title']}：{_when(dtime)}公开</li>" for sid, post, dtime in plan[:n_done])

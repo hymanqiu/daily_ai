@@ -7,16 +7,16 @@
 在手机上「保存视频 → 打开 App → 粘贴文案」就能发，不用开电脑。
 
 2026-10-31 起国内三个平台每天只发一条（头条，build_short.pick_story），优先用精修版（build_short.py，同一个 job 里刚出的）：
-  · 小红书：AI晨读 版竖屏 + 3:4 封面 + 小红书文案；
-  · 抖音 / 视频号：NeuronX 版竖屏 + 封面 + 抖音、视频号两段文案（只有小红书用 AI晨读 人设）。
+  · 小红书：AI晨读 版竖屏；抖音 / 视频号：NeuronX 版竖屏（只有小红书用 AI晨读 人设）；
+  · 三个平台的文案合成一条（2026-11-01 起：最上面一行状态——精修版 / 试水版、有警告才附上，不再单独发说明；封面也不发，上传时从视频里选）。
 精修版没出成（output/video/<date>/short/ 里没有两个版本的成片）→ 改发试水版：同一件事从整期横屏切出来的竖屏
 （build_vertical_video，两个品牌各一条），文案用分发包那份（抖音 / 视频号的结尾换成 NeuronX），说明里写明是试水版。
 
-消息顺序：一条说明 → 小红书那组（视频、封面、文案）→ 抖音 / 视频号那组 → 小红书图文（2026-10-30 起：视频 job 用同一份日报
+消息顺序：小红书 AI晨读 版视频 → 抖音 / 视频号 NeuronX 版视频 → 一条文案（状态 + 小红书 / 抖音 / 视频号三段）→ 小红书图文（2026-10-30 起：视频 job 用同一份日报
 出的 3:4 图文卡 build_xhs.py → 素材包 xhs/，一组相册 sendMediaGroup + 一条标题 / 正文 / 话题；没出图只发文案）。
 每段文案下面一个「发完记一笔」链接（设了 DESK_URL 才有）：打开编辑台「数据」→「各平台」，日期和平台已经选好。视频超 50 MB（机器人上传上限）只发文案并提示。
-标题、短标题放 <code>（手机上点一下就复制），正文 + 话题放 <pre>。封面用 sendDocument 发原图（sendPhoto 会压缩）。
-每发完一组记进分镜表 video.phone_pack {mode, story, sent: [xhs, neuronx]}，图文发过记 xhs_sent_at
+标题、短标题放 <code>（手机上点一下就复制），正文 + 话题放 <pre>；三段超过一条消息的上限才按平台拆开。
+每发完一步记进分镜表 video.phone_pack {mode, story, sent: [xhs, neuronx, copy], want: 3}，图文发过记 xhs_sent_at
 （重跑只补没发的；要全部重发设 PHONE_PACK_RESEND=1）。
 
 诚实边界：退出码恒为 0，不阻断任何东西；GITHUB_OUTPUT 的 phone_ok：
@@ -139,14 +139,6 @@ def tg_photos(paths, caption, opener=urllib.request.urlopen):
     return _call(req, opener, 300)
 
 
-def tg_document(path, caption, opener=urllib.request.urlopen):
-    """原图发（封面）：sendPhoto 会压缩，sendDocument 不会。"""
-    fields = {"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(), "caption": caption, "parse_mode": "HTML"}
-    body, ctype = multipart(fields, None, None, files=[("document", path, "image/png")])
-    req = urllib.request.Request(_url("sendDocument"), data=body, headers={"Content-Type": ctype}, method="POST")
-    return _call(req, opener, 120)
-
-
 # ─────────────────────────────────────────────────────────
 # 文案（纯函数）
 # ─────────────────────────────────────────────────────────
@@ -230,22 +222,27 @@ def part_messages(blocks, date=""):
     return [one] if len(one) <= TG_TEXT_MAX else out
 
 
-def header_message(sl, pack, bili, xhs=False):
-    date = sl.get("date", "")
+STEPS = ("xhs", "neuronx", "copy")                     # 两条视频 + 一条文案；记进 phone_pack.sent，重跑只补没发的
+
+
+def status_line(sl, pack):
+    """文案那条最上面的一行：哪天、精修版还是试水版、哪件事；有警告才附上（固定的提醒写在部署指南里，不再每天发）。"""
     kind = "精修版" if pack["mode"] == "short" else "试水版"
-    lines = [f"📱 <b>{_e(date)} 手机发布包 · {kind}</b>：今天一条「{_e(pack['title'])}」",
-             "· 小红书发 AI晨读 版；抖音、视频号发 NeuronX 版。" + ("封面图跟在视频后面，发布时选它当封面。" if pack["mode"] == "short" else ""),
-             "· 都要勾 AI 生成声明（配音是合成声音）；保存原片再传，别用别的平台下载的带水印版本。",
-             "· 建议定时到北京时间早上 7～9 点。"]
-    if xhs:
-        lines.append("· 最后是小红书图文（一组图 + 文案），和竖屏分开发。")
+    lines = [f"📱 <b>{_e(sl.get('date', ''))} · {kind}</b>「{_e(pack['title'])}」"]
     if pack["mode"] != "short":
-        lines.insert(1, "⚠ 精修版今天没出成（见新闻视频运行日志），先发从整期横屏切出来的试水版。")
-    if bili:
-        lines.append("B站已自动投了整期横屏（有没有带 AI 声明看那条 B站提醒）。")
+        lines.append("⚠ 精修版今天没出成（见新闻视频运行日志），上面两条是从整期横屏切出来的试水版。")
     for w in pack.get("warnings") or []:
         lines.append(f"⚠ {_e(w)}")
     return "\n".join(lines)
+
+
+def copy_messages(sl, pack):
+    """一条文案：状态行 + 小红书 / 抖音 / 视频号三段；超过上限就按平台拆，状态行跟着第一段。"""
+    blocks = pack["parts"]["xhs"]["blocks"] + pack["parts"]["neuronx"]["blocks"]
+    msgs = part_messages(blocks, sl.get("date", ""))
+    if msgs:
+        msgs[0] = status_line(sl, pack) + "\n\n" + msgs[0]
+    return msgs
 
 
 def _post(p, short_title=False):
@@ -269,11 +266,10 @@ def short_pack(sl, shots_dir):
                                                  for b in ("xhs", "neuronx")):
         return None
     ps = meta.get("posts") or {}
-    cover = lambda b: os.path.join(d, files[b]["cover"]) if os.path.exists(os.path.join(d, files[b].get("cover") or "-")) else None  # noqa: E731
     return {"mode": "short", "story": meta.get("story"), "title": meta.get("title") or "", "warnings": meta.get("warnings") or [],
-            "parts": {"xhs": {"video": os.path.join(d, files["xhs"]["video"]), "cover": cover("xhs"),
+            "parts": {"xhs": {"video": os.path.join(d, files["xhs"]["video"]),
                               "blocks": [("小红书", _post(ps.get("xhs") or {}), "xiaohongshu")]},
-                      "neuronx": {"video": os.path.join(d, files["neuronx"]["video"]), "cover": cover("neuronx"),
+                      "neuronx": {"video": os.path.join(d, files["neuronx"]["video"]),
                                   "blocks": [("抖音", _post(ps.get("douyin") or {}), "douyin"), ("视频号", _post(ps.get("channels") or {}, True), "channels")]}}}
 
 
@@ -290,8 +286,8 @@ def trial_pack(sl, shots_dir, build, digest):
     dy, ch = pick("douyin"), pick("channels")                    # 分发包那份：抖音 / 视频号结尾已经是 NeuronX
     title = next((s.get("title") for s in sl.get("stories") or [] if s.get("id") == sid), "") or ""
     return {"mode": "trial", "story": sid, "title": title, "warnings": [],
-            "parts": {"xhs": {"video": xhs, "cover": None, "blocks": [("小红书", pick("xiaohongshu"), "xiaohongshu")]},
-                      "neuronx": {"video": nx, "cover": None, "blocks": [("抖音", dy, "douyin"), ("视频号", ch, "channels")]}}}
+            "parts": {"xhs": {"video": xhs, "blocks": [("小红书", pick("xiaohongshu"), "xiaohongshu")]},
+                      "neuronx": {"video": nx, "blocks": [("抖音", dy, "douyin"), ("视频号", ch, "channels")]}}}
 
 
 # ─────────────────────────────────────────────────────────
@@ -307,14 +303,13 @@ def _digest(sl):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"date": sl.get("date", "")}
 
 
-def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_video=None, send_doc=None, probe=None, log=print,
+def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_video=None, probe=None, log=print,
         send_photos=None):
-    """build / send_text / send_video / send_doc / send_photos / probe 默认是真的（测试替换）。返回 phone_ok 的值。"""
+    """build / send_text / send_video / send_photos / probe 默认是真的（测试替换）。返回 phone_ok 的值。"""
     import build_vertical_video as VV
     build = build or VV.build
     send_text = send_text or tg_text
     send_video = send_video or tg_video
-    send_doc = send_doc or tg_document
     send_photos = send_photos or tg_photos
     probe = probe or VV.V.probe
     with open(path, encoding="utf-8") as f:
@@ -346,19 +341,18 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
         return "0"
     same = rec.get("mode") == pack["mode"] and rec.get("story") == pack["story"]
     done = [] if resend or not same else list(rec.get("sent") or [])
-    todo = [k for k in ("xhs", "neuronx") if k not in done]
+    todo = [k for k in STEPS if k not in done]
     if not todo and not xhs:
         log("手机发布包：这期已经发过（要重发设 PHONE_PACK_RESEND=1）。")
         YT._gh_output(phone_ok="1")
         return "1"
-    bili = bool(((sl.get("video") or {}).get("bilibili") or {}).get("submitted_at"))
     if dry_run:
-        log(header_message(sl, pack, bili, bool(xhs)))
         for k in todo:
-            part = pack["parts"][k]
-            log(f"\n[{PART_NAMES[k]}] {part['video']}" + (f" + 封面 {part['cover']}" if part["cover"] else ""))
-            for m in part_messages(part["blocks"], date):
-                log(m)
+            if k == "copy":
+                for m in copy_messages(sl, pack):
+                    log("\n" + m)
+            else:
+                log(f"\n[{PART_NAMES[k]}] {pack['parts'][k]['video']}")
         if xhs:
             log(f"\n[图文] {len(xhs[1])} 张：" + "、".join(os.path.basename(p) for p in xhs[1]))
             for m in xhs_messages(xhs[0], date, bool(xhs[1])):
@@ -372,23 +366,20 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
 
     ok = True
     try:
-        if not done and todo:                         # 补发剩下一组 / 只补图文时不再重复说明
-            send_text(header_message(sl, pack, bili, bool(xhs)))
         for k in todo:
-            part = pack["parts"][k]
-            cap = f"<b>{_e(PART_NAMES[k])}</b> · {_e(pack['title'])}"
-            mp4 = part["video"]
-            if os.path.getsize(mp4) > TG_MAX_UPLOAD:
-                send_text(f"{cap}\n⚠ 这条竖屏 {os.path.getsize(mp4) / 1e6:.0f} MB，超过 Telegram 机器人 50 MB 上限，没法发到手机；"
-                          "在电脑上的素材包里拿（output/video/<日期>/short/）。")
+            if k == "copy":
+                for m in copy_messages(sl, pack):
+                    send_text(m)
             else:
-                send_video(mp4, cap, duration=probe(mp4))
-            if part["cover"]:
-                send_doc(part["cover"], f"{_e(PART_NAMES[k])} · 封面（3:4）")
-            for m in part_messages(part["blocks"], date):
-                send_text(m)
+                cap = f"<b>{_e(PART_NAMES[k])}</b> · {_e(pack['title'])}"
+                mp4 = pack["parts"][k]["video"]
+                if os.path.getsize(mp4) > TG_MAX_UPLOAD:
+                    send_text(f"{cap}\n⚠ 这条竖屏 {os.path.getsize(mp4) / 1e6:.0f} MB，超过 Telegram 机器人 50 MB 上限，没法发到手机；"
+                              "在电脑上的素材包里拿（output/video/<日期>/short/）。")
+                else:
+                    send_video(mp4, cap, duration=probe(mp4))
             done.append(k)
-            mark(mode=pack["mode"], story=pack["story"], sent=list(done),
+            mark(mode=pack["mode"], story=pack["story"], sent=list(done), want=len(STEPS),
                  sent_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
         if xhs:
             xp, imgs = xhs
@@ -399,7 +390,7 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
             mark(xhs_sent_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), xhs_cards=len(imgs))
     except Exception as e:  # noqa: BLE001
         # 不回显 token：urllib 的错误里没有 URL，这里也只打原因
-        log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}），已发 {len(done)}/2 组，重跑只补剩下的。")
+        log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}），已发 {len(done)}/{len(STEPS)} 步，重跑只补剩下的。")
         ok = False
     try:
         import usage_log

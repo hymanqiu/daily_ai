@@ -126,7 +126,7 @@ notify_author.send = _send
 os.environ["BILIBILI_COPYRIGHT"], os.environ["BILIBILI_EXTRA_FIELDS"] = "3", '{"creation_statement": {"id": 1}}'
 reset_sl(); sg_ai = FakeSG(); sent.clear(); PB.run(VJ, sg=sg_ai, now=N)
 kw_ai = sg_ai.calls[0][3]
-check("设了 AI 声明：提醒里写「带 AI 声明」", "带 AI 声明" in sent[-1][0] and "没带" not in sent[-1][0], sent[-1][0])
+check("设了 AI 声明：不单独提醒（每日汇总里有「B站横屏」那一行）", not sent, sent)
 check("设了 AI 声明：版权 3 走专门参数、creation_statement 走附加字段", kw_ai["copyright"] == 3
       and json.loads(kw_ai["extra_fields"]) == {"creation_statement": {"id": 1}}, kw_ai)
 del os.environ["BILIBILI_COPYRIGHT"], os.environ["BILIBILI_EXTRA_FIELDS"]

@@ -228,10 +228,8 @@ def _notify(title, publish_at, sl_date, declared=False):
         return
     when = (datetime.datetime.fromtimestamp(publish_at, BEIJING).strftime("%m-%d %H:%M") + "（北京时间）"
             if publish_at else "审核通过后立即")
-    if declared:
-        body = (f"<p>{sl_date} 的日播已投到 B站：<b>{title}</b></p>"
-                f"<p>{when}公开，已带 AI 创作声明。有空去 <a href=\"{MANAGE_URL}\">创作中心 · 稿件管理</a> 看一眼标题、封面、分区。</p>")
-        subject = f"B站已投稿（带 AI 声明），{when}公开"
+    if declared:                     # 2026-11-01 起投成功、带了声明就不单独提醒（每日汇总里有「B站横屏」那一行）
+        return
     else:
         body = (f"<p>{sl_date} 的日播已投到 B站：<b>{title}</b></p>"
                 f"<p>{when}公开。<b>这条没带 AI 创作声明</b>（投稿后网页上改不了）：没设 BILIBILI_COPYRIGHT=3 和 "
