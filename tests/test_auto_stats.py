@@ -12,6 +12,9 @@ TMP = tempfile.mkdtemp(prefix="daily_ai_autostats_")
 os.environ["DAILY_AI_DATA_DIR"] = TMP
 import auto_stats as AS
 import platform_stats as PS
+check_default_off = AS.BILI_AUTO is False and "AUTO_STATS_BILIBILI" not in os.environ
+AS.BILI_AUTO = True                                  # 下面测 B站这部分的解析和加总（线上默认关掉，见最后）
+_real_collect, _real_followers = AS.collect, AS.followers     # 后面写文件那段会换成假的；第 9 段要用真的
 
 ok = fail = 0
 def check(name, cond, extra=""):
@@ -146,6 +149,18 @@ check("dry-run 不写", json.load(open(AS.STATS_PATH)) == saved)
 open(AS.STATS_PATH, "w").write("{坏")
 AS.main(["--date", "2026-10-29"])
 check("文件坏了 → 不覆盖", open(AS.STATS_PATH).read() == "{坏")
+
+print("9. B站默认关掉（不带登录一律 412，改手填）")
+check("没设 AUTO_STATS_BILIBILI → 默认不请求 B站", check_default_off)
+AS.BILI_AUTO = False
+calls = []
+rows = _real_collect(SL, yt_key="KEY", get=lambda u, h=None: calls.append(u) or fake_get(u, h), log=lambda m: None)
+check("关掉时：B站一个请求都不发、没有 B站那一行；YouTube 照常", not any("bilibili" in str(u) for u in calls) and "bilibili" not in rows and "youtube" in rows, (calls, rows))
+calls.clear()
+_real_followers({"follower_totals": {"bilibili": {"account": 777, "snaps": []}}}, {"bilibili": 777}, yt_key="", get=lambda u, h=None: calls.append(u) or fake_get(u, h), log=lambda m: None)
+check("关掉时：也不查 B站粉丝数", not calls, calls)
+wf = open(os.path.join(_ROOT, ".github", "workflows", "metrics.yml"), encoding="utf-8").read()
+check("metrics.yml 没有打开 B站自动填", "AUTO_STATS_BILIBILI" not in wf)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
