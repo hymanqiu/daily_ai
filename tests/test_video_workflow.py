@@ -260,15 +260,12 @@ got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True)
 check("分镜表读不了 → yt_ok=0（别让 yt_ok 空着）", "yt_ok=0" in got and "读分镜表" in err)
 check("三种结局退出码都不抛（上面全是正常返回）；脚本不再写旧键 youtube_ok", "youtube_ok" not in got)
 
-import yaml as _yaml
-_nv = _yaml.safe_load(io.open(".github/workflows/news-video.yml", encoding="utf-8"))
-_rep = (_nv.get("jobs") or {}).get("report") or {}
-_run = "\n".join(st.get("run", "") for st in _rep.get("steps") or [])
+_nv = io.open(".github/workflows/news-video.yml", encoding="utf-8").read()
+_rep = _nv[_nv.index("\n  report:\n"):]                        # 最后一个 job（不依赖 PyYAML：CI 是裸环境）
+_run = _rep[_rep.index("run: |"):]
 check("每日汇总：机器人触发的运行（GitHub 不发 workflow_run）由 report job 在 video + shorts 结束后补发；人手动触发的不重复",
-      _rep.get("needs") == ["video", "shorts"] and "always()" in _rep.get("if", "")
-      and "github.actor == 'github-actions[bot]'" in _rep.get("if", "")
-      and (_rep.get("permissions") or {}).get("actions") == "write"
-      and "gh workflow run daily-report.yml" in _run and "${{" not in _run, _rep)
+      "needs: [video, shorts]" in _rep and "always()" in _rep and "github.actor == 'github-actions[bot]'" in _rep
+      and "actions: write" in _rep and "gh workflow run daily-report.yml" in _run and "${{" not in _run, _rep[:400])
 _dr = io.open(".github/workflows/daily-report.yml", encoding="utf-8").read()
 check("daily-report 认补发带来的工作流路径 / 结果 / 链接（兜底在 shell 里）", "IN_EVENT_PATH: ${{ inputs.event_path }}" in _dr
       and 'EVENT_PATH="${EVENT_PATH:-$IN_EVENT_PATH}"' in _dr and 'EVENT_CONCLUSION="${EVENT_CONCLUSION:-$IN_CONCLUSION}"' in _dr
