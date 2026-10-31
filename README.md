@@ -109,7 +109,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_distribute.py` | **分发包**（本机）：一期的横屏 / 竖屏（硬链接）+ B站 / 视频号 / 抖音 / 小红书各一份按平台上限截好的标题、简介、话题 → `output/distribute/<date>/`，拖进一键分发工具或手动发。每小时 `pull_videos.py`、编辑台出完竖屏、「视频」页按钮都会更新；B站横屏 / 竖屏的文案（`bilibili_post` / `bilibili_short_post`）自动投稿也用这一份。见部署指南 5.3 |
 | `scripts/publish_bilibili.py` | **B站横屏投稿**（news-video.yml，YouTube 之后）：biliup 的 `stream_gears`，扫码登录的 cookie 存 Secret `BILIBILI_COOKIES`（`--login` 一次性扫码）；带 AI 创作声明（`BILIBILI_COPYRIGHT=3` + `BILIBILI_EXTRA_FIELDS`，投稿后网页上改不了）、「4:3 安全」封面、默认审核过就公开（`BILIBILI_DELAY_HOURS`）；从 biliup 日志里认出 bvid 记进分镜表 `video.bilibili`。见部署指南「自动投 B站」 |
 | `scripts/publish_bilibili_shorts.py` | **B站竖屏**（shorts job）：每期前 2 件 NeuronX 竖屏（`BILIBILI_SHORTS_MAX`），按北京时间 `BILIBILI_SHORTS_TIMES`（默认 08:00,12:30）定时公开，共用横屏的 cookie 和 AI 声明；投上的件记进 `video.bilibili_shorts` |
-| `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：每件事一条「AI晨读」竖屏 + 抖音 / 小红书 / 视频号文案发到作者 Telegram（标题点一下复制），手机上直接发；发一件记一件（`video.phone_pack`） |
+| `scripts/build_short.py` · `prompts/build-short.md` | **竖屏精修版**（shorts job，2026-10-31 起）：国内三平台每天一条（头条，纯融资顺延）——单独写 40 秒短稿（第一句点主角、结尾提问；数字 / 英文名必须出自原始材料，不合格打回重写一次）、逐句配音、原生竖屏画面 + 3:4 封面；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版；记进 `video.short`。见部署指南「竖屏精修版」 |
+| `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：精修版分两组发到作者 Telegram——小红书组（AI晨读 版 + 封面 + 文案）、抖音 / 视频号组（NeuronX 版 + 封面 + 两段文案），标题点一下复制；精修版没出成改发试水版；发一组记一组（`video.phone_pack`） |
 | `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 bvid / YouTube id 自动填 B站、YouTube 两行，涨粉按每晚的粉丝总数快照相减（要 `YOUTUBE_API_KEY`），手填的不覆盖 |
 | `scripts/weekly_review.py` | **各平台周报**（metrics.yml，每周一 Telegram）：上周各平台条数 / 播放（比上周）/ 互动率 / 涨粉 + 同期邮件订阅变化，标出最好的平台和数据不全的平台；同一周不重复发 |
 | `scripts/source_stats.py` | 每期按源统计：解析喂给模型的素材，记下每个源来了几条、被日报用上几条 → `digest["source_stats"]` |
