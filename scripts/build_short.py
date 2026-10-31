@@ -71,6 +71,7 @@ ACCENT = "&H004AD5FF&"                               # #FFD54A（ASS 是 BGR）
 WHITE = "&H00FFFFFF&"
 SPEED = float(os.environ.get("SHORT_SPEED") or 1.08)
 GAP = 0.10                                           # 句间停顿
+LEAD = 0.5                                           # 开口前留 0.5 秒：钩子卡先进场（0.13 秒就开口太冲，2026-10-31 作者说开头突兀）
 TAIL = 1.4                                           # 提问念完后结尾卡多停一会
 CRF = os.environ.get("SHORT_CRF") or "20"
 # 平台界面占掉的地方：抖音 / 视频号右侧一列按钮（点赞 / 评论 / 分享）大约 x>930、y 900~1600；底部 y>1600 是文案区。
@@ -205,7 +206,20 @@ def _s(v):
     return SL.plain(v if isinstance(v, str) else "")
 
 
-def validate(obj, source, assets):
+def subject_problem(hook_line, title):
+    """钩子句有没有点出主角：标题里有英文名就至少带一个，没有就至少和标题共用一个两字词；也不能以数字 / 「最多」开头。"""
+    if re.match(r"^(最多|超过|高达|近|约|已有)?\s*\d", hook_line):
+        return "第一句不要以数字或「最多 / 超过」开头，先说主角（谁 / 什么东西出了什么事）"
+    names = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9.\-]+", title or "") if w.lower() not in LATIN_OK]
+    if names:
+        if not any(n.lower() in hook_line.lower() for n in names):
+            return f"第一句没点出主角：要带上标题里的名字（{' / '.join(names)}）"
+    elif title and not (SL._cjk_bigrams(title) & SL._cjk_bigrams(hook_line)):
+        return f"第一句没点出主角：要说到标题「{title}」里的那件事"
+    return ""
+
+
+def validate(obj, source, assets, title=""):
     """→ (script, warnings)。事实 / 规则问题抛 ShortError（会喂回模型重写）；格式小问题就地修、记警告。"""
     if not isinstance(obj, dict):
         raise ShortError("输出不是 JSON 对象")
@@ -292,6 +306,9 @@ def validate(obj, source, assets):
         hit = sorted(set(m.group(0) for m in pat.finditer(blob)))
         if hit:
             errs.append(f"出现了{what}：" + "、".join(hit))
+    sp = subject_problem(lines[0]["text"], title)
+    if sp:
+        errs.append(sp)
     if errs:
         raise ShortError("；".join(errs))
     for key in ("number",):
@@ -344,13 +361,13 @@ def call_llm(prompt, label="short"):
     return SL.call_llm(prompt, label=label)
 
 
-def generate(source, assets, llm=None, retries=1):
+def generate(source, assets, llm=None, retries=1, title=""):
     llm = llm or call_llm
     feedback = ""
     for attempt in range(retries + 1):
         raw = llm(build_prompt(source, assets, feedback), label="short" if not attempt else f"short-retry{attempt}")
         try:
-            return validate(extract_json(raw), source, assets)
+            return validate(extract_json(raw), source, assets, title=title)
         except (ShortError, ValueError, json.JSONDecodeError) as e:
             feedback = str(e)
             print(f"  短稿打回（第 {attempt + 1} 次）：{feedback}", file=sys.stderr)
@@ -413,8 +430,8 @@ def snap(t):
 
 
 def timeline(script, durs):
-    """每句的起止（秒，开口时刻对齐到帧）。lines 之后是提问；第一句从 0.15 秒开口（首帧先是静止的钩子卡）。"""
-    t, out = 0.15, []
+    """每句的起止（秒，开口时刻对齐到帧）。lines 之后是提问；第一句在 LEAD 秒开口（钩子卡先进场）。"""
+    t, out = LEAD, []
     for d in durs:
         out.append((snap(t), round(d, 3)))
         t += d + GAP
@@ -508,11 +525,14 @@ def build_ass(script, spans, total, title, brand, date, assets):
         drift = rf"{{\t(0,{ms},\fscx106\fscy106)}}"   # 卡片停几秒不动容易被划走：整段慢慢放大 6%
         if vis == "hook":
             h = script["hook"]
+            # 进场：大数字 0~0.3 秒弹出，大字 0.15~0.45 秒淡入，然后整段慢放大；旁白 LEAD 秒才开口
+            pop = rf"{{\fscx60\fscy60\alpha&HFF&\t(0,300,\fscx100\fscy100\alpha&H00&)\t(300,{max(ms, 400)},\fscx106\fscy106)}}"
+            rise = rf"{{\alpha&HFF&\t(150,450,\alpha&H00&)\t(450,{max(ms, 500)},\fscx106\fscy106)}}"
             if h["number"]:
-                add(1, st, en, "Num", drift + V._esc_ass(h["number"]), (VW // 2, BOX_MID - 150))
-                add(1, st, en, "Big", drift + r"{\fs88}" + _wrap(h["big"], 88, 2), (VW // 2, BOX_MID + 120))
+                add(1, st, en, "Num", pop + V._esc_ass(h["number"]), (VW // 2, BOX_MID - 150))
+                add(1, st, en, "Big", rise + r"{\fs88}" + _wrap(h["big"], 88, 2), (VW // 2, BOX_MID + 120))
             else:
-                add(1, st, en, "Big", drift + r"{\fs110}" + _wrap(h["big"], 110, 3), (VW // 2, BOX_MID))
+                add(1, st, en, "Big", pop + r"{\fs110}" + _wrap(h["big"], 110, 3), (VW // 2, BOX_MID))
         elif vis == "number":
             pop = rf"{{\fscx70\fscy70\t(0,180,\fscx112\fscy112)\t(180,320,\fscx100\fscy100)\t(320,{max(ms, 400)},\fscx105\fscy105)}}"
             add(1, st, en, "Num", pop + V._esc_ass(ln["number"]), (VW // 2, BOX_MID - 70))
@@ -651,7 +671,7 @@ def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, 
     segs = segments(script, spans, total)
     names = []
     for i, sg in enumerate(segs):
-        key = hashlib.sha1(json.dumps([sg["visual"], round(sg["end"] - sg["start"], 3), bg, "v4"]).encode()).hexdigest()[:12]
+        key = hashlib.sha1(json.dumps([sg["visual"], round(sg["end"] - sg["start"], 3), bg, "v5"]).encode()).hexdigest()[:12]
         name = os.path.join(work, f"seg_{i:02d}_{key}.mp4")
         if not os.path.exists(name):
             render_segment(sg, assets, shots_dir, bg, name, dims=dims, runner=runner)
@@ -735,7 +755,7 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         log(f"复用短稿（{sid}）")
     else:
         log(f"写短稿：{sid} {st.get('title')}")
-        script, warns = generate(source, assets, llm=llm)
+        script, warns = generate(source, assets, llm=llm, title=st.get("title") or "")
     provider = tts_provider(provider, log=log)
     texts = [ln["text"] for ln in script["lines"]] + [script["question"]]
     voiced = voice_lines(texts, os.path.join(out_dir, "tts"), provider, synth=synth)

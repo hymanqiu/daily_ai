@@ -37,7 +37,7 @@ ASSETS = [{"id": "fx:3", "kind": "fx", "file": "fx_03.mp4", "host": "cursor.com"
 
 def good(**over):
     obj = {"hook": {"big": "卸载仍可能有残留", "number": "5000人"},
-           "lines": [{"text": "最多5000名用户可能受影响，卸载也未必清得干净。", "visual": "number"},
+           "lines": [{"text": "Claude Code 出了冒牌扩展，最多5000名用户可能受影响。", "visual": "number"},
                      {"text": "10月29日，扩展市场出现了恶意版 Claude Code 2.1.313。", "visual": "fx:3"},
                      {"text": "它会收集电脑信息，还会写入可以远程登录的密钥。", "visual": "number", "number": "5000人", "label": "受影响用户上限"},
                      {"text": "装过这个版本的人，单纯卸载可能清不掉这些残留。", "visual": "bogus:9"},
@@ -98,6 +98,20 @@ r = raises(o, "xhs 标题"); check("小红书标题超 20 字打回", r[0], r[1]
 o = good(); o["lines"] = o["lines"][:2]
 r = raises(o, "lines"); check("句数不够打回", r[0], r[1])
 
+print("4b. 开头要先点出主角，不能从数字起头")
+T = "Claude Code扩展遭植入后门"
+check("带上标题里的英文名 → 通过", BS.subject_problem("Claude Code 出了冒牌扩展，最多5000人中招。", T) == "")
+check("没提主角 → 打回", "主角" in BS.subject_problem("卸载了恶意扩展也未必清得干净。", T))
+check("以「最多 + 数字」开头 → 打回", "开头" in BS.subject_problem("最多5000名用户可能受影响。", T))
+check("纯中文标题：共用两字词就算点到", BS.subject_problem("火狐浏览器被模型攻破。", "模型攻破火狐浏览器") == "")
+r = raises(good(lines=[{"text": "卸载恶意扩展也未必清得干净，装过的要注意。", "visual": "hook"}] + good()["lines"][1:]), "主角")
+check("validate 不带 title 时不查主角（只查数字开头）", not r[0])
+try:
+    BS.validate(good(lines=[{"text": "卸载恶意扩展也未必清得干净，装过的要注意。", "visual": "hook"}] + good()["lines"][1:]), SRC, ASSETS, title=T)
+    check("validate 带 title：没提主角打回", False)
+except BS.ShortError as e:
+    check("validate 带 title：没提主角打回", "主角" in str(e), str(e))
+
 print("5. 打回后把原因喂回去重写一次")
 calls = []
 def llm(prompt, label=""):
@@ -130,7 +144,7 @@ check("没有划亮句：一半宽、居中、跳过顶栏", w == 1280 and x == 
 
 print("8. 时间轴与分段：首句 0.15 秒开口、结尾卡多停、同画面合并")
 spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
-check("首句约 0.15 秒开口（对齐到帧）、句间 0.1 秒", spans[0] == (BS.snap(0.15), 3.0) and abs(spans[1][0] - 3.25) < 0.034, spans)
+check("首句在 LEAD 秒开口（钩子卡先进场）、句间 0.1 秒", spans[0] == (BS.snap(BS.LEAD), 3.0) and abs(spans[1][0] - (BS.LEAD + 3.1)) < 0.034, spans)
 check("总长 = 最后一句结束 + 结尾停留", abs(total - (spans[-1][0] + 2.0 + BS.TAIL)) < 0.034, total)
 sc = {"lines": [{"text": "a", "visual": "hook"}, {"text": "b", "visual": "page:3"}, {"text": "c", "visual": "page:3"},
                 {"text": "d", "visual": "number", "number": "5000", "label": "x"}], "question": "q？"}
@@ -165,6 +179,7 @@ check("右上角一直挂着 AI 合成配音", BS.AI_TAG in a)
 import re as _re
 check("字幕在右侧按钮列左边（中心 x 往左挪）", all(f"\\pos({BS.SUB_X},{BS.SUB_Y})" in l for l in subs) and BS.SUB_X < 540, subs[:1])
 check("卡片整段慢放大（不是静止的）", "\\fscx106" in a)
+check("钩子卡有进场动画（从透明弹出）", "\\alpha&HFF&" in a.split(",Num,,")[1].split("\n")[0])
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
