@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-各平台数据自动填（B站 / YouTube）→ data/platform_stats.json（metrics.yml 每天跑一次）
+各平台数据自动填（YouTube；B站代码在、默认关掉）→ data/platform_stats.json（metrics.yml 每天跑一次）
 ══════════════════════════════════════════════════════════════════════════
 「数据」页 →「各平台」原本全靠手填。B站、YouTube 有公开接口，按发布时记下的视频号自动抓 24 小时左右的数：
-  · B站：分镜表 video.bilibili.bvid（横屏）+ video.bilibili_shorts[*].bvid（竖屏），
+  · B站（**默认关掉，2026-10-31 起手填**）：B站对不带登录状态的脚本请求一律回 HTTP 412——GitHub 机房和作者家里的网络都一样
+    （10-31 实测 5 条全是 412）；要过只能带登录 cookie / 伪装浏览器，那是绕 B站的反爬，不做。所以 B站那一行在编辑台手填
+    （创作中心的稿件管理里有每条的数），代码留着：设 AUTO_STATS_BILIBILI=1 才会去请求。
+    分镜表 video.bilibili.bvid（横屏）+ video.bilibili_shorts[*].bvid（竖屏），
     公开接口 api.bilibili.com/x/web-interface/view → 播放 / 点赞 / 收藏 / 评论（不用登录）；
   · YouTube：video.youtube.id（日播）+ video.shorts[*].id（Shorts），YouTube Data API videos.list（要 YOUTUBE_API_KEY，
     公开数据用 API Key 就行，不动上传用的 OAuth 授权）→ 播放 / 点赞 / 评论（YouTube 没有收藏数）。
@@ -46,6 +49,7 @@ BILI_RELATION = "https://api.bilibili.com/x/relation/stat?vmid={}"
 SNAP_KEEP = 90                            # 粉丝数快照留最近 90 次
 SNAP_GAP_H = (18, 30)                     # 和上一次快照隔 18～30 小时才算「一天的涨粉」（定时常延迟几个小时）
 SNAP_MIN_H = 6                            # 6 小时内重跑不再记新快照（手动重跑别打乱每天一次的节奏）
+BILI_AUTO = os.environ.get("AUTO_STATS_BILIBILI") == "1"   # B站默认不请求（见上面：一律 412，改手填）
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
 
@@ -135,7 +139,7 @@ def collect(sl, yt_key=None, get=_get_json, log=print, found=None):
     ids = video_ids(sl)
     rows = {}
     got = []
-    for b in ids["bilibili"]:
+    for b in ids["bilibili"] if BILI_AUTO else []:
         try:
             s = bili_stat(b, get=get)
         except Exception as e:  # noqa: BLE001  一条失败不影响别的
@@ -191,7 +195,7 @@ def followers(stats, found, yt_key=None, get=_get_json, now=None, log=print):
     for p, fetch in (("bilibili", lambda a: bili_followers(a, get=get)),
                      ("youtube", lambda a: yt_subscribers(a, yt_key, get=get) if yt_key else None)):
         account = found.get(p) or (known.get(p) or {}).get("account")
-        if not account or (p == "youtube" and not yt_key):
+        if not account or (p == "youtube" and not yt_key) or (p == "bilibili" and not BILI_AUTO):
             continue
         try:
             count = fetch(account)

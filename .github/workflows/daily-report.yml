@@ -15,6 +15,16 @@ on:
       date:
         description: '哪一期（YYYY-MM-DD；手动补发汇总用）'
         required: true
+      # 下面三个给 news-video.yml 的 report job 用（GITHUB_TOKEN 触发的运行没有 workflow_run 事件，由它代为触发）；手动补发留空
+      event_path:
+        description: '（自动）触发它的工作流路径'
+        required: false
+      conclusion:
+        description: '（自动）那次运行的结果 success / failure'
+        required: false
+      run_url:
+        description: '（自动）那次运行的链接'
+        required: false
 
 permissions:
   contents: read
@@ -39,6 +49,10 @@ jobs:
           EVENT_PATH: ${{ github.event.workflow_run.path }}
           EVENT_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           EVENT_URL: ${{ github.event.workflow_run.html_url }}
+          # news-video.yml 的 report job 代为触发时（workflow_dispatch）这三个由 inputs 带来；兜底在 shell 里做（inputs 只经 env）
+          IN_EVENT_PATH: ${{ inputs.event_path }}
+          IN_CONCLUSION: ${{ inputs.conclusion }}
+          IN_RUN_URL: ${{ inputs.run_url }}
           EVENT_CREATED_AT: ${{ github.event.workflow_run.created_at }}
           REPORT_DATE: ${{ inputs.date }}
           DAILY_AI_TZ: Europe/Amsterdam
@@ -49,4 +63,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          export EVENT_PATH="${EVENT_PATH:-$IN_EVENT_PATH}" EVENT_CONCLUSION="${EVENT_CONCLUSION:-$IN_CONCLUSION}" EVENT_URL="${EVENT_URL:-$IN_RUN_URL}"
           if [ -n "$REPORT_DATE" ]; then python scripts/daily_report.py --date "$REPORT_DATE"; else python scripts/daily_report.py; fi

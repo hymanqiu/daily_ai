@@ -260,5 +260,11 @@ check("metrics.yml：各平台数据自动填在推 metrics 分支之后、非�
       _mw.index("推到 metrics 分支") < _mw.index("各平台数据自动填") and "continue-on-error: true" in _as
       and "secrets.YOUTUBE_API_KEY" in _as and "secrets." not in _as.split("run:")[1]
       and "git add -- data/platform_stats.json" in _as, _as[:300])
+_h = DM.METRICS_HTML
+check("各平台：认 #platform:<日期>:<平台>（手机发布包「发完记一笔」）——日期选好、卡片亮框、用过就收起",
+      "function pfHash()" in _h and "PF.date = hz.date" in _h and "pfFocus(hz.p)" in _h and ".pf .card.focus" in _h
+      and "history.replaceState(null, '', '#' + cur)" in _h)
+check("各平台：链接里的日期不在近 14 天 → 提示并回到昨天", "不在近 14 天里" in _h)
+check("各平台：没登录 → 登录完回数据页、# 带上", "location.replace('/login?next=/metrics' + location.hash)" in _h)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

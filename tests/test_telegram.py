@@ -101,6 +101,10 @@ for line in ("✅ 出刊：6 条（v2） · 事实核对 0 处问题（shadow）
              "✅ 播客：已进订阅源（2:37）", "✅ YouTube：youtu.be/abc", "✅ Shorts：4/4", "⚠️ 请核对数字：2 条", "💰 今天 tokens 7.2 万 · 配音 1,974 字"):
     check(f"一切正常：{line}", line in plain, plain)
 check("一切正常：没有 ❌", not bad and "❌" not in plain)
+put(f"video_{D}.json", {"stories": [1, 2, 3, 4, 5], "qc": {"errors": [], "warnings": [], "fixed": ["第 3 镜删了「…」", "第 5 镜删了「…」"]},
+                        "video": {"file": "x.mp4", "duration_sec": 158.1}})
+plain = re.sub(r"<[^>]+>", "", DR.report(D, data_dir=_TMP, event=ev)[0])
+check("配音前自动删过句子：日播那行写上删了几句", "✅ 日播：2:38 · 质检通过 · 配音前自动删了 2 句" in plain, plain)
 
 put(f"video_{D}.json", {"stories": [1, 2, 3, 4, 5], "qc": {}, "video": {"file": "x.mp4", "duration_sec": 158}})
 put("podcast_episodes.json", {"episodes": []})

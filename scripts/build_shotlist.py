@@ -736,6 +736,9 @@ def revalidate(sl, digest):
     kept = {k: v for k, v in (sl.get("video") or {}).items() if k in ("youtube", "shorts") and v}
     if kept:
         new["video"] = kept
+    if isinstance(sl.get("narration_fix"), dict):    # 配音前删过哪几句（fix_narration.py）：重跑时留着记录；
+        # reviewed 只表示「这一次运行核过」：作者之后可能在编辑台又改了旁白，这次的修旁白步骤没跑成的话，成片质检要自己再核一遍
+        new["narration_fix"] = dict(sl["narration_fix"], reviewed=False)
     return new
 
 

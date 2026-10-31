@@ -46,7 +46,7 @@ def reset(**video):
 
 import build_short as BS
 SHORT = os.path.join(SHOTS, "short")
-built, texts, videos, docs = [], [], [], []
+built, texts, videos, docs, photos = [], [], [], [], []
 def fake_build(sl, shots_dir, out_dir, stories=(), brand=""):
     built.append((list(stories), brand, out_dir))
     os.makedirs(out_dir, exist_ok=True)
@@ -74,10 +74,12 @@ def clear_short():
 def fake_text(t): texts.append(t)
 def fake_video(p, cap, duration=None): videos.append((os.path.basename(p), cap, duration))
 def fake_doc(p, cap): docs.append(os.path.basename(p))
+def fake_photos(paths, cap): photos.append(([os.path.basename(p) for p in paths], cap))
 def go(**kw):
-    built.clear(); texts.clear(); videos.clear(); docs.clear()
+    built.clear(); texts.clear(); videos.clear(); docs.clear(); photos.clear()
     return PP.run(VJ, shots_dir=SHOTS, build=kw.pop("build", fake_build), send_text=kw.pop("send_text", fake_text),
                   send_video=kw.pop("send_video", fake_video), send_doc=kw.pop("send_doc", fake_doc),
+                  send_photos=kw.pop("send_photos", fake_photos),
                   probe=lambda p: 41.6, log=lambda m: None, **kw)
 
 print("1. 没配 Telegram → skipped，什么都不做")
@@ -102,13 +104,18 @@ check("抖音 / 视频号组：两段、结尾 NeuronX、视频号用短标题",
       and "AI晨读" not in nmsg and "短标题：<code>视频号短标题</code>" in nmsg, nmsg)
 check("标题放 <code>、正文 + 话题放 <pre>、都转义了", "标题：<code>小红书标题 &lt;b&gt;</code>" in xmsg and "<pre>" in xmsg
       and "&amp;" in xmsg and "#AI安全" in xmsg, xmsg)
+check("最后是小红书图文；素材包里没有图文卡 → 不发相册，提示去编辑台出图", len(texts) == 4 and texts[3].startswith("<b>小红书图文</b>")
+      and not photos and "没出成" in texts[3], [t[:20] for t in texts])
+check("说明里提一句最后有图文", "小红书图文" in texts[0], texts[0])
 rec = json.load(open(VJ))["video"]["phone_pack"]
-check("记录：mode=short、哪件事、两组都发了", rec["mode"] == "short" and rec["story"] == "s1" and rec["sent"] == ["xhs", "neuronx"] and rec["sent_at"], rec)
+check("记录：mode=short、哪件事、两组都发了、图文也记下", rec["mode"] == "short" and rec["story"] == "s1" and rec["sent"] == ["xhs", "neuronx"]
+      and rec["sent_at"] and rec["xhs_sent_at"] and rec["xhs_cards"] == 0, rec)
+check("没设 DESK_URL：不带「发完记一笔」", not any("记一笔" in t for t in texts))
 
 print("3. 重跑：发过 → 跳过；PHONE_PACK_RESEND=1 全部重发")
 check("发过 → 1、什么都不发", go() == "1" and not texts and not videos and "phone_ok=1" in gh_out())
 os.environ["PHONE_PACK_RESEND"] = "1"
-check("RESEND=1 → 两组重发", go() == "1" and len(videos) == 2)
+check("RESEND=1 → 两组 + 图文重发", go() == "1" and len(videos) == 2 and texts[-1].startswith("<b>小红书图文</b>"))
 del os.environ["PHONE_PACK_RESEND"]
 
 print("4. 发到一半挂了：已发的记下，重跑只补剩下那组、不重复说明")
@@ -124,6 +131,7 @@ check("小红书组已记下", json.load(open(VJ))["video"]["phone_pack"]["sent"
 r = go()
 check("重跑只发 NeuronX 组，不再发说明", r == "1" and [v[0] for v in videos] == [f"{D}_s1_short_neuronx.mp4"]
       and not any("手机发布包" in t for t in texts), (videos, texts[:1]))
+check("图文在两组之后：第一次挂在半路没发，重跑补上", texts[-1].startswith("<b>小红书图文</b>"))
 
 print("5. 精修版没出成 → 试水版（头条两个品牌各切一条），说明里写明")
 reset(); clear_short()
@@ -151,10 +159,52 @@ check("NeuronX 版超 50 MB：只发提示 + 封面 + 文案", r == "1" and len(
 def bad_build(*a, **k): raise RuntimeError("ffmpeg 没有 libass")
 reset(); clear_short()
 check("都没有 → 0、什么都没发", go(build=bad_build) == "0" and not texts and not videos and "phone_ok=0" in gh_out())
-msgs = PP.part_messages([("抖音", {"title": "t", "description": "长" * 2500, "tags": ["AI"]}),
-                         ("视频号", {"short_title": "", "description": "长" * 2500, "tags": ["AI"], "warns": ["提示"]})])
+msgs = PP.part_messages([("抖音", {"title": "t", "description": "长" * 2500, "tags": ["AI"]}, "douyin"),
+                         ("视频号", {"short_title": "", "description": "长" * 2500, "tags": ["AI"], "warns": ["提示"]}, "channels")])
 check("一组的文案超 4000 → 一个平台一条，不在 <pre> 中间切", len(msgs) == 2 and all(m.count("<pre>") == m.count("</pre>") == 1 for m in msgs))
 check("视频号没凑出短标题 → 提示自己写；warn 也带上", "请自己写" in msgs[1] and "⚠ 提示" in msgs[1])
+
+print("6b. 小红书图文卡 + 「发完记一笔」链接")
+import build_xhs as XH
+xp = XH.build_pack(DIGEST)
+XD = os.path.join(SHOTS, PP.XHS_DIR); os.makedirs(XD, exist_ok=True)
+for c in xp["cards"]:
+    open(os.path.join(XD, c["name"]), "wb").write(b"\x89PNG")
+os.environ["DESK_URL"] = "https://cut.tail.ts.net:8443/"
+clear_short(); put_short()
+reset(phone_pack={"mode": "short", "story": "s1", "sent": ["xhs", "neuronx"], "sent_at": "x"})
+r = go()
+check("两组都发过、图文没发过 → 只发图文（不发视频、不发说明）", r == "1" and not built and not videos and len(texts) == 1, [t[:20] for t in texts])
+check("相册：按卡片清单的顺序、一组发完、说明写张数", photos and photos[0][0] == [c["name"] for c in xp["cards"]] and f"{len(xp['cards'])} 张" in photos[0][1], photos)
+x = texts[0]
+check("图文文案：标题 <code>、正文 + 话题 <pre>、链接到小红书那一行", f"标题：<code>{PP._e(xp['title'])}</code>" in x and "<pre>" in x
+      and f'href="https://cut.tail.ts.net:8443/metrics#platform:{D}:xiaohongshu"' in x, x[-200:])
+check("再跑：图文也发过 → 什么都不发", go() == "1" and not texts and not photos)
+os.remove(os.path.join(XD, xp["cards"][-1]["name"]))
+reset(phone_pack={"mode": "short", "story": "s1", "sent": ["xhs", "neuronx"]})
+go()
+check("缺一张卡 → 不发残缺的一组，只发文案 + 提示", not photos and "没出成" in texts[0])
+reset()
+go()
+check("小红书组的文案带小红书的链接", f"#platform:{D}:xiaohongshu" in texts[1] and "#platform:" + D + ":douyin" not in texts[1], texts[1][-200:])
+check("抖音 / 视频号组：各带自己平台的链接", f"#platform:{D}:douyin" in texts[2] and f"#platform:{D}:channels" in texts[2]
+      and texts[2].count('<a href="') == 2 and texts[2].count("</a>") == 2, texts[2][-300:])
+os.environ["DESK_URL"] = "javascript:alert(1)"
+check("DESK_URL 不是 http(s) → 不带链接", PP.desk_link(D, "douyin") == "")
+os.environ.pop("DESK_URL")
+long = PP.xhs_messages({"title": "t", "body": "长<&" * 3000, "tags": ["AI"], "warns": []}, D)
+check("图文正文超长：截正文不截 HTML（<pre> 成对、在上限内、写明截断）", len(long) == 1 and len(long[0]) <= PP.TG_TEXT_MAX
+      and long[0].count("<pre>") == long[0].count("</pre>") == 1 and "截断" in long[0], len(long[0]))
+XH_cards = XH.build_pack
+XH.build_pack = lambda d: dict(XH_cards(d), cards=[{"name": "01_cover.png", "kind": "cover"}])
+open(os.path.join(XD, "01_cover.png"), "wb").write(b"\x89PNG")
+check("只有 1 张卡（sendMediaGroup 要 2～10 张）→ 不发相册，只发文案", PP.xhs_pack(SL, SHOTS, DIGEST)[1] == [])
+XH.build_pack = XH_cards
+import shutil as _sh; _sh.rmtree(XD, ignore_errors=True)
+wf = open(os.path.join(_ROOT, ".github", "workflows", "news-video.yml"), encoding="utf-8").read()
+i_x, i_art = wf.find("python scripts/build_xhs.py"), wf.find("name: news-pack-")
+check("工作流：视频 job 在上传素材包之前出图文卡到 xhs/，素材包带上", 0 < i_x < i_art and "output/video/*/xhs/*.png" in wf, (i_x, i_art))
+check("工作流：手机发布包带 DESK_URL", "DESK_URL: ${{ secrets.DESK_URL }}" in wf)
 
 print("7. 真的 Telegram 调用：multipart、报错原因、不回显 token")
 class Resp(io.BytesIO):
@@ -175,6 +225,14 @@ png = os.path.join(TMP, "c.png"); open(png, "wb").write(b"\x89PNG")
 PP.tg_document(png, "封面", opener=opener_ok)
 check("sendDocument：封面原图、image/png", seen[-1].full_url.endswith("/sendDocument") and b"Content-Type: image/png" in seen[-1].data
       and b'name="document"; filename="c.png"' in seen[-1].data)
+p1, p2 = os.path.join(TMP, "a.png"), os.path.join(TMP, "b.png")
+open(p1, "wb").write(b"PNG1"); open(p2, "wb").write(b"PNG2")
+PP.tg_photos([p1, p2], "<b>图文</b>", opener=opener_ok)
+req = seen[-1]; body = req.data
+media = json.loads(body.split(b'name="media"\r\n\r\n')[1].split(b"\r\n--")[0])
+check("sendMediaGroup：两张图都在、attach:// 对上、说明只挂第一张", req.full_url.endswith("/sendMediaGroup")
+      and [m["media"] for m in media] == ["attach://p0", "attach://p1"] and media[0]["caption"] == "<b>图文</b>" and "caption" not in media[1]
+      and b'name="p0"; filename="a.png"' in body and b"PNG2" in body and b"Content-Type: image/png" in body, media)
 PP.tg_text("hi", opener=opener_ok)
 check("sendMessage：JSON、parse_mode=HTML", json.loads(seen[-1].data)["parse_mode"] == "HTML")
 def opener_400(req, timeout=0):

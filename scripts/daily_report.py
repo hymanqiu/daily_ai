@@ -153,6 +153,8 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
     if vid.get("file") or vid.get("duration_sec"):
         errs, warns = len(qc.get("errors") or []), len(qc.get("warnings") or [])
         qtxt = "质检有错误" if errs else ("质检通过" + (f"（{warns} 处警告）" if warns else "")) if qc else "没做质检"
+        if qc.get("fixed"):
+            qtxt += f" · 配音前自动删了 {len(qc['fixed'])} 句"
         lines.append(f"{BAD if errs else OK} 日播：{mmss(vid.get('duration_sec'))} · {qtxt}"); bad |= bool(errs)
     elif stage == "news-video.yml":
         lines.append(f"{BAD} 日播：没出成片 {video_run}".rstrip()); bad = True

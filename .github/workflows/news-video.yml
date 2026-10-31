@@ -91,6 +91,18 @@ jobs:
           python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published --reuse
           echo "T_1=$(date +%s)" >> "$GITHUB_ENV"
 
+      # 配音之前先看稿：模型对照日报核旁白，确认的复述句、和原文对不上的句子直接删掉（只删不写），再去配音 / 合成 / 上传。
+      # 删不了的留到成片质检里提醒。仓库变量 NARRATION_FIX：on（默认）/ report（只查不删）/ off。失败不阻断。
+      - name: 配音前修旁白（对照日报核一遍，能删的先删；失败不阻断）
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        continue-on-error: true
+        timeout-minutes: 8           # 一次模型调用平时几十秒；接口卡住别拖住整条 job（超时算失败、不阻断，质检会自己再核）
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+          NARRATION_FIX: ${{ vars.NARRATION_FIX || 'on' }}
+        run: python scripts/fix_narration.py "${{ steps.shotlist.outputs.video_json }}"
+
       - name: ② 抓画面（推文嵌入页 / 网页整页截图 / 卡片）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         env:
@@ -131,6 +143,16 @@ jobs:
           python scripts/fx_clips.py "${{ steps.shotlist.outputs.video_json }}"
           echo "T_FX=$(date +%s)" >> "$GITHUB_ENV"
 
+      # 小红书图文卡（2026-10-30 起）：和编辑台「小红书」同一份 3:4 卡片，这里有 Chromium 顺手出图，随素材包给 shorts job 的手机发布包发到 Telegram。
+      # 文案 md 也写在素材包里（不进仓库）。失败不阻断：手机发布包只发文案，提示去编辑台出图。
+      - name: 小红书图文卡（给手机发布包；失败不阻断）
+        if: steps.shotlist.outputs.shotlist_ok == '1'
+        continue-on-error: true
+        env:
+          VIDEO_DATE: ${{ steps.shotlist.outputs.date }}
+        run: |
+          python scripts/build_xhs.py "data/digest_$VIDEO_DATE.json" --out-dir "output/video/$VIDEO_DATE/xhs" --out "output/video/$VIDEO_DATE/xhs/xhs.md"
+
       - name: 素材包留作 Actions 产物（1 天；同一次运行的 Shorts、编辑台「下载素材包」、本机 pull_videos.py 从这里拉）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         uses: actions/upload-artifact@v4
@@ -144,6 +166,7 @@ jobs:
             output/video/*/narration.mp3
             output/video/*/fx_*.mp4
             output/video/*/fx_*.json
+            output/video/*/xhs/*.png
           retention-days: 1       # 原 30 → 7 → 3 天；10-26 起 1 天：私有仓库产物存储免费 500 MB（留 3 天常年超额），本机每小时就拉走了
 
       # 带配音时间轴的分镜表先推回 main（2026-10-20 起）：编辑台竖屏区块和 pull_videos.py 都要线上分镜表已有 audio + 时间轴才认素材包，
@@ -451,7 +474,7 @@ jobs:
           retention-days: 1       # 和素材包一样只留 1 天（私有仓库产物存储免费 500 MB）
 
       # 手机发布包（2026-10-29 起；10-31 起每天一条）：上一步的精修版——小红书 AI晨读 版、抖音 / 视频号 NeuronX 版，各带封面和文案——
-      # 推到作者的 Telegram，手机上直接发。精修版没出成就改发试水版（头条从整期横屏切的竖屏）。发过的组记进 video.phone_pack，重跑只补没发的。
+      # 最后是小红书图文（一组卡片 + 文案，10-30 起），推到作者的 Telegram，手机上直接发。精修版没出成就改发试水版（头条从整期横屏切的竖屏）。发过的组记进 video.phone_pack，重跑只补没发的。
       - name: 竖屏 + 文案发到手机（Telegram；没配跳过）
         id: phone
         continue-on-error: true
@@ -460,6 +483,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PHONE_PACK_RESEND: ${{ vars.PHONE_PACK_RESEND }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          DESK_URL: ${{ secrets.DESK_URL }}          # 编辑台地址（tailscale serve 的 https://…ts.net:8443）：文案下面带「发完记一笔」；不设就不带
         run: python scripts/send_phone_pack.py "data/video_${{ needs.video.outputs.date }}.json"
 
       # B站竖屏（2026-10-29 起）：前 BILIBILI_SHORTS_MAX 件（默认 2）用 NeuronX 竖屏投 B站，按北京时间 BILIBILI_SHORTS_TIMES（默认 08:00,12:30）定时公开，一条一个时间点。
@@ -547,3 +571,26 @@ jobs:
         if: always()
         continue-on-error: true
         run: bash scripts/commit_usage.sh
+
+  # 每日汇总（2026-10-31 起由这里直接触发）：daily-report.yml 靠 workflow_run 监听本工作流结束，但自动出片时本工作流是
+  # review.yml 用 GITHUB_TOKEN 触发的——GitHub 不给这种运行发 workflow_run 事件，所以 10-28、10-30 跑完都没收到汇总
+  # （只有人手动触发的那次有；10-29 人工「重跑」机器人触发的那次也没有——看的是最初触发者 github.actor，不是重跑的人）。
+  # 这里在两个 job 都结束后用 workflow_dispatch 补发；人手动触发的运行照旧走 workflow_run，这里跳过，不重复。
+  report:
+    needs: [video, shorts]
+    if: always() && github.actor == 'github-actions[bot]' && needs.video.outputs.date != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: 触发每日汇总
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPORT_DATE: ${{ needs.video.outputs.date }}
+          RESULT: ${{ (needs.video.result == 'failure' || needs.shorts.result == 'failure') && 'failure' || 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh workflow run daily-report.yml --ref "$GITHUB_REF_NAME" -f "date=$REPORT_DATE" \
+            -f "event_path=.github/workflows/news-video.yml" -f "conclusion=$RESULT" -f "run_url=$RUN_URL"
