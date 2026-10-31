@@ -281,16 +281,13 @@ def trial_pack(sl, shots_dir, build, digest):
     """试水版：头条从整期横屏切出来的竖屏（两个品牌各一条）+ 分发包那份文案；抖音 / 视频号的结尾换成 NeuronX。"""
     import build_short as BS
     import build_distribute as BD
-    import build_xhs as BX
     sid = BS.pick_story(sl)
     out_dir = os.path.join(shots_dir, "vertical")
     xhs = build(sl, shots_dir, out_dir, stories=[sid], brand="xhs")[0]
     nx = build(sl, shots_dir, out_dir, stories=[sid], brand="neuronx")[0]
     posts = BD.posts(sl, digest, {"horizontal": None, "vertical": {sid: os.path.basename(xhs)}})
     pick = lambda k: dict(next((x for x in posts.get(k) or [] if x.get("story") == sid), {}))  # noqa: E731
-    dy, ch = pick("douyin"), pick("channels")
-    for p in (dy, ch):
-        p["description"] = (p.get("description") or "").replace(BX.OUTRO_LINE_ZH, BS.NEURONX_OUTRO)
+    dy, ch = pick("douyin"), pick("channels")                    # 分发包那份：抖音 / 视频号结尾已经是 NeuronX
     title = next((s.get("title") for s in sl.get("stories") or [] if s.get("id") == sid), "") or ""
     return {"mode": "trial", "story": sid, "title": title, "warnings": [],
             "parts": {"xhs": {"video": xhs, "cover": None, "blocks": [("小红书", pick("xiaohongshu"), "xiaohongshu")]},

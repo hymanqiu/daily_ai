@@ -56,7 +56,7 @@ import build_news_video as V  # noqa: E402
 import build_shotlist as SL  # noqa: E402
 import build_vertical_video as VV  # noqa: E402
 import build_xhs as BX  # noqa: E402
-from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
+from brand import BRAND_ZH, PRODUCT_ZH, SHORT_OUTRO_ZH  # noqa: E402
 from pipeline_v2 import GUARD, extract_json  # noqa: E402
 
 PROMPT = os.path.join(ROOT, "prompts", "build-short.md")
@@ -90,7 +90,7 @@ BRANDS = {
             "foot": BX.COLLECTION_ZH},
     "neuronx": {"top": f"{BRAND_ZH} · {PRODUCT_ZH}", "cta": f"关注 {BRAND_ZH} · 每天一条", "foot": PRODUCT_ZH},
 }
-NEURONX_OUTRO = f"每天替你读完英文一手信源，关注 {BRAND_ZH} 就行。"
+NEURONX_OUTRO = SHORT_OUTRO_ZH
 
 LINES_MIN, LINES_MAX = 3, 7
 TOTAL_MIN, TOTAL_MAX = 90, 260                       # 硬界限（提示词里要的是 120～220）

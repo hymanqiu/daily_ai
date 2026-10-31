@@ -21,6 +21,8 @@ PRODUCT_ZH = "一手 AI 日报"
 FULL_ZH = BRAND_ZH + " · " + PRODUCT_ZH
 WEEKLY_ZH = "一手 AI 周刊"            # 每周从日报合成的一期（edition=weekly）
 WEEKLY_BLURB_ZH = "这一周真正变了什么，哪几件值得回头读，下周看什么。"      # 周刊分享卡 / 介绍用
+# 抖音 / 视频号竖屏文案的结尾（2026-10-31：只有小红书用 AI晨读 人设，这两个平台用 NeuronX）
+SHORT_OUTRO_ZH = f"每天替你读完英文一手信源，关注 {BRAND_ZH} 就行。"
 BLURB_ZH = "AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。"
 
 BRAND_EN = "NeuronX"

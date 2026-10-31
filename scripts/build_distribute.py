@@ -52,6 +52,7 @@ import desk_issues as DI  # noqa: E402
 import build_vertical_video as VV  # noqa: E402
 import build_xhs as BX  # noqa: E402
 import publish_youtube as YT  # noqa: E402
+from brand import SHORT_OUTRO_ZH  # noqa: E402
 
 BILI_TITLE_MAX, BILI_DESC_MAX, BILI_TAGS_MAX, BILI_TAG_LEN = 80, 2000, 10, 20
 CHANNELS_SHORT_MIN, CHANNELS_SHORT_MAX, CHANNELS_DESC_MAX = 6, 16, 1000
@@ -215,14 +216,15 @@ def posts(sl, digest, files):
         dtitle = VV.cut_title(full, DOUYIN_TITLE_MAX)
         if dtitle != full:
             dwarns.append(f"标题超过 {DOUYIN_TITLE_MAX} 字，已截成「{dtitle}」，请自己改一句")
-        out["douyin"].append({"story": sid, "video": video, "title": dtitle, "description": p["body"],
+        nbody = p["body"].replace(BX.OUTRO_LINE_ZH, SHORT_OUTRO_ZH)   # 抖音 / 视频号用 NeuronX，结尾不写 AI晨读
+        out["douyin"].append({"story": sid, "video": video, "title": dtitle, "description": nbody,
                               "tags": p["tags"][:DOUYIN_TAGS_MAX], "warns": dwarns})
         cshort = _short_title(labels.get(sid) or full)
         if len(cshort) < len(labels.get(sid) or ""):          # 章节标题也超 16 字被截了 → 退回截完整标题
             cshort = _short_title(full)
         cwarns = list(dwarns) + ([] if cshort else ["短标题（6～16 字）没凑出来，请自己写一个"])
         out["channels"].append({"story": sid, "video": video, "title": full, "short_title": cshort,
-                                "description": _cut_desc(f"{full}\n\n{p['body']}", CHANNELS_DESC_MAX), "tags": p["tags"],
+                                "description": _cut_desc(f"{full}\n\n{nbody}", CHANNELS_DESC_MAX), "tags": p["tags"],
                                 "warns": cwarns})
     return out
 
@@ -256,7 +258,8 @@ def readme_text(date, files, missing):
     lines = [f"一手 AI 日报 · 分发包 · {date}", "",
              "横屏整期 → B站、视频号；竖屏单件 → 抖音、小红书、视频号。每个平台的标题 / 简介 / 话题在同名 txt 里，",
              "manifest.json 是同样的内容给程序用。配音是合成声音：每个平台都要勾 AI 生成声明。",
-             f"竖屏正文结尾的口号写的是「{BX.ACCOUNT_ZH}」（build_xhs.ACCOUNT_ZH）；别的平台账号名不一样就改一下。", ""]
+             f"竖屏正文结尾：小红书写「{BX.ACCOUNT_ZH}」，抖音 / 视频号写 NeuronX。这里的竖屏是试水版（画面顶部是 {BX.ACCOUNT_ZH}）；",
+             "每天发的精修版（小红书 AI晨读 版 / 抖音视频号 NeuronX 版，带封面）在 Telegram 手机发布包里。", ""]
     if files.get("horizontal"):
         lines.append(f"· 横屏：{files['horizontal']}" + (f"（字幕 {files['srt']}）" if files.get("srt") else "")
                      + (f"，封面 {files['cover']}" if files.get("cover") else ""))

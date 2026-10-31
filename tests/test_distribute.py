@@ -99,6 +99,9 @@ check("抖音：没竖屏的件 video 为 None", dy[0]["video"] == "竖屏_s1_�
 xhs = pl["xiaohongshu"]
 want_x = VV.post_texts(SL, DIGEST)
 check("小红书：就是编辑台竖屏区块那份文案", [(p["title"], p["description"]) for p in xhs] == [(p["title"], p["body"]) for p in want_x])
+check("抖音 / 视频号正文结尾是 NeuronX、不写 AI晨读；小红书保留 AI晨读",
+      all("NeuronX" in p["description"] and "AI晨读" not in p["description"] for k in ("douyin", "channels") for p in pl[k] if p["story"])
+      and all("AI晨读" in p["description"] for p in pl["xiaohongshu"]), [p["description"][-40:] for p in pl["douyin"]])
 check("正文里没有链接", all("github.com" not in p["description"] for k in ("douyin", "xiaohongshu") for p in pl[k]))
 txt = read("抖音.txt")
 check("txt：带上传入口、AI 声明、话题行", "creator.douyin.com" in txt and "AI 生成" in txt and "#AI" in txt, txt[:200])
