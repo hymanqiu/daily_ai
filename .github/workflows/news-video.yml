@@ -535,3 +535,26 @@ jobs:
         if: always()
         continue-on-error: true
         run: bash scripts/commit_usage.sh
+
+  # 每日汇总（2026-10-31 起由这里直接触发）：daily-report.yml 靠 workflow_run 监听本工作流结束，但自动出片时本工作流是
+  # review.yml 用 GITHUB_TOKEN 触发的——GitHub 不给这种运行发 workflow_run 事件，所以 10-28、10-30 跑完都没收到汇总
+  # （只有人手动触发的那次有；10-29 人工「重跑」机器人触发的那次也没有——看的是最初触发者 github.actor，不是重跑的人）。
+  # 这里在两个 job 都结束后用 workflow_dispatch 补发；人手动触发的运行照旧走 workflow_run，这里跳过，不重复。
+  report:
+    needs: [video, shorts]
+    if: always() && github.actor == 'github-actions[bot]' && needs.video.outputs.date != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: 触发每日汇总
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPORT_DATE: ${{ needs.video.outputs.date }}
+          RESULT: ${{ (needs.video.result == 'failure' || needs.shorts.result == 'failure') && 'failure' || 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh workflow run daily-report.yml --ref "$GITHUB_REF_NAME" -f "date=$REPORT_DATE" \
+            -f "event_path=.github/workflows/news-video.yml" -f "conclusion=$RESULT" -f "run_url=$RUN_URL"
