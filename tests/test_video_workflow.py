@@ -266,7 +266,7 @@ _rep = (_nv.get("jobs") or {}).get("report") or {}
 _run = "\n".join(st.get("run", "") for st in _rep.get("steps") or [])
 check("每日汇总：机器人触发的运行（GitHub 不发 workflow_run）由 report job 在 video + shorts 结束后补发；人手动触发的不重复",
       _rep.get("needs") == ["video", "shorts"] and "always()" in _rep.get("if", "")
-      and "github.triggering_actor == 'github-actions[bot]'" in _rep.get("if", "")
+      and "github.actor == 'github-actions[bot]'" in _rep.get("if", "")
       and (_rep.get("permissions") or {}).get("actions") == "write"
       and "gh workflow run daily-report.yml" in _run and "${{" not in _run, _rep)
 _dr = io.open(".github/workflows/daily-report.yml", encoding="utf-8").read()
