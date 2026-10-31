@@ -21,7 +21,7 @@ def check(name, cond, extra=""):
 
 U1, U2 = "https://e.com/a", "https://e.com/b"
 DIGEST = {"date": "2026-10-30", "themes": [{"title": "安全", "analysis": "", "items": [
-    {"url": U1, "title": "Claude Code扩展遭植入后门", "summary": "恶意扩展最多影响5000名用户，卸载后仍可能留下密钥。"}]}]}
+    {"url": U1, "title": "Claude Code扩展遭植入后门", "summary": "Cursor 扩展市场的恶意扩展最多影响5000名用户，卸载后仍可能留下密钥。"}]}]}
 SL = {"date": "2026-10-30",
       "stories": [{"id": "s1", "url": U1, "title": "Claude Code扩展遭植入后门", "why": "最多影响5000名用户"},
                   {"id": "s2", "url": U2, "title": "Cohere完成E轮首关"}],
@@ -83,6 +83,10 @@ def raises(obj, word):
         return word in str(e), str(e)
 o = good(); o["lines"][1]["text"] = "扩展市场出现了恶意版本，下载量达到12000次。"
 r = raises(o, "12000"); check("编出来的数字打回并点名", r[0], r[1])
+o = good(); o["lines"][1]["text"] = "扩展市场出现了恶意版本，冒充 Copilot Pro。"
+r = raises(o, "Copilot"); check("材料里没有的英文名打回并点名", r[0], r[1])
+o = good(); o["lines"][1]["text"] = "这个 AI 扩展会调用 API 收集信息。"
+check("AI / API 这类通用词不算编名字", not raises(o, "英文名")[0])
 o = good(); o["lines"][3]["text"] = "这件事细思极恐，装过的人要小心。"
 r = raises(o, "细思极恐"); check("情绪词打回", r[0], r[1])
 o = good(); o["body"] = "关注 AI晨读，每天一条。"
@@ -126,8 +130,8 @@ check("没有划亮句：一半宽、居中、跳过顶栏", w == 1280 and x == 
 
 print("8. 时间轴与分段：首句 0.15 秒开口、结尾卡多停、同画面合并")
 spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
-check("首句 0.15 秒开口、句间 0.1 秒", spans[0] == (0.15, 3.0) and abs(spans[1][0] - 3.25) < 1e-6, spans)
-check("总长 = 最后一句结束 + 结尾停留", abs(total - (spans[-1][0] + 2.0 + BS.TAIL)) < 1e-6, total)
+check("首句约 0.15 秒开口（对齐到帧）、句间 0.1 秒", spans[0] == (BS.snap(0.15), 3.0) and abs(spans[1][0] - 3.25) < 0.034, spans)
+check("总长 = 最后一句结束 + 结尾停留", abs(total - (spans[-1][0] + 2.0 + BS.TAIL)) < 0.034, total)
 sc = {"lines": [{"text": "a", "visual": "hook"}, {"text": "b", "visual": "page:3"}, {"text": "c", "visual": "page:3"},
                 {"text": "d", "visual": "number", "number": "5000", "label": "x"}], "question": "q？"}
 sp, tt = BS.timeline(sc, [2, 2, 2, 2, 1])
@@ -135,6 +139,16 @@ segs = BS.segments(sc, sp, tt)
 check("相邻同素材合并成一段", [s["visual"] for s in segs] == ["hook", "page:3", "number", "end"], [s["visual"] for s in segs])
 check("第一段从 0 开始，最后一段到结尾", segs[0]["start"] == 0.0 and segs[-1]["end"] == tt)
 check("段与段首尾相接", all(abs(a["end"] - b["start"]) < 1e-6 for a, b in zip(segs, segs[1:])))
+
+print("8b. 对齐到帧：段长都是整帧，拼起来不累积误差")
+sp, tt = BS.timeline(sc, [2.017, 1.333, 2.211, 1.9, 1.07])
+segs = BS.segments(sc, sp, tt)
+check("每段起止都在 1/30 秒的格上", all(abs(x * 30 - round(x * 30)) < 0.01 for g in segs for x in (g["start"], g["end"])),
+      [(g["start"], g["end"]) for g in segs])
+check("总长也对齐到帧", abs(tt * 30 - round(tt * 30)) < 0.01, tt)
+cmds = []
+BS.mix_audio(["a.wav", "b.wav"], [(0.15, 1.0), (1.25, 1.0)], 3.0, "o.wav", runner=lambda a, **k: cmds.append(a))
+check("混音时统一响度到 -14 LUFS", "loudnorm=I=-14" in " ".join(cmds[0]))
 
 print("9. ASS：品牌、钩子数字、结尾卡关注引导、来源角标、字幕高亮")
 spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
@@ -147,6 +161,10 @@ subs = [l for l in a.splitlines() if ",Sub,," in l]
 check("字幕里的数字高亮成强调色", any("{\\c" + BS.ACCENT + "}5000" in l for l in subs), subs[:2])
 check("结尾卡写提问", script["question"] in a)
 check("AI晨读 不出现在 NeuronX 版里", "AI晨读" not in a)
+check("右上角一直挂着 AI 合成配音", BS.AI_TAG in a)
+import re as _re
+check("字幕在右侧按钮列左边（中心 x 往左挪）", all(f"\\pos({BS.SUB_X},{BS.SUB_Y})" in l for l in subs) and BS.SUB_X < 540, subs[:1])
+check("卡片整段慢放大（不是静止的）", "\\fscx106" in a)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

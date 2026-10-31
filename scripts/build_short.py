@@ -73,6 +73,15 @@ SPEED = float(os.environ.get("SHORT_SPEED") or 1.08)
 GAP = 0.10                                           # 句间停顿
 TAIL = 1.4                                           # 提问念完后结尾卡多停一会
 CRF = os.environ.get("SHORT_CRF") or "20"
+# 平台界面占掉的地方：抖音 / 视频号右侧一列按钮（点赞 / 评论 / 分享）大约 x>930、y 900~1600；底部 y>1600 是文案区。
+# 字幕和大字都放在左边 64 ~ 右边留 150 的范围里，字幕底边不超过 ~1560
+SAFE_R = 150
+SUB_Y = 1370
+SUB_W = VW - SIDE - SAFE_R
+SUB_X = SIDE + SUB_W // 2
+LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（之前样片 -18 LUFS，手机外放偏小）
+AI_TAG = "AI 合成配音"                                 # 显式标识：画面右上角一直挂着（发布时平台的 AI 声明照样要勾）
+LATIN_OK = {"ai", "app", "api", "ceo", "cto", "gpu", "cpu", "pc", "it", "ok"}
 
 # 品牌：顶部小字、结尾卡的关注引导、封面角标。只有小红书用 AI晨读 人设，抖音 / 视频号用 NeuronX（2026-10-30 作者定）
 BRANDS = {
@@ -275,6 +284,10 @@ def validate(obj, source, assets):
     nums = sorted(set(bad_numbers(blob, source)))
     if nums:
         errs.append("这些数字在原始材料里找不到（必须原样出自材料，不换算）：" + "、".join(nums))
+    alien = sorted({w for w in re.findall(r"[A-Za-z]+", blob) if w.lower() not in LATIN_OK
+                    and w.lower() not in source.lower()})
+    if alien:
+        errs.append("这些英文名在原始材料里找不到（不要自己补产品名 / 版本名）：" + "、".join(alien))
     for pat, what in ((BANNED_RE, "判断 / 情绪词"), (ACCOUNT_RE, "账号名 / 栏目名"), (VV._LINK_RE, "链接 / 域名 / 微信")):
         hit = sorted(set(m.group(0) for m in pat.finditer(blob)))
         if hit:
@@ -298,10 +311,6 @@ def validate(obj, source, assets):
         if not titles[k]:
             titles[k] = VV.cut_title(hook["big"], lim)
             warns.append(f"缺 {k} 标题，先用钩子大字")
-        elif len(titles[k]) > lim:
-            cut = VV.cut_title(titles[k], lim)
-            warns.append(f"{k} 标题超过 {lim} 字，已截成「{cut}」，发布前看一眼")
-            titles[k] = cut
     if len(titles["channels"]) < CH_MIN:
         warns.append(f"视频号短标题不足 {CH_MIN} 字，发布时补一下")
     if len(body) > BODY_MAX:
@@ -398,13 +407,18 @@ def voice_lines(lines, work, provider, synth=None, runner=subprocess.run, log=pr
     return out
 
 
+def snap(t):
+    """对齐到帧（1/FPS 秒）：各段画面单独渲染再拼接，段长不是整帧的话误差会一段段累积，后面的画面会比旁白晚。"""
+    return round(round(t * FPS) / FPS, 4)
+
+
 def timeline(script, durs):
-    """每句的起止（秒）。lines 之后是提问；第一句从 0.15 秒开口（首帧先是静止的钩子卡）。"""
+    """每句的起止（秒，开口时刻对齐到帧）。lines 之后是提问；第一句从 0.15 秒开口（首帧先是静止的钩子卡）。"""
     t, out = 0.15, []
     for d in durs:
-        out.append((round(t, 3), round(d, 3)))
+        out.append((snap(t), round(d, 3)))
         t += d + GAP
-    return out, round(t - GAP + TAIL, 3)
+    return out, snap(t - GAP + TAIL)
 
 
 def mix_audio(wavs, spans, total, out_path, runner=subprocess.run):
@@ -413,7 +427,7 @@ def mix_audio(wavs, spans, total, out_path, runner=subprocess.run):
     for w in wavs:
         args += ["-i", w]
     fl = "".join(f"[{i}]adelay={int(st * 1000)}:all=1[a{i}];" for i, (st, _) in enumerate(spans))
-    fl += "".join(f"[a{i}]" for i in range(len(wavs))) + f"amix=inputs={len(wavs)}:normalize=0,apad,atrim=0:{total:.3f}[out]"
+    fl += "".join(f"[a{i}]" for i in range(len(wavs))) + f"amix=inputs={len(wavs)}:normalize=0,{LOUDNORM},apad,atrim=0:{total:.3f}[out]"
     runner(args + ["-filter_complex", fl, "-map", "[out]", "-ar", "48000", "-ac", "2", out_path], check=True, capture_output=True)
 
 
@@ -483,21 +497,24 @@ def build_ass(script, spans, total, title, brand, date, assets):
     lines = script["lines"]
     q_st = spans[-1][0]
     add(0, 0, total, "Top", V._esc_ass(f"{BRANDS[brand]['top']}  {date}"), (SIDE, 190))
+    add(0, 0, total, "Badge", AI_TAG, (VW - SIDE, 194))
     add(0, 0, q_st - GAP / 2, "Title", _wrap(title, 76, 2, VW - 2 * SIDE - 40), (SIDE, 250))
     host = {a["id"]: a.get("host") for a in assets}
     segs = segments(script, spans, total)
     for sg in segs:
         st, en, ln = sg["start"], sg["end"], sg["line"]
         vis = sg["visual"]
+        ms = int((en - st) * 1000)
+        drift = rf"{{\t(0,{ms},\fscx106\fscy106)}}"   # 卡片停几秒不动容易被划走：整段慢慢放大 6%
         if vis == "hook":
             h = script["hook"]
             if h["number"]:
-                add(1, st, en, "Num", V._esc_ass(h["number"]), (VW // 2, BOX_MID - 150))
-                add(1, st, en, "Big", r"{\fs88}" + _wrap(h["big"], 88, 2), (VW // 2, BOX_MID + 120))
+                add(1, st, en, "Num", drift + V._esc_ass(h["number"]), (VW // 2, BOX_MID - 150))
+                add(1, st, en, "Big", drift + r"{\fs88}" + _wrap(h["big"], 88, 2), (VW // 2, BOX_MID + 120))
             else:
-                add(1, st, en, "Big", r"{\fs110}" + _wrap(h["big"], 110, 3), (VW // 2, BOX_MID))
+                add(1, st, en, "Big", drift + r"{\fs110}" + _wrap(h["big"], 110, 3), (VW // 2, BOX_MID))
         elif vis == "number":
-            pop = r"{\fscx70\fscy70\t(0,180,\fscx112\fscy112)\t(180,320,\fscx100\fscy100)}"
+            pop = rf"{{\fscx70\fscy70\t(0,180,\fscx112\fscy112)\t(180,320,\fscx100\fscy100)\t(320,{max(ms, 400)},\fscx105\fscy105)}}"
             add(1, st, en, "Num", pop + V._esc_ass(ln["number"]), (VW // 2, BOX_MID - 70))
             add(1, st, en, "Label", r"{\fad(200,0)}" + _wrap(ln["label"], 60, 2), (VW // 2, BOX_MID + 130))
         elif vis == "quote":
@@ -508,7 +525,7 @@ def build_ass(script, spans, total, title, brand, date, assets):
             add(1, st, en, "Cta", V._esc_ass(BRANDS[brand]["cta"]), (VW // 2, BOX_Y + BOX_H - 40))
             add(1, st, en, "Foot", V._esc_ass(f"{BRANDS[brand]['foot']} · {date}"), (VW // 2, BOX_Y + BOX_H + 40))
         elif host.get(vis):
-            add(1, st, en, "Badge", "来源 · " + V._esc_ass(host[vis]), (VW - SIDE, BOX_Y + BOX_H + 14))
+            add(1, st, en, "Badge", r"{\bord2}来源 · " + V._esc_ass(host[vis]), (VW - SIDE, BOX_Y + BOX_H - 44))
     for (st, d), text in zip(spans[:-1], [ln["text"] for ln in lines]):
         parts = chunks(text)
         n = sum(SL.narration_len(p) or 1 for p in parts)
@@ -516,8 +533,8 @@ def build_ass(script, spans, total, title, brand, date, assets):
         for p in parts:
             dd = d * (SL.narration_len(p) or 1) / n
             add(2, cur, cur + dd + (GAP if p is parts[-1] else 0), "Sub",
-                r"\N".join(hilite(V._esc_ass(x).rstrip("，、；：")) for x in VV.wrap(p, (VW - 2 * SIDE - 40) / (70 * GLYPH), 2)),
-                (VW // 2, 1400))
+                r"\N".join(hilite(V._esc_ass(x).rstrip("，、；：")) for x in VV.wrap(p, SUB_W / (70 * GLYPH), 2)),
+                (SUB_X, SUB_Y))
             cur += dd
     return ass_header() + "\n".join(ev) + "\n"
 
@@ -532,10 +549,10 @@ def segments(script, spans, total):
         nxt = spans[i + 1][0]
         en = nxt
         if out and out[-1]["visual"] == ln["visual"] and ln["visual"] not in ("number", "quote", "hook"):
-            out[-1]["end"] = en
+            out[-1]["end"] = snap(en)
             continue
-        out.append({"start": 0.0 if i == 0 else st, "end": en, "visual": ln["visual"], "line": ln})
-    out.append({"start": spans[-1][0], "end": total, "visual": "end", "line": {}})
+        out.append({"start": 0.0 if i == 0 else snap(st), "end": snap(en), "visual": ln["visual"], "line": ln})
+    out.append({"start": snap(spans[-1][0]), "end": snap(total), "visual": "end", "line": {}})
     return out
 
 
@@ -634,7 +651,7 @@ def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, 
     segs = segments(script, spans, total)
     names = []
     for i, sg in enumerate(segs):
-        key = hashlib.sha1(json.dumps([sg["visual"], round(sg["end"] - sg["start"], 3), bg, "v3"]).encode()).hexdigest()[:12]
+        key = hashlib.sha1(json.dumps([sg["visual"], round(sg["end"] - sg["start"], 3), bg, "v4"]).encode()).hexdigest()[:12]
         name = os.path.join(work, f"seg_{i:02d}_{key}.mp4")
         if not os.path.exists(name):
             render_segment(sg, assets, shots_dir, bg, name, dims=dims, runner=runner)
