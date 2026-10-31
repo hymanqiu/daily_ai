@@ -735,8 +735,9 @@ def load_digest(sl, shotlist_path):
 
 
 def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", "neuronx"), provider=None,
-          llm=None, synth=None, log=print):
-    """出精修版。返回 short.json 的内容（含输出文件路径）。"""
+          llm=None, synth=None, log=print, prior=None):
+    """出精修版。返回 short.json 的内容（含输出文件路径）。
+    prior：分镜表里记下的上一次（video.short）——同一件事、原始材料没变就复用那份稿子（CI 重跑不再调模型、稿子也不变）。"""
     sid = sid or pick_story(sl)
     st = next((s for s in sl.get("stories") or [] if s.get("id") == sid), None)
     if not st:
@@ -750,9 +751,13 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
     if os.path.exists(meta_path):
         with open(meta_path, encoding="utf-8") as f:
             old = json.load(f)
+    prior = prior or {}
     if reuse and old.get("story") == sid and old.get("script"):
         script, warns = old["script"], old.get("warnings", [])
         log(f"复用短稿（{sid}）")
+    elif prior.get("story") == sid and prior.get("source_hash") == src_hash and prior.get("script"):
+        script, warns = prior["script"], prior.get("warnings", [])
+        log(f"复用分镜表里记下的短稿（{sid}，原始材料没变）")
     else:
         log(f"写短稿：{sid} {st.get('title')}")
         script, warns = generate(source, assets, llm=llm, title=st.get("title") or "")
@@ -784,6 +789,23 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
     return meta
 
 
+RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "duration_sec", "tts_provider", "generated_at")
+
+
+def record(sl, meta):
+    """写进分镜表的 video.short（随 Shorts 记录一起提交回仓库）：稿子、三个平台的文案、警告。视频文件不进仓库。"""
+    sl.setdefault("video", {})["short"] = {k: meta.get(k) for k in RECORD_KEYS}
+    return sl
+
+
+def _gh_output(**kv):
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            for k, v in kv.items():
+                f.write(f"{k}={v}\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description="新闻视频 → 竖屏精修版（国内三平台每天一条）")
     ap.add_argument("shotlist_path")
@@ -792,6 +814,8 @@ def main():
     ap.add_argument("--reuse", action="store_true", help="复用 short.json 里的稿子，不调模型")
     ap.add_argument("--brands", default="xhs,neuronx", help="xhs（小红书）/ neuronx（抖音、视频号），逗号分隔")
     ap.add_argument("--tts-provider", help="配音引擎（默认 SHORT_TTS_PROVIDER → TTS_PROVIDER → doubao2）")
+    ap.add_argument("--record", action="store_true",
+                    help="CI 用：结果写回分镜表 video.short；GITHUB_OUTPUT 给 short_ok=1/0；出错不退非零（手机发布包会改发试水版）")
     args = ap.parse_args()
     with open(args.shotlist_path, encoding="utf-8") as f:
         sl = json.load(f)
@@ -803,10 +827,21 @@ def main():
         sys.exit("错误：ffmpeg 没有 libass，烧不了字幕（macOS：PATH 里放 /opt/homebrew/opt/ffmpeg-full/bin）")
     brands = [b.strip() for b in args.brands.split(",") if b.strip() in BRANDS]
     try:
-        build(sl, load_digest(sl, args.shotlist_path), shots_dir, os.path.join(shots_dir, "short"), sid=args.story,
-              reuse=args.reuse, brands=brands, provider=args.tts_provider)
-    except ShortError as e:
-        sys.exit(f"错误：{e}")
+        meta = build(sl, load_digest(sl, args.shotlist_path), shots_dir, os.path.join(shots_dir, "short"), sid=args.story,
+                     reuse=args.reuse, brands=brands, provider=args.tts_provider,
+                     prior=(sl.get("video") or {}).get("short") if args.record else None)
+    except Exception as e:  # noqa: BLE001
+        if not args.record:
+            raise SystemExit(f"错误：{e}") if isinstance(e, ShortError) else e
+        print(f"警告：精修版没出成（{type(e).__name__}: {str(e)[:500]}）；手机发布包会改发试水版。", file=sys.stderr)
+        _gh_output(short_ok="0")
+        return
+    if args.record:
+        with open(args.shotlist_path, encoding="utf-8") as f:     # 重读：别覆盖这之前其它步骤写进去的记录
+            cur = json.load(f)
+        with open(args.shotlist_path, "w", encoding="utf-8") as f:
+            json.dump(record(cur, meta), f, ensure_ascii=False, indent=2)
+        _gh_output(short_ok="1", short_story=meta["story"])
 
 
 if __name__ == "__main__":

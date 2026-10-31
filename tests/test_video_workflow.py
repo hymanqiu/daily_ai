@@ -42,6 +42,13 @@ _ip = next((i for i, n in enumerate(_snames) if n.startswith("竖屏 + 文案发
 _is = next((i for i, n in enumerate(_snames) if n.startswith("出竖屏 + 传 Shorts")), -1)
 _ic = next((i for i, n in enumerate(_snames) if n.startswith("把 Shorts 记录提交回仓库")), -1)
 check("手机发布包在 shorts job：Shorts 之后（复用干净横屏）、提交之前（phone_pack 记录要一起提交）", -1 < _is < _ip < _ic, (_is, _ip, _ic))
+_iq = next((i for i, n in enumerate(_snames) if n.startswith("出竖屏精修版")), -1)
+check("精修版在 shorts job：Shorts 之后、手机发布包之前（手机发布包要发它）", -1 < _is < _iq < _ip, (_is, _iq, _ip))
+_qsec = _sh.split("- name: 出竖屏精修版")[1].split("\n      - name:")[0] if _iq >= 0 else ""
+check("精修版：非阻断、--record 写回分镜表、密钥只经 secrets 进 env", "continue-on-error: true" in _qsec and "--record" in _qsec
+      and "secrets.OPENAI_API_KEY" in _qsec and "secrets." not in _qsec.split("run:")[1], _qsec[:300])
+_ia = next((i for i, n in enumerate(_snames) if n.startswith("精修版没出成")), -1)
+check("精修版没出成 → 在手机发布包之后才让运行失败（先改发试水版）", -1 < _ip < _ia, (_ip, _ia))
 _psec = _sh.split("- name: 竖屏 + 文案发到手机")[1].split("\n      - name:")[0] if _ip >= 0 else ""
 check("手机发布包：非阻断、Telegram 只经 secrets 进 env", "continue-on-error: true" in _psec and "secrets.TELEGRAM_BOT_TOKEN" in _psec
       and "secrets.TELEGRAM" not in _psec.split("run:")[1], _psec[:200])
@@ -90,8 +97,9 @@ check("部署指南 5.2 写明素材包上传后不久竖屏就能出（不等�
 check("素材包带上划亮片段与指纹", "output/video/*/fx_*.mp4" in WF and "output/video/*/fx_*.json" in WF)
 check("mode 选项与编辑台的 PACK_MODE 一致", f"'{DI.PACK_MODE}'" in WF)
 check("YouTube 默认 unlisted", "YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}" in WF)
-check("配音默认豆包 2.0（刘飞 2.0），配音和质检读同一个变量",
-      WF.count("TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}") == 2 and "vars.TTS_PROVIDER" not in WF)
+check("配音默认豆包 2.0（刘飞 2.0），配音、质检、竖屏精修版读同一个变量",
+      WF.count(" TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}") == 2
+      and WF.count("SHORT_TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}") == 1 and "vars.TTS_PROVIDER" not in WF)
 check("装了 Chromium / ffmpeg / 中文字体", "playwright install" in WF and "fonts-noto-cjk" in WF and "apt-get install -y -qq ffmpeg" in WF)
 check("pip 装了 playwright（requirements.txt 里没有它；漏了第一步就挂）", re.search(r"pip install[^\n]*\bplaywright\b", WF) is not None)
 check("成片留 Actions 产物、只提交分镜表与 digest", "upload-artifact" in WF and 'git add "data/video_*.json"' in WF and "output/video" not in WF.split("git add")[-1].split("git commit")[0])
@@ -106,8 +114,8 @@ check("合成前后各有一步打印耗时（date +%s）：前一步在 ④ 之
       and "if: always() && steps.video.outcome != 'skipped'" in WF.split("⏱ 合成后")[1][:200] and "T_PRE_VIDEO" in WF)
 check("装依赖 / ①②③ / 划亮各步末尾把时间戳记进 GITHUB_ENV",
       all(f'echo "T_{k}=$(date +%s)" >> "$GITHUB_ENV"' in WF for k in ("JOB", "DEPS", "1", "2", "3", "FX")))
-check("两个产物都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
-      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 2 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
+check("三个产物（素材包、成片、竖屏精修版）都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
+      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 3 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
       and "500 MB" in WF and "811 MB" in WF and "503" in WF and "2026-10-16" in WF)
 vid_art = WF.split("name: news-video-${{ steps.shotlist.outputs.date }}")[1].split("- name:")[0]
 check("日播成片产物每次都带 mp4 + .srt（本机自动拉）；这一步在 ⑤ 之后",

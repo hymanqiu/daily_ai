@@ -420,8 +420,38 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
 
-      # 手机发布包（2026-10-29 起）：每件事一条小红书人设的竖屏（顶部 AI晨读，和 Shorts 的 NeuronX 分开）+ 抖音 / 小红书 / 视频号文案
-      # 推到作者的 Telegram，手机上直接发。和 Shorts 共用干净横屏缓存，每条只合成几十秒。发过的件记进 video.phone_pack，重跑只补没发的。
+      # 竖屏精修版（2026-10-31 起）：国内三个平台每天只发一条（头条；纯融资新闻顺延），单独写 40 秒左右的短稿（钩子开头、结尾提问、
+      # 数字 / 英文名核对）、逐句配音（和日播同一个声音）、原生竖屏画面 + 3:4 封面；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版各一条。
+      # 结果写进分镜表 video.short（随 Shorts 记录提交）；同一件事、原始材料没变时重跑复用那份稿子。没出成不阻断：手机发布包改发试水版，后面再让运行失败告警。
+      - name: 出竖屏精修版（国内三平台每天一条）
+        id: short
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+          SHORT_TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}
+          TTS_VOICE: ${{ vars.VIDEO_TTS_VOICE }}
+          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}
+          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+        run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record
+
+      - name: 精修版留作 Actions 产物（1 天；电脑上要原片从这里拿）
+        if: steps.short.outputs.short_ok == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-short-${{ needs.video.outputs.date }}
+          path: |
+            output/video/*/short/*.mp4
+            output/video/*/short/*.png
+            output/video/*/short/short.json
+          retention-days: 1       # 和素材包一样只留 1 天（私有仓库产物存储免费 500 MB）
+
+      # 手机发布包（2026-10-29 起；10-31 起每天一条）：上一步的精修版——小红书 AI晨读 版、抖音 / 视频号 NeuronX 版，各带封面和文案——
+      # 推到作者的 Telegram，手机上直接发。精修版没出成就改发试水版（头条从整期横屏切的竖屏）。发过的组记进 video.phone_pack，重跑只补没发的。
       - name: 竖屏 + 文案发到手机（Telegram；没配跳过）
         id: phone
         continue-on-error: true
@@ -473,6 +503,12 @@ jobs:
             echo "推送冲突，重试…"; sleep 3
           done
           echo "推送失败。" >&2; exit 1
+
+      - name: 精修版没出成 → 让运行失败（触发告警邮件）
+        if: steps.short.outputs.short_ok != '1'
+        run: |
+          echo "::error::竖屏精修版没出成，见「出竖屏精修版」那步的日志（短稿两次都没通过核对、配音或渲染失败）；手机发布包已改发试水版。修好后重跑新闻视频即可。"
+          exit 1
 
       - name: 手机发布包没发成 → 让运行失败（触发告警邮件）
         if: steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'

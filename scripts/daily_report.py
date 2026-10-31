@@ -223,10 +223,18 @@ def _bili_and_phone(lines, v, vid, yt, video_run, stage):
             lines.append(f"{BAD if short_bad else OK} B站竖屏：{len(got)}/{want}" + (f" · {times} 公开（北京）" if times else "")
                          + (f" {video_run}" if short_bad and video_run else ""))
             bad |= short_bad
-    pp = (vid.get("phone_pack") or {}).get("sent") or []
+    rec = vid.get("phone_pack") or {}
+    pp = rec.get("sent") or []
+    # 2026-10-31 起每天一条、两组（小红书 AI晨读 版 + 抖音 / 视频号 NeuronX 版）；旧记录是每件事一条
+    if rec.get("mode"):
+        want, kind = 2, ("精修版" if rec["mode"] == "short" else "试水版")
+    else:                                              # 旧格式（2026-10-30 及以前，每件事一条）；还没记录就按新的两组算
+        want, kind = (n_stories if pp else 2), ""
     if n_stories and (pp or final):
-        pb = final and len(pp) < n_stories
-        lines.append(f"{BAD if pb else OK} 手机发布包：{len(pp)}/{n_stories} 已发到 Telegram" + (f" {video_run}" if pb and video_run else ""))
+        pb = final and (len(pp) < want or rec.get("mode") == "trial")
+        lines.append(f"{BAD if pb else OK} 手机发布包{('（' + kind + '）') if kind else ''}：{len(pp)}/{want} 已发到 Telegram"
+                     + ("（精修版没出成，发的是试水版）" if rec.get("mode") == "trial" else "")
+                     + (f" {video_run}" if pb and video_run else ""))
         bad |= pb
     return bad
 
