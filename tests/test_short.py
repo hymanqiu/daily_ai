@@ -142,6 +142,13 @@ check("贴边也不出界", x >= 0 and y >= 0 and x + w <= 2560 and y + h <= 432
 x, y, w, h = BS.page_crop({}, 2560, 4320)
 check("没有划亮句：一半宽、居中、跳过顶栏", w == 1280 and x == 640 and y > 0, (x, y, w, h))
 
+print("7b. 配图只用第一张（第二张起常是转载方的图）")
+_md = tempfile.mkdtemp(prefix="daily_ai_short_media_")
+for n in (1, 2, 10):
+    open(os.path.join(_md, f"story_s1_m{n}.png"), "wb").write(b"x")
+_ids = [a["id"] for a in BS.asset_list(SL, _md, "s1")]
+check("只有 media:1", _ids == ["media:1"], _ids)
+
 print("8. 时间轴与分段：首句 0.15 秒开口、结尾卡多停、同画面合并")
 spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
 check("首句在 LEAD 秒开口（钩子卡先进场）、句间 0.1 秒", spans[0] == (BS.snap(BS.LEAD), 3.0) and abs(spans[1][0] - (BS.LEAD + 3.1)) < 0.034, spans)

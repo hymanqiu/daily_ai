@@ -184,10 +184,12 @@ def asset_list(sl, shots_dir, sid):
                     "rect": ev.get("rect"), "lines": ev.get("lines") or [], "image_w": ev.get("image_w"),
                     "desc": ("来源网页截图，放大划亮句：" + SL.plain(ev.get("quote"))[:140]) if ev.get("rect")
                     else "来源网页截图：" + SL.plain(s.get("narration"))[:80]})
-    for p in sorted(glob.glob(os.path.join(shots_dir, f"story_{sid}_m*.png"))):
+    # 配图只用第一张：capture_shots 先收主来源的图、再收其它出处页面的 og:image，第二张起常常是转载方自己的广告图
+    # （10-30：讲「Cursor 已下架」时配了安全公司 Phorion 的产品图）；文件名里看不出哪张来自哪里，宁可少用
+    for p in sorted(glob.glob(os.path.join(shots_dir, f"story_{sid}_m*.png")), key=lambda x: int(re.search(r"_m(\d+)\.png$", x).group(1)))[:1]:
         m = re.search(r"_m(\d+)\.png$", p)
         out.append({"id": f"media:{m.group(1)}", "kind": "media", "file": os.path.basename(p), "host": "",
-                    "desc": "这件事的配图（来源页的封面图 / 正文图）"})
+                    "desc": "这件事主来源的配图（封面图 / 正文图）"})
     return out
 
 
