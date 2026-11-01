@@ -1,0 +1,331 @@
+{
+  "date": "2026-11-01",
+  "edition": "",
+  "headline": "Arca披露最长10天的金融智能体工作流，任务在多人交接中暂停与恢复",
+  "subhead": "长周期不等于连续自主运行：智能体提出方案，人类顾问执行交易与资金转移。",
+  "tldr": "Arca披露<span class='hl'>最长跨越10天</span>的财富管理智能体任务，依靠自建记忆与运行框架衔接多人决策，交易仍由人执行。Parameter Labs披露ChatGPT分享链接漏洞：<span class='hl-d'>已登录用户仅打开恶意链接就可能泄露私有对话</span>，OpenAI已于10月26日修复并定为P1。Wispr Flow过去一年收入增至原来的30倍，其50名创作者每月生产500至600条付费UGC广告。",
+  "sources_note": "Blog · YouTube",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "金融智能体的长周期协作",
+      "lead": "Arca把分析交给智能体，把资金操作留给人类顾问。",
+      "items": [
+        {
+          "title": "Arca披露最长10天的金融智能体工作流",
+          "summary": "Arca的AI负责人Aman Singh介绍，其财富管理智能体任务最长可跨越<span class='term'>10天</span>。这不是连续运行，而是在多人决策、交接间暂停和恢复；自建记忆系统记录客户进展、待办及负责人，自建运行框架按内部评测选择模型。智能体负责分析和提出方案，交易与资金转移由人类顾问执行，安全限制通过确定性规则落实。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=KM3VQZKjpiY",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/arca/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://arcawealth.ai/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Arca details financial agent workflows spanning up to 10 days",
+          "summary_en": "Arca's head of AI, Aman Singh, said its wealth management agent tasks can span up to <span class='term'>10 days</span>. Rather than running continuously, they pause and resume around decisions and handoffs involving multiple people. An in-house memory system tracks customer progress, pending tasks and task owners, while an in-house runtime framework selects models based on internal evaluations. Agents analyze information and propose plans; human advisers execute trades and fund transfers, with safety constraints enforced through deterministic rules.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：Arca的“10天”不能直接拿来衡量模型的连续自主执行能力，它对应的是包含人类决策和交接的业务周期。对企业而言，验收重点应是暂停后能否接续客户状态、待办与责任归属，以及恢复执行时是否仍受确定性规则约束，而非单次运行能持续多久。",
+      "title_en": "Long-running collaboration with financial agents",
+      "lead_en": "Arca assigns analysis to agents while leaving financial transactions to human advisers.",
+      "analysis_en": "🔍 Analysis: Arca's “10 days” is not a direct measure of a model's ability to execute autonomously without interruption; it describes a business cycle that includes human decisions and handoffs. For enterprises, acceptance criteria should focus on whether customer status, pending tasks and ownership carry over after a pause, and whether deterministic rules still constrain execution when it resumes—not how long a single run can last."
+    },
+    {
+      "emoji": "🔐",
+      "title": "分享链接触及账户权限",
+      "lead": "ChatGPT漏洞把打开分享内容变成了私有对话与API权限的攻击入口。",
+      "items": [
+        {
+          "title": "ChatGPT分享链接漏洞可窃取私有对话",
+          "summary": "Parameter Labs 披露，攻击者可构造恶意 ChatGPT 分享链接，已登录用户只需打开，就可能被窃取私有对话或被冒用身份调用 API。攻击链利用 MathLive 消息校验缺陷逃出 HTML 预览沙箱，再借 YouTube 接口绕过内容安全策略。OpenAI 已于<span class='term'>2026年10月26日</span>修复，并将报告定为 P1。",
+          "source": "Blog",
+          "url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://simonwillison.net/2026/Oct/31/how-we-took-over-chatgpt-accounts/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "ChatGPT shared-link vulnerability could steal private conversations",
+          "summary_en": "Parameter Labs disclosed that attackers could craft malicious ChatGPT shared links that, when opened by logged-in users, could steal private conversations or make API calls on their behalf. The attack chain exploited a MathLive message-validation flaw to escape the HTML preview sandbox, then used a YouTube interface to bypass the content security policy. OpenAI fixed the issue on <span class='term'>October 26, 2026</span>, and classified the report as P1.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：这条攻击链将MathLive消息校验缺陷与借YouTube接口绕过内容安全策略串联起来，说明预览沙箱和内容安全策略不能被当成彼此独立的兜底措施。对提供HTML预览的AI产品，安全审查需要沿着外部内容进入、沙箱逃逸到已登录权限被调用的完整路径展开。",
+      "title_en": "Shared links expose account permissions",
+      "lead_en": "A ChatGPT vulnerability turned opening shared content into an entry point for attacks on private conversations and API permissions.",
+      "analysis_en": "🔍 Analysis: This attack chain combined a MathLive message-validation flaw with a content security policy bypass via a YouTube interface, showing that preview sandboxes and content security policies cannot be treated as independent backstops. For AI products offering HTML previews, security reviews need to follow the entire path from incoming external content through sandbox escape to the use of logged-in user permissions."
+    },
+    {
+      "emoji": "💰",
+      "title": "语音工具借创作者广告扩张",
+      "lead": "Wispr Flow将消费品牌的付费UGC打法搬进SaaS增长。",
+      "items": [
+        {
+          "title": "Wispr Flow披露创作者广告增长打法",
+          "summary": "AI语音转文字工具 Wispr Flow 过去一年收入增至原来的<span class='term'>30倍</span>，融资估值达20亿美元。其内容团队组织50名创作者，每月产出<span class='term'>500至600条</span>付费用户生成内容（UGC）广告。这套打法将消费品牌沿用多年的营销方式搬到 SaaS：创作者按广告支出分成，表现最好者月收入超过1.3万美元。",
+          "source": "Blog",
+          "url": "https://www.lennysnewsletter.com/p/how-a-19-year-old-intern-built-the",
+          "tag": "增长",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/KzS5Qs7vSMg",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://x.com/hectorserrranoo/status/2108260769603486100",
+              "source": "X"
+            }
+          ],
+          "title_en": "Wispr Flow details its creator-ad growth playbook",
+          "summary_en": "AI speech-to-text tool Wispr Flow's revenue grew <span class='term'>30-fold</span> over the past year, and it reached a $2 billion valuation in a funding round. Its content team coordinates 50 creators who produce <span class='term'>500 to 600</span> paid user-generated content (UGC) ads each month. The approach brings a marketing method long used by consumer brands to SaaS: creators receive a share of ad spend, with top performers earning more than $13,000 a month.",
+          "tag_en": "Growth"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Voice tool scales through creator ads",
+      "lead_en": "Wispr Flow brings consumer brands' paid UGC playbook to SaaS growth."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "长周期智能体",
+      "desc": "任务可以跨越多天，但期间可能等待人类决策，并不意味着模型一直自主运行。",
+      "term_en": "Long-running agents",
+      "desc_en": "Tasks can span multiple days but may involve waiting for human decisions; this does not mean the model runs autonomously throughout."
+    },
+    {
+      "term": "预览沙箱逃逸",
+      "desc": "原本应被隔离的展示内容突破限制，使风险从内容展示延伸到用户权限。",
+      "term_en": "Preview sandbox escape",
+      "desc_en": "Content intended to remain isolated breaks through its restrictions, extending the risk from content display to user permissions."
+    },
+    {
+      "term": "付费UGC广告",
+      "desc": "由创作者生产并用于广告投放的内容，Wispr Flow让创作者按广告支出分成。",
+      "term_en": "Paid UGC ads",
+      "desc_en": "Content produced by creators for use in paid advertising. Wispr Flow gives creators a share of ad spend."
+    }
+  ],
+  "watchlist": [
+    "Arca跨多人交接的任务中，暂停与恢复后的客户状态、待办和负责人如何保持一致。",
+    "ChatGPT此次修复后，MathLive消息校验、HTML预览沙箱与内容安全策略之间的边界是否出现新的漏洞披露。",
+    "Wispr Flow每月500至600条创作者广告的产出规模，与后续收入增长之间的关系。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 3,
+    "items": 3,
+    "with_primary_text": 2,
+    "primary_links": 3,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "ChatGPT分享链接漏洞可窃取私有对话",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Arca披露最长10天的金融智能体工作流",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Wispr Flow披露创作者广告增长打法",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 3,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 15,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "Arca details financial agent workflows spanning up to 10 days, with pauses and resumptions across handoffs",
+  "subhead_en": "Long-running does not mean continuously autonomous: agents propose plans, while human advisers execute trades and fund transfers.",
+  "tldr_en": "Arca detailed wealth management agent tasks <span class='hl'>spanning up to 10 days</span>, using its own memory system and runtime framework to coordinate decisions involving multiple people, while humans still execute trades. Parameter Labs disclosed a ChatGPT shared-link vulnerability: <span class='hl-d'>logged-in users could have private conversations stolen simply by opening a malicious link</span>. OpenAI fixed it on October 26 and classified the report as P1. Wispr Flow's revenue grew 30-fold over the past year, and its 50 creators produce 500 to 600 paid UGC ads each month.",
+  "sources_note_en": "Blog · YouTube",
+  "watchlist_en": [
+    "How Arca keeps customer status, pending tasks and task ownership consistent after pauses and resumptions in tasks involving handoffs among multiple people.",
+    "Whether new vulnerabilities are disclosed at the boundaries between MathLive message validation, the HTML preview sandbox and the content security policy following this ChatGPT fix.",
+    "The relationship between Wispr Flow's output of 500 to 600 creator ads per month and subsequent revenue growth."
+  ],
+  "my_take": {
+    "zh": "我认为，Arca这条消息的重点不是“10天”，而是任务暂停、换人后还能不能接得上。交易仍由人执行，把这当成模型连续自主运行的成绩，会看错它真正的价值：把多人协作串起来。",
+    "en": "To me, the point of Arca’s story isn’t “10 days.” It’s whether work stays on track through pauses and handoffs. With humans still executing trades, treating this as a feat of continuous model autonomy misses the real value: keeping a shared workflow together.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 781,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 1,
+        "chars": 71,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 449,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 1,
+        "chars": 108,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 457,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 125,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 284,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8158,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 5407,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 2,
+        "chars": 13500,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 3583,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 4839,
+        "selected": 1
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden；Hacker News: HTTPError: HTTP Error 502: Bad Gateway",
+      "source3 部分频道无更新/失败(忽略): a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 8,
+        "entries": 18,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 5,
+        "entries": 8,
+        "selected": 3
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-01/wechat_2026-11-01.html",
+    "cover_wide": "wechat/2026-11-01/cover_wide.png",
+    "cover_square": "wechat/2026-11-01/cover_square.png"
+  }
+}

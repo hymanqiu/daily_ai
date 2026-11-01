@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "date": "2026-11-01",
+  "edition": "",
+  "headline": "Arca披露最长10天的金融智能体工作流，任务在多人交接中暂停与恢复",
+  "cover_title": "Arca任务最长跨10天",
+  "take_approved": true,
+  "source_hash": "2e501ec349fc",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://www.youtube.com/watch?v=KM3VQZKjpiY",
+      "title": "Arca披露最长10天的金融智能体工作流",
+      "source": "YouTube",
+      "theme": "金融智能体的长周期协作",
+      "why": "披露金融智能体跨多人交接的实际工作方式，并明确分析与资金操作的责任边界。",
+      "extra_urls": [
+        {
+          "url": "https://latent.space/p/arca/",
+          "source": "Latent Space"
+        },
+        {
+          "url": "https://arcawealth.ai/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Arca's head of AI, Aman Singh, said its wealth management agent tasks can span up to 10 days. Rather than running continuously, they pause and resume around decisions and handoffs involving multiple people. An in-house memory system tracks customer progress, pending tasks and task owners, while an in-house runtime framework selects models based on internal evaluations. Agents analyze information and propose plans; human advisers execute trades and fund transfers, with safety constraints enforced through deterministic rules."
+    },
+    {
+      "id": "s2",
+      "url": "https://www.parameter.ai/labs/we-found-a-gap-at-openai",
+      "title": "ChatGPT分享链接漏洞可窃取私有对话",
+      "source": "Blog",
+      "theme": "分享链接触及账户权限",
+      "why": "漏洞涉及已登录用户的私有对话和账户权限，攻击路径与修复日期明确。",
+      "extra_urls": [
+        {
+          "url": "https://simonwillison.net/2026/Oct/31/how-we-took-over-chatgpt-accounts/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Parameter Labs disclosed that attackers could craft malicious ChatGPT shared links that, when opened by logged-in users, could steal private conversations or make API calls on their behalf. The attack chain exploited a MathLive message-validation flaw to escape the HTML preview sandbox, then used a YouTube interface to bypass the content security policy. OpenAI fixed the issue on October 26, 2026, and classified the report as P1."
+    },
+    {
+      "id": "s3",
+      "url": "https://www.lennysnewsletter.com/p/how-a-19-year-old-intern-built-the",
+      "title": "Wispr Flow披露创作者广告增长打法",
+      "source": "Blog",
+      "theme": "语音工具借创作者广告扩张",
+      "why": "收入增长、广告产量和创作者报酬都有具体数字，呈现语音工具的营销方式。",
+      "extra_urls": [
+        {
+          "url": "https://youtu.be/KzS5Qs7vSMg",
+          "source": "YouTube"
+        },
+        {
+          "url": "https://x.com/hectorserrranoo/status/2108260769603486100",
+          "source": "X"
+        }
+      ],
+      "summary_en": "AI speech-to-text tool Wispr Flow's revenue grew 30-fold over the past year, and it reached a $2 billion valuation in a funding round. Its content team coordinates 50 creators who produce 500 to 600 paid user-generated content (UGC) ads each month. The approach brings a marketing method long used by consumer brands to SaaS: creators receive a share of ad spend, with top performers earning more than $13,000 a month."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Arca披露财富管理智能体工作流，任务最长跨越10天，期间会在多人决策和交接中暂停、恢复。",
+      "number": "10天",
+      "label": "财富管理任务最长跨度",
+      "id": 1,
+      "tts_text": "“Arca”披露财富管理智能体工作流，任务最长跨越10天，期间会在多人决策和交接中暂停、恢复。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，Arca的AI负责人Aman Singh介绍了这套系统如何衔接财富管理业务。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Arca披露金融智能体",
+      "id": 2,
+      "tts_text": "首先，“Arca”的A I负责人“Aman Singh”介绍了这套系统如何衔接财富管理业务。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "他介绍，这个时间跨度包含等待人类决策和业务交接的过程，并不代表模型连续自主运行。智能体需要在业务暂停后接续任务。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "他介绍，这个时间跨度包含等待人类决策和业务交接的过程，并不代表模型连续自主运行。智能体需要在业务暂停后接续任务。"
+    },
+    {
+      "kind": "quote",
+      "narration": "为衔接这些交接，Arca自建了记忆系统，记录客户进展、待办事项及负责人。这套记忆像一份交接簿，保存任务推进到哪一步、由谁负责。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中，白色光点在暂停后沿原路径继续流动",
+      "story": "s1",
+      "quote": "自建记忆系统记录客户进展、待办及负责人",
+      "id": 4,
+      "tts_text": "为衔接这些交接，“Arca”自建了记忆系统，记录客户进展、待办事项及负责人。这套记忆像一份交接簿，保存任务推进到哪一步、由谁负责。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "除了记忆系统，Arca还自建运行框架，依据内部评测结果选择模型。模型的选择由这套框架承担。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "除了记忆系统，“Arca”还自建运行框架，依据内部评测结果选择模型。模型的选择由这套框架承担。"
+    },
+    {
+      "kind": "quote",
+      "narration": "在执行权限上，智能体负责分析和提出方案，交易及资金转移仍由人类顾问执行。Arca同时通过确定性规则落实安全限制。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "智能体负责分析和提出方案，交易与资金转移由人类顾问执行，安全限制通过确定性规则落实。",
+      "id": 6,
+      "tts_text": "在执行权限上，智能体负责分析和提出方案，交易及资金转移仍由人类顾问执行。“Arca”同时通过确定性规则落实安全限制。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，Parameter Labs披露了一个可通过ChatGPT分享链接触发的账户安全漏洞。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "ChatGPT分享链接漏洞",
+      "id": 7,
+      "tts_text": "接下来，“Parameter Labs”披露了一个可通过“ChatGPT”分享链接触发的账户安全漏洞。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Parameter Labs表示，已登录用户只需打开攻击者构造的恶意分享链接，就可能泄露私有对话，或被冒用身份调用应用程序编程接口（API）。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 8,
+      "tts_text": "“Parameter Labs”表示，已登录用户只需打开攻击者构造的恶意分享链接，就可能泄露私有对话，或被冒用身份调用应用程序编程接口（A P I）。"
+    },
+    {
+      "kind": "quote",
+      "narration": "攻击首先利用MathLive的消息校验缺陷，逃出超文本标记语言（HTML）预览沙箱。沙箱像隔离间，用来限制预览内容能够触及的范围。",
+      "broll": "概念画面",
+      "visual_prompt": "黑白网格中的光线穿过隔离边框，触及外层节点",
+      "story": "s2",
+      "quote": "攻击链利用 MathLive 消息校验缺陷逃出 HTML 预览沙箱，再借 YouTube 接口绕过内容安全策略。",
+      "id": 9,
+      "tts_text": "攻击首先利用“MathLive”的消息校验缺陷，逃出超文本标记语言（H T M L）预览沙箱。沙箱像隔离间，用来限制预览内容能够触及的范围。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "逃出预览沙箱后，攻击链又借助YouTube接口绕过内容安全策略，继续触及已登录用户的账户权限。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 10,
+      "tts_text": "逃出预览沙箱后，攻击链又借助“YouTube”接口绕过内容安全策略，继续触及已登录用户的账户权限。"
+    },
+    {
+      "kind": "number",
+      "narration": "据Parameter Labs披露，OpenAI已于2026年10月26日修复这一漏洞。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "2026年10月26日",
+      "label": "OpenAI修复日期",
+      "id": 11,
+      "tts_text": "据“Parameter Labs”披露，“OpenAI”已于2026年10月26日修复这一漏洞。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "对于这份漏洞报告，OpenAI将其定为P1级别。Parameter Labs的披露同时列出了攻击路径和修复情况。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 12,
+      "tts_text": "对于这份漏洞报告，“OpenAI”将其定为P1级别。“Parameter Labs”的披露同时列出了攻击路径和修复情况。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，语音转文字工具Wispr Flow披露了借助创作者广告推动业务增长的做法。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "Wispr借创作者广告扩张",
+      "id": 13,
+      "tts_text": "最后，语音转文字工具“Wispr Flow”披露了借助创作者广告推动业务增长的做法。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据报道，Wispr Flow过去一年收入增至原来的30倍。这款工具利用AI将语音转换成文字。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 14,
+      "tts_text": "据报道，“Wispr Flow”过去一年收入增至原来的30倍。这款工具利用A I将语音转换成文字。"
+    },
+    {
+      "kind": "number",
+      "narration": "在融资方面，Wispr Flow的估值达到20亿美元。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "20亿美元",
+      "label": "Wispr Flow融资估值",
+      "id": 15,
+      "tts_text": "在融资方面，“Wispr Flow”的估值达到20亿美元。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "其内容团队组织了50名创作者，每月制作500至600条付费用户生成内容（UGC）广告，把消费品牌沿用多年的营销方式用于这款软件。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 16,
+      "tts_text": "其内容团队组织了50名创作者，每月制作500至600条付费用户生成内容（U G C）广告，把消费品牌沿用多年的营销方式用于这款软件。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这批创作者按照广告支出获得分成，报酬与广告投放金额挂钩。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "创作者按广告支出分成，表现最好者月收入超过1.3万美元。",
+      "id": 17,
+      "tts_text": "这批创作者按照广告支出获得分成，报酬与广告投放金额挂钩。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "报道还披露，表现最好的创作者月收入超过1.3万美元，这一数字对应的是头部创作者的报酬。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 18,
+      "tts_text": "报道还披露，表现最好的创作者月收入超过1.3万美元，这一数字对应的是头部创作者的报酬。"
+    },
+    {
+      "kind": "outro",
+      "narration": "后续关注Arca任务暂停与恢复后，客户状态、待办和负责人如何保持一致。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 19,
+      "tts_text": "后续关注“Arca”任务暂停与恢复后，客户状态、待办和负责人如何保持一致。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 728,
+  "warnings": [],
+  "generated_at": "2026-11-01T16:03:27+00:00"
+}
