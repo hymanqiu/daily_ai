@@ -149,6 +149,16 @@ for n in (1, 2, 10):
 _ids = [a["id"] for a in BS.asset_list(SL, _md, "s1")]
 check("只有 media:1", _ids == ["media:1"], _ids)
 
+print("7c. YouTube 页面截图不进精修版；复用稿子里指向它的画面重新分配")
+_yt = {"stories": SL["stories"], "shots": [{"id": 3, "kind": "screenshot", "story": "s1", "image": "shot_03.png",
+                                             "image_kind": "page", "host": "youtube.com", "narration": "x"}]}
+open(os.path.join(_md, "shot_03.png"), "wb").write(b"x")
+_assets = BS.asset_list(_yt, _md, "s1")
+check("YouTube 截图被排除", [a["id"] for a in _assets] == ["media:1"], [a["id"] for a in _assets])
+_lines = [{"text": "a", "visual": "hook"}, {"text": "b", "visual": "page:3"}, {"text": "c", "visual": "quote"}]
+BS.reassign_stale(_lines, _assets)
+check("失效的 page:3 → media:1，其它不动", [l["visual"] for l in _lines] == ["hook", "media:1", "quote"], _lines)
+
 print("8. 时间轴与分段：首句 0.15 秒开口、结尾卡多停、同画面合并")
 spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
 check("首句在 LEAD 秒开口（钩子卡先进场）、句间 0.1 秒", spans[0] == (BS.snap(BS.LEAD), 3.0) and abs(spans[1][0] - (BS.LEAD + 3.1)) < 0.034, spans)

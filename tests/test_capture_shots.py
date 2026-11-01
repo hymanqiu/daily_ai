@@ -217,6 +217,9 @@ check("VIDEO_CLIPS=0 / 没有 ffmpeg → 一段视频都不收", _CapVid().colle
 print("7. 隐私：cookie 只拒绝不接受；拦截页不绕过")
 check("拒绝按钮清单不含 Accept", not any("accept" in t.lower() or "同意" in t for t in C.REJECT_TEXTS))
 check("人机验证页标题被识别", C.BLOCK_TITLES.search("Just a moment...") and C.BLOCK_TITLES.search("Attention Required! | Cloudflare"))
+check("正文里的人机验证（YouTube 标题照常）也算拦截",
+      C.BOT_WALL_RE.search("请登录，以便我们确认你不是聊天机器人") and C.BOT_WALL_RE.search("Sign in to confirm you’re not a bot")
+      and not C.BOT_WALL_RE.search("Using Agents for Long-Horizon Financial Work — Aman Singh, Arca"))
 check("隐藏 CSS 覆盖 cookie / consent", "cookie" in C.HIDE_CSS and "consent" in C.HIDE_CSS)
 check("整页截图前把 fixed / sticky 放回文档流", "fixed" in C.UNSTICK_JS and "sticky" in C.UNSTICK_JS and "absolute" in C.UNSTICK_JS)
 

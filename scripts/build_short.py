@@ -179,6 +179,9 @@ def asset_list(sl, shots_dir, sid):
         img = s["image"]
         if img in seen or not os.path.exists(os.path.join(shots_dir, img)):
             continue
+        # YouTube 页面截图不进精修版：无头浏览器里播放器是黑的，CI 上还常是人机验证（11-01「请登录确认你不是聊天机器人」）；用配图（视频封面）
+        if (s.get("host") or "").removeprefix("www.").removeprefix("m.") in ("youtube.com", "youtu.be") and not ev.get("rect"):
+            continue
         seen.add(img)
         out.append({"id": f"page:{n}", "kind": "page", "file": img, "host": s.get("host") or "",
                     "rect": ev.get("rect"), "lines": ev.get("lines") or [], "image_w": ev.get("image_w"),
@@ -357,6 +360,18 @@ def assign_visuals(lines, assets):
             else:
                 ln["visual"] = "plain"
         prev = ln["visual"]
+
+
+def reassign_stale(lines, assets):
+    """复用的稿子里指向已经不用的素材（page:/fx:/media: 不在这次的素材表里，比如后来排除了的 YouTube 截图）→ 清空重新分配。"""
+    ids = {a["id"] for a in assets}
+    stale = False
+    for ln in lines:
+        if re.match(r"(page|fx|media):", ln.get("visual") or "") and ln["visual"] not in ids:
+            ln["visual"] = ""
+            stale = True
+    if stale:
+        assign_visuals(lines, assets)
 
 
 def call_llm(prompt, label="short"):
@@ -763,6 +778,7 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
     else:
         log(f"写短稿：{sid} {st.get('title')}")
         script, warns = generate(source, assets, llm=llm, title=st.get("title") or "")
+    reassign_stale(script["lines"], assets)
     provider = tts_provider(provider, log=log)
     texts = [ln["text"] for ln in script["lines"]] + [script["question"]]
     voiced = voice_lines(texts, os.path.join(out_dir, "tts"), provider, synth=synth)

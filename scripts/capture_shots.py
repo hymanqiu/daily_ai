@@ -78,6 +78,9 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 ERROR_PAGE_RE = re.compile(r"couldn.t load|could not be loaded|something went wrong|access denied|enable javascript|"
                            r"are you a (?:human|robot)|page not found|404|not found|unusual traffic|请完成验证|页面不存在", re.I)
 BLOCK_TITLES = re.compile(r"just a moment|attention required|access denied|are you a human|verify you are|请完成验证|403 forbidden", re.I)
+# 标题正常、正文里才有的人机验证（YouTube 在 CI 机房 IP 上：标题照旧是视频名，播放器位置写「请登录，以便我们确认你不是聊天机器人」，
+# 11-01 精修版截到了这块）：正文多长都算拦截，退回 og:image（YouTube 的就是视频封面）
+BOT_WALL_RE = re.compile(r"confirm you.?re not a bot|确认你不是(?:聊天)?机器人|确认您不是(?:聊天)?机器人", re.I)
 # cookie / 订阅弹窗：先试「拒绝」类按钮（不点接受），再用 CSS 隐藏常见容器
 REJECT_TEXTS = ["Reject all", "Reject All", "Reject", "Decline", "Necessary only", "Only necessary",
                 "拒绝", "仅必要", "全部拒绝", "Alle ablehnen", "Ablehnen"]
@@ -878,6 +881,8 @@ class Capturer:
                 body_text = (page.evaluate("() => document.body ? document.body.innerText : ''") or "").strip()
             except Exception:
                 body_text = ""
+            if BOT_WALL_RE.search(body_text):
+                raise RuntimeError("拦截页：正文里是人机验证")
             if len(body_text) < 40 or (len(body_text) < 800 and ERROR_PAGE_RE.search(body_text)):
                 raise RuntimeError(f"页面没有正文或是错误页：{body_text[:40]!r}")
             for t in REJECT_TEXTS:                      # 只点「拒绝」，不点「接受」
