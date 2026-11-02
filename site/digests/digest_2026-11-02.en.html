@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Figma expanded a personal Claude Code setup into PM OS, a shared repository with 31 skills used by more than 60 product managers. U.S. Census Bureau data show AI adoption among large businesses rising">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-02.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-02.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-02.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Figma Brings 31 Claude Code Skills to Every Product Manager">
+<meta property="og:description" content="Figma expanded a personal Claude Code setup into PM OS, a shared repository with 31 skills used by more than 60 product managers. U.S. Census Bureau data show AI adoption among lar">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-02.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-02/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 2, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-02.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Figma Brings 31 Claude Code Skills to Every Product Manager<span class="sub">Enterprise AI deployment requires distinguishing adoption from integration into daily work, while model and compute cost optimization each have their limits.</span></h1>
+    <div class="mast-meta">
+      <span><b>November 2, 2026</b> Monday</span>
+      <span>Sources · YouTube · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Figma expanded a personal Claude Code setup into PM OS, a shared repository with <span class="hl">31 skills</span> used by more than 60 product managers. U.S. Census Bureau data show AI adoption among large businesses rising from about 30% in February to about 40% in October, but <span class="hl-d">the figures cannot be directly compared with the roughly 12% reported in September 2025 under the old definition</span>. Blacksmith raised $66 million at a $1 billion valuation, and its customer LangChain cut its wait for CI compute from 15–20 minutes to 10–15 seconds. Particle-1 answered 91.4% of 500 memory questions correctly, at a list-price cost per correct answer of roughly 1/23 that of Opus 5.5, but this result comes only from an exploratory test with one attempt per question and a single AI judge.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>Enterprise Adoption: From User Counts to Daily Work</h2><div class="sec-rule"></div><p class="sec-lead">Figma offers a workflow-level example, while the Census Bureau provides a broader measure of adoption.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Figma Supports Product Managers&#x27; Daily Work with 31 Skills</span><span class="tagchip">Deployment</span></div><p>Figma growth product manager Ezra Mechaber and his colleagues expanded a personal Claude Code setup into <span class="term">PM OS</span>, a shared repository containing 31 skills for the company&#x27;s more than 60 product managers. When he joined, almost no one outside engineering used AI to get actual work done; now every product manager at the company uses the repository. He runs one skill for organizing Slack six times a day.</p><a class="more" href="https://www.lennysnewsletter.com/p/how-figmas-pms-actually-use-ai-every" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">U.S. Census Bureau: About 40% of Large Businesses Use AI</span><span class="tagchip">Research</span></div><p>Data released by the U.S. Census Bureau on October 22, 2026, show that AI adoption among businesses with 250 or more employees rose from about 30% in February to about <span class="term">40%</span> in October. In November 2025, the survey broadened its definition of AI use from “producing goods or services” to <span class="term">any business function</span>. The old and new measures therefore cannot be directly compared: the roughly 12% adoption rate in September 2025 and the current figure do not represent growth measured on the same basis.</p><a class="more" href="https://simonwillison.net/2026/Nov/2/census-bureau-super-intelligence/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The Census Bureau&#x27;s roughly 40% figure measures whether businesses use AI; Figma&#x27;s 31 skills bring the focus down to specific, reusable tasks. These are not interchangeable measures of deployment. With the survey expanded to cover any business function, adoption rates are even less suitable as a direct measure of changes to production processes. For businesses, the range of shared skills in use and how often they are invoked offer a better test of whether AI has entered daily work than an “adopted” label.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Compute Infrastructure: Delivery Speed and Grid Constraints</h2><div class="sec-rule"></div><p class="sec-lead">Blacksmith cuts CI wait times, while OpenAI brings grid reliability and consumer electricity costs into its campus plans.</p><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Blacksmith Raises $66 Million</span><span class="tagchip">Funding</span></div><p>Blacksmith raised a <span class="term">$66 million Series C</span> led by Sequoia at a $1 billion valuation. The company runs GitHub Actions on gaming CPUs to provide faster compute for continuous integration (CI). Its customer LangChain cut its wait for CI compute from <span class="term">15–20 minutes to 10–15 seconds</span>.</p><a class="more" href="https://www.youtube.com/watch?v=S-2kdhU74lQ" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI Launches Grid Protection Program for Compute Campuses</span><span class="tagchip">Launch</span></div><p>OpenAI launched the <span class="term">Grid Protectors Program</span> for future compute campuses. The program will work with utilities so that these campuses help maintain grid reliability. Alongside supporting grid operations, protecting consumers from electricity cost increases is also a goal of the program.</p><a class="more" href="https://openai.com/index/grid-protectors-program" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Blacksmith and OpenAI address different constraints on compute delivery: the former focuses on whether tasks can get computing resources promptly, while the latter focuses on coordinating campus electricity use with the public grid. LangChain&#x27;s CI wait times are not a measure of faster model inference, and the Grid Protectors Program is not evidence of power-supply benefits already delivered. Businesses evaluating compute need to measure task wait times, computation, and power availability separately.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>Model Selection: Customization Needs and Per-Task Costs</h2><div class="sec-rule"></div><p class="sec-lead">Nebius&#x27;s customer mix and the Particle-1 test both highlight model-selection questions that rankings of unmodified models do not address.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Nebius Says 95% of Customers Run Modified Models</span><span class="tagchip">Opinion</span></div><p>Nebius CTO Danila Shtan said <span class="term">95%</span> of customers run modified models rather than unmodified ones. He believes inference for open models remains far from fully optimized. He also noted that <span class="term">prefill-decode disaggregation</span> is still discussed more than it is used in practice.</p><a class="more" href="https://unsupervised-learning.simplecast.com/episodes/ep-96-nebius-cto-on-racing-the-hyperscalers-before-aws-wakes-up-AZ_eCjjr" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Particle-1&#x27;s Cost per Answer Is 1/23 That of Opus</span><span class="tagchip">Evaluation</span></div><p>Particle-1 answered 91.4% of 500 LongMemEval memory questions correctly, 3.4 percentage points below Opus 5.5; all models used the same retrieval results and prompts. At list prices, its cost per correct answer was $0.0043, roughly <span class="term">1/23</span> that of Opus 5.5. This was only an exploratory test with one attempt per question and a single AI judge, not a measure of retrieval itself or agent capabilities.</p><a class="more" href="https://github.com/garrytan/gbrain-evals/blob/b392700f2f647c201a8bedca71d43fd6a7fbb31c/docs/findings/2026-11-01-particle-1-longmemeval-w10b.md" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Nebius&#x27;s statement that 95% of its customers use modified models means comparisons of unmodified models cannot directly substitute for those customers&#x27; deployment evaluations. The Particle-1 and Opus 5.5 test, meanwhile, held retrieval results and prompts constant to isolate cost differences in a specific question-answering step. For developers, the roughly 1-to-23 cost ratio is a clue for model selection in memory question answering, not a result that can be directly extrapolated into a cost advantage for customized models or complete agent systems.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💬</span>Software Trust: Do Signals of Maturity Still Hold Up?</h2><div class="sec-rule"></div><p class="sec-lead">Jepsen raises questions about correctness, documentation accuracy, and how maintainers demonstrate quality.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Jepsen Warns That LLMs Are Eroding Trust in Software</span><span class="tagchip">Opinion</span></div><p>In his analysis of ParticleDB 1.1.4, Jepsen&#x27;s Kyle Kingsbury argues that LLMs are eroding trust in software, documentation, and development organizations. He notes that signals once used to judge system maturity are now easier to fake, potentially making engineers broadly skeptical of new projects. His question for maintainers is: How do they ensure software correctness and documentation accuracy, and demonstrate those qualities to users?</p><a class="more" href="https://jepsen.io/analyses/particledb-1.1.4#llm-tradeoffs" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>Personal Applications: Rebuilding Video Recommendations from Community Discussions</h2><div class="sec-rule"></div><p class="sec-lead">In about two hours, Karpathy turned historical Hacker News discussions into HackerTube, a gateway to video recommendations.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">HackerTube Picks Out 6,454 Recommended Videos</span><span class="tagchip">Launch</span></div><p>Karpathy used Claude Opus 5.5 to build <span class="term">HackerTube</span> in about two hours, identifying 6,454 repeatedly recommended videos from <span class="term">43 million comments</span> spanning two decades of Hacker News. Dissatisfied with YouTube&#x27;s recommendations, he turned to the community&#x27;s historical discussions to find videos. Karpathy believes this delivered a noticeably better viewing experience.</p><a class="more" href="https://x.com/karpathy/status/2116957135661945283" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Shared Skills Repository</div><div class="d">A personal Claude Code setup organized into task capabilities a team can reuse. Figma&#x27;s PM OS contains 31 skills.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">AI Adoption Definition</div><div class="d">Whether a survey covers any business function changes what “AI adoption” means. Percentages based on different definitions cannot be directly compared.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Cost per Correct Answer</div><div class="d">A measure combining the cost of answering questions with accuracy, though conclusions remain limited by the specific question set, retrieval conditions, and evaluation method.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether Figma discloses usage frequencies for more PM OS skills, and how the shared repository is maintained and updated.</li><li>Whether the cost gap between Particle-1 and Opus 5.5 holds with repeated attempts or under different evaluation conditions.</li><li>How OpenAI&#x27;s Grid Protectors Program will specifically support grid reliability and measure consumer electricity costs.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 1</b><ul><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=S-2kdhU74lQ" target="_blank" rel="noopener">Fixing AI Coding&#x27;s Bottleneck</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 2, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

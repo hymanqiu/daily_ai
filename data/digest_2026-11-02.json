@@ -1,0 +1,509 @@
+{
+  "date": "2026-11-02",
+  "edition": "",
+  "headline": "Figma用31项Claude Code技能覆盖全部产品经理",
+  "subhead": "企业AI落地需要区分“是否采用”与“如何融入日常”，模型和算力的成本优化也各有边界。",
+  "tldr": "Figma将个人Claude Code配置扩展为共享仓库PM OS，供60多名产品经理使用，包含<span class='hl'>31项技能</span>。美国人口普查局数据显示，大企业AI采用率从2月约30%升至10月约40%，但<span class='hl-d'>不能与2025年9月约12%的旧口径数据直接比较</span>。Blacksmith获6600万美元融资、估值达10亿美元，客户LangChain等待CI算力的时间从15—20分钟缩短至10—15秒。Particle-1在500道记忆题上答对91.4%，每个正确答案的标价成本约为Opus 5.5的1/23，但这一结果仅来自单次作答、单一AI裁判的探索性测试。",
+  "sources_note": "YouTube · Blog · X",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "企业采用：从使用人数到日常工作",
+      "lead": "Figma提供了工作流层面的样本，人口普查局提供了采用率层面的尺度。",
+      "items": [
+        {
+          "title": "Figma用31项技能支撑产品经理日常工作",
+          "summary": "Figma 增长产品经理 Ezra Mechaber 与同事将个人 Claude Code 配置扩展为共享仓库 <span class='term'>PM OS</span>，包含31项技能，供公司60多名产品经理使用。他加入时，工程团队之外几乎没人用 AI 完成实际工作，如今公司每位产品经理都在用这个仓库。其中一项整理 Slack 的技能，他每天会运行六次。",
+          "source": "Blog",
+          "url": "https://www.lennysnewsletter.com/p/how-figmas-pms-actually-use-ai-every",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://www.youtube.com/watch?v=ztt8irafLMQ",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Figma Supports Product Managers' Daily Work with 31 Skills",
+          "summary_en": "Figma growth product manager Ezra Mechaber and his colleagues expanded a personal Claude Code setup into <span class='term'>PM OS</span>, a shared repository containing 31 skills for the company's more than 60 product managers. When he joined, almost no one outside engineering used AI to get actual work done; now every product manager at the company uses the repository. He runs one skill for organizing Slack six times a day.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "美国人口普查局：大企业AI采用率约四成",
+          "summary": "美国人口普查局2026年10月22日公布的数据表明，250人及以上企业的AI采用率从2月约30%升至10月约<span class='term'>40%</span>。问卷在2025年11月将AI用途从“生产商品或服务”扩大到<span class='term'>任何业务职能</span>。因此，新旧口径不能直接比较，不能把2025年9月约12%的采用率与当前数字视为同口径增长。",
+          "source": "Blog",
+          "url": "https://simonwillison.net/2026/Nov/2/census-bureau-super-intelligence/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://www.census.gov/hfp/btos/data_downloads",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.census.gov/hfp/btos/downloads/AI%20Question%20Wording%20Updates.pdf",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.census.gov/hfp/btos/about",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "U.S. Census Bureau: About 40% of Large Businesses Use AI",
+          "summary_en": "Data released by the U.S. Census Bureau on October 22, 2026, show that AI adoption among businesses with 250 or more employees rose from about 30% in February to about <span class='term'>40%</span> in October. In November 2025, the survey broadened its definition of AI use from “producing goods or services” to <span class='term'>any business function</span>. The old and new measures therefore cannot be directly compared: the roughly 12% adoption rate in September 2025 and the current figure do not represent growth measured on the same basis.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：人口普查局的约40%回答的是企业是否采用AI，Figma的31项技能则让观察单位进一步落到可复用的具体任务，两者不能当作同一种落地指标。问卷扩大到任何业务职能后，采用率更不能被直接读作生产环节的改造程度；对企业而言，共享技能的覆盖范围与调用频率，比一个“已采用”标签更能检验AI是否进入日常。",
+      "title_en": "Enterprise Adoption: From User Counts to Daily Work",
+      "lead_en": "Figma offers a workflow-level example, while the Census Bureau provides a broader measure of adoption.",
+      "analysis_en": "🔍 Analysis: The Census Bureau's roughly 40% figure measures whether businesses use AI; Figma's 31 skills bring the focus down to specific, reusable tasks. These are not interchangeable measures of deployment. With the survey expanded to cover any business function, adoption rates are even less suitable as a direct measure of changes to production processes. For businesses, the range of shared skills in use and how often they are invoked offer a better test of whether AI has entered daily work than an “adopted” label."
+    },
+    {
+      "emoji": "💰",
+      "title": "算力基础设施：交付速度与电网约束",
+      "lead": "Blacksmith压缩CI等待时间，OpenAI将电网可靠性和消费者用电成本纳入园区计划。",
+      "items": [
+        {
+          "title": "Blacksmith获6600万美元融资",
+          "summary": "Blacksmith完成红杉领投的<span class='term'>6600万美元C轮融资</span>，估值达10亿美元。公司用游戏CPU运行GitHub Actions，为持续集成（CI）提供更快的算力。其客户LangChain等待CI算力的时间，从<span class='term'>15—20分钟缩短至10—15秒</span>。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=S-2kdhU74lQ",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://blacksmith.sh",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Blacksmith Raises $66 Million",
+          "summary_en": "Blacksmith raised a <span class='term'>$66 million Series C</span> led by Sequoia at a $1 billion valuation. The company runs GitHub Actions on gaming CPUs to provide faster compute for continuous integration (CI). Its customer LangChain cut its wait for CI compute from <span class='term'>15–20 minutes to 10–15 seconds</span>.",
+          "tag_en": "Funding"
+        },
+        {
+          "title": "OpenAI推出算力园区电网保护计划",
+          "summary": "OpenAI推出 <span class='term'>Grid Protectors Program</span>，面向未来的算力园区。该计划将与公用事业公司合作，让这些园区帮助维持电网可靠性。除了支持电网运行，保护消费者用电成本也是这项计划的目标。",
+          "source": "Blog",
+          "url": "https://openai.com/index/grid-protectors-program",
+          "tag": "发布",
+          "title_en": "OpenAI Launches Grid Protection Program for Compute Campuses",
+          "summary_en": "OpenAI launched the <span class='term'>Grid Protectors Program</span> for future compute campuses. The program will work with utilities so that these campuses help maintain grid reliability. Alongside supporting grid operations, protecting consumers from electricity cost increases is also a goal of the program.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Blacksmith与OpenAI处理的是算力交付的不同约束：前者面对任务能否及时获得计算资源，后者面对园区用电与公共电网如何协调。LangChain的CI等待时间不能被当作模型推理提速指标，Grid Protectors Program也不是已兑现的供电效果；企业评估算力时，需要把任务等待、计算执行与电力保障分开衡量。",
+      "title_en": "Compute Infrastructure: Delivery Speed and Grid Constraints",
+      "lead_en": "Blacksmith cuts CI wait times, while OpenAI brings grid reliability and consumer electricity costs into its campus plans.",
+      "analysis_en": "🔍 Analysis: Blacksmith and OpenAI address different constraints on compute delivery: the former focuses on whether tasks can get computing resources promptly, while the latter focuses on coordinating campus electricity use with the public grid. LangChain's CI wait times are not a measure of faster model inference, and the Grid Protectors Program is not evidence of power-supply benefits already delivered. Businesses evaluating compute need to measure task wait times, computation, and power availability separately."
+    },
+    {
+      "emoji": "🚀",
+      "title": "模型选型：定制需求与单任务成本",
+      "lead": "Nebius的客户结构与Particle-1的测试，共同提示原版模型榜单之外的选型问题。",
+      "items": [
+        {
+          "title": "Nebius称95%客户运行修改版模型",
+          "summary": "Nebius 首席技术官 Danila Shtan 表示，<span class='term'>95%</span> 的客户运行修改版模型，而非原版模型。他认为，开放模型的推理仍远未得到充分优化。他还指出，<span class='term'>预填充与解码分离</span>目前更多停留在讨论层面，实际应用较少。",
+          "source": "Blog",
+          "url": "https://unsupervised-learning.simplecast.com/episodes/ep-96-nebius-cto-on-racing-the-hyperscalers-before-aws-wakes-up-AZ_eCjjr",
+          "tag": "观点",
+          "title_en": "Nebius Says 95% of Customers Run Modified Models",
+          "summary_en": "Nebius CTO Danila Shtan said <span class='term'>95%</span> of customers run modified models rather than unmodified ones. He believes inference for open models remains far from fully optimized. He also noted that <span class='term'>prefill-decode disaggregation</span> is still discussed more than it is used in practice.",
+          "tag_en": "Opinion"
+        },
+        {
+          "title": "Particle-1答题成本为Opus的1/23",
+          "summary": "Particle-1在500道LongMemEval记忆题上答对91.4%，比Opus 5.5低3.4个百分点；各模型使用相同检索结果和提示词。按标价计算，每个正确答案成本为0.0043美元，约为Opus 5.5的<span class='term'>1/23</span>。这只是单次作答、单一AI裁判的探索性测试，不代表检索本身或智能体能力。",
+          "source": "Blog",
+          "url": "https://github.com/garrytan/gbrain-evals/blob/b392700f2f647c201a8bedca71d43fd6a7fbb31c/docs/findings/2026-11-01-particle-1-longmemeval-w10b.md",
+          "tag": "评测",
+          "extra_urls": [
+            {
+              "url": "https://x.com/garrytan/status/2117137390016073977",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/1CmqlXOx8D",
+              "source": "Blog"
+            },
+            {
+              "url": "https://t.co/7s33EuSO0L",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Particle-1's Cost per Answer Is 1/23 That of Opus",
+          "summary_en": "Particle-1 answered 91.4% of 500 LongMemEval memory questions correctly, 3.4 percentage points below Opus 5.5; all models used the same retrieval results and prompts. At list prices, its cost per correct answer was $0.0043, roughly <span class='term'>1/23</span> that of Opus 5.5. This was only an exploratory test with one attempt per question and a single AI judge, not a measure of retrieval itself or agent capabilities.",
+          "tag_en": "Evaluation"
+        }
+      ],
+      "analysis": "🔍 深度解读：Nebius所称95%的客户使用修改版模型，意味着原版模型的比较不能直接代替其客户的部署评估；Particle-1与Opus 5.5的测试则通过固定检索结果和提示词，隔离出了特定答题环节的成本差异。对开发者而言，约1/23的成本比是记忆答题场景的选型线索，不能直接外推成定制模型或完整智能体系统的成本优势。",
+      "title_en": "Model Selection: Customization Needs and Per-Task Costs",
+      "lead_en": "Nebius's customer mix and the Particle-1 test both highlight model-selection questions that rankings of unmodified models do not address.",
+      "analysis_en": "🔍 Analysis: Nebius's statement that 95% of its customers use modified models means comparisons of unmodified models cannot directly substitute for those customers' deployment evaluations. The Particle-1 and Opus 5.5 test, meanwhile, held retrieval results and prompts constant to isolate cost differences in a specific question-answering step. For developers, the roughly 1-to-23 cost ratio is a clue for model selection in memory question answering, not a result that can be directly extrapolated into a cost advantage for customized models or complete agent systems."
+    },
+    {
+      "emoji": "💬",
+      "title": "软件可信度：成熟信号还能否作数",
+      "lead": "Jepsen将问题指向正确性、文档准确性，以及维护者如何证明质量。",
+      "items": [
+        {
+          "title": "Jepsen警示大模型侵蚀软件可信度",
+          "summary": "Jepsen 的 Kyle Kingsbury 在 ParticleDB 1.1.4 分析中认为，大模型正在侵蚀人们对软件、文档及开发组织的信任。他指出，过去用于判断系统成熟度的信号，如今更容易被伪造，工程师可能因此对新项目普遍抱有疑虑。他向维护者提出的问题是：如何确保软件正确、文档准确，并向用户证明这些质量？",
+          "source": "Blog",
+          "url": "https://jepsen.io/analyses/particledb-1.1.4#llm-tradeoffs",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://simonwillison.net/2026/Nov/1/kyle-kingsbury/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Jepsen Warns That LLMs Are Eroding Trust in Software",
+          "summary_en": "In his analysis of ParticleDB 1.1.4, Jepsen's Kyle Kingsbury argues that LLMs are eroding trust in software, documentation, and development organizations. He notes that signals once used to judge system maturity are now easier to fake, potentially making engineers broadly skeptical of new projects. His question for maintainers is: How do they ensure software correctness and documentation accuracy, and demonstrate those qualities to users?",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Software Trust: Do Signals of Maturity Still Hold Up?",
+      "lead_en": "Jepsen raises questions about correctness, documentation accuracy, and how maintainers demonstrate quality."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "个人应用：从社区讨论重建视频推荐",
+      "lead": "Karpathy用约两小时，将Hacker News历史讨论变成HackerTube的视频入口。",
+      "items": [
+        {
+          "title": "HackerTube筛出6454段推荐视频",
+          "summary": "Karpathy 用 Claude Opus 5.5 花约两小时做出 <span class='term'>HackerTube</span>，从 Hacker News 二十年的 <span class='term'>4300 万条评论</span>中筛出 6454 段被反复推荐的视频。他因不满 YouTube 的推荐而动手，转向社区历史讨论寻找视频。Karpathy 认为，这带来了明显更好的观看体验。",
+          "source": "X",
+          "url": "https://x.com/karpathy/status/2116957135661945283",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://t.co/JIhXN7OSh1",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "HackerTube Picks Out 6,454 Recommended Videos",
+          "summary_en": "Karpathy used Claude Opus 5.5 to build <span class='term'>HackerTube</span> in about two hours, identifying 6,454 repeatedly recommended videos from <span class='term'>43 million comments</span> spanning two decades of Hacker News. Dissatisfied with YouTube's recommendations, he turned to the community's historical discussions to find videos. Karpathy believes this delivered a noticeably better viewing experience.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Personal Applications: Rebuilding Video Recommendations from Community Discussions",
+      "lead_en": "In about two hours, Karpathy turned historical Hacker News discussions into HackerTube, a gateway to video recommendations."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "共享技能仓库",
+      "desc": "把个人Claude Code配置整理成团队可复用的任务能力，Figma的PM OS包含31项技能。",
+      "term_en": "Shared Skills Repository",
+      "desc_en": "A personal Claude Code setup organized into task capabilities a team can reuse. Figma's PM OS contains 31 skills."
+    },
+    {
+      "term": "AI采用率口径",
+      "desc": "统计是否涵盖任何业务职能，会改变“采用AI”的含义，不同口径的百分比不能直接比较。",
+      "term_en": "AI Adoption Definition",
+      "desc_en": "Whether a survey covers any business function changes what “AI adoption” means. Percentages based on different definitions cannot be directly compared."
+    },
+    {
+      "term": "每个正确答案成本",
+      "desc": "把答题费用与正确率合在一起衡量，但结论仍受具体题集、检索条件和评判方式限制。",
+      "term_en": "Cost per Correct Answer",
+      "desc_en": "A measure combining the cost of answering questions with accuracy, though conclusions remain limited by the specific question set, retrieval conditions, and evaluation method."
+    }
+  ],
+  "watchlist": [
+    "Figma的PM OS后续是否披露更多技能的调用频率，以及共享仓库如何维护和更新。",
+    "Particle-1与Opus 5.5的成本差距，在重复作答或不同评判条件下是否保持。",
+    "OpenAI的Grid Protectors Program后续如何具体支持电网可靠性，并衡量消费者用电成本。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 8,
+    "items": 8,
+    "with_primary_text": 5,
+    "primary_links": 8,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Blacksmith获6600万美元融资",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Figma用31项技能支撑产品经理日常工作",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Nebius称95%客户运行修改版模型",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "美国人口普查局：大企业AI采用率约四成",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "OpenAI推出算力园区电网保护计划",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Particle-1答题成本为Opus的1/23",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "HackerTube筛出6454段推荐视频",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Jepsen警示大模型侵蚀软件可信度",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 8,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 2,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Y Combinator",
+      "title": "Fixing AI Coding's Bottleneck",
+      "url": "https://www.youtube.com/watch?v=S-2kdhU74lQ",
+      "published": "2026-11-01T20:20:59+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Figma Brings 31 Claude Code Skills to Every Product Manager",
+  "subhead_en": "Enterprise AI deployment requires distinguishing adoption from integration into daily work, while model and compute cost optimization each have their limits.",
+  "tldr_en": "Figma expanded a personal Claude Code setup into PM OS, a shared repository with <span class='hl'>31 skills</span> used by more than 60 product managers. U.S. Census Bureau data show AI adoption among large businesses rising from about 30% in February to about 40% in October, but <span class='hl-d'>the figures cannot be directly compared with the roughly 12% reported in September 2025 under the old definition</span>. Blacksmith raised $66 million at a $1 billion valuation, and its customer LangChain cut its wait for CI compute from 15–20 minutes to 10–15 seconds. Particle-1 answered 91.4% of 500 memory questions correctly, at a list-price cost per correct answer of roughly 1/23 that of Opus 5.5, but this result comes only from an exploratory test with one attempt per question and a single AI judge.",
+  "sources_note_en": "YouTube · Blog · X",
+  "watchlist_en": [
+    "Whether Figma discloses usage frequencies for more PM OS skills, and how the shared repository is maintained and updated.",
+    "Whether the cost gap between Particle-1 and Opus 5.5 holds with repeated attempts or under different evaluation conditions.",
+    "How OpenAI's Grid Protectors Program will specifically support grid reliability and measure consumer electricity costs."
+  ],
+  "my_take": {
+    "zh": "我认为，Figma把个人配置变成团队共享技能，比“多少企业已采用AI”更能说明落地到了哪一步。我更关心的不是31项技能这个数量，而是这些技能是否被反复调用，真正进入日常工作。",
+    "en": "To me, Figma turning a personal AI setup into shared team skills says more about adoption in practice than how many companies report using AI. I care less about the count of 31 skills than whether people keep using them in their everyday work.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Andrej Karpathy",
+        "entries": 3,
+        "chars": 459,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 341,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1268,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 2,
+        "chars": 448,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 391,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 946,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 412,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 152,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 2,
+        "chars": 219,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 253,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 2,
+        "chars": 13500,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 8035,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 8217,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 8185,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 2301,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 1751,
+        "selected": 1
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 10,
+        "entries": 23,
+        "selected": 2
+      },
+      "简报": {
+        "sources": 7,
+        "entries": 30,
+        "selected": 5
+      },
+      "YouTube": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-02/wechat_2026-11-02.html",
+    "cover_wide": "wechat/2026-11-02/cover_wide.png",
+    "cover_square": "wechat/2026-11-02/cover_square.png"
+  }
+}
