@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Astra directly edited a small fraction of Qwen3.5-0.8B&#x27;s weights, raising its MATH-500 score from 7.9% to 48.1% under identical sampling settings. SemiAnalysis released GDPx, covering 206 tasks across">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-03.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-03.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-03.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Astra directly rewrites 0.016% of Qwen&#x27;s weights, lifting its MATH-500 score from 7.9% to 48.1%">
+<meta property="og:description" content="Astra directly edited a small fraction of Qwen3.5-0.8B&#x27;s weights, raising its MATH-500 score from 7.9% to 48.1% under identical sampling settings. SemiAnalysis released GDPx, cover">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-03.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-03/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 3, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-03.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Astra directly rewrites 0.016% of Qwen&#x27;s weights, lifting its MATH-500 score from 7.9% to 48.1%<span class="sub">Model debugging gains a new path without gradient descent, while GDPx brings agent evaluation back to real-world economic tasks</span></h1>
+    <div class="mast-meta">
+      <span><b>November 3, 2026</b> Tuesday</span>
+      <span>Sources · Blog · X · YouTube</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Astra directly edited a small fraction of Qwen3.5-0.8B&#x27;s weights, raising its MATH-500 score from 7.9% to <span class="hl">48.1%</span> under identical sampling settings. SemiAnalysis released GDPx, covering 206 tasks across 11 economic sectors. Even the top scorer, Opus 5.5, reached only 12%, while Gemini 4 Carbon scored 10.9% at roughly a quarter of the cost. Oracle plans to raise $20 billion through common stock and senior notes, with proceeds available for more than AI infrastructure expansion, yet <span class="hl-d">its shares still fell 8.8% that day</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>Direct weight editing opens a new path for model debugging</h2><div class="sec-rule"></div><p class="sec-lead">Astra turned the reasoning-loop problem flagged in the model card into a target for weight-level repair.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Astra directly rewrites Qwen model weights</span><span class="tagchip">Research</span></div><p>Researchers demonstrated “weight-space programming”: without gradient descent, Astra directly edited <span class="term">0.016%</span> of Qwen3.5-0.8B&#x27;s weights. Under identical sampling settings, its MATH-500 score rose <span class="term">from 7.9% to 48.1%</span>, while its score on the IFEval instruction-following benchmark tripled. The changes targeted the reasoning-loop problem already flagged in the model card, demonstrating a way to debug models by directly correcting their weights.</p><a class="more" href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">📊</span>Agent evaluations turn to business tasks and task-specific regressions</h2><div class="sec-rule"></div><p class="sec-lead">GDPx measures tasks across industries, while Legora tests legal agents through simulated client work.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GDPx agent benchmark launches, with a top score of just 12%</span><span class="tagchip">Research</span></div><p>SemiAnalysis released the <span class="term">GDPx</span> benchmark, covering 206 agent tasks across 11 economic sectors, including chip design, software engineering, finance, and biology. Even the best-performing model, Opus 5.5, scored just <span class="term">12%</span>. Gemini 4 Carbon followed closely at 10.9%, at roughly <span class="term">a quarter of the cost</span>, illustrating different score-versus-cost trade-offs.</p><a class="more" href="https://x.com/kimmonismus/status/2117180792153468945" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Legora evaluates legal agents with simulated due diligence</span><span class="tagchip">Engineering</span></div><p>Legora&#x27;s CTO described how a team of <span class="term">three engineers and three lawyers</span> built an evaluation environment that simulates client work—for example, asking agents to conduct due diligence in a data room containing <span class="term">10,000 documents</span> and produce a report identifying key risks. Unlike teams that improve agents by examining execution traces, Legora cannot use that approach because of client confidentiality. The team maps evaluation results into heatmaps by legal practice area and task, because a new model may improve on some tasks while regressing on others.</p><a class="more" href="https://www.youtube.com/watch?v=bJBEFzlKPoQ" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The score-versus-cost trade-offs between Opus 5.5 and Gemini 4 Carbon on GDPx still need to be tested against heatmaps broken down by practice area in legal tasks like Legora&#x27;s: a higher overall score does not mean better performance in every area. Client confidentiality also prevents Legora from relying on real execution traces to improve its agents. This means enterprise model selection requires repeatable, simulated work environments, rather than model upgrades based solely on general-purpose leaderboards.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Coding agents begin reshaping team collaboration and Git infrastructure</h2><div class="sec-rule"></div><p class="sec-lead">DeepSeek constrains when agents act, while OpenAI builds a backend for the development scale driven by Codex.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek releases a prototype coding agent for teams</span><span class="tagchip">Open Source</span></div><p>DeepSeek released <span class="term">dsh-superagent</span>, a research prototype that works on a single GitHub repository, handles tasks in separate sessions and directories, and returns results such as PRs. It acts only when triggered by an authorized request or team rules, and speaks only when someone needs to take action or can use the result, reducing demands on team attention. The prototype is neither a formal product nor production-ready; the public version differs from the internal implementation, and some design elements have not yet been implemented.</p><a class="more" href="https://github.com/deepseek-ai/dsh-superagent-prototype" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI details its Git-compatible Pando backend</span><span class="tagchip">Engineering</span></div><p>OpenAI published “Scaling Git at OpenAI,” introducing the <span class="term">Pando</span> backend it has built. Pando is Git-compatible and designed to support the scale of development driven by <span class="term">Codex</span>. OpenAI&#x27;s Thibault Sottiaux said the team could finally discuss the work publicly.</p><a class="more" href="https://openai.com/index/scaling-git-at-openai" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: dsh-superagent and Pando address two kinds of capacity constraints that arise when coding agents join teams. The former manages authorization, communication, and task isolation to avoid draining human attention; the latter supports the scale of Git-based development driven by Codex. For enterprises, adopting coding agents is not just about producing more code: it also means testing whether collaboration rules and repository infrastructure can handle the load. DeepSeek&#x27;s prototype is not yet production-ready and cannot be treated as a deployable solution.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>AI compute expansion faces tests of both financing and unit economics</h2><div class="sec-rule"></div><p class="sec-lead">Oracle seeks expansion funding, while NVIDIA&#x27;s AgentX submission emphasizes inference throughput and total cost of ownership.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Oracle plans $20 billion financing for AI infrastructure expansion</span><span class="tagchip">Financing</span></div><p>On November 2, Oracle filed plans to issue $10 billion each in common stock and senior notes to fund AI infrastructure expansion. The financing had been previewed at the previous week&#x27;s investor day, but the company&#x27;s shares still fell <span class="term">8.8%</span> that day. Oracle said $20 billion is the ceiling for additional capital-market financing during its fiscal 2027–2030 investment cycle. Proceeds may also be used to repay debt and fund future investments, rather than solely for expansion.</p><a class="more" href="https://www.cnbc.com/2026/11/02/oracle-files-to-sell-20-billion-in-new-stock-bonds-to-finance-ai-buildout.html" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">NVIDIA&#x27;s AgentX submission details faster large-model inference</span><span class="tagchip">Research</span></div><p>NVIDIA&#x27;s AgentX submission showcased inference software written by a swarm of agents. On a 700B+ model, the software can deliver more than <span class="term">1,000 tokens per second</span> per user. The submission also claimed that, at 325 tokens per second per user, Rubin NVL72 achieves a performance-to-total-cost-of-ownership ratio <span class="term">20.9 times</span> that of GB300 NVL72.</p><a class="more" href="https://x.com/semianalysis_/status/2116950855718998288" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Oracle&#x27;s $20 billion financing figure measures capital input, while AgentX&#x27;s claimed 20.9-fold performance-to-total-cost-of-ownership ratio measures hardware efficiency under specific throughput conditions. Neither translates directly into an equivalent increase in business returns. For buyers, cost comparisons at more than 1,000 tokens per second per user and at 325 tokens per second per user also use different test conditions. Assessing infrastructure economics requires considering throughput conditions alongside costs.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧬</span>Training methods and open domain-specific data</h2><div class="sec-rule"></div><p class="sec-lead">JEPA research examines alignment signals, while FineDNA releases the data and recipes used to train a DNA model.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">JEPA study reports alignment using 1/42 as many samples</span><span class="tagchip">Research</span></div><p>Research by Balestriero and LeCun reports that, under specific conditions, independently trained image and text JEPAs converge to similar representations even without paired data. Their image-text alignment used <span class="term">21.6 million samples</span>, compared with 900 million for next-token prediction—roughly 1/42 as many. The study attributes the result to the training signal of “two views of the same thing,” rather than scale.</p><a class="more" href="https://x.com/askalphaxiv/status/2116779287390896418" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">FineDNA releases 514.3 billion tokens of training data</span><span class="tagchip">Research</span></div><p>Hugging Face released <span class="term">FineDNA</span>, a mid-training dataset totaling 514.3 billion tokens across genomes, transcripts, biological text, and general text. It was used to train Qwen3-14B into Carbon-X, a model that can read DNA; the actual mid-training run consumed <span class="term">302 billion tokens</span>. The dataset covers all three training stages and includes the recipes for each, along with sampling weights for each data source in mid-training.</p><a class="more" href="https://huggingface.co/datasets/HuggingFaceBio/FineDNA" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Weight-space programming</div><div class="d">Directly editing model weights to correct specific behaviors, without gradient descent.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Business-task evaluation</div><div class="d">Having agents complete tasks resembling real work and examining performance by business area, rather than relying on a single overall score.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Total cost of ownership</div><div class="d">Considering both performance and cost when comparing inference infrastructure, while retaining test conditions such as per-user throughput.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether Astra&#x27;s fix for reasoning loops also changes performance on tasks beyond MATH-500 and IFEval.</li><li>Whether GDPx&#x27;s cross-domain scores and Legora-style task heatmaps produce consistent rankings of model strengths and weaknesses.</li><li>How Oracle ultimately allocates the funds among AI infrastructure expansion, debt repayment, and future investments.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 5</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=Amm9ySSET4c" target="_blank" rel="noopener">Coinbase on OpenAI Private Intelligence</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=0Kw6_DTZPrY" target="_blank" rel="noopener">‘We may release models we can’t control’: Amodei, Altman … and Gemini Carbon</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=Ezi-nwe6LlY" target="_blank" rel="noopener">Andrew Huberman on Focus, Energy, and Performing at Your Best</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=lXkjXSul6yg" target="_blank" rel="noopener">What iPhone Packaging Reveals About the Robotics Opportunity</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=NVzgt2AEvDg" target="_blank" rel="noopener">The $1B Company Fixing AI’s Software Bottleneck</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 3, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

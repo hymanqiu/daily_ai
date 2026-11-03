@@ -1,0 +1,695 @@
+{
+  "date": "2026-11-03",
+  "edition": "",
+  "headline": "Astra直接改写Qwen的0.016%权重，MATH-500得分从7.9%升至48.1%",
+  "subhead": "模型调试出现不经梯度下降的新路径，GDPx则把智能体评测拉回真实经济任务",
+  "tldr": "Astra直接编辑Qwen3.5-0.8B的少量权重，在相同采样设置下将MATH-500得分从7.9%提高到<span class='hl'>48.1%</span>。SemiAnalysis发布覆盖11个经济领域、206项任务的GDPx，最高分Opus 5.5也只有12%，Gemini 4 Carbon以约四分之一成本取得10.9%。Oracle拟通过普通股和优先票据融资200亿美元，资金用途不只限于AI设施扩建，<span class='hl-d'>股价当天仍下跌8.8%</span>。",
+  "sources_note": "Blog · X · YouTube",
+  "themes": [
+    {
+      "emoji": "🔬",
+      "title": "直接改权重，模型调试出现新路径",
+      "lead": "Astra把模型卡警示的推理循环问题变成了权重层面的修复对象。",
+      "items": [
+        {
+          "title": "Astra直接改写Qwen模型权重",
+          "summary": "研究者展示“权重空间编程”：Astra不经梯度下降，直接编辑Qwen3.5-0.8B的<span class='term'>0.016%</span>权重。相同采样设置下，MATH-500得分从<span class='term'>7.9%升至48.1%</span>，指令遵循评测IFEval得分也升至3倍。这次修改针对的是模型卡已警示的推理循环问题，展示了通过直接修正权重来调试模型的路径。",
+          "source": "Blog",
+          "url": "https://rikiyat.github.io/blog/weight-space-programming/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/rikiyatakehi/status/2117313742891327994",
+              "source": "X"
+            },
+            {
+              "url": "https://honnibal.dev/blog/astra-read-write-misleading",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.seangoedecke.com/llms-are-not-superhuman-at-reading-and-writing-neural-network-weights/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Astra directly rewrites Qwen model weights",
+          "summary_en": "Researchers demonstrated “weight-space programming”: without gradient descent, Astra directly edited <span class='term'>0.016%</span> of Qwen3.5-0.8B's weights. Under identical sampling settings, its MATH-500 score rose <span class='term'>from 7.9% to 48.1%</span>, while its score on the IFEval instruction-following benchmark tripled. The changes targeted the reasoning-loop problem already flagged in the model card, demonstrating a way to debug models by directly correcting their weights.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Direct weight editing opens a new path for model debugging",
+      "lead_en": "Astra turned the reasoning-loop problem flagged in the model card into a target for weight-level repair."
+    },
+    {
+      "emoji": "📊",
+      "title": "智能体评测转向业务任务与局部退步",
+      "lead": "GDPx衡量跨行业任务，Legora用模拟客户工作检查法律智能体。",
+      "items": [
+        {
+          "title": "GDPx智能体基准发布，最高仅得12%",
+          "summary": "SemiAnalysis 发布 <span class='term'>GDPx</span> 基准，覆盖芯片设计、软件工程、金融、生物学等11个经济领域的206项智能体任务。表现最好的 Opus 5.5 得分也只有 <span class='term'>12%</span>。Gemini 4 Carbon 以10.9%紧随其后，成本约为前者的<span class='term'>四分之一</span>，呈现出不同的得分与成本取舍。",
+          "source": "X",
+          "url": "https://x.com/kimmonismus/status/2117180792153468945",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/SemiAnalysis_/status/2117075900575477855",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/eliebakouch/status/2117122127614611518",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/eliebakouch/status/2117115054629769295",
+              "source": "X"
+            }
+          ],
+          "title_en": "GDPx agent benchmark launches, with a top score of just 12%",
+          "summary_en": "SemiAnalysis released the <span class='term'>GDPx</span> benchmark, covering 206 agent tasks across 11 economic sectors, including chip design, software engineering, finance, and biology. Even the best-performing model, Opus 5.5, scored just <span class='term'>12%</span>. Gemini 4 Carbon followed closely at 10.9%, at roughly <span class='term'>a quarter of the cost</span>, illustrating different score-versus-cost trade-offs.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Legora用模拟尽调评测法律智能体",
+          "summary": "Legora CTO介绍，团队由<span class='term'>3名工程师和3名律师</span>搭建模拟客户工作的评测环境，例如让智能体在含<span class='term'>1万份文件</span>的数据室里做尽调，生成识别关键风险的报告。不同于靠读取运行轨迹改进智能体，Legora因客户资料保密而无法采用这种方式。团队按法律业务领域和任务绘制评测热力图，因为新模型可能在某些任务上进步、另一些任务上退步。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=bJBEFzlKPoQ",
+          "tag": "工程",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/building-ai-for-lawyers-jacob-lauritzen-cto-of-legora/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://latent.space/p/building_legal_agents_when_you_can_t_see_the_data_-_jacob_lauritzen_cto_of_legora/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=bJBEFzlKPoQ&t=1572s",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Legora evaluates legal agents with simulated due diligence",
+          "summary_en": "Legora's CTO described how a team of <span class='term'>three engineers and three lawyers</span> built an evaluation environment that simulates client work—for example, asking agents to conduct due diligence in a data room containing <span class='term'>10,000 documents</span> and produce a report identifying key risks. Unlike teams that improve agents by examining execution traces, Legora cannot use that approach because of client confidentiality. The team maps evaluation results into heatmaps by legal practice area and task, because a new model may improve on some tasks while regressing on others.",
+          "tag_en": "Engineering"
+        }
+      ],
+      "analysis": "🔍 深度解读：GDPx上Opus 5.5与Gemini 4 Carbon的得分、成本取舍，到了Legora的法律任务中，还需要经过按业务领域拆分的热力图检验：总分领先不等于每项业务都更好。客户资料保密又使Legora无法依赖真实运行轨迹来改进智能体，这意味着企业选型需要可重复的模拟工作环境，而不能只凭通用榜单决定模型升级。",
+      "title_en": "Agent evaluations turn to business tasks and task-specific regressions",
+      "lead_en": "GDPx measures tasks across industries, while Legora tests legal agents through simulated client work.",
+      "analysis_en": "🔍 Analysis: The score-versus-cost trade-offs between Opus 5.5 and Gemini 4 Carbon on GDPx still need to be tested against heatmaps broken down by practice area in legal tasks like Legora's: a higher overall score does not mean better performance in every area. Client confidentiality also prevents Legora from relying on real execution traces to improve its agents. This means enterprise model selection requires repeatable, simulated work environments, rather than model upgrades based solely on general-purpose leaderboards."
+    },
+    {
+      "emoji": "🤖",
+      "title": "编码智能体开始改造团队协作与Git底座",
+      "lead": "DeepSeek约束智能体何时行动，OpenAI为Codex带来的开发规模建设后端。",
+      "items": [
+        {
+          "title": "DeepSeek公开团队编码智能体原型",
+          "summary": "DeepSeek公开 <span class='term'>dsh-superagent</span> 研究原型，面向单个 GitHub 仓库，在独立会话和目录中处理任务，并回传 PR 等结果。它只在授权请求或团队规则触发时行动，仅在有人需要操作或能利用结果时发言，以减少团队注意力消耗。该原型并非正式产品，也未达到生产就绪状态；公开版与内部实现不同，部分设计尚未实现。",
+          "source": "Blog",
+          "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
+          "tag": "开源",
+          "extra_urls": [
+            {
+              "url": "https://x.com/DeepSeekHarness/status/2116857257245987236",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/zhihufrontier/status/2117074614434316705",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/tianyi/status/2116859582639403080",
+              "source": "X"
+            }
+          ],
+          "title_en": "DeepSeek releases a prototype coding agent for teams",
+          "summary_en": "DeepSeek released <span class='term'>dsh-superagent</span>, a research prototype that works on a single GitHub repository, handles tasks in separate sessions and directories, and returns results such as PRs. It acts only when triggered by an authorized request or team rules, and speaks only when someone needs to take action or can use the result, reducing demands on team attention. The prototype is neither a formal product nor production-ready; the public version differs from the internal implementation, and some design elements have not yet been implemented.",
+          "tag_en": "Open Source"
+        },
+        {
+          "title": "OpenAI披露兼容Git的Pando后端",
+          "summary": "OpenAI 发布《Scaling Git at OpenAI》，介绍其构建的 <span class='term'>Pando</span> 后端。Pando 兼容 Git，旨在支撑 <span class='term'>Codex</span> 所带来的开发规模。OpenAI 的 Thibault Sottiaux 表示，团队终于能够公开介绍这项工作。",
+          "source": "Blog",
+          "url": "https://openai.com/index/scaling-git-at-openai",
+          "tag": "工程",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/scaling-git-at-openai/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/thsottiaux/status/2117412956950638872",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/4XvW0391ms",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI details its Git-compatible Pando backend",
+          "summary_en": "OpenAI published “Scaling Git at OpenAI,” introducing the <span class='term'>Pando</span> backend it has built. Pando is Git-compatible and designed to support the scale of development driven by <span class='term'>Codex</span>. OpenAI's Thibault Sottiaux said the team could finally discuss the work publicly.",
+          "tag_en": "Engineering"
+        }
+      ],
+      "analysis": "🔍 深度解读：dsh-superagent与Pando处理的是编码智能体进入团队后的两种容量限制：前者控制授权、发言和任务隔离，避免消耗人的注意力；后者承接Codex带来的Git开发规模。对企业而言，接入编码智能体不仅是增加代码产出，还要同时检验协作规则与仓库基础设施的承载能力；DeepSeek原型尚未生产就绪，不能直接视为可部署方案。",
+      "title_en": "Coding agents begin reshaping team collaboration and Git infrastructure",
+      "lead_en": "DeepSeek constrains when agents act, while OpenAI builds a backend for the development scale driven by Codex.",
+      "analysis_en": "🔍 Analysis: dsh-superagent and Pando address two kinds of capacity constraints that arise when coding agents join teams. The former manages authorization, communication, and task isolation to avoid draining human attention; the latter supports the scale of Git-based development driven by Codex. For enterprises, adopting coding agents is not just about producing more code: it also means testing whether collaboration rules and repository infrastructure can handle the load. DeepSeek's prototype is not yet production-ready and cannot be treated as a deployable solution."
+    },
+    {
+      "emoji": "💰",
+      "title": "AI算力扩张面临融资与单位经济性双重检验",
+      "lead": "Oracle筹集扩建资金，英伟达AgentX提交强调推理吞吐与总拥有成本。",
+      "items": [
+        {
+          "title": "Oracle拟融资200亿美元扩建AI设施",
+          "summary": "11月2日，Oracle提交文件，拟发行各100亿美元的普通股和优先票据，为AI基础设施扩建融资。这笔融资已在上周投资者日预告，但公司股价当天仍下跌<span class='term'>8.8%</span>。Oracle称，200亿美元是2027至2030财年投资周期额外资本市场融资的上限。募集资金也可用于偿债及未来投资，并非仅用于扩建。",
+          "source": "Blog",
+          "url": "https://www.cnbc.com/2026/11/02/oracle-files-to-sell-20-billion-in-new-stock-bonds-to-finance-ai-buildout.html",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50342284",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Oracle plans $20 billion financing for AI infrastructure expansion",
+          "summary_en": "On November 2, Oracle filed plans to issue $10 billion each in common stock and senior notes to fund AI infrastructure expansion. The financing had been previewed at the previous week's investor day, but the company's shares still fell <span class='term'>8.8%</span> that day. Oracle said $20 billion is the ceiling for additional capital-market financing during its fiscal 2027–2030 investment cycle. Proceeds may also be used to repay debt and fund future investments, rather than solely for expansion.",
+          "tag_en": "Financing"
+        },
+        {
+          "title": "英伟达AgentX披露大模型推理提速",
+          "summary": "英伟达 AgentX 提交展示了由智能体群编写的推理软件。在 700B+ 模型上，这套软件可实现每用户超过 <span class='term'>1000 token/秒</span>。提交还宣称，在每用户 325 token/秒的条件下，Rubin NVL72 的性能与总拥有成本之比达到 GB300 NVL72 的 <span class='term'>20.9 倍</span>。",
+          "source": "X",
+          "url": "https://x.com/semianalysis_/status/2116950855718998288",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/semianalysis_/status/2116950857400885443",
+              "source": "X"
+            }
+          ],
+          "title_en": "NVIDIA's AgentX submission details faster large-model inference",
+          "summary_en": "NVIDIA's AgentX submission showcased inference software written by a swarm of agents. On a 700B+ model, the software can deliver more than <span class='term'>1,000 tokens per second</span> per user. The submission also claimed that, at 325 tokens per second per user, Rubin NVL72 achieves a performance-to-total-cost-of-ownership ratio <span class='term'>20.9 times</span> that of GB300 NVL72.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Oracle的200亿美元融资额度衡量的是资金投入，AgentX宣称的20.9倍性能与总拥有成本之比衡量的是特定吞吐条件下的设备效率，两者不能直接换算成同等幅度的业务回报。对采购方而言，每用户超过1000 token/秒与每用户325 token/秒下的成本比较也不是同一测试口径，评估基础设施经济性必须把吞吐条件与成本放在一起。",
+      "title_en": "AI compute expansion faces tests of both financing and unit economics",
+      "lead_en": "Oracle seeks expansion funding, while NVIDIA's AgentX submission emphasizes inference throughput and total cost of ownership.",
+      "analysis_en": "🔍 Analysis: Oracle's $20 billion financing figure measures capital input, while AgentX's claimed 20.9-fold performance-to-total-cost-of-ownership ratio measures hardware efficiency under specific throughput conditions. Neither translates directly into an equivalent increase in business returns. For buyers, cost comparisons at more than 1,000 tokens per second per user and at 325 tokens per second per user also use different test conditions. Assessing infrastructure economics requires considering throughput conditions alongside costs."
+    },
+    {
+      "emoji": "🧬",
+      "title": "训练方法与领域数据开放",
+      "lead": "JEPA研究讨论对齐信号，FineDNA公开DNA模型训练所用的数据与配方。",
+      "items": [
+        {
+          "title": "JEPA研究称对齐样本用量降至1/42",
+          "summary": "Balestriero 与 LeCun 的研究称，在特定条件下，独立训练的图像与文本 JEPA 无需配对数据，也会收敛到相近表示。其图文对齐使用 <span class='term'>2160 万样本</span>，对比下一词元预测的 9 亿，用量约为后者的 1/42。研究将关键归于“同一事物的两种视图”训练信号，而非规模。",
+          "source": "X",
+          "url": "https://x.com/askalphaxiv/status/2116779287390896418",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/heyshrutimishra/status/2116931531000156348",
+              "source": "X"
+            }
+          ],
+          "title_en": "JEPA study reports alignment using 1/42 as many samples",
+          "summary_en": "Research by Balestriero and LeCun reports that, under specific conditions, independently trained image and text JEPAs converge to similar representations even without paired data. Their image-text alignment used <span class='term'>21.6 million samples</span>, compared with 900 million for next-token prediction—roughly 1/42 as many. The study attributes the result to the training signal of “two views of the same thing,” rather than scale.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "FineDNA开放5143亿词元训练数据",
+          "summary": "Hugging Face 开放 <span class='term'>FineDNA</span>，中期训练数据共5143亿词元，涵盖基因组、转录本、生物学文本及通用文本。它用于将 Qwen3-14B 训练为能读取 DNA 的 Carbon-X，实际中期训练读取了<span class='term'>3020亿词元</span>。数据集覆盖全部三个训练阶段，并公开各阶段配方；中期训练还给出了各数据源的采样权重。",
+          "source": "Blog",
+          "url": "https://huggingface.co/datasets/HuggingFaceBio/FineDNA",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/_lewtun/status/2116817535932789059",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/loubnabenallal1/status/2116785229159673914",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/loubnabenallal1/status/2116785243889799326",
+              "source": "X"
+            }
+          ],
+          "title_en": "FineDNA releases 514.3 billion tokens of training data",
+          "summary_en": "Hugging Face released <span class='term'>FineDNA</span>, a mid-training dataset totaling 514.3 billion tokens across genomes, transcripts, biological text, and general text. It was used to train Qwen3-14B into Carbon-X, a model that can read DNA; the actual mid-training run consumed <span class='term'>302 billion tokens</span>. The dataset covers all three training stages and includes the recipes for each, along with sampling weights for each data source in mid-training.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Training methods and open domain-specific data",
+      "lead_en": "JEPA research examines alignment signals, while FineDNA releases the data and recipes used to train a DNA model."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "权重空间编程",
+      "desc": "不经梯度下降，直接编辑模型权重来修正特定行为。",
+      "term_en": "Weight-space programming",
+      "desc_en": "Directly editing model weights to correct specific behaviors, without gradient descent."
+    },
+    {
+      "term": "业务任务评测",
+      "desc": "让智能体完成接近实际工作的任务，并按业务领域检查表现，而不只看一个总分。",
+      "term_en": "Business-task evaluation",
+      "desc_en": "Having agents complete tasks resembling real work and examining performance by business area, rather than relying on a single overall score."
+    },
+    {
+      "term": "总拥有成本",
+      "desc": "比较推理设施时同时考察性能与成本，并保留每用户吞吐等测试条件。",
+      "term_en": "Total cost of ownership",
+      "desc_en": "Considering both performance and cost when comparing inference infrastructure, while retaining test conditions such as per-user throughput."
+    }
+  ],
+  "watchlist": [
+    "Astra修复推理循环后，MATH-500与IFEval之外的任务表现是否也有变化。",
+    "GDPx的跨领域得分与Legora式任务热力图，对模型优劣的排序是否一致。",
+    "Oracle后续资金在AI设施扩建、偿债和未来投资之间的实际分配。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Astra直接改写Qwen模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Oracle拟融资200亿美元扩建AI设施",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "GDPx智能体基准发布，最高仅得12%",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "DeepSeek公开团队编码智能体原型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "OpenAI披露兼容Git的Pando后端",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Legora用模拟尽调评测法律智能体",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "JEPA研究称对齐样本用量降至1/42",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "FineDNA开放5143亿词元训练数据",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "英伟达AgentX披露大模型推理提速",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 19,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Coinbase on OpenAI Private Intelligence",
+      "url": "https://www.youtube.com/watch?v=Amm9ySSET4c",
+      "published": "2026-11-02T16:59:21+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "AI Explained",
+      "title": "‘We may release models we can’t control’: Amodei, Altman … and Gemini Carbon",
+      "url": "https://www.youtube.com/watch?v=0Kw6_DTZPrY",
+      "published": "2026-11-02T17:02:16+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Andrew Huberman on Focus, Energy, and Performing at Your Best",
+      "url": "https://www.youtube.com/watch?v=Ezi-nwe6LlY",
+      "published": "2026-11-03T14:50:35+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "What iPhone Packaging Reveals About the Robotics Opportunity",
+      "url": "https://www.youtube.com/watch?v=lXkjXSul6yg",
+      "published": "2026-11-02T16:05:37+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "The $1B Company Fixing AI’s Software Bottleneck",
+      "url": "https://www.youtube.com/watch?v=NVzgt2AEvDg",
+      "published": "2026-11-02T16:29:13+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Astra directly rewrites 0.016% of Qwen's weights, lifting its MATH-500 score from 7.9% to 48.1%",
+  "subhead_en": "Model debugging gains a new path without gradient descent, while GDPx brings agent evaluation back to real-world economic tasks",
+  "tldr_en": "Astra directly edited a small fraction of Qwen3.5-0.8B's weights, raising its MATH-500 score from 7.9% to <span class='hl'>48.1%</span> under identical sampling settings. SemiAnalysis released GDPx, covering 206 tasks across 11 economic sectors. Even the top scorer, Opus 5.5, reached only 12%, while Gemini 4 Carbon scored 10.9% at roughly a quarter of the cost. Oracle plans to raise $20 billion through common stock and senior notes, with proceeds available for more than AI infrastructure expansion, yet <span class='hl-d'>its shares still fell 8.8% that day</span>.",
+  "sources_note_en": "Blog · X · YouTube",
+  "watchlist_en": [
+    "Whether Astra's fix for reasoning loops also changes performance on tasks beyond MATH-500 and IFEval.",
+    "Whether GDPx's cross-domain scores and Legora-style task heatmaps produce consistent rankings of model strengths and weaknesses.",
+    "How Oracle ultimately allocates the funds among AI infrastructure expansion, debt repayment, and future investments."
+  ],
+  "my_take": {
+    "zh": "我更看重Astra直接修补已知推理循环问题这件事，而不只是数学分数的跃升。在我看来，这是模型调试的新路径，但还不是整体能力提升的充分证据。",
+    "en": "What matters more to me is that Astra directly patched a known reasoning-loop problem, not just that the math score jumped. I see this as a new way to debug models, but not yet sufficient evidence of broader capability gains.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 562,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 1,
+        "chars": 95,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 437,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 813,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 2,
+        "chars": 320,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 1,
+        "chars": 224,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 356,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 649,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 624,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 3,
+        "chars": 855,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 416,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 2,
+        "chars": 436,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8177,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40254,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 17315,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 452,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 2,
+        "chars": 13500,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 242,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 8908,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 10182,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6553,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 195,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 6514,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 3,
+        "chars": 25313,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 2301,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 850,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "AI Explained",
+        "entries": 1,
+        "chars": 2756,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 2,
+        "chars": 5145,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 2064,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；AI Explained: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限"
+    ],
+    "totals": {
+      "X": {
+        "sources": 12,
+        "entries": 34,
+        "selected": 1
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 13,
+        "entries": 41,
+        "selected": 12
+      },
+      "YouTube": {
+        "sources": 4,
+        "entries": 5,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-03/wechat_2026-11-03.html",
+    "cover_wide": "wechat/2026-11-03/cover_wide.png",
+    "cover_square": "wechat/2026-11-03/cover_square.png"
+  }
+}

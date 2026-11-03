@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Astra直接编辑Qwen3.5-0.8B的少量权重，在相同采样设置下将MATH-500得分从7.9%提高到48.1%。SemiAnalysis发布覆盖11个经济领域、206项任务的GDPx，最高分Opus 5.5也只有12%，Gemini 4 Carbon以约四分之一成本取得10.9%。Oracle拟通过普通股和优先票据融资200亿美元，资金用途不只限于AI设施扩建，股价当天仍下跌8.8%。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-03.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-03.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-03.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Astra直接改写Qwen的0.016%权重，MATH-500得分从7.9%升至48.1%">
+<meta property="og:description" content="Astra直接编辑Qwen3.5-0.8B的少量权重，在相同采样设置下将MATH-500得分从7.9%提高到48.1%。SemiAnalysis发布覆盖11个经济领域、206项任务的GDPx，最高分Opus 5.5也只有12%，Gemini 4 Carbon以约四分之一成本取得10.9%。Oracle拟通过普通股和优先票据融资200亿美元，资金用途不只限于A">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-03.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-03/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月3日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-03.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Astra直接改写Qwen的0.016%权重，MATH-500得分从7.9%升至48.1%<span class="sub">模型调试出现不经梯度下降的新路径，GDPx则把智能体评测拉回真实经济任务</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月3日</b> 周二</span>
+      <span>来源 · Blog · X · YouTube</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Astra直接编辑Qwen3.5-0.8B的少量权重，在相同采样设置下将MATH-500得分从7.9%提高到<span class="hl">48.1%</span>。SemiAnalysis发布覆盖11个经济领域、206项任务的GDPx，最高分Opus 5.5也只有12%，Gemini 4 Carbon以约四分之一成本取得10.9%。Oracle拟通过普通股和优先票据融资200亿美元，资金用途不只限于AI设施扩建，<span class="hl-d">股价当天仍下跌8.8%</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>直接改权重，模型调试出现新路径</h2><div class="sec-rule"></div><p class="sec-lead">Astra把模型卡警示的推理循环问题变成了权重层面的修复对象。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Astra直接改写Qwen模型权重</span><span class="tagchip">研究</span></div><p>研究者展示“权重空间编程”：Astra不经梯度下降，直接编辑Qwen3.5-0.8B的<span class="term">0.016%</span>权重。相同采样设置下，MATH-500得分从<span class="term">7.9%升至48.1%</span>，指令遵循评测IFEval得分也升至3倍。这次修改针对的是模型卡已警示的推理循环问题，展示了通过直接修正权重来调试模型的路径。</p><a class="more" href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">📊</span>智能体评测转向业务任务与局部退步</h2><div class="sec-rule"></div><p class="sec-lead">GDPx衡量跨行业任务，Legora用模拟客户工作检查法律智能体。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">GDPx智能体基准发布，最高仅得12%</span><span class="tagchip">研究</span></div><p>SemiAnalysis 发布 <span class="term">GDPx</span> 基准，覆盖芯片设计、软件工程、金融、生物学等11个经济领域的206项智能体任务。表现最好的 Opus 5.5 得分也只有 <span class="term">12%</span>。Gemini 4 Carbon 以10.9%紧随其后，成本约为前者的<span class="term">四分之一</span>，呈现出不同的得分与成本取舍。</p><a class="more" href="https://x.com/kimmonismus/status/2117180792153468945" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Legora用模拟尽调评测法律智能体</span><span class="tagchip">工程</span></div><p>Legora CTO介绍，团队由<span class="term">3名工程师和3名律师</span>搭建模拟客户工作的评测环境，例如让智能体在含<span class="term">1万份文件</span>的数据室里做尽调，生成识别关键风险的报告。不同于靠读取运行轨迹改进智能体，Legora因客户资料保密而无法采用这种方式。团队按法律业务领域和任务绘制评测热力图，因为新模型可能在某些任务上进步、另一些任务上退步。</p><a class="more" href="https://www.youtube.com/watch?v=bJBEFzlKPoQ" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：GDPx上Opus 5.5与Gemini 4 Carbon的得分、成本取舍，到了Legora的法律任务中，还需要经过按业务领域拆分的热力图检验：总分领先不等于每项业务都更好。客户资料保密又使Legora无法依赖真实运行轨迹来改进智能体，这意味着企业选型需要可重复的模拟工作环境，而不能只凭通用榜单决定模型升级。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>编码智能体开始改造团队协作与Git底座</h2><div class="sec-rule"></div><p class="sec-lead">DeepSeek约束智能体何时行动，OpenAI为Codex带来的开发规模建设后端。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek公开团队编码智能体原型</span><span class="tagchip">开源</span></div><p>DeepSeek公开 <span class="term">dsh-superagent</span> 研究原型，面向单个 GitHub 仓库，在独立会话和目录中处理任务，并回传 PR 等结果。它只在授权请求或团队规则触发时行动，仅在有人需要操作或能利用结果时发言，以减少团队注意力消耗。该原型并非正式产品，也未达到生产就绪状态；公开版与内部实现不同，部分设计尚未实现。</p><a class="more" href="https://github.com/deepseek-ai/dsh-superagent-prototype" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI披露兼容Git的Pando后端</span><span class="tagchip">工程</span></div><p>OpenAI 发布《Scaling Git at OpenAI》，介绍其构建的 <span class="term">Pando</span> 后端。Pando 兼容 Git，旨在支撑 <span class="term">Codex</span> 所带来的开发规模。OpenAI 的 Thibault Sottiaux 表示，团队终于能够公开介绍这项工作。</p><a class="more" href="https://openai.com/index/scaling-git-at-openai" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：dsh-superagent与Pando处理的是编码智能体进入团队后的两种容量限制：前者控制授权、发言和任务隔离，避免消耗人的注意力；后者承接Codex带来的Git开发规模。对企业而言，接入编码智能体不仅是增加代码产出，还要同时检验协作规则与仓库基础设施的承载能力；DeepSeek原型尚未生产就绪，不能直接视为可部署方案。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>AI算力扩张面临融资与单位经济性双重检验</h2><div class="sec-rule"></div><p class="sec-lead">Oracle筹集扩建资金，英伟达AgentX提交强调推理吞吐与总拥有成本。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Oracle拟融资200亿美元扩建AI设施</span><span class="tagchip">融资</span></div><p>11月2日，Oracle提交文件，拟发行各100亿美元的普通股和优先票据，为AI基础设施扩建融资。这笔融资已在上周投资者日预告，但公司股价当天仍下跌<span class="term">8.8%</span>。Oracle称，200亿美元是2027至2030财年投资周期额外资本市场融资的上限。募集资金也可用于偿债及未来投资，并非仅用于扩建。</p><a class="more" href="https://www.cnbc.com/2026/11/02/oracle-files-to-sell-20-billion-in-new-stock-bonds-to-finance-ai-buildout.html" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">英伟达AgentX披露大模型推理提速</span><span class="tagchip">研究</span></div><p>英伟达 AgentX 提交展示了由智能体群编写的推理软件。在 700B+ 模型上，这套软件可实现每用户超过 <span class="term">1000 token/秒</span>。提交还宣称，在每用户 325 token/秒的条件下，Rubin NVL72 的性能与总拥有成本之比达到 GB300 NVL72 的 <span class="term">20.9 倍</span>。</p><a class="more" href="https://x.com/semianalysis_/status/2116950855718998288" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Oracle的200亿美元融资额度衡量的是资金投入，AgentX宣称的20.9倍性能与总拥有成本之比衡量的是特定吞吐条件下的设备效率，两者不能直接换算成同等幅度的业务回报。对采购方而言，每用户超过1000 token/秒与每用户325 token/秒下的成本比较也不是同一测试口径，评估基础设施经济性必须把吞吐条件与成本放在一起。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧬</span>训练方法与领域数据开放</h2><div class="sec-rule"></div><p class="sec-lead">JEPA研究讨论对齐信号，FineDNA公开DNA模型训练所用的数据与配方。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">JEPA研究称对齐样本用量降至1/42</span><span class="tagchip">研究</span></div><p>Balestriero 与 LeCun 的研究称，在特定条件下，独立训练的图像与文本 JEPA 无需配对数据，也会收敛到相近表示。其图文对齐使用 <span class="term">2160 万样本</span>，对比下一词元预测的 9 亿，用量约为后者的 1/42。研究将关键归于“同一事物的两种视图”训练信号，而非规模。</p><a class="more" href="https://x.com/askalphaxiv/status/2116779287390896418" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">FineDNA开放5143亿词元训练数据</span><span class="tagchip">研究</span></div><p>Hugging Face 开放 <span class="term">FineDNA</span>，中期训练数据共5143亿词元，涵盖基因组、转录本、生物学文本及通用文本。它用于将 Qwen3-14B 训练为能读取 DNA 的 Carbon-X，实际中期训练读取了<span class="term">3020亿词元</span>。数据集覆盖全部三个训练阶段，并公开各阶段配方；中期训练还给出了各数据源的采样权重。</p><a class="more" href="https://huggingface.co/datasets/HuggingFaceBio/FineDNA" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">权重空间编程</div><div class="d">不经梯度下降，直接编辑模型权重来修正特定行为。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">业务任务评测</div><div class="d">让智能体完成接近实际工作的任务，并按业务领域检查表现，而不只看一个总分。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">总拥有成本</div><div class="d">比较推理设施时同时考察性能与成本，并保留每用户吞吐等测试条件。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Astra修复推理循环后，MATH-500与IFEval之外的任务表现是否也有变化。</li><li>GDPx的跨领域得分与Legora式任务热力图，对模型优劣的排序是否一致。</li><li>Oracle后续资金在AI设施扩建、偿债和未来投资之间的实际分配。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 5</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=Amm9ySSET4c" target="_blank" rel="noopener">Coinbase on OpenAI Private Intelligence</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=0Kw6_DTZPrY" target="_blank" rel="noopener">‘We may release models we can’t control’: Amodei, Altman … and Gemini Carbon</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=Ezi-nwe6LlY" target="_blank" rel="noopener">Andrew Huberman on Focus, Energy, and Performing at Your Best</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=lXkjXSul6yg" target="_blank" rel="noopener">What iPhone Packaging Reveals About the Robotics Opportunity</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=NVzgt2AEvDg" target="_blank" rel="noopener">The $1B Company Fixing AI’s Software Bottleneck</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月3日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

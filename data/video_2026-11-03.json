@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "date": "2026-11-03",
+  "edition": "",
+  "headline": "Astra直接改写Qwen的0.016%权重，MATH-500得分从7.9%升至48.1%",
+  "cover_title": "改写0.016%权重",
+  "take_approved": true,
+  "source_hash": "26fe136db19a",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://rikiyat.github.io/blog/weight-space-programming/",
+      "title": "Astra直接改写Qwen模型权重",
+      "source": "Blog",
+      "theme": "直接改权重，模型调试出现新路径",
+      "why": "直接修改极少量模型权重，就带来了有明确测试条件和分数对比的性能变化。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/rikiyatakehi/status/2117313742891327994",
+          "source": "X"
+        },
+        {
+          "url": "https://honnibal.dev/blog/astra-read-write-misleading",
+          "source": "Blog"
+        },
+        {
+          "url": "https://www.seangoedecke.com/llms-are-not-superhuman-at-reading-and-writing-neural-network-weights/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Researchers demonstrated “weight-space programming”: without gradient descent, Astra directly edited 0.016% of Qwen3.5-0.8B's weights. Under identical sampling settings, its MATH-500 score rose from 7.9% to 48.1%, while its score on the IFEval instruction-following benchmark tripled. The changes targeted the reasoning-loop problem already flagged in the model card, demonstrating a way to debug models by directly correcting their weights."
+    },
+    {
+      "id": "s2",
+      "url": "https://x.com/kimmonismus/status/2117180792153468945",
+      "title": "GDPx智能体基准发布，最高仅得12%",
+      "source": "X",
+      "theme": "智能体评测转向业务任务与局部退步",
+      "why": "跨行业智能体基准同时披露任务覆盖范围、模型得分和成本差异。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/SemiAnalysis_/status/2117075900575477855",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/eliebakouch/status/2117122127614611518",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/eliebakouch/status/2117115054629769295",
+          "source": "X"
+        }
+      ],
+      "summary_en": "SemiAnalysis released the GDPx benchmark, covering 206 agent tasks across 11 economic sectors, including chip design, software engineering, finance, and biology. Even the best-performing model, Opus 5.5, scored just 12%. Gemini 4 Carbon followed closely at 10.9%, at roughly a quarter of the cost, illustrating different score-versus-cost trade-offs."
+    },
+    {
+      "id": "s3",
+      "url": "https://www.youtube.com/watch?v=bJBEFzlKPoQ",
+      "title": "Legora用模拟尽调评测法律智能体",
+      "source": "YouTube",
+      "theme": "智能体评测转向业务任务与局部退步",
+      "why": "法律智能体的模拟客户评测提供了具体团队配置、任务规模和保密约束。",
+      "extra_urls": [
+        {
+          "url": "https://latent.space/p/building-ai-for-lawyers-jacob-lauritzen-cto-of-legora/",
+          "source": "Latent Space"
+        },
+        {
+          "url": "https://latent.space/p/building_legal_agents_when_you_can_t_see_the_data_-_jacob_lauritzen_cto_of_legora/",
+          "source": "Latent Space"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=bJBEFzlKPoQ&t=1572s",
+          "source": "YouTube"
+        }
+      ],
+      "summary_en": "Legora's CTO described how a team of three engineers and three lawyers built an evaluation environment that simulates client work—for example, asking agents to conduct due diligence in a data room containing 10,000 documents and produce a report identifying key risks. Unlike teams that improve agents by examining execution traces, Legora cannot use that approach because of client confidentiality. The team maps evaluation results into heatmaps by legal practice area and task, because a new model may improve on some tasks while regressing on others."
+    },
+    {
+      "id": "s4",
+      "url": "https://www.cnbc.com/2026/11/02/oracle-files-to-sell-20-billion-in-new-stock-bonds-to-finance-ai-buildout.html",
+      "title": "Oracle拟融资200亿美元扩建AI设施",
+      "source": "Blog",
+      "theme": "AI算力扩张面临融资与单位经济性双重检验",
+      "why": "Oracle的大额融资涉及AI基础设施扩建，也披露了融资上限和其他资金用途。",
+      "extra_urls": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50342284",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "On November 2, Oracle filed plans to issue $10 billion each in common stock and senior notes to fund AI infrastructure expansion. The financing had been previewed at the previous week's investor day, but the company's shares still fell 8.8% that day. Oracle said $20 billion is the ceiling for additional capital-market financing during its fiscal 2027–2030 investment cycle. Proceeds may also be used to repay debt and fund future investments, rather than solely for expansion."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Astra直接改写Qwen的少量权重。修改比例为0.016%，无需经过梯度下降。",
+      "number": "0.016%",
+      "label": "Qwen模型权重修改比例",
+      "id": 1,
+      "tts_text": "“Astra”直接改写“Qwen”的少量权重。修改比例为0.016%，无需经过梯度下降。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，研究者展示了Astra在数学和指令遵循任务上的测试结果。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Astra修改模型权重",
+      "id": 2,
+      "tts_text": "首先，研究者展示了“Astra”在数学和指令遵循任务上的测试结果。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "研究者在Qwen3.5-0.8B上测试了这项修改。在相同采样设置下，MATH-500数学评测得分从7.9%升至48.1%。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "研究者在“Qwen3.5-0.8B”上测试了这项修改。在相同采样设置下，M A T H-500数学评测得分从7.9%升至48.1%。"
+    },
+    {
+      "kind": "number",
+      "narration": "除了数学任务，修改后的模型在指令遵循评测IFEval上的得分，也升至原来的3倍。这项评测检查模型能否按要求执行指令。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "3倍",
+      "label": "修改后指令遵循得分相对原模型的倍数",
+      "id": 4,
+      "tts_text": "除了数学任务，修改后的模型在指令遵循评测“I FEval”上的得分，也升至原来的3倍。这项评测检查模型能否按要求执行指令。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这次修复针对模型卡已警示的推理循环问题。研究者将这种直接修正模型内部参数的方法称为权重空间编程。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色空间中循环流动的白色光线，经少量节点调整后沿直线向前延伸",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "这次修复针对模型卡已警示的推理循环问题。研究者将这种直接修正模型内部参数的方法称为权重空间编程。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，SemiAnalysis发布GDPx基准，评测智能体执行跨行业任务的表现。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "跨行业智能体基准发布",
+      "id": 6,
+      "tts_text": "接下来，“SemiAnalysis”发布“G DPx”基准，评测智能体执行跨行业任务的表现。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据kimmonismus转述，GDPx覆盖芯片设计、软件工程、金融和生物学等11个经济领域，共有206项智能体任务。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 7,
+      "tts_text": "据“kimmonismus”转述，“G DPx”覆盖芯片设计、软件工程、金融和生物学等11个经济领域，共有206项智能体任务。"
+    },
+    {
+      "kind": "number",
+      "narration": "这项基准中，表现最好的模型是Opus 5.5，得分为12%。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "12%",
+      "label": "Opus 5.5的GDPx得分",
+      "id": 8,
+      "tts_text": "这项基准中，表现最好的模型是“Opus 5.5”，得分为12%。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这则介绍还提到，Gemini 4 Carbon以10.9%的得分紧随其后，成本约为Opus 5.5的四分之一。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 9,
+      "tts_text": "这则介绍还提到，“Gemini 4 Carbon”以10.9%的得分紧随其后，成本约为“Opus 5.5”的四分之一。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看法律任务，Legora搭建模拟客户工作的环境，评测法律智能体。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "Legora模拟法律工作",
+      "id": 10,
+      "tts_text": "再来看法律任务，“Legora”搭建模拟客户工作的环境，评测法律智能体。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Legora的首席技术官介绍，这套评测环境由3名工程师和3名律师共同搭建，任务参照客户实际工作设计。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 11,
+      "tts_text": "“Legora”的首席技术官介绍，这套评测环境由3名工程师和3名律师共同搭建，任务参照客户实际工作设计。"
+    },
+    {
+      "kind": "number",
+      "narration": "其中一项任务要求智能体在含1万份文件的数据室里开展尽职调查，并生成识别关键风险的报告。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "1万",
+      "label": "模拟尽调数据室文件数量",
+      "id": 12,
+      "tts_text": "其中一项任务要求智能体在含1万份文件的数据室里开展尽职调查，并生成识别关键风险的报告。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "由于客户资料需要保密，Legora无法通过读取真实工作的运行轨迹来改进智能体，因此采用模拟客户工作的评测环境。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 13,
+      "tts_text": "由于客户资料需要保密，“Legora”无法通过读取真实工作的运行轨迹来改进智能体，因此采用模拟客户工作的评测环境。"
+    },
+    {
+      "kind": "quote",
+      "narration": "团队还按法律业务领域和任务绘制评测热力图。Legora指出，新模型可能在部分任务上进步，同时在另一些任务上退步。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底白色方格矩阵中，少量格子交替变亮与变暗，呈现不同区域的变化",
+      "story": "s3",
+      "quote": "团队按法律业务领域和任务绘制评测热力图，因为新模型可能在某些任务上进步、另一些任务上退步。",
+      "id": 14,
+      "tts_text": "团队还按法律业务领域和任务绘制评测热力图。“Legora”指出，新模型可能在部分任务上进步，同时在另一些任务上退步。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，Oracle提交融资文件，计划通过发行股票和票据筹集200亿美元。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "Oracle拟融资扩建",
+      "id": 15,
+      "tts_text": "最后，“Oracle”提交融资文件，计划通过发行股票和票据筹集200亿美元。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据CNBC报道，Oracle于11月2日提交文件，拟分别发行100亿美元普通股和100亿美元优先票据，为AI基础设施扩建融资。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 16,
+      "tts_text": "据C N B C报道，“Oracle”于11月2日提交文件，拟分别发行100亿美元普通股和100亿美元优先票据，为A I基础设施扩建融资。"
+    },
+    {
+      "kind": "number",
+      "narration": "这笔融资已在上周的投资者日预告，但Oracle股价在提交文件当天仍下跌8.8%。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "8.8%",
+      "label": "Oracle当天股价跌幅",
+      "id": 17,
+      "tts_text": "这笔融资已在上周的投资者日预告，但“Oracle”股价在提交文件当天仍下跌8.8%。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "CNBC报道援引Oracle的说明称，200亿美元是公司在2027至2030财年投资周期中，额外通过资本市场融资的上限。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 18,
+      "tts_text": "C N B C报道援引“Oracle”的说明称，200亿美元是公司在2027至2030财年投资周期中，额外通过资本市场融资的上限。"
+    },
+    {
+      "kind": "quote",
+      "narration": "Oracle同时表示，募集资金还可用于偿债和未来投资，并非全部用于基础设施扩建。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "募集资金也可用于偿债及未来投资，并非仅用于扩建。",
+      "id": 19,
+      "tts_text": "“Oracle”同时表示，募集资金还可用于偿债和未来投资，并非全部用于基础设施扩建。"
+    },
+    {
+      "kind": "outro",
+      "narration": "后续关注Oracle募集资金在AI设施扩建、偿债和未来投资之间的实际分配。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 20,
+      "tts_text": "后续关注“Oracle”募集资金在A I设施扩建、偿债和未来投资之间的实际分配。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 722,
+  "warnings": [
+    "第 4 镜疑似复述（没有新事实，删掉这句即可）：「这项评测检查模型能否按要求执行指令。」"
+  ],
+  "generated_at": "2026-11-03T16:06:41+00:00"
+}
