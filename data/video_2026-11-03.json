@@ -28,7 +28,11 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Researchers demonstrated “weight-space programming”: without gradient descent, Astra directly edited 0.016% of Qwen3.5-0.8B's weights. Under identical sampling settings, its MATH-500 score rose from 7.9% to 48.1%, while its score on the IFEval instruction-following benchmark tripled. The changes targeted the reasoning-loop problem already flagged in the model card, demonstrating a way to debug models by directly correcting their weights."
+      "summary_en": "Researchers demonstrated “weight-space programming”: without gradient descent, Astra directly edited 0.016% of Qwen3.5-0.8B's weights. Under identical sampling settings, its MATH-500 score rose from 7.9% to 48.1%, while its score on the IFEval instruction-following benchmark tripled. The changes targeted the reasoning-loop problem already flagged in the model card, demonstrating a way to debug models by directly correcting their weights.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
     },
     {
       "id": "s2",
@@ -51,7 +55,13 @@
           "source": "X"
         }
       ],
-      "summary_en": "SemiAnalysis released the GDPx benchmark, covering 206 agent tasks across 11 economic sectors, including chip design, software engineering, finance, and biology. Even the best-performing model, Opus 5.5, scored just 12%. Gemini 4 Carbon followed closely at 10.9%, at roughly a quarter of the cost, illustrating different score-versus-cost trade-offs."
+      "summary_en": "SemiAnalysis released the GDPx benchmark, covering 206 agent tasks across 11 economic sectors, including chip design, software engineering, finance, and biology. Even the best-performing model, Opus 5.5, scored just 12%. Gemini 4 Carbon followed closely at 10.9%, at roughly a quarter of the cost, illustrating different score-versus-cost trade-offs.",
+      "linked_url": "",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png",
+        "story_s2_m3.png"
+      ]
     },
     {
       "id": "s3",
@@ -74,7 +84,10 @@
           "source": "YouTube"
         }
       ],
-      "summary_en": "Legora's CTO described how a team of three engineers and three lawyers built an evaluation environment that simulates client work—for example, asking agents to conduct due diligence in a data room containing 10,000 documents and produce a report identifying key risks. Unlike teams that improve agents by examining execution traces, Legora cannot use that approach because of client confidentiality. The team maps evaluation results into heatmaps by legal practice area and task, because a new model may improve on some tasks while regressing on others."
+      "summary_en": "Legora's CTO described how a team of three engineers and three lawyers built an evaluation environment that simulates client work—for example, asking agents to conduct due diligence in a data room containing 10,000 documents and produce a report identifying key risks. Unlike teams that improve agents by examining execution traces, Legora cannot use that approach because of client confidentiality. The team maps evaluation results into heatmaps by legal practice area and task, because a new model may improve on some tasks while regressing on others.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -89,188 +102,740 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "On November 2, Oracle filed plans to issue $10 billion each in common stock and senior notes to fund AI infrastructure expansion. The financing had been previewed at the previous week's investor day, but the company's shares still fell 8.8% that day. Oracle said $20 billion is the ceiling for additional capital-market financing during its fiscal 2027–2030 investment cycle. Proceeds may also be used to repay debt and fund future investments, rather than solely for expansion."
+      "summary_en": "On November 2, Oracle filed plans to issue $10 billion each in common stock and senior notes to fund AI infrastructure expansion. The financing had been previewed at the previous week's investor day, but the company's shares still fell 8.8% that day. Oracle said $20 billion is the ceiling for additional capital-market financing during its fiscal 2027–2030 investment cycle. Proceeds may also be used to repay debt and fund future investments, rather than solely for expansion.",
+      "media": [
+        "story_s4_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Astra直接改写Qwen的少量权重。修改比例为0.016%，无需经过梯度下降。",
+      "id": 1,
       "number": "0.016%",
       "label": "Qwen模型权重修改比例",
-      "id": 1,
-      "tts_text": "“Astra”直接改写“Qwen”的少量权重。修改比例为0.016%，无需经过梯度下降。"
+      "tts_text": "“Astra”直接改写“Qwen”的少量权重。修改比例为0.016%，无需经过梯度下降。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.808,
+      "cues": [
+        {
+          "text": "Astra直接改写Qwen的少量权重。",
+          "start": 0.0,
+          "dur": 3.625
+        },
+        {
+          "text": "修改比例为0.016%，无需经过梯度下降。",
+          "start": 3.775,
+          "dur": 4.033
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，研究者展示了Astra在数学和指令遵循任务上的测试结果。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "Astra修改模型权重",
-      "id": 2,
-      "tts_text": "首先，研究者展示了“Astra”在数学和指令遵循任务上的测试结果。"
+      "tts_text": "首先，研究者展示了“Astra”在数学和指令遵循任务上的测试结果。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 7.808,
+      "dur": 6.419,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 8.609,
+          "dur": 0.591
+        },
+        {
+          "text": "研究者展示了Astra在数学和指令遵循任务上的测试结果。",
+          "start": 9.2,
+          "dur": 5.027
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "研究者在Qwen3.5-0.8B上测试了这项修改。在相同采样设置下，MATH-500数学评测得分从7.9%升至48.1%。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "研究者在“Qwen3.5-0.8B”上测试了这项修改。在相同采样设置下，M A T H-500数学评测得分从7.9%升至48.1%。"
+      "tts_text": "研究者在“Qwen3.5-0.8B”上测试了这项修改。在相同采样设置下，M A T H-500数学评测得分从7.9%升至48.1%。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "rikiyat.github.io",
+      "source": "https://rikiyat.github.io/blog/weight-space-programming/",
+      "evidence": {
+        "quote": "With the same sampling settings, this weight correction raises MATH-500 from 7.9% to 48.1% and generalizes out of the box to instruction following, raising IFEval by 3x.",
+        "score": 76.58,
+        "lines": [
+          {
+            "x": 1202.0,
+            "y": 1073.6,
+            "width": 552.0,
+            "height": 36.0
+          },
+          {
+            "x": 795.3,
+            "y": 1109.8,
+            "width": 957.3,
+            "height": 36.0
+          },
+          {
+            "x": 795.3,
+            "y": 1146.1,
+            "width": 128.0,
+            "height": 36.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 795.3,
+          "y": 1073.6,
+          "width": 958.7,
+          "height": 108.5
+        },
+        "image_w": 2560
+      },
+      "start": 14.677,
+      "dur": 11.818,
+      "cues": [
+        {
+          "text": "研究者在Qwen3.5-0.8B上测试了这项修改。",
+          "start": 14.677,
+          "dur": 4.826
+        },
+        {
+          "text": "在相同采样设置下，",
+          "start": 19.653,
+          "dur": 2.463
+        },
+        {
+          "text": "MATH-500数学评测得分从7.9%升至48.1%。",
+          "start": 22.116,
+          "dur": 4.379
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "除了数学任务，修改后的模型在指令遵循评测IFEval上的得分，也升至原来的3倍。这项评测检查模型能否按要求执行指令。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "3倍",
       "label": "修改后指令遵循得分相对原模型的倍数",
-      "id": 4,
-      "tts_text": "除了数学任务，修改后的模型在指令遵循评测“I FEval”上的得分，也升至原来的3倍。这项评测检查模型能否按要求执行指令。"
+      "tts_text": "除了数学任务，修改后的模型在指令遵循评测“I FEval”上的得分，也升至原来的3倍。这项评测检查模型能否按要求执行指令。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 26.945,
+      "dur": 11.482,
+      "cues": [
+        {
+          "text": "除了数学任务，",
+          "start": 26.945,
+          "dur": 1.432
+        },
+        {
+          "text": "修改后的模型在指令遵循评测IFEval上的得分，",
+          "start": 28.377,
+          "dur": 4.296
+        },
+        {
+          "text": "也升至原来的3倍。",
+          "start": 32.673,
+          "dur": 1.739
+        },
+        {
+          "text": "这项评测检查模型能否按要求执行指令。",
+          "start": 34.562,
+          "dur": 3.865
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这次修复针对模型卡已警示的推理循环问题。研究者将这种直接修正模型内部参数的方法称为权重空间编程。",
+      "id": 5,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中循环流动的白色光线，经少量节点调整后沿直线向前延伸",
       "story": "s1",
-      "id": 5,
-      "tts_text": "这次修复针对模型卡已警示的推理循环问题。研究者将这种直接修正模型内部参数的方法称为权重空间编程。"
+      "tts_text": "这次修复针对模型卡已警示的推理循环问题。研究者将这种直接修正模型内部参数的方法称为权重空间编程。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "rikiyat.github.io",
+      "source": "https://rikiyat.github.io/blog/weight-space-programming/",
+      "start": 38.877,
+      "dur": 9.826,
+      "cues": [
+        {
+          "text": "这次修复针对模型卡已警示的推理循环问题。",
+          "start": 38.877,
+          "dur": 4.033
+        },
+        {
+          "text": "研究者将这种直接修正模型内部参数的方法称为权重空间编程。",
+          "start": 43.061,
+          "dur": 5.642
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，SemiAnalysis发布GDPx基准，评测智能体执行跨行业任务的表现。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "跨行业智能体基准发布",
-      "id": 6,
-      "tts_text": "接下来，“SemiAnalysis”发布“G DPx”基准，评测智能体执行跨行业任务的表现。"
+      "tts_text": "接下来，“SemiAnalysis”发布“G DPx”基准，评测智能体执行跨行业任务的表现。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 48.703,
+      "dur": 8.435,
+      "cues": [
+        {
+          "text": "接下来，SemiAnalysis发布GDPx基准，",
+          "start": 49.503,
+          "dur": 3.933
+        },
+        {
+          "text": "评测智能体执行跨行业任务的表现。",
+          "start": 53.436,
+          "dur": 3.702
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据kimmonismus转述，GDPx覆盖芯片设计、软件工程、金融和生物学等11个经济领域，共有206项智能体任务。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "据“kimmonismus”转述，“G DPx”覆盖芯片设计、软件工程、金融和生物学等11个经济领域，共有206项智能体任务。"
+      "tts_text": "据“kimmonismus”转述，“G DPx”覆盖芯片设计、软件工程、金融和生物学等11个经济领域，共有206项智能体任务。",
+      "image": "shot_07.png",
+      "image_kind": "tweet",
+      "image_h": 6626,
+      "host": "x.com",
+      "source": "https://x.com/kimmonismus/status/2117180792153468945",
+      "start": 57.588,
+      "dur": 10.684,
+      "cues": [
+        {
+          "text": "据kimmonismus转述，GDPx覆盖芯片设计、",
+          "start": 57.588,
+          "dur": 4.118
+        },
+        {
+          "text": "软件工程、金融和生物学等11个经济领域，",
+          "start": 61.706,
+          "dur": 4.229
+        },
+        {
+          "text": "共有206项智能体任务。",
+          "start": 65.935,
+          "dur": 2.337
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这项基准中，表现最好的模型是Opus 5.5，得分为12%。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "12%",
       "label": "Opus 5.5的GDPx得分",
-      "id": 8,
-      "tts_text": "这项基准中，表现最好的模型是“Opus 5.5”，得分为12%。"
+      "tts_text": "这项基准中，表现最好的模型是“Opus 5.5”，得分为12%。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 68.721,
+      "dur": 5.45,
+      "cues": [
+        {
+          "text": "这项基准中，表现最好的模型是Opus 5.5，",
+          "start": 68.721,
+          "dur": 4.265
+        },
+        {
+          "text": "得分为12%。",
+          "start": 72.986,
+          "dur": 1.185
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这则介绍还提到，Gemini 4 Carbon以10.9%的得分紧随其后，成本约为Opus 5.5的四分之一。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "这则介绍还提到，“Gemini 4 Carbon”以10.9%的得分紧随其后，成本约为“Opus 5.5”的四分之一。"
+      "tts_text": "这则介绍还提到，“Gemini 4 Carbon”以10.9%的得分紧随其后，成本约为“Opus 5.5”的四分之一。",
+      "image": "shot_09.png",
+      "image_kind": "tweet",
+      "image_h": 6626,
+      "host": "x.com",
+      "source": "https://x.com/kimmonismus/status/2117180792153468945",
+      "start": 74.621,
+      "dur": 8.859,
+      "cues": [
+        {
+          "text": "这则介绍还提到，",
+          "start": 74.621,
+          "dur": 1.865
+        },
+        {
+          "text": "Gemini 4 Carbon以10.9%的得分紧随其后，",
+          "start": 76.486,
+          "dur": 3.963
+        },
+        {
+          "text": "成本约为Opus 5.5的四分之一。",
+          "start": 80.449,
+          "dur": 3.031
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看法律任务，Legora搭建模拟客户工作的环境，评测法律智能体。",
+      "id": 10,
       "broll": "保留",
       "story": "s3",
       "label": "Legora模拟法律工作",
-      "id": 10,
-      "tts_text": "再来看法律任务，“Legora”搭建模拟客户工作的环境，评测法律智能体。"
+      "tts_text": "再来看法律任务，“Legora”搭建模拟客户工作的环境，评测法律智能体。",
+      "n": 3,
+      "total": 4,
+      "image": "story_s3_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 83.48,
+      "dur": 7.475,
+      "cues": [
+        {
+          "text": "再来看法律任务，",
+          "start": 84.281,
+          "dur": 1.722
+        },
+        {
+          "text": "Legora搭建模拟客户工作的环境，",
+          "start": 86.003,
+          "dur": 3.229
+        },
+        {
+          "text": "评测法律智能体。",
+          "start": 89.233,
+          "dur": 1.722
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Legora的首席技术官介绍，这套评测环境由3名工程师和3名律师共同搭建，任务参照客户实际工作设计。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
-      "id": 11,
-      "tts_text": "“Legora”的首席技术官介绍，这套评测环境由3名工程师和3名律师共同搭建，任务参照客户实际工作设计。"
+      "tts_text": "“Legora”的首席技术官介绍，这套评测环境由3名工程师和3名律师共同搭建，任务参照客户实际工作设计。",
+      "image": "shot_11.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "youtube.com",
+      "start": 91.405,
+      "dur": 9.243,
+      "cues": [
+        {
+          "text": "Legora的首席技术官介绍，",
+          "start": 91.405,
+          "dur": 2.411
+        },
+        {
+          "text": "这套评测环境由3名工程师和3名律师共同搭建，",
+          "start": 93.816,
+          "dur": 4.22
+        },
+        {
+          "text": "任务参照客户实际工作设计。",
+          "start": 98.036,
+          "dur": 2.612
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "其中一项任务要求智能体在含1万份文件的数据室里开展尽职调查，并生成识别关键风险的报告。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "number": "1万",
       "label": "模拟尽调数据室文件数量",
-      "id": 12,
-      "tts_text": "其中一项任务要求智能体在含1万份文件的数据室里开展尽职调查，并生成识别关键风险的报告。"
+      "tts_text": "其中一项任务要求智能体在含1万份文件的数据室里开展尽职调查，并生成识别关键风险的报告。",
+      "image": "story_s3_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 101.098,
+      "dur": 7.635,
+      "cues": [
+        {
+          "text": "其中一项任务要求智能体在含1万份文件的数据室",
+          "start": 101.098,
+          "dur": 3.862
+        },
+        {
+          "text": "里开展尽职调查，",
+          "start": 104.96,
+          "dur": 1.437
+        },
+        {
+          "text": "并生成识别关键风险的报告。",
+          "start": 106.398,
+          "dur": 2.335
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "由于客户资料需要保密，Legora无法通过读取真实工作的运行轨迹来改进智能体，因此采用模拟客户工作的评测环境。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "由于客户资料需要保密，“Legora”无法通过读取真实工作的运行轨迹来改进智能体，因此采用模拟客户工作的评测环境。"
+      "tts_text": "由于客户资料需要保密，“Legora”无法通过读取真实工作的运行轨迹来改进智能体，因此采用模拟客户工作的评测环境。",
+      "image": "shot_13.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "youtube.com",
+      "start": 109.183,
+      "dur": 9.051,
+      "cues": [
+        {
+          "text": "由于客户资料需要保密，",
+          "start": 109.183,
+          "dur": 1.915
+        },
+        {
+          "text": "Legora无法通过读取真实工作的运行轨迹来改进智能体，",
+          "start": 111.098,
+          "dur": 4.351
+        },
+        {
+          "text": "因此采用模拟客户工作的评测环境。",
+          "start": 115.449,
+          "dur": 2.785
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "团队还按法律业务领域和任务绘制评测热力图。Legora指出，新模型可能在部分任务上进步，同时在另一些任务上退步。",
+      "id": 14,
       "broll": "概念画面",
       "visual_prompt": "黑底白色方格矩阵中，少量格子交替变亮与变暗，呈现不同区域的变化",
       "story": "s3",
       "quote": "团队按法律业务领域和任务绘制评测热力图，因为新模型可能在某些任务上进步、另一些任务上退步。",
-      "id": 14,
-      "tts_text": "团队还按法律业务领域和任务绘制评测热力图。“Legora”指出，新模型可能在部分任务上进步，同时在另一些任务上退步。"
+      "tts_text": "团队还按法律业务领域和任务绘制评测热力图。“Legora”指出，新模型可能在部分任务上进步，同时在另一些任务上退步。",
+      "image": "story_s3_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 118.684,
+      "dur": 10.45,
+      "cues": [
+        {
+          "text": "团队还按法律业务领域和任务绘制评测热力图。",
+          "start": 118.684,
+          "dur": 4.442
+        },
+        {
+          "text": "Legora指出，新模型可能在部分任务上进步，",
+          "start": 123.276,
+          "dur": 3.661
+        },
+        {
+          "text": "同时在另一些任务上退步。",
+          "start": 126.937,
+          "dur": 2.197
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Oracle提交融资文件，计划通过发行股票和票据筹集200亿美元。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "label": "Oracle拟融资扩建",
-      "id": 15,
-      "tts_text": "最后，“Oracle”提交融资文件，计划通过发行股票和票据筹集200亿美元。"
+      "tts_text": "最后，“Oracle”提交融资文件，计划通过发行股票和票据筹集200亿美元。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "start": 129.134,
+      "dur": 7.642,
+      "cues": [
+        {
+          "text": "最后，Oracle提交融资文件，",
+          "start": 129.934,
+          "dur": 2.824
+        },
+        {
+          "text": "计划通过发行股票和票据筹集200亿美元。",
+          "start": 132.758,
+          "dur": 4.018
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据CNBC报道，Oracle于11月2日提交文件，拟分别发行100亿美元普通股和100亿美元优先票据，为AI基础设施扩建融资。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
-      "id": 16,
-      "tts_text": "据C N B C报道，“Oracle”于11月2日提交文件，拟分别发行100亿美元普通股和100亿美元优先票据，为A I基础设施扩建融资。"
+      "tts_text": "据C N B C报道，“Oracle”于11月2日提交文件，拟分别发行100亿美元普通股和100亿美元优先票据，为A I基础设施扩建融资。",
+      "image": "shot_16.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cnbc.com",
+      "source": "https://www.cnbc.com/2026/11/02/oracle-files-to-sell-20-billion-in-new-stock-bonds-to-finance-ai-buildout.html",
+      "evidence": {
+        "quote": "Oracle filed plans on Monday to issue $10 billion in stock and $10 billion in bonds, it said in a filing.",
+        "score": 22.76,
+        "lines": [
+          {
+            "x": 711.3,
+            "y": 892.6,
+            "width": 805.3,
+            "height": 29.3
+          },
+          {
+            "x": 711.3,
+            "y": 922.0,
+            "width": 149.3,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 711.3,
+          "y": 892.6,
+          "width": 805.3,
+          "height": 58.7
+        },
+        "image_w": 2560
+      },
+      "start": 137.227,
+      "dur": 11.644,
+      "cues": [
+        {
+          "text": "据CNBC报道，Oracle于11月2日提交文件，",
+          "start": 137.227,
+          "dur": 4.103
+        },
+        {
+          "text": "拟分别发行100亿美元普通股和100亿美元优先票据，",
+          "start": 141.33,
+          "dur": 5.101
+        },
+        {
+          "text": "为AI基础设施扩建融资。",
+          "start": 146.431,
+          "dur": 2.44
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这笔融资已在上周的投资者日预告，但Oracle股价在提交文件当天仍下跌8.8%。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "number": "8.8%",
       "label": "Oracle当天股价跌幅",
-      "id": 17,
-      "tts_text": "这笔融资已在上周的投资者日预告，但“Oracle”股价在提交文件当天仍下跌8.8%。"
+      "tts_text": "这笔融资已在上周的投资者日预告，但“Oracle”股价在提交文件当天仍下跌8.8%。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 149.321,
+      "dur": 7.467,
+      "cues": [
+        {
+          "text": "这笔融资已在上周的投资者日预告，",
+          "start": 149.321,
+          "dur": 3.514
+        },
+        {
+          "text": "但Oracle股价在提交文件当天仍下跌8.8%。",
+          "start": 152.835,
+          "dur": 3.953
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "CNBC报道援引Oracle的说明称，200亿美元是公司在2027至2030财年投资周期中，额外通过资本市场融资的上限。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "C N B C报道援引“Oracle”的说明称，200亿美元是公司在2027至2030财年投资周期中，额外通过资本市场融资的上限。"
+      "tts_text": "C N B C报道援引“Oracle”的说明称，200亿美元是公司在2027至2030财年投资周期中，额外通过资本市场融资的上限。",
+      "image": "shot_18.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cnbc.com",
+      "source": "https://www.cnbc.com/2026/11/02/oracle-files-to-sell-20-billion-in-new-stock-bonds-to-finance-ai-buildout.html",
+      "evidence": {
+        "quote": "At the time Oracle also said it was limiting its additional capital market funding for the fiscal 2027 to 2030 investment cycle to that $20 billion.",
+        "score": 29.07,
+        "lines": [
+          {
+            "x": 778.0,
+            "y": 3397.2,
+            "width": 746.7,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 3437.1,
+            "width": 761.3,
+            "height": 34.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 707.3,
+          "y": 3397.2,
+          "width": 817.4,
+          "height": 74.6
+        },
+        "image_w": 2560
+      },
+      "start": 157.238,
+      "dur": 9.867,
+      "cues": [
+        {
+          "text": "CNBC报道援引Oracle的说明称，",
+          "start": 157.238,
+          "dur": 2.791
+        },
+        {
+          "text": "200亿美元是公司在2027至2030财年投资周期中，",
+          "start": 160.029,
+          "dur": 4.286
+        },
+        {
+          "text": "额外通过资本市场融资的上限。",
+          "start": 164.314,
+          "dur": 2.791
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Oracle同时表示，募集资金还可用于偿债和未来投资，并非全部用于基础设施扩建。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
       "quote": "募集资金也可用于偿债及未来投资，并非仅用于扩建。",
-      "id": 19,
-      "tts_text": "“Oracle”同时表示，募集资金还可用于偿债和未来投资，并非全部用于基础设施扩建。"
+      "tts_text": "“Oracle”同时表示，募集资金还可用于偿债和未来投资，并非全部用于基础设施扩建。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "start": 167.555,
+      "dur": 7.25,
+      "cues": [
+        {
+          "text": "Oracle同时表示，",
+          "start": 167.555,
+          "dur": 1.568
+        },
+        {
+          "text": "募集资金还可用于偿债和未来投资，",
+          "start": 169.123,
+          "dur": 3.135
+        },
+        {
+          "text": "并非全部用于基础设施扩建。",
+          "start": 172.258,
+          "dur": 2.547
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注Oracle募集资金在AI设施扩建、偿债和未来投资之间的实际分配。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 20,
-      "tts_text": "后续关注“Oracle”募集资金在A I设施扩建、偿债和未来投资之间的实际分配。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注“Oracle”募集资金在A I设施扩建、偿债和未来投资之间的实际分配。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_20.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 175.256,
+      "dur": 12.376,
+      "cues": [
+        {
+          "text": "后续关注Oracle募集资金在AI设施扩建、",
+          "start": 175.256,
+          "dur": 3.064
+        },
+        {
+          "text": "偿债和未来投资之间的实际分配。",
+          "start": 178.32,
+          "dur": 2.554
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 181.024,
+          "dur": 2.425
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 183.599,
+          "dur": 4.033
+        }
+      ]
     }
   ],
   "narration_chars": 722,
-  "warnings": [
-    "第 4 镜疑似复述（没有新事实，删掉这句即可）：「这项评测检查模型能否按要求执行指令。」"
-  ],
-  "generated_at": "2026-11-03T16:06:41+00:00"
+  "warnings": [],
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-03T16:06:41+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-03T16:11:04+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-03T16:12:31+00:00",
+  "shots_dir": "output/video/2026-11-03",
+  "audio": {
+    "file": "output/video/2026-11-03/narration.mp3",
+    "duration_sec": 187.632,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 27,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-03T16:15:21+00:00"
+  }
 }
