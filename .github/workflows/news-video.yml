@@ -19,7 +19,7 @@ name: 一手 AI 日报 · 新闻视频（发布后出片）
 # 闸门：只给已发布的期次出。视频不放「我的判断」（2026-10-19 起），判断批没批准都不影响；只有旧分镜（第一镜是判断）判断没批准时合成仍会拒绝。
 # 视频质检（2026-10-25 起）：合成后 scripts/check_video.py 看一遍——豆包播客大模型用没用上、串音、语速、静音、缺画面、
 #   时长对不对，再让模型对照日报核对旁白内容；有问题发邮件给作者，严重问题（无声 / 没成片 / 音画对不上）拦下 YouTube 和 Shorts。
-# Shorts（2026-10-25 起）：日播横屏传上 YouTube 后，shorts job 用素材包按件出竖屏（顶部 NeuronX），前 4 件各传一条 Shorts。
+# Shorts（2026-10-25 起）：日播横屏传上 YouTube 后，shorts job 用素材包按件出竖屏（顶部 NeuronX），按选题分（story_score.py）挑够分的最多 2 件各传一条 Shorts（2026-11-04 起；以前是前 4 件）。
 # 非阻断：任何一步失败只影响视频，不影响已经完成的发布 / 邮件；失败会给作者发告警邮件。
 #   日播模式下「已发布却没出成片」和「成片已出但 YouTube 没传上」（没配凭证的跳过不算）都会主动把运行标红，让告警发得出去。
 on:
@@ -431,7 +431,7 @@ jobs:
           if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
           ls "$dst" | head
 
-      - name: 出竖屏 + 传 Shorts（前 4 件；已传过的跳过）
+      - name: 出竖屏 + 传 Shorts（按选题分挑最多 2 件；已传过的跳过）
         id: shorts
         continue-on-error: true
         env:
@@ -439,7 +439,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}
-          SHORTS_MAX: ${{ vars.SHORTS_MAX || '4' }}
+          SHORTS_MAX: ${{ vars.SHORTS_MAX || '2' }}
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
 

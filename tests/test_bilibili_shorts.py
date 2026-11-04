@@ -34,7 +34,8 @@ SHOTS = os.path.join(TMP, "shots"); os.makedirs(os.path.join(SHOTS, "vertical"))
 DIGEST = {"date": D, "headline": "h", "themes": [{"title": "t", "items": [
     {"url": f"https://e.com/{i}", "title": f"第{i}件事 OpenAI 发布", "summary": f"摘要{i}一。摘要{i}二。摘要{i}三。"} for i in (1, 2, 3)]}]}
 json.dump(DIGEST, open(os.path.join(TMP, f"digest_{D}.json"), "w"), ensure_ascii=False)
-SL = {"date": D, "headline": "h", "stories": [{"id": f"s{i}", "url": f"https://e.com/{i}", "title": f"第{i}件事"} for i in (1, 2, 3)],
+SL = {"date": D, "headline": "h", "stories": [{"id": f"s{i}", "url": f"https://e.com/{i}", "title": t} for i, t in
+                                          ((1, "第1件事 OpenAI 发布"), (2, "第2件事 Claude 发布"), (3, "第3件事"))],
       "shots": [], "video": {}}
 VJ = os.path.join(TMP, f"video_{D}.json")
 def reset(**video):

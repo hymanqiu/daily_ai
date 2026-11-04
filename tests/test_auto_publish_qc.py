@@ -81,9 +81,15 @@ subj, _ = C.render_email(SL, [], ["a", "b"], "https://run")
 check("只有警告：主题写处数", "2 处" in subj)
 
 # Shorts
-check("选件：前 4 件", PS.stories_to_post(SL, 4) == ["s1", "s2", "s3", "s4"])
-s = copy.deepcopy(SL); s["video"]["shorts"] = {"s1": {"id": "a"}, "s3": {"id": "b"}}
-check("选件：已传过的跳过（重跑不重传）", PS.stories_to_post(s, 4) == ["s2", "s4"])
+_sc = copy.deepcopy(SL)
+for _s, _t in zip(_sc["stories"], ["Blacksmith获6600万美元融资", "Claude Code扩展遭植入后门", "FrontierCode新版评测最高分45%",
+                                   "OpenAI融资未达300亿美元目标一半", "谷歌 Genie 4 世界模型开启研究预览"]):
+    _s["title"] = _t
+check("选件：按选题分挑够分的，最多 limit 件（小公司融资 / 小众评测不发）", PS.stories_to_post(_sc, 2) == ["s4", "s2"], PS.stories_to_post(_sc, 2))
+check("选件：limit 放宽也只发够分的", PS.stories_to_post(_sc, 4) == ["s4", "s2", "s5"], PS.stories_to_post(_sc, 4))
+check("选件：都不够分 → 保底 1 件（日报第一件）", PS.stories_to_post(SL, 4) == ["s1"], PS.stories_to_post(SL, 4))
+s = copy.deepcopy(_sc); s["video"]["shorts"] = {"s4": {"id": "a"}}
+check("选件：已传过的跳过（重跑不重传）", PS.stories_to_post(s, 2) == ["s2"])
 digest = {"themes": [{"items": [{"url": "https://e.com/1", "title": "OpenAI 发布新模型", "summary": "第一句。第二句！第三句。"}]}]}
 os.environ["SITE_BASE_URL"] = "https://site.test"
 t, d, tags = PS.shorts_metadata(SL, digest, "s1")

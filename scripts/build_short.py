@@ -3,7 +3,8 @@
 """
 一手 AI 日报 · 竖屏精修版（data/video_<date>.json + 素材包 → output/video/<date>/short/）
 ══════════════════════════════════════════════════════════════════════════
-国内三个平台（小红书 / 抖音 / 视频号）每天只发一条：当天头条 s1（s1 是纯融资 / 估值新闻就顺延到下一件）。
+国内三个平台（小红书 / 抖音 / 视频号）每天只发一条：选题分最高的那件（story_score.pick_story，2026-11-04 起；
+以前是头条、头条是融资新闻就顺延——可大公司的钱恰恰最有人看，该跳的只是小公司的常规融资，打分里已经扣分）。
 和试水版 build_vertical_video.py（从整期横屏里切一段）不同，这条是单独做的：
 
   1. 短稿：一次模型调用（prompts/build-short.md），30～45 秒、约 120～220 字：第一句钩子 → 3～4 句讲清楚 → 影响 → 结尾提问；
@@ -56,6 +57,7 @@ import build_news_video as V  # noqa: E402
 import build_shotlist as SL  # noqa: E402
 import build_vertical_video as VV  # noqa: E402
 import build_xhs as BX  # noqa: E402
+import story_score  # noqa: E402
 from brand import BRAND_ZH, PRODUCT_ZH, SHORT_OUTRO_ZH  # noqa: E402
 from pipeline_v2 import GUARD, extract_json  # noqa: E402
 
@@ -99,7 +101,6 @@ HOOK_BIG_MAX, COVER_BIG_MAX, COVER_SUB_MAX = 14, 10, 16
 NUMBER_MAX, LABEL_MAX, QUOTE_MAX = 8, 12, 30
 XHS_TITLE_MAX, DOUYIN_TITLE_MAX, CH_MIN, CH_MAX = 20, 30, 6, 16
 BODY_MAX = 160
-FUNDING_RE = re.compile(r"融资|估值|[A-H]\+?轮|首关|收购|并购|IPO|上市|募资")
 BANNED_RE = re.compile(r"我认为|我觉得|我们认为|重磅|炸裂|王炸|颠覆|吊打|值得关注|意义重大|细思极恐|震惊")
 ACCOUNT_RE = re.compile(r"AI\s*晨读|晨读|NeuronX|一手\s*AI\s*日报", re.I)
 NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
@@ -113,14 +114,11 @@ class ShortError(ValueError):
 # 选题与原始材料
 # ─────────────────────────────────────────────────────────
 def pick_story(sl):
-    """默认 s1（头条）；它是纯融资 / 估值 / 收购新闻就顺延到第一件不是的。全是就还用 s1。"""
-    stories = [s for s in sl.get("stories") or [] if isinstance(s, dict) and s.get("id")]
-    if not stories:
+    """选题分最高的那件（story_score；同分按日报顺序）。"""
+    sid = story_score.pick_story(sl)
+    if not sid:
         raise ShortError("分镜表里没有 stories")
-    for s in stories:
-        if not FUNDING_RE.search(s.get("title") or ""):
-            return s["id"]
-    return stories[0]["id"]
+    return sid
 
 
 def story_shots(sl, sid):

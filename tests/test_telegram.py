@@ -127,7 +127,7 @@ check("出刊失败：❌ 出刊没生成 + 运行链接", bad and "❌ 出刊�
 print("3b. 每日汇总：B站横屏 / B站竖屏 / 手机发布包")
 put(f"digest_{D}.json", digest)
 put("podcast_episodes.json", {"episodes": [{"date": D, "duration_sec": 156.6}]})
-STO = [{"id": f"s{i}"} for i in range(1, 5)]
+STO = [{"id": f"s{i}", "title": f"OpenAI 发布第{i}件"} for i in range(1, 5)]
 full = {"file": "x.mp4", "duration_sec": 158, "youtube": {"url": "https://youtu.be/abc"}, "shorts": {f"s{i}": {} for i in range(1, 5)},
         "bilibili": {"submitted_at": "x", "publish_at": "", "bvid": "BV1abc"},
         "bilibili_shorts": {"s1": {"publish_at": "2026-10-27T00:00:00+00:00"}, "s2": {"publish_at": "2026-10-27T04:30:00+00:00"}},

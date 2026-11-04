@@ -56,7 +56,7 @@ jobs:
           EVENT_CREATED_AT: ${{ github.event.workflow_run.created_at }}
           REPORT_DATE: ${{ inputs.date }}
           DAILY_AI_TZ: Europe/Amsterdam
-          SHORTS_MAX: ${{ vars.SHORTS_MAX || '4' }}
+          SHORTS_MAX: ${{ vars.SHORTS_MAX || '2' }}
           AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || '1' }}   # 出刊结束时判断「草稿是不是马上会被自动发布」，和 daily-ai.yml 同一个变量
           BILIBILI_ENABLED: ${{ secrets.BILIBILI_COOKIES != '' }}   # 配了 B站 cookie 才列 B站两行（只传 true / false，不传 cookie 本身）
           BILIBILI_SHORTS_MAX: ${{ vars.BILIBILI_SHORTS_MAX }}

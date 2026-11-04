@@ -34,6 +34,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import publish_bilibili as PB  # noqa: E402
+import story_score  # noqa: E402
 import build_distribute as BD  # noqa: E402
 
 SHORTS_MAX_LIMIT = 4
@@ -102,9 +103,9 @@ def slot_times(times, n, now):
 
 
 def todo_stories(sl, n, redo=False):
-    """前 n 件里还没投过的 story id。"""
+    """按选题分挑出的 n 件（story_score.shorts_picks，和 YouTube Shorts 同一套）里还没投过的 story id。"""
     done = {} if redo else ((sl.get("video") or {}).get("bilibili_shorts") or {})
-    ids = [s.get("id") for s in sl.get("stories") or [] if isinstance(s, dict) and s.get("id")][:n]
+    ids = story_score.shorts_picks(sl, n)
     return [sid for sid in ids if sid not in done]
 
 
@@ -145,8 +146,8 @@ def run(path, shots_dir=None, dry_run=False, sg=None, build=None, now=None, slee
         return "1"
     digest = PB.YT.load_inputs(path)[1]
     now = time.time() if now is None else now
-    # 时间点按「前 N 件」里的位置分：补投第 2 件时它拿第 2 个时间点（12:30），不和已投的第 1 件抢 08:00
-    first = [s.get("id") for s in sl.get("stories") or [] if isinstance(s, dict) and s.get("id")][:sc["max"]]
+    # 时间点按挑出的 N 件里的位置分：补投第 2 件时它拿第 2 个时间点（12:30），不和已投的第 1 件抢 08:00
+    first = story_score.shorts_picks(sl, sc["max"])
     slots = slot_times(sc["times"], len(first), now)
     plan = []
     for sid in todo:

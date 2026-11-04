@@ -44,6 +44,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import usage_log  # noqa: E402
 import notify_author  # noqa: E402
+import story_score  # noqa: E402
 
 DATA = os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(ROOT, "data")
 OK, BAD, WARN, NA = "✅", "❌", "⚠️", "⏸"
@@ -104,7 +105,7 @@ def _bj(iso):
         return ""
 
 
-def report(date, data_dir=DATA, event=None, shorts_max=4):
+def report(date, data_dir=DATA, event=None, shorts_max=2):
     """→ (消息 HTML, 有没有 ❌)。event = {path, conclusion, url}。"""
     ev = event or {}
     d = load(os.path.join(data_dir, f"digest_{date}.json"))
@@ -171,7 +172,7 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
     elif stage == "news-video.yml":
         lines.append(f"{BAD} YouTube：没传上 {video_run}".rstrip()); bad = True
     shorts = vid.get("shorts") or {}
-    want = min(shorts_max, len(v.get("stories") or [])) if v.get("stories") else shorts_max
+    want = _want(v, shorts_max, shorts) if v.get("stories") else shorts_max
     if yt or shorts:
         sb = len(shorts) < want
         lines.append(f"{BAD if sb else OK} Shorts：{len(shorts)}/{want}" + (f" {video_run}" if sb and video_run else "")); bad |= sb
@@ -198,6 +199,15 @@ def report(date, data_dir=DATA, event=None, shorts_max=4):
     return "\n".join(lines), bad
 
 
+def _want(v, limit, done):
+    """竖屏该发几条：按选题分挑出的件数（story_score.shorts_picks，2026-11-04 起不再是固定前 N 件）；
+    已经发了的总算在内（11-04 以前的期次是前 4 件）。stories 不是分镜表格式（只有条数）→ 按条数和上限取小。"""
+    st = v.get("stories") or []
+    n = (len(story_score.shorts_picks(v, limit)) if any(isinstance(s, dict) and s.get("id") for s in st)
+         else min(limit, len(st)))
+    return max(n, len(done or {})) if limit > 0 else 0
+
+
 def _bili_and_phone(lines, v, vid, yt, video_run, stage):
     """B站横屏 / B站竖屏 / 手机发布包三行（2026-10-29 起）。返回有没有 ❌。
     B站没配 cookie（BILIBILI_ENABLED 不是 true）就不列 B站；竖屏条数 BILIBILI_SHORTS_MAX（默认 2，0 = 不投）。
@@ -215,9 +225,9 @@ def _bili_and_phone(lines, v, vid, yt, video_run, stage):
         elif final:
             lines.append(f"{BAD} B站横屏：没投上 {video_run}".rstrip()); bad = True
         try:
-            want = min(int(os.environ.get("BILIBILI_SHORTS_MAX") or 2), n_stories)
+            want = _want(v, int(os.environ.get("BILIBILI_SHORTS_MAX") or 2), vid.get("bilibili_shorts"))
         except ValueError:
-            want = min(2, n_stories)
+            want = _want(v, 2, vid.get("bilibili_shorts"))
         if want > 0:
             got = vid.get("bilibili_shorts") or {}
             times = " / ".join(t for t in (_bj(r.get("publish_at")) for r in got.values()) if t)
@@ -296,7 +306,7 @@ def main(argv=None):
         print(f"{stage} 正常结束、后面还有步骤 → 这次不发汇总。")
         return 0
     text, bad = report(date, event={"path": stage, "conclusion": conclusion, "url": os.environ.get("EVENT_URL")},
-                       shorts_max=int(os.environ.get("SHORTS_MAX") or 4))
+                       shorts_max=int(os.environ.get("SHORTS_MAX") or 2))
     print(re.sub(r"<[^>]+>", "", text))
     if args.print:
         return 0

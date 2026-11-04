@@ -49,12 +49,14 @@ def good(**over):
     obj.update(over)
     return obj
 
-print("1. 选题：默认 s1；s1 是融资新闻就顺延")
-check("s1 不是融资 → s1", BS.pick_story(SL) == "s1")
+print("1. 选题：选题分最高的那件（story_score）")
+check("后门新闻分最高 → s1", BS.pick_story(SL) == "s1")
 sl2 = json.loads(json.dumps(SL)); sl2["stories"].reverse()
-check("排第一的是融资（E轮首关）→ 顺延到下一件", BS.pick_story(sl2) == "s1")
-sl3 = {"stories": [{"id": "s1", "title": "A公司估值100亿"}, {"id": "s2", "title": "B公司完成收购"}]}
-check("全是融资 → 还用 s1", BS.pick_story(sl3) == "s1")
+check("排第一的是小公司融资（E轮首关）→ 换成分高的", BS.pick_story(sl2) == "s1")
+sl3 = {"stories": [{"id": "s1", "title": "A公司估值100亿"}, {"id": "s2", "title": "OpenAI融资未达300亿美元目标一半"}]}
+check("大公司的钱不跳过（以前一律跳过融资）", BS.pick_story(sl3) == "s2")
+sl4 = {"stories": [{"id": "s1", "title": "A公司估值100亿"}, {"id": "s2", "title": "B公司完成收购"}]}
+check("小公司融资扣分、普通收购不扣 → s2", BS.pick_story(sl4) == "s2")
 
 print("2. 数字核对：完整数字比，5 不混进 5000，千分位逗号不计")
 check("材料里有的数字通过", BS.bad_numbers("5000名用户，版本 2.1.313", SRC) == [])

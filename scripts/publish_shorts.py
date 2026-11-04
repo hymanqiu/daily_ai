@@ -6,7 +6,8 @@
 日播横屏传完 YouTube 之后跑（news-video.yml 的 shorts job）：
   1. 用素材包按件出竖屏（build_vertical_video.build，brand=neuronx：顶部写 NeuronX · 一手 AI 日报，
      和小红书版的「AI晨读」分开，文件名 <date>_sN_shorts.mp4）；
-  2. 按日报顺序取前 SHORTS_MAX 件（默认 4：videos.insert 每次约 1600 配额，一天 1 万，横屏日播已占一次）；
+  2. 按选题分（story_score.shorts_picks，2026-11-04 起）取够分的最多 SHORTS_MAX 件（默认 2；都不够分也保底 1 件）——
+     以前按日报顺序取前 4 件，一半是没人看的小众新闻，拉低整个频道的平均播放；
      超过 SHORTS_MAX_SEC（180 秒，Shorts 上限）的跳过并警告——传上去也只会是普通视频；
   3. 逐条上传（隐私同 YOUTUBE_PRIVACY），记录写回分镜表 video.shorts[<story id>]。
      重跑时已传过的件跳过，不会重复上传、也不浪费配额。
@@ -29,18 +30,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import publish_youtube as YT  # noqa: E402
+import story_score  # noqa: E402
 from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
 from safe_url import safe_url  # noqa: E402
 
-SHORTS_MAX = int(os.environ.get("SHORTS_MAX") or 4)
+SHORTS_MAX = int(os.environ.get("SHORTS_MAX") or 2)
 SHORTS_MAX_SEC = 180
 _SENT_RE = re.compile(r"[^。！？!?]+[。！？!?]?")
 
 
 def stories_to_post(sl, limit=SHORTS_MAX):
-    """前 limit 件里还没传过的 story id（重跑不重传）。"""
+    """按选题分挑出的 limit 件里还没传过的 story id（重跑不重传；打分只看分镜表，重跑挑出的还是同几件）。"""
     done = ((sl.get("video") or {}).get("shorts") or {})
-    ids = [s.get("id") for s in (sl.get("stories") or [])[:limit] if s.get("id")]
+    ids = story_score.shorts_picks(sl, limit)
     return [sid for sid in ids if sid not in done]
 
 
@@ -97,7 +99,7 @@ def main():
 
     todo = stories_to_post(sl)
     if not todo:
-        print("Shorts：前几件都已传过（或分镜表没有 stories），跳过。")
+        print("Shorts：挑出的几件都已传过（或分镜表没有 stories），跳过。")
         YT._gh_output(shorts_ok="1")
         return
     if not args.dry_run and not YT.has_credentials():
