@@ -3,7 +3,7 @@
 保存推到 origin/main（真 git，本地裸仓库；别人抢先推了也能存上；没变化不提交）、HTTP 接口（登录、跨站、坏数据）。
 离线：不联网、不需要密钥。"""
 
-import os, sys, json, tempfile, subprocess, threading, http.client
+import os, sys, json, tempfile, subprocess, threading, http.client, datetime
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
@@ -136,11 +136,13 @@ j = DM.load(fetch=False)
 check("没有 metrics 分支 → ok=False，但 platform 照样给", j["ok"] is False and j["platform"]["ok"], j.get("error"))
 # 别人往 main 推了新数据；远端没有 metrics 分支 → 合并 fetch 失败，也要单独把 main 取下来
 subprocess.run(["git", "-C", OTHER, "pull", "-q", "origin", "main"], check=True)
-d = json.load(open(os.path.join(OTHER, PS.PATH))); d["entries"]["2026-10-20"] = {"x": {"views": 5}}
+# 日期跟着今天走（以前写死 2026-10-20，11-04 起掉出「近 14 天」，这条就红了）
+RECENT = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+d = json.load(open(os.path.join(OTHER, PS.PATH))); d["entries"][RECENT] = {"x": {"views": 5}}
 open(os.path.join(OTHER, PS.PATH), "w").write(json.dumps(d, ensure_ascii=False))
 git(OTHER, "commit", "-qam", "x"); git(OTHER, "push", "-q", "origin", "main")
 j = DM.load(fetch=True)
-check("远端没有 metrics 分支：照样取到 main 上的最新各平台数据", "2026-10-20" in j["platform"]["entries"] and "metrics 分支" in j["warning"],
+check("远端没有 metrics 分支：照样取到 main 上的最新各平台数据", RECENT in j["platform"]["entries"] and "metrics 分支" in j["warning"],
       (list(j["platform"].get("entries", {})), j.get("warning")))
 
 print("6. HTTP：POST /api/metrics/platform")

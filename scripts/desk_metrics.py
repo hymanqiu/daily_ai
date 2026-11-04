@@ -288,8 +288,9 @@ function platformHtml() {
   const day = draft || saved;
   const v = (x) => x == null ? '' : esc(x);
   const cards = (P.platforms || []).map((p) => { const r = day[p.key] || {};
-    const auto = !draft && (saved[p.key] || {}).source === 'auto';    // 自动填的（auto_stats.py）：改过一次就变手填
-    return `<div class="card${saved[p.key] ? ' has' : ''}" data-pf="${esc(p.key)}"><b>${esc(p.name)}${auto ? ' <span class="muted" style="font-weight:400;font-size:12px">自动填 · 改了就算手填</span>' : ''}</b><div class="grid">
+    const src = !draft && (saved[p.key] || {}).source;                 // 自动填（auto_stats.py）/ 截图识别（stats_inbox.py）：改过一次就变手填
+    const auto = src === 'auto' || src === 'screenshot';
+    return `<div class="card${saved[p.key] ? ' has' : ''}" data-pf="${esc(p.key)}"><b>${esc(p.name)}${auto ? ` <span class="muted" style="font-weight:400;font-size:12px">${src === 'screenshot' ? '截图识别' : '自动填'} · 改了就算手填</span>` : ''}</b><div class="grid">
       ${(P.fields || []).map((f) => `<div><label>${esc(f.name)}</label><input inputmode="decimal" data-f="${esc(f.key)}" value="${v(r[f.key])}" placeholder="—"></div>`).join('')}</div>
       <textarea data-f="links" placeholder="作品链接（一行一个，可空）">${esc((r.links || []).join('\n'))}</textarea></div>`; }).join('');
   const dates = Object.keys(P.entries || {}).sort().reverse();

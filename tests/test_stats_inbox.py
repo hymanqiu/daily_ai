@@ -118,10 +118,33 @@ del os.environ["TELEGRAM_CHAT_ID"]
 check("没配 Telegram → 跳过", S.run(api=fake_api, log=lambda m: None) == 0)
 os.environ["TELEGRAM_CHAT_ID"] = "42"
 
+print("4b. 推送撞车：--replay 在最新的数据上把这批重写一遍（不碰 Telegram、不调模型）")
+SAVE = os.path.join(TMP, "batch.json")
+READINGS["img-dy3.jpg"] = {"platform": "douyin", "account_followers": 400, "posts": [{"title": "Oracle要融200亿美元建AI设施", "views": 2000}]}
+served["updates"] = [msg(15, 42, "dy3")]; sent.clear()
+S.run(api=fake_api, opener=fake_open, llm=fake_llm, log=lambda m: None, now="2026-11-04T18:00:00+00:00", today=TODAY, save=SAVE)
+saved = json.load(open(SAVE))
+check("另存了这批认出的数和 offset", saved["offset"] == 16 and len(saved["readings"]) == 1, saved)
+# 模拟：重置到最新 main（别的工作流刚写了 11-04 的 YouTube 一行，而且这批的数还没进去）
+other = json.load(open(S.STATS_PATH)); other["entries"]["2026-11-04"] = {"youtube": {"posts": 5, "views": 157, "source": "auto"}}
+other["entries"]["2026-11-03"]["douyin"]["views"] = 12800
+json.dump(other, open(S.STATS_PATH, "w")); json.dump({"offset": 15}, open(S.STATE_PATH, "w"))
+p_before = json.load(open(S.POSTS_PATH)); p_before["posts"]["douyin"]["2026-11-03"]["s4"]["views"] = 800; json.dump(p_before, open(S.POSTS_PATH, "w"))
+def no_api(*a, **k): raise AssertionError("replay 不该碰 Telegram")
+S._api = no_api; sent.clear()
+check("replay 写了 1 张", S.replay(SAVE, log=lambda m: None) == 1)
+st = json.load(open(S.STATS_PATH))
+check("别的工作流写的行还在，这批的数重新写进去", st["entries"]["2026-11-04"]["youtube"]["views"] == 157
+      and st["entries"]["2026-11-03"]["douyin"]["views"] == 14000, st["entries"]["2026-11-03"])
+check("offset 用这批的（不回退）、没有回复", json.load(open(S.STATE_PATH))["offset"] == 16 and not sent)
+check("没有另存文件 → 0", S.replay(os.path.join(TMP, "nope.json"), log=lambda m: None) == 0)
+
 print("5. 工作流")
 wf = open(os.path.join(_ROOT, ".github", "workflows", "stats-inbox.yml"), encoding="utf-8").read()
 check("定时 ≤ 每 6 小时（Telegram 只留 24 小时）、带 Telegram / OpenAI 密钥、提交三个文件",
       "*/4" in wf and "secrets.TELEGRAM_CHAT_ID" in wf and "secrets.OPENAI_API_KEY" in wf and "data/platform_posts.json" in wf)
+check("推送撞车：重置到最新 main 后 --replay 存下的这批（--save），不再识图", "--save \"$SAVE\"" in wf and "--replay \"$SAVE\"" in wf
+      and "git reset -q --hard origin/main" in wf)
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

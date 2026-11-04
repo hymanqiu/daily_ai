@@ -23,6 +23,8 @@ Telegram 机器人（@AIDNewsbot）。这个脚本：
   6. 处理到哪条记在 data/stats_inbox.json 的 offset（Telegram 只留 24 小时内没确认的消息，所以每 2 小时跑一次）。
 
 识图失败 / 模型乱回：这张图跳过并在回复里说明，offset 照样往前走（不会卡住后面的图）；作者重发一次就行。
+推送撞车（同一时间别的工作流改了 platform_stats.json）：工作流重置到最新 main，用 --replay 把 --save 存下的这批数重写一遍再推，
+不再下载、不再识图、不重复回复。
 
 用法：
   python scripts/stats_inbox.py                  # 拉新截图 → 写 data/ 下三个文件（不提交；工作流负责提交）
@@ -352,12 +354,8 @@ def _range(dates):
     return f(dates[0]) if len(dates) == 1 else f"{f(dates[0])}～{f(dates[-1])}"
 
 
-def process_image(img, hint, stats, store, cands, today, now, llm=None, mime="image/jpeg"):
-    """一张图 → 一行回复。"""
-    try:
-        reading = clean_reading(read_image(img, mime, llm=llm), hint)
-    except Exception as e:  # noqa: BLE001  识图失败：这张跳过，回复里说明
-        return f"⚠ 这张没认出来（{str(e)[:120]}）。截「作品数据」那个列表、能看到标题和播放数，再发一次。"
+def apply_reading(reading, stats, store, cands, today, now):
+    """一张图认出的数（clean_reading 的结果）→ 写进 stats / store（就地改）→ 一行回复。"""
     plat = reading["platform"]
     matched, missed = [], []
     for p in reading["posts"]:
@@ -378,8 +376,12 @@ def process_image(img, hint, stats, store, cands, today, now, llm=None, mime="im
     return line
 
 
-def run(api=_api, opener=urllib.request.urlopen, llm=None, log=print, now=None, today=None):
-    """返回处理了几张图。"""
+def bad_line(err):
+    return f"⚠ 这张没认出来（{str(err)[:120]}）。截「作品数据」那个列表、能看到标题和播放数，再发一次。"
+
+
+def run(api=_api, opener=urllib.request.urlopen, llm=None, log=print, now=None, today=None, save=None):
+    """返回处理了几张图。save = 路径：把这批认出的数另存一份（推送撞车时 --replay 用它在最新的 main 上重写，不再下载、不再识图）。"""
     if not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")):
         log("未配置 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID → 跳过。")
         return 0
@@ -394,7 +396,7 @@ def run(api=_api, opener=urllib.request.urlopen, llm=None, log=print, now=None, 
     today = today or datetime.date.today()
     stats, store = _load(STATS_PATH, {}), _load(POSTS_PATH, {})
     cands = candidates()
-    n, replies = 0, []
+    n, replies, items = 0, [], []
     for u in updates:
         offset = max(offset, int(u.get("update_id") or 0) + 1)
         msg = u.get("message") or {}
@@ -408,9 +410,17 @@ def run(api=_api, opener=urllib.request.urlopen, llm=None, log=print, now=None, 
                 replies.append(f"⚠ 第 {n} 张没下载下来（{str(e)[:100]}），再发一次。")
                 continue
             mime = "image/png" if path.lower().endswith(".png") else "image/jpeg"
-            replies.append(process_image(img, platform_hint(cap), stats, store, cands, today, now, llm=llm, mime=mime))
+            try:
+                reading = clean_reading(read_image(img, mime, llm=llm), platform_hint(cap))
+            except Exception as e:  # noqa: BLE001  识图失败：这张跳过，回复里说明
+                replies.append(bad_line(e))
+                continue
+            items.append(reading)
+            replies.append(apply_reading(reading, stats, store, cands, today, now))
     state.update(offset=offset, checked_at=now)
     _dump(STATE_PATH, state)
+    if save:
+        _dump(save, {"offset": offset, "now": now, "today": today.isoformat(), "readings": items})
     if n:
         _dump(STATS_PATH, stats)
         _dump(POSTS_PATH, store)
@@ -424,12 +434,37 @@ def run(api=_api, opener=urllib.request.urlopen, llm=None, log=print, now=None, 
     return n
 
 
+def replay(path, log=print):
+    """推送撞车（别的工作流刚改过 platform_stats.json）：工作区重置到最新 main 后，把 run(save=…) 存下的这批数重新写一遍。
+    不碰 Telegram、不调模型、不再回复。返回写了几张。"""
+    saved = _load(path, None)
+    if not saved:
+        log(f"没有 {path}，不用重写。")
+        return 0
+    today = datetime.date.fromisoformat(saved["today"])
+    stats, store, state = _load(STATS_PATH, {}), _load(POSTS_PATH, {}), _load(STATE_PATH, {})
+    cands = candidates()
+    for reading in saved.get("readings") or []:
+        log(apply_reading(reading, stats, store, cands, today, saved["now"]))
+    state.update(offset=max(int(state.get("offset") or 0), int(saved.get("offset") or 0)), checked_at=saved["now"])
+    _dump(STATE_PATH, state)
+    if saved.get("readings"):
+        _dump(STATS_PATH, stats)
+        _dump(POSTS_PATH, store)
+    return len(saved.get("readings") or [])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="各平台截图（Telegram）→ 识图 → data/platform_stats.json")
     ap.add_argument("--image", help="本机试一张图（不走 Telegram）")
     ap.add_argument("--platform", choices=sorted(PLATFORM_NAMES), help="--image 时指定平台")
     ap.add_argument("--dry-run", action="store_true", help="--image 时只打印，不写文件")
+    ap.add_argument("--save", help="这批认出的数另存到这个文件（工作流用：推送撞车时 --replay）")
+    ap.add_argument("--replay", help="把 --save 存下的那批数在当前工作区重写一遍（不碰 Telegram、不调模型）")
     args = ap.parse_args(argv)
+    if args.replay:
+        replay(args.replay)
+        return 0
     if args.image:
         with open(args.image, "rb") as f:
             img = f.read()
@@ -447,7 +482,7 @@ def main(argv=None):
             _dump(STATS_PATH, stats)
             _dump(POSTS_PATH, store)
         return 0
-    run()
+    run(save=args.save)
     return 0
 
 

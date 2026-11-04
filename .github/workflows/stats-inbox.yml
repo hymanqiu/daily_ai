@@ -37,19 +37,27 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
         run: |
-          python scripts/stats_inbox.py
+          SAVE="$RUNNER_TEMP/stats_inbox_batch.json"
+          python scripts/stats_inbox.py --save "$SAVE"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in data/platform_stats.json data/platform_posts.json data/stats_inbox.json; do
-            if [ -f "$f" ]; then git add -- "$f"; fi
-          done
-          if git diff --cached --quiet; then echo "没有要提交的。"; exit 0; fi
-          git commit -q -m "各平台数据（截图）"
+          commit() {
+            for f in data/platform_stats.json data/platform_posts.json data/stats_inbox.json; do
+              if [ -f "$f" ]; then git add -- "$f"; fi
+            done
+            if git diff --cached --quiet; then return 1; fi
+            git commit -q -m "各平台数据（截图）"
+          }
+          commit || { echo "没有要提交的。"; exit 0; }
           for i in 1 2 3; do
-            git pull --rebase --autostash -q && git push && { echo "推送成功（第 $i 次）"; exit 0; }
-            git rebase --abort 2>/dev/null; sleep 3
+            git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            # 撞车（别的工作流刚改过 platform_stats.json）：重置到最新 main，把这批数重写一遍再推（不再下载 / 识图 / 回复）
+            sleep 3
+            git fetch -q origin main && git reset -q --hard origin/main
+            python scripts/stats_inbox.py --replay "$SAVE"
+            commit || { echo "重写后没有变化。"; exit 0; }
           done
-          echo "::error::各平台截图数据没推上去（连着冲突）；offset 已往前走，这批截图要重发一次。"; exit 1
+          echo "::error::各平台截图数据没推上去（连着撞车 3 次）。Telegram 那边没确认这批消息，下次运行会重新处理（24 小时内）。"; exit 1
 
       - name: 提交用量记录（识图 token；非阻断）
         if: always()
