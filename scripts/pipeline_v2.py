@@ -6,7 +6,7 @@
 简报的转述和推文的前 400 字。结果是「转述的转述」和句句正确却没有信息量的解读。v2 拆成四段：
 
   1. 选题   select-stories.md    一次调用：从三路素材里挑 8~12 条候选，打重要性分，找最靠近源头的链接；
-                                 带上近三天已报道的条目，避免重复、能写「后续」。
+                                 带上近期（默认 10 期，DIGEST_PREV_DAYS）已报道的条目，避免重复、能写「后续」。
   2. 读原文 fetch_article.py     不调模型：并发抓每条候选的一手链接正文（推文走 oEmbed，短链展开再抓一跳）。
   3. 写作   write-story.md       每条一次调用：候选 + 原文正文 + 素材里提到它的片段 → 标题 / 正文 / 标签。
   4. 汇编   assemble-digest.md   一次调用：只做分专题、写解读、速读、关键词；条目正文由脚本按 id 注入，
@@ -48,7 +48,7 @@ MIN_IMPORTANCE = 3            # 低于 3 分的（小更新、个人见闻、故
 PRIMARY_CHARS = 6000          # 喂给写作阶段的原文长度上限
 SNIPPET_CHARS = 2500          # 一条推文 / 一小段素材的长度上限
 SECTION_CHARS = 9000          # 整节素材（一篇简报 / 播客转写 / 博客）的长度上限
-SIMILAR = 0.6                 # 标题几乎一样才算同一件事（兜底用；语义上的去重交给选题阶段的模型，它看得到近三天的标题）
+SIMILAR = 0.6                 # 标题几乎一样才算同一件事（兜底用；语义上的去重交给选题阶段的模型，它看得到近期（PREV_DAYS 期）的标题）
 URL_RE = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+")     # 只认 ASCII：链接后面紧跟汉字 / 全角标点时不能吞进去
 KINDS = ("launch", "agent", "research", "business", "product", "enterprise", "safety", "opinion")
 # 解释流程的句子：那是写作约束，不是给读者看的。命中即整句删除。
@@ -66,7 +66,7 @@ def load_prompt(name):
 
 def _seal(s):
     """打断第三方内容里的标签，防止提前闭合边界（与 generate_brief._seal 同一招，扩展到本模块用的标签）。"""
-    return re.sub(r"<(/?)(素材|原文|素材片段|候选|条目|近三天已报道|近三天标题|专题候选|核对意见)", "<​\\1\\2", s or "")
+    return re.sub(r"<(/?)(素材|原文|素材片段|候选|条目|近期已报道|近期标题|专题候选|核对意见)", "<​\\1\\2", s or "")
 
 
 def _clean(s):
@@ -121,10 +121,16 @@ def is_primary(url):
 
 
 # ─────────────────────────────────────────────────────────
-# 近三天已报道
+# 近期已报道
 # ─────────────────────────────────────────────────────────
-def previous_items(data_dir, date_iso, days=3):
+# 2026-11-04 起从 3 期放宽到 10 期：10 月里同一件事隔 4～8 天又上了一次（Anthropic 提交 S-1 10-26 / 10-31、
+# Modal 7.5 亿融资 10-15 / 10-23、Genie 4 10-27 / 10-31），都在 3 天窗口外，模型根本看不到。
+PREV_DAYS = int(os.environ.get("DIGEST_PREV_DAYS") or 10)
+
+
+def previous_items(data_dir, date_iso, days=None):
     """[{date, headline, title, url}]：date_iso 之前最近 days 期的条目，用于去重与写「后续」。"""
+    days = PREV_DAYS if days is None else days
     files = sorted(f for f in glob.glob(os.path.join(data_dir, "digest_*.json"))
                    if re.search(r"digest_(\d{4}-\d{2}-\d{2})\.json$", f)
                    and re.search(r"digest_(\d{4}-\d{2}-\d{2})\.json$", f).group(1) < date_iso)
@@ -150,7 +156,7 @@ def select_prompt(date_iso, src1, src2, src3, prev):
     prev_txt = "\n".join(f"- [{p['date']}] {p['title']} — {p['url']}" for p in prev) or "（无）"
     return (f"{load_prompt('select-stories.md')}\n\n{GUARD}========\n今天日期：{date_iso}\n"
             f"**只输出规则里的那个 JSON 对象**，不要任何多余文字或 markdown 围栏。\n\n"
-            f"<近三天已报道>\n{_seal(prev_txt)}\n</近三天已报道>\n\n"
+            f"<近期已报道>\n{_seal(prev_txt)}\n</近期已报道>\n\n"
             f'<素材 来源="源1 · follow-builders（X/播客/博客）">\n{_seal(src1)}\n</素材>\n\n'
             f'<素材 来源="源2 · 订阅简报">\n{_seal(src2)}\n</素材>\n\n'
             f'<素材 来源="源3 · YouTube 频道订阅">\n{_seal(src3)}\n</素材>\n')
@@ -187,7 +193,7 @@ def parse_candidates(obj, material, prev=()):
             specific = [u for u in srcs if is_primary(u)]
             twin = next((p for p in prev if similarity(title, p["title"]) >= SIMILAR), None)
             if (specific and all(u in prev_urls for u in specific)) or twin:
-                notes.append(f"候选「{title[:20]}」近三天已报道（{'同一链接' if not twin else '相似标题：' + twin['title'][:16]}）且不是后续，丢弃")
+                notes.append(f"候选「{title[:20]}」近期已报道（{'同一链接' if not twin else '相似标题：' + twin['title'][:16]}）且不是后续，丢弃")
                 continue
         primary = _clean(c.get("primary_url"))
         primary = primary if primary.rstrip(".,;:!?、。，") in known else ""
@@ -511,7 +517,7 @@ def assemble_prompt(date_iso, items, prev):
     return (f"{load_prompt('assemble-digest.md')}\n\n{GUARD}========\n今天日期：{date_iso}\n"
             f"**只输出规则里的那个 JSON 对象**，不要任何多余文字或 markdown 围栏。\n\n"
             f"<专题候选>\n{taxonomy_text() or '（按内容自拟 3~5 个专题）'}\n</专题候选>\n\n"
-            f"<近三天标题>\n{_seal(heads)}\n</近三天标题>\n\n"
+            f"<近期标题>\n{_seal(heads)}\n</近期标题>\n\n"
             f"<条目>\n{_seal(json.dumps(slim, ensure_ascii=False, indent=1))}\n</条目>\n")
 
 
@@ -571,7 +577,7 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_l
     material = "\n\n".join([src1 or "", src2 or "", src3 or ""])
     prev = previous_items(data_dir, date_iso)
 
-    log(f"  [v2 1/4] 选题：素材 {len(material)} 字，近三天已报道 {len(prev)} 条")
+    log(f"  [v2 1/4] 选题：素材 {len(material)} 字，近期已报道 {len(prev)} 条")
     cands, notes = parse_candidates(extract_json(llm(select_prompt(date_iso, src1, src2, src3, prev), 8000, label="select")), material, prev)
     for n in notes:
         log(f"    · {n}")
