@@ -1,0 +1,57 @@
+name: 各平台截图收件箱（Telegram 截图 → 识图 → 各平台数据）
+
+# scripts/stats_inbox.py（2026-11-04 起）：作者每周把小红书 / 抖音 / 视频号创作者中心「作品数据」列表的截图转发给机器人，
+# 这里拉新消息（只认 TELEGRAM_CHAT_ID 那个聊天）、识图抄数、按标题对回是哪一期，写 data/platform_stats.json（每天 × 平台，
+# 手填的不覆盖）和 data/platform_posts.json（每条作品，选题打分回测用），回一条 Telegram 说对上了几条。
+# Telegram 只留 24 小时内没确认的消息 → 每 4 小时跑一次（定时常晚一两个小时也够）。没有新消息几十秒就结束。
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats-inbox
+  cancel-in-progress: false
+
+jobs:
+  inbox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install --quiet "openai>=1.40"
+
+      - name: 拉截图 → 识图 → 写各平台数据 → 提交
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+        run: |
+          python scripts/stats_inbox.py
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/platform_stats.json data/platform_posts.json data/stats_inbox.json; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
+          if git diff --cached --quiet; then echo "没有要提交的。"; exit 0; fi
+          git commit -q -m "各平台数据（截图）"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            git rebase --abort 2>/dev/null; sleep 3
+          done
+          echo "::error::各平台截图数据没推上去（连着冲突）；offset 已往前走，这批截图要重发一次。"; exit 1
+
+      - name: 提交用量记录（识图 token；非阻断）
+        if: always()
+        continue-on-error: true
+        run: bash scripts/commit_usage.sh

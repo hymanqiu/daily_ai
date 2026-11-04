@@ -39,6 +39,11 @@ FULL_DAYS = 5                              # 一周填了不到 5 天：数据�
 SEND_WEEKDAYS = (0, 1)                     # 周一发；定时延迟到周二也补发
 
 
+# 2026-11-04 起国内三个平台不用手填：每周把创作者中心「作品数据」列表截图转发给机器人，stats_inbox.py 识图自动记（每 4 小时收一次）
+SCREENSHOT_TIP = ("📸 现在顺手把小红书 / 抖音 / 视频号创作者中心「作品数据」列表各截一张，直接发到这个聊天"
+                  "（图片说明写平台名更准），几小时内自动记好、回你一条对上了几条。")
+
+
 def local_today(now=None):
     """荷兰时间的今天（DAILY_AI_TZ，默认 Europe/Amsterdam）。"""
     try:
@@ -106,7 +111,7 @@ def build(stats, history, today):
         if p["days"] < FULL_DAYS:
             partial.append(f"{p['name']}只填了 {p['days']}/7 天")
     if not has:
-        lines.append("这周各平台都没有数据：在编辑台「数据」→「各平台」每天填一行（YouTube 会自动填）。")
+        lines.append("这周各平台都没有数据（YouTube 会自动填；国内三个平台靠截图，见下一行）。")
     elif empty:
         lines.append("这周没填：" + "、".join(empty))
     sc = subs_change(history, monday, sunday)
@@ -130,6 +135,7 @@ def build(stats, history, today):
              if d <= sunday.isoformat()}
     if len(weeks) >= 2:
         lines.append(f"已经攒了 {len(weeks)} 周：编辑台「数据」→「各平台」看近 14 天对比，决定留哪几个平台。")
+    lines.append(SCREENSHOT_TIP)
     return "\n".join(lines), week
 
 

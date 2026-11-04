@@ -61,6 +61,7 @@ check("攒满两周 → 提醒去看对比、做决定", "已经攒了 2 周" in
 check("周标签", week == "2026-W44")
 t0, _ = W.build({"entries": {}}, [], D(2026, 11, 2))
 check("一周都没数据 → 一句提示、不列空表", "都没有数据" in t0 and "🏆" not in t0 and "📬" not in t0, t0)
+check("周报末尾提醒发截图（国内三个平台不用手填）", t0.rstrip().endswith(W.SCREENSHOT_TIP) and "截" in W.SCREENSHOT_TIP, t0[-80:])
 check("数字写法：1.2万 / 3,100 / —", W._n(12345) == "1.2万" and W._n(3100) == "3,100" and W._n(None) == "—")
 
 print("3. 发送与标记")
