@@ -443,7 +443,7 @@ jobs:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
 
-      # 竖屏精修版（2026-10-31 起）：国内三个平台每天只发一条（头条；纯融资新闻顺延），单独写 40 秒左右的短稿（钩子开头、结尾提问、
+      # 竖屏精修版（2026-10-31 起）：国内三个平台每天只发一条（选题分最高的那件，story_score.py），单独写 40 秒左右的短稿（钩子开头、结尾提问、
       # 数字 / 英文名核对）、逐句配音（和日播同一个声音）、原生竖屏画面 + 3:4 封面；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版各一条。
       # 结果写进分镜表 video.short（随 Shorts 记录提交）；同一件事、原始材料没变时重跑复用那份稿子。没出成不阻断：手机发布包改发试水版，后面再让运行失败告警。
       - name: 出竖屏精修版（国内三平台每天一条）
@@ -486,7 +486,7 @@ jobs:
           DESK_URL: ${{ secrets.DESK_URL }}          # 编辑台地址（tailscale serve 的 https://…ts.net:8443）：文案下面带「发完记一笔」；不设就不带
         run: python scripts/send_phone_pack.py "data/video_${{ needs.video.outputs.date }}.json"
 
-      # B站竖屏（2026-10-29 起）：前 BILIBILI_SHORTS_MAX 件（默认 2）用 NeuronX 竖屏投 B站，按北京时间 BILIBILI_SHORTS_TIMES（默认 08:00,12:30）定时公开，一条一个时间点。
+      # B站竖屏（2026-10-29 起）：按选题分挑最多 BILIBILI_SHORTS_MAX 件（默认 2；和 Shorts 同一套）用 NeuronX 竖屏投 B站，按北京时间 BILIBILI_SHORTS_TIMES（默认 08:00,12:30）定时公开，一条一个时间点。
       # 和横屏共用 cookie / AI 创作声明 / 分区；没配 cookie 跳过、不装 biliup。投过的件记在 video.bilibili_shorts，重跑只补没投的。
       - name: 投 B站竖屏（前 2 件，北京时间 8:00 / 12:30 定时；没配 cookie 跳过）
         id: bili_shorts

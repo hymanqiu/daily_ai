@@ -3,7 +3,7 @@
 """
 一手 AI 日报 · B站竖屏单件（news-video.yml 的 shorts job，YouTube Shorts 之后）
 ══════════════════════════════════════════════════════════════════════════
-B站竖屏视频走的是同一个投稿接口，传上去自动进 App 的竖屏流。每期取前 BILIBILI_SHORTS_MAX 件（默认 2；0 = 不投），
+B站竖屏视频走的是同一个投稿接口，传上去自动进 App 的竖屏流。每期按选题分（story_score.shorts_picks，和 YouTube Shorts 同一套）挑最多 BILIBILI_SHORTS_MAX 件（默认 2；0 = 不投），
 用和 YouTube Shorts 同一套 NeuronX 品牌的竖屏（output/video/<date>/vertical/<date>_sN_shorts.mp4；Shorts 那步出过就复用，
 没有就用素材包现出），**按北京时间的固定时间点定时公开**：BILIBILI_SHORTS_TIMES（默认 "08:00,12:30"，早上通勤和午休），
 取投稿后最早能用的那几个时间点，一条一个。日报荷兰 17:00 出 = 北京时间凌晨 0 点，横屏整期先上（publish_bilibili.py），

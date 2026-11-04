@@ -825,7 +825,7 @@ def _gh_output(**kv):
 def main():
     ap = argparse.ArgumentParser(description="新闻视频 → 竖屏精修版（国内三平台每天一条）")
     ap.add_argument("shotlist_path")
-    ap.add_argument("--story", help="指定这件事（s1…）；不填 = 头条（纯融资新闻顺延）")
+    ap.add_argument("--story", help="指定这件事（s1…）；不填 = 选题分最高的那件（story_score）")
     ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
     ap.add_argument("--reuse", action="store_true", help="复用 short.json 里的稿子，不调模型")
     ap.add_argument("--brands", default="xhs,neuronx", help="xhs（小红书）/ neuronx（抖音、视频号），逗号分隔")

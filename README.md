@@ -46,7 +46,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `prompts/remix-digest.md` | 核心提示：三路素材 → 按专题归类、通俗改写成 digest JSON（含数据诚实铁律） |
 | `prompts/narrate-podcast.md` | **单人讲述**口播稿提示（非双人对话，通俗易懂） |
 | `prompts/translate-digest.md` | **英文翻译提示**：把 digest 网页可见字段译成地道英文，补内联 `_en` 字段（网页中英双语用） |
-| `prompts/select-stories.md` / `write-story.md` / `assemble-digest.md` | **内容流水线 v2 的三段提示**：选题（挑 6~12 条、打分、找一手链接、避开近三天已报道）→ 逐条写作（带原文正文，禁止套话）→ 汇编（分专题、写解读、速读）。完整路径：`prompts/select-stories.md`、`prompts/write-story.md`、`prompts/assemble-digest.md` |
+| `prompts/select-stories.md` / `write-story.md` / `assemble-digest.md` | **内容流水线 v2 的三段提示**：选题（挑 6~12 条、打分、找一手链接、避开近 10 期已报道）→ 逐条写作（带原文正文，禁止套话）→ 汇编（分专题、写解读、速读）。完整路径：`prompts/select-stories.md`、`prompts/write-story.md`、`prompts/assemble-digest.md` |
 | `prompts/weekly-roundup.md` | 周刊提示：怎么从一周的条目里找跨天线索、挑回头读的、写下周看点；编辑部不表态，署名观点只属于作者 |
 | `prompts/draft-my-take.md` | 起草「我的判断」（2~3 句第一人称观点，中英各一，**草稿**；人审核后才对外）|
 | `prompts/build-shotlist.md` | **新闻视频分镜表**：digest → 镜头数跟着事实走（通常 15~35 个）（冷开场 / 章节卡 / 来源截图 / 数字卡 / 引语卡；第三人称新闻播报，不放作者判断，换下一件新闻说过渡语），讲 3~5 件事；**质量优先、不凑字数**，只管上限：旁白超过 2900 字提示（配音实测约 4.7 字/秒 → 超 10 分钟），低于 600（空稿）或高于 3500 才打回；同一镜里没有新事实的复述句只提示。冷开场：第一镜 `hook` 只报头条（1~2 句，不预告其余几件、不报件数），配头条大数字 + 其余几件的目录条；顶层 `cover_title`（≤14 字）做封面 / 缩略图标题；画面每 ≈5 秒换一次（`scripts/video_beats.py`） |
@@ -88,7 +88,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/voice_ab.py` · `.github/workflows/voice-ab.yml` | **配音串音对比实验**（手动跑）：最近带英文的句子按 A 男声原文 / B 男声英文名拆开 / C 男声英文名加引号 / D 女声原文各配几遍（`only` 只跑部分方案；C 就是线上朗读稿，2026-10-27 起英文名加引号），用串音检测数句数和秒数，结果在 Step Summary、音频在产物 |
 | `scripts/fix_narration.py` | **配音前修旁白**（`news-video.yml`，分镜表之后、配音之前）：模型对照日报核旁白，确认的复述句、和原文对不上的句子直接删掉（只删不写），删不了的留给质检提醒；作者改过的稿不动；记在分镜表 `narration_fix`。`NARRATION_FIX=on/report/off`。见部署指南「配音前修旁白」 |
 | `scripts/check_video.py` | **视频质检**（合成后、上传前，`news-video.yml` 自动跑）：配音引擎是否用上 / 回退、串音（只查播客大模型）、语速、静音、缺画面、音画时长；配音前没核过旁白时再让模型对照日报核一遍；有问题发邮件，严重问题拦下 YouTube / Shorts。见部署指南「视频质检」 |
-| `scripts/publish_shorts.py` | **YouTube Shorts**：素材包 → 每件事一条竖屏（`--brand neuronx`）→ 前 `SHORTS_MAX`（默认 4）件上传，记录写回 `video.shorts`，重跑不重传 |
+| `scripts/story_score.py` | **竖屏选题打分**（2026-11-04 起）：YouTube Shorts / B站竖屏 / 国内精修版共用；大公司 + 钱 / 安全 / 冲突 + 数字加分，小公司常规融资、小众评测扣分；纯规则、可复现。`python scripts/story_score.py data/video_<date>.json` 看每件分数 |
+| `scripts/publish_shorts.py` | **YouTube Shorts**：素材包 → 每件事一条竖屏（`--brand neuronx`）→ 按选题分（`story_score.py`）挑够分的最多 `SHORTS_MAX`（默认 2）件上传，记录写回 `video.shorts`，重跑不重传 |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |
 | `scripts/safe_url.py` | **链接协议白名单**（唯一真源）：digest 里的 `url` 进 `href` 之前只放行 `http(s)://`，其余（`javascript:` / `data:` 等）当作没有链接；网页、邮件与微信图文都走这里 |
@@ -109,8 +110,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/collect_metrics.py` · `scripts/metrics_branch.sh` · `.github/workflows/metrics.yml` · `config/metrics.json` | **监控面板（一期）**：每天汇总用量（tokens / 配音 / 发信，填了单价就估花费）、信息源（来了多少、用上多少、几天没更新）、工作流成功率、内容质量、Buttondown 订阅、仓库与 Actions 产物容量，算告警（新告警才发邮件）；数据推到单独的 `metrics` 分支（不部署）。见部署指南「监控面板」 |
 | `scripts/build_distribute.py` | **分发包**（本机）：一期的横屏 / 竖屏（硬链接）+ B站 / 视频号 / 抖音 / 小红书各一份按平台上限截好的标题、简介、话题 → `output/distribute/<date>/`，拖进一键分发工具或手动发。每小时 `pull_videos.py`、编辑台出完竖屏、「视频」页按钮都会更新；B站横屏 / 竖屏的文案（`bilibili_post` / `bilibili_short_post`）自动投稿也用这一份。见部署指南 5.3 |
 | `scripts/publish_bilibili.py` | **B站横屏投稿**（news-video.yml，YouTube 之后）：biliup 的 `stream_gears`，扫码登录的 cookie 存 Secret `BILIBILI_COOKIES`（`--login` 一次性扫码）；带 AI 创作声明（`BILIBILI_COPYRIGHT=3` + `BILIBILI_EXTRA_FIELDS`，投稿后网页上改不了）、「4:3 安全」封面、默认审核过就公开（`BILIBILI_DELAY_HOURS`）；从 biliup 日志里认出 bvid 记进分镜表 `video.bilibili`。见部署指南「自动投 B站」 |
-| `scripts/publish_bilibili_shorts.py` | **B站竖屏**（shorts job）：每期前 2 件 NeuronX 竖屏（`BILIBILI_SHORTS_MAX`），按北京时间 `BILIBILI_SHORTS_TIMES`（默认 08:00,12:30）定时公开，共用横屏的 cookie 和 AI 声明；投上的件记进 `video.bilibili_shorts` |
-| `scripts/build_short.py` · `prompts/build-short.md` | **竖屏精修版**（shorts job，2026-10-31 起）：国内三平台每天一条（头条，纯融资顺延）——单独写 40 秒短稿（第一句点主角、结尾提问；数字 / 英文名必须出自原始材料，不合格打回重写一次）、逐句配音、原生竖屏画面（另出 3:4 封面，只进 Actions 产物）；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版；记进 `video.short`。见部署指南「竖屏精修版」 |
+| `scripts/publish_bilibili_shorts.py` | **B站竖屏**（shorts job）：每期按选题分挑最多 2 件 NeuronX 竖屏（`BILIBILI_SHORTS_MAX`），按北京时间 `BILIBILI_SHORTS_TIMES`（默认 08:00,12:30）定时公开，共用横屏的 cookie 和 AI 声明；投上的件记进 `video.bilibili_shorts` |
+| `scripts/build_short.py` · `prompts/build-short.md` | **竖屏精修版**（shorts job，2026-10-31 起）：国内三平台每天一条（选题分最高的那件）——单独写 40 秒短稿（第一句点主角、结尾提问；数字 / 英文名必须出自原始材料，不合格打回重写一次）、逐句配音、原生竖屏画面（另出 3:4 封面，只进 Actions 产物）；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版；记进 `video.short`。见部署指南「竖屏精修版」 |
 | `scripts/send_phone_pack.py` | **手机发布包**（shorts job）：精修版发到作者 Telegram——AI晨读 版视频、NeuronX 版视频、一条文案（状态行 + 小红书 / 抖音 / 视频号三段），最后小红书图文卡（一组图 + 文案）；标题点一下复制、每段下面「发完记一笔」链接（`DESK_URL`）；不发封面和固定提醒；精修版没出成改发试水版；发一步记一步（`video.phone_pack`） |
 | `scripts/platform_stats.py` · `scripts/auto_stats.py` | **各平台发布数据**（编辑台「数据」→「各平台」）：六个平台每天一行手填，近 14 天对比配同期订阅变化，存 `data/platform_stats.json`（推到 main，两台设备同时改有冲突检测）；`auto_stats.py` 在 metrics.yml 里每天按 YouTube id 自动填 YouTube 一行，涨粉按每晚的订阅数快照相减（要 `YOUTUBE_API_KEY`），手填的不覆盖；B站不带登录一律 412，2026-10-31 起改手填（`AUTO_STATS_BILIBILI=1` 才请求） |
 | `scripts/weekly_review.py` | **各平台周报**（metrics.yml，每周一 Telegram）：上周各平台条数 / 播放（比上周）/ 互动率 / 涨粉 + 同期邮件订阅变化，标出最好的平台和数据不全的平台；同一周不重复发 |
