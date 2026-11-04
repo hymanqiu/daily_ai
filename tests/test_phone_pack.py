@@ -203,6 +203,43 @@ i_x, i_art = wf.find("python scripts/build_xhs.py"), wf.find("name: news-pack-")
 check("工作流：视频 job 在上传素材包之前出图文卡到 xhs/，素材包带上", 0 < i_x < i_art and "output/video/*/xhs/*.png" in wf, (i_x, i_art))
 check("工作流：手机发布包带 DESK_URL", "DESK_URL: ${{ secrets.DESK_URL }}" in wf)
 
+print("6c. 抖音 / 视频号第 2 条（2026-11-04 起；short_extra/，只有 NeuronX 版）")
+EXTRA = os.path.join(SHOTS, "short_extra")
+def put_extra(story="s2", date=D):
+    os.makedirs(EXTRA, exist_ok=True)
+    script = {"titles": {"xhs": "x", "douyin": "第二条抖音标题", "channels": "第二条短标题"}, "body": "第二条正文。", "question": "q？", "tags": ["AI"]}
+    v = f"{D}_{story}_short_neuronx.mp4"
+    open(os.path.join(EXTRA, v), "wb").write(b"v" * 100)
+    json.dump({"date": date, "story": story, "title": "第二件事", "warnings": [], "posts": BS.posts(script),
+               "files": {"neuronx": {"video": v, "cover": "c.png"}}}, open(os.path.join(EXTRA, "short.json"), "w"), ensure_ascii=False)
+def clear_extra():
+    import shutil; shutil.rmtree(EXTRA, ignore_errors=True)
+reset(); put_short(); put_extra()
+r = go()
+check("有第 2 条：三条视频（AI晨读 版 → NeuronX 版 → 第 2 条）", r == "1" and [v[0] for v in videos] ==
+      [f"{D}_s1_short_xhs.mp4", f"{D}_s1_short_neuronx.mp4", f"{D}_s2_short_neuronx.mp4"] and "第 2 条" in videos[2][1], videos)
+c = texts[0]
+check("还是一条文案：状态行写明第 2 条，小红书只一段，抖音 / 视频号各两段", "＋ 抖音 / 视频号第 2 条「第二件事」" in c
+      and c.count("<b>小红书</b>") == 1 and "<b>抖音 · 第 2 条</b>" in c and "短标题：<code>第二条短标题</code>" in c
+      and c.index("<b>视频号</b>") < c.index("<b>抖音 · 第 2 条</b>"), c[:400])
+rec = json.load(open(VJ))["video"]["phone_pack"]
+check("记录：四步、want=4", rec["sent"] == ["xhs", "neuronx", "extra", "copy"] and rec["want"] == 4, rec)
+check("重跑：发过 → 不再发", go() == "1" and not videos and not texts)
+reset(phone_pack={"mode": "short", "story": "s1", "sent": ["xhs", "neuronx", "copy"], "want": 3, "xhs_sent_at": "x"}); put_extra()
+r = go()
+check("第 2 条后补（文案已发过）：只补第 2 条视频 + 它自己的两段文案", r == "1" and [v[0] for v in videos] == [f"{D}_s2_short_neuronx.mp4"]
+      and len(texts) == 1 and "抖音 · 第 2 条" in texts[0] and "<b>小红书</b>" not in texts[0], (videos, [t[:40] for t in texts]))
+reset(); put_extra(story="s1")
+check("和第 1 条是同一件事 → 不发第 2 条", PP.extra_pack(json.load(open(VJ)), SHOTS, "s1") is None)
+put_extra(date="2026-10-01")
+check("不是这一期的 → 不发第 2 条", PP.extra_pack(json.load(open(VJ)), SHOTS, "s1") is None)
+clear_extra()
+check("没出第 2 条 → 照旧三步", PP.extra_pack(json.load(open(VJ)), SHOTS, "s1") is None)
+wf = open(os.path.join(_ROOT, ".github", "workflows", "news-video.yml"), encoding="utf-8").read()
+i_s, i_e, i_a, i_p = (wf.find("build_short.py \"data/video_${{ needs.video.outputs.date }}.json\" --record\n"), wf.find("--record --extra"),
+                      wf.find("name: news-short-"), wf.find("python scripts/send_phone_pack.py"))
+check("工作流：精修版 → 第 2 条 → 产物（带 short_extra/）→ 手机发布包", 0 < i_s < i_e < i_a < i_p and "output/video/*/short_extra/*.mp4" in wf, (i_s, i_e, i_a, i_p))
+
 print("7. 真的 Telegram 调用：multipart、报错原因、不回显 token")
 class Resp(io.BytesIO):
     def __enter__(self): return self

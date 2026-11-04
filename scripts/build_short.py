@@ -3,7 +3,7 @@
 """
 一手 AI 日报 · 竖屏精修版（data/video_<date>.json + 素材包 → output/video/<date>/short/）
 ══════════════════════════════════════════════════════════════════════════
-国内三个平台（小红书 / 抖音 / 视频号）每天只发一条：选题分最高的那件（story_score.pick_story，2026-11-04 起；
+国内三个平台（小红书 / 抖音 / 视频号）每天一条：选题分最高的那件（抖音 / 视频号够分时再加第 2 条，--extra，2026-11-04 起）（story_score.pick_story，2026-11-04 起；
 以前是头条、头条是融资新闻就顺延——可大公司的钱恰恰最有人看，该跳的只是小公司的常规融资，打分里已经扣分）。
 和试水版 build_vertical_video.py（从整期横屏里切一段）不同，这条是单独做的：
 
@@ -119,6 +119,13 @@ def pick_story(sl):
     if not sid:
         raise ShortError("分镜表里没有 stories")
     return sid
+
+
+def extra_story(sl):
+    """抖音 / 视频号的第 2 条（2026-11-04 起）：选题分第二高、而且也够分（≥ story_score.MIN_SCORE）的那件；没有就 None（这天只发 1 条，不硬凑）。
+    小红书不发第 2 条：它看重单条收藏 / 互动，每天还有一条图文。"""
+    picks = story_score.shorts_picks(sl, 2)
+    return picks[1] if len(picks) > 1 else None
 
 
 def story_shots(sl, sid):
@@ -806,11 +813,12 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
 
 
 RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "duration_sec", "tts_provider", "generated_at")
+EXTRA_DIR, EXTRA_KEY = "short_extra", "short_extra"   # 第 2 条（只出 NeuronX 版）：素材包 short_extra/、分镜表 video.short_extra
 
 
-def record(sl, meta):
-    """写进分镜表的 video.short（随 Shorts 记录一起提交回仓库）：稿子、三个平台的文案、警告。视频文件不进仓库。"""
-    sl.setdefault("video", {})["short"] = {k: meta.get(k) for k in RECORD_KEYS}
+def record(sl, meta, key="short"):
+    """写进分镜表的 video.short（第 2 条写 video.short_extra；随 Shorts 记录一起提交回仓库）：稿子、三个平台的文案、警告。视频文件不进仓库。"""
+    sl.setdefault("video", {})[key] = {k: meta.get(k) for k in RECORD_KEYS}
     return sl
 
 
@@ -830,6 +838,9 @@ def main():
     ap.add_argument("--reuse", action="store_true", help="复用 short.json 里的稿子，不调模型")
     ap.add_argument("--brands", default="xhs,neuronx", help="xhs（小红书）/ neuronx（抖音、视频号），逗号分隔")
     ap.add_argument("--tts-provider", help="配音引擎（默认 SHORT_TTS_PROVIDER → TTS_PROVIDER → doubao2）")
+    ap.add_argument("--extra", action="store_true",
+                    help="出抖音 / 视频号的第 2 条（选题分第二高且够分的那件，只出 NeuronX 版，写进 short_extra/ 和 video.short_extra）；"
+                         "没有够分的第 2 件就什么都不做")
     ap.add_argument("--record", action="store_true",
                     help="CI 用：结果写回分镜表 video.short；GITHUB_OUTPUT 给 short_ok=1/0；出错不退非零（手机发布包会改发试水版）")
     args = ap.parse_args()
@@ -842,22 +853,31 @@ def main():
     if not V.has_libass():
         sys.exit("错误：ffmpeg 没有 libass，烧不了字幕（macOS：PATH 里放 /opt/homebrew/opt/ffmpeg-full/bin）")
     brands = [b.strip() for b in args.brands.split(",") if b.strip() in BRANDS]
+    sid, sub_dir, key, ok_key = args.story, "short", "short", "short_ok"
+    if args.extra:
+        sid = args.story or extra_story(sl)
+        sub_dir, key, ok_key, brands = EXTRA_DIR, EXTRA_KEY, "short_extra_ok", ["neuronx"]
+        if not sid:
+            print("第 2 条：没有够分的第 2 件，这天抖音 / 视频号只发 1 条。")
+            _gh_output(short_extra_ok="none")
+            return
     try:
-        meta = build(sl, load_digest(sl, args.shotlist_path), shots_dir, os.path.join(shots_dir, "short"), sid=args.story,
+        meta = build(sl, load_digest(sl, args.shotlist_path), shots_dir, os.path.join(shots_dir, sub_dir), sid=sid,
                      reuse=args.reuse, brands=brands, provider=args.tts_provider,
-                     prior=(sl.get("video") or {}).get("short") if args.record else None)
+                     prior=(sl.get("video") or {}).get(key) if args.record else None)
     except Exception as e:  # noqa: BLE001
         if not args.record:
             raise SystemExit(f"错误：{e}") if isinstance(e, ShortError) else e
-        print(f"警告：精修版没出成（{type(e).__name__}: {str(e)[:500]}）；手机发布包会改发试水版。", file=sys.stderr)
-        _gh_output(short_ok="0")
+        what = "第 2 条精修版没出成（这天抖音 / 视频号只发 1 条）" if args.extra else "精修版没出成（手机发布包会改发试水版）"
+        print(f"警告：{what}：{type(e).__name__}: {str(e)[:500]}", file=sys.stderr)
+        _gh_output(**{ok_key: "0"})
         return
     if args.record:
         with open(args.shotlist_path, encoding="utf-8") as f:     # 重读：别覆盖这之前其它步骤写进去的记录
             cur = json.load(f)
         with open(args.shotlist_path, "w", encoding="utf-8") as f:
-            json.dump(record(cur, meta), f, ensure_ascii=False, indent=2)
-        _gh_output(short_ok="1", short_story=meta["story"])
+            json.dump(record(cur, meta, key), f, ensure_ascii=False, indent=2)
+        _gh_output(**{ok_key: "1", ("short_extra_story" if args.extra else "short_story"): meta["story"]})
 
 
 if __name__ == "__main__":

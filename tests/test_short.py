@@ -58,6 +58,11 @@ check("大公司的钱不跳过（以前一律跳过融资）", BS.pick_story(sl
 sl4 = {"stories": [{"id": "s1", "title": "A公司估值100亿"}, {"id": "s2", "title": "B公司完成收购"}]}
 check("小公司融资扣分、普通收购不扣 → s2", BS.pick_story(sl4) == "s2")
 
+sl5 = {"stories": [{"id": "s1", "title": "Claude Code扩展遭植入后门"}, {"id": "s2", "title": "Blacksmith获6600万美元融资"},
+                   {"id": "s3", "title": "OpenAI融资未达300亿美元目标一半"}]}
+check("第 2 条：第二高且够分的那件", BS.extra_story(sl5) == "s1" and BS.pick_story(sl5) == "s3", (BS.pick_story(sl5), BS.extra_story(sl5)))
+check("第 2 条：第二件不够分 → None（不硬凑）", BS.extra_story(sl4) is None and BS.extra_story(SL) is None)
+
 print("2. 数字核对：完整数字比，5 不混进 5000，千分位逗号不计")
 check("材料里有的数字通过", BS.bad_numbers("5000名用户，版本 2.1.313", SRC) == [])
 check("5 不算出现过", BS.bad_numbers("影响5名用户", SRC) == ["5"])

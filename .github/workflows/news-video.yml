@@ -461,6 +461,24 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record
 
+      # 抖音 / 视频号第 2 条（2026-11-04 起）：选题分第二高、也够分（story_score.MIN_SCORE）的那件再出一条 NeuronX 版精修竖屏
+      # （short_extra/，记进 video.short_extra）；没有够分的第 2 件就跳过——不硬凑。小红书仍只发 1 条。没出成不阻断，手机发布包只发第 1 条。
+      - name: 出抖音 / 视频号第 2 条（够分才出）
+        id: short_extra
+        if: steps.short.outputs.short_ok == '1'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+          SHORT_TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}
+          TTS_VOICE: ${{ vars.VIDEO_TTS_VOICE }}
+          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}
+          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+        run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record --extra
+
       - name: 精修版留作 Actions 产物（1 天；电脑上要原片从这里拿）
         if: steps.short.outputs.short_ok == '1'
         continue-on-error: true
@@ -471,6 +489,9 @@ jobs:
             output/video/*/short/*.mp4
             output/video/*/short/*.png
             output/video/*/short/short.json
+            output/video/*/short_extra/*.mp4
+            output/video/*/short_extra/*.png
+            output/video/*/short_extra/short.json
           retention-days: 1       # 和素材包一样只留 1 天（私有仓库产物存储免费 500 MB）
 
       # 手机发布包（2026-10-29 起；10-31 起每天一条）：上一步的精修版——小红书 AI晨读 版、抖音 / 视频号 NeuronX 版，各带封面和文案——
