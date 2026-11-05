@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "date": "2026-11-05",
+  "edition": "",
+  "headline": "OpenAI以120万美元API成本验证948个Linux内核漏洞并生成补丁",
+  "cover_title": "948个内核漏洞获补丁",
+  "take_approved": true,
+  "source_hash": "a0118f6bc215",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://x.com/Eric_Wallace_/status/2118123944251453949",
+      "title": "OpenAI为948个内核漏洞生成补丁",
+      "source": "X",
+      "theme": "安全智能体：补丁产出与监控盲区",
+      "why": "自主安全模型披露了经过验证的漏洞数量、补丁产出和运行成本，并已推进后续报告工作。",
+      "extra_urls": [
+        {
+          "url": "https://openai.com/index/a-thousand-fewer-paths-to-root/",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/OpenAI/status/2118119451401048497",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/OpenAI/status/2118119461345739018",
+          "source": "X"
+        }
+      ],
+      "summary_en": "OpenAI says a single run of its unreleased cybersecurity model validated 948 local privilege escalation vulnerabilities in the Linux kernel and generated patches, at a total API cost of $1.2 million. The autonomous pipeline covers vulnerability discovery, exploitation and patching. The team and consulting experts consider at least 10 of the exploitation techniques used by the agent to be novel. OpenAI is working with Linux maintainers and Patch the Planet partners on reporting and patching."
+    },
+    {
+      "id": "s2",
+      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+      "title": "Kimi K3.1 Pro开放权重，支持百万词元上下文",
+      "source": "Blog",
+      "theme": "开放权重模型进入百万上下文竞争",
+      "why": "Kimi新模型开放权重，提供百万词元上下文，并调整长上下文处理机制。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/Kimi_Moonshot/status/2118010528123773297",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/modal/status/2118041830390645042",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/ollama/status/2118068379378651192",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Moonshot released the weights for Kimi K3.1 Pro, the first model in the K3.1 series, with native multimodal support and a one-million-token context window. Built on Kimi K3, it underwent large-scale joint reinforcement learning across hundreds of downstream domains, focusing on improvements in coding, 3D creation and financial research. Compared with K3, the new model replaces full-attention layers with gated sparse attention to improve long-context processing efficiency."
+    },
+    {
+      "id": "s3",
+      "url": "https://x.com/jeffwang/status/2118084808081596536",
+      "title": "SWE-2 Flash速度增至三倍、成本降八成",
+      "source": "X",
+      "theme": "推理提效：模型后训练与生产编译",
+      "why": "Cognition公布编码模型的速度、成本变化，同时说明权重开放限制及后续计划。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/cognition/status/2118069614521241739",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/silasalberti/status/2118087762905821591",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/cognition/status/2118069629713305678",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Cognition launched the coding model SWE-2 Flash, saying it is roughly three times as fast as SWE-2 at just 20% of the cost. Developed in six weeks through post-training of Inkling-Small, it is also the company's first model to include a mid-training stage. Its weights will not be publicly released because of cyber misuse risks; the company plans a secure weight-sharing program for partners and researchers."
+    },
+    {
+      "id": "s4",
+      "url": "https://www.anthropic.com/research/provable-inference",
+      "title": "Anthropic开源FlashProve",
+      "source": "Blog",
+      "theme": "形式化与模型来源验证",
+      "why": "FlashProve为模型来源提供验证方法，并披露证明生成速度与计算开销。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/AnthropicAI/status/2117710942826123294",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/jaminball/status/2117645045461565678",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/jaminball/status/2117645043741978753",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Anthropic open-sourced FlashProve, which verifies that a response came from a specified model without disclosing its weights. It is designed to detect issues such as routing services secretly substituting models or outputs being tampered with, and is more efficient than previous open-source approaches. For 4-bit-quantized Llama 4 Maverick, a single H100 generates proofs for roughly 110 tokens per second, but GPU time remains 70–95 times that of vLLM inference."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "OpenAI称，未发布的安全模型验证了948个Linux内核漏洞，并为这些漏洞生成补丁。",
+      "number": "948",
+      "label": "已验证的Linux内核漏洞",
+      "id": 1,
+      "tts_text": "“OpenAI”称，未发布的安全模型验证了948个“Linux”内核漏洞，并为这些漏洞生成补丁。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，OpenAI披露了一套自主发现和修补漏洞的流水线。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "OpenAI验证内核漏洞",
+      "id": 2,
+      "tts_text": "首先，“OpenAI”披露了一套自主发现和修补漏洞的流水线。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这批结果来自模型的单次运行，验证的都是本地提权漏洞。这类漏洞可能让已有本地访问权限的攻击者取得更高权限。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "这批结果来自模型的单次运行，验证的都是本地提权漏洞。这类漏洞可能让已有本地访问权限的攻击者取得更高权限。"
+    },
+    {
+      "kind": "number",
+      "narration": "OpenAI公布，这次运行的应用程序接口（API）总成本为120万美元。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "120万美元",
+      "label": "本次运行的API总成本",
+      "id": 4,
+      "tts_text": "“OpenAI”公布，这次运行的应用程序接口（A P I）总成本为120万美元。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这套流水线还覆盖漏洞利用环节，把发现问题、验证利用方式和生成修补代码连在同一流程中。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "这套流水线还覆盖漏洞利用环节，把发现问题、验证利用方式和生成修补代码连在同一流程中。"
+    },
+    {
+      "kind": "quote",
+      "narration": "参与项目的团队及咨询专家认为，智能体使用的至少10种漏洞利用技术具有新颖性。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "团队及咨询专家认为，智能体使用的至少10种利用技术具有新颖性。",
+      "id": 6,
+      "tts_text": "参与项目的团队及咨询专家认为，智能体使用的至少10种漏洞利用技术具有新颖性。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "目前，OpenAI正与Linux维护者及Patch the Planet伙伴推进漏洞报告和补丁工作。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 7,
+      "tts_text": "目前，“OpenAI”正与“Linux”维护者及“Patch the Planet”伙伴推进漏洞报告和补丁工作。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，Moonshot开放了Kimi K3.1 Pro的模型权重。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "Kimi新模型开放权重",
+      "id": 8,
+      "tts_text": "接下来，“Moonshot”开放了“Kimi K3.1 Pro”的模型权重。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Moonshot介绍，这是K3.1系列的首款模型，原生支持多模态，能够处理不同形式的信息。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 9,
+      "tts_text": "“Moonshot”介绍，这是K3.1系列的首款模型，原生支持多模态，能够处理不同形式的信息。"
+    },
+    {
+      "kind": "number",
+      "narration": "这款模型的上下文窗口达到100万词元。上下文像模型处理任务时的工作台，决定一次能放入多少信息。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "100万",
+      "label": "上下文窗口词元数",
+      "id": 10,
+      "tts_text": "这款模型的上下文窗口达到100万词元。上下文像模型处理任务时的工作台，决定一次能放入多少信息。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "它基于Kimi K3，在数百个下游领域进行大规模联合强化学习，重点提升编码、3D创作和金融研究等能力。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 11,
+      "tts_text": "它基于“Kimi K3”，在数百个下游领域进行大规模联合强化学习，重点提升编码、3D创作和金融研究等能力。"
+    },
+    {
+      "kind": "quote",
+      "narration": "在处理长内容时，新模型用门控稀疏注意力替换了K3的全注意力层。Moonshot表示，这项调整提高了长上下文处理效率。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色空间中大片白色网格逐步暗下，仅少数关联节点以银光连通",
+      "story": "s2",
+      "quote": "相比 K3，新模型以门控稀疏注意力替换全注意力层，提高长上下文处理效率。",
+      "id": 12,
+      "tts_text": "在处理长内容时，新模型用门控稀疏注意力替换了K3的全注意力层。“Moonshot”表示，这项调整提高了长上下文处理效率。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看Cognition，公司发布了编码模型SWE-2 Flash。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "Cognition发布编码模型",
+      "id": 13,
+      "tts_text": "再来看“Cognition”，公司发布了编码模型“S W E-2 Flash”。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Cognition称，新模型的速度约为SWE-2的3倍，这项速度比较以公司此前的SWE-2为基准。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 14,
+      "tts_text": "“Cognition”称，新模型的速度约为S W E-2的3倍，这项速度比较以公司此前的S W E-2为基准。"
+    },
+    {
+      "kind": "number",
+      "narration": "在成本方面，公司称SWE-2 Flash仅为SWE-2的20%。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "20%",
+      "label": "相对SWE-2的成本比例",
+      "id": 15,
+      "tts_text": "在成本方面，公司称“S W E-2 Flash”仅为S W E-2的20%。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这款模型基于Inkling-Small进行后训练，开发历时6周，也是Cognition首个引入中期训练阶段的模型。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 16,
+      "tts_text": "这款模型基于“Inkling-Small”进行后训练，开发历时6周，也是“Cognition”首个引入中期训练阶段的模型。"
+    },
+    {
+      "kind": "quote",
+      "narration": "不过，Cognition表示，出于网络滥用风险考虑，SWE-2 Flash的权重不公开。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "出于网络滥用风险考虑，权重不公开；公司计划向合作伙伴和研究者提供安全的权重共享计划。",
+      "id": 17,
+      "tts_text": "不过，“Cognition”表示，出于网络滥用风险考虑，“S W E-2 Flash”的权重不公开。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "对于后续访问安排，公司计划面向合作伙伴和研究者，提供安全的权重共享计划。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 18,
+      "tts_text": "对于后续访问安排，公司计划面向合作伙伴和研究者，提供安全的权重共享计划。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，Anthropic开源了模型来源验证工具FlashProve。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "Anthropic开源验证工具",
+      "id": 19,
+      "tts_text": "最后，“Anthropic”开源了模型来源验证工具“FlashProve”。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic表示，FlashProve能在不披露权重的情况下，验证回答是否来自指定模型，用于识别路由服务偷换模型、输出遭篡改等问题。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上两束白色粒子穿过透明方块，在出口汇成一道细窄银色光环",
+      "story": "s4",
+      "id": 20,
+      "tts_text": "“Anthropic”表示，“FlashProve”能在不披露权重的情况下，验证回答是否来自指定模型，用于识别路由服务偷换模型、输出遭篡改等问题。"
+    },
+    {
+      "kind": "number",
+      "narration": "针对4位量化的Llama 4 Maverick，单张H100每秒可为约110个词元生成证明。量化是用更低精度表示模型数值。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "110",
+      "label": "每秒生成证明的词元数",
+      "id": 21,
+      "tts_text": "针对4位量化的“Llama 4 Maverick”，单张H100每秒可为约110个词元生成证明。量化是用更低精度表示模型数值。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic称，这套工具的效率高于此前开源方案，不过生成证明的图形处理器耗时，仍是vLLM推理的70～95倍。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 22,
+      "tts_text": "“Anthropic”称，这套工具的效率高于此前开源方案，不过生成证明的图形处理器耗时，仍是“vLLM”推理的70～95倍。"
+    },
+    {
+      "kind": "outro",
+      "narration": "接下来关注OpenAI与Linux维护者推进漏洞报告和补丁工作的进展。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 23,
+      "tts_text": "接下来关注“OpenAI”与“Linux”维护者推进漏洞报告和补丁工作的进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 743,
+  "warnings": [],
+  "generated_at": "2026-11-05T16:07:25+00:00"
+}
