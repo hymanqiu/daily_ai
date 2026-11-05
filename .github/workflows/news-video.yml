@@ -246,7 +246,9 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}
-          YOUTUBE_REUPLOAD: ${{ vars.YOUTUBE_REUPLOAD }}      # 这期已传过默认跳过；要换成新成片重传设 1（用完记得删掉）
+          YOUTUBE_REUPLOAD: ${{ vars.YOUTUBE_REUPLOAD }}      # 这期已传过默认跳过；要换成新成片重传设 1（用完记得删掉）；也会越过周限额
+          YOUTUBE_LONG_PER_WEEK: ${{ vars.YOUTUBE_LONG_PER_WEEK }}     # 横屏一周最多传几条（默认 3；0 = 不限，回到每天传）
+          YOUTUBE_LONG_MIN_SCORE: ${{ vars.YOUTUBE_LONG_MIN_SCORE }}   # 没满时，最强那件选题分 ≥ 这个才传（默认 7）
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
         run: python scripts/publish_youtube.py "${{ steps.shotlist.outputs.video_json }}"
 
@@ -353,7 +355,7 @@ jobs:
       # 成片出了、YouTube 却没传上：⑤ 是非阻断的，不主动标红的话作者只会在 YouTube 后台发现少了一期。
       # 没配凭证的「跳过」不算失败；yt_ok 既不是 1 也不是 skipped（含脚本还没写出 yt_ok 就挂了）都算失败。
       - name: 日播成片已出但 YouTube 上传失败 → 让运行失败（触发告警邮件）
-        if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped'
+        if: startsWith(inputs.mode, '日播') && steps.video.outputs.video_ok == '1' && steps.qc.outputs.qc_block != '1' && steps.yt.outputs.yt_ok != '1' && steps.yt.outputs.yt_ok != 'skipped' && steps.yt.outputs.yt_ok != 'held'
         run: |
           echo "::error::成片已出但 YouTube 上传失败：多半是 refresh token 被撤销 / 失效（改过 Google 密码、撤销过授权、或应用被改回测试状态）或配额，见上面 ⑤ 的日志；重新授权见 部署指南 §5。成片 mp4 在这次运行的产物 news-video-${{ steps.shotlist.outputs.date }} 里（留 3 天），可下载后手动传。"
           exit 1
@@ -389,10 +391,10 @@ jobs:
         run: bash scripts/commit_usage.sh
 
   # 竖屏 Shorts：单独一个 job（自己的 60 分钟）——要先按素材包重渲一遍不烧字幕的横屏，再按件出竖屏，和合成差不多慢。
-  # 只在横屏日播已传上 YouTube 时跑（也就意味着质检没拦）；已传过的件重跑时跳过，不重复占配额。
+  # 只在横屏日播已传上 YouTube、或按周限额这期不传（held，2026-11-05 起）时跑——两种都意味着质检没拦；已传过的件重跑时跳过，不重复占配额。
   shorts:
     needs: video
-    if: needs.video.outputs.yt_ok == '1'
+    if: needs.video.outputs.yt_ok == '1' || needs.video.outputs.yt_ok == 'held'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

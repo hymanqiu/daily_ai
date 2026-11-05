@@ -167,18 +167,21 @@ def report(date, data_dir=DATA, event=None, shorts_max=2):
     elif stage == "news-video.yml":
         lines.append(f"{BAD} 播客：没进订阅源 {video_run}".rstrip()); bad = True
     yt = (vid.get("youtube") or {}).get("url")
+    held = (vid.get("youtube_held") or {}).get("reason")     # 2026-11-05 起横屏按周限额：这期不传不算失败
     if yt:
         lines.append(f"{OK} YouTube：{yt.replace('https://', '')}")
+    elif held:
+        lines.append(f"{NA} YouTube 横屏：这期不传（{held}）")
     elif stage == "news-video.yml":
         lines.append(f"{BAD} YouTube：没传上 {video_run}".rstrip()); bad = True
     shorts = vid.get("shorts") or {}
     want = _want(v, shorts_max, shorts) if v.get("stories") else shorts_max
-    if yt or shorts:
+    if yt or held or shorts:
         sb = len(shorts) < want
         lines.append(f"{BAD if sb else OK} Shorts：{len(shorts)}/{want}" + (f" {video_run}" if sb and video_run else "")); bad |= sb
     elif stage == "news-video.yml":
         lines.append(f"{NA} Shorts：横屏没传上，跳过")
-    bad |= _bili_and_phone(lines, v, vid, yt, video_run, stage)
+    bad |= _bili_and_phone(lines, v, vid, yt or held, video_run, stage)
 
     # 提醒
     nums, weak = len(p.get("check_numbers") or []), len(p.get("weak_links") or [])

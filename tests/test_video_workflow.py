@@ -175,17 +175,38 @@ video = {"date": "2026-10-07", "headline": "开源追平前沿", "take": "我更
          "shots": [{"id": 1, "kind": "take", "start": 0.0}, {"id": 2, "kind": "chapter", "label": "数学走向验证", "start": 19.5},
                    {"id": 3, "kind": "chapter", "label": "安全三档", "start": 100.0}, {"id": 4, "kind": "outro", "start": 360.0}]}
 title, desc, tags = Y.build_metadata(digest, video)
-check("标题用品牌栏目名 + 日期，不含旧品牌、不含尖括号", title == f"开源追平前沿｜{brand.PRODUCT_ZH} 10月7日" and "内参" not in title and "<" not in title)
-check("简介以批准的判断开头", desc.startswith("我的判断：我更关心验证。"))
+check("标题只说事（2026-11-05 起不带「｜栏目名 日期」），不含尖括号", title == "开源追平前沿" and "内参" not in title and "<" not in title, title)
+check("简介第一行是栏目名 · 日期，接着是批准的判断", desc.startswith(f"{brand.PRODUCT_ZH} · 10月7日\n\n我的判断：我更关心验证。"), desc[:60])
 check("章节：00:00 开场 + 片头偏移后的章节 + 明天看什么", "00:00 开场" in desc and "00:22 数学走向验证" in desc and "01:42 安全三档" in desc and "06:02 明天看什么" in desc)
 check("来源链接只放 http(s)", "https://github.com/openai/math" in desc and "javascript:" not in desc)
 check("合成声音说明 + 品牌名，没有口号", "合成声音" in desc and brand.PRODUCT_ZH in desc and "打破焦虑" not in desc)
 check("标签含品牌与公司名（中文标题里也能抓到）", brand.BRAND_ZH in tags and "OpenAI" in tags and "Anthropic" in tags and "AI内参" not in tags)
 check("请求体：unlisted 默认 + 合成媒体声明 + 非儿童", Y.PRIVACY == "unlisted" and Y.request_body("t", "d", [])["status"] == {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True})
 t2, d2, _ = Y.build_metadata(digest, dict(video, take_approved=False))
-check("判断未批准 → 简介不带判断、用速读", "我的判断" not in d2 and d2.startswith("一句速读。"))
+check("判断未批准 → 简介不带判断、用速读", "我的判断" not in d2 and d2.startswith(f"{brand.PRODUCT_ZH} · 10月7日\n\n一句速读。"))
 t3, d3, _ = Y.build_metadata(digest, None)
-check("老用法（只有 digest）也能出标题", t3.startswith("开源追平前沿｜"))
+check("老用法（只有 digest）也能出标题", t3 == "开源追平前沿")
+
+print("5b. 横屏一周最多传 3 条：最强那件 ≥ 7 分才传，没满就在周末补齐")
+_wd = tempfile.mkdtemp(prefix="daily_ai_week_")
+def _vj(date, title, uploaded=False):
+    v = {"date": date, "stories": [{"id": "s1", "title": title}]}
+    if uploaded: v["video"] = {"youtube": {"id": "x"}}
+    json.dump(v, open(os.path.join(_wd, f"video_{date}.json"), "w"), ensure_ascii=False)
+    return v
+STRONG, WEAK = "OpenAI融资未达300亿美元目标一半", "某小公司完成A轮融资"
+check("周一强选题 → 传", Y.long_upload_decision(_vj("2026-11-02", STRONG), _wd)[0] is True)
+_vj("2026-11-02", STRONG, True)
+ok_, why_ = Y.long_upload_decision(_vj("2026-11-03", WEAK), _wd)
+check("周二弱选题、本周还早 → 不传，原因写清楚", ok_ is False and "分" in why_, why_)
+_vj("2026-11-04", STRONG, True); _vj("2026-11-05", STRONG, True)
+ok_, why_ = Y.long_upload_decision(_vj("2026-11-06", STRONG), _wd)
+check("本周已传 3 条 → 再强也不传", ok_ is False and "已传 3 条" in why_, why_)
+_wd2 = tempfile.mkdtemp(prefix="daily_ai_week2_"); _wd, _keep = _wd2, _wd
+check("周日、本周一条都还没传 → 弱选题也补上（保证每周有几条）", Y.long_upload_decision(_vj("2026-11-08", WEAK), _wd)[0] is True)
+check("YOUTUBE_LONG_PER_WEEK=0 → 不限（每天传）", Y.long_upload_decision({"date": "2026-11-03", "stories": []}, _keep, per_week=0)[0] is True)
+check("工作流：held 时 Shorts 照跑、不算上传失败", "needs.video.outputs.yt_ok == 'held'" in WF and "steps.yt.outputs.yt_ok != 'held'" in WF
+      and "YOUTUBE_LONG_PER_WEEK: ${{ vars.YOUTUBE_LONG_PER_WEEK }}" in WF)
 
 print("6. build_shotlist --require-published：草稿跳过、不调模型、写 GITHUB_OUTPUT")
 tmp = tempfile.mkdtemp(prefix="daily_ai_wf_")
@@ -218,6 +239,7 @@ json.dump({"date": "2026-10-07", "headline": "开源追平前沿", "shots": [], 
 dj = os.path.join(tmp8, "digest_2026-10-07.json")
 json.dump({"date": "2026-10-07", "headline": "开源追平前沿", "status": "published"}, io.open(dj, "w", encoding="utf-8"), ensure_ascii=False)
 Y.DATA = tmp8     # digest 从临时目录找，别碰仓库
+_per_week = Y.LONG_PER_WEEK; Y.LONG_PER_WEEK = 0   # 这一节测上传本身：周限额关掉（限额在 5b 和本节末尾单测）
 
 def run_yt(upload=None, creds=False, path=vj):
     """进程内跑 main()（不联网：upload 换成假的）。返回 (GITHUB_OUTPUT 内容, stderr)。"""
@@ -267,6 +289,14 @@ io.open(vj, "w", encoding="utf-8").write("{not json")
 got, err = run_yt(upload=lambda *a, **k: "vid123", creds=True)
 check("分镜表读不了 → yt_ok=0（别让 yt_ok 空着）", "yt_ok=0" in got and "读分镜表" in err)
 check("三种结局退出码都不抛（上面全是正常返回）；脚本不再写旧键 youtube_ok", "youtube_ok" not in got)
+Y.LONG_PER_WEEK = _per_week
+json.dump({"date": "2026-10-07", "headline": "开源追平前沿", "shots": [], "stories": [{"id": "s1", "title": "某小公司完成A轮融资"}],
+           "video": {"file": mp4}}, io.open(vj, "w", encoding="utf-8"), ensure_ascii=False)
+io.open(mp4, "wb").write(b"\x00" * 16)
+got, err = run_yt(upload=boom, creds=True)
+_v = json.load(io.open(vj, encoding="utf-8"))
+check("周限额：弱选题、周三还早 → yt_ok=held、不上传、原因记进 video.youtube_held", "yt_ok=held" in got and not err
+      and "分" in (_v["video"].get("youtube_held") or {}).get("reason", ""), (got, err, _v["video"]))
 
 _nv = io.open(".github/workflows/news-video.yml", encoding="utf-8").read()
 _rep = _nv[_nv.index("\n  report:\n"):]                        # 最后一个 job（不依赖 PyYAML：CI 是裸环境）

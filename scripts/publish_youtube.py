@@ -4,8 +4,9 @@
 一手 AI 日报 · YouTube 上传（新闻视频第五步；news-video.yml 调用）
 ══════════════════════════════════════════════════════════════════════════
 吃下分镜表 data/video_<date>.json（第四步已写入 video.file），用 YouTube Data API v3 上传到你的频道：
-  - 标题：<headline>｜一手 AI 日报 10月7日（品牌名取自 scripts/brand.py，不写死）
-  - 简介：作者判断 → 章节时间戳（每件事的章节卡起点）→ 本期来源链接 → 全文链接 → 说明
+  - 标题：<headline>（2026-11-05 起只说事，不带「｜一手 AI 日报 X月X日」）
+  - **一周最多传 YOUTUBE_LONG_PER_WEEK 条**（默认 3，见 long_upload_decision）：不传时 yt_ok=held，Shorts / 国内竖屏照常
+  - 简介：栏目名 · 日期 → 作者判断 → 章节时间戳（每件事的章节卡起点）→ 本期来源链接 → 全文链接 → 说明
   - 标签：品牌 + 当期事件标题里的公司名等
   - 可见性 YOUTUBE_PRIVACY，**默认 unlisted**（看过再手动公开）；按 YouTube 规则声明「含合成声音」
     （status.containsSyntheticMedia = true：旁白是 TTS）。
@@ -35,6 +36,8 @@ import os
 import re
 import sys
 import json
+import datetime
+import glob
 import shutil
 import argparse
 import subprocess
@@ -122,9 +125,11 @@ def build_metadata(digest, video=None):
     except ValueError:
         date_disp = date_iso
     headline = plain(video.get("headline") or digest.get("headline") or "今日 AI")
-    title = _clean(f"{headline}｜{PRODUCT_ZH} {date_disp}", 100)
+    # 2026-11-05 起标题只说事：以前结尾「｜一手 AI 日报 11月4日」第二天就过时、也没人搜，长视频大多 1～7 次播放。
+    # 日期和栏目名挪到简介第一行。
+    title = _clean(headline, 100)
 
-    parts = []
+    parts = [f"{PRODUCT_ZH} · {date_disp}"] if date_disp else []
     take = plain(video.get("take") if video.get("take_approved") else "")
     if take:
         parts.append(f"我的判断：{take}")
@@ -298,6 +303,67 @@ def _fail(e, what="YouTube 上传失败"):
     _gh_output(yt_ok="0")
 
 
+# ─────────────────────────────────────────────────────────
+# 横屏长视频一周最多传几条（2026-11-05 起）
+# ─────────────────────────────────────────────────────────
+# 每天一条模板化的 AI 新闻长视频，YouTube 会当成批量生产的低质内容、少给推荐，还拖累整个频道（品牌路线图定过新闻视频每周 ≤ 3 条）。
+# 成片照旧每天出（播客、网页、Shorts、国内竖屏都要用），只是 YouTube 横屏按周限额：本周（周一～周日，荷兰时间）已传满就不传；
+# 没满时，当天最强那件事的选题分 ≥ LONG_MIN_SCORE 才传，或者剩下的天数刚好够把限额用完（保证每周有这么几条）。
+# 不传时 yt_ok=held：Shorts、国内竖屏、B站照常，每日汇总写「本周已传 N 条」。
+LONG_PER_WEEK = int(os.environ.get("YOUTUBE_LONG_PER_WEEK") or 3)
+LONG_MIN_SCORE = int(os.environ.get("YOUTUBE_LONG_MIN_SCORE") or 7)
+
+
+def _week_start(day):
+    return day - datetime.timedelta(days=day.weekday())
+
+
+def uploaded_this_week(data_dir, day):
+    """本周（day 所在的周一～周日）已经传了 YouTube 横屏的期次日期（不含 day 本身）。"""
+    start, out = _week_start(day), []
+    for f in glob.glob(os.path.join(data_dir, "video_????-??-??.json")):
+        d = os.path.basename(f)[6:16]
+        try:
+            dd = datetime.date.fromisoformat(d)
+        except ValueError:
+            continue
+        if not (start <= dd < day):
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                v = json.loads(fh.read(), strict=False)
+        except (OSError, ValueError):
+            continue
+        if ((v.get("video") or {}).get("youtube") or {}).get("id"):
+            out.append(d)
+    return sorted(out)
+
+
+def long_upload_decision(video, data_dir, day=None, per_week=None, min_score=None):
+    """(要不要传, 原因)。per_week ≤ 0 = 不限（回到每天传）。"""
+    import story_score
+    per_week = LONG_PER_WEEK if per_week is None else per_week
+    min_score = LONG_MIN_SCORE if min_score is None else min_score
+    if per_week <= 0:
+        return True, "不限条数"
+    try:
+        day = day or datetime.date.fromisoformat(str(video.get("date") or ""))
+    except ValueError:
+        return True, "分镜表没有日期，照传"
+    done = uploaded_this_week(data_dir, day)
+    left = per_week - len(done)
+    if left <= 0:
+        return False, f"本周已传 {len(done)} 条横屏（上限 {per_week}）"
+    stories = [s for s in video.get("stories") or [] if isinstance(s, dict)]
+    top = max((story_score.score(s)[0] for s in stories), default=0)
+    days_left = 7 - day.weekday()                       # 含今天
+    if top >= min_score:
+        return True, f"今天最强的一件 {top} 分（≥ {min_score}），本周第 {len(done) + 1} 条"
+    if days_left <= left:
+        return True, f"本周还差 {left} 条、只剩 {days_left} 天，补上（最强的一件 {top} 分）"
+    return False, f"今天最强的一件只有 {top} 分（< {min_score}），本周已传 {len(done)} 条，留给后面更强的日子"
+
+
 def main():
     ap = argparse.ArgumentParser(description="把新闻视频上传到 YouTube")
     ap.add_argument("path", nargs="?", help="data/video_<date>.json（或 digest 路径）")
@@ -323,6 +389,18 @@ def main():
         # 这期已经传过（重跑新闻视频补 Shorts / 播客时常见）：不再传一条重复的；确实要换成新成片，设 YOUTUBE_REUPLOAD=1
         print(f"这期已经上传过 YouTube：{prev.get('url')}，跳过（要重传设 YOUTUBE_REUPLOAD=1）。")
         _gh_output(yt_ok="1", youtube_url=prev.get("url", ""), youtube_id=prev["id"])
+        return
+    go, why = long_upload_decision(video or {}, os.path.dirname(os.path.abspath(video_path or path)))
+    print(f"横屏长视频：{'传' if go else '这期不传'}——{why}")
+    if not go and os.environ.get("YOUTUBE_REUPLOAD") != "1":
+        if not args.dry_run and video_path and video:
+            video.setdefault("video", {})["youtube_held"] = {"reason": why, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+            try:
+                with open(video_path, "w", encoding="utf-8") as f:
+                    json.dump(video, f, ensure_ascii=False, indent=2)
+            except OSError:
+                pass
+        _gh_output(yt_ok="held")
         return
     print(f"准备上传：{mp4}\n  标题：{title}\n  可见性：{PRIVACY}\n  标签：{' '.join(tags)}")
     if args.dry_run:

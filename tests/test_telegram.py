@@ -163,6 +163,13 @@ check("视频跑完还没有记录 → ❌ 0/3（两条视频 + 一条文案）"
 put(f"video_{D}.json", {"stories": STO, "qc": {}, "video": dict(full, phone_pack={"mode": "short", "story": "s1", "sent": ["xhs", "neuronx", "copy"], "want": 3})})
 text, bad = DR.report(D, data_dir=_TMP, event=ev)
 check("11-01 起的记录：精修版 3/3", "✅ 手机发布包（精修版）：3/3" in re.sub(r"<[^>]+>", "", text), text)
+put(f"video_{D}.json", {"stories": STO, "qc": {}, "video": dict({k: v for k, v in full.items() if k != "youtube"},
+                                                                  youtube_held={"reason": "本周已传 3 条横屏（上限 3）"})})
+env(BILIBILI_ENABLED="false")
+text, bad = DR.report(D, data_dir=_TMP, event=ev)
+_pl = re.sub(r"<[^>]+>", "", text)
+check("横屏按周限额没传：⏸ 写原因、不算 ❌，Shorts / 手机发布包照列", "⏸ YouTube 横屏：这期不传（本周已传 3 条横屏（上限 3））" in _pl
+      and "YouTube：没传上" not in _pl and "Shorts：4/4" in _pl and "手机发布包" in _pl and not bad, _pl)
 env(BILIBILI_ENABLED="true", BILIBILI_SHORTS_MAX="0")
 text, bad = DR.report(D, data_dir=_TMP, event=ev)
 check("BILIBILI_SHORTS_MAX=0：不列 B站竖屏", "B站竖屏" not in text and "B站横屏" in text, text)

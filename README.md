@@ -89,6 +89,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/fix_narration.py` | **配音前修旁白**（`news-video.yml`，分镜表之后、配音之前）：模型对照日报核旁白，确认的复述句、和原文对不上的句子直接删掉（只删不写），删不了的留给质检提醒；作者改过的稿不动；记在分镜表 `narration_fix`。`NARRATION_FIX=on/report/off`。见部署指南「配音前修旁白」 |
 | `scripts/check_video.py` | **视频质检**（合成后、上传前，`news-video.yml` 自动跑）：配音引擎是否用上 / 回退、串音（只查播客大模型）、语速、静音、缺画面、音画时长；配音前没核过旁白时再让模型对照日报核一遍；有问题发邮件，严重问题拦下 YouTube / Shorts。见部署指南「视频质检」 |
 | `scripts/story_score.py` | **竖屏选题打分**（2026-11-04 起）：YouTube Shorts / B站竖屏 / 国内精修版共用；大公司 + 钱 / 安全 / 冲突 + 数字加分，小公司常规融资、小众评测扣分；纯规则、可复现。`python scripts/story_score.py data/video_<date>.json` 看每件分数 |
+| `scripts/publish_youtube.py` | **YouTube 横屏**：标题只写主标题（2026-11-05 起不带日期）；**一周最多传 `YOUTUBE_LONG_PER_WEEK`（默认 3）条**，选题分 ≥ 7 的日子优先、周末补齐，不传那天 `yt_ok=held`、Shorts 照常 |
 | `scripts/publish_shorts.py` | **YouTube Shorts**：素材包 → 每件事一条竖屏（`--brand neuronx`）→ 按选题分（`story_score.py`）挑够分的最多 `SHORTS_MAX`（默认 2）件上传（有精修版就传精修版、用它的标题，2026-11-05 起），记录写回 `video.shorts`，重跑不重传 |
 | `scripts/digest_take.py` | **「我的判断」审核门控**（唯一真源）：`my_take.approved` 不是布尔 `true` 就绝不渲染——AI 起草、人审核后才署名；文字归一与长度校验也在这里 |
 | `scripts/set_take.py` | **审核「我的判断」**：只改 digest 的 `my_take`（留空保留草稿 / 只保存 / 批准 / 撤回），其余字段不动；`--show` 只看状态。填表工作流背后的脚本，本机也能跑 |

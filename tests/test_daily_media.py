@@ -28,6 +28,7 @@ import build_site as BS
 import send_email as SE
 import send_buttondown as SB
 import publish_youtube as Y
+Y.LONG_PER_WEEK = 0     # 这里测上传本身（缩略图、回写），横屏周限额在 test_video_workflow 里单测
 import build_podcast_feed as P
 import brand
 
