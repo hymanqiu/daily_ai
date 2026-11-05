@@ -101,7 +101,7 @@ sg = FakeSG(); sent.clear()
 r = PB.run(VJ, sg=sg, now=N)
 check("投上了 → 1", r == "1" and "bili_ok=1" in gh_out(), r)
 paths, cookie, title, kw = sg.calls[0]
-check("传的是成片、标题和分发包同一份", paths == [MP4] and title.startswith("今天的标题｜"), (paths, title))
+check("传的是成片、标题和分发包同一份（2026-11-05 起和 YouTube 一样只写主标题，不带「｜栏目名 日期」）", paths == [MP4] and title == "今天的标题", (paths, title))
 check("分区 / 自制（默认版权 1）/ 定时 / 接口 / 封面", kw["tid"] == 231 and kw["copyright"] == 1 and kw["dtime"] == N + 3 * 3600
       and kw["submit"] == "web" and kw["cover"].endswith("intro.png") and kw["tid_v2"] is None, kw)
 check("标签逗号分隔、简介带合成声音声明", "," in kw["tag"] and " " not in kw["tag"] and "合成声音" in kw["desc"], kw["tag"])
