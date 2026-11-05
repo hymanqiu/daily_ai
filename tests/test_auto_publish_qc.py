@@ -152,7 +152,8 @@ check("daily：已发布的期次 force 重跑不再触发发布", '"published"'
 print("推送报错但提交已经在远端（2026-11-05 GitHub「fatal error in commit_refs」）→ 算推上了，自动发布照常")
 import re as _re, subprocess as _sp, tempfile as _tf2
 _loop = _re.search(r"(          for i in 1 2 3 4 5; do\n.*?\n          done\n)", daily, _re.S)
-check("daily：推送循环里有「提交已在 origin/main 上」的检查", bool(_loop) and "merge-base --is-ancestor HEAD origin/main" in _loop.group(1))
+check("daily：推送循环里有「提交已在 origin/main 上」的检查，且只在 rebase 成功后查、冲突就 abort", bool(_loop)
+      and "merge-base --is-ancestor HEAD origin/main" in _loop.group(1) and "git rebase --abort" in _loop.group(1))
 if _loop:
     _w = _tf2.mkdtemp(prefix="daily_ai_push_")
     _r, _c = os.path.join(_w, "remote.git"), os.path.join(_w, "clone")
@@ -164,15 +165,31 @@ if _loop:
     _env = dict(os.environ, GITHUB_OUTPUT=_gho, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
     _base = _loop.group(1).replace("sleep $((i * 5))", "true")
     # GitHub 那次：ref 已经更新，回的却是 rejected → push 真推上、但退出码非 0
-    _landed = _base.replace("git push &&", "{ git push -q 2>/dev/null; false; } &&", 1)
+    _landed = _base.replace("if git push; then", "if { git push -q 2>/dev/null; false; }; then", 1)
     _p = _sp.run(["bash", "-c", _landed], cwd=_c, env=_env, capture_output=True, text=True)
     check("模拟：GitHub 报推送失败、提交其实已在远端 → pushed=true", "pushed=true" in open(_gho).read() and "已经在 origin/main 上" in _p.stdout,
           (_p.stdout[-300:], _p.stderr[-300:]))
     _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "真没推上", cwd=_c)
     open(_gho, "w").close()
-    _never = _base.replace("git push &&", "false &&", 1)
+    _never = _base.replace("if git push; then", "if false; then", 1)
     _p = _sp.run(["bash", "-c", _never], cwd=_c, env=_env, capture_output=True, text=True)
     check("模拟：真没推上 → 不写 pushed（自动发布照旧拦下）", "pushed=true" not in open(_gho).read() and "推送失败（第 5 次）" in _p.stdout, (_p.stdout[-300:], _p.stderr[-300:]))
+
+if _loop:
+    # rebase 卡在冲突里：HEAD 指向远端的提交，不能误判成已推上
+    _w2 = _tf2.mkdtemp(prefix="daily_ai_push2_")
+    _r2, _a, _b = os.path.join(_w2, "r.git"), os.path.join(_w2, "a"), os.path.join(_w2, "b")
+    _g("init", "-q", "--bare", "-b", "main", _r2); _g("clone", "-q", _r2, _a)
+    open(os.path.join(_a, "f.txt"), "w").write("base\n"); _g("add", "f.txt", cwd=_a)
+    _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base", cwd=_a); _g("push", "-q", "origin", "main", cwd=_a)
+    _g("clone", "-q", _r2, _b)
+    open(os.path.join(_b, "f.txt"), "w").write("别人改的\n"); _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "other", cwd=_b)
+    _g("push", "-q", "origin", "main", cwd=_b)
+    open(os.path.join(_a, "f.txt"), "w").write("日报改的\n"); _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "日报", cwd=_a)
+    open(_gho, "w").close()
+    _p = _sp.run(["bash", "-c", _base], cwd=_a, env=_env, capture_output=True, text=True)
+    check("模拟：rebase 冲突 → 不误判成已推上、rebase 已退回", "pushed=true" not in open(_gho).read()
+          and not os.path.isdir(os.path.join(_a, ".git", "rebase-merge")), (_p.stdout[-300:], _p.stderr[-300:]))
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
