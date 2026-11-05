@@ -29,6 +29,7 @@ import json
 import time
 import argparse
 import datetime
+import shutil
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -177,7 +178,14 @@ def run(path, shots_dir=None, dry_run=False, sg=None, build=None, now=None, slee
         slug = sl.get("date", "") + (f"_{sl['edition']}" if sl.get("edition") else "")
         shots_dir = os.path.abspath(shots_dir or os.path.join(PB.YT.OUTPUT_BASE, "video", slug))
         missing = [sid for sid in todo if not os.path.isfile(short_path(sl, shots_dir, sid))]
-        if missing:                          # Shorts 那步没出（都传过 YouTube、重跑）→ 用素材包现出
+        import build_short as BS
+        for sid in list(missing):            # 有精修版（2026-11-05 起优先）→ 复制过来，不再从横屏里切
+            p = BS.polished(sl, shots_dir, sid)
+            if p:
+                os.makedirs(os.path.dirname(short_path(sl, shots_dir, sid)), exist_ok=True)
+                shutil.copyfile(p["video"], short_path(sl, shots_dir, sid))
+                missing.remove(sid)
+        if missing:                          # Shorts 那步没出（都传过 YouTube、重跑）、也没有精修版 → 用素材包现出
             try:
                 if build is None:
                     import build_vertical_video as VV

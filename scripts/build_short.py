@@ -817,6 +817,24 @@ RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "
 EXTRA_DIR, EXTRA_KEY = "short_extra", "short_extra"   # 第 2 条（只出 NeuronX 版）：素材包 short_extra/、分镜表 video.short_extra
 
 
+def polished(sl, shots_dir, sid):
+    """这件事有没有已经出好的精修版 NeuronX 竖屏（short/ 或 short_extra/）：{"video": 路径, "title": 精修版的抖音标题} 或 None。
+    YouTube Shorts / B站竖屏用它（2026-11-05 起）：精修版首帧就是钩子卡、短稿 30～45 秒，比从整期横屏里切的那条抓人。"""
+    for sub_dir in ("short", EXTRA_DIR):
+        d = os.path.join(shots_dir, sub_dir)
+        try:
+            with open(os.path.join(d, "short.json"), encoding="utf-8") as f:
+                meta = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if meta.get("story") != sid or meta.get("date") != sl.get("date"):
+            continue
+        mp4 = os.path.join(d, ((meta.get("files") or {}).get("neuronx") or {}).get("video") or "-")
+        if os.path.isfile(mp4):
+            return {"video": mp4, "title": (((meta.get("posts") or {}).get("douyin") or {}).get("title") or "").strip()}
+    return None
+
+
 def record(sl, meta, key="short"):
     """写进分镜表的 video.short（第 2 条写 video.short_extra；随 Shorts 记录一起提交回仓库）：稿子、三个平台的文案、警告。视频文件不进仓库。"""
     sl.setdefault("video", {})[key] = {k: meta.get(k) for k in RECORD_KEYS}

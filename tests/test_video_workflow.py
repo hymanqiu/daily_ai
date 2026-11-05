@@ -39,11 +39,11 @@ check("投 B站：没配 cookie 不装 biliup；版本钉死、只装原生扩�
 _sh = WF.split("\n  shorts:")[1] if "\n  shorts:" in WF else ""
 _snames = re.findall(r"^      - name: (.+)$", _sh, re.M)
 _ip = next((i for i, n in enumerate(_snames) if n.startswith("竖屏 + 文案发到手机")), -1)
-_is = next((i for i, n in enumerate(_snames) if n.startswith("出竖屏 + 传 Shorts")), -1)
+_is = next((i for i, n in enumerate(_snames) if n.startswith("传 Shorts")), -1)
 _ic = next((i for i, n in enumerate(_snames) if n.startswith("把 Shorts 记录提交回仓库")), -1)
 check("手机发布包在 shorts job：Shorts 之后（复用干净横屏）、提交之前（phone_pack 记录要一起提交）", -1 < _is < _ip < _ic, (_is, _ip, _ic))
 _iq = next((i for i, n in enumerate(_snames) if n.startswith("出竖屏精修版")), -1)
-check("精修版在 shorts job：Shorts 之后、手机发布包之前（手机发布包要发它）", -1 < _is < _iq < _ip, (_is, _iq, _ip))
+check("精修版在 shorts job：Shorts 之前（2026-11-05 起 Shorts 传精修版）、手机发布包之前（手机发布包要发它）", -1 < _iq < _is < _ip, (_iq, _is, _ip))
 _qsec = _sh.split("- name: 出竖屏精修版")[1].split("\n      - name:")[0] if _iq >= 0 else ""
 check("精修版：非阻断、--record 写回分镜表、密钥只经 secrets 进 env", "continue-on-error: true" in _qsec and "--record" in _qsec
       and "secrets.OPENAI_API_KEY" in _qsec and "secrets." not in _qsec.split("run:")[1], _qsec[:300])

@@ -63,6 +63,24 @@ sl5 = {"stories": [{"id": "s1", "title": "Claude Code扩展遭植入后门"}, {"
 check("第 2 条：第二高且够分的那件", BS.extra_story(sl5) == "s1" and BS.pick_story(sl5) == "s3", (BS.pick_story(sl5), BS.extra_story(sl5)))
 check("第 2 条：第二件不够分 → None（不硬凑）", BS.extra_story(sl4) is None and BS.extra_story(SL) is None)
 
+print("1b. polished：YouTube Shorts / B站竖屏找这件事的精修版 NeuronX 竖屏")
+import tempfile as _tf
+_sd = _tf.mkdtemp(prefix="daily_ai_pol_")
+def _put(sub_dir, sid, date="2026-10-30", video=True):
+    d = os.path.join(_sd, sub_dir); os.makedirs(d, exist_ok=True)
+    if video: open(os.path.join(d, f"x_{sid}_neuronx.mp4"), "wb").write(b"v")
+    json.dump({"date": date, "story": sid, "posts": {"douyin": {"title": f"钩子标题{sid}"}},
+               "files": {"neuronx": {"video": f"x_{sid}_neuronx.mp4"}}}, open(os.path.join(d, "short.json"), "w"), ensure_ascii=False)
+_put("short", "s1"); _put("short_extra", "s2")
+_p1, _p2 = BS.polished(SL, _sd, "s1"), BS.polished(SL, _sd, "s2")
+check("第 1 条在 short/、第 2 条在 short_extra/，都带抖音标题", _p1 and _p1["title"] == "钩子标题s1" and _p1["video"].endswith("x_s1_neuronx.mp4")
+      and _p2 and _p2["title"] == "钩子标题s2", (_p1, _p2))
+check("没有精修版的件 → None", BS.polished(SL, _sd, "s3") is None)
+_put("short", "s1", date="2026-10-01")
+check("不是这一期的精修版 → None", BS.polished(SL, _sd, "s1") is None)
+os.remove(os.path.join(_sd, "short", "x_s1_neuronx.mp4")); _put("short", "s1", video=False)
+check("视频文件不在 → None", BS.polished(SL, _sd, "s1") is None)
+
 print("2. 数字核对：完整数字比，5 不混进 5000，千分位逗号不计")
 check("材料里有的数字通过", BS.bad_numbers("5000名用户，版本 2.1.313", SRC) == [])
 check("5 不算出现过", BS.bad_numbers("影响5名用户", SRC) == ["5"])

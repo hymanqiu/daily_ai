@@ -94,6 +94,12 @@ digest = {"themes": [{"items": [{"url": "https://e.com/1", "title": "OpenAI 发�
 os.environ["SITE_BASE_URL"] = "https://site.test"
 t, d, tags = PS.shorts_metadata(SL, digest, "s1")
 check("Shorts 标题 = 日报标题 + #Shorts", t == "OpenAI 发布新模型 #Shorts", t)
+t2, _, _ = PS.shorts_metadata(SL, digest, "s1", "OpenAI 新模型价格砍半")
+check("有精修版：标题用精修版的抖音标题（更抓人）", t2 == "OpenAI 新模型价格砍半 #Shorts", t2)
+_wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "news-video.yml"), encoding="utf-8").read()
+check("工作流：先出精修版（含第 2 条），再传 Shorts（才能用上精修版），再发手机包",
+      _wf.index("name: 出竖屏精修版") < _wf.index("name: 出抖音 / 视频号第 2 条") < _wf.index("name: 传 Shorts")
+      < _wf.index("name: 竖屏 + 文案发到手机"))
 check("Shorts 简介：摘要前两句 + 原文 + 整期 + 日播链接", "第一句。第二句！" in d and "第三句" not in d and "https://e.com/1" in d
       and "digest_2026-10-24.html" in d and "youtu.be/abc" in d, d)
 check("Shorts 标签含 Shorts 和公司名", "Shorts" in tags and "OpenAI" in tags, tags)

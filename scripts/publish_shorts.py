@@ -4,6 +4,8 @@
 一手 AI 日报 · 竖屏 Shorts 自动上传（data/video_<date>.json → 每件事一条 YouTube Shorts）
 ══════════════════════════════════════════════════════════════════════════
 日播横屏传完 YouTube 之后跑（news-video.yml 的 shorts job）：
+  0. 挑出的件已经有精修版（build_short.py 的 short/ / short_extra/ NeuronX 版，2026-11-05 起同一个 job 里先出）→ 直接传精修版，
+     标题用精修版的抖音标题；精修版复制成 vertical/<date>_sN_shorts.mp4，B站竖屏复用。没有精修版的件才走下面第 1 步；
   1. 用素材包按件出竖屏（build_vertical_video.build，brand=neuronx：顶部写 NeuronX · 一手 AI 日报，
      和小红书版的「AI晨读」分开，文件名 <date>_sN_shorts.mp4）；
   2. 按选题分（story_score.shorts_picks，2026-11-04 起）取够分的最多 SHORTS_MAX 件（默认 2；都不够分也保底 1 件）——
@@ -24,6 +26,7 @@ import os
 import re
 import sys
 import json
+import shutil
 import argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,13 +49,14 @@ def stories_to_post(sl, limit=SHORTS_MAX):
     return [sid for sid in ids if sid not in done]
 
 
-def shorts_metadata(sl, digest, sid):
-    """(title, description, tags)。标题用这件事在日报里的完整标题（YouTube 上限 100 字），简介 = 摘要前两句 + 原文 + 整期链接。"""
+def shorts_metadata(sl, digest, sid, hook_title=""):
+    """(title, description, tags)。标题：有精修版就用它的抖音标题（hook_title，更抓人），否则用这件事在日报里的完整标题
+    （YouTube 上限 100 字）；简介 = 摘要前两句 + 原文 + 整期链接。"""
     story = next((s for s in sl.get("stories") or [] if s.get("id") == sid), {})
     items = {it.get("url"): it for t in digest.get("themes") or [] if isinstance(t, dict)
              for it in t.get("items") or [] if isinstance(it, dict)}
     it = items.get(story.get("url")) or {}
-    title = YT.plain(it.get("title") or story.get("title") or sl.get("headline") or "今日 AI")
+    title = YT.plain(hook_title or it.get("title") or story.get("title") or sl.get("headline") or "今日 AI")
     title = YT._clean(f"{title} #Shorts", 100)
     parts = []
     sents = [x.strip() for x in _SENT_RE.findall(YT.plain(it.get("summary"))) if x.strip()][:2]
@@ -109,17 +113,29 @@ def main():
 
     slug = date_iso + (f"_{sl['edition']}" if sl.get("edition") else "")
     shots_dir = os.path.abspath(args.shots_dir or os.path.join(BV.V.OUTPUT_BASE, "video", slug))
+    import build_short as BS
+    vdir = os.path.join(shots_dir, "vertical")
+    pol = {sid: BS.polished(sl, shots_dir, sid) for sid in todo}
+    pol = {k: v for k, v in pol.items() if v}
+    for sid, p in pol.items():                  # 精修版复制成切片版的文件名：后面 B站竖屏直接复用这一份
+        os.makedirs(vdir, exist_ok=True)
+        shutil.copyfile(p["video"], os.path.join(vdir, f"{slug}_{sid}_shorts.mp4"))
+        print(f"Shorts {sid}：用精修版（{os.path.relpath(p['video'], shots_dir)}）")
+    rest = [sid for sid in todo if sid not in pol]
     try:
-        mp4s = BV.build(sl, shots_dir, os.path.join(shots_dir, "vertical"), stories=todo, brand="neuronx")
+        cut = dict(zip(rest, BV.build(sl, shots_dir, vdir, stories=rest, brand="neuronx"))) if rest else {}
     except Exception as e:
         YT._fail(e, "竖屏没出成")
         YT._gh_output(shorts_ok="0")
         return
 
     ok = True
-    for sid, mp4 in zip(todo, mp4s):
+    for sid in todo:
+        mp4 = os.path.join(vdir, f"{slug}_{sid}_shorts.mp4") if sid in pol else cut.get(sid)
+        if not mp4:
+            continue
         dur = BV.V.probe(mp4)
-        title, description, tags = shorts_metadata(sl, digest, sid)
+        title, description, tags = shorts_metadata(sl, digest, sid, (pol.get(sid) or {}).get("title", ""))
         print(f"\nShorts {sid}：{os.path.relpath(mp4, ROOT)} · {dur}s\n  标题：{title}\n  可见性：{YT.PRIVACY}")
         if dur and dur > SHORTS_MAX_SEC:
             print(f"警告：{sid} 有 {dur:.0f} 秒，超过 Shorts 上限 {SHORTS_MAX_SEC} 秒，不传。", file=sys.stderr)

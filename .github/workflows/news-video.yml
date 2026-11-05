@@ -431,18 +431,6 @@ jobs:
           if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
           ls "$dst" | head
 
-      - name: 出竖屏 + 传 Shorts（按选题分挑最多 2 件；已传过的跳过）
-        id: shorts
-        continue-on-error: true
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}
-          SHORTS_MAX: ${{ vars.SHORTS_MAX || '2' }}
-          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
-        run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
-
       # 竖屏精修版（2026-10-31 起）：国内三个平台每天只发一条（选题分最高的那件，story_score.py），单独写 40 秒左右的短稿（钩子开头、结尾提问、
       # 数字 / 英文名核对）、逐句配音（和日播同一个声音）、原生竖屏画面 + 3:4 封面；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版各一条。
       # 结果写进分镜表 video.short（随 Shorts 记录提交）；同一件事、原始材料没变时重跑复用那份稿子。没出成不阻断：手机发布包改发试水版，后面再让运行失败告警。
@@ -478,6 +466,20 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record --extra
+
+      # Shorts（2026-11-05 起排在精修版之后）：挑出的件有精修版（short/、short_extra/ 的 NeuronX 版：首帧钩子卡、30～45 秒短稿）就传精修版、
+      # 标题用精修版的抖音标题；没有才从整期横屏里切。精修版也复制成 vertical/<date>_sN_shorts.mp4，后面 B站竖屏直接复用。
+      - name: 传 Shorts（按选题分挑最多 2 件；优先精修版；已传过的跳过）
+        id: shorts
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'unlisted' }}
+          SHORTS_MAX: ${{ vars.SHORTS_MAX || '2' }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: python scripts/publish_shorts.py "data/video_${{ needs.video.outputs.date }}.json"
 
       - name: 精修版留作 Actions 产物（1 天；电脑上要原片从这里拿）
         if: steps.short.outputs.short_ok == '1'

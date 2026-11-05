@@ -114,6 +114,17 @@ check("每件记下 bvid（从日志里认出来）", rec["s1"]["bvid"] == "BV1S
 check("每件记下（提交时间 / 公开时间 / 标题）", set(rec) == {"s1", "s2"} and rec["s1"]["publish_at"] and rec["s1"]["title"].startswith("第1件事"), rec)
 check("带 AI 声明：投成功不单独提醒（每日汇总里有「B站竖屏」那一行）", not sent, sent[-1:])
 
+print("3a. 缺的件有精修版（short_extra/ 的 NeuronX 版）→ 复制过来，不再从横屏切")
+reset(); put_short("s1")
+os.remove(S.short_path(SL, SHOTS, "s2")) if os.path.exists(S.short_path(SL, SHOTS, "s2")) else None
+_ex = os.path.join(SHOTS, "short_extra"); os.makedirs(_ex, exist_ok=True)
+open(os.path.join(_ex, "p_s2.mp4"), "wb").write(b"polished")
+json.dump({"date": D, "story": "s2", "files": {"neuronx": {"video": "p_s2.mp4"}}}, open(os.path.join(_ex, "short.json"), "w"))
+sg_p = FakeSG(); r, _ = go(sg=sg_p)
+check("s2 用了精修版（没调出竖屏）、两条都投了", r == "1" and built == [] and len(sg_p.calls) == 2
+      and open(S.short_path(SL, SHOTS, "s2"), "rb").read() == b"polished", (r, built, len(sg_p.calls)))
+import shutil as _shx; _shx.rmtree(_ex)
+
 print("3b. 2026-10-29 实跑踩到的两个坑")
 # ① 工作流传的是相对路径 data/video_<日期>.json；投稿时 chdir 到临时目录，写回记录找不到文件 → 第一条投上就崩、第二条没投
 reset(); put_short("s1"); put_short("s2")
