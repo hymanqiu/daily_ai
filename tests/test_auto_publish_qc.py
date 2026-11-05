@@ -149,5 +149,30 @@ check("AUTO_PUBLISH 没设时按「自动发布」处理：表达式一律写成
 check("weekly：自动发布 + 失败告警", "(vars.AUTO_PUBLISH || '1') != '0'" in weekly_wf and "notify_failure.py publish" in weekly_wf)
 check("daily：已发布的期次 force 重跑不再触发发布", '"published"' in daily and "不再触发发布和日播" in daily)
 
+print("推送报错但提交已经在远端（2026-11-05 GitHub「fatal error in commit_refs」）→ 算推上了，自动发布照常")
+import re as _re, subprocess as _sp, tempfile as _tf2
+_loop = _re.search(r"(          for i in 1 2 3 4 5; do\n.*?\n          done\n)", daily, _re.S)
+check("daily：推送循环里有「提交已在 origin/main 上」的检查", bool(_loop) and "merge-base --is-ancestor HEAD origin/main" in _loop.group(1))
+if _loop:
+    _w = _tf2.mkdtemp(prefix="daily_ai_push_")
+    _r, _c = os.path.join(_w, "remote.git"), os.path.join(_w, "clone")
+    _g = lambda *a, cwd=None: _sp.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout
+    _g("init", "-q", "--bare", "-b", "main", _r); _g("clone", "-q", _r, _c)
+    _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base", cwd=_c); _g("push", "-q", "origin", "main", cwd=_c)
+    _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "日报", cwd=_c)
+    _gho = os.path.join(_w, "gho"); open(_gho, "w").close()
+    _env = dict(os.environ, GITHUB_OUTPUT=_gho, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    _base = _loop.group(1).replace("sleep $((i * 5))", "true")
+    # GitHub 那次：ref 已经更新，回的却是 rejected → push 真推上、但退出码非 0
+    _landed = _base.replace("git push &&", "{ git push -q 2>/dev/null; false; } &&", 1)
+    _p = _sp.run(["bash", "-c", _landed], cwd=_c, env=_env, capture_output=True, text=True)
+    check("模拟：GitHub 报推送失败、提交其实已在远端 → pushed=true", "pushed=true" in open(_gho).read() and "已经在 origin/main 上" in _p.stdout,
+          (_p.stdout[-300:], _p.stderr[-300:]))
+    _g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "真没推上", cwd=_c)
+    open(_gho, "w").close()
+    _never = _base.replace("git push &&", "false &&", 1)
+    _p = _sp.run(["bash", "-c", _never], cwd=_c, env=_env, capture_output=True, text=True)
+    check("模拟：真没推上 → 不写 pushed（自动发布照旧拦下）", "pushed=true" not in open(_gho).read() and "推送失败（第 5 次）" in _p.stdout, (_p.stdout[-300:], _p.stderr[-300:]))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

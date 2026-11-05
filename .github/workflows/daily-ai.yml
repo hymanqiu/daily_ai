@@ -157,9 +157,15 @@ jobs:
           git add data/youtube_channel_ids.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "无改动，跳过提交。"; echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "日报：${{ steps.gen.outputs.date }}"
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5; do
             git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }
-            echo "推送冲突，重试…"; sleep 3
+            # 2026-11-05：GitHub 回了「remote rejected（fatal error in commit_refs）」，提交其实已经写进 main；
+            # 以前当成失败，自动发布那步就停了、当天没发出去。推送报错后先看提交是不是已经在远端。
+            if git fetch -q origin main && git merge-base --is-ancestor HEAD origin/main; then
+              echo "推送报错，但这次的提交已经在 origin/main 上（GitHub 服务端偶发），算推上了。"
+              echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "推送失败（第 $i 次），$((i * 5)) 秒后重试…"; sleep $((i * 5))
           done
           echo "推送失败（不阻断部署/邮件，下次会带上）。" >&2
 
