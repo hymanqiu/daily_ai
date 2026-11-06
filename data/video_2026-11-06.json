@@ -28,7 +28,12 @@
           "source": "X"
         }
       ],
-      "summary_en": "Thinking Machines has released Inkling 2 Small, a multimodal MoE with 594B total parameters and 17B active parameters, now available on Tinker. It supports image inputs and scores 31 on the Artificial Analysis Intelligence Index, a significant improvement over its predecessor. Its weights remain closed for now, with a release under Apache 2.0 planned for next week after external safety testing and red-teaming are completed."
+      "summary_en": "Thinking Machines has released Inkling 2 Small, a multimodal MoE with 594B total parameters and 17B active parameters, now available on Tinker. It supports image inputs and scores 31 on the Artificial Analysis Intelligence Index, a significant improvement over its predecessor. Its weights remain closed for now, with a release under Apache 2.0 planned for next week after external safety testing and red-teaming are completed.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png",
+        "story_s1_m3.png"
+      ]
     },
     {
       "id": "s2",
@@ -51,7 +56,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "METR has released a redacted risk report using internal Anthropic data to assess whether AI is accelerating its own R&D. Since October 2025, Anthropic models' AECI scores have grown 1.9 times as fast as before, with a 95% interval of 1.5–2.8 times. METR cautions that the estimate depends on analytical choices, and the relationship between benchmark scores and real-world capabilities remains unclear."
+      "summary_en": "METR has released a redacted risk report using internal Anthropic data to assess whether AI is accelerating its own R&D. Since October 2025, Anthropic models' AECI scores have grown 1.9 times as fast as before, with a 95% interval of 1.5–2.8 times. METR cautions that the estimate depends on analytical choices, and the relationship between benchmark scores and real-world capabilities remains unclear.",
+      "linked_url": "",
+      "media": [
+        "story_s2_m1.png"
+      ]
     },
     {
       "id": "s3",
@@ -66,7 +75,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "AA has released its Endpoint Accuracy Index v1.1, evaluating more than 100 serverless endpoints and finding that nearly a quarter scored below the reference deployment. Some GLM-5.3 Flash endpoints had output limits of roughly 32K tokens and scored just 22%–29% on HLE-250, compared with 55% for the reference deployment. Two Muse Spark Open endpoints also produced tool-argument type errors."
+      "summary_en": "AA has released its Endpoint Accuracy Index v1.1, evaluating more than 100 serverless endpoints and finding that nearly a quarter scored below the reference deployment. Some GLM-5.3 Flash endpoints had output limits of roughly 32K tokens and scored just 22%–29% on HLE-250, compared with 55% for the reference deployment. Two Muse Spark Open endpoints also produced tool-argument type errors.",
+      "linked_url": "",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -81,7 +94,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Google has released Gemini Omni 1.2 Flash, increasing native video length from the previous generation's 10 seconds to 15 seconds. The new version improves consistency with reference material and supports editing the same clip through multiple conversational turns without regenerating the entire clip. Pricing for 720p video is 30% lower than Omni 1.1, at $0.07 per second. It is now generally available through the Gemini API and Gemini Enterprise."
+      "summary_en": "Google has released Gemini Omni 1.2 Flash, increasing native video length from the previous generation's 10 seconds to 15 seconds. The new version improves consistency with reference material and supports editing the same clip through multiple conversational turns without regenerating the entire clip. Pricing for 720p video is 30% lower than Omni 1.1, at $0.07 per second. It is now generally available through the Gemini API and Gemini Enterprise.",
+      "media": [
+        "story_s4_m1.png"
+      ]
     },
     {
       "id": "s5",
@@ -104,249 +120,948 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Claude began gradually rolling out its Personal Finance beta to Pro, Max, and Ultra users in the US this week. After connecting bank and card accounts, users can ask in natural language about balances, summarize spending, or find duplicate charges without opening each banking app to check. The feature has read-only access: it cannot transfer, manage, or invest funds, and it does not provide investment advice. There are no ads or sponsored recommendations, but answers may contain errors."
+      "summary_en": "Claude began gradually rolling out its Personal Finance beta to Pro, Max, and Ultra users in the US this week. After connecting bank and card accounts, users can ask in natural language about balances, summarize spending, or find duplicate charges without opening each banking app to check. The feature has read-only access: it cannot transfer, manage, or invest funds, and it does not provide investment advice. There are no ads or sponsored recommendations, but answers may contain errors.",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png",
+        "story_s5_m3.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Thinking Machines 发布多模态模型，总参数594B，已上线Tinker。",
+      "id": 1,
       "number": "594B",
       "label": "新模型总参数量",
-      "id": 1,
-      "tts_text": "“Thinking Machines” 发布多模态模型，总参数594B，已上线“Tinker”。"
+      "tts_text": "“Thinking Machines” 发布多模态模型，总参数594B，已上线“Tinker”。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 5.642,
+      "cues": [
+        {
+          "text": "Thinking Machines 发布多模态模型，总参数594B，",
+          "start": 0.0,
+          "dur": 4.28
+        },
+        {
+          "text": "已上线Tinker。",
+          "start": 4.28,
+          "dur": 1.362
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Thinking Machines 发布 Inkling 2 Small，并公布开放权重计划。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "新模型计划开放权重",
-      "id": 2,
-      "tts_text": "首先，“Thinking Machines” 发布 “Inkling 2 Small”，并公布开放权重计划。"
+      "tts_text": "首先，“Thinking Machines” 发布 “Inkling 2 Small”，并公布开放权重计划。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 5.642,
+      "dur": 6.658,
+      "cues": [
+        {
+          "text": "首先，Thinking Machines 发布 Inkling 2 Small，",
+          "start": 6.442,
+          "dur": 3.937
+        },
+        {
+          "text": "并公布开放权重计划。",
+          "start": 10.379,
+          "dur": 1.921
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据公司介绍，Inkling 2 Small 支持图像输入，采用混合专家架构，每次推理只调用其中一部分参数。",
+      "id": 3,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中多组半透明模块排列，少量模块依次亮起白光",
       "story": "s1",
-      "id": 3,
-      "tts_text": "据公司介绍，“Inkling 2 Small” 支持图像输入，采用混合专家架构，每次推理只调用其中一部分参数。"
+      "tts_text": "据公司介绍，“Inkling 2 Small” 支持图像输入，采用混合专家架构，每次推理只调用其中一部分参数。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "thinkingmachines.ai",
+      "source": "https://thinkingmachines.ai/news/inkling-2-small/",
+      "evidence": {
+        "quote": "Inkling 2 Small far surpasses our previous models’ scores on the Artificial Analysis Intelligence Index with a score of 31, reflecting gains in performance on agentic coding, vision, knowledge work, and reasoning.",
+        "score": 18.74,
+        "lines": [
+          {
+            "x": 834.0,
+            "y": 1240.3,
+            "width": 856.0,
+            "height": 34.7
+          },
+          {
+            "x": 834.0,
+            "y": 1276.6,
+            "width": 817.3,
+            "height": 34.7
+          },
+          {
+            "x": 834.0,
+            "y": 1312.8,
+            "width": 494.7,
+            "height": 34.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 834.0,
+          "y": 1240.3,
+          "width": 856.0,
+          "height": 107.2
+        },
+        "image_w": 2560
+      },
+      "start": 12.75,
+      "dur": 8.234,
+      "cues": [
+        {
+          "text": "据公司介绍，Inkling 2 Small 支持图像输入，",
+          "start": 12.75,
+          "dur": 3.691
+        },
+        {
+          "text": "采用混合专家架构，",
+          "start": 16.441,
+          "dur": 1.704
+        },
+        {
+          "text": "每次推理只调用其中一部分参数。",
+          "start": 18.145,
+          "dur": 2.839
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这款模型每次推理激活的参数量为17B，总参数量与实际调用的参数量并不相同。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "17B",
       "label": "模型激活参数量",
-      "id": 4,
-      "tts_text": "这款模型每次推理激活的参数量为17B，总参数量与实际调用的参数量并不相同。"
+      "tts_text": "这款模型每次推理激活的参数量为17B，总参数量与实际调用的参数量并不相同。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 21.434,
+      "dur": 6.65,
+      "cues": [
+        {
+          "text": "这款模型每次推理激活的参数量为17B，",
+          "start": 21.434,
+          "dur": 3.278
+        },
+        {
+          "text": "总参数量与实际调用的参数量并不相同。",
+          "start": 24.712,
+          "dur": 3.372
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Thinking Machines 披露，模型在 Artificial Analysis 智能指数中获得31分，较上一代显著提升。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "“Thinking Machines” 披露，模型在 “Artificial Analysis” 智能指数中获得31分，较上一代显著提升。"
+      "tts_text": "“Thinking Machines” 披露，模型在 “Artificial Analysis” 智能指数中获得31分，较上一代显著提升。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "thinkingmachines.ai",
+      "source": "https://thinkingmachines.ai/news/inkling-2-small/",
+      "start": 28.534,
+      "dur": 6.842,
+      "cues": [
+        {
+          "text": "Thinking Machines 披露，",
+          "start": 28.534,
+          "dur": 1.792
+        },
+        {
+          "text": "模型在 Artificial Analysis 智能指数中获得31分，",
+          "start": 30.326,
+          "dur": 3.584
+        },
+        {
+          "text": "较上一代显著提升。",
+          "start": 33.91,
+          "dur": 1.466
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "模型权重目前仍未开放。公司计划完成外部安全测试和红队测试后，于下周以 Apache 2.0 开放权重。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "quote": "目前权重仍封闭，计划完成外部安全测试和红队测试后，下周以Apache 2.0开放。",
-      "id": 6,
-      "tts_text": "模型权重目前仍未开放。公司计划完成外部安全测试和红队测试后，于下周以 “Apache 2.0” 开放权重。"
+      "tts_text": "模型权重目前仍未开放。公司计划完成外部安全测试和红队测试后，于下周以 “Apache 2.0” 开放权重。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 35.826,
+      "dur": 9.033,
+      "cues": [
+        {
+          "text": "模型权重目前仍未开放。",
+          "start": 35.826,
+          "dur": 2.041
+        },
+        {
+          "text": "公司计划完成外部安全测试和红队测试后，",
+          "start": 38.017,
+          "dur": 4.062
+        },
+        {
+          "text": "于下周以 Apache 2.0 开放权重。",
+          "start": 42.079,
+          "dur": 2.78
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，METR 发布风险报告，评估人工智能是否正在加速自身研发。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
       "label": "模型研发加速评估发布",
-      "id": 7,
-      "tts_text": "接下来，M E T R 发布风险报告，评估人工智能是否正在加速自身研发。"
+      "tts_text": "接下来，M E T R 发布风险报告，评估人工智能是否正在加速自身研发。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "start": 44.859,
+      "dur": 6.418,
+      "cues": [
+        {
+          "text": "接下来，METR 发布风险报告，",
+          "start": 45.659,
+          "dur": 2.434
+        },
+        {
+          "text": "评估人工智能是否正在加速自身研发。",
+          "start": 48.093,
+          "dur": 3.184
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "METR 表示，这份报告使用了 Anthropic 的内部数据，对外发布的是删节版本。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
-      "id": 8,
-      "tts_text": "M E T R 表示，这份报告使用了 “Anthropic” 的内部数据，对外发布的是删节版本。"
+      "tts_text": "M E T R 表示，这份报告使用了 “Anthropic” 的内部数据，对外发布的是删节版本。",
+      "image": "shot_08.png",
+      "image_kind": "tweet",
+      "image_h": 4888,
+      "host": "x.com",
+      "source": "https://x.com/METR_Evals/status/2118412205662314935",
+      "start": 51.727,
+      "dur": 7.226,
+      "cues": [
+        {
+          "text": "METR 表示，",
+          "start": 51.727,
+          "dur": 1.079
+        },
+        {
+          "text": "这份报告使用了 Anthropic 的内部数据，",
+          "start": 52.806,
+          "dur": 3.775
+        },
+        {
+          "text": "对外发布的是删节版本。",
+          "start": 56.58,
+          "dur": 2.373
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "报告估计，自2025年10月起，Anthropic 模型在这项基准上的分数增长速度达到此前的1.9倍。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
       "number": "1.9",
       "label": "模型分数增速相对此前的倍数",
-      "id": 9,
-      "tts_text": "报告估计，自2025年10月起，“Anthropic” 模型在这项基准上的分数增长速度达到此前的1.9倍。"
+      "tts_text": "报告估计，自2025年10月起，“Anthropic” 模型在这项基准上的分数增长速度达到此前的1.9倍。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "start": 59.403,
+      "dur": 8.066,
+      "cues": [
+        {
+          "text": "报告估计，自2025年10月起，",
+          "start": 59.403,
+          "dur": 2.589
+        },
+        {
+          "text": "Anthropic 模型在这项基准上的分数增长速度达到此前的1.9倍。",
+          "start": 61.992,
+          "dur": 5.477
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这项增速估计的95%区间为1.5到2.8倍。METR 提醒，估计结果依赖分析时的选择。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
-      "id": 10,
-      "tts_text": "这项增速估计的95%区间为1.5到2.8倍。M E T R 提醒，估计结果依赖分析时的选择。"
+      "tts_text": "这项增速估计的95%区间为1.5到2.8倍。M E T R 提醒，估计结果依赖分析时的选择。",
+      "image": "shot_10.png",
+      "image_kind": "tweet",
+      "image_h": 4888,
+      "host": "x.com",
+      "source": "https://x.com/METR_Evals/status/2118412205662314935",
+      "start": 67.919,
+      "dur": 9.033,
+      "cues": [
+        {
+          "text": "这项增速估计的95%区间为1.5到2.8倍。",
+          "start": 67.919,
+          "dur": 4.441
+        },
+        {
+          "text": "METR 提醒，估计结果依赖分析时的选择。",
+          "start": 72.511,
+          "dur": 4.441
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "对于这些分数能反映多少现实研发能力，METR 表示，两者之间的对应关系仍不明确。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
       "quote": "METR提醒，估计依赖分析选择，基准分数与现实能力的对应关系仍不明确。",
-      "id": 11,
-      "tts_text": "对于这些分数能反映多少现实研发能力，M E T R 表示，两者之间的对应关系仍不明确。"
+      "tts_text": "对于这些分数能反映多少现实研发能力，M E T R 表示，两者之间的对应关系仍不明确。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "start": 77.402,
+      "dur": 6.242,
+      "cues": [
+        {
+          "text": "对于这些分数能反映多少现实研发能力，",
+          "start": 77.402,
+          "dur": 3.037
+        },
+        {
+          "text": "METR 表示，两者之间的对应关系仍不明确。",
+          "start": 80.439,
+          "dur": 3.205
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看 Artificial Analysis，最新测评发现，近四分之一推理端点低于参考部署成绩。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "label": "推理端点准确率现落差",
-      "id": 12,
-      "tts_text": "再来看 “Artificial Analysis”，最新测评发现，近四分之一推理端点低于参考部署成绩。"
+      "tts_text": "再来看 “Artificial Analysis”，最新测评发现，近四分之一推理端点低于参考部署成绩。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 83.644,
+      "dur": 7.642,
+      "cues": [
+        {
+          "text": "再来看 Artificial Analysis，最新测评发现，",
+          "start": 84.444,
+          "dur": 3.601
+        },
+        {
+          "text": "近四分之一推理端点低于参考部署成绩。",
+          "start": 88.045,
+          "dur": 3.241
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Artificial Analysis 发布端点准确率指数1.1版，测评了逾100个无服务器端点，也就是提供模型调用的服务入口。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "“Artificial Analysis” 发布端点准确率指数1.1版，测评了逾100个无服务器端点，也就是提供模型调用的服务入口。"
+      "tts_text": "“Artificial Analysis” 发布端点准确率指数1.1版，测评了逾100个无服务器端点，也就是提供模型调用的服务入口。",
+      "image": "shot_13.png",
+      "image_kind": "tweet",
+      "image_h": 3924,
+      "host": "x.com",
+      "source": "https://x.com/ArtificialAnlys/status/2118534967387185476",
+      "start": 91.736,
+      "dur": 9.867,
+      "cues": [
+        {
+          "text": "Artificial Analysis 发布端点准确率指数1.1版，",
+          "start": 91.736,
+          "dur": 4.186
+        },
+        {
+          "text": "测评了逾100个无服务器端点，",
+          "start": 95.922,
+          "dur": 2.691
+        },
+        {
+          "text": "也就是提供模型调用的服务入口。",
+          "start": 98.613,
+          "dur": 2.99
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "其中，GLM-5.3 Flash 部分端点在 HLE-250 测试中的得分只有22%到29%，参考部署的得分为55%。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "number": "22%—29%",
       "label": "部分闪速模型端点的测试得分",
-      "id": 14,
-      "tts_text": "其中，“G L M-5.3 Flash” 部分端点在 H L E-250 测试中的得分只有22%到29%，参考部署的得分为55%。"
+      "tts_text": "其中，“G L M-5.3 Flash” 部分端点在 H L E-250 测试中的得分只有22%到29%，参考部署的得分为55%。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 102.053,
+      "dur": 10.827,
+      "cues": [
+        {
+          "text": "其中，",
+          "start": 102.053,
+          "dur": 0.855
+        },
+        {
+          "text": "GLM-5.3 Flash 部分端点在 HLE-250 测试中的得分只有22%到29%，",
+          "start": 102.908,
+          "dur": 7.123
+        },
+        {
+          "text": "参考部署的得分为55%。",
+          "start": 110.031,
+          "dur": 2.849
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "测评还发现，这些 GLM-5.3 Flash 端点的输出上限约为32K词元，单次生成内容的长度受到限制。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "测评还发现，这些 “G L M-5.3 Flash” 端点的输出上限约为32K词元，单次生成内容的长度受到限制。"
+      "tts_text": "测评还发现，这些 “G L M-5.3 Flash” 端点的输出上限约为32K词元，单次生成内容的长度受到限制。",
+      "image": "shot_15.png",
+      "image_kind": "tweet",
+      "image_h": 3924,
+      "host": "x.com",
+      "source": "https://x.com/ArtificialAnlys/status/2118534967387185476",
+      "start": 113.33,
+      "dur": 9.459,
+      "cues": [
+        {
+          "text": "测评还发现，",
+          "start": 113.33,
+          "dur": 1.401
+        },
+        {
+          "text": "这些 GLM-5.3 Flash 端点的输出上限约为32K词元，",
+          "start": 114.731,
+          "dur": 4.788
+        },
+        {
+          "text": "单次生成内容的长度受到限制。",
+          "start": 119.519,
+          "dur": 3.27
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "除了得分落差，Artificial Analysis 还发现，2个 Muse Spark Open 端点出现工具参数类型错误。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
       "quote": "另有两个Muse Spark Open端点出现工具参数类型错误。",
-      "id": 16,
-      "tts_text": "除了得分落差，“Artificial Analysis” 还发现，2个 “Muse Spark Open” 端点出现工具参数类型错误。"
+      "tts_text": "除了得分落差，“Artificial Analysis” 还发现，2个 “Muse Spark Open” 端点出现工具参数类型错误。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "start": 123.239,
+      "dur": 7.058,
+      "cues": [
+        {
+          "text": "除了得分落差，Artificial Analysis 还发现，",
+          "start": 123.239,
+          "dur": 3.443
+        },
+        {
+          "text": "2个 Muse Spark Open 端点出现工具参数类型错误。",
+          "start": 126.682,
+          "dur": 3.615
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，谷歌发布 Gemini Omni 1.2 Flash，延长视频片段并支持连续修改。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "label": "谷歌更新视频生成模型",
-      "id": 17,
-      "tts_text": "另外，谷歌发布 “Gemini Omni 1.2 Flash”，延长视频片段并支持连续修改。"
+      "tts_text": "另外，谷歌发布 “Gemini Omni 1.2 Flash”，延长视频片段并支持连续修改。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 130.297,
+      "dur": 7.474,
+      "cues": [
+        {
+          "text": "另外，谷歌发布 Gemini Omni 1.2 Flash，",
+          "start": 131.097,
+          "dur": 3.611
+        },
+        {
+          "text": "延长视频片段并支持连续修改。",
+          "start": 134.708,
+          "dur": 3.063
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据谷歌介绍，新版模型原生生成的视频时长，从上一代的10秒增加到15秒。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "据谷歌介绍，新版模型原生生成的视频时长，从上一代的10秒增加到15秒。"
+      "tts_text": "据谷歌介绍，新版模型原生生成的视频时长，从上一代的10秒增加到15秒。",
+      "image": "shot_18.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blog.google",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/",
+      "evidence": {
+        "quote": "You can now generate and edit videos natively up to 15 seconds long, up from 10 seconds with Omni 1.1.",
+        "score": 39.74,
+        "lines": [
+          {
+            "x": 850.0,
+            "y": 2560.7,
+            "width": 796.0,
+            "height": 30.7
+          },
+          {
+            "x": 850.0,
+            "y": 2595.3,
+            "width": 224.0,
+            "height": 30.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 850.0,
+          "y": 2560.7,
+          "width": 796.0,
+          "height": 65.3
+        },
+        "image_w": 2560
+      },
+      "start": 138.221,
+      "dur": 6.842,
+      "cues": [
+        {
+          "text": "据谷歌介绍，新版模型原生生成的视频时长，",
+          "start": 138.221,
+          "dur": 4.147
+        },
+        {
+          "text": "从上一代的10秒增加到15秒。",
+          "start": 142.368,
+          "dur": 2.695
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "与此同时，720p视频的价格降至每秒0.07美元，比 Omni 1.1 降低30%。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
       "number": "0.07",
       "label": "720p视频每秒价格（美元）",
-      "id": 19,
-      "tts_text": "与此同时，720p视频的价格降至每秒0.07美元，比 “Omni 1.1” 降低30%。"
+      "tts_text": "与此同时，720p视频的价格降至每秒0.07美元，比 “Omni 1.1” 降低30%。",
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "start": 145.514,
+      "dur": 8.258,
+      "cues": [
+        {
+          "text": "与此同时，720p视频的价格降至每秒0.07美元，",
+          "start": 145.514,
+          "dur": 5.94
+        },
+        {
+          "text": "比 Omni 1.1 降低30%。",
+          "start": 151.454,
+          "dur": 2.318
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "新版强化了与参考素材的一致性，还允许通过多轮对话修改同一个片段，无需把整段视频重新生成。",
+      "id": 20,
       "broll": "概念画面",
       "visual_prompt": "黑白连续画面悬浮排列，局部区域泛起微光并改变，其余部分保持稳定",
       "story": "s4",
       "quote": "新版强化参考素材一致性，支持多轮对话修改同一片段，无需整段重新生成。",
-      "id": 20,
-      "tts_text": "新版强化了与参考素材的一致性，还允许通过多轮对话修改同一个片段，无需把整段视频重新生成。"
+      "tts_text": "新版强化了与参考素材的一致性，还允许通过多轮对话修改同一个片段，无需把整段视频重新生成。",
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 154.222,
+      "dur": 7.226,
+      "cues": [
+        {
+          "text": "新版强化了与参考素材的一致性，",
+          "start": 154.222,
+          "dur": 2.463
+        },
+        {
+          "text": "还允许通过多轮对话修改同一个片段，",
+          "start": 156.685,
+          "dur": 2.792
+        },
+        {
+          "text": "无需把整段视频重新生成。",
+          "start": 159.477,
+          "dur": 1.971
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "谷歌表示，这款模型已通过 Gemini 应用程序接口和 Gemini 企业版全面开放。",
+      "id": 21,
       "broll": "保留",
       "story": "s4",
-      "id": 21,
-      "tts_text": "谷歌表示，这款模型已通过 “Gemini” 应用程序接口和 “Gemini” 企业版全面开放。"
+      "tts_text": "谷歌表示，这款模型已通过 “Gemini” 应用程序接口和 “Gemini” 企业版全面开放。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blog.google",
+      "source": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/",
+      "evidence": {
+        "quote": "We have dropped the price 30% from Gemini Omni 1.1 making it available at $0.07 per second for 720p video.",
+        "score": 27.26,
+        "lines": [
+          {
+            "x": 1047.3,
+            "y": 2096.7,
+            "width": 620.0,
+            "height": 30.7
+          },
+          {
+            "x": 850.0,
+            "y": 2131.3,
+            "width": 454.7,
+            "height": 30.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 850.0,
+          "y": 2096.7,
+          "width": 817.3,
+          "height": 65.3
+        },
+        "image_w": 2560
+      },
+      "start": 161.898,
+      "dur": 5.618,
+      "cues": [
+        {
+          "text": "谷歌表示，",
+          "start": 161.898,
+          "dur": 0.851
+        },
+        {
+          "text": "这款模型已通过 Gemini 应用程序接口和 Gemini 企业版全面开放。",
+          "start": 162.749,
+          "dur": 4.767
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Claude 开始在美国测试个人财务功能，支持通过对话查询账户和支出。",
+      "id": 22,
       "broll": "保留",
       "story": "s5",
       "label": "财务查询功能开始测试",
-      "id": 22,
-      "tts_text": "最后，“Claude” 开始在美国测试个人财务功能，支持通过对话查询账户和支出。"
+      "tts_text": "最后，“Claude” 开始在美国测试个人财务功能，支持通过对话查询账户和支出。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 167.516,
+      "dur": 6.85,
+      "cues": [
+        {
+          "text": "最后，Claude 开始在美国测试个人财务功能，",
+          "start": 168.316,
+          "dur": 3.559
+        },
+        {
+          "text": "支持通过对话查询账户和支出。",
+          "start": 171.875,
+          "dur": 2.491
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Claude 披露，Personal Finance 测试版从本周开始，向美国的 Pro、Max 和 Ultra 用户逐步开放。",
+      "id": 23,
       "broll": "保留",
       "story": "s5",
-      "id": 23,
-      "tts_text": "“Claude” 披露，“Personal Finance” 测试版从本周开始，向美国的 “Pro”、“Max” 和 “Ultra” 用户逐步开放。"
+      "tts_text": "“Claude” 披露，“Personal Finance” 测试版从本周开始，向美国的 “Pro”、“Max” 和 “Ultra” 用户逐步开放。",
+      "image": "shot_23.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "source": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+      "evidence": {
+        "quote": "Personal Finance starts rolling out in beta this week, on the Pro, Max, and Ultra plans in the US.",
+        "score": 28.26,
+        "lines": [
+          {
+            "x": 804.7,
+            "y": 2377.7,
+            "width": 929.3,
+            "height": 37.3
+          },
+          {
+            "x": 804.7,
+            "y": 2420.4,
+            "width": 274.7,
+            "height": 37.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 804.7,
+          "y": 2377.7,
+          "width": 929.3,
+          "height": 80.0
+        },
+        "image_w": 2560
+      },
+      "start": 174.816,
+      "dur": 7.466,
+      "cues": [
+        {
+          "text": "Claude 披露，",
+          "start": 174.816,
+          "dur": 1.093
+        },
+        {
+          "text": "Personal Finance 测试版从本周开始，",
+          "start": 175.909,
+          "dur": 3.005
+        },
+        {
+          "text": "向美国的 Pro、Max 和 Ultra 用户逐步开放。",
+          "start": 178.913,
+          "dur": 3.369
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "连接银行和卡账户后，用户可以直接用日常语言查询余额、汇总支出，也能查找重复扣款。",
+      "id": 24,
       "broll": "保留",
       "story": "s5",
       "quote": "连接银行和卡账户后，用户可用自然语言查询余额、汇总支出或查找重复扣款，不必逐个打开银行应用核算。",
-      "id": 24,
-      "tts_text": "连接银行和卡账户后，用户可以直接用日常语言查询余额、汇总支出，也能查找重复扣款。"
+      "tts_text": "连接银行和卡账户后，用户可以直接用日常语言查询余额、汇总支出，也能查找重复扣款。",
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_24_overlay.png",
+      "start": 182.732,
+      "dur": 7.85,
+      "cues": [
+        {
+          "text": "连接银行和卡账户后，",
+          "start": 182.732,
+          "dur": 1.963
+        },
+        {
+          "text": "用户可以直接用日常语言查询余额、汇总支出，",
+          "start": 184.695,
+          "dur": 4.121
+        },
+        {
+          "text": "也能查找重复扣款。",
+          "start": 188.816,
+          "dur": 1.766
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "不过，这项功能只有只读权限，不能转移、管理或投资资金，也不提供投资建议。",
+      "id": 25,
       "broll": "保留",
       "story": "s5",
-      "id": 25,
-      "tts_text": "不过，这项功能只有只读权限，不能转移、管理或投资资金，也不提供投资建议。"
+      "tts_text": "不过，这项功能只有只读权限，不能转移、管理或投资资金，也不提供投资建议。",
+      "image": "shot_25.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "source": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+      "start": 191.033,
+      "dur": 6.41,
+      "cues": [
+        {
+          "text": "不过，这项功能只有只读权限，不能转移、",
+          "start": 191.033,
+          "dur": 3.383
+        },
+        {
+          "text": "管理或投资资金，也不提供投资建议。",
+          "start": 194.416,
+          "dur": 3.027
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Claude 同时表示，这项功能没有广告或赞助推荐，但生成的回答仍可能出错。",
+      "id": 26,
       "broll": "保留",
       "story": "s5",
       "quote": "没有广告或赞助推荐，但回答可能出错。",
-      "id": 26,
-      "tts_text": "“Claude” 同时表示，这项功能没有广告或赞助推荐，但生成的回答仍可能出错。"
+      "tts_text": "“Claude” 同时表示，这项功能没有广告或赞助推荐，但生成的回答仍可能出错。",
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_26_overlay.png",
+      "start": 197.893,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "Claude 同时表示，这项功能没有广告或赞助推荐，",
+          "start": 197.893,
+          "dur": 4.054
+        },
+        {
+          "text": "但生成的回答仍可能出错。",
+          "start": 201.947,
+          "dur": 2.212
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注 Inkling 2 Small 能否完成安全测试，并按计划于下周开放权重。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 27,
-      "tts_text": "接下来关注 “Inkling 2 Small” 能否完成安全测试，并按计划于下周开放权重。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注 “Inkling 2 Small” 能否完成安全测试，并按计划于下周开放权重。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_27.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 204.608,
+      "dur": 12.472,
+      "cues": [
+        {
+          "text": "接下来关注 Inkling 2 Small 能否完成安全测试，",
+          "start": 204.608,
+          "dur": 4.21
+        },
+        {
+          "text": "并按计划于下周开放权重。",
+          "start": 208.818,
+          "dur": 2.464
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 211.432,
+          "dur": 2.257
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 213.839,
+          "dur": 3.241
+        }
+      ]
     }
   ],
   "narration_chars": 826,
   "warnings": [
     "缩写 METR（第 7 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
   ],
-  "generated_at": "2026-11-06T16:05:39+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-06T16:05:39+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-06T16:08:57+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-06T16:10:27+00:00",
+  "shots_dir": "output/video/2026-11-06",
+  "audio": {
+    "file": "output/video/2026-11-06/narration.mp3",
+    "duration_sec": 217.08,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 31,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-06T16:13:28+00:00"
+  }
 }
