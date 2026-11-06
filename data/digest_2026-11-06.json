@@ -1,0 +1,662 @@
+{
+  "date": "2026-11-06",
+  "edition": "",
+  "headline": "Inkling 2 Small上线Tinker，594B多模态MoE计划下周开放权重",
+  "subhead": "Ling同步发布560B多模态模型，Hugging Face用约80万GPU小时实验公开MoE训练经验。",
+  "tldr": "Thinking Machines发布Inkling 2 Small，总参数594B、激活17B，<span class='hl'>计划完成安全测试后于下周以Apache 2.0开放权重</span>。METR基于Anthropic内部数据估计，自2025年10月起模型AECI分数增长速度为此前的1.9倍，但基准分数与现实能力的对应关系仍不明确。AA测评逾100个推理端点，发现<span class='hl-d'>近四分之一低于参考部署成绩</span>，GLM-5.3 Flash部分端点的HLE-250得分仅22%—29%，参考部署为55%。",
+  "sources_note": "Blog · X",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "多模态MoE发布与训练经验开放",
+      "lead": "模型权重与训练诀窍，正在以不同节奏向开发者开放。",
+      "items": [
+        {
+          "title": "Inkling 2 Small发布，权重待开放",
+          "summary": "Thinking Machines发布<span class='term'>Inkling 2 Small</span>：总参数594B、激活17B的多模态MoE，已上线Tinker。它支持图像输入，在Artificial Analysis智能指数获31分，较上一代显著提升。目前权重仍封闭，计划完成外部安全测试和红队测试后，下周以<span class='term'>Apache 2.0</span>开放。",
+          "source": "Blog",
+          "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thinkymachines/status/2118489527362912566",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/soumithchintala/status/2118490925634556026",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2118493376186388530",
+              "source": "X"
+            }
+          ],
+          "title_en": "Inkling 2 Small launches, with weights still to come",
+          "summary_en": "Thinking Machines has released <span class='term'>Inkling 2 Small</span>, a multimodal MoE with 594B total parameters and 17B active parameters, now available on Tinker. It supports image inputs and scores 31 on the Artificial Analysis Intelligence Index, a significant improvement over its predecessor. Its weights remain closed for now, with a release under <span class='term'>Apache 2.0</span> planned for next week after external safety testing and red-teaming are completed.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "蚂蚁Ling发布原生多模态模型",
+          "summary": "蚂蚁 Ling 发布 <span class='term'>Ling-3.2-flash</span>，总参数 560B、激活参数 25B。模型主打复杂视觉理解、长程多模态智能体、3D 理解与交互及医疗智能。官方报告其 OmniDocBench1.5 得分为 <span class='term'>92.21</span>，Vision2Web 得分为 85.86，均高于所比较的 Opus 5（max），后者分别为 90.56 和 80.20。",
+          "source": "X",
+          "url": "https://x.com/AntLingAGI/status/2118428246664761379",
+          "tag": "发布",
+          "title_en": "Ant's Ling releases a natively multimodal model",
+          "summary_en": "Ant's Ling has released <span class='term'>Ling-3.2-flash</span>, with 560B total parameters and 25B active parameters. The model focuses on complex visual understanding, long-horizon multimodal agents, 3D understanding and interaction, and medical intelligence. Official results report a score of <span class='term'>92.21</span> on OmniDocBench1.5 and 85.86 on Vision2Web, both above the Opus 5 (max) configuration used for comparison, which scored 90.56 and 80.20, respectively.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Hugging Face发布MoE训练手册",
+          "summary": "Hugging Face 发布约<span class='term'>7 万词</span>的免费 MoE 训练手册，涵盖专家数量与共享、路由选择、通信优化和部署。手册背后是约<span class='term'>80 万 GPU 小时</span>、折合约 200 万美元的实验。Thomas Wolf 表示，当前最好的 20 个开放模型中有 18 个采用 MoE，但训练诀窍仍集中在少数团队手中，因此团队自行实验并整理成文。",
+          "source": "X",
+          "url": "https://x.com/Thom_Wolf/status/2118432475730882627",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/Nouamanetazi/status/2118412817116369254",
+              "source": "X"
+            }
+          ],
+          "title_en": "Hugging Face publishes an MoE training handbook",
+          "summary_en": "Hugging Face has published a free MoE training handbook of roughly <span class='term'>70,000 words</span>, covering expert counts and sharing, routing choices, communication optimization, and deployment. The handbook draws on roughly <span class='term'>800,000 GPU-hours</span> of experiments, equivalent to about $2 million. Thomas Wolf said that 18 of the 20 best open models currently use MoE, but training know-how remains concentrated among a few teams, prompting the team to run its own experiments and document the findings.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Inkling 2 Small以594B总参数激活17B，Ling-3.2-flash以560B总参数激活25B，两者说明总参数规模接近并不意味着每次推理调用的参数量相同，选型不能只比较模型大小。Hugging Face手册公开路由、通信和部署经验，补的是这类模型从架构到实际运行之间的工程知识；对开发团队而言，获取权重与掌握高效训练、部署方法仍是两道门槛。",
+      "title_en": "Multimodal MoE releases and shared training lessons",
+      "lead_en": "Model weights and training know-how are reaching developers at different paces.",
+      "analysis_en": "🔍 Analysis: Inkling 2 Small activates 17B of its 594B total parameters, while Ling-3.2-flash activates 25B of 560B. These figures show that similar total parameter counts do not mean the same number of parameters are used for each inference call; model selection cannot rest on size alone. Hugging Face's handbook shares lessons on routing, communication, and deployment, filling in the engineering knowledge needed to take these models from architecture to operation. For development teams, obtaining weights and mastering efficient training and deployment remain two separate hurdles."
+    },
+    {
+      "emoji": "🔬",
+      "title": "AI加速自身研发的量化评估",
+      "lead": "METR给出1.9倍的分数增速估计，也明确了其解释边界。",
+      "items": [
+        {
+          "title": "METR评估AI是否在加速自身研发",
+          "summary": "METR利用Anthropic内部数据发布删节版风险报告，评估AI是否加速自身研发。自2025年10月起，Anthropic模型的AECI分数增长速度为此前的<span class='term'>1.9倍</span>，95%区间为1.5—2.8倍。METR提醒，估计依赖分析选择，基准分数与现实能力的对应关系仍不明确。",
+          "source": "X",
+          "url": "https://x.com/METR_Evals/status/2118412205662314935",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/METR_Evals/status/2118412183860351084",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/Sam_McCandlish/status/2118422266669371519",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/BethMayBarnes/status/2118517919835639954",
+              "source": "X"
+            }
+          ],
+          "title_en": "METR assesses whether AI is accelerating its own R&D",
+          "summary_en": "METR has released a redacted risk report using internal Anthropic data to assess whether AI is accelerating its own R&D. Since October 2025, Anthropic models' AECI scores have grown <span class='term'>1.9 times</span> as fast as before, with a 95% interval of 1.5–2.8 times. METR cautions that the estimate depends on analytical choices, and the relationship between benchmark scores and real-world capabilities remains unclear.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Measuring AI's role in accelerating its own R&D",
+      "lead_en": "METR estimates a 1.9-fold increase in score growth, while spelling out the limits of that finding."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "智能体基础设施的性能、验收与隔离",
+      "lead": "推理服务的成本优势，需要与准确率、代码验证和运行隔离一起验收。",
+      "items": [
+        {
+          "title": "AA测评：近四分之一推理端点低于参考成绩",
+          "summary": "AA发布端点准确率指数v1.1，测评逾100个无服务器端点，发现<span class='term'>近四分之一</span>得分低于参考部署。GLM-5.3 Flash部分端点输出上限约32K token，HLE-250得分仅<span class='term'>22%—29%</span>，参考部署为55%。另有两个Muse Spark Open端点出现工具参数类型错误。",
+          "source": "X",
+          "url": "https://x.com/ArtificialAnlys/status/2118534967387185476",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2118534974702006720",
+              "source": "X"
+            }
+          ],
+          "title_en": "AA evaluation: nearly a quarter of inference endpoints fall below reference scores",
+          "summary_en": "AA has released its Endpoint Accuracy Index v1.1, evaluating more than 100 serverless endpoints and finding that <span class='term'>nearly a quarter</span> scored below the reference deployment. Some GLM-5.3 Flash endpoints had output limits of roughly 32K tokens and scored just <span class='term'>22%–29%</span> on HLE-250, compared with 55% for the reference deployment. Two Muse Spark Open endpoints also produced tool-argument type errors.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "ServerBench让智能体构建完整推理服务栈",
+          "summary": "CMU 的 <span class='term'>ServerBench</span> 让编码智能体构建完整推理服务栈，33 次运行中 22 次通过验证，13 次超过最强基线。Claude Sonnet 5.5 为 Gemma E4B 构建的系统，单位 GPU 成本价值最高达 vLLM 的 <span class='term'>4.87 倍</span>。不过，失败运行交付的系统经常包含未经测试的代码路径。",
+          "source": "X",
+          "url": "https://x.com/omarsar0/status/2118339557154504969",
+          "tag": "研究",
+          "title_en": "ServerBench tasks agents with building complete inference serving stacks",
+          "summary_en": "CMU's <span class='term'>ServerBench</span> tasks coding agents with building complete inference serving stacks. Of 33 runs, 22 passed validation and 13 outperformed the strongest baseline. A system Claude Sonnet 5.5 built for Gemma E4B delivered up to <span class='term'>4.87 times</span> vLLM's value per unit of GPU cost. However, systems delivered in failed runs often contained untested code paths.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Replit称定制内核可避开九成六零日漏洞",
+          "summary": "Replit 的 Amjad Masad 介绍了新的沙箱设计，称其通过<span class='term'>定制 Linux 内核构建</span>，能够避开 <span class='term'>96%</span> 的 Linux 零日漏洞。Masad 表示，当前这类漏洞数量很多。他强调，Replit 依靠的是自身的定制内核构建。",
+          "source": "X",
+          "url": "https://x.com/amasad/status/2118503241390665776",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://t.co/0YrEAKUwhG",
+              "source": "Blog"
+            },
+            {
+              "url": "https://t.co/Sk9BkvBlng",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Replit says its custom kernel can avoid 96% of zero-day vulnerabilities",
+          "summary_en": "Replit's Amjad Masad introduced a new sandbox design, saying its <span class='term'>custom Linux kernel build</span> can avoid <span class='term'>96%</span> of Linux zero-day vulnerabilities. Masad said there are currently many such vulnerabilities. He emphasized that Replit relies on its own custom kernel build.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：ServerBench中最高达vLLM 4.87倍的单位GPU成本价值，与AA发现的端点准确率落差形成同一个验收问题：服务更便宜、更快，不代表模型能力被完整保留，性能测试必须同时核对输出上限、准确率与工具调用。ServerBench失败运行中的未测试代码路径，与Replit所称避开96% Linux零日漏洞的定制内核，涉及应用代码和内核隔离两个不同层次；企业不能用沙箱的防护声明替代对智能体交付代码的验证。",
+      "title_en": "Performance, validation, and isolation in agent infrastructure",
+      "lead_en": "The cost advantages of inference services need to be evaluated alongside accuracy, code validation, and runtime isolation.",
+      "analysis_en": "🔍 Analysis: ServerBench's results of up to 4.87 times vLLM's value per unit of GPU cost and the endpoint accuracy gaps found by AA point to the same validation problem: a cheaper, faster service does not necessarily preserve the model's full capabilities. Performance testing must also check output limits, accuracy, and tool calling. Untested code paths in failed ServerBench runs and Replit's custom kernel, which it says avoids 96% of Linux zero-day vulnerabilities, concern two different layers: application code and kernel isolation. Enterprises cannot substitute sandbox protection claims for validation of the code delivered by agents."
+    },
+    {
+      "emoji": "🎬",
+      "title": "视频生成转向连续编辑",
+      "lead": "Gemini Omni 1.2 Flash延长片段，并支持在同一片段上多轮修改。",
+      "items": [
+        {
+          "title": "Gemini Omni新版支持15秒视频",
+          "summary": "谷歌发布 Gemini Omni 1.2 Flash，原生视频时长从上一代的10秒增至<span class='term'>15秒</span>。新版强化参考素材一致性，支持多轮对话修改同一片段，无需整段重新生成。720p视频价格较Omni 1.1降低30%，至<span class='term'>每秒0.07美元</span>，已在Gemini API和Gemini企业版全面开放。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/blog/gemini-omni-12-flash-fast-and-cost-effective-with-longer-clips/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "New Gemini Omni version supports 15-second videos",
+          "summary_en": "Google has released Gemini Omni 1.2 Flash, increasing native video length from the previous generation's 10 seconds to <span class='term'>15 seconds</span>. The new version improves consistency with reference material and supports editing the same clip through multiple conversational turns without regenerating the entire clip. Pricing for 720p video is 30% lower than Omni 1.1, at <span class='term'>$0.07 per second</span>. It is now generally available through the Gemini API and Gemini Enterprise.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Video generation shifts toward iterative editing",
+      "lead_en": "Gemini Omni 1.2 Flash extends clip length and supports multiple rounds of edits to the same clip."
+    },
+    {
+      "emoji": "💳",
+      "title": "Claude试水只读个人财务",
+      "lead": "账户查询与支出整理进入对话界面，资金操作仍在权限之外。",
+      "items": [
+        {
+          "title": "Claude在美国测试只读个人财务功能",
+          "summary": "Claude本周开始在美国向Pro、Max和Ultra用户逐步开放<span class='term'>Personal Finance</span>测试版。连接银行和卡账户后，用户可用自然语言查询余额、汇总支出或查找重复扣款，不必逐个打开银行应用核算。功能仅有<span class='term'>只读权限</span>，不能转移、管理或投资资金，也不提供投资建议；没有广告或赞助推荐，但回答可能出错。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/claudeai/status/2118403114890137895",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2118403117779988744",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/BRFzh4jQRo",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude tests read-only personal finance features in the US",
+          "summary_en": "Claude began gradually rolling out its <span class='term'>Personal Finance</span> beta to Pro, Max, and Ultra users in the US this week. After connecting bank and card accounts, users can ask in natural language about balances, summarize spending, or find duplicate charges without opening each banking app to check. The feature has <span class='term'>read-only access</span>: it cannot transfer, manage, or invest funds, and it does not provide investment advice. There are no ads or sponsored recommendations, but answers may contain errors.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Claude tests read-only personal finance features",
+      "lead_en": "Account queries and spending summaries are moving into chat, while transactions remain outside its permissions."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "MoE",
+      "desc": "模型拥有大量总参数，但每次推理只激活其中一部分，Inkling 2 Small和Ling-3.2-flash都采用这一架构。",
+      "term_en": "MoE",
+      "desc_en": "A model has a large total parameter count but activates only a portion for each inference call. Both Inkling 2 Small and Ling-3.2-flash use this architecture."
+    },
+    {
+      "term": "端点准确率",
+      "desc": "同一个模型通过不同服务端点调用，实际成绩可能低于参考部署，不能只凭模型名称判断效果。",
+      "term_en": "Endpoint accuracy",
+      "desc_en": "The same model accessed through different service endpoints may score below the reference deployment, so the model name alone does not establish actual performance."
+    },
+    {
+      "term": "只读权限",
+      "desc": "Claude个人财务功能可以读取账户信息并回答问题，但不能转移、管理或投资资金。",
+      "term_en": "Read-only access",
+      "desc_en": "Claude's personal finance feature can read account information and answer questions, but cannot transfer, manage, or invest funds."
+    }
+  ],
+  "watchlist": [
+    "Inkling 2 Small是否按计划完成外部安全与红队测试，并于下周以Apache 2.0开放权重。",
+    "AA后续端点测评中，GLM-5.3 Flash的输出上限与成绩差距、Muse Spark Open的工具参数错误是否发生变化。",
+    "METR后续评估如何连接AECI分数增长与现实研发能力，以及分析选择对增速估计的影响。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Inkling 2 Small发布，权重待开放",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "METR评估AI是否在加速自身研发",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Gemini Omni新版支持15秒视频",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Claude在美国测试只读个人财务功能",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "蚂蚁Ling发布原生多模态模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "AA测评：近四分之一推理端点低于参考成绩",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "ServerBench让智能体构建完整推理服务栈",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Hugging Face发布MoE训练手册",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Replit称定制内核可避开九成六零日漏洞",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "How Mozilla strengthens Firefox security with GPT-6 Cyber",
+      "url": "https://www.youtube.com/watch?v=pXRZyOxbDL4",
+      "published": "2026-11-05T17:14:11+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Dwarkesh Patel",
+      "title": "Which AI is the best liar?",
+      "url": "https://www.youtube.com/watch?v=1NQwfImTseU",
+      "published": "2026-11-05T21:00:50+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Two Minute Papers",
+      "title": "The Future of AI Is Absolutely Incredible (Spencer Huang)",
+      "url": "https://www.youtube.com/watch?v=XgC1QTs6A2U",
+      "published": "2026-11-06T07:27:02+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Inside Salesforce’s Acquisition Strategy for the AI Era",
+      "url": "https://www.youtube.com/watch?v=y4BdOtm40SA",
+      "published": "2026-11-06T15:30:09+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Inkling 2 Small launches on Tinker, with weights for the 594B multimodal MoE planned for release next week",
+  "subhead_en": "Ling also releases a 560B multimodal model, while Hugging Face shares MoE training lessons from roughly 800,000 GPU-hours of experiments.",
+  "tldr_en": "Thinking Machines has released Inkling 2 Small, with 594B total parameters and 17B active parameters, and <span class='hl'>plans to release its weights under Apache 2.0 next week after completing safety testing</span>. Using internal Anthropic data, METR estimates that model AECI scores have been growing 1.9 times as fast since October 2025 as before, though the relationship between benchmark scores and real-world capabilities remains unclear. AA evaluated more than 100 inference endpoints and found that <span class='hl-d'>nearly a quarter scored below the reference deployment</span>. Some GLM-5.3 Flash endpoints scored just 22%–29% on HLE-250, compared with 55% for the reference deployment.",
+  "sources_note_en": "Blog · X",
+  "watchlist_en": [
+    "Whether Inkling 2 Small completes external safety testing and red-teaming as planned and releases its weights under Apache 2.0 next week.",
+    "Whether subsequent AA endpoint evaluations show changes in GLM-5.3 Flash's output limits and score gaps, or in Muse Spark Open's tool-argument errors.",
+    "How future METR assessments connect AECI score growth to real-world R&D capabilities, and how analytical choices affect growth-rate estimates."
+  ],
+  "my_take": {
+    "zh": "我认为，今天比新模型参数更值得关注的，是近四分之一受测推理端点没达到参考部署成绩。在我看来，模型榜单容易让人忽略一个差别：模型能做到什么，和实际调用时能得到什么，不是一回事。",
+    "en": "I think the bigger story today isn't model size: nearly a quarter of tested inference endpoints fell short of reference scores. To me, model leaderboards make it easy to overlook the gap between what a model can do and what you actually get when you call it.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 11,
+        "chars": 1003,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 583,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 495,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 229,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 1,
+        "chars": 304,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 419,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 883,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 2,
+        "chars": 536,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 827,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 2,
+        "chars": 442,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 119,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 3,
+        "chars": 454,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 2,
+        "chars": 671,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "Unsupervised Learning",
+        "entries": 1,
+        "chars": 8185,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40208,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 6178,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 501,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 2,
+        "chars": 13306,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 244,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 1,
+        "chars": 168,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 502,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6171,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 296,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 4,
+        "chars": 30462,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 2116,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 2549,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 684,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Dwarkesh Patel",
+        "entries": 1,
+        "chars": 1220,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 1021,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3292,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 2/2 个视频的字幕被"
+    ],
+    "totals": {
+      "X": {
+        "sources": 13,
+        "entries": 37,
+        "selected": 2
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 13,
+        "entries": 38,
+        "selected": 10
+      },
+      "YouTube": {
+        "sources": 4,
+        "entries": 4,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-06/wechat_2026-11-06.html",
+    "cover_wide": "wechat/2026-11-06/cover_wide.png",
+    "cover_square": "wechat/2026-11-06/cover_square.png"
+  }
+}
