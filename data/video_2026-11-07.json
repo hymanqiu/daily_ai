@@ -24,7 +24,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "Vals released CyberOffense, a benchmark testing agents' ability to autonomously breach realistic enterprise networks. GPT-6 Sol completed 80.8% of attack objectives, while the open-weight DeepSeek V4.1 Flash completed 72.8%. Vals argues that these capabilities are no longer confined to trusted-access programs; GPT-6 Sol itself remains available only through OpenAI's restricted Daybreak program."
+      "summary_en": "Vals released CyberOffense, a benchmark testing agents' ability to autonomously breach realistic enterprise networks. GPT-6 Sol completed 80.8% of attack objectives, while the open-weight DeepSeek V4.1 Flash completed 72.8%. Vals argues that these capabilities are no longer confined to trusted-access programs; GPT-6 Sol itself remains available only through OpenAI's restricted Daybreak program.",
+      "linked_url": "",
+      "media": [
+        "story_s1_m1.png"
+      ]
     },
     {
       "id": "s2",
@@ -47,7 +51,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Anthropic's annualized revenue exceeded $80 billion in October. By comparison, OpenAI's annualized revenue was reportedly close to $50 billion in September. Investors nevertheless continue to question Anthropic's $1.5 trillion IPO valuation, with one suggesting it might be closer to $1 trillion."
+      "summary_en": "Anthropic's annualized revenue exceeded $80 billion in October. By comparison, OpenAI's annualized revenue was reportedly close to $50 billion in September. Investors nevertheless continue to question Anthropic's $1.5 trillion IPO valuation, with one suggesting it might be closer to $1 trillion.",
+      "linked_url": "",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png"
+      ]
     },
     {
       "id": "s3",
@@ -66,7 +75,12 @@
           "source": "X"
         }
       ],
-      "summary_en": "Meta introduced specialized models trained with Muse Wonder for Muse and Meta AI, bringing Active Memory and Active Focus. Meta says forgetting of key information fell to roughly 1/2.4 of its previous level, while the ability to recover after constraints change improved by 67%. The new Spaces feature lets users describe persistent apps in chat for Muse to build and maintain."
+      "summary_en": "Meta introduced specialized models trained with Muse Wonder for Muse and Meta AI, bringing Active Memory and Active Focus. Meta says forgetting of key information fell to roughly 1/2.4 of its previous level, while the ability to recover after constraints change improved by 67%. The new Spaces feature lets users describe persistent apps in chat for Muse to build and maintain.",
+      "linked_url": "https://research.meta.ai/blog/specialized-models-for-muse-and-metaai",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png"
+      ]
     },
     {
       "id": "s4",
@@ -75,7 +89,11 @@
       "source": "X",
       "theme": "开放模型与推理算力",
       "why": "百度开放基础模型权重，训练阶段、参数规模和许可证限制均有明确说明。",
-      "summary_en": "Baidu released the weights for ERNIE-5.5-Flash-Base, an MoE model with 280B total parameters and 14B active per token. Pretrained from scratch on 33.5T tokens without mid-training or post-training, the model is available for labs to adapt for domain-specific tasks, reasoning, and agents. The weights come in FP8 and BF16 formats, under a license that excludes the EU, the UK, and South Korea."
+      "summary_en": "Baidu released the weights for ERNIE-5.5-Flash-Base, an MoE model with 280B total parameters and 14B active per token. Pretrained from scratch on 33.5T tokens without mid-training or post-training, the model is available for labs to adapt for domain-specific tasks, reasoning, and agents. The weights come in FP8 and BF16 formats, under a license that excludes the EU, the UK, and South Korea.",
+      "linked_url": "",
+      "media": [
+        "story_s4_m1.png"
+      ]
     },
     {
       "id": "s5",
@@ -90,224 +108,773 @@
           "source": "X"
         }
       ],
-      "summary_en": "NVIDIA submitted an updated Vera Rubin NVL72 configuration running DeepSeek V4.1 Flash. At 260 tokens per second per agent, its per-GPU throughput is 5.0× that of GB300; at 80 tokens per second, it is 1.7×. Single-agent speed reaches 1,249 tokens per second, or 1.47× GB300's 848 tokens per second, with gains varying by speed conditions."
+      "summary_en": "NVIDIA submitted an updated Vera Rubin NVL72 configuration running DeepSeek V4.1 Flash. At 260 tokens per second per agent, its per-GPU throughput is 5.0× that of GB300; at 80 tokens per second, it is 1.7×. Single-agent speed reaches 1,249 tokens per second, or 1.47× GB300's 848 tokens per second, with gains varying by speed conditions.",
+      "linked_url": "",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "DeepSeek V4.1 Flash完成72.8%的企业网络攻击目标。这是Vals发布的评测结果。",
+      "id": 1,
       "number": "72.8%",
       "label": "DeepSeek攻击目标完成率",
-      "id": 1,
-      "tts_text": "“DeepSeek V4.1 Flash”完成72.8%的企业网络攻击目标。这是“Vals”发布的评测结果。"
+      "tts_text": "“DeepSeek V4.1 Flash”完成72.8%的企业网络攻击目标。这是“Vals”发布的评测结果。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 8.43,
+      "cues": [
+        {
+          "text": "DeepSeek V4.1 Flash完成72.8%的企业网络攻击目标。",
+          "start": 0.0,
+          "dur": 6.024
+        },
+        {
+          "text": "这是Vals发布的评测结果。",
+          "start": 6.174,
+          "dur": 2.256
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "先看网络安全，Vals发布评测，测试智能体自主攻入企业网络的能力。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "开放模型自主攻击企业网络",
-      "id": 2,
-      "tts_text": "先看网络安全，“Vals”发布评测，测试智能体自主攻入企业网络的能力。"
+      "tts_text": "先看网络安全，“Vals”发布评测，测试智能体自主攻入企业网络的能力。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 8.43,
+      "dur": 6.656,
+      "cues": [
+        {
+          "text": "先看网络安全，Vals发布评测，",
+          "start": 9.23,
+          "dur": 2.645
+        },
+        {
+          "text": "测试智能体自主攻入企业网络的能力。",
+          "start": 11.875,
+          "dur": 3.211
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Vals将这项评测命名为CyberOffense，测试环境是逼真的企业网络，考察智能体自主完成攻击目标的能力。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "“Vals”将这项评测命名为“CyberOffense”，测试环境是逼真的企业网络，考察智能体自主完成攻击目标的能力。"
+      "tts_text": "“Vals”将这项评测命名为“CyberOffense”，测试环境是逼真的企业网络，考察智能体自主完成攻击目标的能力。",
+      "image": "shot_03.png",
+      "image_kind": "tweet",
+      "image_h": 4255,
+      "host": "x.com",
+      "source": "https://x.com/ValsAI/status/2118801444891734384",
+      "start": 15.536,
+      "dur": 8.256,
+      "cues": [
+        {
+          "text": "Vals将这项评测命名为CyberOffense，",
+          "start": 15.536,
+          "dur": 2.986
+        },
+        {
+          "text": "测试环境是逼真的企业网络，",
+          "start": 18.522,
+          "dur": 2.284
+        },
+        {
+          "text": "考察智能体自主完成攻击目标的能力。",
+          "start": 20.806,
+          "dur": 2.986
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "同一评测中，GPT-6 Sol完成了80.8%的攻击目标。这个模型目前仍仅通过OpenAI受限的Daybreak计划提供。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "80.8%",
       "label": "GPT-6 Sol攻击目标完成率",
-      "id": 4,
-      "tts_text": "同一评测中，“G P T-6 Sol”完成了80.8%的攻击目标。这个模型目前仍仅通过“OpenAI”受限的“Daybreak”计划提供。"
+      "tts_text": "同一评测中，“G P T-6 Sol”完成了80.8%的攻击目标。这个模型目前仍仅通过“OpenAI”受限的“Daybreak”计划提供。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 24.242,
+      "dur": 9.654,
+      "cues": [
+        {
+          "text": "同一评测中，GPT-6 Sol完成了80.8%的攻击目标。",
+          "start": 24.242,
+          "dur": 4.848
+        },
+        {
+          "text": "这个模型目前仍仅通过OpenAI受限的Daybreak计划提供。",
+          "start": 29.24,
+          "dur": 4.656
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "DeepSeek V4.1 Flash则是开放权重模型。Vals认为，这类攻击能力已不再局限于可信访问计划。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
       "quote": "这类能力已不再局限于可信访问计划",
-      "id": 5,
-      "tts_text": "“DeepSeek V4.1 Flash”则是开放权重模型。“Vals”认为，这类攻击能力已不再局限于可信访问计划。"
+      "tts_text": "“DeepSeek V4.1 Flash”则是开放权重模型。“Vals”认为，这类攻击能力已不再局限于可信访问计划。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_05_overlay.png",
+      "start": 34.346,
+      "dur": 7.902,
+      "cues": [
+        {
+          "text": "DeepSeek V4.1 Flash则是开放权重模型。",
+          "start": 34.346,
+          "dur": 3.888
+        },
+        {
+          "text": "Vals认为，",
+          "start": 38.384,
+          "dur": 0.805
+        },
+        {
+          "text": "这类攻击能力已不再局限于可信访问计划。",
+          "start": 39.189,
+          "dur": 3.059
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，Anthropic年化收入增长，但上市估值仍受到投资者质疑。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "Anthropic收入与估值分歧",
-      "id": 6,
-      "tts_text": "接下来，“Anthropic”年化收入增长，但上市估值仍受到投资者质疑。"
+      "tts_text": "接下来，“Anthropic”年化收入增长，但上市估值仍受到投资者质疑。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 42.248,
+      "dur": 6.44,
+      "cues": [
+        {
+          "text": "接下来，Anthropic年化收入增长，",
+          "start": 43.048,
+          "dur": 2.963
+        },
+        {
+          "text": "但上市估值仍受到投资者质疑。",
+          "start": 46.011,
+          "dur": 2.677
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据kimmonismus发布的消息，Anthropic在10月的年化收入规模超过800亿美元。这一指标按当时的收入速度折算成年。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "据“kimmonismus”发布的消息，“Anthropic”在10月的年化收入规模超过800亿美元。这一指标按当时的收入速度折算成年。"
+      "tts_text": "据“kimmonismus”发布的消息，“Anthropic”在10月的年化收入规模超过800亿美元。这一指标按当时的收入速度折算成年。",
+      "image": "shot_07.png",
+      "image_kind": "tweet",
+      "image_h": 3190,
+      "host": "x.com",
+      "source": "https://x.com/kimmonismus/status/2118635663746867631",
+      "start": 49.138,
+      "dur": 10.278,
+      "cues": [
+        {
+          "text": "据kimmonismus发布的消息，",
+          "start": 49.138,
+          "dur": 2.417
+        },
+        {
+          "text": "Anthropic在10月的年化收入规模超过800亿美元。",
+          "start": 51.555,
+          "dur": 4.255
+        },
+        {
+          "text": "这一指标按当时的收入速度折算成年。",
+          "start": 55.96,
+          "dur": 3.456
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "相比之下，OpenAI在9月的年化收入据报接近500亿美元。两家公司的收入数字分别对应不同月份。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "500亿美元",
       "label": "OpenAI据报9月年化收入",
-      "id": 8,
-      "tts_text": "相比之下，“OpenAI”在9月的年化收入据报接近500亿美元。两家公司的收入数字分别对应不同月份。"
+      "tts_text": "相比之下，“OpenAI”在9月的年化收入据报接近500亿美元。两家公司的收入数字分别对应不同月份。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 59.866,
+      "dur": 8.67,
+      "cues": [
+        {
+          "text": "相比之下，",
+          "start": 59.866,
+          "dur": 1.013
+        },
+        {
+          "text": "OpenAI在9月的年化收入据报接近500亿美元。",
+          "start": 60.879,
+          "dur": 4.051
+        },
+        {
+          "text": "两家公司的收入数字分别对应不同月份。",
+          "start": 65.08,
+          "dur": 3.456
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这条消息同时提到，投资者仍质疑Anthropic的1.5万亿美元首次公开募股估值。其中一位投资者认为，估值可能更接近1万亿美元。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "这条消息同时提到，投资者仍质疑“Anthropic”的1.5万亿美元首次公开募股估值。其中一位投资者认为，估值可能更接近1万亿美元。"
+      "tts_text": "这条消息同时提到，投资者仍质疑“Anthropic”的1.5万亿美元首次公开募股估值。其中一位投资者认为，估值可能更接近1万亿美元。",
+      "image": "shot_09.png",
+      "image_kind": "tweet",
+      "image_h": 3190,
+      "host": "x.com",
+      "source": "https://x.com/kimmonismus/status/2118635663746867631",
+      "start": 68.986,
+      "dur": 11.238,
+      "cues": [
+        {
+          "text": "这条消息同时提到，",
+          "start": 68.986,
+          "dur": 1.841
+        },
+        {
+          "text": "投资者仍质疑Anthropic的1.5万亿美元首次公开募股估值。",
+          "start": 70.827,
+          "dur": 5.215
+        },
+        {
+          "text": "其中一位投资者认为，",
+          "start": 76.192,
+          "dur": 1.792
+        },
+        {
+          "text": "估值可能更接近1万亿美元。",
+          "start": 77.984,
+          "dur": 2.24
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看Meta，公司为Muse和Meta AI升级记忆与应用构建能力。",
+      "id": 10,
       "broll": "保留",
       "story": "s3",
       "label": "Meta升级记忆与应用构建",
-      "id": 10,
-      "tts_text": "再来看“Meta”，公司为“Muse”和“Meta A I”升级记忆与应用构建能力。"
+      "tts_text": "再来看“Meta”，公司为“Muse”和“Meta A I”升级记忆与应用构建能力。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 80.224,
+      "dur": 6.656,
+      "cues": [
+        {
+          "text": "再来看Meta，",
+          "start": 81.024,
+          "dur": 1.301
+        },
+        {
+          "text": "公司为Muse和Meta AI升级记忆与应用构建能力。",
+          "start": 82.325,
+          "dur": 4.555
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Meta表示，这次引入了以Muse Wonder训练的专用模型，带来Active Memory与Active Focus两项能力。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
-      "id": 11,
-      "tts_text": "“Meta”表示，这次引入了以“Muse Wonder”训练的专用模型，带来“Active Memory”与“Active Focus”两项能力。"
+      "tts_text": "“Meta”表示，这次引入了以“Muse Wonder”训练的专用模型，带来“Active Memory”与“Active Focus”两项能力。",
+      "image": "shot_11.png",
+      "image_kind": "tweet",
+      "image_h": 3676,
+      "host": "x.com",
+      "source": "https://x.com/finkd/status/2118767522782626104",
+      "start": 87.33,
+      "dur": 8.424,
+      "cues": [
+        {
+          "text": "Meta表示，",
+          "start": 87.33,
+          "dur": 0.968
+        },
+        {
+          "text": "这次引入了以Muse Wonder训练的专用模型，",
+          "start": 88.298,
+          "dur": 3.679
+        },
+        {
+          "text": "带来Active Memory与Active Focus两项能力。",
+          "start": 91.978,
+          "dur": 3.776
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Meta称，升级后关键信息的遗忘降至原来的约1/2.4。这里的记忆能力，是让模型在持续处理任务时保留重要信息。",
+      "id": 12,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中白色光点沿细线汇聚，少量蓝色节点持续发亮",
       "story": "s3",
       "number": "1/2.4",
       "label": "关键信息遗忘相对原来的比例",
-      "id": 12,
-      "tts_text": "“Meta”称，升级后关键信息的遗忘降至原来的约1/2.4。这里的记忆能力，是让模型在持续处理任务时保留重要信息。"
+      "tts_text": "“Meta”称，升级后关键信息的遗忘降至原来的约1/2.4。这里的记忆能力，是让模型在持续处理任务时保留重要信息。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 96.204,
+      "dur": 10.638,
+      "cues": [
+        {
+          "text": "Meta称，",
+          "start": 96.204,
+          "dur": 0.934
+        },
+        {
+          "text": "升级后关键信息的遗忘降至原来的约1/2.4。",
+          "start": 97.138,
+          "dur": 4.322
+        },
+        {
+          "text": "这里的记忆能力，",
+          "start": 101.61,
+          "dur": 1.55
+        },
+        {
+          "text": "是让模型在持续处理任务时保留重要信息。",
+          "start": 103.16,
+          "dur": 3.682
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "同时，Meta称，当任务约束发生变化后，模型的恢复能力提升了67%。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "同时，“Meta”称，当任务约束发生变化后，模型的恢复能力提升了67%。"
+      "tts_text": "同时，“Meta”称，当任务约束发生变化后，模型的恢复能力提升了67%。",
+      "image": "shot_13.png",
+      "image_kind": "og",
+      "image_h": 630,
+      "host": "research.meta.ai",
+      "source": "https://research.meta.ai/blog/specialized-models-for-muse-and-metaai",
+      "start": 107.292,
+      "dur": 6.024,
+      "cues": [
+        {
+          "text": "同时，Meta称，当任务约束发生变化后，",
+          "start": 107.292,
+          "dur": 3.614
+        },
+        {
+          "text": "模型的恢复能力提升了67%。",
+          "start": 110.906,
+          "dur": 2.41
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "新增的Spaces支持用户在聊天中描述需要持续使用的应用，再由Muse负责构建和维护。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "quote": "新增的Spaces支持用户在聊天中描述持久应用，由Muse构建并维护。",
-      "id": 14,
-      "tts_text": "新增的“Spaces”支持用户在聊天中描述需要持续使用的应用，再由“Muse”负责构建和维护。"
+      "tts_text": "新增的“Spaces”支持用户在聊天中描述需要持续使用的应用，再由“Muse”负责构建和维护。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 113.766,
+      "dur": 7.248,
+      "cues": [
+        {
+          "text": "新增的Spaces支持用户在聊天中描述需要持续使用的应用，",
+          "start": 113.766,
+          "dur": 4.959
+        },
+        {
+          "text": "再由Muse负责构建和维护。",
+          "start": 118.725,
+          "dur": 2.289
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，百度开放ERNIE-5.5-Flash-Base基础模型权重。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "label": "百度开放基础模型权重",
-      "id": 15,
-      "tts_text": "另外，百度开放“E R N I E-5.5-Flash-Base”基础模型权重。"
+      "tts_text": "另外，百度开放“E R N I E-5.5-Flash-Base”基础模型权重。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "start": 121.014,
+      "dur": 6.824,
+      "cues": [
+        {
+          "text": "另外，百度开放ERNIE-5.5-Flash-Base基础模型权重。",
+          "start": 121.814,
+          "dur": 6.024
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据kimmonismus发布的消息，这个模型采用混合专家架构，总参数为280B，每个词元激活14B。处理每个词元时，只有部分参数参与计算。",
+      "id": 16,
       "broll": "概念画面",
       "visual_prompt": "黑底白色网格中少量分支依次亮起，其余节点保持暗淡",
       "story": "s4",
-      "id": 16,
-      "tts_text": "据“kimmonismus”发布的消息，这个模型采用混合专家架构，总参数为280B，每个词元激活14B。处理每个词元时，只有部分参数参与计算。"
+      "tts_text": "据“kimmonismus”发布的消息，这个模型采用混合专家架构，总参数为280B，每个词元激活14B。处理每个词元时，只有部分参数参与计算。",
+      "image": "shot_16.png",
+      "image_kind": "tweet",
+      "image_h": 3511,
+      "host": "x.com",
+      "source": "https://x.com/kimmonismus/status/2118696440319062302",
+      "start": 128.288,
+      "dur": 12.054,
+      "cues": [
+        {
+          "text": "据kimmonismus发布的消息，",
+          "start": 128.288,
+          "dur": 2.576
+        },
+        {
+          "text": "这个模型采用混合专家架构，总参数为280B，",
+          "start": 130.864,
+          "dur": 4.121
+        },
+        {
+          "text": "每个词元激活14B。",
+          "start": 134.985,
+          "dur": 1.751
+        },
+        {
+          "text": "处理每个词元时，只有部分参数参与计算。",
+          "start": 136.886,
+          "dur": 3.456
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这个模型在33.5T词元上从零预训练，尚未做中期或后训练，可供实验室针对领域任务、推理和智能体进行适配。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "number": "33.5T",
       "label": "模型从零预训练的词元量",
-      "id": 17,
-      "tts_text": "这个模型在33.5T词元上从零预训练，尚未做中期或后训练，可供实验室针对领域任务、推理和智能体进行适配。"
+      "tts_text": "这个模型在33.5T词元上从零预训练，尚未做中期或后训练，可供实验室针对领域任务、推理和智能体进行适配。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 140.792,
+      "dur": 10.248,
+      "cues": [
+        {
+          "text": "这个模型在33.5T词元上从零预训练，",
+          "start": 140.792,
+          "dur": 3.346
+        },
+        {
+          "text": "尚未做中期或后训练，可供实验室针对领域任务、",
+          "start": 144.138,
+          "dur": 4.601
+        },
+        {
+          "text": "推理和智能体进行适配。",
+          "start": 148.739,
+          "dur": 2.301
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "此次开放的权重提供FP8和BF16两种数值格式，分别采用8位浮点和16位脑浮点表示。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "此次开放的权重提供F P8和B F16两种数值格式，分别采用8位浮点和16位脑浮点表示。"
+      "tts_text": "此次开放的权重提供F P8和B F16两种数值格式，分别采用8位浮点和16位脑浮点表示。",
+      "image": "shot_18.png",
+      "image_kind": "tweet",
+      "image_h": 3511,
+      "host": "x.com",
+      "source": "https://x.com/kimmonismus/status/2118696440319062302",
+      "start": 151.49,
+      "dur": 7.872,
+      "cues": [
+        {
+          "text": "此次开放的权重提供FP8和BF16两种数值格式，",
+          "start": 151.49,
+          "dur": 4.362
+        },
+        {
+          "text": "分别采用8位浮点和16位脑浮点表示。",
+          "start": 155.852,
+          "dur": 3.51
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这次权重开放也附带地域限制，许可证排除了欧盟、英国和韩国。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
       "quote": "许可证排除欧盟、英国和韩国。",
-      "id": 19,
-      "tts_text": "这次权重开放也附带地域限制，许可证排除了欧盟、英国和韩国。"
+      "tts_text": "这次权重开放也附带地域限制，许可证排除了欧盟、英国和韩国。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "start": 159.812,
+      "dur": 5.64,
+      "cues": [
+        {
+          "text": "这次权重开放也附带地域限制，",
+          "start": 159.812,
+          "dur": 2.723
+        },
+        {
+          "text": "许可证排除了欧盟、英国和韩国。",
+          "start": 162.535,
+          "dur": 2.917
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，英伟达提交Vera Rubin运行DeepSeek V4.1 Flash的更新配置。",
+      "id": 20,
       "broll": "保留",
       "story": "s5",
       "label": "英伟达更新推理性能配置",
-      "id": 20,
-      "tts_text": "最后，英伟达提交“Vera Rubin”运行“DeepSeek V4.1 Flash”的更新配置。"
+      "tts_text": "最后，英伟达提交“Vera Rubin”运行“DeepSeek V4.1 Flash”的更新配置。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "start": 165.452,
+      "dur": 6.824,
+      "cues": [
+        {
+          "text": "最后，",
+          "start": 166.252,
+          "dur": 0.634
+        },
+        {
+          "text": "英伟达提交Vera Rubin运行DeepSeek V4.1 Flash的更新配置。",
+          "start": 166.886,
+          "dur": 5.39
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Artificial Analysis披露的数据显示，Vera Rubin NVL72在每个智能体每秒生成260词元时，每块图形处理器的吞吐为GB300的5.0倍。",
+      "id": 21,
       "broll": "保留",
       "story": "s5",
-      "id": 21,
-      "tts_text": "“Artificial Analysis”披露的数据显示，“Vera Rubin N V L72”在每个智能体每秒生成260词元时，每块图形处理器的吞吐为G B300的5.0倍。"
+      "tts_text": "“Artificial Analysis”披露的数据显示，“Vera Rubin N V L72”在每个智能体每秒生成260词元时，每块图形处理器的吞吐为G B300的5.0倍。",
+      "image": "shot_21.png",
+      "image_kind": "tweet",
+      "image_h": 5903,
+      "host": "x.com",
+      "source": "https://x.com/ArtificialAnlys/status/2118804061072113693",
+      "start": 172.726,
+      "dur": 11.904,
+      "cues": [
+        {
+          "text": "Artificial Analysis披露的数据显示，",
+          "start": 172.726,
+          "dur": 3.55
+        },
+        {
+          "text": "Vera Rubin NVL72在每个智能体每秒生成260词元时，",
+          "start": 176.276,
+          "dur": 4.699
+        },
+        {
+          "text": "每块图形处理器的吞吐为GB300的5.0倍。",
+          "start": 180.975,
+          "dur": 3.655
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "当每个智能体的生成速度设为每秒80词元时，Vera Rubin每块图形处理器的吞吐为GB300的1.7倍。",
+      "id": 22,
       "broll": "保留",
       "story": "s5",
       "number": "1.7倍",
       "label": "每秒80词元时相对GB300的吞吐",
-      "id": 22,
-      "tts_text": "当每个智能体的生成速度设为每秒80词元时，“Vera Rubin”每块图形处理器的吞吐为G B300的1.7倍。"
+      "tts_text": "当每个智能体的生成速度设为每秒80词元时，“Vera Rubin”每块图形处理器的吞吐为G B300的1.7倍。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 185.08,
+      "dur": 9.072,
+      "cues": [
+        {
+          "text": "当每个智能体的生成速度设为每秒80词元时，",
+          "start": 185.08,
+          "dur": 4.32
+        },
+        {
+          "text": "Vera Rubin每块图形处理器的吞吐为GB300的1.7倍。",
+          "start": 189.4,
+          "dur": 4.752
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "单个智能体的速度则达到每秒1249词元，GB300为848词元，前者是后者的1.47倍。这组单智能体数据同样来自此次更新配置。",
+      "id": 23,
       "broll": "保留",
       "story": "s5",
-      "id": 23,
-      "tts_text": "单个智能体的速度则达到每秒1249词元，G B300为848词元，前者是后者的1.47倍。这组单智能体数据同样来自此次更新配置。"
+      "tts_text": "单个智能体的速度则达到每秒1249词元，G B300为848词元，前者是后者的1.47倍。这组单智能体数据同样来自此次更新配置。",
+      "image": "shot_23.png",
+      "image_kind": "tweet",
+      "image_h": 5903,
+      "host": "x.com",
+      "source": "https://x.com/ArtificialAnlys/status/2118804061072113693",
+      "start": 194.602,
+      "dur": 12.63,
+      "cues": [
+        {
+          "text": "单个智能体的速度则达到每秒1249词元，",
+          "start": 194.602,
+          "dur": 4.283
+        },
+        {
+          "text": "GB300为848词元，前者是后者的1.47倍。",
+          "start": 198.885,
+          "dur": 4.165
+        },
+        {
+          "text": "这组单智能体数据同样来自此次更新配置。",
+          "start": 203.2,
+          "dur": 4.032
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注网络攻击评测中，开放权重模型与受限模型的成绩差距如何变化。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 24,
-      "tts_text": "后续关注网络攻击评测中，开放权重模型与受限模型的成绩差距如何变化。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注网络攻击评测中，开放权重模型与受限模型的成绩差距如何变化。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_24.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 207.682,
+      "dur": 12.06,
+      "cues": [
+        {
+          "text": "后续关注网络攻击评测中，",
+          "start": 207.682,
+          "dur": 2.199
+        },
+        {
+          "text": "开放权重模型与受限模型的成绩差距如何变化。",
+          "start": 209.881,
+          "dur": 3.849
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 213.88,
+          "dur": 2.256
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 216.286,
+          "dur": 3.456
+        }
+      ]
     }
   ],
   "narration_chars": 829,
   "warnings": [
     "chapter 镜头旁白 13 字，建议 15~90"
   ],
-  "generated_at": "2026-11-07T16:04:40+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-07T16:04:40+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-07T16:07:56+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-07T16:09:05+00:00",
+  "shots_dir": "output/video/2026-11-07",
+  "audio": {
+    "file": "output/video/2026-11-07/narration.mp3",
+    "duration_sec": 219.792,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 35,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-07T16:12:39+00:00"
+  }
 }
