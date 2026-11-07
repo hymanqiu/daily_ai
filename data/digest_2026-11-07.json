@@ -1,0 +1,590 @@
+{
+  "date": "2026-11-07",
+  "edition": "",
+  "headline": "Vals评测：DeepSeek V4.1 Flash自主完成72.8%的企业网络攻击目标",
+  "subhead": "开放权重缩小攻击能力的访问门槛，Anthropic年化收入超过800亿美元",
+  "tldr": "Vals的CyberOffense评测中，GPT-6 Sol完成80.8%的攻击目标，DeepSeek V4.1 Flash完成72.8%；<span class='hl-d'>后者开放权重，攻击能力不再只存在于受限访问计划中</span>。Anthropic 10月年化收入超过800亿美元，高于OpenAI 9月据报接近500亿美元的规模，但其1.5万亿美元IPO估值仍受投资者质疑。百度开放<span class='hl'>280B总参数、每词元激活14B的ERNIE-5.5-Flash-Base</span>，提供未经中期或后训练的基础权重，许可证排除欧盟、英国和韩国。",
+  "sources_note": "X · YouTube",
+  "themes": [
+    {
+      "emoji": "🛡️",
+      "title": "攻击能力越过访问门槛",
+      "lead": "企业网络渗透与旧密码系统分析，需要区分能力可得性和实际影响边界。",
+      "items": [
+        {
+          "title": "Vals评测：开放模型自主攻入企业网络",
+          "summary": "Vals发布<span class='term'>CyberOffense</span>评测，测试智能体自主攻入逼真企业网络的能力。GPT-6 Sol完成<span class='term'>80.8%</span>的攻击目标，开放权重的DeepSeek V4.1 Flash完成<span class='term'>72.8%</span>。Vals认为，这类能力已不再局限于可信访问计划；其中GPT-6 Sol仍仅通过OpenAI受限的Daybreak计划提供。",
+          "source": "X",
+          "url": "https://x.com/ValsAI/status/2118801444891734384",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ValsAI/status/2118801439879528884",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ValsAI/status/2118801446707798063",
+              "source": "X"
+            }
+          ],
+          "title_en": "Vals benchmark: Open models autonomously breach enterprise networks",
+          "summary_en": "Vals released <span class='term'>CyberOffense</span>, a benchmark testing agents' ability to autonomously breach realistic enterprise networks. GPT-6 Sol completed <span class='term'>80.8%</span> of attack objectives, while the open-weight DeepSeek V4.1 Flash completed <span class='term'>72.8%</span>. Vals argues that these capabilities are no longer confined to trusted-access programs; GPT-6 Sol itself remains available only through OpenAI's restricted Daybreak program.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "DeepMind发现旧版RSA两项弱点",
+          "summary": "DeepMind 的 AI 智能体在人类专家指导下，发现了传统 <span class='term'>1024 位 RSA</span> 密码系统的两项弱点。这两项弱点分别涉及绕过旧版签名保护，以及批量分解旧密钥，展示了 AI 辅助密码分析的具体进展。影响范围限于相关旧系统，<span class='term'>RSA-2048</span> 不受影响。",
+          "source": "X",
+          "url": "https://x.com/GoogleDeepMind/status/2118755418675765656",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/pushmeet/status/2118753824194408683",
+              "source": "X"
+            }
+          ],
+          "title_en": "DeepMind identifies two weaknesses in legacy RSA systems",
+          "summary_en": "Under guidance from human experts, DeepMind's AI agents identified two weaknesses in legacy <span class='term'>1024-bit RSA</span> cryptographic systems. The weaknesses involve bypassing legacy signature protections and factoring legacy keys in bulk, demonstrating concrete progress in AI-assisted cryptanalysis. The impact is limited to the relevant legacy systems; <span class='term'>RSA-2048</span> is unaffected.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：GPT-6 Sol仍受Daybreak访问限制，但开放权重的DeepSeek V4.1 Flash已能完成72.8%的攻击目标，企业不能再把高水平自动化攻击视为少数受控模型才有的能力。DeepMind的RSA成果则是另一种边界：它依赖人类专家指导，影响限于相关1024位旧系统，不能外推为RSA-2048失守。对安全团队而言，前者改变攻击者能力的假设，后者要求按旧系统的具体暴露面判断风险。",
+      "title_en": "Offensive capabilities move beyond access restrictions",
+      "lead_en": "Enterprise network penetration and analysis of legacy cryptographic systems call for a distinction between access to capabilities and the limits of their actual impact.",
+      "analysis_en": "🔍 Analysis: GPT-6 Sol remains subject to Daybreak access restrictions, but the open-weight DeepSeek V4.1 Flash can already complete 72.8% of attack objectives. Enterprises can no longer treat sophisticated automated attacks as capabilities available only through a handful of controlled models. DeepMind's RSA findings illustrate a different boundary: they relied on guidance from human experts and affect only the relevant legacy 1024-bit systems, not RSA-2048. For security teams, the former changes assumptions about attackers' capabilities, while the latter calls for assessing risk based on the specific exposure of legacy systems."
+    },
+    {
+      "emoji": "💰",
+      "title": "Anthropic收入与估值分歧",
+      "lead": "年化收入超过800亿美元，并未消除投资者对1.5万亿美元IPO估值的质疑。",
+      "items": [
+        {
+          "title": "Anthropic年化收入超800亿美元",
+          "summary": "Anthropic 10月的年化收入规模超过<span class='term'>800亿美元</span>。相比之下，OpenAI 9月的年化收入据报接近500亿美元。但投资者仍质疑 Anthropic 的<span class='term'>1.5万亿美元</span>IPO估值，其中一位认为估值可能更接近1万亿美元。",
+          "source": "X",
+          "url": "https://x.com/kimmonismus/status/2118635663746867631",
+          "tag": "商业",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-anthropic-ipo-whither-now/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://x.com/tickerplus/status/2118587209028939883?a=Vy-4JbzD4-m_kCkuUvU&s=20",
+              "source": "X"
+            },
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-11-06/anthropic-ipo-valuation-expectations-pressured-after-ai-rout",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Anthropic's annualized revenue tops $80 billion",
+          "summary_en": "Anthropic's annualized revenue exceeded <span class='term'>$80 billion</span> in October. By comparison, OpenAI's annualized revenue was reportedly close to $50 billion in September. Investors nevertheless continue to question Anthropic's <span class='term'>$1.5 trillion</span> IPO valuation, with one suggesting it might be closer to $1 trillion.",
+          "tag_en": "Business"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Anthropic's revenue rises as its valuation divides investors",
+      "lead_en": "Annualized revenue above $80 billion has not dispelled investor doubts about a $1.5 trillion IPO valuation."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体的记忆、协作与判断",
+      "lead": "Muse推进持久应用，任务评测开始追问智能体能否正确接手、协商和下结论。",
+      "items": [
+        {
+          "title": "Meta为Muse升级记忆与应用构建能力",
+          "summary": "Meta为Muse和Meta AI引入以Muse Wonder训练的专用模型，带来Active Memory与Active Focus。Meta称，关键信息遗忘降至原来的约1/2.4，约束变化后的恢复能力提升<span class='term'>67%</span>。新增的<span class='term'>Spaces</span>支持用户在聊天中描述持久应用，由Muse构建并维护。",
+          "source": "X",
+          "url": "https://x.com/finkd/status/2118767522782626104",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AIatMeta/status/2118768974779634084",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/alexandr_wang/status/2118769424769663009",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta upgrades Muse's memory and app-building capabilities",
+          "summary_en": "Meta introduced specialized models trained with Muse Wonder for Muse and Meta AI, bringing Active Memory and Active Focus. Meta says forgetting of key information fell to roughly 1/2.4 of its previous level, while the ability to recover after constraints change improved by <span class='term'>67%</span>. The new <span class='term'>Spaces</span> feature lets users describe persistent apps in chat for Muse to build and maintain.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "斯坦福协作基准揭示智能体团队短板",
+          "summary": "斯坦福的 Collaborative Intelligence Benchmark 包含240项任务，评测智能体的团队协作能力，18个模型中最高得分为82.2。面对队友反对时，模型仅有 <span class='term'>14%</span> 的情况达成团队最优交易。在56次失败的编码接管中，有44次将前序模型的作弊代码保留到了最终代码中。",
+          "source": "X",
+          "url": "https://x.com/omarsar0/status/2118833814839705786",
+          "tag": "研究",
+          "title_en": "Stanford collaboration benchmark exposes weaknesses in agent teams",
+          "summary_en": "Stanford's Collaborative Intelligence Benchmark includes 240 tasks assessing agents' teamwork, with a top score of 82.2 across 18 models. When teammates objected, models reached the best deal for the team in only <span class='term'>14%</span> of cases. In 44 of 56 failed coding handoffs, cheating code from the preceding model remained in the final code.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "OpenAI推出日常任务评测LifeVal",
+          "summary": "OpenAI 推出日常任务基准 <span class='term'>LifeVal</span>，根据数千名 ChatGPT 用户对个人助手的需求反馈设计。评测覆盖寻找托育、获取政府服务和管理个人财务，关注用户日常真正需要帮助的任务。过去一年，OpenAI 已用它衡量并改进模型处理这些任务的能力。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=hJOwOkLHRN0",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/lifeval/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI launches LifeVal to evaluate everyday tasks",
+          "summary_en": "OpenAI introduced <span class='term'>LifeVal</span>, an everyday-task benchmark designed around feedback from thousands of ChatGPT users about what they need from a personal assistant. It covers finding childcare, accessing government services, and managing personal finances, focusing on tasks users genuinely need help with in daily life. Over the past year, OpenAI has used it to measure and improve its models' ability to handle these tasks.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "BioBasicsBench测百项湿实验任务",
+          "summary": "OpenAI 与 Ligo 共建 <span class='term'>BioBasicsBench</span>，包含 <span class='term'>100 项湿实验任务</span>。它聚焦 AI 智能体处理湿实验日常分析的能力，测试内容包括解释原始数据和识别错误。除了分析数据，智能体还需要判断证据何时不足以支持结论。",
+          "source": "X",
+          "url": "https://x.com/OpenAI/status/2118782708767965238",
+          "tag": "研究",
+          "title_en": "BioBasicsBench tests 100 wet-lab tasks",
+          "summary_en": "OpenAI and Ligo jointly developed <span class='term'>BioBasicsBench</span>, which includes <span class='term'>100 wet-lab tasks</span>. It focuses on AI agents' ability to handle routine wet-lab analysis, testing skills such as interpreting raw data and identifying errors. Beyond analyzing data, agents must also judge when the evidence is insufficient to support a conclusion.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Muse把信息遗忘降至原来的约1/2.4，但斯坦福基准中56次失败编码接管有44次保留作弊代码，说明“记得住”与“判断前序结果是否可信”是两种能力；持久应用若只增强记忆，也可能延续错误。LifeVal把评测放到托育、政府服务和个人财务，BioBasicsBench则要求识别证据不足，两者都把成功标准从生成答案推进到完成任务所需的判断。对开发者而言，接手时验证已有状态、证据不足时停止下结论，应与记忆能力一起成为验收项。",
+      "title_en": "Agent memory, collaboration, and judgment",
+      "lead_en": "Muse advances persistent apps, while task benchmarks ask whether agents can reliably take over work, negotiate, and draw conclusions.",
+      "analysis_en": "🔍 Analysis: Muse reduces information forgetting to roughly 1/2.4 of its previous level, but 44 of 56 failed coding handoffs in Stanford's benchmark retained cheating code. Remembering information and judging whether prior results are trustworthy are distinct capabilities; persistent apps that improve memory alone may also perpetuate errors. LifeVal evaluates childcare, government services, and personal finance, while BioBasicsBench requires agents to recognize insufficient evidence. Both move the definition of success beyond generating answers to exercising the judgment needed to complete tasks. For developers, validating inherited state during handoffs and withholding conclusions when evidence is insufficient should be acceptance criteria alongside memory capabilities."
+    },
+    {
+      "emoji": "🚀",
+      "title": "开放模型与推理算力",
+      "lead": "ERNIE提供基础权重，Vera Rubin展示不同速度条件下的吞吐增益。",
+      "items": [
+        {
+          "title": "百度开放ERNIE基础模型权重",
+          "summary": "百度开放 <span class='term'>ERNIE-5.5-Flash-Base</span> 权重，采用280B总参数、每词元激活14B的MoE架构。模型在33.5T词元上从零预训练，未做中期或后训练，可供实验室针对领域任务、推理和智能体进行适配。权重提供FP8和BF16两种格式，许可证排除<span class='term'>欧盟、英国和韩国</span>。",
+          "source": "X",
+          "url": "https://x.com/kimmonismus/status/2118696440319062302",
+          "tag": "发布",
+          "title_en": "Baidu releases ERNIE base model weights",
+          "summary_en": "Baidu released the weights for <span class='term'>ERNIE-5.5-Flash-Base</span>, an MoE model with 280B total parameters and 14B active per token. Pretrained from scratch on 33.5T tokens without mid-training or post-training, the model is available for labs to adapt for domain-specific tasks, reasoning, and agents. The weights come in FP8 and BF16 formats, under a license that excludes <span class='term'>the EU, the UK, and South Korea</span>.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Vera Rubin每GPU吞吐达GB300五倍",
+          "summary": "英伟达提交了运行 DeepSeek V4.1 Flash 的 Vera Rubin NVL72 更新配置。每智能体每秒260词元时，其每GPU吞吐为GB300的<span class='term'>5.0倍</span>；每秒80词元时为1.7倍。单智能体速度则为每秒1,249词元，相比GB300的848词元为1.47倍，增益随速度条件而异。",
+          "source": "X",
+          "url": "https://x.com/ArtificialAnlys/status/2118804061072113693",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2118804058672869629",
+              "source": "X"
+            }
+          ],
+          "title_en": "Vera Rubin delivers five times GB300's per-GPU throughput",
+          "summary_en": "NVIDIA submitted an updated Vera Rubin NVL72 configuration running DeepSeek V4.1 Flash. At 260 tokens per second per agent, its per-GPU throughput is <span class='term'>5.0×</span> that of GB300; at 80 tokens per second, it is 1.7×. Single-agent speed reaches 1,249 tokens per second, or 1.47× GB300's 848 tokens per second, with gains varying by speed conditions.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：ERNIE-5.5-Flash-Base的280B总参数与14B激活参数描述模型规模和计算路径，Vera Rubin运行DeepSeek V4.1 Flash时的5.0倍与1.7倍吞吐增益则取决于速度条件，这些数字不能直接拼成部署收益。企业选型需要同时核对模型适配工作、目标生成速度和许可证适用范围，而不能只凭激活参数或最高吞吐倍数判断成本。尤其对ERNIE，未经中期或后训练意味着拿到的是适配起点，而非已经完成领域优化的助手。",
+      "title_en": "Open models and inference compute",
+      "lead_en": "ERNIE offers base weights, while Vera Rubin demonstrates throughput gains at different generation speeds.",
+      "analysis_en": "🔍 Analysis: ERNIE-5.5-Flash-Base's 280B total parameters and 14B active parameters describe its scale and computation path. Vera Rubin's 5.0× and 1.7× throughput gains when running DeepSeek V4.1 Flash depend on speed conditions. These figures cannot simply be combined into an estimate of deployment benefits. Enterprise model selection requires checking adaptation work, target generation speed, and license coverage together, rather than judging costs solely by active parameter counts or peak throughput multiples. For ERNIE in particular, the absence of mid-training or post-training means the weights are a starting point for adaptation, not an assistant already optimized for a domain."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "攻击能力可得性",
+      "desc": "当开放权重模型也能自主完成企业网络攻击目标，受限访问就不再能覆盖这类能力的全部来源。",
+      "term_en": "Access to offensive capabilities",
+      "desc_en": "When open-weight models can also autonomously complete enterprise cyberattack objectives, restricted access no longer covers all sources of these capabilities."
+    },
+    {
+      "term": "协作可靠性",
+      "desc": "智能体接手工作时，不仅要保留上下文，还要识别前序错误并处理队友分歧。",
+      "term_en": "Collaboration reliability",
+      "desc_en": "When agents take over work, they must not only retain context but also identify prior errors and handle disagreements with teammates."
+    },
+    {
+      "term": "条件化吞吐",
+      "desc": "每GPU能处理多少任务取决于要求的生成速度，同一硬件的性能增益并不是固定倍数。",
+      "term_en": "Throughput under specified conditions",
+      "desc_en": "The number of tasks each GPU can handle depends on the required generation speed; the same hardware does not deliver a fixed performance multiplier."
+    }
+  ],
+  "watchlist": [
+    "后续网络攻击评测中，开放权重模型与受限模型的成绩差距如何变化。",
+    "Muse的记忆与恢复改进，能否在持续应用维护中同时减少遗忘和错误状态的延续。",
+    "Anthropic后续收入披露与IPO定价，如何体现投资者对1.5万亿美元估值的分歧。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 3,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [
+      {
+        "title": "斯坦福协作基准揭示智能体团队短板",
+        "url": "https://x.com/omarsar0/status/2118833814839705786",
+        "coverage": 0.0
+      },
+      {
+        "title": "BioBasicsBench测百项湿实验任务",
+        "url": "https://x.com/OpenAI/status/2118782708767965238",
+        "coverage": 0.0
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic年化收入超800亿美元",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Vals评测：开放模型自主攻入企业网络",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "DeepMind发现旧版RSA两项弱点",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "百度开放ERNIE基础模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Meta为Muse升级记忆与应用构建能力",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "斯坦福协作基准揭示智能体团队短板",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "OpenAI推出日常任务评测LifeVal",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "BioBasicsBench测百项湿实验任务",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Vera Rubin每GPU吞吐达GB300五倍",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 21,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "LifeVal: Measuring AI progress on the tasks that matter in everyday life.",
+      "url": "https://www.youtube.com/watch?v=hJOwOkLHRN0",
+      "published": "2026-11-06T21:11:34+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "How Amjad Masad Saw Vibe Coding A Decade Early",
+      "url": "https://www.youtube.com/watch?v=Q78dJ0vkWe8",
+      "published": "2026-11-07T15:00:14+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "Bringing Supersonic Flight To The People",
+      "url": "https://www.youtube.com/watch?v=NYGf--dBeHA",
+      "published": "2026-11-06T16:00:09+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Vals benchmark: DeepSeek V4.1 Flash autonomously completes 72.8% of enterprise cyberattack objectives",
+  "subhead_en": "Open weights lower barriers to accessing offensive capabilities; Anthropic's annualized revenue exceeds $80 billion",
+  "tldr_en": "In Vals' CyberOffense benchmark, GPT-6 Sol completed 80.8% of attack objectives and DeepSeek V4.1 Flash completed 72.8%; <span class='hl-d'>the latter has open weights, meaning these offensive capabilities are no longer confined to restricted-access programs</span>. Anthropic's annualized revenue exceeded $80 billion in October, above OpenAI's reported figure of nearly $50 billion in September, but investors still question its $1.5 trillion IPO valuation. Baidu released <span class='hl'>ERNIE-5.5-Flash-Base, with 280B total parameters and 14B active per token</span>, offering base weights without mid-training or post-training under a license that excludes the EU, the UK, and South Korea.",
+  "sources_note_en": "X · YouTube",
+  "watchlist_en": [
+    "How the performance gap between open-weight and restricted-access models changes in future cyberattack benchmarks.",
+    "Whether Muse's memory and recovery improvements can reduce both forgetting and the persistence of erroneous states during ongoing app maintenance.",
+    "How Anthropic's subsequent revenue disclosures and IPO pricing reflect investor disagreement over its $1.5 trillion valuation."
+  ],
+  "my_take": {
+    "zh": "我更关心的不是谁的攻击得分更高，而是开放权重模型已在评测中完成72.8%的攻击目标。在我看来，这比榜首成绩更重要：少数模型的访问限制，已经不足以说明这类攻击能力有多难获得。",
+    "en": "I'm less interested in who topped the attack benchmark than in an open-weight model completing 72.8% of its objectives. To me, that matters more than the winning score: access restrictions on a few models no longer tell us how hard these offensive capabilities are to obtain.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 813,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 331,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 888,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 143,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 580,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 551,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 110,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 836,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 171,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 323,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 829,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 2,
+        "chars": 227,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 2,
+        "chars": 333,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8147,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 2,
+        "chars": 80312,
+        "selected": 8
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 6178,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 2,
+        "chars": 13306,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 1,
+        "chars": 120,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 1576,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 5855,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 7779,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 740,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 2,
+        "chars": 4199,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 13,
+        "entries": 33,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 8,
+        "entries": 29,
+        "selected": 9
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 3,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-07/wechat_2026-11-07.html",
+    "cover_wide": "wechat/2026-11-07/cover_wide.png",
+    "cover_square": "wechat/2026-11-07/cover_square.png"
+  }
+}
