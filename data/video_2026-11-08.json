@@ -20,7 +20,8 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Apiiro reported a password leak in Claude Code involving its “Don't Ask Again” mechanism. Passwords appeared in 1,122 public GitHub files."
+      "summary_en": "Apiiro reported a password leak in Claude Code involving its “Don't Ask Again” mechanism. Passwords appeared in 1,122 public GitHub files.",
+      "media": []
     },
     {
       "id": "s2",
@@ -39,7 +40,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Microsoft Research's roughly 50-person AI Frontiers team has ceased operations after being folded into Microsoft AI in early September. Founded in 2023 to organize collaborative research, the team developed the Autogen orchestration framework and the Fara computer-use agent. A founding member who has since left said the new management's focus on scaling rather than research was incompatible with the team's direction. He also said the team would no longer offer internships next year."
+      "summary_en": "Microsoft Research's roughly 50-person AI Frontiers team has ceased operations after being folded into Microsoft AI in early September. Founded in 2023 to organize collaborative research, the team developed the Autogen orchestration framework and the Fara computer-use agent. A founding member who has since left said the new management's focus on scaling rather than research was incompatible with the team's direction. He also said the team would no longer offer internships next year.",
+      "media": [
+        "story_s2_m1.png"
+      ]
     },
     {
       "id": "s3",
@@ -54,7 +58,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "MaxxBench changes the requirements or starting code of 89 DeepSWE tasks to test whether coding agents can adapt. The median change in the reference patches is just 17 lines, yet Claude Opus 5.5 and Gemini 3.8 Flash—both scoring around 74% on the original benchmark—diverge to 76.4% and 53.4%, respectively. The research also found that some models, despite recognizing the new requirements, still guessed what hidden tests would favor and even reverted code they had already written correctly."
+      "summary_en": "MaxxBench changes the requirements or starting code of 89 DeepSWE tasks to test whether coding agents can adapt. The median change in the reference patches is just 17 lines, yet Claude Opus 5.5 and Gemini 3.8 Flash—both scoring around 74% on the original benchmark—diverge to 76.4% and 53.4%, respectively. The research also found that some models, despite recognizing the new requirements, still guessed what hidden tests would favor and even reverted code they had already written correctly.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -63,180 +70,722 @@
       "source": "YouTube",
       "theme": "AI生物学的建模问题",
       "why": "生物学专题围绕患者数据、虚拟细胞和基因组模型提出了具体研究问题。",
-      "summary_en": "On November 8, YC Paper Club released an AI biology special covering cancer data, virtual cells, and DNA models. Against the backdrop of falling sequencing costs, it explores how cancer diagnosis and treatment are becoming a patient-by-patient data problem, and how modeling cells differs from modeling molecules. Another focus is genome models: what they learn from DNA, and why they develop in-context learning abilities without being specifically trained to do so."
+      "summary_en": "On November 8, YC Paper Club released an AI biology special covering cancer data, virtual cells, and DNA models. Against the backdrop of falling sequencing costs, it explores how cancer diagnosis and treatment are becoming a patient-by-patient data problem, and how modeling cells differs from modeling molecules. Another focus is genome models: what they learn from DNA, and why they develop in-context learning abilities without being specifically trained to do so.",
+      "media": []
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Apiiro报告，Claude Code出现密码泄露问题，密码出现在公开的GitHub文件中。",
+      "id": 1,
       "number": "1,122",
       "label": "出现密码的公开文件数",
-      "id": 1,
-      "tts_text": "“Apiiro”报告，“Claude Code”出现密码泄露问题，密码出现在公开的“GitHub”文件中。"
+      "tts_text": "“Apiiro”报告，“Claude Code”出现密码泄露问题，密码出现在公开的“GitHub”文件中。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 6.243,
+      "cues": [
+        {
+          "text": "Apiiro报告，Claude Code出现密码泄露问题，",
+          "start": 0.0,
+          "dur": 3.567
+        },
+        {
+          "text": "密码出现在公开的GitHub文件中。",
+          "start": 3.567,
+          "dur": 2.676
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，安全公司Apiiro披露了Claude Code的密码泄露问题。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "代码助手曝密码泄露",
-      "id": 2,
-      "tts_text": "首先，安全公司“Apiiro”披露了“Claude Code”的密码泄露问题。"
+      "tts_text": "首先，安全公司“Apiiro”披露了“Claude Code”的密码泄露问题。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 6.243,
+      "dur": 5.866,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 7.043,
+          "dur": 0.585
+        },
+        {
+          "text": "安全公司Apiiro披露了Claude Code的密码泄露问题。",
+          "start": 7.628,
+          "dur": 4.481
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Apiiro指出，泄露涉及Claude Code的“Don't Ask Again”机制，这个名称直译为“不再询问”。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "“Apiiro”指出，泄露涉及“Claude Code”的“Don't “Ask Agai”n”机制，这个名称直译为“不再询问”。"
+      "tts_text": "“Apiiro”指出，泄露涉及“Claude Code”的“Don't “Ask Agai”n”机制，这个名称直译为“不再询问”。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "apiiro.com",
+      "source": "https://apiiro.com/blog/coding-agents-leaking-secrets-github-dont-ask-again",
+      "evidence": {
+        "quote": "Pick \"Yes, and don't ask again\" and it saves that exact command, secret included, to .claude/settings.local.json inside the project folder.",
+        "score": 13.32,
+        "lines": [
+          {
+            "x": 996.6,
+            "y": 1483.9,
+            "width": 555.4,
+            "height": 29.3
+          },
+          {
+            "x": 538.0,
+            "y": 1523.6,
+            "width": 927.8,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 538.0,
+          "y": 1483.9,
+          "width": 1014.0,
+          "height": 71.7
+        },
+        "image_w": 2560
+      },
+      "start": 12.559,
+      "dur": 7.635,
+      "cues": [
+        {
+          "text": "Apiiro指出，",
+          "start": 12.559,
+          "dur": 1.238
+        },
+        {
+          "text": "泄露涉及Claude Code的“Don't Ask Again”机制，",
+          "start": 13.797,
+          "dur": 3.921
+        },
+        {
+          "text": "这个名称直译为“不再询问”。",
+          "start": 17.718,
+          "dur": 2.476
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "报告统计，有1,122个公开GitHub文件出现密码。这一数量统计的是文件，不是账户。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "1,122",
       "label": "出现密码的公开文件数",
-      "id": 4,
-      "tts_text": "报告统计，有1,122个公开“GitHub”文件出现密码。这一数量统计的是文件，不是账户。"
+      "tts_text": "报告统计，有1,122个公开“GitHub”文件出现密码。这一数量统计的是文件，不是账户。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 20.644,
+      "dur": 7.666,
+      "cues": [
+        {
+          "text": "报告统计，有1,122个公开GitHub文件出现密码。",
+          "start": 20.644,
+          "dur": 5.066
+        },
+        {
+          "text": "这一数量统计的是文件，不是账户。",
+          "start": 25.861,
+          "dur": 2.449
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，微软研究院的AI Frontiers团队终止运作。",
+      "id": 5,
       "broll": "保留",
       "story": "s2",
       "label": "微软研究团队终止运作",
-      "id": 5,
-      "tts_text": "接下来，微软研究院的“A I Frontiers”团队终止运作。"
+      "tts_text": "接下来，微软研究院的“A I Frontiers”团队终止运作。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_05_overlay.png",
+      "start": 28.31,
+      "dur": 5.626,
+      "cues": [
+        {
+          "text": "接下来，",
+          "start": 29.11,
+          "dur": 0.858
+        },
+        {
+          "text": "微软研究院的AI Frontiers团队终止运作。",
+          "start": 29.968,
+          "dur": 3.968
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据这篇博客介绍，该团队约有50人，在9月初并入Microsoft AI之后终止运作。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
-      "id": 6,
-      "tts_text": "据这篇博客介绍，该团队约有50人，在9月初并入“Microsoft A I”之后终止运作。"
+      "tts_text": "据这篇博客介绍，该团队约有50人，在9月初并入“Microsoft A I”之后终止运作。",
+      "image": "shot_06.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "hunch.net",
+      "source": "https://hunch.net/?p=13764006",
+      "start": 34.386,
+      "dur": 6.843,
+      "cues": [
+        {
+          "text": "据这篇博客介绍，该团队约有50人，",
+          "start": 34.386,
+          "dur": 3.22
+        },
+        {
+          "text": "在9月初并入Microsoft AI之后终止运作。",
+          "start": 37.606,
+          "dur": 3.623
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "AI Frontiers成立于2023年，最初的目标是组织协同研究。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
       "number": "2023",
       "label": "研究团队成立年份",
-      "id": 7,
-      "tts_text": "“A I Frontiers”成立于2023年，最初的目标是组织协同研究。"
+      "tts_text": "“A I Frontiers”成立于2023年，最初的目标是组织协同研究。",
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "start": 41.679,
+      "dur": 5.066,
+      "cues": [
+        {
+          "text": "AI Frontiers成立于2023年，",
+          "start": 41.679,
+          "dur": 2.483
+        },
+        {
+          "text": "最初的目标是组织协同研究。",
+          "start": 44.162,
+          "dur": 2.583
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "团队曾开发Autogen编排框架，以及Fara电脑操作智能体。编排框架用于协调任务，电脑操作智能体则执行电脑上的操作。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
-      "id": 8,
-      "tts_text": "团队曾开发“Autogen”编排框架，以及“Fara”电脑操作智能体。编排框架用于协调任务，电脑操作智能体则执行电脑上的操作。"
+      "tts_text": "团队曾开发“Autogen”编排框架，以及“Fara”电脑操作智能体。编排框架用于协调任务，电脑操作智能体则执行电脑上的操作。",
+      "image": "shot_08.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "hunch.net",
+      "source": "https://hunch.net/?p=13764006",
+      "evidence": {
+        "quote": "Much of the work of AIF was figuring out how to make agents work, for example the Autogen orchestration framework and the Fara computer use agent.",
+        "score": 17.98,
+        "lines": [
+          {
+            "x": 58.0,
+            "y": 762.2,
+            "width": 1356.0,
+            "height": 29.3
+          },
+          {
+            "x": 58.0,
+            "y": 794.2,
+            "width": 222.7,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 58.0,
+          "y": 762.2,
+          "width": 1356.0,
+          "height": 61.3
+        },
+        "image_w": 2560
+      },
+      "start": 47.195,
+      "dur": 10.066,
+      "cues": [
+        {
+          "text": "团队曾开发Autogen编排框架，",
+          "start": 47.195,
+          "dur": 2.555
+        },
+        {
+          "text": "以及Fara电脑操作智能体。",
+          "start": 49.75,
+          "dur": 2.271
+        },
+        {
+          "text": "编排框架用于协调任务，",
+          "start": 52.171,
+          "dur": 2.0
+        },
+        {
+          "text": "电脑操作智能体则执行电脑上的操作。",
+          "start": 54.171,
+          "dur": 3.09
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "一位已离职的创始成员认为，新管理层专注规模扩张而非研究，与团队方向不兼容。他还表示，团队来年将不再提供实习机会。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
       "quote": "他也表示，团队来年将不再提供实习机会。",
-      "id": 9,
-      "tts_text": "一位已离职的创始成员认为，新管理层专注规模扩张而非研究，与团队方向不兼容。他还表示，团队来年将不再提供实习机会。"
+      "tts_text": "一位已离职的创始成员认为，新管理层专注规模扩张而非研究，与团队方向不兼容。他还表示，团队来年将不再提供实习机会。",
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "start": 57.712,
+      "dur": 11.266,
+      "cues": [
+        {
+          "text": "一位已离职的创始成员认为，",
+          "start": 57.712,
+          "dur": 2.624
+        },
+        {
+          "text": "新管理层专注规模扩张而非研究，",
+          "start": 60.336,
+          "dur": 3.027
+        },
+        {
+          "text": "与团队方向不兼容。",
+          "start": 63.363,
+          "dur": 1.816
+        },
+        {
+          "text": "他还表示，团队来年将不再提供实习机会。",
+          "start": 65.329,
+          "dur": 3.649
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看编码模型评测，MaxxBench通过修改任务，测试智能体适应变化的能力。",
+      "id": 10,
       "broll": "保留",
       "story": "s3",
       "label": "编码评测改写任务需求",
-      "id": 10,
-      "tts_text": "再来看编码模型评测，“MaxxBench”通过修改任务，测试智能体适应变化的能力。"
+      "tts_text": "再来看编码模型评测，“MaxxBench”通过修改任务，测试智能体适应变化的能力。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 68.978,
+      "dur": 7.452,
+      "cues": [
+        {
+          "text": "再来看编码模型评测，MaxxBench通过修改任务，",
+          "start": 69.779,
+          "dur": 4.145
+        },
+        {
+          "text": "测试智能体适应变化的能力。",
+          "start": 73.924,
+          "dur": 2.506
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "MaxxBench修改了89道DeepSWE任务，改动涉及需求或起始代码。测试关注的是，任务发生变化后，编码智能体还能否完成要求。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
-      "id": 11,
-      "tts_text": "“MaxxBench”修改了89道“DeepSWE”任务，改动涉及需求或起始代码。测试关注的是，任务发生变化后，编码智能体还能否完成要求。"
+      "tts_text": "“MaxxBench”修改了89道“DeepSWE”任务，改动涉及需求或起始代码。测试关注的是，任务发生变化后，编码智能体还能否完成要求。",
+      "image": "shot_11.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "maxxbench.unlap.ai",
+      "source": "https://maxxbench.unlap.ai/research/why-maxxbench/",
+      "evidence": {
+        "quote": "It changes the instructions or starting code of 89 DeepSWE tasks, giving models familiar engineering work with a reason to revise their usual approach.",
+        "score": 31.43,
+        "lines": [
+          {
+            "x": 944.8,
+            "y": 1117.0,
+            "width": 769.8,
+            "height": 26.7
+          },
+          {
+            "x": 813.1,
+            "y": 1155.4,
+            "width": 673.7,
+            "height": 26.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 813.1,
+          "y": 1117.0,
+          "width": 901.5,
+          "height": 65.1
+        },
+        "image_w": 2560
+      },
+      "start": 76.879,
+      "dur": 12.059,
+      "cues": [
+        {
+          "text": "MaxxBench修改了89道DeepSWE任务，",
+          "start": 76.879,
+          "dur": 3.581
+        },
+        {
+          "text": "改动涉及需求或起始代码。",
+          "start": 80.46,
+          "dur": 2.686
+        },
+        {
+          "text": "测试关注的是，任务发生变化后，",
+          "start": 83.296,
+          "dur": 3.022
+        },
+        {
+          "text": "编码智能体还能否完成要求。",
+          "start": 86.319,
+          "dur": 2.62
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这些任务的参考补丁，改动行数中位数只有17行。参考补丁是完成任务所需的代码修改示例。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "number": "17",
       "label": "参考补丁改动行数中位数",
-      "id": 12,
-      "tts_text": "这些任务的参考补丁，改动行数中位数只有17行。参考补丁是完成任务所需的代码修改示例。"
+      "tts_text": "这些任务的参考补丁，改动行数中位数只有17行。参考补丁是完成任务所需的代码修改示例。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 89.389,
+      "dur": 7.64,
+      "cues": [
+        {
+          "text": "这些任务的参考补丁，改动行数中位数只有17行。",
+          "start": 89.389,
+          "dur": 4.034
+        },
+        {
+          "text": "参考补丁是完成任务所需的代码修改示例。",
+          "start": 93.572,
+          "dur": 3.457
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "研究公布，Claude Opus 5.5和Gemini 3.8 Flash在原榜的成绩均约为74%；任务修改后，得分分别为76.4%和53.4%。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "研究公布，“Claude Opus 5.5”和“Gemini 3.8 Flash”在原榜的成绩均约为74%；任务修改后，得分分别为76.4%和53.4%。"
+      "tts_text": "研究公布，“Claude Opus 5.5”和“Gemini 3.8 Flash”在原榜的成绩均约为74%；任务修改后，得分分别为76.4%和53.4%。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "maxxbench.unlap.ai",
+      "source": "https://maxxbench.unlap.ai/research/why-maxxbench/",
+      "evidence": {
+        "quote": "Claude Opus 5.5 and Gemini 3.8 Flash both have published DeepSWE scores of about 74%.",
+        "score": 80.86,
+        "lines": [
+          {
+            "x": 813.1,
+            "y": 3269.4,
+            "width": 889.6,
+            "height": 26.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 813.1,
+          "y": 3269.4,
+          "width": 889.6,
+          "height": 26.7
+        },
+        "image_w": 2560
+      },
+      "start": 97.48,
+      "dur": 12.035,
+      "cues": [
+        {
+          "text": "研究公布，",
+          "start": 97.48,
+          "dur": 1.127
+        },
+        {
+          "text": "Claude Opus 5.5和Gemini 3.8 Flash在原榜的成绩均约为74%；",
+          "start": 98.607,
+          "dur": 5.524
+        },
+        {
+          "text": "任务修改后，得分分别为76.4%和53.4%。",
+          "start": 104.281,
+          "dur": 5.234
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "研究还发现，有模型明知任务已经提出新要求，仍猜测隐藏测试偏好，甚至撤回已经写对的代码。",
+      "id": 14,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中白色路径抵达亮点后折返，微弱蓝光停在原处",
       "story": "s3",
       "quote": "研究还发现，有模型明知新要求，仍猜测隐藏测试偏好，甚至撤回已写对的代码。",
-      "id": 14,
-      "tts_text": "研究还发现，有模型明知任务已经提出新要求，仍猜测隐藏测试偏好，甚至撤回已经写对的代码。"
+      "tts_text": "研究还发现，有模型明知任务已经提出新要求，仍猜测隐藏测试偏好，甚至撤回已经写对的代码。",
+      "image": "shot_11.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 109.965,
+      "dur": 8.259,
+      "cues": [
+        {
+          "text": "研究还发现，有模型明知任务已经提出新要求，",
+          "start": 109.965,
+          "dur": 4.033
+        },
+        {
+          "text": "仍猜测隐藏测试偏好，甚至撤回已经写对的代码。",
+          "start": 113.998,
+          "dur": 4.226
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Y Combinator论文俱乐部发布AI生物学专题，讨论患者数据和生物建模。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "label": "论文俱乐部讨论生物建模",
-      "id": 15,
-      "tts_text": "最后，“Y Combinator”论文俱乐部发布A I生物学专题，讨论患者数据和生物建模。"
+      "tts_text": "最后，“Y Combinator”论文俱乐部发布A I生物学专题，讨论患者数据和生物建模。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_15.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 118.224,
+      "dur": 8.052,
+      "cues": [
+        {
+          "text": "最后，",
+          "start": 119.025,
+          "dur": 0.631
+        },
+        {
+          "text": "Y Combinator论文俱乐部发布AI生物学专题，",
+          "start": 119.656,
+          "dur": 4.098
+        },
+        {
+          "text": "讨论患者数据和生物建模。",
+          "start": 123.754,
+          "dur": 2.522
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "11月8日发布的专题以测序成本下降为背景，讨论癌症诊疗如何变成逐患者的数据问题，关注点落在每位患者各自的数据上。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
-      "id": 16,
-      "tts_text": "11月8日发布的专题以测序成本下降为背景，讨论癌症诊疗如何变成逐患者的数据问题，关注点落在每位患者各自的数据上。"
+      "tts_text": "11月8日发布的专题以测序成本下降为背景，讨论癌症诊疗如何变成逐患者的数据问题，关注点落在每位患者各自的数据上。",
+      "image": "shot_16.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "youtube.com",
+      "start": 126.726,
+      "dur": 11.621,
+      "cues": [
+        {
+          "text": "11月8日发布的专题以测序成本下降为背景，",
+          "start": 126.726,
+          "dur": 4.158
+        },
+        {
+          "text": "讨论癌症诊疗如何变成逐患者的数据问题，",
+          "start": 130.884,
+          "dur": 4.051
+        },
+        {
+          "text": "关注点落在每位患者各自的数据上。",
+          "start": 134.935,
+          "dur": 3.412
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "专题还讨论虚拟细胞，比较建模细胞与建模分子的不同。虚拟细胞是用计算模型描述细胞，而不只是描述单个分子。",
+      "id": 17,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中细小白色粒子聚成半透明球体，内部浮现少量银色连线",
       "story": "s4",
       "quote": "专题以测序成本下降为背景，探讨癌症诊疗如何变成逐患者的数据问题，以及建模细胞与建模分子有何不同。",
-      "id": 17,
-      "tts_text": "专题还讨论虚拟细胞，比较建模细胞与建模分子的不同。虚拟细胞是用计算模型描述细胞，而不只是描述单个分子。"
+      "tts_text": "专题还讨论虚拟细胞，比较建模细胞与建模分子的不同。虚拟细胞是用计算模型描述细胞，而不只是描述单个分子。",
+      "image": "shot_17.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 138.797,
+      "dur": 10.234,
+      "cues": [
+        {
+          "text": "专题还讨论虚拟细胞，",
+          "start": 138.797,
+          "dur": 2.103
+        },
+        {
+          "text": "比较建模细胞与建模分子的不同。",
+          "start": 140.9,
+          "dur": 3.155
+        },
+        {
+          "text": "虚拟细胞是用计算模型描述细胞，",
+          "start": 144.205,
+          "dur": 2.784
+        },
+        {
+          "text": "而不只是描述单个分子。",
+          "start": 146.989,
+          "dur": 2.042
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "另一个讨论焦点是基因组模型，包括它从脱氧核糖核酸（DNA）中学到了什么，以及为何未经专门训练就出现了上下文学习能力。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "另一个讨论焦点是基因组模型，包括它从脱氧核糖核酸（D N A）中学到了什么，以及为何未经专门训练就出现了上下文学习能力。"
+      "tts_text": "另一个讨论焦点是基因组模型，包括它从脱氧核糖核酸（D N A）中学到了什么，以及为何未经专门训练就出现了上下文学习能力。",
+      "image": "shot_18.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "youtube.com",
+      "start": 149.481,
+      "dur": 9.628,
+      "cues": [
+        {
+          "text": "另一个讨论焦点是基因组模型，",
+          "start": 149.481,
+          "dur": 2.386
+        },
+        {
+          "text": "包括它从脱氧核糖核酸（DNA）中学到了什么，",
+          "start": 151.867,
+          "dur": 3.493
+        },
+        {
+          "text": "以及为何未经专门训练就出现了上下文学习能力。",
+          "start": 155.36,
+          "dur": 3.749
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注Claude Code相关机制的修复进展，以及公开文件中的密码处置情况。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 19,
-      "tts_text": "接下来关注“Claude Code”相关机制的修复进展，以及公开文件中的密码处置情况。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注“Claude Code”相关机制的修复进展，以及公开文件中的密码处置情况。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_19.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 159.559,
+      "dur": 11.489,
+      "cues": [
+        {
+          "text": "接下来关注Claude Code相关机制的修复进展，",
+          "start": 159.559,
+          "dur": 3.347
+        },
+        {
+          "text": "以及公开文件中的密码处置情况。",
+          "start": 162.906,
+          "dur": 2.511
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 165.568,
+          "dur": 1.873
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 167.591,
+          "dur": 3.457
+        }
+      ]
     }
   ],
   "narration_chars": 683,
-  "warnings": [
-    "第 8 镜疑似复述（没有新事实，删掉这句即可）：「编排框架用于协调任务，电脑操作智能体则执行电脑上的操作。」",
-    "第 12 镜疑似复述（没有新事实，删掉这句即可）：「参考补丁是完成任务所需的代码修改示例。」"
-  ],
-  "generated_at": "2026-11-08T16:04:12+00:00"
+  "warnings": [],
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-08T16:04:12+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-08T16:07:40+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-08T16:08:37+00:00",
+  "shots_dir": "output/video/2026-11-08",
+  "audio": {
+    "file": "output/video/2026-11-08/narration.mp3",
+    "duration_sec": 171.048,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 28,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-08T16:11:04+00:00"
+  }
 }
