@@ -130,6 +130,12 @@ N.fetch_html_index(dict(SRC, scan=2), 5, None, now=NOW)
 check("scan=2：只翻前 2 篇", len([c for c in calls if "/news/" in c]) == 2)
 check("link_base 可显式指定", N.fetch_html_index(dict(SRC, link_base="https://site.test/"), 1, None, now=NOW)[0]["url"].startswith("https://site.test/news/"))
 check("METHODS 注册了 html_index", N.METHODS.get("html_index") is N.fetch_html_index)
+got_rd = N.fetch_html_index(dict(SRC, require_date=True), 10, None, now=NOW)
+check("require_date：没日期的页面（分类页）不收", "No date" not in [i["title"] for i in got_rd] and len(got_rd) == 3, [i["title"] for i in got_rd])
+try:
+    N.fetch_html_index(dict(SRC, link_pattern=r'href="(/gone/[a-z-]+)"'), 5, None, now=NOW); check("索引页匹配不到链接 → 抛错", False)
+except ValueError as e:
+    check("索引页匹配不到链接 → 抛错（说明 link_pattern 可能过期），不静默当成没更新", "link_pattern" in str(e), str(e))
 N.fetch = _orig_fetch
 
 # ─────────────────────────────────────────────────────────

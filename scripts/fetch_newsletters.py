@@ -24,12 +24,12 @@ AI内参日报 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
 已验证可直取（截至 2026-10）：
   - AINews               https://www.latent.space/feed（rss + title_prefix "[AINews]"；news.smol.ai 的旧 feed 2026-09 起停更）
   - Latent Space         https://www.latent.space/feed（rss，排除 [AINews]）
-  - Peter Yang           https://peteryang.substack.com/feed（rss，"Behind the Craft"）
+  - Peter Yang           https://creatoreconomy.so/feed（rss，"Behind the Craft"；*.substack.com 对 GitHub 机房回 403）
   - AI Valley            https://www.theaivalley.com/（beehiiv_web）
   - OpenAI News          https://openai.com/news/rss.xml（rss；feed 只给标题+一句话，正文靠 v2 流水线读原文）
   - Hugging Face Blog    https://huggingface.co/blog/feed.xml（rss；同上只有标题）
   - Google DeepMind Blog https://deepmind.google/blog/rss.xml（rss）
-  - Import AI            https://importai.substack.com/feed（rss，周刊全文）
+  - Import AI            https://jack-clark.net/feed/（rss，周刊全文；importai.substack.com 对 GitHub 机房回 403）
   - Anthropic News / Engineering、Claude Blog（html_index；三个站都没有 RSS，索引页是服务端渲染）
   - 播客 show notes：Training Data、No Priors、Unsupervised Learning、MAD Podcast、AI & I（rss）
   - Simon Willison       https://simonwillison.net/atom/everything/（rss，短评 + 链接，max_items 4）
@@ -237,7 +237,10 @@ def fetch_html_index(src, max_items, max_age_hours=None, now=None):
     """没有 RSS 的官方博客：索引页抽链接 → 逐篇抓正文 → 按页面里的发布时间过滤、排序。
 
     config 字段：url（索引页）、link_pattern（正则，第 1 个分组是文章路径或完整链接）、
-    link_base（相对路径的前缀，默认取索引页的 scheme://host）、scan（最多翻几篇，默认 8）、max_chars。
+    link_base（相对路径的前缀，默认取索引页的 scheme://host）、scan（最多翻几篇，默认 8）、max_chars、
+    require_date（true = 取不到时间的页面不收，用来挡分类页这类非文章页）。
+    索引页一个链接都匹配不到 → 抛错（多半是网站改版、link_pattern 过期）：以前静默返回空，看起来像「这个源没更新」，
+    Anthropic Engineering / Claude Blog 就这样断了几周没人发现；抛错后会进这期的 source_stats.errors。
     索引页不保证最新在前（Anthropic engineering 会把旧文置顶），所以先翻 scan 篇再按时间挑最新的 max_items 篇；
     取不到时间的条目保留并排在最后（宁可多收不可误删）。
     """
@@ -252,6 +255,8 @@ def fetch_html_index(src, max_items, max_age_hours=None, now=None):
         url = path if path.startswith(("http://", "https://")) else base.rstrip("/") + "/" + path.lstrip("/")
         if url not in links and url.rstrip("/") != src["url"].rstrip("/"):
             links.append(url)
+    if not links:
+        raise ValueError(f"索引页 {src['url']} 没匹配到任何文章链接，link_pattern 可能过期（网站改版？）")
     cutoff = None
     if max_age_hours:
         cutoff = (now or datetime.datetime.now(datetime.timezone.utc)) - datetime.timedelta(hours=max_age_hours)
@@ -264,6 +269,8 @@ def fetch_html_index(src, max_items, max_age_hours=None, now=None):
         title, published = _page_meta(page)
         dt = parse_pub_date(published)
         if cutoff is not None and dt is not None and dt < cutoff:
+            continue
+        if dt is None and src.get("require_date"):
             continue
         m = re.search(r"(?is)<article\b.*?</article>", page) or re.search(r"(?is)<main\b.*?</main>", page)
         body = _cap(strip_html(m.group(0) if m else page, keep_links=True), src.get("max_chars"))

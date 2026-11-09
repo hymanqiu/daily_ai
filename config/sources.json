@@ -80,27 +80,30 @@
       "enabled": true,
       "method": "html_index",
       "url": "https://www.anthropic.com/news",
-      "link_pattern": "href=\"(/news/[a-z0-9-]+)\"",
+      "link_pattern": "href=\"(/news/(?!announcements\"|features\"|partnerships\"|product\"|policy\")[a-z0-9-]+)\"",
       "link_base": "https://www.anthropic.com",
-      "note": "Anthropic 官方公告。没有 RSS；索引页服务端渲染，文章页 meta 带 article:published_time，可按新鲜度过滤。"
+      "require_date": true,
+      "note": "Anthropic 官方公告。没有 RSS；索引页服务端渲染，文章页 meta 带 article:published_time，可按新鲜度过滤。2026-11-09：索引页混着分类页（/news/announcements 等），没有日期，以前每天当新文喂进来——link_pattern 排除已知分类，require_date 兜住新分类。"
     },
     {
       "name": "Anthropic Engineering",
       "enabled": true,
       "method": "html_index",
       "url": "https://www.anthropic.com/engineering",
-      "link_pattern": "href=\"(/engineering/[A-Za-z0-9-]+)\"",
+      "link_pattern": "href=\"(/research/[A-Za-z0-9-]+)\"",
       "link_base": "https://www.anthropic.com",
-      "note": "Anthropic 工程博客（原由 follow-builders 源1 抓，上游已连续数周为空，改自己抓）。索引页会把旧文置顶，脚本先翻 8 篇再按时间挑。"
+      "require_date": true,
+      "note": "Anthropic 工程博客（原由 follow-builders 源1 抓，上游已连续数周为空，改自己抓）。索引页会把旧文置顶，脚本先翻 8 篇再按时间挑。2026-11-09：文章路径从 /engineering/ 搬到了 /research/，旧 pattern 一篇都匹配不到。"
     },
     {
       "name": "Claude Blog",
       "enabled": true,
       "method": "html_index",
-      "url": "https://claude.com/blog",
-      "link_pattern": "href=\"(/blog/[a-z0-9-]+)\"",
+      "url": "https://claude.com/resources/articles",
+      "link_pattern": "href=\"(/resources/articles/[a-z0-9-]+)\"",
       "link_base": "https://claude.com",
-      "note": "claude.com 产品博客（Claude Code、企业案例）。没有 RSS；页面 JSON-LD 的 datePublished 是 \"Jun 18, 2026\" 这种格式，脚本已兼容。"
+      "require_date": true,
+      "note": "claude.com 产品博客（Claude Code、企业案例）。没有 RSS；页面 JSON-LD 的 datePublished 是 \"Jun 18, 2026\" 这种格式，脚本已兼容。2026-11-09：/blog 跳转到了 /resources/articles，文章路径跟着变。"
     },
     {
       "name": "Hugging Face Blog",
@@ -120,15 +123,15 @@
       "name": "Import AI",
       "enabled": true,
       "method": "rss",
-      "url": "https://importai.substack.com/feed",
-      "note": "Jack Clark（Anthropic 联合创始人）的周刊，研究/政策向，全文约 1 万字，质量高；周一发。"
+      "url": "https://jack-clark.net/feed/",
+      "note": "Jack Clark（Anthropic 联合创始人）的周刊，研究/政策向，全文约 1 万字，质量高；周一发。2026-11-09：importai.substack.com 对 GitHub 机房回 403，改用作者自己站点的同步 feed。"
     },
     {
       "name": "Peter Yang",
       "enabled": true,
       "method": "rss",
-      "url": "https://peteryang.substack.com/feed",
-      "note": "Peter Yang 的 Behind the Craft（peteryang+podcast@substack.com）。petergyang 也在 source 1 的 X 列表里。"
+      "url": "https://creatoreconomy.so/feed",
+      "note": "Peter Yang 的 Behind the Craft（peteryang+podcast@substack.com）。petergyang 也在 source 1 的 X 列表里。2026-11-09：peteryang.substack.com 对 GitHub 机房回 403，改用自定义域名（Lenny's 同样走自定义域名，CI 里能抓）。"
     },
     {
       "name": "AI Valley",
