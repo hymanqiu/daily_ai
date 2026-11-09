@@ -15,6 +15,7 @@
   + 3  冲突 / 风险：没达标、重挫、裁员、后门、漏洞、攻破、窃取、起诉、禁令……
   + 2  大公司的钱：上市、S-1、盈利、亏损、股价、收入（只有带大公司名才加）
   + 1  标题里有具体数字
+  + 1  普通人有感的大数字：周活 / 月活 / 亿用户 / 亿美元 / 万亿（只有带大公司名才加；2026-11-09 视频号：ChatGPT 周活 12 亿、Anthropic 年化收入 800 亿是最高的两条）
   + 2  能直接用上：本地运行、开源、免费、降价、打法 / 教程
   − 3  小公司的常规融资（融资 / 估值 / X 轮，但标题里没有大公司名）
   − 2  小众评测 / 学术：基准、评测、数据集、形式化、论文、arXiv（带大公司名只扣 1）
@@ -47,6 +48,7 @@ TENSION_RE = re.compile(
     r"禁止|叫停|暂停|管制|曝光|反驳|越界|失控|翻车|下架|冲击|威胁|抢|取代|逼近|反超|打败|击败")
 MONEY_RE = re.compile(r"上市|S-1|IPO|盈利|亏损|股价|市值|收入|营收|估值|融资|募资|收购|并购")
 ROUND_RE = re.compile(r"融资|估值|[A-H]\+?轮|首关|募资|天使轮|种子轮")
+SCALE_RE = re.compile(r"周活|月活|日活|[亿万]用户|亿美元|万亿|\d+亿")
 NICHE_RE = re.compile(r"基准|评测|测评|数据集|形式化|论文|arXiv|benchmark|榜单|单群|证明", re.I)
 USEFUL_RE = re.compile(r"本地|开源|免费|降价|半价|成本|教程|打法|技巧|上手|实测|技能|工作流")
 NUM_RE = re.compile(r"\d")
@@ -73,6 +75,8 @@ def score(story):
             s -= 3; why.append("-3 小公司融资")
     if NUM_RE.search(title):
         s += 1; why.append("+1 有数字")
+    if big and SCALE_RE.search(title):
+        s += 1; why.append("+1 大数字")
     if USEFUL_RE.search(title):
         s += 2; why.append("+2 能直接用")
     if NICHE_RE.search(title):
