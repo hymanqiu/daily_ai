@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its third day of operation. Both the initial proof an">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-09.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-09.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-09.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="PSI says AI proved the Aaronson–Ambainis conjecture, with the final version verified in Lean">
+<meta property="og:description" content="PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its third day of operation. Both ">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-09.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-09/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 9, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-09.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">PSI says AI proved the Aaronson–Ambainis conjecture, with the final version verified in Lean<span class="sub">GR00T 2 improves robot task success rates with just a few demonstrations, while companies redraw the boundaries for coding agents.</span></h1>
+    <div class="mast-meta">
+      <span><b>November 9, 2026</b> Monday</span>
+      <span>Sources · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its third day of operation. Both the initial proof and the final version after two refinements passed Lean verification. Across 50 tasks unseen by the target robot, NVIDIA&#x27;s GR00T 2 increased its success rate <span class="hl">from 40% to 95%</span> after adding five demonstrations per task and fine-tuning for 30 minutes. Goldman Sachs changed access permissions in October, leaving <span class="hl-d">most bankers and traders without access to Claude Code and GitHub</span>. The restrictions focus on third-party agents that can write and run code autonomously.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>AI mathematical proofs move into formal verification</h2><div class="sec-rule"></div><p class="sec-lead">PSI&#x27;s reported result sets limits on quantum query speedups for yes-or-no problems with random inputs.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">PSI says AI proved a longstanding quantum computing conjecture</span><span class="tagchip">Research</span></div><p>PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its <span class="term">third day</span> of operation. Both the initial proof and the final version after two subsequent refinements passed verification in <span class="term">Lean</span>. The result limits quantum speedups: for yes-or-no problems with random inputs, quantum computers can achieve at most a polynomial, rather than exponential, advantage in the number of times they must query the input.</p><a class="more" href="https://psi.inc/research/aaronson-ambainis/" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Robot skill transfer, data collection, and simulation tools</h2><div class="sec-rule"></div><p class="sec-lead">GR00T 2 reduces the need for demonstrations on the target robot, while Tactus and Isaac Lab add manipulation data and physics simulation tools, respectively.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA launches the GR00T 2 robotics model</span><span class="tagchip">Launch</span></div><p>NVIDIA has launched <span class="term">GR00T 2</span>, a world-action model that jointly predicts future video and robot actions, supporting grippers, dexterous hands, and humanoid robots. It can transfer skills demonstrated by humans or other robots to a target robot. Across 50 tasks unseen by the target robot, its zero-shot success rate was 40%. Adding five demonstrations per task, amounting to less than three minutes of robot data, and fine-tuning on a single RTX 5090 for 30 minutes raised the success rate to <span class="term">95%</span>.</p><a class="more" href="https://research.nvidia.com/labs/gear/gr00t-2/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Isaac Lab 3.0 integrates the Newton physics engine</span><span class="tagchip">Launch</span></div><p><span class="term">Isaac Lab 3.0</span> has officially launched. Its unified task API supports switching between PhysX and Newton without rewriting the logic of supported tasks. Newton supports rigid bodies, deformable objects, and particles, and most workflows no longer require installing or launching Isaac Sim. Physics, rendering, and visualization backends can be selected independently, though the available combinations still depend on the specific task.</p><a class="more" href="https://github.com/isaac-sim/IsaacLab/releases/tag/v3.0.0" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Tactus glove captures touch and hand pose simultaneously</span><span class="tagchip">Research</span></div><p>Researchers have introduced <span class="term">Tactus</span>, a sensing glove with a fingertip layer stack <span class="term">1.5 millimeters</span> thick. It combines capacitive tactile sensing with IMU-based sensor-fusion tracking to capture contact forces and hand poses during natural manipulation. Designed to address occlusion between hands and objects, it records training data for robotic manipulation while minimizing interference with grasping. In tests, its minimum detectable force was 0.59 newtons, and its fingertip keypoint error during manipulation was 11 millimeters.</p><a class="more" href="https://arxiv.org/abs/2610.39076" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: GR00T 2&#x27;s increase in success rate from 40% to 95% shows that, for this set of tasks, skill transfer still needs a small number of demonstrations from the target robot to close the gap. Tactus captures contact forces and hand poses despite occlusion, addressing information that is difficult to record in manipulation demonstrations. Isaac Lab 3.0, meanwhile, uses a unified task API to reduce the amount of rewriting needed to switch physics engines for supported tasks. For robotics developers, model transfer capabilities, demonstration data quality, and the ability to swap simulation tools need to be assessed together—not just zero-shot performance.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>Companies set operating boundaries for coding agents</h2><div class="sec-rule"></div><p class="sec-lead">Goldman Sachs tightens employee access, while Monaco uses separate environments to host agents running in parallel.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Goldman Sachs restricts bankers&#x27; and traders&#x27; access to Claude Code</span><span class="tagchip">Governance</span></div><p>Goldman Sachs updated its internal guidance in October to limit <span class="term">Claude Code</span> and GitHub to engineers, leaving most bankers and traders without access. They had previously used these tools to monitor client trading flows and build market models, practices the chief information officer had praised in July. The change followed a productivity and risk review. Strategists whose work spans trading, quantitative research, and software engineering retain access, and the bank-wide internal AI assistant is unaffected. The restrictions target third-party agents that can write and run code autonomously.</p><a class="more" href="https://www.thestateofai.com/news/goldman-sachs-claude-code-traders-bankers" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Monaco builds and launches an agent workspace in two weeks</span><span class="tagchip">Deployment</span></div><p>Monaco built its own agent workspace, <span class="term">Monacoder</span>, on the open-source Coder platform, with one cloud platform engineer completing it in about two weeks. Its previous setup, combining tmux and Git worktree, had not gained company-wide adoption. The new setup gives each agent a separate application environment and sanitized test data. Since launch, about half of individual contributors have used it weekly, with many running <span class="term">three to six workspaces</span> simultaneously. The workspaces do not yet cover all of Monaco&#x27;s functionality.</p><a class="more" href="https://www.monaco.com/blog/agent-developer-workspaces" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Goldman Sachs and Monaco are addressing the same question: once coding agents can execute tasks, how should companies limit their scope of operation? Goldman Sachs restricts access by role, while Monaco places agents in separate application environments with sanitized test data, allowing many users to run three to six workspaces in parallel. For companies, adoption rates should not be equated with the breadth of access permissions. Environment isolation can support more parallel use, but it cannot replace reviews of user identity and business permissions.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>AI accelerates chip simulation, with speedups coming from combined changes</h2><div class="sec-rule"></div><p class="sec-lead">Samsung combines AI-based material property prediction, coarse meshes, and GPU acceleration in its analysis workflow.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Samsung cuts AI-assisted simulation time from 18 hours to 41 seconds</span><span class="tagchip">Deployment</span></div><p>Samsung is using NVIDIA PhysicsNeMo to develop a chip-level thermal and mechanical analysis workflow. In one AI-based homogenization case, simulation time fell from about 18 hours to <span class="term">41 seconds</span>, a speedup of roughly <span class="term">1,600 times</span>. The result combines AI predictions of equivalent material properties, a coarse mesh, and GPU acceleration. The baseline was a fine-mesh solver running on a 32-core CPU, while the comparison approach used a GPU-accelerated coarse-mesh solver.</p><a class="more" href="https://blogs.nvidia.com/blog/korea-physical-ai-ecosystem/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Samsung&#x27;s roughly 1,600-fold speedup compares a fine-mesh solver running on a 32-core CPU with a GPU-accelerated coarse-mesh approach. The changes go beyond adding AI. For engineering teams, the reduction from 18 hours to 41 seconds can be treated as the result of an end-to-end workflow overhaul, but not as the speedup contributed by the AI prediction module alone.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Company news: OpenAI funding and NVIDIA&#x27;s independent investigation</h2><div class="sec-rule"></div><p class="sec-lead">OpenAI&#x27;s new funding is arriving in tranches, while NVIDIA&#x27;s board has launched a review overseen by independent directors.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI receives $11 billion as funding arrives in tranches</span><span class="tagchip">Funding</span></div><p>As of November 6, 2026, OpenAI had received $11 billion in new funding in a round with a <span class="term">$1.25 trillion</span> pre-money valuation, with SoftBank and MGX participating. The amount received represents about 37% of the original $30 billion fundraising target, with funds arriving in tranches. Subsequent portions have not yet closed; if completed, they could bring the round&#x27;s total to $20 billion.</p><a class="more" href="https://247wallst.com/investing/2026/11/07/openai-just-raised-11-billion-at-a-1-25-trillion-valuation-below-the-1-4-trillion-it-first-sought/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA&#x27;s board launches an independent investigation into reports concerning Jensen Huang</span><span class="tagchip">Governance</span></div><p>NVIDIA&#x27;s board has announced an <span class="term">independent investigation</span> in response to recent reports that founder and CEO Jensen Huang was targeted by a foreign intelligence operation. A committee of independent directors is overseeing the investigation, assisted by independent outside legal counsel, to review all available information. The board said it currently has no reason to believe national security or NVIDIA&#x27;s confidential information has been compromised, and reaffirmed its confidence in Huang and his leadership team. Huang supports the review and has pledged to cooperate.</p><a class="more" href="https://nvidianews.nvidia.com/news/statement-from-nvidia-board-of-directors" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Lean verification</div><div class="d">Having a formal verification tool check a proof. PSI reports that both the initial proof and the final version after two refinements passed verification.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Few-shot skill transfer</div><div class="d">Transferring skills from existing demonstrations, then using a small number of target-robot demonstrations to improve task performance. GR00T 2 showed the effect of five demonstrations per task.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Agent operating boundaries</div><div class="d">Defining not only who can use a coding agent, but also which environment it runs in and what data it can access.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How GR00T 2 performs across different target robots and tasks, and whether the gains from five demonstrations per task remain consistent.</li><li>How weekly usage and the number of parallel workspaces change as Monacoder covers more of Monaco&#x27;s functionality.</li><li>Progress on closing OpenAI&#x27;s subsequent funding tranches, and whether the round&#x27;s total rises to $20 billion.</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 9, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

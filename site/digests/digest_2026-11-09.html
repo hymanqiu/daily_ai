@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="PSI称，使用非公开Anthropic模型的研究系统在第3天找到2008年提出的Aaronson–Ambainis猜想的完整证明，初始证明及两次改进的最终版本均通过Lean验证。英伟达GR00T 2在50项目标机器人未见任务中，加入每项5次示范并微调30分钟后，成功率从40%升至95%。高盛10月调整权限，多数银行业务人员和交易员失去Claude Code及GitHub使用权限，限制重点是能自主编">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-09.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-09.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-09.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="PSI称AI证明Aaronson–Ambainis猜想，最终版本通过Lean验证">
+<meta property="og:description" content="PSI称，使用非公开Anthropic模型的研究系统在第3天找到2008年提出的Aaronson–Ambainis猜想的完整证明，初始证明及两次改进的最终版本均通过Lean验证。英伟达GR00T 2在50项目标机器人未见任务中，加入每项5次示范并微调30分钟后，成功率从40%升至95%。高盛10月调整权限，多数银行业务人员和交易员失去Claude Code及">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-09.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-09/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月9日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-09.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">PSI称AI证明Aaronson–Ambainis猜想，最终版本通过Lean验证<span class="sub">GR00T 2以少量示范提高机器人任务成功率，企业则开始重新划定代码智能体的使用边界。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月9日</b> 周一</span>
+      <span>来源 · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>PSI称，使用非公开Anthropic模型的研究系统在第3天找到2008年提出的Aaronson–Ambainis猜想的完整证明，初始证明及两次改进的最终版本均通过Lean验证。英伟达GR00T 2在50项目标机器人未见任务中，加入每项5次示范并微调30分钟后，成功率<span class="hl">从40%升至95%</span>。高盛10月调整权限，<span class="hl-d">多数银行业务人员和交易员失去Claude Code及GitHub使用权限</span>，限制重点是能自主编写和运行代码的第三方智能体。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>AI数学证明进入形式化验证</h2><div class="sec-rule"></div><p class="sec-lead">PSI报告的结果，为随机输入下的是非问题划定量子查询加速边界。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">PSI称AI证明量子计算长期猜想</span><span class="tagchip">研究</span></div><p>PSI称，其研究系统使用非公开Anthropic模型，在运行<span class="term">第三天</span>找到2008年提出的Aaronson–Ambainis猜想的完整证明。初始证明及随后两次改进的最终版本均通过<span class="term">Lean</span>验证。该结果限定了量子加速的边界：对随机输入的是非问题，量子计算机在读取输入的次数上至多获得多项式级、而非指数级优势。</p><a class="more" href="https://psi.inc/research/aaronson-ambainis/" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>机器人技能迁移、数据采集与仿真工具</h2><div class="sec-rule"></div><p class="sec-lead">GR00T 2降低目标机器人示范需求，Tactus与Isaac Lab分别补充操作数据和物理仿真工具。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">英伟达推出机器人模型GR00T 2</span><span class="tagchip">发布</span></div><p>英伟达推出 <span class="term">GR00T 2</span> 世界动作模型，同时预测未来视频和机器人动作，支持夹爪、灵巧手及人形机器人。它能把人类或其他机器人演示的技能迁移到目标机器人上。在目标机器人未见过的50项任务中，零样本成功率为40%。每项加入5次示范、不到3分钟的机器人数据，再用单张RTX 5090微调30分钟，成功率升至<span class="term">95%</span>。</p><a class="more" href="https://research.nvidia.com/labs/gear/gr00t-2/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Isaac Lab 3.0接入Newton物理引擎</span><span class="tagchip">发布</span></div><p><span class="term">Isaac Lab 3.0</span> 正式发布，统一任务 API 支持切换 PhysX 与 Newton，无需重写受支持任务的逻辑。Newton 支持刚体、可变形物体和粒子，多数工作流不再需要安装或启动 Isaac Sim。物理、渲染和可视化后端可独立选择，但可用组合仍取决于具体任务。</p><a class="more" href="https://github.com/isaac-sim/IsaacLab/releases/tag/v3.0.0" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Tactus手套同步采集触觉与手部姿态</span><span class="tagchip">研究</span></div><p>研究人员提出 <span class="term">Tactus</span> 传感手套，指尖层叠厚度为 <span class="term">1.5毫米</span>，结合电容式触觉传感与IMU融合追踪，采集自然操作中的接触力和手部姿态。它针对手与物体相互遮挡的难点，在尽量不干扰抓握的同时记录机器人操作训练数据。测试中，其最小可检测力为0.59牛顿，操作时指尖关键点相对误差为11毫米。</p><a class="more" href="https://arxiv.org/abs/2610.39076" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：GR00T 2从40%到95%的成功率变化，说明在这组任务中，技能迁移仍需要目标机器人的少量示范来补齐；Tactus针对遮挡采集接触力与手部姿态，解决的是操作示范中难以记录的信息。Isaac Lab 3.0则通过统一任务API降低受支持任务切换物理引擎的改写成本。对机器人开发者而言，模型迁移能力、示范数据质量和仿真工具可替换性需要一起评估，不能只看零样本成绩。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>企业给代码智能体划运行边界</h2><div class="sec-rule"></div><p class="sec-lead">高盛收紧人员权限，Monaco用独立环境承载并行智能体。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">高盛限制银行业务人员和交易员使用Claude Code</span><span class="tagchip">治理</span></div><p>高盛10月更新内部指引，将 <span class="term">Claude Code</span> 和 GitHub 限于工程师使用，多数银行业务人员和交易员失去权限。此前他们用这些工具监控客户交易流、建立市场模型，首席信息官7月还曾赞扬这类实践；此次调整经过了生产力与风险审查。跨交易、量化研究和软件工程工作的策略人员仍可使用，全行内部AI助手也不受影响，限制针对能自主编写和运行代码的第三方智能体。</p><a class="more" href="https://www.thestateofai.com/news/goldman-sachs-claude-code-traders-bankers" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Monaco自建智能体工作区，两周上线</span><span class="tagchip">落地</span></div><p>Monaco 基于开源 Coder 自建 <span class="term">Monacoder</span> 智能体工作区，由一名云平台工程师用约两周完成。此前的 tmux 加 Git worktree 方案未获全公司采用；新方案让智能体各有独立应用环境和脱敏测试数据。上线后，约半数个人贡献者每周使用，不少人同时运行 <span class="term">3—6 个工作区</span>。目前工作区尚未覆盖 Monaco 的全部功能。</p><a class="more" href="https://www.monaco.com/blog/agent-developer-workspaces" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：高盛与Monaco处理的是同一个问题：代码智能体可以执行任务后，企业如何限定它的操作范围。高盛按岗位收紧入口，Monaco则把智能体放入独立应用环境并提供脱敏测试数据，让不少使用者能并行运行3—6个工作区。对企业而言，采用率与权限开放程度不能画等号；环境隔离可以支持更多并行使用，但不能替代对使用者身份和业务权限的审查。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>AI加速芯片仿真，提速来自组合改造</h2><div class="sec-rule"></div><p class="sec-lead">三星将AI材料属性预测、粗网格和GPU加速组合进分析流程。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">三星AI仿真从18小时缩至41秒</span><span class="tagchip">落地</span></div><p>三星正用英伟达 PhysicsNeMo 开发芯片级热与力学分析流程。在一项 AI 均匀化案例中，仿真耗时从约18小时降至<span class="term">41秒</span>，提速约<span class="term">1600倍</span>。这一结果结合了 AI 预测等效材料属性、粗网格和 GPU 加速；基线是32核 CPU 上的细网格求解，对照方案则是 GPU 加速的粗网格求解。</p><a class="more" href="https://blogs.nvidia.com/blog/korea-physical-ai-ecosystem/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：三星约1600倍的提速，对比的是32核CPU细网格求解与GPU加速粗网格方案，变化不只在于加入AI。对工程团队而言，18小时降至41秒可以作为整套流程改造的结果，但不能直接当成AI预测模块单独贡献的加速比。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>公司动态：OpenAI融资与英伟达独立调查</h2><div class="sec-rule"></div><p class="sec-lead">OpenAI新融资分批到账，英伟达董事会启动由独立董事监督的审查。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI融资110亿美元到账，分批筹资</span><span class="tagchip">融资</span></div><p>截至2026年11月6日，OpenAI新融资已有110亿美元到账，本轮投前估值为<span class="term">1.25万亿美元</span>，软银和MGX参与。已到账金额约为最初300亿美元融资目标的37%，资金分批到位。后续部分尚未交割，若完成，本轮总额可能增至200亿美元。</p><a class="more" href="https://247wallst.com/investing/2026/11/07/openai-just-raised-11-billion-at-a-1-25-trillion-valuation-below-the-1-4-trillion-it-first-sought/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">英伟达董事会就黄仁勋相关报道启动独立调查</span><span class="tagchip">治理</span></div><p>英伟达董事会宣布启动<span class="term">独立调查</span>，回应近期有关创始人兼 CEO 黄仁勋成为外国情报行动目标的报道。调查由独立董事委员会监督，并由外部独立法律顾问协助，审查所有可用信息。董事会表示，目前没有理由相信国家安全或英伟达机密受到损害，并重申对黄仁勋及其领导团队的信心；黄仁勋支持审查并承诺配合。</p><a class="more" href="https://nvidianews.nvidia.com/news/statement-from-nvidia-board-of-directors" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Lean验证</div><div class="d">让证明交由形式化工具检查；PSI报告的初始证明及两次改进的最终版本均通过了验证。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">少样本技能迁移</div><div class="d">先迁移已有演示中的技能，再用少量目标机器人示范补齐任务表现，GR00T 2展示了每项5次示范的效果。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">智能体运行边界</div><div class="d">不仅决定谁能使用代码智能体，也决定它在哪个环境运行、能接触什么数据。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>GR00T 2在不同目标机器人和任务上的表现，以及每项5次示范带来的提升是否稳定。</li><li>Monacoder覆盖更多Monaco功能后，每周使用比例与并行工作区数量如何变化。</li><li>OpenAI后续融资交割进度，以及本轮总额是否增至200亿美元。</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月9日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

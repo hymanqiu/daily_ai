@@ -1,0 +1,553 @@
+{
+  "date": "2026-11-09",
+  "edition": "",
+  "headline": "PSI称AI证明Aaronson–Ambainis猜想，最终版本通过Lean验证",
+  "subhead": "GR00T 2以少量示范提高机器人任务成功率，企业则开始重新划定代码智能体的使用边界。",
+  "tldr": "PSI称，使用非公开Anthropic模型的研究系统在第3天找到2008年提出的Aaronson–Ambainis猜想的完整证明，初始证明及两次改进的最终版本均通过Lean验证。英伟达GR00T 2在50项目标机器人未见任务中，加入每项5次示范并微调30分钟后，成功率<span class='hl'>从40%升至95%</span>。高盛10月调整权限，<span class='hl-d'>多数银行业务人员和交易员失去Claude Code及GitHub使用权限</span>，限制重点是能自主编写和运行代码的第三方智能体。",
+  "sources_note": "Blog",
+  "themes": [
+    {
+      "emoji": "🔬",
+      "title": "AI数学证明进入形式化验证",
+      "lead": "PSI报告的结果，为随机输入下的是非问题划定量子查询加速边界。",
+      "items": [
+        {
+          "title": "PSI称AI证明量子计算长期猜想",
+          "summary": "PSI称，其研究系统使用非公开Anthropic模型，在运行<span class='term'>第三天</span>找到2008年提出的Aaronson–Ambainis猜想的完整证明。初始证明及随后两次改进的最终版本均通过<span class='term'>Lean</span>验证。该结果限定了量子加速的边界：对随机输入的是非问题，量子计算机在读取输入的次数上至多获得多项式级、而非指数级优势。",
+          "source": "Blog",
+          "url": "https://psi.inc/research/aaronson-ambainis/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://jack-clark.net/2026/11/09/import-ai-480-self-sustaining-space-economies-ai-for-science-progress-and-meta-builds-perfect-hands-for-a-superintelligence/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "PSI says AI proved a longstanding quantum computing conjecture",
+          "summary_en": "PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its <span class='term'>third day</span> of operation. Both the initial proof and the final version after two subsequent refinements passed verification in <span class='term'>Lean</span>. The result limits quantum speedups: for yes-or-no problems with random inputs, quantum computers can achieve at most a polynomial, rather than exponential, advantage in the number of times they must query the input.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "AI mathematical proofs move into formal verification",
+      "lead_en": "PSI's reported result sets limits on quantum query speedups for yes-or-no problems with random inputs."
+    },
+    {
+      "emoji": "🤖",
+      "title": "机器人技能迁移、数据采集与仿真工具",
+      "lead": "GR00T 2降低目标机器人示范需求，Tactus与Isaac Lab分别补充操作数据和物理仿真工具。",
+      "items": [
+        {
+          "title": "英伟达推出机器人模型GR00T 2",
+          "summary": "英伟达推出 <span class='term'>GR00T 2</span> 世界动作模型，同时预测未来视频和机器人动作，支持夹爪、灵巧手及人形机器人。它能把人类或其他机器人演示的技能迁移到目标机器人上。在目标机器人未见过的50项任务中，零样本成功率为40%。每项加入5次示范、不到3分钟的机器人数据，再用单张RTX 5090微调30分钟，成功率升至<span class='term'>95%</span>。",
+          "source": "Blog",
+          "url": "https://research.nvidia.com/labs/gear/gr00t-2/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://research.nvidia.com/labs/gear/gr00t-2",
+              "source": "Blog"
+            },
+            {
+              "url": "https://blogs.nvidia.com/blog/robotics-simulation-advancements-corl/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA launches the GR00T 2 robotics model",
+          "summary_en": "NVIDIA has launched <span class='term'>GR00T 2</span>, a world-action model that jointly predicts future video and robot actions, supporting grippers, dexterous hands, and humanoid robots. It can transfer skills demonstrated by humans or other robots to a target robot. Across 50 tasks unseen by the target robot, its zero-shot success rate was 40%. Adding five demonstrations per task, amounting to less than three minutes of robot data, and fine-tuning on a single RTX 5090 for 30 minutes raised the success rate to <span class='term'>95%</span>.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Isaac Lab 3.0接入Newton物理引擎",
+          "summary": "<span class='term'>Isaac Lab 3.0</span> 正式发布，统一任务 API 支持切换 PhysX 与 Newton，无需重写受支持任务的逻辑。Newton 支持刚体、可变形物体和粒子，多数工作流不再需要安装或启动 Isaac Sim。物理、渲染和可视化后端可独立选择，但可用组合仍取决于具体任务。",
+          "source": "Blog",
+          "url": "https://github.com/isaac-sim/IsaacLab/releases/tag/v3.0.0",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://blogs.nvidia.com/blog/robotics-simulation-advancements-corl/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://developer.nvidia.com/newton-physics",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Isaac Lab 3.0 integrates the Newton physics engine",
+          "summary_en": "<span class='term'>Isaac Lab 3.0</span> has officially launched. Its unified task API supports switching between PhysX and Newton without rewriting the logic of supported tasks. Newton supports rigid bodies, deformable objects, and particles, and most workflows no longer require installing or launching Isaac Sim. Physics, rendering, and visualization backends can be selected independently, though the available combinations still depend on the specific task.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Tactus手套同步采集触觉与手部姿态",
+          "summary": "研究人员提出 <span class='term'>Tactus</span> 传感手套，指尖层叠厚度为 <span class='term'>1.5毫米</span>，结合电容式触觉传感与IMU融合追踪，采集自然操作中的接触力和手部姿态。它针对手与物体相互遮挡的难点，在尽量不干扰抓握的同时记录机器人操作训练数据。测试中，其最小可检测力为0.59牛顿，操作时指尖关键点相对误差为11毫米。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2610.39076",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://jack-clark.net/2026/11/09/import-ai-480-self-sustaining-space-economies-ai-for-science-progress-and-meta-builds-perfect-hands-for-a-superintelligence/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Tactus glove captures touch and hand pose simultaneously",
+          "summary_en": "Researchers have introduced <span class='term'>Tactus</span>, a sensing glove with a fingertip layer stack <span class='term'>1.5 millimeters</span> thick. It combines capacitive tactile sensing with IMU-based sensor-fusion tracking to capture contact forces and hand poses during natural manipulation. Designed to address occlusion between hands and objects, it records training data for robotic manipulation while minimizing interference with grasping. In tests, its minimum detectable force was 0.59 newtons, and its fingertip keypoint error during manipulation was 11 millimeters.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：GR00T 2从40%到95%的成功率变化，说明在这组任务中，技能迁移仍需要目标机器人的少量示范来补齐；Tactus针对遮挡采集接触力与手部姿态，解决的是操作示范中难以记录的信息。Isaac Lab 3.0则通过统一任务API降低受支持任务切换物理引擎的改写成本。对机器人开发者而言，模型迁移能力、示范数据质量和仿真工具可替换性需要一起评估，不能只看零样本成绩。",
+      "title_en": "Robot skill transfer, data collection, and simulation tools",
+      "lead_en": "GR00T 2 reduces the need for demonstrations on the target robot, while Tactus and Isaac Lab add manipulation data and physics simulation tools, respectively.",
+      "analysis_en": "🔍 Analysis: GR00T 2's increase in success rate from 40% to 95% shows that, for this set of tasks, skill transfer still needs a small number of demonstrations from the target robot to close the gap. Tactus captures contact forces and hand poses despite occlusion, addressing information that is difficult to record in manipulation demonstrations. Isaac Lab 3.0, meanwhile, uses a unified task API to reduce the amount of rewriting needed to switch physics engines for supported tasks. For robotics developers, model transfer capabilities, demonstration data quality, and the ability to swap simulation tools need to be assessed together—not just zero-shot performance."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "企业给代码智能体划运行边界",
+      "lead": "高盛收紧人员权限，Monaco用独立环境承载并行智能体。",
+      "items": [
+        {
+          "title": "高盛限制银行业务人员和交易员使用Claude Code",
+          "summary": "高盛10月更新内部指引，将 <span class='term'>Claude Code</span> 和 GitHub 限于工程师使用，多数银行业务人员和交易员失去权限。此前他们用这些工具监控客户交易流、建立市场模型，首席信息官7月还曾赞扬这类实践；此次调整经过了生产力与风险审查。跨交易、量化研究和软件工程工作的策略人员仍可使用，全行内部AI助手也不受影响，限制针对能自主编写和运行代码的第三方智能体。",
+          "source": "Blog",
+          "url": "https://www.thestateofai.com/news/goldman-sachs-claude-code-traders-bankers",
+          "tag": "治理",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50415628",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Goldman Sachs restricts bankers' and traders' access to Claude Code",
+          "summary_en": "Goldman Sachs updated its internal guidance in October to limit <span class='term'>Claude Code</span> and GitHub to engineers, leaving most bankers and traders without access. They had previously used these tools to monitor client trading flows and build market models, practices the chief information officer had praised in July. The change followed a productivity and risk review. Strategists whose work spans trading, quantitative research, and software engineering retain access, and the bank-wide internal AI assistant is unaffected. The restrictions target third-party agents that can write and run code autonomously.",
+          "tag_en": "Governance"
+        },
+        {
+          "title": "Monaco自建智能体工作区，两周上线",
+          "summary": "Monaco 基于开源 Coder 自建 <span class='term'>Monacoder</span> 智能体工作区，由一名云平台工程师用约两周完成。此前的 tmux 加 Git worktree 方案未获全公司采用；新方案让智能体各有独立应用环境和脱敏测试数据。上线后，约半数个人贡献者每周使用，不少人同时运行 <span class='term'>3—6 个工作区</span>。目前工作区尚未覆盖 Monaco 的全部功能。",
+          "source": "Blog",
+          "url": "https://www.monaco.com/blog/agent-developer-workspaces",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://www.youtube.com/watch?v=dpY7YzZo4kE",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://latent.space/p/cs146s/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://latent.space/p/one_million_ai_engineer_special_how_stanford_teaches_ai-native_engineering_mihail_eric_monaco/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Monaco builds and launches an agent workspace in two weeks",
+          "summary_en": "Monaco built its own agent workspace, <span class='term'>Monacoder</span>, on the open-source Coder platform, with one cloud platform engineer completing it in about two weeks. Its previous setup, combining tmux and Git worktree, had not gained company-wide adoption. The new setup gives each agent a separate application environment and sanitized test data. Since launch, about half of individual contributors have used it weekly, with many running <span class='term'>three to six workspaces</span> simultaneously. The workspaces do not yet cover all of Monaco's functionality.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：高盛与Monaco处理的是同一个问题：代码智能体可以执行任务后，企业如何限定它的操作范围。高盛按岗位收紧入口，Monaco则把智能体放入独立应用环境并提供脱敏测试数据，让不少使用者能并行运行3—6个工作区。对企业而言，采用率与权限开放程度不能画等号；环境隔离可以支持更多并行使用，但不能替代对使用者身份和业务权限的审查。",
+      "title_en": "Companies set operating boundaries for coding agents",
+      "lead_en": "Goldman Sachs tightens employee access, while Monaco uses separate environments to host agents running in parallel.",
+      "analysis_en": "🔍 Analysis: Goldman Sachs and Monaco are addressing the same question: once coding agents can execute tasks, how should companies limit their scope of operation? Goldman Sachs restricts access by role, while Monaco places agents in separate application environments with sanitized test data, allowing many users to run three to six workspaces in parallel. For companies, adoption rates should not be equated with the breadth of access permissions. Environment isolation can support more parallel use, but it cannot replace reviews of user identity and business permissions."
+    },
+    {
+      "emoji": "⚙️",
+      "title": "AI加速芯片仿真，提速来自组合改造",
+      "lead": "三星将AI材料属性预测、粗网格和GPU加速组合进分析流程。",
+      "items": [
+        {
+          "title": "三星AI仿真从18小时缩至41秒",
+          "summary": "三星正用英伟达 PhysicsNeMo 开发芯片级热与力学分析流程。在一项 AI 均匀化案例中，仿真耗时从约18小时降至<span class='term'>41秒</span>，提速约<span class='term'>1600倍</span>。这一结果结合了 AI 预测等效材料属性、粗网格和 GPU 加速；基线是32核 CPU 上的细网格求解，对照方案则是 GPU 加速的粗网格求解。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/korea-physical-ai-ecosystem/",
+          "tag": "落地",
+          "title_en": "Samsung cuts AI-assisted simulation time from 18 hours to 41 seconds",
+          "summary_en": "Samsung is using NVIDIA PhysicsNeMo to develop a chip-level thermal and mechanical analysis workflow. In one AI-based homogenization case, simulation time fell from about 18 hours to <span class='term'>41 seconds</span>, a speedup of roughly <span class='term'>1,600 times</span>. The result combines AI predictions of equivalent material properties, a coarse mesh, and GPU acceleration. The baseline was a fine-mesh solver running on a 32-core CPU, while the comparison approach used a GPU-accelerated coarse-mesh solver.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：三星约1600倍的提速，对比的是32核CPU细网格求解与GPU加速粗网格方案，变化不只在于加入AI。对工程团队而言，18小时降至41秒可以作为整套流程改造的结果，但不能直接当成AI预测模块单独贡献的加速比。",
+      "title_en": "AI accelerates chip simulation, with speedups coming from combined changes",
+      "lead_en": "Samsung combines AI-based material property prediction, coarse meshes, and GPU acceleration in its analysis workflow.",
+      "analysis_en": "🔍 Analysis: Samsung's roughly 1,600-fold speedup compares a fine-mesh solver running on a 32-core CPU with a GPU-accelerated coarse-mesh approach. The changes go beyond adding AI. For engineering teams, the reduction from 18 hours to 41 seconds can be treated as the result of an end-to-end workflow overhaul, but not as the speedup contributed by the AI prediction module alone."
+    },
+    {
+      "emoji": "💰",
+      "title": "公司动态：OpenAI融资与英伟达独立调查",
+      "lead": "OpenAI新融资分批到账，英伟达董事会启动由独立董事监督的审查。",
+      "items": [
+        {
+          "title": "OpenAI融资110亿美元到账，分批筹资",
+          "summary": "截至2026年11月6日，OpenAI新融资已有110亿美元到账，本轮投前估值为<span class='term'>1.25万亿美元</span>，软银和MGX参与。已到账金额约为最初300亿美元融资目标的37%，资金分批到位。后续部分尚未交割，若完成，本轮总额可能增至200亿美元。",
+          "source": "Blog",
+          "url": "https://247wallst.com/investing/2026/11/07/openai-just-raised-11-billion-at-a-1-25-trillion-valuation-below-the-1-4-trillion-it-first-sought/",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50413822",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI receives $11 billion as funding arrives in tranches",
+          "summary_en": "As of November 6, 2026, OpenAI had received $11 billion in new funding in a round with a <span class='term'>$1.25 trillion</span> pre-money valuation, with SoftBank and MGX participating. The amount received represents about 37% of the original $30 billion fundraising target, with funds arriving in tranches. Subsequent portions have not yet closed; if completed, they could bring the round's total to $20 billion.",
+          "tag_en": "Funding"
+        },
+        {
+          "title": "英伟达董事会就黄仁勋相关报道启动独立调查",
+          "summary": "英伟达董事会宣布启动<span class='term'>独立调查</span>，回应近期有关创始人兼 CEO 黄仁勋成为外国情报行动目标的报道。调查由独立董事委员会监督，并由外部独立法律顾问协助，审查所有可用信息。董事会表示，目前没有理由相信国家安全或英伟达机密受到损害，并重申对黄仁勋及其领导团队的信心；黄仁勋支持审查并承诺配合。",
+          "source": "Blog",
+          "url": "https://nvidianews.nvidia.com/news/statement-from-nvidia-board-of-directors",
+          "tag": "治理",
+          "extra_urls": [
+            {
+              "url": "https://nvidianews.nvidia.com/news/a-message-to-our-company",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.axios.com/2026/11/08/nvidia-ceo-jensen-huang-affair-email-to-company",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.cnn.com/2026/11/08/business/nvidia-investigation-ceo-jensen-huang",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA's board launches an independent investigation into reports concerning Jensen Huang",
+          "summary_en": "NVIDIA's board has announced an <span class='term'>independent investigation</span> in response to recent reports that founder and CEO Jensen Huang was targeted by a foreign intelligence operation. A committee of independent directors is overseeing the investigation, assisted by independent outside legal counsel, to review all available information. The board said it currently has no reason to believe national security or NVIDIA's confidential information has been compromised, and reaffirmed its confidence in Huang and his leadership team. Huang supports the review and has pledged to cooperate.",
+          "tag_en": "Governance"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Company news: OpenAI funding and NVIDIA's independent investigation",
+      "lead_en": "OpenAI's new funding is arriving in tranches, while NVIDIA's board has launched a review overseen by independent directors."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "Lean验证",
+      "desc": "让证明交由形式化工具检查；PSI报告的初始证明及两次改进的最终版本均通过了验证。",
+      "term_en": "Lean verification",
+      "desc_en": "Having a formal verification tool check a proof. PSI reports that both the initial proof and the final version after two refinements passed verification."
+    },
+    {
+      "term": "少样本技能迁移",
+      "desc": "先迁移已有演示中的技能，再用少量目标机器人示范补齐任务表现，GR00T 2展示了每项5次示范的效果。",
+      "term_en": "Few-shot skill transfer",
+      "desc_en": "Transferring skills from existing demonstrations, then using a small number of target-robot demonstrations to improve task performance. GR00T 2 showed the effect of five demonstrations per task."
+    },
+    {
+      "term": "智能体运行边界",
+      "desc": "不仅决定谁能使用代码智能体，也决定它在哪个环境运行、能接触什么数据。",
+      "term_en": "Agent operating boundaries",
+      "desc_en": "Defining not only who can use a coding agent, but also which environment it runs in and what data it can access."
+    }
+  ],
+  "watchlist": [
+    "GR00T 2在不同目标机器人和任务上的表现，以及每项5次示范带来的提升是否稳定。",
+    "Monacoder覆盖更多Monaco功能后，每周使用比例与并行工作区数量如何变化。",
+    "OpenAI后续融资交割进度，以及本轮总额是否增至200亿美元。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "PSI称AI证明量子计算长期猜想",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "英伟达推出机器人模型GR00T 2",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "高盛限制银行业务人员和交易员使用Claude Code",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "OpenAI融资110亿美元到账，分批筹资",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "英伟达董事会就黄仁勋相关报道启动独立调查",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "三星AI仿真从18小时缩至41秒",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Isaac Lab 3.0接入Newton物理引擎",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Monaco自建智能体工作区，两周上线",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Tactus手套同步采集触觉与手部姿态",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 21,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "PSI says AI proved the Aaronson–Ambainis conjecture, with the final version verified in Lean",
+  "subhead_en": "GR00T 2 improves robot task success rates with just a few demonstrations, while companies redraw the boundaries for coding agents.",
+  "tldr_en": "PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its third day of operation. Both the initial proof and the final version after two refinements passed Lean verification. Across 50 tasks unseen by the target robot, NVIDIA's GR00T 2 increased its success rate <span class='hl'>from 40% to 95%</span> after adding five demonstrations per task and fine-tuning for 30 minutes. Goldman Sachs changed access permissions in October, leaving <span class='hl-d'>most bankers and traders without access to Claude Code and GitHub</span>. The restrictions focus on third-party agents that can write and run code autonomously.",
+  "sources_note_en": "Blog",
+  "watchlist_en": [
+    "How GR00T 2 performs across different target robots and tasks, and whether the gains from five demonstrations per task remain consistent.",
+    "How weekly usage and the number of parallel workspaces change as Monacoder covers more of Monaco's functionality.",
+    "Progress on closing OpenAI's subsequent funding tranches, and whether the round's total rises to $20 billion."
+  ],
+  "my_take": {
+    "zh": "我认为，三星这条消息里最容易被高估的，是AI单独带来的提速。18小时到41秒是AI、粗网格和GPU共同改造流程的结果，不能把约1600倍都记在AI账上。",
+    "en": "I think the easiest part of Samsung’s result to overstate is AI’s contribution alone. Cutting simulation time from 18 hours to 41 seconds involved AI, a coarser mesh and GPU acceleration—not a roughly 1,600-fold speedup attributable to AI alone.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 496,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1026,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 3,
+        "chars": 945,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 1,
+        "chars": 457,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 2,
+        "chars": 913,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Ryo Lu",
+        "entries": 1,
+        "chars": 237,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 705,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 2,
+        "chars": 425,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 425,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 458,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8197,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 16429,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 324,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Import AI",
+        "entries": 1,
+        "chars": 12296,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 5629,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 10668,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6350,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 4,
+        "chars": 20634,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 9093,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source3 部分频道无更新/失败(忽略): Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 10,
+        "entries": 25,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 9,
+        "entries": 36,
+        "selected": 9
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-09/wechat_2026-11-09.html",
+    "cover_wide": "wechat/2026-11-09/cover_wide.png",
+    "cover_square": "wechat/2026-11-09/cover_square.png"
+  }
+}
