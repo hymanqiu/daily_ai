@@ -39,6 +39,7 @@ from safe_url import safe_url  # noqa: E402
 
 SHORTS_MAX = int(os.environ.get("SHORTS_MAX") or 2)
 SHORTS_MAX_SEC = 180
+SUBSCRIBE_CTA = "🔔 订阅频道：每天一条 AI 圈大事，30 秒讲清楚，不水。"
 _SENT_RE = re.compile(r"[^。！？!?]+[。！？!?]?")
 
 
@@ -62,6 +63,8 @@ def shorts_metadata(sl, digest, sid, hook_title=""):
     sents = [x.strip() for x in _SENT_RE.findall(YT.plain(it.get("summary"))) if x.strip()][:2]
     if sents:
         parts.append("".join(sents))
+    # 订阅引导放在摘要后第一位（2026-11-09 后台数据：28 天 7806 次观看只换来 7 个订阅，观众 99.7% 是新观众、没人回头）
+    parts.append(SUBSCRIBE_CTA)
     u = safe_url(story.get("url"))
     if u:
         parts.append(f"原文：{u}")
