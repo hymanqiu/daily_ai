@@ -64,10 +64,14 @@ check("第 2 条：第二件不够分 → None（不硬凑）", BS.extra_story(s
 
 print("1a. 跨天去重：近 10 天发过的事排到最后")
 import story_score as SS
-check("打分：大公司 + 周活 / 亿美元 → 加 1 分大数字", "+1 大数字" in SS.score({"title": "ChatGPT周活增至12亿"})[1]
-      and "+1 大数字" in SS.score({"title": "Anthropic年化收入超800亿美元"})[1])
-check("打分：只是提到「用户」不算大数字；小公司也不算", "+1 大数字" not in SS.score({"title": "Claude用户可以改默认设置"})[1]
-      and "+1 大数字" not in SS.score({"title": "某小公司完成5亿美元融资"})[1])
+check("打分：大公司 + 周活 / 亿美元 → 国内精修版（bonus=DOMESTIC_BONUS）加 1 分大数字",
+      "+1 大数字" in SS.score({"title": "ChatGPT周活增至12亿"}, SS.DOMESTIC_BONUS)[1]
+      and "+1 大数字" in SS.score({"title": "Anthropic年化收入超800亿美元"}, SS.DOMESTIC_BONUS)[1])
+check("打分：默认（YouTube / B站）不加大数字分，别的平台排序不变",
+      "+1 大数字" not in SS.score({"title": "ChatGPT周活增至12亿"})[1]
+      and SS.score({"title": "ChatGPT周活增至12亿"})[0] + 1 == SS.score({"title": "ChatGPT周活增至12亿"}, SS.DOMESTIC_BONUS)[0])
+check("打分：只是提到「用户」不算大数字；小公司也不算", "+1 大数字" not in SS.score({"title": "Claude用户可以改默认设置"}, SS.DOMESTIC_BONUS)[1]
+      and "+1 大数字" not in SS.score({"title": "某小公司完成5亿美元融资"}, SS.DOMESTIC_BONUS)[1])
 check("提问：安全类不写死「密码」", "密码" not in BS.BX.engage_line("Anthropic模型安全评估"))
 check("同一个产品 / 型号换说法 → 算重复", SS.similar("Mistral Large 4开放预览", "Mistral Large 4开放万亿参数"))
 check("同公司不同事（只共用 Claude / Code 这类通用词）→ 不算重复",
