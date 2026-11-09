@@ -60,7 +60,7 @@ def put_short(big=None, date=D):
     """模拟 build_short 刚出过的精修版：short.json + 两个版本的视频和封面。"""
     os.makedirs(SHORT, exist_ok=True)
     script = {"titles": {"xhs": "小红书标题 <b>", "douyin": "抖音标题", "channels": "视频号短标题"},
-              "body": "正文两句 & 符号。", "question": "你装过吗？", "tags": ["AI安全"]}
+              "body": "正文两句 & 符号。", "tags": ["AI安全"]}
     files = {}
     for b in ("xhs", "neuronx"):
         v, c = f"{D}_s1_short_{b}.mp4", f"{D}_s1_cover_{b}.png"
@@ -207,7 +207,7 @@ print("6c. 抖音 / 视频号第 2 条（2026-11-04 起；short_extra/，只有 
 EXTRA = os.path.join(SHOTS, "short_extra")
 def put_extra(story="s2", date=D):
     os.makedirs(EXTRA, exist_ok=True)
-    script = {"titles": {"xhs": "x", "douyin": "第二条抖音标题", "channels": "第二条短标题"}, "body": "第二条正文。", "question": "q？", "tags": ["AI"]}
+    script = {"titles": {"xhs": "x", "douyin": "第二条抖音标题", "channels": "第二条短标题"}, "body": "第二条正文。", "tags": ["AI"]}
     v = f"{D}_{story}_short_neuronx.mp4"
     open(os.path.join(EXTRA, v), "wb").write(b"v" * 100)
     json.dump({"date": date, "story": story, "title": "第二件事", "warnings": [], "posts": BS.posts(script),

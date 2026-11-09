@@ -42,7 +42,6 @@ def good(**over):
                      {"text": "它会收集电脑信息，还会写入可以远程登录的密钥。", "visual": "number", "number": "5000人", "label": "受影响用户上限"},
                      {"text": "装过这个版本的人，单纯卸载可能清不掉这些残留。", "visual": "bogus:9"},
                      {"text": "多数电脑因为权限限制没能启用远程登录，但密钥和脚本仍被写入。", "visual": "page:3"}],
-           "question": "你装过这个扩展吗",
            "titles": {"xhs": "最多5000人受影响，卸载也有残留", "douyin": "恶意扩展最多影响5000名用户", "channels": "恶意扩展卸载仍有残留"},
            "cover": {"big": "卸载仍有残留", "sub": "Cursor 市场的冒牌扩展", "number": "5000"},
            "body": "Cursor 扩展市场出现冒牌 Claude Code。装过的用户要检查密钥。", "tags": ["AI安全", "#Claude", "x"]}
@@ -93,7 +92,7 @@ vis = [l["visual"] for l in script["lines"]]
 check("第一句强制钩子卡并告警", vis[0] == "hook" and any("钩子卡" in w for w in warns), (vis, warns))
 check("合格的数字卡保留 number / label", script["lines"][2].get("number") == "5000人" and vis[2] == "number", script["lines"][2])
 check("不在清单里的画面自动换成素材", vis[3] in {"fx:3", "page:3", "media:1"} and vis[3] != vis[2], vis)
-check("提问补问号", script["question"].endswith("？"))
+check("不再有结尾提问", "question" not in script)
 check("话题去 # 去太短", script["tags"] == ["AI安全", "Claude"], script["tags"])
 bad_num = good(); bad_num["lines"][2]["number"] = "7000人"
 script2, w2 = BS.validate(bad_num, SRC, ASSETS)
@@ -156,7 +155,7 @@ check("小红书正文用 AI晨读 结尾", "AI晨读" in p["xhs"]["body"] and "
 check("抖音、视频号用 NeuronX，不出现 AI晨读",
       all("NeuronX" in p[k]["body"] and "AI晨读" not in p[k]["body"] for k in ("douyin", "channels")))
 check("抖音话题不超过 5 个", len(p["douyin"]["tags"]) <= 5)
-check("三个平台正文都带结尾提问", all(script["question"] in p[k]["body"] for k in p))
+check("三个平台正文不带结尾提问", all("？" not in p[k]["body"] for k in p))
 check("竖屏顶部品牌：xhs=AI晨读，neuronx=NeuronX", "AI晨读" in BS.BRANDS["xhs"]["top"] and "NeuronX" in BS.BRANDS["neuronx"]["top"])
 
 print("7. 截图裁切框：围着划亮句、4:3、不出界；没有划亮句取中间一半宽")
@@ -185,12 +184,12 @@ BS.reassign_stale(_lines, _assets)
 check("失效的 page:3 → media:1，其它不动", [l["visual"] for l in _lines] == ["hook", "media:1", "quote"], _lines)
 
 print("8. 时间轴与分段：首句 0.15 秒开口、结尾卡多停、同画面合并")
-spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
+spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0])
 check("首句在 LEAD 秒开口（钩子卡先进场）、句间 0.1 秒", spans[0] == (BS.snap(BS.LEAD), 3.0) and abs(spans[1][0] - (BS.LEAD + 3.1)) < 0.034, spans)
-check("总长 = 最后一句结束 + 结尾停留", abs(total - (spans[-1][0] + 2.0 + BS.TAIL)) < 0.034, total)
+check("总长 = 最后一句结束 + 结尾停留", abs(total - (spans[-1][0] + 3.0 + BS.TAIL)) < 0.034, total)
 sc = {"lines": [{"text": "a", "visual": "hook"}, {"text": "b", "visual": "page:3"}, {"text": "c", "visual": "page:3"},
-                {"text": "d", "visual": "number", "number": "5000", "label": "x"}], "question": "q？"}
-sp, tt = BS.timeline(sc, [2, 2, 2, 2, 1])
+                {"text": "d", "visual": "number", "number": "5000", "label": "x"}]}
+sp, tt = BS.timeline(sc, [2, 2, 2, 2])
 segs = BS.segments(sc, sp, tt)
 check("相邻同素材合并成一段", [s["visual"] for s in segs] == ["hook", "page:3", "number", "end"], [s["visual"] for s in segs])
 check("第一段从 0 开始，最后一段到结尾", segs[0]["start"] == 0.0 and segs[-1]["end"] == tt)
@@ -207,7 +206,7 @@ BS.mix_audio(["a.wav", "b.wav"], [(0.15, 1.0), (1.25, 1.0)], 3.0, "o.wav", runne
 check("混音时统一响度到 -14 LUFS", "loudnorm=I=-14" in " ".join(cmds[0]))
 
 print("9. ASS：品牌、钩子数字、结尾卡关注引导、来源角标、字幕高亮")
-spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0, 2.0])
+spans, total = BS.timeline(script, [3.0, 4.0, 3.0, 3.0, 3.0])
 for brand, name in (("xhs", "AI晨读"), ("neuronx", "NeuronX")):
     a = BS.build_ass(script, spans, total, "Claude Code扩展遭植入后门", brand, "10.30", ASSETS)
     check(f"{brand}：顶部和结尾卡都是 {name}", a.count(name) >= 2, brand)
@@ -215,7 +214,7 @@ a = BS.build_ass(script, spans, total, "Claude Code扩展遭植入后门", "neur
 check("钩子卡大数字", ",Num,," in a and "5000人" in a)
 subs = [l for l in a.splitlines() if ",Sub,," in l]
 check("字幕里的数字高亮成强调色", any("{\\c" + BS.ACCENT + "}5000" in l for l in subs), subs[:2])
-check("结尾卡写提问", script["question"] in a)
+check("结尾卡写关注引导", "关注" in a)
 check("AI晨读 不出现在 NeuronX 版里", "AI晨读" not in a)
 check("右上角一直挂着 AI 合成配音", BS.AI_TAG in a)
 import re as _re

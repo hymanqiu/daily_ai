@@ -8,7 +8,7 @@
 以前是头条、头条是融资新闻就顺延——可大公司的钱恰恰最有人看，该跳的只是小公司的常规融资，打分里已经扣分）。
 和试水版 build_vertical_video.py（从整期横屏里切一段）不同，这条是单独做的：
 
-  1. 短稿：一次模型调用（prompts/build-short.md），30～45 秒、约 120～220 字：第一句钩子 → 3～4 句讲清楚 → 影响 → 结尾提问；
+  1. 短稿：一次模型调用（prompts/build-short.md），30～45 秒、约 120～220 字：第一句钩子 → 3～4 句讲清楚 → 影响（不加结尾提问）；
      每个阿拉伯数字都必须原样出自这件事的原始材料（日报条目 + 分镜旁白 + 原文划亮句），不合格把原因喂回去重写一次。
      同时出：钩子卡大字、三个平台的标题、封面字、发布文案正文、话题。
   2. 配音：逐句单独合成（默认和日播同一个声音 doubao2 · 刘飞 2.0），去首尾静音、略提速（SHORT_SPEED，默认 1.08），句间 0.1 秒。
@@ -23,7 +23,7 @@
        │        来源 · x │
        │  逐句大字幕      │  y ≈1400~    数字、英文名高亮
        └────────────────┘  y >1600     留空（平台按钮 / 文案区）
-     第 1 帧就是钩子卡（小红书默认拿首帧当封面），结尾卡 = 提问 + 关注引导（账号名只出现在画面上，旁白里不提）。
+     第 1 帧就是钩子卡（小红书默认拿首帧当封面），结尾卡 = 关注引导，不提问（账号名只出现在画面上，旁白里不提）。
   4. 封面：3:4（1080×1440）一张，大数字 + 大字 + 小字，两个品牌各一张；只进 Actions 产物（2026-11-01 起手机发布包不发封面，上传时从视频里选）。
 
 输出（--brands 默认两个都出）：
@@ -75,7 +75,7 @@ WHITE = "&H00FFFFFF&"
 SPEED = float(os.environ.get("SHORT_SPEED") or 1.08)
 GAP = 0.10                                           # 句间停顿
 LEAD = 0.5                                           # 开口前留 0.5 秒：钩子卡先进场（0.13 秒就开口太冲，2026-10-31 作者说开头突兀）
-TAIL = 1.4                                           # 提问念完后结尾卡多停一会
+TAIL = 2.0                                           # 最后一句念完后结尾卡（只有关注引导，不再提问）停留的时间
 CRF = os.environ.get("SHORT_CRF") or "20"
 # 平台界面占掉的地方：抖音 / 视频号右侧一列按钮（点赞 / 评论 / 分享）大约 x>930、y 900~1600；底部 y>1600 是文案区。
 # 字幕和大字都放在左边 64 ~ 右边留 150 的范围里，字幕底边不超过 ~1560
@@ -238,11 +238,6 @@ def validate(obj, source, assets, title=""):
     raw = [x for x in obj.get("lines") or [] if isinstance(x, dict) and _s(x.get("text"))]
     if not LINES_MIN <= len(raw) <= LINES_MAX:
         raise ShortError(f"lines 要 {LINES_MIN}～{LINES_MAX} 句，现在 {len(raw)} 句")
-    question = _s(obj.get("question"))
-    if not question:
-        raise ShortError("缺 question（结尾提问）")
-    if question[-1] not in "？?":
-        question = question.rstrip("。.!！") + "？"
     hook = obj.get("hook") if isinstance(obj.get("hook"), dict) else {}
     hook = {"big": _s(hook.get("big")), "number": _s(hook.get("number"))}
     if not hook["big"]:
@@ -299,7 +294,7 @@ def validate(obj, source, assets, title=""):
     for k, lim in (("xhs", XHS_TITLE_MAX), ("douyin", DOUYIN_TITLE_MAX), ("channels", CH_MAX)):
         if len(titles[k]) > lim:
             errs.append(f"{k} 标题 {len(titles[k])} 字，上限 {lim} 字：{titles[k]}")
-    spoken = "".join(ln["text"] for ln in lines) + question
+    spoken = "".join(ln["text"] for ln in lines)
     total = SL.narration_len(spoken)
     if not TOTAL_MIN <= total <= TOTAL_MAX:
         errs.append(f"整条旁白 {total} 字，要在 {TOTAL_MIN}～{TOTAL_MAX} 之间（目标 120～220）")
@@ -344,7 +339,7 @@ def validate(obj, source, assets, title=""):
     if len(body) > BODY_MAX:
         body = "".join(VV._sentences(body)[:3])[:BODY_MAX]
     assign_visuals(lines, assets)
-    return {"hook": hook, "lines": lines, "question": question, "titles": titles, "cover": cover,
+    return {"hook": hook, "lines": lines, "titles": titles, "cover": cover,
             "body": body, "tags": tags}, warns
 
 
@@ -405,11 +400,10 @@ def posts(script):
     t = script["titles"]
     xhs_tags = list(dict.fromkeys(tags + BX.BASE_TAGS))[:BX.MAX_TAGS]
     short_tags = list(dict.fromkeys(tags + ["AI", "人工智能"]))[:5]
-    q = script["question"]
     return {
-        "xhs": {"title": t["xhs"], "body": f"{body}\n\n{q}\n\n{BX.OUTRO_LINE_ZH}", "tags": xhs_tags},
-        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{q}\n\n{NEURONX_OUTRO}", "tags": short_tags},
-        "channels": {"title": t["channels"], "body": f"{body}\n\n{q}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+        "xhs": {"title": t["xhs"], "body": f"{body}\n\n{BX.OUTRO_LINE_ZH}", "tags": xhs_tags},
+        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+        "channels": {"title": t["channels"], "body": f"{body}\n\n{NEURONX_OUTRO}", "tags": short_tags},
     }
 
 
@@ -453,7 +447,7 @@ def snap(t):
 
 
 def timeline(script, durs):
-    """每句的起止（秒，开口时刻对齐到帧）。lines 之后是提问；第一句在 LEAD 秒开口（钩子卡先进场）。"""
+    """每句的起止（秒，开口时刻对齐到帧）。第一句在 LEAD 秒开口（钩子卡先进场）。"""
     t, out = LEAD, []
     for d in durs:
         out.append((snap(t), round(d, 3)))
@@ -525,7 +519,7 @@ def _wrap(text, size, lines, width=VW - 2 * SIDE):
 
 
 def build_ass(script, spans, total, title, brand, date, assets):
-    """整条竖屏的 ASS。spans[i] 对应 lines[i]，最后一个是提问。"""
+    """整条竖屏的 ASS。spans[i] 对应 lines[i]。"""
     ev = []
     t = lambda x: V._ass_time(x)  # noqa: E731
 
@@ -535,7 +529,7 @@ def build_ass(script, spans, total, title, brand, date, assets):
             ev.append(f"Dialogue: {layer},{t(st)},{t(en)},{style},,0,0,0,,{p}{text}")
 
     lines = script["lines"]
-    q_st = spans[-1][0]
+    q_st = snap(spans[-1][0] + spans[-1][1] + GAP)      # 最后一句念完，结尾卡进场
     add(0, 0, total, "Top", V._esc_ass(f"{BRANDS[brand]['top']}  {date}"), (SIDE, 190))
     add(0, 0, total, "Badge", AI_TAG, (VW - SIDE, 194))
     add(0, 0, q_st - GAP / 2, "Title", _wrap(title, 76, 2, VW - 2 * SIDE - 40), (SIDE, 250))
@@ -564,12 +558,11 @@ def build_ass(script, spans, total, title, brand, date, assets):
             add(1, st, en, "Mark", "“", (SIDE - 10, BOX_Y + 10))
             add(1, st, en, "Quote", r"{\fad(200,0)}" + _wrap(ln["quote"], 76, 5, VW - 2 * SIDE - 40), (SIDE + 20, BOX_MID + 30))
         elif vis == "end":
-            add(1, st, en, "Big", r"{\fs86\fad(200,0)}" + _wrap(script["question"], 86, 3), (VW // 2, BOX_MID - 60))
-            add(1, st, en, "Cta", V._esc_ass(BRANDS[brand]["cta"]), (VW // 2, BOX_Y + BOX_H - 40))
+            add(1, st, en, "Big", r"{\fs86\fad(200,0)}" + _wrap(BRANDS[brand]["cta"], 86, 3), (VW // 2, BOX_MID - 60))
             add(1, st, en, "Foot", V._esc_ass(f"{BRANDS[brand]['foot']} · {date}"), (VW // 2, BOX_Y + BOX_H + 40))
         elif host.get(vis):
             add(1, st, en, "Badge", r"{\bord2}来源 · " + V._esc_ass(host[vis]), (VW - SIDE, BOX_Y + BOX_H - 44))
-    for (st, d), text in zip(spans[:-1], [ln["text"] for ln in lines]):
+    for (st, d), text in zip(spans, [ln["text"] for ln in lines]):
         parts = chunks(text)
         n = sum(SL.narration_len(p) or 1 for p in parts)
         cur = st
@@ -586,16 +579,15 @@ def build_ass(script, spans, total, title, brand, date, assets):
 # 画面
 # ─────────────────────────────────────────────────────────
 def segments(script, spans, total):
-    """画面段：每句一段（相邻同画面合并），提问那段是结尾卡，一直到 total。"""
+    """画面段：每句一段（相邻同画面合并），最后加一段结尾卡，一直到 total。"""
     out = []
     for i, (ln, (st, d)) in enumerate(zip(script["lines"], spans)):
-        nxt = spans[i + 1][0]
-        en = nxt
+        en = spans[i + 1][0] if i + 1 < len(spans) else snap(spans[-1][0] + spans[-1][1] + GAP)
         if out and out[-1]["visual"] == ln["visual"] and ln["visual"] not in ("number", "quote", "hook"):
             out[-1]["end"] = snap(en)
             continue
         out.append({"start": 0.0 if i == 0 else snap(st), "end": snap(en), "visual": ln["visual"], "line": ln})
-    out.append({"start": snap(spans[-1][0]), "end": snap(total), "visual": "end", "line": {}})
+    out.append({"start": snap(spans[-1][0] + spans[-1][1] + GAP), "end": snap(total), "visual": "end", "line": {}})
     return out
 
 
@@ -786,7 +778,7 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         script, warns = generate(source, assets, llm=llm, title=st.get("title") or "")
     reassign_stale(script["lines"], assets)
     provider = tts_provider(provider, log=log)
-    texts = [ln["text"] for ln in script["lines"]] + [script["question"]]
+    texts = [ln["text"] for ln in script["lines"]]
     voiced = voice_lines(texts, os.path.join(out_dir, "tts"), provider, synth=synth)
     spans, total = timeline(script, [d for _, d in voiced])
     audio = os.path.join(out_dir, "narration_short.wav")
