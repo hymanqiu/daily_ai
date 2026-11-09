@@ -15,7 +15,7 @@
   + 3  冲突 / 风险：没达标、重挫、裁员、后门、漏洞、攻破、窃取、起诉、禁令……
   + 2  大公司的钱：上市、S-1、盈利、亏损、股价、收入（只有带大公司名才加）
   + 1  标题里有具体数字
-  + 1  普通人有感的大数字：周活 / 月活 / 亿用户 / 亿美元 / 万亿（只有带大公司名才加；2026-11-09 视频号：ChatGPT 周活 12 亿、Anthropic 年化收入 800 亿是最高的两条）
+  + 1  普通人有感的大数字（仅 bonus 含 scale 时，即国内精修版）：周活 / 月活 / 亿用户 / 亿美元 / 万亿（只有带大公司名才加；2026-11-09 视频号：ChatGPT 周活 12 亿、Anthropic 年化收入 800 亿是最高的两条）
   + 2  能直接用上：本地运行、开源、免费、降价、打法 / 教程
   − 3  小公司的常规融资（融资 / 估值 / X 轮，但标题里没有大公司名）
   − 2  小众评测 / 学术：基准、评测、数据集、形式化、论文、arXiv（带大公司名只扣 1）
@@ -58,8 +58,14 @@ def _text(story):
     return " ".join(str(story.get(k) or "") for k in ("title", "theme", "why"))
 
 
-def score(story):
-    """(分数, 理由列表)。主要看标题；专题名和理由只用来认大公司名（标题常写产品名，比如 Terra、S-1）。"""
+# 按平台才打开的加分项（2026-11-09 起）：各平台用户不同、数据分开分析，只有那个平台的数据支持过的规则才进来，其余平台排序不变。
+#   scale：普通人有感的大数字 +1 —— 视频号 12 条的复盘（ChatGPT 周活 12 亿、Anthropic 年化收入 800 亿最高）；抖音 / YouTube 还没数据验证。
+DOMESTIC_BONUS = ("scale",)    # build_short.py（小红书 / 抖音 / 视频号的精修版选题）传这个；YouTube Shorts、B站竖屏不传
+
+
+def score(story, bonus=()):
+    """(分数, 理由列表)。主要看标题；专题名和理由只用来认大公司名（标题常写产品名，比如 Terra、S-1）。
+    bonus：要额外打开的、按平台才有的加分项（见 DOMESTIC_BONUS）；默认不开。"""
     title = str(story.get("title") or "")
     text = _text(story)
     big = bool(BIG_RE.search(title)) or bool(BIG_RE.search(text))
@@ -75,7 +81,7 @@ def score(story):
             s -= 3; why.append("-3 小公司融资")
     if NUM_RE.search(title):
         s += 1; why.append("+1 有数字")
-    if big and SCALE_RE.search(title):
+    if "scale" in bonus and big and SCALE_RE.search(title):
         s += 1; why.append("+1 大数字")
     if USEFUL_RE.search(title):
         s += 2; why.append("+2 能直接用")
@@ -153,30 +159,30 @@ def _stories(sl):
     return [s for s in (sl or {}).get("stories") or [] if isinstance(s, dict) and s.get("id")]
 
 
-def rank(sl, recent=None):
+def rank(sl, recent=None, bonus=()):
     """按分数从高到低排的 story id；同分保持日报原顺序；近期发过的旧闻排到最后。
     recent：近期已发的标题列表；None → 按 sl["date"] 自动从 data/ 读；[] → 不去重。"""
     st = _stories(sl)
     recent = recent_posted(sl) if recent is None else recent
     rep = [bool(recent) and is_repeat(x, recent) for x in st]
-    order = sorted(range(len(st)), key=lambda i: (rep[i], -score(st[i])[0], i))
+    order = sorted(range(len(st)), key=lambda i: (rep[i], -score(st[i], bonus)[0], i))
     return [st[i]["id"] for i in order]
 
 
-def shorts_picks(sl, limit, min_score=MIN_SCORE):
+def shorts_picks(sl, limit, min_score=MIN_SCORE, bonus=()):
     """今天要发的竖屏件（排好序）：够分的最多 limit 件；都不够分也保底发分最高的 1 件。limit ≤ 0 → 不发。"""
     if limit <= 0:
         return []
     st = {s["id"]: s for s in _stories(sl)}
     recent = recent_posted(sl)
-    ids = rank(sl, recent)
+    ids = rank(sl, recent, bonus)
     fresh = [i for i in ids if not (recent and is_repeat(st[i], recent))]
-    good = [i for i in fresh if score(st[i])[0] >= min_score][:limit]
+    good = [i for i in fresh if score(st[i], bonus)[0] >= min_score][:limit]
     return good or (fresh or ids)[:1]
 
 
-def pick_story(sl):
-    ids = rank(sl)
+def pick_story(sl, bonus=()):
+    ids = rank(sl, bonus=bonus)
     return ids[0] if ids else None
 
 

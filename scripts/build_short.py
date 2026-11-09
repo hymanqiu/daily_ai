@@ -136,7 +136,7 @@ class ShortError(ValueError):
 # ─────────────────────────────────────────────────────────
 def pick_story(sl):
     """选题分最高的那件（story_score；同分按日报顺序）。"""
-    sid = story_score.pick_story(sl)
+    sid = story_score.pick_story(sl, story_score.DOMESTIC_BONUS)
     if not sid:
         raise ShortError("分镜表里没有 stories")
     return sid
@@ -145,7 +145,7 @@ def pick_story(sl):
 def extra_story(sl):
     """抖音 / 视频号的第 2 条（2026-11-04 起）：选题分第二高、而且也够分（≥ story_score.MIN_SCORE）的那件；没有就 None（这天只发 1 条，不硬凑）。
     小红书不发第 2 条：它看重单条收藏 / 互动，每天还有一条图文。"""
-    picks = story_score.shorts_picks(sl, 2)
+    picks = story_score.shorts_picks(sl, 2, bonus=story_score.DOMESTIC_BONUS)
     return picks[1] if len(picks) > 1 else None
 
 
