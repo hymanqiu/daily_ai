@@ -67,8 +67,19 @@ check("合法 XML，语言 zh-CN，有封面与分类", ch.find("language").text
       and ch.find("itunes:category", ns).get("text") == "Technology")
 it = ch.find("item")
 enc = it.find("enclosure")
-check("enclosure：绝对地址、字节数、audio/mpeg", enc.get("url") == "https://pod.example.com/audio/daily_2026-10-15.mp3"
+check("enclosure：绝对地址（默认前面加 OP3 统计前缀）、字节数、audio/mpeg", enc.get("url") == "https://op3.dev/e/pod.example.com/audio/daily_2026-10-15.mp3"
       and enc.get("length") == "4500000" and enc.get("type") == "audio/mpeg")
+check("PODCAST_STATS_PREFIX 为空 / off → 不加前缀（也可用参数 prefix=\"\"）",
+      ET.fromstring(P.build_feed(idx, "https://pod.example.com", prefix="")).find("channel/item/enclosure").get("url") == "https://pod.example.com/audio/daily_2026-10-15.mp3")
+os.environ["PODCAST_STATS_PREFIX"] = "off"
+check("环境变量 off 同样关掉", P.enclosure_url("https://x.com/a.mp3") == "https://x.com/a.mp3")
+os.environ["PODCAST_STATS_PREFIX"] = "https://t.example/p/"
+check("环境变量换成别的统计前缀", P.enclosure_url("https://x.com/a.mp3") == "https://t.example/p/x.com/a.mp3")
+del os.environ["PODCAST_STATS_PREFIX"]
+check("http 的地址不加前缀（OP3 的写法只认去掉 https:// 的地址）", P.enclosure_url("http://x.com/a.mp3") == "http://x.com/a.mp3")
+check("<podcast:guid> 是播客命名空间规范算出来的固定 UUID（去 scheme、去结尾斜杠后 uuid5）",
+      root.find("channel/{https://podcastindex.org/namespace/1.0}guid").text == str(__import__("uuid").uuid5(__import__("uuid").UUID("ead4c236-bf58-58c6-a2c6-a6b28d128cb6"), "pod.example.com/podcast.xml"))
+      and P.podcast_guid("https://yishou.neuronxlab.com") == "126f6866-875c-567f-a8af-ed2a6c8903eb")
 check("时长 hh:mm:ss、guid 稳定", it.find("itunes:duration", ns).text == "00:09:02" and it.find("guid").text == "daily_2026-10-15.mp3")
 check("标题 / 简介里的标签被转义，不会变成元素", it.find("title").text == "A <b>&</b> B" and "<script>" in it.find("description").text
       and it.find("script") is None)

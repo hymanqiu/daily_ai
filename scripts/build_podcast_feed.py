@@ -17,13 +17,14 @@
   python scripts/build_podcast_feed.py --date 2026-10-15
   python scripts/build_podcast_feed.py --date 2026-10-15 --audio output/video/2026-10-15/narration.mp3
 环境变量：SITE_BASE_URL（默认 https://<DOMAIN>）、SITE_DIR、DAILY_AI_DATA_DIR、PODCAST_OWNER_EMAIL（<itunes:owner> 的邮箱，
-没设就不写 owner）、SUBSCRIBE_URL（简介末尾的订阅入口，没设用站内 subscribe.html）；GITHUB_OUTPUT 里写 podcast_ok。封面 site/podcast_cover.png 由 build_brand_assets.py 出、已提交，缺了才补。
+没设就不写 owner）、SUBSCRIBE_URL（简介末尾的订阅入口，没设用站内 subscribe.html）、PODCAST_STATS_PREFIX（下载统计前缀，默认 OP3，空 / off 关掉）；GITHUB_OUTPUT 里写 podcast_ok。封面 site/podcast_cover.png 由 build_brand_assets.py 出、已提交，缺了才补。
 """
 
 import os
 import re
 import sys
 import json
+import uuid
 import shutil
 import argparse
 import datetime
@@ -157,18 +158,50 @@ def describe(digest, video, page_url="", subscribe_url=""):
     return "\n\n".join(parts)
 
 
-def build_feed(idx, base, owner_email=None):
-    """RSS 2.0 + iTunes 标签。所有文本转义；enclosure 用站点绝对地址。
-    owner_email：<itunes:owner> 的邮箱，不给就读 PODCAST_OWNER_EMAIL（编辑台从 .env 读了传进来）。"""
+# 下载量统计：给单集的音频地址加一个 OP3（Open Podcast Prefix Project，op3.dev，免费开源）的前缀。
+# 听众的播客 App 先访问 op3.dev 记一次下载，再被跳转到我们自己的 mp3，所以 Spotify / Apple / 小宇宙 / 其他 App 的下载都算得到，
+# 统计页是 op3.dev/show/<节目 guid>。PODCAST_STATS_PREFIX 设成空字符串（或 off）就不加前缀。OP3 的前缀写法是去掉 https:// 的原地址。
+STATS_PREFIX = "https://op3.dev/e/"
+PODCAST_NS = uuid.UUID("ead4c236-bf58-58c6-a2c6-a6b28d128cb6")          # 播客命名空间规范里写死的 UUID
+
+
+def stats_prefix():
+    v = os.environ.get("PODCAST_STATS_PREFIX")
+    if v is None:
+        return STATS_PREFIX
+    v = v.strip()
+    return "" if v.lower() in ("", "off", "none", "0") else v
+
+
+def enclosure_url(url, prefix=None):
+    """音频的对外地址：https 的原地址前面加统计前缀（去掉 https://）；http 的、没设前缀的原样返回。"""
+    prefix = stats_prefix() if prefix is None else prefix
+    if prefix and url.startswith("https://"):
+        return prefix + url[len("https://"):]
+    return url
+
+
+def podcast_guid(base):
+    """<podcast:guid>：按播客命名空间规范，由订阅源地址（去掉 scheme 和结尾斜杠）算出的固定 UUID。
+    OP3 / Podcast Index 靠它认出这是同一档节目，订阅源搬家后也不变。"""
+    feed = re.sub(r"^https?://", "", f"{base}/{FEED_NAME}").rstrip("/")
+    return str(uuid.uuid5(PODCAST_NS, feed))
+
+
+def build_feed(idx, base, owner_email=None, prefix=None):
+    """RSS 2.0 + iTunes 标签。所有文本转义；enclosure 用站点绝对地址（默认前面加 OP3 统计前缀，见 enclosure_url）。
+    owner_email：<itunes:owner> 的邮箱，不给就读 PODCAST_OWNER_EMAIL（编辑台从 .env 读了传进来）。
+    prefix：统计前缀，不给就读 PODCAST_STATS_PREFIX（默认 OP3）；传 "" 表示不加。"""
     q = xml_text
     now = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" '
-           'xmlns:atom="http://www.w3.org/2005/Atom">', "<channel>",
+           'xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">', "<channel>",
            f"<title>{q(BRAND_ZH + ' · ' + PRODUCT_ZH)}</title>",
            f"<link>{q(base)}</link>",
            f'<atom:link href="{q(base + "/" + FEED_NAME)}" rel="self" type="application/rss+xml"/>',
            "<language>zh-CN</language>",
+           f"<podcast:guid>{podcast_guid(base)}</podcast:guid>",
            f"<description>{q(BLURB_ZH)}</description>",
            f"<lastBuildDate>{now}</lastBuildDate>",
            f"<itunes:author>{q(BRAND_ZH)}</itunes:author>",
@@ -194,7 +227,7 @@ def build_feed(idx, base, owner_email=None):
                 f"<link>{q(link)}</link>",
                 f'<guid isPermaLink="false">{q(e["audio"])}</guid>',
                 f"<pubDate>{rfc822(e['date'], ep_kind(e))}</pubDate>",
-                f'<enclosure url="{q(url)}" length="{int(e.get("bytes") or 0)}" type="audio/mpeg"/>',
+                f'<enclosure url="{q(enclosure_url(url, prefix))}" length="{int(e.get("bytes") or 0)}" type="audio/mpeg"/>',
                 f"<itunes:duration>{hms(e.get('duration_sec'))}</itunes:duration>",
                 "<itunes:explicit>false</itunes:explicit>",
                 "</item>"]
