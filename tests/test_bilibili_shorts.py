@@ -13,6 +13,8 @@ TMP = tempfile.mkdtemp(prefix="daily_ai_bilishorts_")
 os.environ["DAILY_AI_DATA_DIR"] = TMP
 for k in [k for k in os.environ if k.startswith("BILIBILI_") or k in ("TELEGRAM_BOT_TOKEN", "RESEND_API_KEY")]:
     del os.environ[k]
+# 本机 cookie 文件（默认路径）不能让「没配 cookie → 跳过」失效：指到一个不存在的文件
+os.environ["BILIBILI_COOKIE_FILE"] = os.path.join(TMP, "no_such_cookies.json")
 GHO = os.path.join(TMP, "gh_output"); open(GHO, "w").close()
 os.environ["GITHUB_OUTPUT"] = GHO
 import publish_bilibili_shorts as S

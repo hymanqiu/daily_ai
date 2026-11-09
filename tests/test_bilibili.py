@@ -13,6 +13,8 @@ TMP = tempfile.mkdtemp(prefix="daily_ai_bili_")
 os.environ["DAILY_AI_DATA_DIR"] = TMP
 for k in [k for k in os.environ if k.startswith("BILIBILI_") or k in ("TELEGRAM_BOT_TOKEN", "RESEND_API_KEY")]:
     del os.environ[k]
+# 本机默认 cookie 文件不能影响「没配 cookie → 跳过」：先指到一个不存在的文件（用到 cookie 的用例自己设 BILIBILI_COOKIES，优先级更高）
+os.environ["BILIBILI_COOKIE_FILE"] = os.path.join(TMP, "no_such_cookies.json")
 import publish_bilibili as PB
 import notify_author
 
@@ -108,7 +110,8 @@ check("标签逗号分隔、简介带合成声音声明", "," in kw["tag"] and "
 check("cookie 临时文件：内容就是 secret、权限 0600", sg.cookie_seen[1] == '{"cookie_info": "secret"}' and sg.cookie_seen[2] == 0o600, sg.cookie_seen)
 check("cookie 临时文件用完就删", not os.path.exists(sg.cookie_seen[0]))
 check("投稿时工作目录在临时目录（upload.log 不落进仓库）、投完切回来",
-      os.path.dirname(sg.cookie_seen[0]) == sg.cwd_seen and os.getcwd() == _ROOT, (sg.cwd_seen, os.getcwd()))
+      os.path.realpath(os.path.dirname(sg.cookie_seen[0])) == os.path.realpath(sg.cwd_seen) and   # macOS 上 /var 是 /private/var 的软链接
+       os.getcwd() == _ROOT, (sg.cwd_seen, os.getcwd()))
 rec = json.load(open(VJ))["video"].get("bilibili") or {}
 check("记录写回分镜表 video.bilibili", rec.get("submitted_at") and rec.get("publish_at") and rec.get("submit") == "web", rec)
 check("从 stream_gears 的日志里认出 bvid、记下链接", rec.get("bvid") == "BV1yusf6BE8N" and rec.get("url") == "https://www.bilibili.com/video/BV1yusf6BE8N", rec)

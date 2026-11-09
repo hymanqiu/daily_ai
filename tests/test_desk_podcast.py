@@ -23,6 +23,8 @@ for k, v in (("GIT_AUTHOR_NAME", "t"), ("GIT_AUTHOR_EMAIL", "t@example.com"), ("
              ("DESK_AUTH_FILE", os.path.join(TMP, "auth.json"))):
     os.environ[k] = v
 os.environ.pop("SUBSCRIBE_URL", None)
+import desk_translate
+desk_translate.read_env_file = lambda *a, **k: {}      # 不读本机 .env：本机填了 PODCAST_OWNER_EMAIL 也不能影响「没设 owner → 提示」
 
 def git(cwd, *a, text=True):
     return subprocess.run(["git", "-C", cwd, *a], check=True, capture_output=True, text=text).stdout
