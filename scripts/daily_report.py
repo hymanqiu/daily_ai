@@ -74,7 +74,9 @@ def link(url, text="查看运行"):
 
 def tts2_quota_line(date, data_dir=DATA, config_dir=None):
     """豆包 2.0 免费额度还剩多少：config/metrics.json 的 tts2_quota（起点）+ 用量记录里之后各天 provider=doubao2 的字数。
-    没配就返回 None。快用完 / 用完时前面换成 ⚠️。"""
+    没配就返回 None。快用完 / 用完时前面换成 ⚠️。
+    免费额度用完后按量计费（price_per_10k 元 / 万字）：配了 topup_yuan（作者在火山引擎账户里充的钱）就估一下还剩多少元、
+    约几期（只按日播配音的字数估，账户里别的扣费不算；以控制台为准），低于 warn_below_yuan 换成 ⚠️ 提醒再充。"""
     cfg = (load(os.path.join(config_dir or os.path.join(ROOT, "config"), "metrics.json")) or {}).get("tts2_quota")
     if not isinstance(cfg, dict) or not cfg.get("free_chars"):
         return None
@@ -88,9 +90,17 @@ def tts2_quota_line(date, data_dir=DATA, config_dir=None):
         if n:
             per_day.append(n)
     left = int(cfg["free_chars"]) - used
-    if left <= 0:
-        return f"{WARN} 豆包 2.0 免费额度已用完（超出 {-left:,} 字，按量计费中）"
     ep = sum(per_day[-7:]) / len(per_day[-7:]) if per_day else 1000
+    if left <= 0:
+        price, topup = float(cfg.get("price_per_10k") or 3), cfg.get("topup_yuan")
+        if not topup:
+            return f"{WARN} 豆包 2.0 免费额度已用完（超出 {-left:,} 字，按量计费中）"
+        remain = float(topup) - (-left) / 10000 * price
+        if remain <= 0:
+            return f"{WARN} 豆包 2.0：充值的 {topup} 元按估算已用完（按量 {price:g} 元/万字），去火山引擎看余额、再充值"
+        warn = remain < float(cfg.get("warn_below_yuan") or 5)
+        return (f"{WARN if warn else '🎙'} 豆包 2.0：按量计费（{price:g} 元/万字），充值 {topup} 元约剩 {remain:.1f} 元"
+                f"（约 {int(remain / (ep / 10000 * price))} 期）" + ("，快用完了，去火山引擎充值" if warn else ""))
     return f"{WARN if left < int(cfg.get('warn_below') or 0) else '🎙'} 豆包 2.0 额度：剩 {left:,} 字（约 {int(left // ep)} 期）"
 
 

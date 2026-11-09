@@ -11,11 +11,14 @@
     "doubao2": null
   },
   "tts2_quota": {
-    "_comment": "豆包语音合成 2.0 的免费额度（资源包，不按月清零）：每日汇总里显示还剩多少字、约几期。used_before = 截至 counted_after 那天控制台显示已用的字数（实验 / 试听没进用量记录）；之后按用量记录里 provider=doubao2 的字数累加。用完转后付费，日播照出。",
+    "_comment": "豆包语音合成 2.0 的免费额度（资源包，不按月清零）：每日汇总里显示还剩多少字、约几期。used_before = 截至 counted_after 那天控制台显示已用的字数（实验 / 试听没进用量记录）；之后按用量记录里 provider=doubao2 的字数累加。用完转后付费，日播照出。2026-11-09 免费额度快用完，作者在火山引擎账户充了 30 元走按量计费（3 元/万字）：topup_yuan / price_per_10k 用来估余额，低于 warn_below_yuan 提醒再充；再充值时把 topup_yuan 加上去。",
     "free_chars": 20000,
     "used_before": 2370,
     "counted_after": "2026-10-27",
-    "warn_below": 3000
+    "warn_below": 3000,
+    "topup_yuan": 30,
+    "price_per_10k": 3,
+    "warn_below_yuan": 5
   },
   "workflows": ["daily-ai.yml", "review.yml", "news-video.yml", "weekly.yml", "tests.yml", "metrics.yml"],
   "thresholds": {
