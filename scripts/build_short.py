@@ -230,6 +230,31 @@ def subject_problem(hook_line, title):
     return ""
 
 
+HOOK_OPENER_RE = re.compile(r"^\s*(据报道|据悉|近日|今日|今天|刚刚|最新消息|大家好|各位|你知道吗|你听说|来看看|一起来|让我们|快来)")
+HOOK_FACT_RE = re.compile(r"\d|" + story_score.TENSION_RE.pattern + "|" + story_score.USEFUL_RE.pattern
+                          + r"|发布|上线|开源|推出|宣布|披露|完成|提交|超过|突破|首次|发现|攻破|曝|测试|不能|无法|支持|计划|拟|获|收购|上市|限制|关闭|终止|修复|证明|提速")
+HOOK_LINE_MIN, HOOK_LINE_MAX, HOOK_BIG_MIN = 12, 36, 4
+
+
+def hook_problem(hook_line, hook_big=""):
+    """前 3 秒的钩子（第一句 + 钩子卡大字）合不合格：账号 8 秒的人均观看时长（2026-11 后台数据）说明多数人在开头就划走了。
+    不合格 → 打回重写：套话开场 / 设问吊胃口 / 太长太短 / 没有具体事实（数字、结果、动作）/ 钩子卡大字太空。"""
+    t = (hook_line or "").strip()
+    m = HOOK_OPENER_RE.match(t)
+    if m:
+        return f"第一句不要用「{m.group(1)}」这类套话开场，直接说主角出了什么事"
+    if re.search(r"[？?]|吗[。！!]?$", t):
+        return "第一句不要设问，直接给结论 / 事实"
+    n = SL.narration_len(t)
+    if n < HOOK_LINE_MIN or n > HOOK_LINE_MAX:
+        return f"第一句 {n} 字，要 {HOOK_LINE_MIN}～{HOOK_LINE_MAX} 字（短到装不下事实、长到前 3 秒念不完都不行）"
+    if not HOOK_FACT_RE.search(t):
+        return "第一句没有具体的事实：要带数字，或明确的结果 / 动作（发布、攻破、泄露、开源……）"
+    if SL.label_width(hook_big or "") < HOOK_BIG_MIN:
+        return f"hook.big 太短（至少 {HOOK_BIG_MIN} 字），要能单独看懂这件事"
+    return ""
+
+
 def validate(obj, source, assets, title=""):
     """→ (script, warnings)。事实 / 规则问题抛 ShortError（会喂回模型重写）；格式小问题就地修、记警告。"""
     if not isinstance(obj, dict):
@@ -315,6 +340,9 @@ def validate(obj, source, assets, title=""):
     sp = subject_problem(lines[0]["text"], title)
     if sp:
         errs.append(sp)
+    hp = hook_problem(lines[0]["text"], hook["big"])
+    if hp:
+        errs.append(hp)
     if errs:
         raise ShortError("；".join(errs))
     for key in ("number",):
@@ -400,10 +428,11 @@ def posts(script):
     t = script["titles"]
     xhs_tags = list(dict.fromkeys(tags + BX.BASE_TAGS))[:BX.MAX_TAGS]
     short_tags = list(dict.fromkeys(tags + ["AI", "人工智能"]))[:5]
+    ask = BX.engage_line(f"{t['xhs']} {body}")                    # 文案里的互动提问（旁白里不提问）
     return {
-        "xhs": {"title": t["xhs"], "body": f"{body}\n\n{BX.OUTRO_LINE_ZH}", "tags": xhs_tags},
-        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{NEURONX_OUTRO}", "tags": short_tags},
-        "channels": {"title": t["channels"], "body": f"{body}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+        "xhs": {"title": t["xhs"], "body": f"{body}\n\n{ask}\n\n{BX.OUTRO_LINE_ZH}", "tags": xhs_tags},
+        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{ask}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+        "channels": {"title": t["channels"], "body": f"{body}\n\n{ask}\n\n{NEURONX_OUTRO}", "tags": short_tags},
     }
 
 

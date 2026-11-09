@@ -55,6 +55,26 @@ OUTRO_PITCH_ZH = "每天替你读完一手信源"
 OUTRO_CTA_ZH = f"关注 {ACCOUNT_ZH} 就行"
 OUTRO_SUB_ZH = f"{OUTRO_PITCH_ZH}，{OUTRO_CTA_ZH}"      # 最后一页的小字
 OUTRO_LINE_ZH = f"{OUTRO_TITLE_ZH}。{OUTRO_SUB_ZH}。"     # 一句话版（竖屏视频文案结尾）
+# 发布文案（不是旁白）结尾的互动提问：评论是平台排序里权重最高的互动，账号数据平均每条只有 0.2 条评论（2026-11）。
+# 视频旁白里不提问（作者 2026-11-09 定）；这句只在贴到平台的文案里。按 key 稳定轮换，同一条每次生成一样；不含链接 / 域名。
+ENGAGE_RULES_ZH = (        # (关键词, 提问)：按这件事的内容挑一句对得上的，别让「泄露密码」配「你站哪一边」
+    (re.compile(r"漏洞|后门|泄露|泄漏|攻破|投毒|恶意|冒牌|窃取|诈骗|安全"), "你检查过自己的项目 / 电脑吗？评论区说说。"),
+    (re.compile(r"融资|估值|上市|S-1|IPO|股价|收入|营收|盈利|亏损|收购"), "你觉得这个价格合理吗？评论区聊聊。"),
+    (re.compile(r"开源|发布|上线|推出|新版|本地|免费|降价|工具|技能|模型"), "你会第一时间试试吗？评论区说说。"),
+    (re.compile(r"禁令|禁止|监管|起诉|暂停|限制|政策"), "你支持这个做法吗？评论区聊聊。"),
+)
+ENGAGE_DEFAULT_ZH = ("你怎么看？评论区聊聊。", "这件事对你的工作有影响吗？评论区说说。", "你还想看哪条新闻的解读？评论区留言。")
+
+
+def engage_line(text):
+    """text = 这条的标题 + 正文。按内容挑一句提问；都对不上就按文字稳定轮换（同一条每次一样）。"""
+    t = str(text or "")
+    for pat, q in ENGAGE_RULES_ZH:
+        if pat.search(t):
+            return q
+    return ENGAGE_DEFAULT_ZH[sum(ord(c) for c in t) % len(ENGAGE_DEFAULT_ZH)]
+
+
 # 每张卡的页眉：大字账号名 + 小字「合集 · 人设口号」（不再用 brand.py 的 NeuronX / 一手 AI 日报 / 品牌总口号）
 HEADER_SUB_ZH = f"{COLLECTION_ZH} · 一手信息，早上五分钟读完"
 

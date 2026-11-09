@@ -62,6 +62,51 @@ sl5 = {"stories": [{"id": "s1", "title": "Claude Code扩展遭植入后门"}, {"
 check("第 2 条：第二高且够分的那件", BS.extra_story(sl5) == "s1" and BS.pick_story(sl5) == "s3", (BS.pick_story(sl5), BS.extra_story(sl5)))
 check("第 2 条：第二件不够分 → None（不硬凑）", BS.extra_story(sl4) is None and BS.extra_story(SL) is None)
 
+print("1a. 跨天去重：近 10 天发过的事排到最后")
+import story_score as SS
+check("同一个产品 / 型号换说法 → 算重复", SS.similar("Mistral Large 4开放预览", "Mistral Large 4开放万亿参数"))
+check("同公司不同事（只共用 Claude / Code 这类通用词）→ 不算重复",
+      not SS.similar("Claude Code被曝泄露密码", "Claude Code扩展遭植入后门") and not SS.similar("Mistral发布Voxtral 3", "Mistral Large 4开放预览"))
+check("纯中文标题：二字组重合度高 → 重复", SS.similar("白宫设立超级智能工作组", "白宫成立超级智能工作小组"))
+import tempfile as _tf0
+_dd = _tf0.mkdtemp(prefix="daily_ai_dd_")
+def _hist(day, stories, posted):
+    json.dump({"date": day, "stories": stories, "video": {"shorts": {i: {} for i in posted}}},
+              open(os.path.join(_dd, f"video_{day}.json"), "w"), ensure_ascii=False)
+_hist("2026-11-03", [{"id": "s1", "title": "Mistral Large 4开放预览"}, {"id": "s2", "title": "别的事"}], ["s1"])
+_hist("2026-10-01", [{"id": "s1", "title": "Cerebras万亿参数模型部署"}], ["s1"])
+_sl = {"date": "2026-11-08", "stories": [{"id": "s1", "title": "Mistral Large 4开放万亿参数，OpenAI跟进"},
+                                         {"id": "s2", "title": "某公司发布新工具"}]}
+check("只取窗口内、真发过的：Mistral 在，别的事 / 10 月初的不在",
+      SS.recent_posted(_sl, data_dir=_dd) == ["Mistral Large 4开放预览"], SS.recent_posted(_sl, data_dir=_dd))
+_rec = SS.recent_posted(_sl, data_dir=_dd)
+check("旧闻排到最后（即使分更高）", SS.rank(_sl, _rec) == ["s2", "s1"] and SS.rank(_sl, []) == ["s1", "s2"], SS.rank(_sl, _rec))
+os.environ["DAILY_AI_DATA_DIR"] = _dd
+check("shorts_picks 自动读历史：旧闻不选；全是旧闻 → 保底选一件",
+      SS.shorts_picks(_sl, 2) == ["s2"] and SS.shorts_picks({"date": "2026-11-08", "stories": _sl["stories"][:1]}, 2) == ["s1"],
+      SS.shorts_picks(_sl, 2))
+check("没有 date 的分镜表不去重", SS.recent_posted({"stories": []}) == [])
+del os.environ["DAILY_AI_DATA_DIR"]
+
+check("提问：安全类", "检查" in BS.BX.engage_line("Claude Code被曝泄露密码"))
+check("提问：钱", "价格" in BS.BX.engage_line("OpenAI融资未达目标"))
+check("提问：发布 / 开源", "试试" in BS.BX.engage_line("Mistral开源新模型"))
+check("提问：对不上 → 默认三句里的一句、同一条每次一样",
+      BS.BX.engage_line("白宫设立工作组") in BS.BX.ENGAGE_DEFAULT_ZH and BS.BX.engage_line("白宫设立工作组") == BS.BX.engage_line("白宫设立工作组"))
+
+print("1c. 钩子校验（前 3 秒）")
+check("套话开场 → 打回", "套话" in BS.hook_problem("近日Claude发布了新功能，支持本地运行。", "Claude新功能"))
+check("设问 → 打回", "设问" in BS.hook_problem("你知道Claude又发布了什么吗？", "Claude新功能"))
+check("太短 → 打回", "字" in BS.hook_problem("Claude出事了。", "Claude出事"))
+check("没有具体事实 → 打回", "事实" in BS.hook_problem("Anthropic谈到了模型能力与安全措施的关系。", "Anthropic谈安全"))
+check("钩子卡大字太短 → 打回", "hook.big" in BS.hook_problem("Claude Code被曝泄露密码，涉及1122个文件。", "泄露"))
+check("合格的钩子 → 通过", BS.hook_problem("Claude Code被曝泄露密码，涉及1122个公开文件。", "Claude Code密码泄露") == "")
+try:
+    BS.validate(good(lines=[dict(good()["lines"][0], text="近日有消息称，Claude Code 出了冒牌扩展，最多5000名用户受影响。")] + good()["lines"][1:]), SRC, ASSETS)
+    check("validate 会把坏钩子打回", False)
+except BS.ShortError as e:
+    check("validate 会把坏钩子打回", "套话" in str(e), str(e))
+
 print("1b. polished：YouTube Shorts / B站竖屏找这件事的精修版 NeuronX 竖屏")
 import tempfile as _tf
 _sd = _tf.mkdtemp(prefix="daily_ai_pol_")
@@ -155,7 +200,10 @@ check("小红书正文用 AI晨读 结尾", "AI晨读" in p["xhs"]["body"] and "
 check("抖音、视频号用 NeuronX，不出现 AI晨读",
       all("NeuronX" in p[k]["body"] and "AI晨读" not in p[k]["body"] for k in ("douyin", "channels")))
 check("抖音话题不超过 5 个", len(p["douyin"]["tags"]) <= 5)
-check("三个平台正文不带结尾提问", all("？" not in p[k]["body"] for k in p))
+check("旁白里不提问（作者 11-09 定）", all("？" not in ln["text"] for ln in script["lines"]))
+check("发布文案结尾有互动提问（在口号前），三个平台同一句",
+      all(BS.BX.engage_line(script["titles"]["xhs"] + " " + script["body"]) in p[k]["body"] for k in p)
+      and p["xhs"]["body"].index(BS.BX.engage_line(script["titles"]["xhs"] + " " + script["body"])) < p["xhs"]["body"].index("AI晨读"))
 check("竖屏顶部品牌：xhs=AI晨读，neuronx=NeuronX", "AI晨读" in BS.BRANDS["xhs"]["top"] and "NeuronX" in BS.BRANDS["neuronx"]["top"])
 
 print("7. 截图裁切框：围着划亮句、4:3、不出界；没有划亮句取中间一半宽")

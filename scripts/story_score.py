@@ -22,13 +22,19 @@
 shorts_picks(sl, limit)：分数 ≥ MIN_SCORE 的按分数排、最多 limit 件；一件都不够分也至少发分最高的那 1 件（每天保底一条）。
 pick_story(sl)：分最高的那件（国内精修版每天一条）。同分按日报原顺序。
 
+跨天去重（2026-11-09 起）：近 DEDUPE_DAYS（10）天已经发过竖屏的事，今天又出现（换了说法也算：同一个产品名 / 型号 / 公司名 + 数字）→ 排到最后，
+有别的可选就不选它；全是旧闻时才保底选分最高的。历史取自 data/video_<更早日期>.json 里真发过的那几件（video.shorts / short / short_extra）。
+
 用法：
   python scripts/story_score.py data/video_2026-11-03.json     # 打印每件的分数和理由
 """
 
+import os
 import re
+import datetime
 import sys
 import json
+import glob
 
 MIN_SCORE = 3
 
@@ -75,14 +81,81 @@ def score(story):
     return s, why
 
 
+DEDUPE_DAYS = 10
+# 太常见、撑不起「同一件事」的英文词：只靠它们重合不算重复（Claude Code 的两件不同的事都带 Claude、Code）
+GENERIC = frozenset(w.lower() for w in (
+    "AI OpenAI ChatGPT GPT Codex Anthropic Claude Code Google Gemini DeepMind Microsoft Copilot Meta Llama Nvidia Apple Amazon AWS "
+    "Tesla xAI Grok DeepSeek Cursor Figma Oracle Samsung Mac GitHub API Agent Model Pro Max New "
+    "and the for with of in on to at is by".split()))
+_EN_RE = re.compile(r"[A-Za-z][A-Za-z0-9.\-+]*|\d+(?:[.,]\d+)*")
+_CN_RE = re.compile(r"[\u4e00-\u9fff]+")
+
+
+def _sig(title):
+    """标题的「身份特征」：(英文词 / 数字集合，中文二字组集合)。"""
+    t = str(title or "")
+    en = {w.lower() for w in _EN_RE.findall(t)} - GENERIC
+    cn = set()
+    for run in _CN_RE.findall(t):
+        cn |= {run[i:i + 2] for i in range(len(run) - 1)}
+    return en, cn
+
+
+def similar(a, b):
+    """两个标题是不是同一件事：重合 ≥2 个非通用英文词 / 数字（含至少 1 个英文词），或中文二字组重合度 ≥ 0.5（纯中文标题）。"""
+    ea, ca = _sig(a)
+    eb, cb = _sig(b)
+    shared = ea & eb
+    if len(shared) >= 2 and any(not re.fullmatch(r"[\d.,]+", w) for w in shared):
+        return True
+    if not (ea or eb) and ca and cb:
+        return len(ca & cb) / len(ca | cb) >= 0.5
+    return False
+
+
+def recent_posted(sl, days=DEDUPE_DAYS, data_dir=None):
+    """近 days 天、比这份分镜表更早的日期里，真发过竖屏的那几件的标题。sl 没有 date → 空（不去重）。"""
+    date = str((sl or {}).get("date") or "")
+    if not date:
+        return []
+    data_dir = data_dir or os.environ.get("DAILY_AI_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+    try:
+        today = datetime.date.fromisoformat(date)
+    except ValueError:
+        return []
+    out = []
+    for path in glob.glob(os.path.join(data_dir, "video_????-??-??.json")):
+        try:
+            age = (today - datetime.date.fromisoformat(os.path.basename(path)[6:16])).days
+            if not 0 < age <= days:
+                continue
+            with open(path, encoding="utf-8") as f:
+                prev = json.loads(f.read(), strict=False)
+        except (OSError, ValueError):
+            continue
+        v = prev.get("video") or {}
+        ids = set(v["shorts"]) if isinstance(v.get("shorts"), dict) else set()
+        ids |= {v[k].get("story") for k in ("short", "short_extra") if isinstance(v.get(k), dict)}
+        ids.discard(None)
+        out += [str(x.get("title") or "") for x in prev.get("stories") or [] if isinstance(x, dict) and x.get("id") in ids]
+    return [t for t in out if t]
+
+
+def is_repeat(story, recent):
+    return any(similar(story.get("title"), t) for t in recent)
+
+
 def _stories(sl):
     return [s for s in (sl or {}).get("stories") or [] if isinstance(s, dict) and s.get("id")]
 
 
-def rank(sl):
-    """按分数从高到低排的 story id；同分保持日报原顺序。"""
+def rank(sl, recent=None):
+    """按分数从高到低排的 story id；同分保持日报原顺序；近期发过的旧闻排到最后。
+    recent：近期已发的标题列表；None → 按 sl["date"] 自动从 data/ 读；[] → 不去重。"""
     st = _stories(sl)
-    order = sorted(range(len(st)), key=lambda i: (-score(st[i])[0], i))
+    recent = recent_posted(sl) if recent is None else recent
+    rep = [bool(recent) and is_repeat(x, recent) for x in st]
+    order = sorted(range(len(st)), key=lambda i: (rep[i], -score(st[i])[0], i))
     return [st[i]["id"] for i in order]
 
 
@@ -91,9 +164,11 @@ def shorts_picks(sl, limit, min_score=MIN_SCORE):
     if limit <= 0:
         return []
     st = {s["id"]: s for s in _stories(sl)}
-    ids = rank(sl)
-    good = [i for i in ids if score(st[i])[0] >= min_score][:limit]
-    return good or ids[:1]
+    recent = recent_posted(sl)
+    ids = rank(sl, recent)
+    fresh = [i for i in ids if not (recent and is_repeat(st[i], recent))]
+    good = [i for i in fresh if score(st[i])[0] >= min_score][:limit]
+    return good or (fresh or ids)[:1]
 
 
 def pick_story(sl):

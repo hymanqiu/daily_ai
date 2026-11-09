@@ -473,15 +473,24 @@ def post_texts(sl, digest):
     items = {it.get("url"): it for t in BX.dicts(digest.get("themes")) for it in BX.dicts(t.get("items"))}
     terms = [re.sub(r"[\s#]+", "", BX.plain(k.get("term"))) for k in BX.dicts(digest.get("keywords"))]
     outro = BX.OUTRO_LINE_ZH
+    chapter_labels = {x.get("story"): BX.plain(x.get("label")) for x in BX.dicts(sl.get("shots"))
+                      if x.get("kind") == "chapter" and x.get("story") and x.get("label")}
     out = []
     for s in BX.dicts(sl.get("stories")):
         it = items.get(s.get("url")) or {}
         warns = []
         title = BX.plain(it.get("title") or s.get("title"))
         if len(title) > BX.TITLE_MAX:
-            cut = cut_title(title, BX.TITLE_MAX)
-            warns.append(f"标题超过 {BX.TITLE_MAX} 字，已截成「{cut}」，请自己改一句")
-            title = cut
+            # 硬截会截出半句话（「Block语音模型Dessa可在Mac本」），封面点击率明显偏低：
+            # 优先用分镜里这件事的章节小标题（编辑写好的完整短句）
+            label = chapter_labels.get(s.get("id"), "")
+            if label and 4 <= len(label) <= BX.TITLE_MAX and not _LINK_RE.search(label):
+                warns.append(f"标题超过 {BX.TITLE_MAX} 字，已改用章节小标题「{label}」，请自己确认")
+                title = label
+            else:
+                cut = cut_title(title, BX.TITLE_MAX)
+                warns.append(f"标题超过 {BX.TITLE_MAX} 字，已截成「{cut}」（可能是半句话），请自己改一句")
+                title = cut
         sents = _sentences(BX.plain(it.get("summary")))[:2]
         why = BX.plain(s.get("why"))
         # why 是编辑写给自己看的「为什么值得看」（「融资金额、投后估值和资金用途明确……」），读起来像内部备注：摘要不够两句才拿来补
@@ -498,7 +507,7 @@ def post_texts(sl, digest):
             warns.append("这件事在日报里没有可用的摘要，正文请自己写两句")
         if _LINK_RE.search(title):
             warns.append("标题里有链接 / 域名，发布前改掉")
-        body = "".join(kept) + ("\n\n" if kept else "") + outro
+        body = "".join(kept) + ("\n\n" if kept else "") + BX.engage_line(title + "".join(kept)) + "\n\n" + outro
         text = title + body
         tags = [t for t in terms if 2 <= len(t) <= 10 and t in text]
         tags = list(dict.fromkeys(tags + POST_TAGS))[:POST_MAX_TAGS]

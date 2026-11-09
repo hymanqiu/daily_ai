@@ -100,6 +100,10 @@ check("标题超长 → 截短不拆英文单词、给告警", p2["title"].start
 check("正文 = 摘要前两句（去标记），不用第三句；摘要够两句就不加 why（编辑备注腔）",
       p1["body"].startswith("某公司发布了新模型。它在三项评测里领先。\n\n") and "第三句" not in p1["body"]
       and "一手公告" not in p1["body"] and "<span" not in p1["body"], p1["body"])
+_sl_lab = copy.deepcopy(SL); _sl_lab["shots"][2]["label"] = "潜空间推理新方案"
+_pl = VV.post_texts(_sl_lab, DIGEST)[1]
+check("标题超长且有章节小标题 → 用小标题，不硬截半句话", _pl["title"] == "潜空间推理新方案"
+      and any("章节小标题" in w for w in _pl["warns"]), _pl)
 _d1 = copy.deepcopy(DIGEST); _d1["themes"][0]["items"][0]["summary"] = "只有一句摘要。"
 check("摘要不够两句 → 用 why 补", "只有一句摘要。这件事有一手公告和具体数字。" in VV.post_texts(SL, _d1)[0]["body"])
 check("正文结尾是小红书那套订阅口号", p1["body"].endswith("一杯咖啡的时间，读懂今天的 AI。每天替你读完一手信源，关注 AI晨读 就行。"))
