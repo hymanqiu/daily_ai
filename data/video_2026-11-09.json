@@ -20,7 +20,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its third day of operation. Both the initial proof and the final version after two subsequent refinements passed verification in Lean. The result limits quantum speedups: for yes-or-no problems with random inputs, quantum computers can achieve at most a polynomial, rather than exponential, advantage in the number of times they must query the input."
+      "summary_en": "PSI says its research system, using a non-public Anthropic model, found a complete proof of the Aaronson–Ambainis conjecture, proposed in 2008, on its third day of operation. Both the initial proof and the final version after two subsequent refinements passed verification in Lean. The result limits quantum speedups: for yes-or-no problems with random inputs, quantum computers can achieve at most a polynomial, rather than exponential, advantage in the number of times they must query the input.",
+      "media": [
+        "story_s1_m1.png"
+      ]
     },
     {
       "id": "s2",
@@ -39,7 +42,17 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "NVIDIA has launched GR00T 2, a world-action model that jointly predicts future video and robot actions, supporting grippers, dexterous hands, and humanoid robots. It can transfer skills demonstrated by humans or other robots to a target robot. Across 50 tasks unseen by the target robot, its zero-shot success rate was 40%. Adding five demonstrations per task, amounting to less than three minutes of robot data, and fine-tuning on a single RTX 5090 for 30 minutes raised the success rate to 95%."
+      "summary_en": "NVIDIA has launched GR00T 2, a world-action model that jointly predicts future video and robot actions, supporting grippers, dexterous hands, and humanoid robots. It can transfer skills demonstrated by humans or other robots to a target robot. Across 50 tasks unseen by the target robot, its zero-shot success rate was 40%. Adding five demonstrations per task, amounting to less than three minutes of robot data, and fine-tuning on a single RTX 5090 for 30 minutes raised the success rate to 95%.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png",
+        {
+          "file": "story_s2_v1.mp4",
+          "kind": "video",
+          "dur_sec": 15.0,
+          "src": "https://research.nvidia.com/labs/gear/gr00t-2/assets/video/xadapt_umi_toss_human.mp4"
+        }
+      ]
     },
     {
       "id": "s3",
@@ -54,7 +67,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Goldman Sachs updated its internal guidance in October to limit Claude Code and GitHub to engineers, leaving most bankers and traders without access. They had previously used these tools to monitor client trading flows and build market models, practices the chief information officer had praised in July. The change followed a productivity and risk review. Strategists whose work spans trading, quantitative research, and software engineering retain access, and the bank-wide internal AI assistant is unaffected. The restrictions target third-party agents that can write and run code autonomously."
+      "summary_en": "Goldman Sachs updated its internal guidance in October to limit Claude Code and GitHub to engineers, leaving most bankers and traders without access. They had previously used these tools to monitor client trading flows and build market models, practices the chief information officer had praised in July. The change followed a productivity and risk review. Strategists whose work spans trading, quantitative research, and software engineering retain access, and the bank-wide internal AI assistant is unaffected. The restrictions target third-party agents that can write and run code autonomously.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -63,7 +79,11 @@
       "source": "Blog",
       "theme": "AI加速芯片仿真，提速来自组合改造",
       "why": "芯片仿真出现显著提速，同时提供了理解结果所必需的对照条件。",
-      "summary_en": "Samsung is using NVIDIA PhysicsNeMo to develop a chip-level thermal and mechanical analysis workflow. In one AI-based homogenization case, simulation time fell from about 18 hours to 41 seconds, a speedup of roughly 1,600 times. The result combines AI predictions of equivalent material properties, a coarse mesh, and GPU acceleration. The baseline was a fine-mesh solver running on a 32-core CPU, while the comparison approach used a GPU-accelerated coarse-mesh solver."
+      "summary_en": "Samsung is using NVIDIA PhysicsNeMo to develop a chip-level thermal and mechanical analysis workflow. In one AI-based homogenization case, simulation time fell from about 18 hours to 41 seconds, a speedup of roughly 1,600 times. The result combines AI predictions of equivalent material properties, a coarse mesh, and GPU acceleration. The baseline was a fine-mesh solver running on a 32-core CPU, while the comparison approach used a GPU-accelerated coarse-mesh solver.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png"
+      ]
     },
     {
       "id": "s5",
@@ -78,253 +98,1060 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "As of November 6, 2026, OpenAI had received $11 billion in new funding in a round with a $1.25 trillion pre-money valuation, with SoftBank and MGX participating. The amount received represents about 37% of the original $30 billion fundraising target, with funds arriving in tranches. Subsequent portions have not yet closed; if completed, they could bring the round's total to $20 billion."
+      "summary_en": "As of November 6, 2026, OpenAI had received $11 billion in new funding in a round with a $1.25 trillion pre-money valuation, with SoftBank and MGX participating. The amount received represents about 37% of the original $30 billion fundraising target, with funds arriving in tranches. Subsequent portions have not yet closed; if completed, they could bring the round's total to $20 billion.",
+      "media": [
+        "story_s5_m1.png",
+        "story_s5_m2.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "PSI称，AI证明了2008年提出的阿伦森–安拜尼斯猜想，最终版本通过Lean验证。",
+      "id": 1,
       "number": "2008",
       "label": "猜想提出年份",
-      "id": 1,
-      "tts_text": "P S I称，A I证明了2008年提出的阿伦森–安拜尼斯猜想，最终版本通过“Lean”验证。"
+      "tts_text": "P S I称，A I证明了2008年提出的阿伦森–安拜尼斯猜想，最终版本通过“Lean”验证。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.25,
+      "cues": [
+        {
+          "text": "PSI称，",
+          "start": 0.0,
+          "dur": 0.736
+        },
+        {
+          "text": "AI证明了2008年提出的阿伦森–安拜尼斯猜想，",
+          "start": 0.736,
+          "dur": 4.203
+        },
+        {
+          "text": "最终版本通过Lean验证。",
+          "start": 4.938,
+          "dur": 2.312
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，PSI公布了一项涉及量子计算加速边界的数学证明结果。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "人工智能证明量子猜想",
-      "id": 2,
-      "tts_text": "首先，P S I公布了一项涉及量子计算加速边界的数学证明结果。"
+      "tts_text": "首先，P S I公布了一项涉及量子计算加速边界的数学证明结果。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "start": 7.25,
+      "dur": 6.033,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 8.05,
+          "dur": 0.571
+        },
+        {
+          "text": "PSI公布了一项涉及量子计算加速边界的数学证明结果。",
+          "start": 8.621,
+          "dur": 4.662
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据PSI介绍，研究系统使用了非公开的Anthropic模型，在运行第3天找到了完整证明。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "据P S I介绍，研究系统使用了非公开的“Anthropic”模型，在运行第3天找到了完整证明。"
+      "tts_text": "据P S I介绍，研究系统使用了非公开的“Anthropic”模型，在运行第3天找到了完整证明。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "psi.inc",
+      "source": "https://psi.inc/research/aaronson-ambainis/",
+      "evidence": {
+        "quote": "Now, a research system developed internally at Physical Superintelligence (PSI), running a non-public Anthropic model, found a proof for it, settling one of the most fundamental questions in quantum computing.",
+        "score": 17.02,
+        "lines": [
+          {
+            "x": 699.3,
+            "y": 906.8,
+            "width": 601.3,
+            "height": 29.3
+          },
+          {
+            "x": 540.7,
+            "y": 949.9,
+            "width": 776.0,
+            "height": 29.3
+          },
+          {
+            "x": 540.7,
+            "y": 993.0,
+            "width": 772.0,
+            "height": 29.3
+          },
+          {
+            "x": 540.7,
+            "y": 1036.0,
+            "width": 133.3,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 540.7,
+          "y": 906.8,
+          "width": 776.0,
+          "height": 158.5
+        },
+        "image_w": 2560
+      },
+      "start": 13.733,
+      "dur": 6.818,
+      "cues": [
+        {
+          "text": "据PSI介绍，",
+          "start": 13.733,
+          "dur": 1.0
+        },
+        {
+          "text": "研究系统使用了非公开的Anthropic模型，",
+          "start": 14.733,
+          "dur": 3.364
+        },
+        {
+          "text": "在运行第3天找到了完整证明。",
+          "start": 18.097,
+          "dur": 2.454
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "系统随后又完成了2次改进，初始证明和改进后的最终版本都通过了Lean验证。Lean是一种检查数学证明的形式化工具。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "quote": "初始证明及随后两次改进的最终版本均通过Lean验证。",
-      "id": 4,
-      "tts_text": "系统随后又完成了2次改进，初始证明和改进后的最终版本都通过了“Lean”验证。“Lean”是一种检查数学证明的形式化工具。"
+      "tts_text": "系统随后又完成了2次改进，初始证明和改进后的最终版本都通过了“Lean”验证。“Lean”是一种检查数学证明的形式化工具。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "start": 21.001,
+      "dur": 9.057,
+      "cues": [
+        {
+          "text": "系统随后又完成了2次改进，",
+          "start": 21.001,
+          "dur": 2.122
+        },
+        {
+          "text": "初始证明和改进后的最终版本都通过了Lean验证。",
+          "start": 23.123,
+          "dur": 3.735
+        },
+        {
+          "text": "Lean是一种检查数学证明的形式化工具。",
+          "start": 27.009,
+          "dur": 3.049
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "PSI表示，这项结果限定了量子加速的边界：对随机输入的是非问题，量子计算机在读取输入次数上，至多获得多项式级优势，而非指数级优势。",
+      "id": 5,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中两束白光穿过方格阵列，路径长度逐渐拉开",
       "story": "s1",
-      "id": 5,
-      "tts_text": "P S I表示，这项结果限定了量子加速的边界：对随机输入的是非问题，量子计算机在读取输入次数上，至多获得多项式级优势，而非指数级优势。"
+      "tts_text": "P S I表示，这项结果限定了量子加速的边界：对随机输入的是非问题，量子计算机在读取输入次数上，至多获得多项式级优势，而非指数级优势。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "psi.inc",
+      "source": "https://psi.inc/research/aaronson-ambainis/",
+      "evidence": {
+        "quote": "At PSI, we found the proof with a research system we developed internally, in a run on our own infrastructure.",
+        "score": 8.97,
+        "lines": [
+          {
+            "x": 540.7,
+            "y": 1752.9,
+            "width": 693.3,
+            "height": 29.3
+          },
+          {
+            "x": 540.7,
+            "y": 1796.0,
+            "width": 496.0,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 540.7,
+          "y": 1752.9,
+          "width": 693.3,
+          "height": 72.4
+        },
+        "image_w": 2560
+      },
+      "start": 30.507,
+      "dur": 11.859,
+      "cues": [
+        {
+          "text": "PSI表示，这项结果限定了量子加速的边界：",
+          "start": 30.507,
+          "dur": 3.642
+        },
+        {
+          "text": "对随机输入的是非问题，",
+          "start": 34.149,
+          "dur": 2.054
+        },
+        {
+          "text": "量子计算机在读取输入次数上，",
+          "start": 36.203,
+          "dur": 2.615
+        },
+        {
+          "text": "至多获得多项式级优势，而非指数级优势。",
+          "start": 38.818,
+          "dur": 3.548
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，英伟达推出机器人世界动作模型GR00T 2，公布了目标机器人上的任务测试结果。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "英伟达发布机器人模型",
-      "id": 6,
-      "tts_text": "接下来，英伟达推出机器人世界动作模型G R00T 2，公布了目标机器人上的任务测试结果。"
+      "tts_text": "接下来，英伟达推出机器人世界动作模型G R00T 2，公布了目标机器人上的任务测试结果。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "start": 42.366,
+      "dur": 8.674,
+      "cues": [
+        {
+          "text": "接下来，英伟达推出机器人世界动作模型GR00T 2，",
+          "start": 43.166,
+          "dur": 4.442
+        },
+        {
+          "text": "公布了目标机器人上的任务测试结果。",
+          "start": 47.608,
+          "dur": 3.432
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "英伟达介绍，GR00T 2会同时预测未来视频和机器人动作，把接下来可能出现的场景与动作一起生成。",
+      "id": 7,
       "broll": "概念画面",
       "visual_prompt": "黑白机械结构前浮现半透明连续画面，少量银色光点连接动作轨迹",
       "story": "s2",
-      "id": 7,
-      "tts_text": "英伟达介绍，G R00T 2会同时预测未来视频和机器人动作，把接下来可能出现的场景与动作一起生成。"
+      "tts_text": "英伟达介绍，G R00T 2会同时预测未来视频和机器人动作，把接下来可能出现的场景与动作一起生成。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "research.nvidia.com",
+      "source": "https://research.nvidia.com/labs/gear/gr00t-2/",
+      "evidence": {
+        "quote": "On 50 tasks never seen on the target robot, only in human video or on other robots, GR00T 2 succeeds 40% of the time zero-shot.",
+        "score": 30.02,
+        "lines": [
+          {
+            "x": 1307.8,
+            "y": 3470.0,
+            "width": 511.5,
+            "height": 30.7
+          },
+          {
+            "x": 774.8,
+            "y": 3504.1,
+            "width": 832.3,
+            "height": 30.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 774.8,
+          "y": 3470.0,
+          "width": 1044.5,
+          "height": 64.8
+        },
+        "image_w": 2560
+      },
+      "start": 51.491,
+      "dur": 8.45,
+      "cues": [
+        {
+          "text": "英伟达介绍，",
+          "start": 51.491,
+          "dur": 1.152
+        },
+        {
+          "text": "GR00T 2会同时预测未来视频和机器人动作，",
+          "start": 52.643,
+          "dur": 3.649
+        },
+        {
+          "text": "把接下来可能出现的场景与动作一起生成。",
+          "start": 56.292,
+          "dur": 3.649
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "在目标机器人未见过的50项任务中，模型零样本成功率为40%。零样本是指不先提供这些任务在目标机器人上的示范。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "40%",
       "label": "50项未见任务的零样本成功率",
-      "id": 8,
-      "tts_text": "在目标机器人未见过的50项任务中，模型零样本成功率为40%。零样本是指不先提供这些任务在目标机器人上的示范。"
+      "tts_text": "在目标机器人未见过的50项任务中，模型零样本成功率为40%。零样本是指不先提供这些任务在目标机器人上的示范。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "start": 60.391,
+      "dur": 10.04,
+      "cues": [
+        {
+          "text": "在目标机器人未见过的50项任务中，",
+          "start": 60.391,
+          "dur": 3.243
+        },
+        {
+          "text": "模型零样本成功率为40%。",
+          "start": 63.634,
+          "dur": 2.23
+        },
+        {
+          "text": "零样本是指不先提供这些任务在目标机器人上的示范。",
+          "start": 66.014,
+          "dur": 4.417
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "随后，研究人员为每项任务加入5次示范，每项所需的机器人数据不到3分钟。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "随后，研究人员为每项任务加入5次示范，每项所需的机器人数据不到3分钟。"
+      "tts_text": "随后，研究人员为每项任务加入5次示范，每项所需的机器人数据不到3分钟。",
+      "image": "shot_09.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "research.nvidia.com",
+      "source": "https://research.nvidia.com/labs/gear/gr00t-2/",
+      "start": 70.881,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "随后，研究人员为每项任务加入5次示范，",
+          "start": 70.881,
+          "dur": 3.409
+        },
+        {
+          "text": "每项所需的机器人数据不到3分钟。",
+          "start": 74.29,
+          "dur": 2.857
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "加入示范后，研究人员用单张RTX 5090图形处理器微调30分钟，任务成功率升至95%。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "number": "95%",
       "label": "加入示范并微调后的成功率",
-      "id": 10,
-      "tts_text": "加入示范后，研究人员用单张R T X 5090图形处理器微调30分钟，任务成功率升至95%。"
+      "tts_text": "加入示范后，研究人员用单张R T X 5090图形处理器微调30分钟，任务成功率升至95%。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "start": 77.597,
+      "dur": 9.074,
+      "cues": [
+        {
+          "text": "加入示范后，",
+          "start": 77.597,
+          "dur": 1.492
+        },
+        {
+          "text": "研究人员用单张RTX 5090图形处理器微调30分钟，",
+          "start": 79.089,
+          "dur": 5.345
+        },
+        {
+          "text": "任务成功率升至95%。",
+          "start": 84.434,
+          "dur": 2.237
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "英伟达表示，模型可以迁移人类或其他机器人演示的技能，支持的机器人形态包括夹爪、灵巧手及人形机器人。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
-      "id": 11,
-      "tts_text": "英伟达表示，模型可以迁移人类或其他机器人演示的技能，支持的机器人形态包括夹爪、灵巧手及人形机器人。"
+      "tts_text": "英伟达表示，模型可以迁移人类或其他机器人演示的技能，支持的机器人形态包括夹爪、灵巧手及人形机器人。",
+      "image": "shot_11.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "research.nvidia.com",
+      "source": "https://research.nvidia.com/labs/gear/gr00t-2/",
+      "start": 87.121,
+      "dur": 10.25,
+      "cues": [
+        {
+          "text": "英伟达表示，",
+          "start": 87.121,
+          "dur": 1.255
+        },
+        {
+          "text": "模型可以迁移人类或其他机器人演示的技能，",
+          "start": 88.376,
+          "dur": 4.184
+        },
+        {
+          "text": "支持的机器人形态包括夹爪、",
+          "start": 92.56,
+          "dur": 2.719
+        },
+        {
+          "text": "灵巧手及人形机器人。",
+          "start": 95.279,
+          "dur": 2.092
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看高盛，这家银行在10月调整内部指引，收紧第三方代码智能体的使用权限。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "label": "高盛收紧代码工具权限",
-      "id": 12,
-      "tts_text": "再来看高盛，这家银行在10月调整内部指引，收紧第三方代码智能体的使用权限。"
+      "tts_text": "再来看高盛，这家银行在10月调整内部指引，收紧第三方代码智能体的使用权限。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "start": 97.371,
+      "dur": 7.475,
+      "cues": [
+        {
+          "text": "再来看高盛，这家银行在10月调整内部指引，",
+          "start": 98.172,
+          "dur": 3.708
+        },
+        {
+          "text": "收紧第三方代码智能体的使用权限。",
+          "start": 101.88,
+          "dur": 2.966
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据The State of AI报道，Claude Code和GitHub被限于工程师使用，多数银行业务人员和交易员失去了访问权限。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "据“The State of A I”报道，“Claude Code”和“GitHub”被限于工程师使用，多数银行业务人员和交易员失去了访问权限。"
+      "tts_text": "据“The State of A I”报道，“Claude Code”和“GitHub”被限于工程师使用，多数银行业务人员和交易员失去了访问权限。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "thestateofai.com",
+      "source": "https://www.thestateofai.com/news/goldman-sachs-claude-code-traders-bankers",
+      "evidence": {
+        "quote": "Goldman Sachs has restricted Anthropic's Claude Code and Microsoft's GitHub to its engineers, cutting off traders and bankers who used the tools to track client flows and build market models.",
+        "score": 24.03,
+        "lines": [
+          {
+            "x": 390.0,
+            "y": 1766.4,
+            "width": 986.7,
+            "height": 32.0
+          },
+          {
+            "x": 390.0,
+            "y": 1801.0,
+            "width": 797.3,
+            "height": 32.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 390.0,
+          "y": 1766.4,
+          "width": 986.7,
+          "height": 66.6
+        },
+        "image_w": 2560
+      },
+      "start": 105.296,
+      "dur": 8.258,
+      "cues": [
+        {
+          "text": "据The State of AI报道，",
+          "start": 105.296,
+          "dur": 1.72
+        },
+        {
+          "text": "Claude Code和GitHub被限于工程师使用，",
+          "start": 107.016,
+          "dur": 3.097
+        },
+        {
+          "text": "多数银行业务人员和交易员失去了访问权限。",
+          "start": 110.113,
+          "dur": 3.441
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "此前，这些员工用相关工具监控客户交易流、建立市场模型，首席信息官7月还曾赞扬这些实践。此次调整经过了生产力与风险审查。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "quote": "此次调整经过了生产力与风险审查。",
-      "id": 14,
-      "tts_text": "此前，这些员工用相关工具监控客户交易流、建立市场模型，首席信息官7月还曾赞扬这些实践。此次调整经过了生产力与风险审查。"
+      "tts_text": "此前，这些员工用相关工具监控客户交易流、建立市场模型，首席信息官7月还曾赞扬这些实践。此次调整经过了生产力与风险审查。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "start": 114.004,
+      "dur": 11.505,
+      "cues": [
+        {
+          "text": "此前，这些员工用相关工具监控客户交易流、",
+          "start": 114.004,
+          "dur": 3.705
+        },
+        {
+          "text": "建立市场模型，",
+          "start": 117.709,
+          "dur": 1.297
+        },
+        {
+          "text": "首席信息官7月还曾赞扬这些实践。",
+          "start": 119.006,
+          "dur": 2.872
+        },
+        {
+          "text": "此次调整经过了生产力与风险审查。",
+          "start": 122.028,
+          "dur": 3.481
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "不过，跨交易、量化研究和软件工程工作的策略人员，仍然可以继续使用这些工具。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "不过，跨交易、量化研究和软件工程工作的策略人员，仍然可以继续使用这些工具。"
+      "tts_text": "不过，跨交易、量化研究和软件工程工作的策略人员，仍然可以继续使用这些工具。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "thestateofai.com",
+      "source": "https://www.thestateofai.com/news/goldman-sachs-claude-code-traders-bankers",
+      "start": 125.959,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "不过，跨交易、",
+          "start": 125.959,
+          "dur": 1.185
+        },
+        {
+          "text": "量化研究和软件工程工作的策略人员，",
+          "start": 127.144,
+          "dur": 2.879
+        },
+        {
+          "text": "仍然可以继续使用这些工具。",
+          "start": 130.023,
+          "dur": 2.202
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "全行内部AI助手也不受影响。这次限制针对的是能够自主编写和运行代码的第三方智能体。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
       "quote": "全行内部AI助手也不受影响，限制针对能自主编写和运行代码的第三方智能体。",
-      "id": 16,
-      "tts_text": "全行内部A I助手也不受影响。这次限制针对的是能够自主编写和运行代码的第三方智能体。"
+      "tts_text": "全行内部A I助手也不受影响。这次限制针对的是能够自主编写和运行代码的第三方智能体。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "start": 132.674,
+      "dur": 7.256,
+      "cues": [
+        {
+          "text": "全行内部AI助手也不受影响。",
+          "start": 132.674,
+          "dur": 2.04
+        },
+        {
+          "text": "这次限制针对的是能够自主编写和运行代码的第三方智能体。",
+          "start": 134.865,
+          "dur": 5.065
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，三星正使用英伟达PhysicsNeMo，开发芯片级热与力学分析流程。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "label": "三星改造芯片仿真流程",
-      "id": 17,
-      "tts_text": "另外，三星正使用英伟达“PhysicsNeMo”，开发芯片级热与力学分析流程。"
+      "tts_text": "另外，三星正使用英伟达“PhysicsNeMo”，开发芯片级热与力学分析流程。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "start": 139.93,
+      "dur": 6.681,
+      "cues": [
+        {
+          "text": "另外，三星正使用英伟达PhysicsNeMo，",
+          "start": 140.73,
+          "dur": 3.267
+        },
+        {
+          "text": "开发芯片级热与力学分析流程。",
+          "start": 143.997,
+          "dur": 2.614
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据英伟达官方博客介绍，三星在一项AI均匀化案例中，用AI预测等效材料属性，把复杂材料转化为便于计算的整体特性。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "据英伟达官方博客介绍，三星在一项A I均匀化案例中，用A I预测等效材料属性，把复杂材料转化为便于计算的整体特性。"
+      "tts_text": "据英伟达官方博客介绍，三星在一项A I均匀化案例中，用A I预测等效材料属性，把复杂材料转化为便于计算的整体特性。",
+      "image": "shot_18.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blogs.nvidia.com",
+      "source": "https://blogs.nvidia.com/blog/korea-physical-ai-ecosystem/",
+      "start": 147.062,
+      "dur": 10.443,
+      "cues": [
+        {
+          "text": "据英伟达官方博客介绍，",
+          "start": 147.062,
+          "dur": 2.167
+        },
+        {
+          "text": "三星在一项AI均匀化案例中，",
+          "start": 149.229,
+          "dur": 2.561
+        },
+        {
+          "text": "用AI预测等效材料属性，",
+          "start": 151.791,
+          "dur": 2.167
+        },
+        {
+          "text": "把复杂材料转化为便于计算的整体特性。",
+          "start": 153.958,
+          "dur": 3.547
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这项案例的基线方案，在32核中央处理器上进行细网格求解，仿真耗时约18小时。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
       "number": "18小时",
       "label": "细网格基线方案仿真耗时",
-      "id": 19,
-      "tts_text": "这项案例的基线方案，在32核中央处理器上进行细网格求解，仿真耗时约18小时。"
+      "tts_text": "这项案例的基线方案，在32核中央处理器上进行细网格求解，仿真耗时约18小时。",
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "start": 157.954,
+      "dur": 7.058,
+      "cues": [
+        {
+          "text": "这项案例的基线方案，",
+          "start": 157.954,
+          "dur": 1.961
+        },
+        {
+          "text": "在32核中央处理器上进行细网格求解，",
+          "start": 159.915,
+          "dur": 3.333
+        },
+        {
+          "text": "仿真耗时约18小时。",
+          "start": 163.248,
+          "dur": 1.764
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "对照方案除了采用AI预测，还改用了粗网格和图形处理器加速。粗网格把计算区域划成更大的单元。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
-      "id": 20,
-      "tts_text": "对照方案除了采用A I预测，还改用了粗网格和图形处理器加速。粗网格把计算区域划成更大的单元。"
+      "tts_text": "对照方案除了采用A I预测，还改用了粗网格和图形处理器加速。粗网格把计算区域划成更大的单元。",
+      "image": "shot_20.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "blogs.nvidia.com",
+      "source": "https://blogs.nvidia.com/blog/korea-physical-ai-ecosystem/",
+      "start": 165.462,
+      "dur": 7.64,
+      "cues": [
+        {
+          "text": "对照方案除了采用AI预测，",
+          "start": 165.462,
+          "dur": 1.996
+        },
+        {
+          "text": "还改用了粗网格和图形处理器加速。",
+          "start": 167.458,
+          "dur": 2.661
+        },
+        {
+          "text": "粗网格把计算区域划成更大的单元。",
+          "start": 170.269,
+          "dur": 2.833
+        }
+      ]
     },
     {
       "kind": "number",
-      "narration": "英伟达公布的对照方案耗时41秒，提速约1600倍。这个加速比对应材料预测、网格调整和硬件加速的组合变化。",
+      "narration": "英伟达公布的对照方案耗时41秒，提速约1600倍。",
+      "id": 21,
       "broll": "保留",
       "story": "s4",
       "number": "41秒",
       "label": "组合改造后的仿真耗时",
-      "id": 21,
-      "tts_text": "英伟达公布的对照方案耗时41秒，提速约1600倍。这个加速比对应材料预测、网格调整和硬件加速的组合变化。"
+      "tts_text": "英伟达公布的对照方案耗时41秒，提速约1600倍。",
+      "image": "shot_18.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_21_overlay.png",
+      "start": 173.552,
+      "dur": 4.849,
+      "cues": [
+        {
+          "text": "英伟达公布的对照方案耗时41秒，提速约1600倍。",
+          "start": 173.552,
+          "dur": 4.849
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，OpenAI新一轮融资正分批到账，后续部分仍待交割。",
+      "id": 22,
       "broll": "保留",
       "story": "s5",
       "label": "OpenAI融资分批到账",
-      "id": 22,
-      "tts_text": "最后，“OpenAI”新一轮融资正分批到账，后续部分仍待交割。"
+      "tts_text": "最后，“OpenAI”新一轮融资正分批到账，后续部分仍待交割。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "start": 178.401,
+      "dur": 6.058,
+      "cues": [
+        {
+          "text": "最后，OpenAI新一轮融资正分批到账，",
+          "start": 179.202,
+          "dur": 3.437
+        },
+        {
+          "text": "后续部分仍待交割。",
+          "start": 182.639,
+          "dur": 1.82
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据24/7 Wall St.报道，截至2026年11月6日，OpenAI这轮新融资已有110亿美元到账。",
+      "id": 23,
       "broll": "保留",
       "story": "s5",
-      "id": 23,
-      "tts_text": "据24/7 “Wall St”.报道，截至2026年11月6日，“OpenAI”这轮新融资已有110亿美元到账。"
+      "tts_text": "据24/7 “Wall St”.报道，截至2026年11月6日，“OpenAI”这轮新融资已有110亿美元到账。",
+      "image": "shot_23.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "247wallst.com",
+      "source": "https://247wallst.com/investing/2026/11/07/openai-just-raised-11-billion-at-a-1-25-trillion-valuation-below-the-1-4-trillion-it-first-sought/",
+      "evidence": {
+        "quote": "OpenAI Just Raised $11 Billion at a $1.25 Trillion Valuation, Below the $1.4 Trillion It First Sought",
+        "score": 30.73,
+        "lines": [
+          {
+            "x": 500.7,
+            "y": 290.3,
+            "width": 879.0,
+            "height": 62.7
+          },
+          {
+            "x": 500.7,
+            "y": 353.7,
+            "width": 855.0,
+            "height": 62.7
+          },
+          {
+            "x": 500.7,
+            "y": 417.0,
+            "width": 819.0,
+            "height": 62.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 500.7,
+          "y": 290.3,
+          "width": 879.0,
+          "height": 189.4
+        },
+        "image_w": 2560
+      },
+      "start": 184.909,
+      "dur": 8.282,
+      "cues": [
+        {
+          "text": "据24/7 Wall St.报道，截至2026年11月6日，",
+          "start": 184.909,
+          "dur": 4.199
+        },
+        {
+          "text": "OpenAI这轮新融资已有110亿美元到账。",
+          "start": 189.108,
+          "dur": 4.083
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这轮融资的投前估值为1.25万亿美元，软银参与其中。投前估值指的是本轮新增资金进入之前的公司估值。",
+      "id": 24,
       "broll": "保留",
       "story": "s5",
       "number": "1.25万亿美元",
       "label": "本轮融资投前估值",
-      "id": 24,
-      "tts_text": "这轮融资的投前估值为1.25万亿美元，软银参与其中。投前估值指的是本轮新增资金进入之前的公司估值。"
+      "tts_text": "这轮融资的投前估值为1.25万亿美元，软银参与其中。投前估值指的是本轮新增资金进入之前的公司估值。",
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_24_overlay.png",
+      "start": 193.641,
+      "dur": 9.656,
+      "cues": [
+        {
+          "text": "这轮融资的投前估值为1.25万亿美元，",
+          "start": 193.641,
+          "dur": 3.674
+        },
+        {
+          "text": "软银参与其中。",
+          "start": 197.315,
+          "dur": 1.559
+        },
+        {
+          "text": "投前估值指的是本轮新增资金进入之前的公司估值。",
+          "start": 199.024,
+          "dur": 4.273
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "已到账资金约占最初300亿美元融资目标的37%，资金正在分批到位。",
+      "id": 25,
       "broll": "保留",
       "story": "s5",
-      "id": 25,
-      "tts_text": "已到账资金约占最初300亿美元融资目标的37%，资金正在分批到位。"
+      "tts_text": "已到账资金约占最初300亿美元融资目标的37%，资金正在分批到位。",
+      "image": "shot_25.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "247wallst.com",
+      "source": "https://247wallst.com/investing/2026/11/07/openai-just-raised-11-billion-at-a-1-25-trillion-valuation-below-the-1-4-trillion-it-first-sought/",
+      "evidence": {
+        "quote": "Press reports said OpenAI first set out to raise $30 billion or more at a $1.4 trillion valuation.",
+        "score": 21.51,
+        "lines": [
+          {
+            "x": 500.7,
+            "y": 2736.5,
+            "width": 865.3,
+            "height": 37.3
+          },
+          {
+            "x": 500.7,
+            "y": 2778.9,
+            "width": 218.7,
+            "height": 37.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 500.7,
+          "y": 2736.5,
+          "width": 865.3,
+          "height": 79.7
+        },
+        "image_w": 2560
+      },
+      "start": 203.747,
+      "dur": 5.641,
+      "cues": [
+        {
+          "text": "已到账资金约占最初300亿美元融资目标的37%，",
+          "start": 203.747,
+          "dur": 3.92
+        },
+        {
+          "text": "资金正在分批到位。",
+          "start": 207.667,
+          "dur": 1.721
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "后续部分目前尚未交割。如果完成，本轮融资总额可能增至200亿美元。",
+      "id": 26,
       "broll": "保留",
       "story": "s5",
       "number": "200亿美元",
       "label": "后续交割完成后可能的融资总额",
-      "id": 26,
-      "tts_text": "后续部分目前尚未交割。如果完成，本轮融资总额可能增至200亿美元。"
+      "tts_text": "后续部分目前尚未交割。如果完成，本轮融资总额可能增至200亿美元。",
+      "image": "shot_23.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_26_overlay.png",
+      "start": 209.839,
+      "dur": 6.223,
+      "cues": [
+        {
+          "text": "后续部分目前尚未交割。",
+          "start": 209.839,
+          "dur": 2.04
+        },
+        {
+          "text": "如果完成，本轮融资总额可能增至200亿美元。",
+          "start": 212.029,
+          "dur": 4.033
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注GR00T 2在不同目标机器人和任务上的表现，以及每项5次示范带来的提升是否稳定。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 27,
-      "tts_text": "接下来关注G R00T 2在不同目标机器人和任务上的表现，以及每项5次示范带来的提升是否稳定。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注G R00T 2在不同目标机器人和任务上的表现，以及每项5次示范带来的提升是否稳定。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_27.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 216.513,
+      "dur": 14.055,
+      "cues": [
+        {
+          "text": "接下来关注GR00T 2在不同目标机器人和任务上的表现，",
+          "start": 216.513,
+          "dur": 4.776
+        },
+        {
+          "text": "以及每项5次示范带来的提升是否稳定。",
+          "start": 221.289,
+          "dur": 3.482
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 224.921,
+          "dur": 2.04
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 227.111,
+          "dur": 3.457
+        }
+      ]
     }
   ],
-  "narration_chars": 1024,
+  "narration_chars": 999,
   "warnings": [
     "缩写 PSI（第 1 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
-    "缩写 RTX（第 10 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
-    "第 16 镜疑似复述（没有新事实，删掉这句即可）：「这次限制针对的是能够自主编写和运行代码的第三方智能体。」",
-    "第 21 镜疑似复述（没有新事实，删掉这句即可）：「这个加速比对应材料预测、网格调整和硬件加速的组合变化。」"
+    "缩写 RTX（第 10 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
   ],
-  "generated_at": "2026-11-09T16:05:46+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-09T16:05:46+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-09T16:09:25+00:00",
+    "reviewed": true,
+    "dropped": [
+      {
+        "shot": 21,
+        "sentence": "这个加速比对应材料预测、网格调整和硬件加速的组合变化。",
+        "why": "复述（没有新事实）"
+      }
+    ],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-09T16:11:29+00:00",
+  "shots_dir": "output/video/2026-11-09",
+  "audio": {
+    "file": "output/video/2026-11-09/narration.mp3",
+    "duration_sec": 230.568,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 36,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-09T16:15:02+00:00"
+  }
 }
