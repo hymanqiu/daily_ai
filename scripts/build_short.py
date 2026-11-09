@@ -95,6 +95,26 @@ BRANDS = {
 }
 NEURONX_OUTRO = SHORT_OUTRO_ZH
 
+# 抖音专用文案（2026-11-09 抖音数据复盘，见 docs/平台数据分析-抖音.md）：视频号 / 小红书不用这两项，各平台用户群不同，分别调。
+# 1) 结尾关注引导：原来是功能描述（「替你读完英文一手信源」），14 条 11 月视频只涨了 3 个粉；改成观众能得到的结果。
+DOUYIN_OUTRO = f"每天 60 秒，看完 AI 圈最重要的一件事，关注 {BRAND_ZH}。"
+# 2) 互动提问：原来是封闭的「你会……吗？评论区说说」，11 月累计只有 3 条评论；抖音改成站队（评论 1 / 评论 2），好回答，也更容易带评论。
+DOUYIN_ASK_RULES = (       # (关键词, 提问)：按内容挑一句对得上的
+    (re.compile(r"漏洞|后门|泄露|泄漏|攻破|投毒|恶意|冒牌|窃取|诈骗|安全"), "你会检查自己的项目 / 电脑吗？会评论 1，不会评论 2。"),
+    (re.compile(r"融资|估值|上市|S-1|IPO|股价|收入|营收|盈利|亏损|收购"), "这个价格你怎么看？合理评论 1，太高评论 2。"),
+    (re.compile(r"开源|发布|上线|推出|新版|本地|免费|降价|工具|技能|模型"), "你会第一时间试吗？会评论 1，不会评论 2。"),
+    (re.compile(r"禁令|禁止|监管|起诉|暂停|限制|政策"), "你支持这个做法吗？支持评论 1，反对评论 2。"),
+)
+DOUYIN_ASK_DEFAULT = "这件事和你有关吗？有关评论 1，无关评论 2。"
+
+
+def douyin_ask(text):
+    t = str(text or "")
+    for pat, q in DOUYIN_ASK_RULES:
+        if pat.search(t):
+            return q
+    return DOUYIN_ASK_DEFAULT
+
 LINES_MIN, LINES_MAX = 3, 7
 TOTAL_MIN, TOTAL_MAX = 90, 260                       # 硬界限（提示词里要的是 120～220）
 LINE_MAX = 40
@@ -429,9 +449,10 @@ def posts(script):
     xhs_tags = list(dict.fromkeys(tags + BX.BASE_TAGS))[:BX.MAX_TAGS]
     short_tags = list(dict.fromkeys(tags + ["AI", "人工智能"]))[:5]
     ask = BX.engage_line(f"{t['xhs']} {body}")                    # 文案里的互动提问（旁白里不提问）
+    dy_ask = douyin_ask(t["douyin"] + " " + body)                 # 抖音专用：站队式提问
     return {
         "xhs": {"title": t["xhs"], "body": f"{body}\n\n{ask}\n\n{BX.OUTRO_LINE_ZH}", "tags": xhs_tags},
-        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{ask}\n\n{NEURONX_OUTRO}", "tags": short_tags},
+        "douyin": {"title": t["douyin"], "body": f"{body}\n\n{dy_ask}\n\n{DOUYIN_OUTRO}", "tags": short_tags},
         "channels": {"title": t["channels"], "body": f"{body}\n\n{ask}\n\n{NEURONX_OUTRO}", "tags": short_tags},
     }
 

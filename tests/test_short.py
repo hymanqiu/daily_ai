@@ -201,9 +201,14 @@ check("抖音、视频号用 NeuronX，不出现 AI晨读",
       all("NeuronX" in p[k]["body"] and "AI晨读" not in p[k]["body"] for k in ("douyin", "channels")))
 check("抖音话题不超过 5 个", len(p["douyin"]["tags"]) <= 5)
 check("旁白里不提问（作者 11-09 定）", all("？" not in ln["text"] for ln in script["lines"]))
-check("发布文案结尾有互动提问（在口号前），三个平台同一句",
-      all(BS.BX.engage_line(script["titles"]["xhs"] + " " + script["body"]) in p[k]["body"] for k in p)
+check("发布文案结尾有互动提问（在口号前）：小红书 / 视频号同一句",
+      all(BS.BX.engage_line(script["titles"]["xhs"] + " " + script["body"]) in p[k]["body"] for k in ("xhs", "channels"))
       and p["xhs"]["body"].index(BS.BX.engage_line(script["titles"]["xhs"] + " " + script["body"])) < p["xhs"]["body"].index("AI晨读"))
+check("抖音专用：站队式提问（评论 1 / 评论 2）+ 结果式关注引导，不影响其他平台",
+      "评论 1" in p["douyin"]["body"] and BS.DOUYIN_OUTRO in p["douyin"]["body"] and "评论 1" not in p["xhs"]["body"] + p["channels"]["body"]
+      and BS.DOUYIN_OUTRO not in p["xhs"]["body"] + p["channels"]["body"] and "NeuronX" in p["douyin"]["body"])
+check("抖音提问按内容挑", "检查" in BS.douyin_ask("Claude Code被曝泄露密码") and "价格" in BS.douyin_ask("OpenAI融资未达目标")
+      and BS.douyin_ask("白宫设立工作组") == BS.DOUYIN_ASK_DEFAULT)
 check("竖屏顶部品牌：xhs=AI晨读，neuronx=NeuronX", "AI晨读" in BS.BRANDS["xhs"]["top"] and "NeuronX" in BS.BRANDS["neuronx"]["top"])
 
 print("7. 截图裁切框：围着划亮句、4:3、不出界；没有划亮句取中间一半宽")
