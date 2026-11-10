@@ -59,6 +59,7 @@ import build_shotlist as SL  # noqa: E402
 import build_vertical_video as VV  # noqa: E402
 import build_xhs as BX  # noqa: E402
 import story_score  # noqa: E402
+import fx_clips as FX  # noqa: E402
 from brand import BRAND_ZH, PRODUCT_ZH, SHORT_OUTRO_ZH  # noqa: E402
 from pipeline_v2 import GUARD, extract_json  # noqa: E402
 
@@ -84,6 +85,10 @@ SUB_Y = 1370
 SUB_W = VW - SIDE - SAFE_R
 SUB_X = SIDE + SUB_W // 2
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（之前样片 -18 LUFS，手机外放偏小）
+# 钩子卡改用 Remotion（video_fx/src/HookCard.tsx）：数字从 0 数上去、强调色横线扫开、大字逐字升起。
+# 2026-11-10 原型，默认关；SHORT_FX_HOOK=1 打开。渲不出来（没装 Node 依赖 / 渲染报错）就回到 ffmpeg + ASS 版，不会因此失败
+FX_HOOK = os.environ.get("SHORT_FX_HOOK", "0") == "1"
+HOOK_SRC = os.path.join(FX.FX_DIR, "src", "HookCard.tsx")
 AI_TAG = "AI 合成配音"                                 # 显式标识：画面右上角一直挂着（发布时平台的 AI 声明照样要勾）
 LATIN_OK = {"ai", "app", "api", "ceo", "cto", "gpu", "cpu", "pc", "it", "ok"}
 
@@ -568,8 +573,8 @@ def _wrap(text, size, lines, width=VW - 2 * SIDE):
     return r"\N".join(V._esc_ass(x) for x in VV.wrap(text, width / (size * GLYPH), lines))
 
 
-def build_ass(script, spans, total, title, brand, date, assets):
-    """整条竖屏的 ASS。spans[i] 对应 lines[i]。"""
+def build_ass(script, spans, total, title, brand, date, assets, fx_hook=False):
+    """整条竖屏的 ASS。spans[i] 对应 lines[i]。fx_hook：钩子卡的字已经画在 Remotion 片段里，这里不再叠。"""
     ev = []
     t = lambda x: V._ass_time(x)  # noqa: E731
 
@@ -590,7 +595,9 @@ def build_ass(script, spans, total, title, brand, date, assets):
         vis = sg["visual"]
         ms = int((en - st) * 1000)
         drift = rf"{{\t(0,{ms},\fscx106\fscy106)}}"   # 卡片停几秒不动容易被划走：整段慢慢放大 6%
-        if vis == "hook":
+        if vis == "hook" and fx_hook:
+            pass
+        elif vis == "hook":
             h = script["hook"]
             # 进场：大数字 0~0.3 秒弹出，大字 0.15~0.45 秒淡入，然后整段慢放大；旁白 LEAD 秒才开口
             pop = rf"{{\fscx60\fscy60\alpha&HFF&\t(0,300,\fscx100\fscy100\alpha&H00&)\t(300,{max(ms, 400)},\fscx106\fscy106)}}"
@@ -719,6 +726,38 @@ def render_segment(sg, assets, shots_dir, bg_file, out, dims=_dims, runner=V.run
     runner(inp + ["-filter_complex", fl, "-map", "[v]"] + enc, shots_dir)
 
 
+def hook_fx_key(script, d, bg):
+    with open(HOOK_SRC, "rb") as f:
+        src = hashlib.sha1(f.read()).hexdigest()
+    bgh = FX._sha1_file(bg) if bg and os.path.exists(bg) else ""
+    return hashlib.sha1(json.dumps([script["hook"], round(d, 3), bgh, src, V.SUB_FONT]).encode()).hexdigest()[:12]
+
+
+def render_hook_fx(script, d, bg, out, remotion=FX.run_remotion, ffmpeg=V.run_ffmpeg):
+    """钩子卡这一段（模糊底 + 钩子大字，无声）用 Remotion 渲 → out。Remotion 出的是全色域，转成 tv 色域再拼（同 fx_clips）。"""
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="daily_ai_hook_")
+    try:
+        pub = os.path.join(tmp, "public")
+        os.makedirs(pub)
+        name = None
+        if bg and os.path.exists(bg):
+            name = "bg" + os.path.splitext(bg)[1]
+            shutil.copyfile(bg, os.path.join(pub, name))
+        props = os.path.join(tmp, "props.json")
+        with open(props, "w", encoding="utf-8") as f:
+            json.dump({"bg": name, "number": script["hook"]["number"], "big": script["hook"]["big"],
+                       "durSec": round(d, 3), "font": f"{V.SUB_FONT}, sans-serif"}, f, ensure_ascii=False)
+        raw = os.path.join(tmp, "raw.mp4")
+        remotion(["render", "src/index.tsx", "HookCard", raw, f"--props={props}", f"--public-dir={pub}",
+                  "--codec=h264", "--pixel-format=yuv420p", "--crf=16", "--muted"])
+        ffmpeg(["-i", raw, "-vf", f"scale=out_range=tv,fps={FPS},format=yuv420p", "-color_range", "tv",
+                "-c:v", "libx264", "-preset", V.PRESET, "-crf", CRF, "-r", str(FPS), "-pix_fmt", "yuv420p", "-an",
+                "-t", f"{d:.3f}", out], tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def card_bg(assets, shots_dir):
     """卡片段的模糊底用哪张图：第一张配图 → 第一张截图；都没有就纯色。"""
     for kind in ("media", "page"):
@@ -729,13 +768,26 @@ def card_bg(assets, shots_dir):
 
 
 def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, title, brand, date, runner=V.run_ffmpeg,
-                 dims=_dims):
+                 dims=_dims, fx_hook=None, log=print):
     """各段画面 → 拼接 → 烧 ASS + 配音。段落画面两个品牌共用（缓存在 work/seg_*.mp4），只有 ASS 不同。"""
     os.makedirs(work, exist_ok=True)
     bg = card_bg(assets, shots_dir)
     segs = segments(script, spans, total)
     names = []
+    fx_hook = FX_HOOK if fx_hook is None else fx_hook
+    hook_done = False
     for i, sg in enumerate(segs):
+        if sg["visual"] == "hook" and fx_hook and FX.fx_available():
+            d = max(sg["end"] - sg["start"], 0.2)
+            try:
+                name = os.path.join(work, f"seg_{i:02d}_hookfx_{hook_fx_key(script, d, bg)}.mp4")
+                if not os.path.exists(name):
+                    render_hook_fx(script, d, bg, name)
+                names.append(name)
+                hook_done = True
+                continue
+            except Exception as e:  # noqa: BLE001
+                log(f"  ⚠️ 钩子卡 Remotion 没渲出来，回到 ASS 版：{str(e)[:160]}")
         key = hashlib.sha1(json.dumps([sg["visual"], round(sg["end"] - sg["start"], 3), bg, "v5"]).encode()).hexdigest()[:12]
         name = os.path.join(work, f"seg_{i:02d}_{key}.mp4")
         if not os.path.exists(name):
@@ -746,7 +798,7 @@ def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, 
         f.write("".join(f"file '{n}'\n" for n in names))
     ass = os.path.join(work, f"{brand}.ass")
     with open(ass, "w", encoding="utf-8") as f:
-        f.write(build_ass(script, spans, total, title, brand, date, assets))
+        f.write(build_ass(script, spans, total, title, brand, date, assets, fx_hook=hook_done))
     fade = f"fade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4"
     runner(["-f", "concat", "-safe", "0", "-i", lst, "-i", audio,
             "-filter_complex", f"[0:v]ass={os.path.basename(ass)},{fade},format=yuv420p[v]",

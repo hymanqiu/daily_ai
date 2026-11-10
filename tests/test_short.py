@@ -284,5 +284,37 @@ check("字幕在右侧按钮列左边（中心 x 往左挪）", all(f"\\pos({BS.
 check("卡片整段慢放大（不是静止的）", "\\fscx106" in a)
 check("钩子卡有进场动画（从透明弹出）", "\\alpha&HFF&" in a.split(",Num,,")[1].split("\n")[0])
 
+print("10. 钩子卡 Remotion 版（SHORT_FX_HOOK）：字画在片段里、ASS 不再叠；渲不出来退回 ASS 版")
+a2 = BS.build_ass(script, spans, total, "Claude Code扩展遭植入后门", "neuronx", "10.30", ASSETS, fx_hook=True)
+_nums = lambda t: sum(",Num,," in l for l in t.splitlines())  # noqa: E731
+check("fx_hook：ASS 里少了钩子那一行大数字（数字卡照旧）", _nums(a) - _nums(a2) == 1, (_nums(a), _nums(a2)))
+check("fx_hook：字幕、顶部品牌、结尾卡照旧", sum(",Sub,," in l for l in a2.splitlines()) == len(subs) and "NeuronX" in a2 and "关注" in a2)
+check("默认关", BS.FX_HOOK is False or os.environ.get("SHORT_FX_HOOK") == "1")
+_orig = (BS.FX.fx_available, BS.render_hook_fx)
+for boom in (False, True):
+    calls, written = [], {}
+    def _fake_hook(sc, d, bg, out, boom=boom):
+        calls.append((round(d, 3), out))
+        if boom:
+            raise RuntimeError("remotion 挂了")
+        open(out, "w").close()
+    BS.FX.fx_available, BS.render_hook_fx = (lambda: True), _fake_hook
+    work = tempfile.mkdtemp(prefix="daily_ai_short_fx_")
+    def _ff(args, cwd):
+        if any(str(x).endswith(".mp4") and "seg_" in str(x) for x in args[-1:]):
+            open(args[-1], "w").close()
+    logs = []
+    BS.render_video(script, spans, total, ASSETS, work, work, os.path.join(work, "o.mp4"), "a.wav", "标题", "neuronx", "10.30",
+                    runner=_ff, dims=lambda p: (1920, 1080), fx_hook=True, log=logs.append)
+    ass = open(os.path.join(work, "neuronx.ass"), encoding="utf-8").read()
+    concat = open(os.path.join(work, "concat.txt"), encoding="utf-8").read()
+    if not boom:
+        check("钩子段走 Remotion，只渲一次", len(calls) == 1 and "hookfx" in concat.splitlines()[0], (calls, concat[:80]))
+        check("钩子段时长 = 第一段", abs(calls[0][0] - BS.segments(script, spans, total)[0]["end"]) < 1e-6, calls)
+        check("Remotion 版成功时 ASS 不叠钩子大数字", _nums(ass) == _nums(a2), (_nums(ass), _nums(a2)))
+    else:
+        check("Remotion 失败：退回 ffmpeg 段 + ASS 钩子字", "hookfx" not in concat and ",Num,," in ass and any("回到 ASS 版" in l for l in logs), logs)
+BS.FX.fx_available, BS.render_hook_fx = _orig
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
