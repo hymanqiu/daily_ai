@@ -39,6 +39,14 @@ def _post(method, payload, timeout=20):
         return json.loads(r.read().decode("utf-8"))
 
 
+def _tg_reason(e):
+    """HTTPError 里 Telegram 给的 description（HTTPError 本身只有「Bad Request」）。"""
+    try:
+        return (json.loads(e.read().decode("utf-8")) or {}).get("description") or str(e)
+    except Exception:  # noqa: BLE001
+        return str(e)
+
+
 def split_message(text, limit=TG_LIMIT):
     """按行切成不超过 limit 的几段（Telegram 单条有上限）；单行超长就硬切。"""
     parts, cur = [], []
@@ -61,8 +69,17 @@ def telegram(text, label="telegram"):
         return False
     try:
         for part in split_message(text):
-            r = _post("sendMessage", {"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(), "text": part, "parse_mode": "HTML",
-                                      "disable_web_page_preview": True})
+            chat = os.environ["TELEGRAM_CHAT_ID"].strip()
+            try:
+                r = _post("sendMessage", {"chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True})
+            except urllib.error.HTTPError as e:
+                if e.code != 400:
+                    raise
+                # 400 多半是 HTML 解析不了（哪段文字里有没转义的 < & ，11-09 的汇总就这样整条没发出去）：
+                # 去掉标签、按纯文本再发一次，宁可没加粗 / 没链接，也别让整条提醒丢掉
+                print(f"Telegram 拒收 HTML（{_tg_reason(e)}），改发纯文本", file=sys.stderr)
+                r = _post("sendMessage", {"chat_id": chat, "text": html.unescape(re.sub(r"<[^>]+>", "", part)),
+                                          "disable_web_page_preview": True})
             if not r.get("ok"):
                 raise RuntimeError(r.get("description") or "Telegram 没接受")
         usage_log.email("telegram", to=1, label=label)

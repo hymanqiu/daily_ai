@@ -181,7 +181,8 @@ def report(date, data_dir=DATA, event=None, shorts_max=2):
     if yt:
         lines.append(f"{OK} YouTube：{yt.replace('https://', '')}")
     elif held:
-        lines.append(f"{NA} YouTube 横屏：这期不传（{held}）")
+        # 原因是 publish_youtube.py 写的一句话，带「（< 7）」这种字符：不转义 Telegram HTML 整条拒收（11-09 的汇总就这样没发出去）
+        lines.append(f"{NA} YouTube 横屏：这期不传（{html.escape(str(held), quote=False)}）")
     elif stage == "news-video.yml":
         lines.append(f"{BAD} YouTube：没传上 {video_run}".rstrip()); bad = True
     shorts = vid.get("shorts") or {}
