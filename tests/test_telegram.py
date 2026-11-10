@@ -65,6 +65,23 @@ check("Telegram 出错 → 改发邮件", via == "email" and fake_resend.sent an
 env(RESEND_API_KEY="k", FROM_EMAIL="f@x")
 fake_resend.sent.clear(); posts.clear(); NA._post = fake_post
 check("没配 Telegram → 直接发邮件", NA.send("s", "<p>b</p>", to=["me@x"]) == "email" and not posts and fake_resend.sent)
+import urllib.error as _ue
+env(TELEGRAM_BOT_TOKEN="t", TELEGRAM_CHAT_ID="42")
+sent400 = []
+def html_400(method, payload, timeout=20):
+    sent400.append(payload)
+    if payload.get("parse_mode") == "HTML":
+        raise _ue.HTTPError("u", 400, "Bad Request", {}, io.BytesIO(b'{"ok":false,"description":"Bad Request: can\'t parse entities"}'))
+    return {"ok": True}
+NA._post = html_400
+ok400 = NA.telegram("<b>汇总</b>\n只有 6 分（< 7）&amp; 其他")
+check("Telegram 拒收 HTML（400，11-09 那次）→ 去掉标签改发纯文本，整条不丢", ok400 and len(sent400) == 2
+      and "parse_mode" not in sent400[1] and sent400[1]["text"] == "汇总\n只有 6 分（< 7）& 其他", sent400)
+def other_500(method, payload, timeout=20):
+    raise _ue.HTTPError("u", 500, "Server Error", {}, io.BytesIO(b"{}"))
+NA._post = other_500
+check("别的 HTTP 错误（500）→ 照旧算失败（改走邮件），不乱重发", NA.telegram("x") is False)
+NA._post = fake_post
 env()
 check("两边都没配 → 返回 None，不抛异常", NA.send("s", "<p>b</p>", to=[]) is None)
 src = lambda p: io.open(p, encoding="utf-8").read()  # noqa: E731
@@ -170,6 +187,10 @@ text, bad = DR.report(D, data_dir=_TMP, event=ev)
 _pl = re.sub(r"<[^>]+>", "", text)
 check("横屏按周限额没传：⏸ 写原因、不算 ❌，Shorts / 手机发布包照列", "⏸ YouTube 横屏：这期不传（本周已传 3 条横屏（上限 3））" in _pl
       and "YouTube：没传上" not in _pl and "Shorts：4/4" in _pl and "手机发布包" in _pl and not bad, _pl)
+put(f"video_{D}.json", {"stories": STO, "qc": {}, "video": dict({k: v for k, v in full.items() if k != "youtube"},
+                                                                  youtube_held={"reason": "今天最强的一件只有 6 分（< 7），本周已传 0 条"})})
+text, _ = DR.report(D, data_dir=_TMP, event=ev)
+check("不传的原因里有 < & 这种字符：转义（11-09 汇总因此被 Telegram 整条拒收）", "（&lt; 7）" in text and "（< 7）" not in text, text)
 env(BILIBILI_ENABLED="true", BILIBILI_SHORTS_MAX="0")
 text, bad = DR.report(D, data_dir=_TMP, event=ev)
 check("BILIBILI_SHORTS_MAX=0：不列 B站竖屏", "B站竖屏" not in text and "B站横屏" in text, text)
