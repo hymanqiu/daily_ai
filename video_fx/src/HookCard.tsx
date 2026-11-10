@@ -55,7 +55,8 @@ const CountUp: React.FC<{text: string; font: string}> = ({text, font}) => {
   const n = splitNumber(text);
   const t = interpolate(frame, [2, 0.7 * fps], [0, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
-  const shown = n ? `${n.pre}${(n.value * t).toFixed(n.decimals)}${n.post}` : text;
+  // 数完那一刻起显示原文本身（数字都核对过，不能被重新格式化：「007」不能变「7」）
+  const shown = n && t < 1 ? `${n.pre}${(n.value * t).toFixed(n.decimals)}${n.post}` : text;
   const pop = spring({frame, fps, config: {damping: 11, stiffness: 160, mass: 0.7}});
   return (
     <div
@@ -90,11 +91,12 @@ const Sweep: React.FC = () => {
 const Rise: React.FC<{text: string; size: number; delay: number; font: string}> = ({text, size, delay, font}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const chars = Array.from(text);
+  // 中文逐字；连续的英文 / 数字算一个词一起升起，换行时也不会把「Anthropic」从中间断开
+  const chars = text.match(/[A-Za-z0-9][A-Za-z0-9.,+%$&'-]*|\s+|./gsu) || [];
   const step = Math.min(2, Math.max(1, Math.round(18 / Math.max(chars.length, 1))));   // 字多就挤一点，全部在 ~0.6 秒内出完
   return (
     <div style={{fontFamily: font, fontWeight: 700, fontSize: size, lineHeight: 1.25, color: '#FFFFFF',
-                 textAlign: 'center', maxWidth: HOOK_W - 2 * SIDE, wordBreak: 'break-all'}}>
+                 textAlign: 'center', maxWidth: HOOK_W - 2 * SIDE}}>
       {chars.map((c, i) => {
         const p = spring({frame: frame - delay - i * step, fps, config: {damping: 200}, durationInFrames: 12});
         return (

@@ -86,7 +86,7 @@ SUB_W = VW - SIDE - SAFE_R
 SUB_X = SIDE + SUB_W // 2
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（之前样片 -18 LUFS，手机外放偏小）
 # 钩子卡改用 Remotion（video_fx/src/HookCard.tsx）：数字从 0 数上去、强调色横线扫开、大字逐字升起。
-# 2026-11-10 原型，默认关；SHORT_FX_HOOK=1 打开。渲不出来（没装 Node 依赖 / 渲染报错）就回到 ffmpeg + ASS 版，不会因此失败
+# 2026-11-10 起。本机默认关，SHORT_FX_HOOK=1 打开；CI（news-video.yml shorts job）默认开，仓库变量 SHORT_FX_HOOK=0 关。渲不出来（没装 Node 依赖 / 渲染报错）就回到 ffmpeg + ASS 版，不会因此失败
 FX_HOOK = os.environ.get("SHORT_FX_HOOK", "0") == "1"
 HOOK_SRC = os.path.join(FX.FX_DIR, "src", "HookCard.tsx")
 AI_TAG = "AI 合成配音"                                 # 显式标识：画面右上角一直挂着（发布时平台的 AI 声明照样要勾）
