@@ -1,0 +1,682 @@
+{
+  "date": "2026-11-10",
+  "edition": "",
+  "headline": "Claude Fable 5.2词元降价20%，GDPx单任务成本却从67.16升至88.15美元",
+  "subhead": "Anthropic启动IPO路演；DeepMind将形式化验证推进到Signal编译后的实际代码",
+  "tldr": "Claude Fable 5.2每百万输入／输出词元降至8／40美元，但在GDPx专业任务评测中，<span class='hl-d'>每任务成本从67.16升至88.15美元</span>，更多测试和子代理检查抵消了单价下降。Anthropic启动IPO路演，拟发行8.25亿股，预计每股70至78美元，注册声明尚未生效。Google DeepMind的AlphaProof Code在四周内生成<span class='hl'>逾600万行Lean证明</span>，验证Signal核心协议实际代码的指定安全属性。",
+  "sources_note": "X · Blog",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "智能体的成本账：单价、分工与推理吞吐",
+      "lead": "便宜的词元不等于便宜的任务，执行规模和组织方式也在决定账单。",
+      "items": [
+        {
+          "title": "Fable 5.2降价，评测任务成本反升",
+          "summary": "Anthropic 发布 Claude Fable 5.2，每百万输入／输出词元价格降至<span class='term'>8／40美元</span>，比5.1低20%。但在 SemiAnalysis 的 GDPx 专业任务评测中，每任务成本从67.16升至88.15美元。运行日志显示，5.2有时会编写数百至数千个测试，并启动子代理独立检查，而5.1通常尝试约20个测试用例。",
+          "source": "X",
+          "url": "https://x.com/ArtificialAnlys/status/2119878995386982508",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2119899492778398163",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/SemiAnalysis_/status/2119961455348826461",
+              "source": "X"
+            }
+          ],
+          "title_en": "Fable 5.2 cuts prices, but benchmark task costs rise",
+          "summary_en": "Anthropic released Claude Fable 5.2, lowering prices to <span class='term'>$8/$40</span> per million input/output tokens, 20% below 5.1. Yet in SemiAnalysis’s GDPx benchmark of professional tasks, cost per task rose from $67.16 to $88.15. Execution logs show that 5.2 sometimes writes hundreds to thousands of tests and launches subagents to perform independent checks, while 5.1 typically tries around 20 test cases.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Meta发布Muse Ember，主攻智能体重复任务",
+          "summary": "Meta 发布 <span class='term'>Muse Ember</span>，面向工具调用、编码子任务和长文档解析，支持 <span class='term'>100 万词元上下文</span>及最多 51.2 万词元输出。它是首个用 Muse Wonder Full 训练的模型：Muse Wonder 负责规划，Ember 承担大量重复执行工作。目前已上线 Muse Code 和 Meta Model API。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/muse-ember",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://simonwillison.net/2026/Nov/10/muse-ember/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/alexandr_wang/status/2119911348360663299",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/alexandr_wang/status/2120000217827475623",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta launches Muse Ember for repetitive agent tasks",
+          "summary_en": "Meta released <span class='term'>Muse Ember</span> for tool use, coding subtasks, and long-document parsing, with a <span class='term'>1-million-token context window</span> and up to 512,000 output tokens. It is the first model trained using Muse Wonder Full: Muse Wonder handles planning, while Ember takes on large volumes of repetitive execution work. It is now available in Muse Code and through the Meta Model API.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "腾讯DSpine为Qwen推理提供并行草稿",
+          "summary": "腾讯发布面向 Qwen3.8-27B 的五层推测解码草稿模型 <span class='term'>DSpine</span>，块大小为16。它并行生成草稿 token，通过网络层间传递前序预测特征来保留因果依赖。腾讯报告吞吐达到自回归解码的约<span class='term'>2.9至3.8倍</span>；测试采用 SGLang 0.5.22、BF16、FlashAttention 3，配置为8并发并启用 ReplaySSM。",
+          "source": "Blog",
+          "url": "https://huggingface.co/tencent/Qwen3.8-27B-DSpine-b16",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xr2aaa/tencentqwen3827bdspineb16_hugging_face/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xq9hf6/paper_dspine_draft_in_parallel_condition_through/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Tencent’s DSpine generates parallel drafts for Qwen inference",
+          "summary_en": "Tencent released <span class='term'>DSpine</span>, a five-layer speculative decoding draft model for Qwen3.8-27B with a block size of 16. It generates draft tokens in parallel while preserving causal dependencies by passing features from preceding predictions between network layers. Tencent reports throughput of about <span class='term'>2.9–3.8×</span> that of autoregressive decoding. Tests used SGLang 0.5.22, BF16, and FlashAttention 3, with concurrency set to 8 and ReplaySSM enabled.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "s3用协作强化学习训练智能体群",
+          "summary": "研究团队提出 <span class='term'>s3</span>，用协作强化学习让智能体自主决定独立工作多久、何时分享发现或阅读队友消息。不同于预先编排的多智能体系统，它不设固定角色，而是在训练中形成互补分工，并迁移到更大的团队。在训练与推理预算匹配的实验中，将团队规模扩大至训练时的两倍后，解出的协调问题数量超过最强基线的<span class='term'>25倍</span>。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2611.08615",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/omarsar0/status/2119792446242718170",
+              "source": "X"
+            }
+          ],
+          "title_en": "s3 trains agent teams with cooperative reinforcement learning",
+          "summary_en": "A research team introduced <span class='term'>s3</span>, which uses cooperative reinforcement learning to let agents decide how long to work independently, when to share findings, and when to read teammates’ messages. Unlike pre-orchestrated multi-agent systems, it assigns no fixed roles; complementary divisions of labor emerge during training and transfer to larger teams. In experiments with matched training and inference budgets, doubling the team size relative to training yielded more than <span class='term'>25×</span> as many solved coordination problems as the strongest baseline.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Fable 5.2增加测试和子代理检查后，20%的词元降价仍未压低GDPx单任务成本；Muse Ember将规划与重复执行分开，提供了另一种组织执行负载的方式。s3则把分工和通信时机交给训练，在预算匹配的实验中取得超过最强基线25倍的协调问题解题数量，但这不能直接换算成生产任务的成本优势。DSpine报告的2.9至3.8倍吞吐提升作用于解码环节，也不能直接抵消智能体增加的执行步骤。对开发者而言，选型需要同时核算单价、执行量和任务完成效果，不能只比较每百万词元报价。",
+      "title_en": "The economics of agents: pricing, division of labor, and inference throughput",
+      "lead_en": "Cheaper tokens do not necessarily mean cheaper tasks: execution volume and how work is organized also shape the bill.",
+      "analysis_en": "🔍 Analysis: With Fable 5.2 running more tests and subagent checks, a 20% token price cut still did not lower its cost per GDPx task. Muse Ember separates planning from repetitive execution, offering another way to organize execution workloads. Meanwhile, s3 learns how to divide work and when to communicate during training. In budget-matched experiments, it solved more than 25 times as many coordination problems as the strongest baseline, but that does not translate directly into a cost advantage on production tasks. DSpine’s reported 2.9–3.8× throughput gain applies to decoding and likewise cannot directly offset the additional execution steps agents take. For developers, comparing options requires accounting for unit prices, execution volume, and task outcomes—not just the price per million tokens."
+    },
+    {
+      "emoji": "💰",
+      "title": "Anthropic进入IPO路演阶段",
+      "lead": "拟发行价区间公布，公司售股与现有股东售股的资金去向不同。",
+      "items": [
+        {
+          "title": "Anthropic启动IPO路演披露拟发行价",
+          "summary": "Anthropic启动IPO路演，拟发行<span class='term'>8.25亿股</span>A类普通股，预计每股<span class='term'>70至78美元</span>，申请以ANT为代码在纳斯达克上市。此次发行包含公司售股和现有股东售股，后者所得不归公司；承销商还将获得30天额外购股选择权。相关注册声明已提交美国证交会但尚未生效，生效前不得出售这些证券或接受购买要约。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/news/roadshow-launch",
+          "tag": "上市",
+          "extra_urls": [
+            {
+              "url": "https://x.com/swyx/status/2119878742063641056",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-fable-5-2-retakes-world-1-llm-spot-as-ant-ipo-roadshow-begins/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Anthropic launches IPO roadshow and discloses proposed price range",
+          "summary_en": "Anthropic has launched its IPO roadshow, proposing to offer <span class='term'>825 million shares</span> of Class A common stock at an expected price of <span class='term'>$70–$78 per share</span>, and has applied to list on Nasdaq under the ticker ANT. The offering includes shares sold by the company and by existing shareholders; the company will not receive proceeds from the latter. Underwriters will also receive a 30-day option to purchase additional shares. The related registration statement has been filed with the U.S. Securities and Exchange Commission but is not yet effective. These securities may not be sold, nor may offers to buy be accepted, before it becomes effective.",
+          "tag_en": "IPO"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Anthropic enters the IPO roadshow phase",
+      "lead_en": "The proposed price range is out, with proceeds from company-issued shares and existing shareholders’ sales going to different recipients."
+    },
+    {
+      "emoji": "🔬",
+      "title": "形式化验证深入真实软件实现",
+      "lead": "Signal与CPython两条路径，把Lean检查连接到实际代码。",
+      "items": [
+        {
+          "title": "DeepMind验证Signal核心加密代码",
+          "summary": "Google DeepMind发布<span class='term'>AlphaProof Code</span>，智能体在四周内生成逾<span class='term'>600万行Lean证明</span>，验证Signal核心协议代码的指定安全属性。与多停留在设计层面的协议验证不同，这次验证深入编译后的实际代码，覆盖设备暂时失陷前后的消息保护。证明目标均经专家审核；系统还标出约1%的代码供人工复查，扩大适用范围仍需研究。",
+          "source": "Blog",
+          "url": "https://deepmind.google/blog/introducing-alphaproof-code/",
+          "tag": "研究",
+          "title_en": "DeepMind verifies Signal’s core cryptographic code",
+          "summary_en": "Google DeepMind introduced <span class='term'>AlphaProof Code</span>, whose agents generated more than <span class='term'>6 million lines of Lean proofs</span> in four weeks to verify specified security properties of Signal’s core protocol code. Unlike protocol verification that largely stays at the design level, this effort reaches into the actual compiled code, covering message protection before and after a temporary device compromise. All proof goals were reviewed by experts. The system also flagged about 1% of the code for human review; broadening its applicability will require further research.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Opus生成61万行CPython形式化代码",
+          "summary": "有人用 <span class='term'>Opus 5.5</span> 将 CPython 形式化，生成 <span class='term'>613,318 行 Lean 代码</span>，逐行映射 Python 内部实现。这些代码与真实解释器进行对照测试，并通过 Lean 检查。项目还发现了 Python 的真实缺陷，包括仅用普通 Python 代码就能触发的崩溃。",
+          "source": "X",
+          "url": "https://x.com/broyojo42/status/2119846041214206286",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-fable-5-2-retakes-world-1-llm-spot-as-ant-ipo-roadshow-begins/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Opus generates 613,000 lines of formalized CPython code",
+          "summary_en": "A project used <span class='term'>Opus 5.5</span> to formalize CPython, generating <span class='term'>613,318 lines of Lean code</span> that map Python’s internal implementation line by line. The code was tested against the actual interpreter and passed Lean checks. The project also uncovered real Python bugs, including crashes that can be triggered using only ordinary Python code.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：AlphaProof Code与Opus 5.5项目的共同推进，是把验证对象从抽象设计拉近真实实现：前者针对Signal编译后的代码证明指定安全属性，后者逐行映射CPython内部实现，并与真实解释器对照测试。两者的验证范围不能混同，613,318行代码通过Lean检查，不等于CPython所有安全属性都已获证。对工程团队而言，判断这类成果的关键不在证明代码有多少行，而在证明目标是否覆盖实际风险，以及形式化表示如何与运行代码对应。",
+      "title_en": "Formal verification moves deeper into real software implementations",
+      "lead_en": "Separate efforts involving Signal and CPython connect Lean checks to actual code.",
+      "analysis_en": "🔍 Analysis: AlphaProof Code and the Opus 5.5 project both move verification closer to real implementations rather than abstract designs. The former proves specified security properties of Signal’s compiled code; the latter maps CPython’s internals line by line and tests the result against the actual interpreter. Their verification scopes should not be conflated: 613,318 lines of code passing Lean checks does not mean every security property of CPython has been proved. For engineering teams, the key measure of such results is not the number of lines of proof code, but whether the proof goals cover real risks and how the formal representation corresponds to the running code."
+    },
+    {
+      "emoji": "🦾",
+      "title": "Gemini Robotics走进生产线概念验证",
+      "lead": "Apollo 2分拣、装盘汽车零件成功率达96%，模型向机器人合作伙伴推出。",
+      "items": [
+        {
+          "title": "谷歌发布Gemini Robotics 2.5",
+          "summary": "谷歌发布视觉语言动作模型 <span class='term'>Gemini Robotics 2.5</span>，在200余项机器人任务中测试其能力。相较此前基线，任务成功率提高30%至100%，完成速度快20%至30%。在奔驰生产线的概念验证中，Apptronik的Apollo 2机器人分拣、装盘汽车零件，成功率达<span class='term'>96%</span>。模型正向机器人合作伙伴推出。",
+          "source": "Blog",
+          "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/",
+          "tag": "发布",
+          "title_en": "Google releases Gemini Robotics 2.5",
+          "summary_en": "Google released the vision-language-action model <span class='term'>Gemini Robotics 2.5</span>, testing its capabilities across more than 200 robotics tasks. Compared with previous baselines, task success rates improved by 30%–100%, and completion was 20%–30% faster. In a proof of concept on a Mercedes-Benz production line, Apptronik’s Apollo 2 robot sorted automotive parts and placed them into trays with a <span class='term'>96%</span> success rate. The model is rolling out to robotics partners.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Gemini Robotics reaches a production-line proof of concept",
+      "lead_en": "Apollo 2 achieves a 96% success rate sorting and placing automotive parts into trays, as the model rolls out to robotics partners."
+    },
+    {
+      "emoji": "🎨",
+      "title": "Seedream瞄准反复修改与素材交付",
+      "lead": "百轮编辑稳定性与原生RGBA输出，分别对应细节保留和透明素材生成。",
+      "items": [
+        {
+          "title": "Seedream 5.5强化百轮编辑与透明输出",
+          "summary": "字节跳动发布图像模型 <span class='term'>Seedream 5.5</span>，主打更逼真的图像，并称连续 <span class='term'>100 轮编辑</span>的稳定性有所提升。针对反复修改带来的细节损失，新模型强调像素级保留未编辑区域，减少多轮编辑中的细节流失。它还支持原生 <span class='term'>RGBA</span> 输出，可直接生成透明和半透明素材。",
+          "source": "X",
+          "url": "https://x.com/ByteDanceSeed_/status/2119720475068920181",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-fable-5-2-retakes-world-1-llm-spot-as-ant-ipo-roadshow-begins/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Seedream 5.5 improves 100-round editing and transparent output",
+          "summary_en": "ByteDance released the image model <span class='term'>Seedream 5.5</span>, emphasizing more realistic images and claiming improved stability across <span class='term'>100 consecutive editing rounds</span>. To address detail loss from repeated revisions, the new model emphasizes pixel-level preservation of unedited regions, reducing detail degradation across multiple edits. It also supports native <span class='term'>RGBA</span> output, enabling direct generation of transparent and semitransparent assets.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Seedream targets repeated edits and asset delivery",
+      "lead_en": "Stability across 100 editing rounds and native RGBA output address detail preservation and transparent asset generation, respectively."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "单任务成本",
+      "desc": "完成一项任务实际花多少钱，既受词元单价影响，也取决于测试、子代理和重复执行的规模。",
+      "term_en": "Cost per task",
+      "desc_en": "The actual cost of completing a task, determined not only by token prices but also by the volume of tests, subagent work, and repeated execution."
+    },
+    {
+      "term": "形式化验证",
+      "desc": "把指定性质写成可检查的证明，结论的适用范围取决于证明目标及其与真实代码的对应关系。",
+      "term_en": "Formal verification",
+      "desc_en": "Expressing specified properties as checkable proofs. The scope of the conclusions depends on the proof goals and how they correspond to real code."
+    },
+    {
+      "term": "智能体分工",
+      "desc": "规划、执行和通信如何分配，可以由不同模型承担，也可以通过协作强化学习形成。",
+      "term_en": "Agent division of labor",
+      "desc_en": "How planning, execution, and communication are allocated—either across different models or through patterns learned with cooperative reinforcement learning."
+    }
+  ],
+  "watchlist": [
+    "Fable 5.2在GDPx之外的任务中，测试与子代理执行量如何影响最终成本和完成效果。",
+    "Anthropic注册声明何时生效，以及最终发行价格、公司售股与现有股东售股的构成。",
+    "AlphaProof Code扩大验证范围的进展，以及被标出的约1%代码的人工复查结果。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Fable 5.2降价，评测任务成本反升",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Anthropic启动IPO路演披露拟发行价",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "DeepMind验证Signal核心加密代码",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "谷歌发布Gemini Robotics 2.5",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Meta发布Muse Ember，主攻智能体重复任务",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Seedream 5.5强化百轮编辑与透明输出",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "腾讯DSpine为Qwen推理提供并行草稿",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "s3用协作强化学习训练智能体群",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Opus生成61万行CPython形式化代码",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "David Andrews 用 Opus 5.5 将 CPython 形式化，生成了 613,318 行 Lean 代码，逐行映射 Python 内部实现。",
+              "problem": "依据只提供了账号 @broyojo42，没有提供 David Andrews 这一姓名。",
+              "fix": "有人用 Opus 5.5 将 CPython 形式化，生成了 613,318 行 Lean 代码，逐行映射 Python 内部实现。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "Opus生成61万行CPython形式化代码",
+          "numbers": [
+            "613,000"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "How CodeRabbit uses OpenAI to review AI-generated code",
+      "url": "https://www.youtube.com/watch?v=ZTxzWJeGFAA",
+      "published": "2026-11-10T15:05:40+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Kuken Industries searches 70 years of drawings in minutes",
+      "url": "https://www.youtube.com/watch?v=FNTz0CdqL6g",
+      "published": "2026-11-10T02:41:23+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Two Minute Papers",
+      "title": "Is Software Over?",
+      "url": "https://www.youtube.com/watch?v=vug73goPJaM",
+      "published": "2026-11-10T10:15:57+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Where Startups Can Win Beyond OpenAI and Anthropic | HubSpot’s Dharmesh Shah",
+      "url": "https://www.youtube.com/watch?v=s4lXP9IuHjk",
+      "published": "2026-11-10T15:30:23+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Claude Fable 5.2 cuts token prices by 20%, but GDPx cost per task rises from $67.16 to $88.15",
+  "subhead_en": "Anthropic launches IPO roadshow; DeepMind brings formal verification to Signal’s compiled code",
+  "tldr_en": "Claude Fable 5.2 lowers prices to $8/$40 per million input/output tokens, but in the GDPx benchmark of professional tasks, <span class='hl-d'>cost per task rises from $67.16 to $88.15</span>, as more tests and subagent checks offset the lower rates. Anthropic has launched its IPO roadshow, proposing to offer 825 million shares at an expected price of $70–$78 each; the registration statement is not yet effective. Google DeepMind’s AlphaProof Code generated <span class='hl'>more than 6 million lines of Lean proofs</span> in four weeks, verifying specified security properties of the actual code implementing Signal’s core protocols.",
+  "sources_note_en": "X · Blog",
+  "watchlist_en": [
+    "How the volume of tests and subagent execution affects Fable 5.2’s final costs and task outcomes beyond GDPx.",
+    "When Anthropic’s registration statement becomes effective, the final offering price, and the split between shares sold by the company and by existing shareholders.",
+    "Progress in expanding AlphaProof Code’s verification scope, and the results of human review of the roughly 1% of code it flagged."
+  ],
+  "my_take": {
+    "zh": "比起词元降价20%，我更关心Fable 5.2在GDPx里的单任务成本反而上涨。在我看来，降价不等于更划算，但多做测试和子代理检查是否物有所值，也不能只看账单，还缺完成效果的对照。",
+    "en": "I care more about Fable 5.2’s higher cost per task on GDPx than its 20% token price cut. To me, cheaper tokens don’t automatically mean better value—but judging whether the extra tests and subagent checks are worth it takes a comparison of task outcomes, not just bills.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 740,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Boris Cherny",
+        "entries": 2,
+        "chars": 457,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 1,
+        "chars": 192,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 419,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 325,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 464,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 630,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 915,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Alex Albert",
+        "entries": 3,
+        "chars": 819,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 270,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 362,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 678,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 142,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 3,
+        "chars": 909,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8179,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40176,
+        "selected": 7
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 6864,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 523,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 2061,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 262,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 2,
+        "chars": 514,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Import AI",
+        "entries": 1,
+        "chars": 12296,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 7969,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 8267,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 650,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 12187,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 3,
+        "chars": 20851,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1314,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 864,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3301,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 I"
+    ],
+    "totals": {
+      "X": {
+        "sources": 15,
+        "entries": 34,
+        "selected": 2
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 13,
+        "entries": 22,
+        "selected": 15
+      },
+      "YouTube": {
+        "sources": 3,
+        "entries": 4,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-10/wechat_2026-11-10.html",
+    "cover_wide": "wechat/2026-11-10/cover_wide.png",
+    "cover_square": "wechat/2026-11-10/cover_square.png"
+  }
+}
