@@ -433,6 +433,17 @@ jobs:
           if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
           ls "$dst" | head
 
+      # 精修版钩子卡的 Remotion 动画（2026-11-10 起，video_fx/src/HookCard.tsx）：数字从 0 数上去、横线扫开、大字逐字升起。
+      # 装不上 / 渲不出来都不阻断：build_short.py 自动退回 ffmpeg + ASS 版。想关：仓库变量 SHORT_FX_HOOK=0。
+      - uses: actions/setup-node@v4
+        continue-on-error: true
+        with: { node-version: "22" }
+
+      - name: 装 Remotion（钩子卡动画用；失败不阻断）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: npm ci --prefix video_fx --no-audit --no-fund
+
       # 竖屏精修版（2026-10-31 起）：国内三个平台每天只发一条（选题分最高的那件，story_score.py），单独写 40 秒左右的短稿（钩子开头、结尾提问、
       # 数字 / 英文名核对）、逐句配音（和日播同一个声音）、原生竖屏画面 + 3:4 封面；小红书 AI晨读 版、抖音 / 视频号 NeuronX 版各一条。
       # 结果写进分镜表 video.short（随 Shorts 记录提交）；同一件事、原始材料没变时重跑复用那份稿子。没出成不阻断：手机发布包改发试水版，后面再让运行失败告警。
@@ -449,6 +460,7 @@ jobs:
           VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+          SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record
 
       # 抖音 / 视频号第 2 条（2026-11-04 起）：选题分第二高、也够分（story_score.MIN_SCORE）的那件再出一条 NeuronX 版精修竖屏
@@ -467,6 +479,7 @@ jobs:
           VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+          SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record --extra
 
       # Shorts（2026-11-05 起排在精修版之后）：挑出的件有精修版（short/、short_extra/ 的 NeuronX 版：首帧钩子卡、30～45 秒短稿）就传精修版、
