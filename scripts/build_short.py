@@ -3,8 +3,8 @@
 """
 一手 AI 日报 · 竖屏精修版（data/video_<date>.json + 素材包 → output/video/<date>/short/）
 ══════════════════════════════════════════════════════════════════════════
-国内三个平台（小红书 / 抖音 / 视频号）每天一条：选题分最高的那件（story_score.pick_story，2026-11-04 起；抖音 / 视频号够分时
-再加第 2 条，见 --extra；
+国内三个平台（小红书 / 抖音 / 视频号）每天一条：选题分最高的那件（story_score.pick_story，2026-11-04 起；够分时
+再加第 2 条，见 --extra——2026-11-11 起小红书也发第 2 条；
 以前是头条、头条是融资新闻就顺延——可大公司的钱恰恰最有人看，该跳的只是小公司的常规融资，打分里已经扣分）。
 和试水版 build_vertical_video.py（从整期横屏里切一段）不同，这条是单独做的：
 
@@ -148,8 +148,8 @@ def pick_story(sl):
 
 
 def extra_story(sl):
-    """抖音 / 视频号的第 2 条（2026-11-04 起）：选题分第二高、而且也够分（≥ story_score.MIN_SCORE）的那件；没有就 None（这天只发 1 条，不硬凑）。
-    小红书不发第 2 条：它看重单条收藏 / 互动，每天还有一条图文。"""
+    """第 2 条（2026-11-04 起抖音 / 视频号；2026-11-11 起小红书也发，图文停了）：选题分第二高、而且也够分（≥ story_score.MIN_SCORE）的那件；
+    没有就 None（这天只发 1 条，不硬凑）。"""
     picks = story_score.shorts_picks(sl, 2, bonus=story_score.DOMESTIC_BONUS)
     return picks[1] if len(picks) > 1 else None
 
@@ -908,7 +908,7 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
 
 
 RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "duration_sec", "tts_provider", "generated_at")
-EXTRA_DIR, EXTRA_KEY = "short_extra", "short_extra"   # 第 2 条（只出 NeuronX 版）：素材包 short_extra/、分镜表 video.short_extra
+EXTRA_DIR, EXTRA_KEY = "short_extra", "short_extra"   # 第 2 条（两个品牌都出，2026-11-11 起）：素材包 short_extra/、分镜表 video.short_extra
 
 
 def polished(sl, shots_dir, sid):
@@ -952,7 +952,7 @@ def main():
     ap.add_argument("--brands", default="xhs,neuronx", help="xhs（小红书）/ neuronx（抖音、视频号），逗号分隔")
     ap.add_argument("--tts-provider", help="配音引擎（默认 SHORT_TTS_PROVIDER → TTS_PROVIDER → doubao2）")
     ap.add_argument("--extra", action="store_true",
-                    help="出抖音 / 视频号的第 2 条（选题分第二高且够分的那件，只出 NeuronX 版，写进 short_extra/ 和 video.short_extra）；"
+                    help="出第 2 条（选题分第二高且够分的那件，小红书 AI晨读 版 + 抖音 / 视频号 NeuronX 版，写进 short_extra/ 和 video.short_extra）；"
                          "没有够分的第 2 件就什么都不做")
     ap.add_argument("--record", action="store_true",
                     help="CI 用：结果写回分镜表 video.short；GITHUB_OUTPUT 给 short_ok=1/0；出错不退非零（手机发布包会改发试水版）")
@@ -969,9 +969,9 @@ def main():
     sid, sub_dir, key, ok_key = args.story, "short", "short", "short_ok"
     if args.extra:
         sid = args.story or extra_story(sl)
-        sub_dir, key, ok_key, brands = EXTRA_DIR, EXTRA_KEY, "short_extra_ok", ["neuronx"]
+        sub_dir, key, ok_key = EXTRA_DIR, EXTRA_KEY, "short_extra_ok"
         if not sid:
-            print("第 2 条：没有够分的第 2 件，这天抖音 / 视频号只发 1 条。")
+            print("第 2 条：没有够分的第 2 件，这天各平台只发 1 条。")
             _gh_output(short_extra_ok="none")
             return
     try:
@@ -981,7 +981,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         if not args.record:
             raise SystemExit(f"错误：{e}") if isinstance(e, ShortError) else e
-        what = "第 2 条精修版没出成（这天抖音 / 视频号只发 1 条）" if args.extra else "精修版没出成（手机发布包会改发试水版）"
+        what = "第 2 条精修版没出成（这天各平台只发 1 条）" if args.extra else "精修版没出成（手机发布包会改发试水版）"
         print(f"警告：{what}：{type(e).__name__}: {str(e)[:500]}", file=sys.stderr)
         _gh_output(**{ok_key: "0"})
         return

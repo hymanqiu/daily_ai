@@ -20,10 +20,14 @@ def check(name, cond, extra=""):
     if cond: ok += 1; print(f"  ✓ {name}")
     else:    fail += 1; print(f"  ✗ {name}  {extra}")
 
-def put_video(date, short_story, titles, stories, extra=None):
+def put_video(date, short_story, titles, stories, extra=None, sent=None):
     v = {"short": {"story": short_story, "posts": {"xhs": {"title": titles[0]}, "douyin": {"title": titles[1]}, "channels": {"title": titles[2]}}}}
     if extra:
         v["short_extra"] = {"story": extra[0], "posts": {"douyin": {"title": extra[1]}, "channels": {"title": extra[2]}}}
+        if len(extra) > 3:                                      # build_short 一直会写 posts.xhs；真发没发看 phone_pack.sent
+            v["short_extra"]["posts"]["xhs"] = {"title": extra[3]}
+    if sent:
+        v["phone_pack"] = {"sent": sent}
     json.dump({"date": date, "stories": [{"id": k, "title": t} for k, t in stories], "video": v},
               open(os.path.join(TMP, f"video_{date}.json"), "w"), ensure_ascii=False)
 
@@ -31,7 +35,12 @@ put_video("2026-11-02", "s1", ["Figma把产品经理工作拆成31项技能", "F
           [("s1", "Figma用31项技能支撑产品经理日常工作"), ("s2", "美国人口普查局：大企业AI采用率约四成")])
 put_video("2026-11-03", "s1", ["0.016%权重改动，Qwen得分提升", "Astra改写Qwen权重，数学得分升至48.1%", "Astra直接改写模型权重"],
           [("s1", "Astra直接改写Qwen模型权重"), ("s4", "Oracle拟融资200亿美元扩建AI设施")],
-          extra=("s4", "Oracle要融200亿美元建AI设施", "Oracle融资200亿"))
+          extra=("s4", "Oracle要融200亿美元建AI设施", "Oracle融资200亿", "Oracle为建AI机房要融资200亿"),
+          sent=["xhs", "neuronx", "extra", "copy"])
+put_video("2026-10-20", "s1", ["英伟达市值突破五万亿美元", "英伟达市值破五万亿", "英伟达五万亿"],
+          [("s1", "英伟达市值突破五万亿美元"), ("s3", "微软自研芯片Maia 3量产")],
+          extra=("s3", "微软Maia 3芯片开始量产", "微软芯片量产", "微软自研AI芯片Maia 3量产了"),
+          sent=["xhs", "neuronx", "extra_xhs", "extra", "copy"])
 TODAY = datetime.date(2026, 11, 4)
 NOW = "2026-11-04T10:00:00+00:00"
 
@@ -39,7 +48,9 @@ print("1. 对回期次")
 C = S.candidates()
 check("抖音：截断的标题也对得上", S.match({"title": "Astra改写Qwen权重，数学得分升…", "published": ""}, "douyin", C, TODAY) == ("2026-11-03", "s1"))
 check("抖音：第 2 条（short_extra）对得上", S.match({"title": "Oracle要融200亿美元建AI设施", "published": ""}, "douyin", C, TODAY) == ("2026-11-03", "s4"))
-check("小红书没有第 2 条：Oracle 那条对不上小红书", S.match({"title": "Oracle要融200亿美元建AI设施", "published": ""}, "xiaohongshu", C, TODAY) is None)
+check("小红书第 2 条没真发（sent 里没有 extra_xhs）：Oracle 那条对不上小红书",
+      S.match({"title": "Oracle为建AI机房要融资200亿", "published": ""}, "xiaohongshu", C, TODAY) is None)
+check("小红书第 2 条真发过（2026-11-11 起）→ 对得上", S.match({"title": "微软自研AI芯片Maia 3量产了", "published": ""}, "xiaohongshu", C, TODAY) == ("2026-10-20", "s3"))
 check("记了发布标题的那天，没发的那件（人口普查）不认", S.match({"title": "美国人口普查局：大企业AI采用率约四成", "published": ""}, "douyin", C, TODAY) is None)
 check("标题对不上、日期那天只发了一条 → 按日期归", S.match({"title": "完全不像的标题", "published": "11-02"}, "xiaohongshu", C, TODAY) == ("2026-11-02", "s1"))
 check("标题对不上、日期那天抖音发了两条 → 不猜", S.match({"title": "完全不像的标题", "published": "11-03"}, "douyin", C, TODAY) is None)

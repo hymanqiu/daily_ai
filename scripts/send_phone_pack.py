@@ -12,19 +12,18 @@
 精修版没出成（output/video/<date>/short/ 里没有两个版本的成片）→ 改发试水版：同一件事从整期横屏切出来的竖屏
 （build_vertical_video，两个品牌各一条），文案用分发包那份（抖音 / 视频号的结尾换成 NeuronX），说明里写明是试水版。
 
-消息顺序：小红书 AI晨读 版视频 → 抖音 / 视频号 NeuronX 版视频 →（有的话）抖音 / 视频号第 2 条（short_extra/，2026-11-04 起）→ 一条文案（状态 + 小红书 / 抖音 / 视频号三段）→ 小红书图文（2026-10-30 起：视频 job 用同一份日报
-出的 3:4 图文卡 build_xhs.py → 素材包 xhs/，一组相册 sendMediaGroup + 一条标题 / 正文 / 话题；没出图只发文案）。
+消息顺序：小红书 AI晨读 版视频 → 抖音 / 视频号 NeuronX 版视频 →（有的话）第 2 条（short_extra/：2026-11-04 起抖音 / 视频号，
+2026-11-11 起小红书也发）的小红书版、NeuronX 版 → 一条文案（状态 + 各平台各段）。
+小红书图文（2026-10-30～11-11）停了：作者看数据效果不好（11-09 复盘：23 次观看、0 涨粉）；编辑台「小红书」视图还能按需出图。
 每段文案下面一个「发完记一笔」链接（设了 DESK_URL 才有）：打开编辑台「数据」→「各平台」，日期和平台已经选好。视频超 50 MB（机器人上传上限）只发文案并提示。
 标题、短标题放 <code>（手机上点一下就复制），正文 + 话题放 <pre>；三段超过一条消息的上限才按平台拆开。
-每发完一步记进分镜表 video.phone_pack {mode, story, sent: [xhs, neuronx, copy], want: 3}，图文发过记 xhs_sent_at
+每发完一步记进分镜表 video.phone_pack {mode, story, sent: [xhs, neuronx, (extra_xhs, extra,) copy], want: 步数}
 （重跑只补没发的；要全部重发设 PHONE_PACK_RESEND=1）。
 
 诚实边界：退出码恒为 0，不阻断任何东西；GITHUB_OUTPUT 的 phone_ok：
   - phone_ok=1        都发了（或这期已经发过）
   - phone_ok=skipped  没配 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
   - phone_ok=0        精修版、试水版都没有，或 Telegram 报错（发到一半的，已发的照样记下）
-
-  图文卡没出成（素材包里没有 xhs/）不算失败：只发标题 / 正文，提示去编辑台出图。
 
 环境变量：TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID、DESK_URL（编辑台地址，如 https://cut.<tailnet>.ts.net:8443；不设就不带链接）、
          PHONE_PACK_RESEND=1（全部重发）
@@ -56,8 +55,6 @@ TG_TEXT_MAX = 4000                        # 单条消息 4096，留余量
 SEND_GAP_SEC = 1.0                        # 同一个聊天大约每秒 1 条，连发十来条会被 429；每条之间隔一下
 RETRY_AFTER_MAX = 60                      # 429 让等多久就等多久，但最多 60 秒、只重试一次
 PLATFORMS = (("douyin", "抖音"), ("xiaohongshu", "小红书"), ("channels", "视频号"))   # 键和 platform_stats.PLATFORMS 一致
-MEDIA_GROUP_MIN, MEDIA_GROUP_MAX = 2, 10   # sendMediaGroup 一组 2～10 张（图文卡 3～8 张：封面 + 专题 + 收尾）
-XHS_DIR = "xhs"                           # 素材包里图文卡的子目录（news-video.yml 视频 job 出图）
 
 
 def configured():
@@ -102,19 +99,17 @@ def tg_text(text, opener=urllib.request.urlopen):
     return _call(req, opener, 30)
 
 
-def multipart(fields, file_field, path, files=None):
-    """(body, content_type)：普通字段 + 文件（整个读进内存；竖屏一条几十 MB 以内）。
-    一个文件：file_field + path（video/mp4）；多个：files = [(字段名, 路径, content-type)]。"""
+def multipart(fields, file_field, path):
+    """(body, content_type)：普通字段 + 一个文件（video/mp4，整个读进内存；竖屏一条几十 MB 以内）。"""
     boundary = uuid.uuid4().hex
     out = []
     for k, v in fields.items():
         out.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8"))
-    for field, fp, ctype in files or [(file_field, path, "video/mp4")]:
-        out.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{os.path.basename(fp)}\"\r\n"
-                   f"Content-Type: {ctype}\r\n\r\n".encode("utf-8"))
-        with open(fp, "rb") as f:
-            out.append(f.read())
-        out.append(b"\r\n")
+    out.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{file_field}\"; filename=\"{os.path.basename(path)}\"\r\n"
+               f"Content-Type: video/mp4\r\n\r\n".encode("utf-8"))
+    with open(path, "rb") as f:
+        out.append(f.read())
+    out.append(b"\r\n")
     out.append(f"--{boundary}--\r\n".encode("utf-8"))
     return b"".join(out), f"multipart/form-data; boundary={boundary}"
 
@@ -126,16 +121,6 @@ def tg_video(path, caption, duration=None, opener=urllib.request.urlopen):
         fields["duration"] = str(int(round(duration)))
     body, ctype = multipart(fields, "video", path)
     req = urllib.request.Request(_url("sendVideo"), data=body, headers={"Content-Type": ctype}, method="POST")
-    return _call(req, opener, 300)
-
-
-def tg_photos(paths, caption, opener=urllib.request.urlopen):
-    """一组图（sendMediaGroup，≤ 10 张，按顺序）；说明挂在第一张上。"""
-    media = [dict({"type": "photo", "media": f"attach://p{i}"}, **({"caption": caption, "parse_mode": "HTML"} if i == 0 else {}))
-             for i in range(len(paths))]
-    fields = {"chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(), "media": json.dumps(media, ensure_ascii=False)}
-    body, ctype = multipart(fields, None, None, files=[(f"p{i}", p, "image/png") for i, p in enumerate(paths)])
-    req = urllib.request.Request(_url("sendMediaGroup"), data=body, headers={"Content-Type": ctype}, method="POST")
     return _call(req, opener, 300)
 
 
@@ -178,38 +163,8 @@ def platform_block(name, p, link=""):
     return "\n".join(lines)
 
 
-def xhs_messages(pack, date="", has_images=True):
-    """小红书图文的文案：标题 <code>、正文 + 话题 <pre>（build_xhs.build_pack 的结果，和编辑台「小红书」同一份）。"""
-    lines = ["<b>小红书图文</b>（上面那组图按顺序传，封面在第一张）" if has_images
-             else "<b>小红书图文</b>（⚠ 这次图文卡没出成：在编辑台「小红书」点出图，或电脑上跑 build_xhs.py）"]
-    for w in pack.get("warns") or []:
-        lines.append(f"⚠ {_e(w)}")
-    lines.append(f"标题：<code>{_e(pack['title'])}</code>")
-    link = desk_link(date, "xiaohongshu")
-    tail = [_link_line(link)] if link else []
-    body, tags, cut = pack.get("body") or "", _tags(pack.get("tags")), False
-    while True:                                        # 超长就截正文（不能截 HTML：<pre> 没闭合 Telegram 整条拒收）
-        shown = body + ("…（太长，截断了，完整的在编辑台「小红书」）" if cut else "")
-        text = "\n".join(lines + [f"<pre>{_e(shown)}\n\n{_e(tags)}</pre>"] + tail)
-        if len(text) <= TG_TEXT_MAX or not body:
-            return [text]
-        body, cut = body[:int(len(body) * 0.9)].rstrip(), True
-
-
-def xhs_pack(sl, shots_dir, digest):
-    """(build_pack 结果, 图文卡路径列表) 或 None（这期出不了图文）。卡片按 build_pack 的清单找：缺一张就当没出成（不发残缺的一组）。"""
-    import build_xhs as XH
-    pack = XH.build_pack(digest)
-    if not pack.get("title"):
-        return None
-    d = os.path.join(shots_dir, XHS_DIR)
-    imgs = [os.path.join(d, c["name"]) for c in pack.get("cards") or []]
-    if not MEDIA_GROUP_MIN <= len(imgs) <= MEDIA_GROUP_MAX or not all(os.path.isfile(p) for p in imgs):
-        imgs = []
-    return pack, imgs
-
-
-PART_NAMES = {"xhs": "小红书 · AI晨读 版", "neuronx": "抖音 / 视频号 · NeuronX 版", "extra": "抖音 / 视频号 · 第 2 条"}
+PART_NAMES = {"xhs": "小红书 · AI晨读 版", "neuronx": "抖音 / 视频号 · NeuronX 版",
+              "extra_xhs": "小红书 · 第 2 条", "extra": "抖音 / 视频号 · 第 2 条"}
 
 
 def part_messages(blocks, date=""):
@@ -223,11 +178,12 @@ def part_messages(blocks, date=""):
 
 
 STEPS = ("xhs", "neuronx", "copy")                     # 两条视频 + 一条文案；记进 phone_pack.sent，重跑只补没发的
-STEPS_EXTRA = ("xhs", "neuronx", "extra", "copy")      # 有抖音 / 视频号第 2 条（2026-11-04 起）：三条视频 + 一条文案
+EXTRA_STEPS = ("extra_xhs", "extra")                   # 第 2 条的小红书版（2026-11-11 起）、NeuronX 版（2026-11-04 起），插在文案之前
 
 
 def steps_for(pack):
-    return STEPS_EXTRA if pack.get("extra") else STEPS
+    ex = pack.get("extra") or {}
+    return STEPS[:2] + tuple(k for k in EXTRA_STEPS if (ex.get("videos") or {}).get(k)) + STEPS[2:]
 
 
 def status_line(sl, pack):
@@ -236,7 +192,8 @@ def status_line(sl, pack):
     lines = [f"📱 <b>{_e(sl.get('date', ''))} · {kind}</b>「{_e(pack['title'])}」"]
     ex = pack.get("extra")
     if ex:
-        lines.append(f"＋ 抖音 / 视频号第 2 条「{_e(ex['title'])}」（小红书只发第 1 条）")
+        where = "小红书 / 抖音 / 视频号" if ex["videos"].get("extra_xhs") else "抖音 / 视频号（这条没有小红书版）"
+        lines.append(f"＋ 第 2 条「{_e(ex['title'])}」：{where}")
         for w in ex.get("warnings") or []:
             lines.append(f"⚠ 第 2 条：{_e(w)}")
     if pack["mode"] != "short":
@@ -248,7 +205,8 @@ def status_line(sl, pack):
 
 def copy_messages(sl, pack):
     """一条文案：状态行 + 小红书 / 抖音 / 视频号三段；超过上限就按平台拆，状态行跟着第一段。"""
-    blocks = pack["parts"]["xhs"]["blocks"] + pack["parts"]["neuronx"]["blocks"] + ((pack.get("extra") or {}).get("blocks") or [])
+    ex = (pack.get("extra") or {}).get("blocks") or {}
+    blocks = pack["parts"]["xhs"]["blocks"] + pack["parts"]["neuronx"]["blocks"] + [b for k in EXTRA_STEPS for b in ex.get(k) or []]
     msgs = part_messages(blocks, sl.get("date", ""))
     if msgs:
         msgs[0] = status_line(sl, pack) + "\n\n" + msgs[0]
@@ -284,21 +242,27 @@ def short_pack(sl, shots_dir):
 
 
 def extra_pack(sl, shots_dir, main_story=None):
-    """抖音 / 视频号的第 2 条（build_short.py --extra 出的 short_extra/，只有 NeuronX 版）→ {story, title, video, blocks, warnings}；
-    没出 / 不是这一期 / 和第 1 条是同一件事 → None（这天只发 1 条）。"""
+    """第 2 条（build_short.py --extra 出的 short_extra/）→ {story, title, warnings, videos: {extra_xhs, extra}, blocks: {extra_xhs, extra}}；
+    没出 / 不是这一期 / 和第 1 条是同一件事 / NeuronX 版不在 → None（这天只发 1 条）。
+    小红书版（2026-11-11 起才出）不在就只发抖音 / 视频号。"""
     d = os.path.join(shots_dir, "short_extra")
     meta_path = os.path.join(d, "short.json")
     if not os.path.exists(meta_path):
         return None
     with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
-    mp4 = os.path.join(d, ((meta.get("files") or {}).get("neuronx") or {}).get("video") or "-")
-    if meta.get("date") != sl.get("date") or meta.get("story") == main_story or not os.path.exists(mp4):
+    files = meta.get("files") or {}
+    mp4 = {k: os.path.join(d, (files.get(b) or {}).get("video") or "-") for k, b in (("extra_xhs", "xhs"), ("extra", "neuronx"))}
+    if meta.get("date") != sl.get("date") or meta.get("story") == main_story or not os.path.exists(mp4["extra"]):
         return None
     ps = meta.get("posts") or {}
-    return {"story": meta.get("story"), "title": meta.get("title") or "", "video": mp4, "warnings": meta.get("warnings") or [],
-            "blocks": [("抖音 · 第 2 条", _post(ps.get("douyin") or {}), "douyin"),
-                       ("视频号 · 第 2 条", _post(ps.get("channels") or {}, True), "channels")]}
+    videos = {k: v for k, v in mp4.items() if os.path.exists(v)}
+    blocks = {"extra": [("抖音 · 第 2 条", _post(ps.get("douyin") or {}), "douyin"),
+                        ("视频号 · 第 2 条", _post(ps.get("channels") or {}, True), "channels")]}
+    if "extra_xhs" in videos:
+        blocks["extra_xhs"] = [("小红书 · 第 2 条", _post(ps.get("xhs") or {}), "xiaohongshu")]
+    return {"story": meta.get("story"), "title": meta.get("title") or "", "warnings": meta.get("warnings") or [],
+            "videos": videos, "blocks": blocks}
 
 
 def trial_pack(sl, shots_dir, build, digest):
@@ -322,7 +286,7 @@ def trial_pack(sl, shots_dir, build, digest):
 # 主流程
 # ─────────────────────────────────────────────────────────
 def _video(pack, k):
-    return pack["extra"]["video"] if k == "extra" else pack["parts"][k]["video"]
+    return pack["extra"]["videos"][k] if k in EXTRA_STEPS else pack["parts"][k]["video"]
 
 
 def _save(sl, path):
@@ -335,14 +299,12 @@ def _digest(sl):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"date": sl.get("date", "")}
 
 
-def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_video=None, probe=None, log=print,
-        send_photos=None):
-    """build / send_text / send_video / send_photos / probe 默认是真的（测试替换）。返回 phone_ok 的值。"""
+def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_video=None, probe=None, log=print):
+    """build / send_text / send_video / probe 默认是真的（测试替换）。返回 phone_ok 的值。"""
     import build_vertical_video as VV
     build = build or VV.build
     send_text = send_text or tg_text
     send_video = send_video or tg_video
-    send_photos = send_photos or tg_photos
     probe = probe or VV.V.probe
     with open(path, encoding="utf-8") as f:
         sl = json.load(f)
@@ -356,12 +318,6 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
     digest = _digest(sl)
     rec = (sl.get("video") or {}).get("phone_pack") or {}
     resend = os.environ.get("PHONE_PACK_RESEND") == "1"
-    xhs = None
-    if resend or not rec.get("xhs_sent_at"):
-        try:
-            xhs = xhs_pack(sl, shots_dir, digest)
-        except Exception as e:  # noqa: BLE001  图文出问题不影响竖屏
-            log(f"警告：小红书图文文案没组成（{str(e)[:200]}），这次只发竖屏。")
     try:
         pack = short_pack(sl, shots_dir)
         if pack is not None:
@@ -377,7 +333,7 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
     done = [] if resend or not same else list(rec.get("sent") or [])
     steps = steps_for(pack)
     todo = [k for k in steps if k not in done]
-    if not todo and not xhs:
+    if not todo:
         log("手机发布包：这期已经发过（要重发设 PHONE_PACK_RESEND=1）。")
         YT._gh_output(phone_ok="1")
         return "1"
@@ -388,10 +344,6 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
                     log("\n" + m)
             else:
                 log(f"\n[{PART_NAMES[k]}] {_video(pack, k)}")
-        if xhs:
-            log(f"\n[图文] {len(xhs[1])} 张：" + "、".join(os.path.basename(p) for p in xhs[1]))
-            for m in xhs_messages(xhs[0], date, bool(xhs[1])):
-                log(m)
         return "dry-run"
 
     def mark(**kv):
@@ -406,26 +358,19 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
                 for m in copy_messages(sl, pack):
                     send_text(m)
             else:
-                cap = f"<b>{_e(PART_NAMES[k])}</b> · {_e(pack['extra']['title'] if k == 'extra' else pack['title'])}"
+                cap = f"<b>{_e(PART_NAMES[k])}</b> · {_e(pack['extra']['title'] if k in EXTRA_STEPS else pack['title'])}"
                 mp4 = _video(pack, k)
                 if os.path.getsize(mp4) > TG_MAX_UPLOAD:
                     send_text(f"{cap}\n⚠ 这条竖屏 {os.path.getsize(mp4) / 1e6:.0f} MB，超过 Telegram 机器人 50 MB 上限，没法发到手机；"
                               "在电脑上的素材包里拿（output/video/<日期>/short/）。")
                 else:
                     send_video(mp4, cap, duration=probe(mp4))
-                if k == "extra" and "copy" in done:   # 文案那条之前已经发过（第 2 条是后补的）→ 单独补它的两段文案
-                    for m in part_messages(pack["extra"]["blocks"], date):
+                if k in EXTRA_STEPS and "copy" in done:   # 文案那条之前已经发过（第 2 条是后补的）→ 单独补这条的文案
+                    for m in part_messages(pack["extra"]["blocks"][k], date):
                         send_text(m)
             done.append(k)
             mark(mode=pack["mode"], story=pack["story"], sent=list(done), want=len(steps),
                  sent_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
-        if xhs:
-            xp, imgs = xhs
-            if imgs:
-                send_photos(imgs, f"📕 <b>小红书图文</b> · {len(imgs)} 张（按顺序）")
-            for m in xhs_messages(xp, date, bool(imgs)):
-                send_text(m)
-            mark(xhs_sent_at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), xhs_cards=len(imgs))
     except Exception as e:  # noqa: BLE001
         # 不回显 token：urllib 的错误里没有 URL，这里也只打原因
         log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}），已发 {len(done)}/{len(steps)} 步，重跑只补剩下的。")

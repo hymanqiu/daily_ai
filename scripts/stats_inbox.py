@@ -221,7 +221,8 @@ def candidates(data_dir=DATA, lookback=LOOKBACK):
         for rec_key in ("short", "short_extra"):
             rec = vid.get(rec_key) or {}
             for plat, keys in POST_KEYS.items():
-                if rec_key == "short_extra" and plat == "xiaohongshu":
+                # 小红书第 2 条 2026-11-11 起才发：手机发布包真发过（phone_pack.sent 里有 extra_xhs）才认它的小红书标题
+                if rec_key == "short_extra" and plat == "xiaohongshu" and "extra_xhs" not in ((vid.get("phone_pack") or {}).get("sent") or []):
                     continue
                 for k in keys:
                     t = ((rec.get("posts") or {}).get(k) or {}).get("title")
