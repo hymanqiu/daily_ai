@@ -69,7 +69,19 @@ jobs:
 
       - name: 安装 Chromium（给微信封面图截图用）
         if: steps.guard.outputs.skip != 'true'
-        run: python -m playwright install --with-deps chromium
+        timeout-minutes: 15
+        run: |
+          # 2026-11-11 16:00 UTC：runner 解析不了 azure.archive.ubuntu.com，字体包全下载失败，整期断更。
+          # 同 news-video.yml：换 Ubuntu 官方源 + apt 自带重试，再外包一层最多 3 次的重试（失败后等一会儿再装）。
+          if [ -f /etc/apt/apt-mirrors.txt ]; then echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null; fi
+          sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          for i in 1 2 3; do
+            python -m playwright install --with-deps chromium && exit 0
+            echo "Chromium 安装失败（第 $i 次），30 秒后重试"; sleep 30
+            sudo apt-get update -qq || true
+          done
+          exit 1
 
       - name: 生成日报（取三路素材 → OpenAI 归类改写 + 写口播稿）
         if: steps.guard.outputs.skip != 'true'
