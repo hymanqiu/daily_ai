@@ -9,15 +9,19 @@
   1. 代码标的「疑似复述」（build_shotlist.restated_sentences：没有新事实、用词大半是前面说过的）
      → 交给模型确认「删掉不丢信息」才删（代码规则约八成准，剩下的是用中文讲了个新事实，不让它误删）；
   2. 模型对照日报原文看旁白（和成片质检同一份 prompt）：事实 / 数字和原文对不上、把计划说成已发生、
-     句子残缺、第一人称 → 删掉出问题的那一句。
+     句子残缺、第一人称 → 删掉出问题的那一句；**只是其中一截有问题时，只删那一截**（2026-11-11 起）：
+     模型给出「删掉问题部分后的句子」fix，代码核对它确实只是从原句里删字（逐字是原句的子序列、没加没改一个字）
+     才用它换掉原句，核对不过就照旧删整句。11-10 的「据 Artificial Analysis 发布的信息，新版每百万输入词元收费 8 美元……」
+     只有出处说错了（价格是 Anthropic 公布的、和日报一致），删整句把这件事的价格也删没了，那一镜只剩一句术语解释。
 
-只删不写：删一句旁白不会引入新错误，重写可能会。删不了的照旧留着、成片质检里提醒：
+只删不写：删一句（或删掉一截）不会引入新错误，重写可能会。删不了的照旧留着、成片质检里提醒：
   · 那句是这一镜唯一的一句（删了这镜没声音），或是 hook / 章节镜头的第一句（开场 / 过渡语）；
   · 模型这次报的内容问题超过 MAX_CONTENT_DROPS 条（多半是它自己看走眼，别把稿子删空）；
   · 作者在编辑台改过的稿（edited）：作者的字不动，只提醒。
 没有 OPENAI_API_KEY / 模型调用失败 → 什么都不删（复述只提醒，和以前一样），不拦后面的步骤。
 
-结果写进分镜表 narration_fix：{checked_at, reviewed, dropped: [{shot, sentence, why}], kept: [给人看的句子], note}；
+结果写进分镜表 narration_fix：{checked_at, reviewed, dropped: [{shot, sentence, why[, now]}], kept: [给人看的句子], note}
+（now = 删掉一截后留下的句子；没有 now 就是整句删掉）；
 成片质检（check_video.py）看到 reviewed 就不再重复跑内容核对，把 dropped / kept 带进质检结果和提醒。
 同一期重跑（--reuse 复用分镜）：已经删掉的句子不在了，不会重复删；之前删过的记录保留。
 
@@ -82,6 +86,31 @@ def _paired(t):
     return all(t.count(a) == t.count(b) for a, b in ("“”", "「」", "『』", "（）", "()", "《》", "【】"))
 
 
+SENT_END = "。！？!?"
+
+
+def _subseq(short, long):
+    """short 能不能只靠从 long 里删字得到（逐字按顺序都在 long 里）。"""
+    it = iter(long)
+    return all(c in it for c in short)
+
+
+def trim_of(orig, fix):
+    """模型给的「删掉问题部分后的句子」能不能用：只从原句删字（去空白后逐字是原句的子序列，没加没改一个字）、真的短了、
+    还剩一句像样的话（≥ 6 字）、引号括号成对、原句开头是过渡语（「首先，」）的也还留着。→ 能用的句子或 None。
+    删到句中为止没有句末标点的，补上原句的句末标点（逗号之类的尾巴去掉）。"""
+    fixed = str(fix or "").strip()
+    o = re.sub(r"\s+", "", orig or "")
+    f = re.sub(r"\s+", "", fixed)
+    if not f or len(f) >= len(o) or not _subseq(f, o) or BS.narration_len(f) < 6 or not _paired(f):
+        return None
+    if BS.TRANSITION_RE.match(o) and not BS.TRANSITION_RE.match(f):
+        return None
+    if f[-1] not in SENT_END:
+        fixed = fixed.rstrip("，,、；;：: ") + (o[-1] if o[-1] in SENT_END else "。")
+    return fixed
+
+
 def droppable(shot, j, planned=0):
     """这一镜的第 j 句能不能删：不是唯一一句（算上这一镜已经要删的 planned 句）、不是 hook / 章节的第一句、
     不是结束语、不在引号 / 括号中间。→ "" 或原因。"""
@@ -98,35 +127,45 @@ def droppable(shot, j, planned=0):
     return ""
 
 
-def drop(shot, j):
+def drop(shot, j, now=None):
+    """删掉第 j 句；给了 now（删掉一截后的句子）就用它换掉原句。→ 原句。"""
     parts = sentences(shot.get("narration"))
-    gone = parts.pop(j)
+    gone = parts[j]
+    if now:
+        parts[j] = now
+    else:
+        parts.pop(j)
     shot["narration"] = "".join(parts)
     shot["tts_text"] = BS.tts_text(shot["narration"])
     return gone
 
 
 def review_prompt(sl, digest, restated):
-    """成片质检同一份内容核对 prompt，后面加上代码标的疑似复述句请模型确认。"""
+    """成片质检同一份内容核对 prompt，后面加上代码标的疑似复述句请模型确认；输出要求换成带 fix（删掉一截后的句子）的版本。"""
     import check_video as C
     base = C.review_prompt(sl, digest)
-    if not restated:
-        return base
-    rows = "\n".join(f"R{k}（{st or '—'}）：{sent}" for k, (_, st, sent) in enumerate(restated, 1))
     head, sep, _ = base.rpartition("只输出 JSON：")
     if not sep:                                          # 成片质检的 prompt 改了格式：接在最后
         head = base + "\n\n"
-    return (head + f"""## 疑似复述（代码按用词标的，可能误判）
+    extra = ""
+    if restated:
+        rows = "\n".join(f"R{k}（{st or '—'}）：{sent}" for k, (_, st, sent) in enumerate(restated, 1))
+        extra = f"""## 疑似复述（代码按用词标的，可能误判）
 下面这些句子被标成「没有新事实、只是把前面说过的换个说法」。逐句判断：删掉它，观众会不会少知道任何事实、数字、限定或因果？
 只有**确定删了不丢信息**的才列进 restated；句子里有前面没说过的事实、限定条件（只针对 / 不是 / 尚未）、术语解释、结果，就别列。
 {rows}
 
-只输出 JSON：{{"issues": [{{"story": "s1", "problem": "一句话说清问题", "quote": "旁白里出问题的原句"}}], "restated": ["R1"]}}；"""
+"""
+    return (head + extra + """每个问题再给一个 fix：**只删字**把问题去掉后的整句（不能加字、不能改字、不能调换顺序）——比如只有出处说错了，
+就删掉「据某某发布的信息，」这一截、留下后面和日报一致的事实；整句都有问题、删不出一句通顺的话，fix 留空字符串。
+
+只输出 JSON：{"issues": [{"story": "s1", "problem": "一句话说清问题", "quote": "旁白里出问题的原句", "fix": "删掉问题部分后的句子或空"}], "restated": ["R1"]}；"""
             + "没有问题输出 {\"issues\": [], \"restated\": []}。")
 
 
 def plan(sl, digest, llm):
-    """查 → [(镜头下标, 句下标, 原因)] 要删的、[给人看的句子] 删不了的、note（模型没跑成的说明）。纯函数（llm 注入）。"""
+    """查 → [(镜头下标, 句下标, 原因, 删掉一截后的句子或 None)] 要删 / 要删一截的、[给人看的句子] 删不了的、
+    note（模型没跑成的说明）。纯函数（llm 注入）。"""
     shots = sl.get("shots") or []
     by_idx = {i: s for i, s in enumerate(shots)}
     restated = []                                        # (镜头下标, story, 句子)
@@ -142,16 +181,23 @@ def plan(sl, digest, llm):
     ok_r = {("R" + str(r).strip()) if str(r).strip().isdigit() else str(r).strip().upper() for r in lst(obj.get("restated"))}
     todo, kept, seen, planned = [], [], set(), {}
 
-    def add(i, j, why, label):
+    def add(i, j, why, label, now=None):
         if (i, j) in seen:
             return
-        reason = droppable(shots[i], j, planned.get(i, 0))
+        if now:                                          # 只删一截：句子还在，不受「只剩这一句 / 开场过渡语」限制
+            parts = sentences(shots[i].get("narration"))
+            nxt = parts[j + 1] if j + 1 < len(parts) else ""
+            reason = ("结束语不动" if shots[i].get("kind") in NO_TOUCH
+                      else "这句在引号 / 括号里，拆开会留半个引号" if parts[j][0] in CLOSERS or (nxt and nxt[0] in CLOSERS) else "")
+        else:
+            reason = droppable(shots[i], j, planned.get(i, 0))
         if reason:
             kept.append(f"{label}（{reason}）")
             return
         seen.add((i, j))
-        planned[i] = planned.get(i, 0) + 1
-        todo.append((i, j, why))
+        if not now:
+            planned[i] = planned.get(i, 0) + 1
+        todo.append((i, j, why, now))
 
     for k, (i, _, sent) in enumerate(restated, 1):
         if f"R{k}" not in ok_r:
@@ -171,17 +217,18 @@ def plan(sl, digest, llm):
             if at is None:
                 kept.append(label + "（旁白里没找到这句，没删）")
             else:
-                add(at[0], at[1], f"内容：{x['problem']}", label)
+                orig = sentences(shots[at[0]].get("narration"))[at[1]]
+                add(at[0], at[1], f"内容：{x['problem']}", label, trim_of(orig, x.get("fix")))
     return todo, kept, ""
 
 
 def apply(sl, todo):
-    """按 plan 删句（同一镜从后往前删，句下标不乱）；重算字数。→ dropped 记录。"""
+    """按 plan 删句 / 删一截（同一镜从后往前，句下标不乱）；重算字数。→ dropped 记录。"""
     shots = sl.get("shots") or []
     dropped = []
-    for i, j, why in sorted(todo, key=lambda t: (t[0], -t[1])):
-        gone = drop(shots[i], j)
-        dropped.append({"shot": shots[i].get("id", i + 1), "sentence": gone, "why": why})
+    for i, j, why, now in sorted(todo, key=lambda t: (t[0], -t[1])):
+        gone = drop(shots[i], j, now)
+        dropped.append(dict({"shot": shots[i].get("id", i + 1), "sentence": gone, "why": why}, **({"now": now} if now else {})))
     dropped.sort(key=lambda d: (d["shot"] if isinstance(d["shot"], int) else 0))
     if dropped:
         sl["narration_chars"] = sum(BS.narration_len(s.get("narration")) for s in shots)
@@ -206,11 +253,11 @@ def run(sl, digest, llm=None, fix_mode=None, now=None):
         rec["note"] = note
     if sl.get("edited") and todo:
         kept = [f"{why}——「{sentences(sl['shots'][i].get('narration'))[j][:40]}」（作者改过的稿，没动）"
-                for i, j, why in todo] + kept
+                for i, j, why, _ in todo] + kept
         todo = []
     elif fix_mode == "report" and todo:
         kept = [f"{why}——「{sentences(sl['shots'][i].get('narration'))[j][:40]}」（NARRATION_FIX=report，只提醒）"
-                for i, j, why in todo] + kept
+                for i, j, why, _ in todo] + kept
         todo = []
     if todo:
         # 只删句、不删镜头，分镜结构不会变；只有总字数可能掉到分镜下限以下（重跑 --reuse 会因此整期重新生成）→ 一句都不删
@@ -218,7 +265,7 @@ def run(sl, digest, llm=None, fix_mode=None, now=None):
         apply(trial, todo)
         if trial["narration_chars"] < BS.TOTAL_HARD_MIN:
             kept = [f"{why}（删完旁白只剩 {trial['narration_chars']} 字，低于 {BS.TOTAL_HARD_MIN}，没删）"
-                    for _, _, why in todo] + kept
+                    for _, _, why, _ in todo] + kept
             todo = []
     rec["dropped"] += apply(sl, todo)
     rec["kept"] = kept
@@ -255,7 +302,8 @@ def main(argv=None):
     before = len((sl.get("narration_fix") or {}).get("dropped") or [])
     rec = run(sl, digest)
     new = rec["dropped"][before:]
-    lines = [f"✂️ 第 {d['shot']} 镜删了「{d['sentence'][:50]}」——{d['why']}" for d in new]
+    lines = [(f"✂️ 第 {d['shot']} 镜把「{d['sentence'][:50]}」删成「{d['now'][:50]}」——{d['why']}" if d.get("now")
+              else f"✂️ 第 {d['shot']} 镜删了「{d['sentence'][:50]}」——{d['why']}") for d in new]
     lines += [f"⚠️ {k}" for k in rec["kept"]] + ([f"ℹ️ {rec['note']}"] if rec.get("note") else [])
     print("配音前修旁白：" + (f"删了 {len(new)} 句" if new else "没有要删的") + (f"，{len(rec['kept'])} 处留着" if rec["kept"] else ""))
     for x in lines:
