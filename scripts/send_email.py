@@ -146,8 +146,8 @@ def render_email(d, base, for_author=True):
 
     # 封面图（邮件顶部 banner）：有微信宽封面就放，给邮件一个视觉头图
     cover_img = (
-        f'<a href="{esc(wx_page or permalink)}"><img src="{esc(wx_cover)}" width="540" '
-        f'style="width:100%;max-width:540px;height:auto;border-radius:10px;margin:0 0 18px;display:block;" '
+        f'<a href="{esc(wx_page or permalink)}"><img src="{esc(wx_cover)}" width="100%" '
+        f'style="width:100%;height:auto;border-radius:10px;margin:0 0 18px;display:block;" '
         f'alt="封面"></a>' if wx_cover else "")
 
     # 微信公众号版按钮：跳到可直接复制排版的图文页
@@ -162,9 +162,9 @@ def render_email(d, base, for_author=True):
 <!DOCTYPE html>
 <html lang="zh">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;background:#f7f4ee;padding:24px 12px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
-    <tr><td style="padding:28px 30px;">
+<body style="margin:0;background:#f7f4ee;padding:16px 16px;font-family:Georgia,'Times New Roman',serif;color:#14110f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin:0 auto;background:#ffffff;border:1px solid #d8d0c2;border-radius:12px;">
+    <tr><td style="padding:28px 36px;">
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#3b5bdb;font-weight:bold;">{B.FULL_ZH}</div>
       <h1 style="font-size:24px;line-height:1.25;margin:10px 0 4px;color:#14110f;">{esc(plain(d.get("headline","")))}</h1>
       <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6f675c;margin-bottom:18px;">{date_disp}</div>
