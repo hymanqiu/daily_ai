@@ -1,20 +1,9 @@
 {
- "date": "2026-11-10",
- "generated_at": "2026-11-10T03:40:44+00:00",
+ "date": "2026-11-11",
+ "generated_at": "2026-11-11T01:20:59+00:00",
  "errors": {},
  "usage": {
   "daily": [
-   {
-    "date": "2026-10-12",
-    "llm_calls": 0,
-    "input": 0,
-    "output": 0,
-    "cached": 0,
-    "tts_chars": 0,
-    "tts_seconds": 0.0,
-    "emails": {},
-    "cost_usd": null
-   },
    {
     "date": "2026-10-13",
     "llm_calls": 0,
@@ -565,6 +554,33 @@
    },
    {
     "date": "2026-11-10",
+    "llm_calls": 30,
+    "input": 137146,
+    "output": 23968,
+    "cached": 0,
+    "tts_chars": 1457,
+    "tts_seconds": 239.2,
+    "emails": {
+     "telegram": {
+      "sent": 4,
+      "failed": 0,
+      "recipients": 4
+     },
+     "resend": {
+      "sent": 1,
+      "failed": 0,
+      "recipients": 1
+     },
+     "buttondown": {
+      "sent": 1,
+      "failed": 0,
+      "recipients": 0
+     }
+    },
+    "cost_usd": null
+   },
+   {
+    "date": "2026-11-11",
     "llm_calls": 0,
     "input": 0,
     "output": 0,
@@ -579,58 +595,66 @@
   "by_label_7d": [
    {
     "label": "select",
-    "tokens": 209632
+    "tokens": 223744
    },
    {
     "label": "factcheck",
-    "tokens": 176811
+    "tokens": 191009
    },
    {
     "label": "write",
-    "tokens": 154578
+    "tokens": 165884
    },
    {
     "label": "shotlist",
-    "tokens": 61860
+    "tokens": 61498
    },
    {
     "label": "short",
-    "tokens": 40272
+    "tokens": 40804
    },
    {
     "label": "translate",
-    "tokens": 34895
+    "tokens": 34737
    },
    {
     "label": "assemble",
-    "tokens": 26472
+    "tokens": 26295
    },
    {
     "label": "my_take",
-    "tokens": 16716
+    "tokens": 16675
    },
    {
     "label": "narration-fix",
-    "tokens": 10656
+    "tokens": 10668
    },
    {
     "label": "assemble-2",
     "tokens": 4705
+   },
+   {
+    "label": "rewrite",
+    "tokens": 4178
+   },
+   {
+    "label": "short-retry1",
+    "tokens": 3631
    }
   ],
   "by_model_30d": {
    "gpt-6.1-sol": {
-    "calls": 372,
-    "input": 1478236,
-    "output": 288904,
+    "calls": 402,
+    "input": 1615382,
+    "output": 312872,
     "cached": 0
    }
   },
   "month": {
    "month": "2026-11",
-   "llm_calls": 220,
-   "tokens": 1028887,
-   "tts_chars": 13076,
+   "llm_calls": 250,
+   "tokens": 1190001,
+   "tts_chars": 14533,
    "cost_usd": null,
    "projected_usd": null,
    "budget_usd": 400
@@ -647,7 +671,7 @@
     "selected": 1,
     "last_seen": "2026-10-27",
     "configured": true,
-    "stale_days": 14,
+    "stale_days": 15,
     "use_rate": 1.0,
     "stale": true
    },
@@ -659,7 +683,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": 16,
+    "stale_days": 17,
     "use_rate": null,
     "stale": true
    },
@@ -671,7 +695,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": 16,
+    "stale_days": 17,
     "use_rate": null,
     "stale": true
    },
@@ -683,7 +707,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": 16,
+    "stale_days": 17,
     "use_rate": null,
     "stale": true
    },
@@ -695,7 +719,7 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": 16,
+    "stale_days": 17,
     "use_rate": null,
     "stale": true
    },
@@ -707,20 +731,20 @@
     "selected": 0,
     "last_seen": null,
     "configured": true,
-    "stale_days": 16,
+    "stale_days": 17,
     "use_rate": null,
     "stale": true
    },
    {
     "group": "简报",
     "name": "AINews",
-    "days": 9,
-    "entries": 11,
-    "selected": 64,
-    "last_seen": "2026-11-07",
+    "days": 10,
+    "entries": 12,
+    "selected": 71,
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 3,
-    "use_rate": 5.82,
+    "stale_days": 1,
+    "use_rate": 5.92,
     "stale": false
    },
    {
@@ -731,77 +755,29 @@
     "selected": 30,
     "last_seen": "2026-11-09",
     "configured": true,
-    "stale_days": 1,
+    "stale_days": 2,
     "use_rate": 0.12,
     "stale": false
    },
    {
     "group": "简报",
     "name": "AI Valley",
-    "days": 7,
-    "entries": 8,
-    "selected": 8,
-    "last_seen": "2026-11-05",
+    "days": 8,
+    "entries": 9,
+    "selected": 10,
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 5,
-    "use_rate": 1.0,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "OpenAI News",
-    "days": 10,
-    "entries": 16,
-    "selected": 7,
-    "last_seen": "2026-11-06",
-    "configured": true,
-    "stale_days": 4,
-    "use_rate": 0.44,
+    "stale_days": 1,
+    "use_rate": 1.11,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Simon Willison",
-    "days": 15,
-    "entries": 32,
-    "selected": 6,
-    "last_seen": "2026-11-09",
-    "configured": true,
-    "stale_days": 1,
-    "use_rate": 0.19,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "NVIDIA Blog",
-    "days": 11,
-    "entries": 21,
-    "selected": 5,
-    "last_seen": "2026-11-09",
-    "configured": true,
-    "stale_days": 1,
-    "use_rate": 0.24,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "Latent Space",
-    "days": 10,
-    "entries": 14,
-    "selected": 4,
-    "last_seen": "2026-11-09",
-    "configured": true,
-    "stale_days": 1,
-    "use_rate": 0.29,
-    "stale": false
-   },
-   {
-    "group": "简报",
-    "name": "Lenny's Newsletter",
-    "days": 10,
-    "entries": 18,
-    "selected": 4,
-    "last_seen": "2026-11-09",
+    "days": 16,
+    "entries": 36,
+    "selected": 8,
+    "last_seen": "2026-11-10",
     "configured": true,
     "stale_days": 1,
     "use_rate": 0.22,
@@ -809,50 +785,110 @@
    },
    {
     "group": "简报",
-    "name": "Anthropic News",
-    "days": 14,
-    "entries": 28,
-    "selected": 3,
-    "last_seen": "2026-11-08",
+    "name": "OpenAI News",
+    "days": 11,
+    "entries": 18,
+    "selected": 7,
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 2,
-    "use_rate": 0.11,
+    "stale_days": 1,
+    "use_rate": 0.39,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Google DeepMind Blog",
-    "days": 4,
-    "entries": 4,
-    "selected": 3,
-    "last_seen": "2026-11-06",
+    "days": 5,
+    "entries": 6,
+    "selected": 5,
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 4,
-    "use_rate": 0.75,
+    "stale_days": 1,
+    "use_rate": 0.83,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "Lenny's Newsletter",
+    "days": 11,
+    "entries": 21,
+    "selected": 5,
+    "last_seen": "2026-11-10",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 0.24,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "NVIDIA Blog",
+    "days": 12,
+    "entries": 22,
+    "selected": 5,
+    "last_seen": "2026-11-10",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 0.23,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "Anthropic News",
+    "days": 15,
+    "entries": 29,
+    "selected": 4,
+    "last_seen": "2026-11-10",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 0.14,
+    "stale": false
+   },
+   {
+    "group": "简报",
+    "name": "Latent Space",
+    "days": 11,
+    "entries": 15,
+    "selected": 4,
+    "last_seen": "2026-11-10",
+    "configured": true,
+    "stale_days": 1,
+    "use_rate": 0.27,
     "stale": false
    },
    {
     "group": "X",
     "name": "Amjad Masad",
-    "days": 11,
-    "entries": 24,
+    "days": 12,
+    "entries": 27,
     "selected": 2,
-    "last_seen": "2026-11-08",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 2,
-    "use_rate": 0.08,
+    "stale_days": 1,
+    "use_rate": 0.07,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Claude",
+    "days": 6,
+    "entries": 12,
+    "selected": 2,
+    "last_seen": "2026-11-10",
+    "configured": false,
+    "stale_days": 1,
+    "use_rate": 0.17,
     "stale": false
    },
    {
     "group": "YouTube",
     "name": "OpenAI",
-    "days": 10,
-    "entries": 15,
+    "days": 11,
+    "entries": 17,
     "selected": 2,
-    "last_seen": "2026-11-07",
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 3,
-    "use_rate": 0.13,
+    "stale_days": 1,
+    "use_rate": 0.12,
     "stale": false
    },
    {
@@ -863,32 +899,32 @@
     "selected": 2,
     "last_seen": "2026-11-08",
     "configured": true,
-    "stale_days": 2,
+    "stale_days": 3,
     "use_rate": 0.25,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Hugging Face Blog",
-    "days": 11,
-    "entries": 18,
+    "days": 12,
+    "entries": 20,
     "selected": 2,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": true,
     "stale_days": 1,
-    "use_rate": 0.11,
+    "use_rate": 0.1,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Import AI",
-    "days": 1,
-    "entries": 1,
+    "days": 2,
+    "entries": 2,
     "selected": 2,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": true,
     "stale_days": 1,
-    "use_rate": 2.0,
+    "use_rate": 1.0,
     "stale": false
    },
    {
@@ -899,41 +935,29 @@
     "selected": 1,
     "last_seen": "2026-11-08",
     "configured": false,
-    "stale_days": 2,
+    "stale_days": 3,
     "use_rate": 0.25,
     "stale": false
    },
    {
     "group": "X",
     "name": "Boris Cherny",
-    "days": 3,
-    "entries": 3,
+    "days": 4,
+    "entries": 5,
     "selected": 1,
-    "last_seen": "2026-11-04",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 6,
-    "use_rate": 0.33,
-    "stale": false
-   },
-   {
-    "group": "X",
-    "name": "Claude",
-    "days": 5,
-    "entries": 9,
-    "selected": 1,
-    "last_seen": "2026-11-06",
-    "configured": false,
-    "stale_days": 4,
-    "use_rate": 0.11,
+    "stale_days": 1,
+    "use_rate": 0.2,
     "stale": false
    },
    {
     "group": "X",
     "name": "Garry Tan",
-    "days": 14,
-    "entries": 36,
+    "days": 15,
+    "entries": 37,
     "selected": 1,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
     "use_rate": 0.03,
@@ -947,17 +971,17 @@
     "selected": 1,
     "last_seen": "2026-11-04",
     "configured": false,
-    "stale_days": 6,
+    "stale_days": 7,
     "use_rate": 0.5,
     "stale": false
    },
    {
     "group": "X",
     "name": "Guillermo Rauch",
-    "days": 13,
-    "entries": 32,
+    "days": 14,
+    "entries": 34,
     "selected": 1,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
     "use_rate": 0.03,
@@ -966,22 +990,22 @@
    {
     "group": "X",
     "name": "Nikunj Kothari",
-    "days": 11,
-    "entries": 22,
+    "days": 12,
+    "entries": 23,
     "selected": 1,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
-    "use_rate": 0.05,
+    "use_rate": 0.04,
     "stale": false
    },
    {
     "group": "X",
     "name": "Peter Yang",
-    "days": 14,
-    "entries": 42,
+    "days": 15,
+    "entries": 45,
     "selected": 1,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
     "use_rate": 0.02,
@@ -989,13 +1013,25 @@
    },
    {
     "group": "X",
-    "name": "Thibault Sottiaux",
+    "name": "Swyx",
     "days": 14,
-    "entries": 32,
+    "entries": 112,
     "selected": 1,
-    "last_seen": "2026-11-08",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 2,
+    "stale_days": 1,
+    "use_rate": 0.01,
+    "stale": false
+   },
+   {
+    "group": "X",
+    "name": "Thibault Sottiaux",
+    "days": 15,
+    "entries": 33,
+    "selected": 1,
+    "last_seen": "2026-11-10",
+    "configured": false,
+    "stale_days": 1,
     "use_rate": 0.03,
     "stale": false
    },
@@ -1007,56 +1043,56 @@
     "selected": 1,
     "last_seen": "2026-11-03",
     "configured": true,
-    "stale_days": 7,
+    "stale_days": 8,
     "use_rate": 1.0,
     "stale": false
    },
    {
     "group": "YouTube",
     "name": "a16z",
-    "days": 10,
-    "entries": 11,
+    "days": 11,
+    "entries": 12,
     "selected": 1,
-    "last_seen": "2026-11-06",
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 4,
-    "use_rate": 0.09,
+    "stale_days": 1,
+    "use_rate": 0.08,
     "stale": false
    },
    {
     "group": "播客",
     "name": "Latent Space",
-    "days": 4,
-    "entries": 4,
+    "days": 5,
+    "entries": 5,
     "selected": 1,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
-    "use_rate": 0.25,
+    "use_rate": 0.2,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Google AI Blog",
-    "days": 4,
-    "entries": 4,
+    "days": 5,
+    "entries": 6,
     "selected": 1,
-    "last_seen": "2026-11-06",
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 4,
-    "use_rate": 0.25,
+    "stale_days": 1,
+    "use_rate": 0.17,
     "stale": false
    },
    {
     "group": "简报",
     "name": "Mistral News",
-    "days": 15,
-    "entries": 18,
+    "days": 16,
+    "entries": 19,
     "selected": 1,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": true,
     "stale_days": 1,
-    "use_rate": 0.06,
+    "use_rate": 0.05,
     "stale": false
    },
    {
@@ -1067,17 +1103,17 @@
     "selected": 1,
     "last_seen": "2026-11-06",
     "configured": true,
-    "stale_days": 4,
+    "stale_days": 5,
     "use_rate": 0.17,
     "stale": false
    },
    {
     "group": "X",
     "name": "Aaron Levie",
-    "days": 11,
-    "entries": 13,
+    "days": 12,
+    "entries": 14,
     "selected": 0,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
     "use_rate": 0.0,
@@ -1086,24 +1122,24 @@
    {
     "group": "X",
     "name": "Aditya Agarwal",
-    "days": 9,
-    "entries": 15,
+    "days": 10,
+    "entries": 16,
     "selected": 0,
-    "last_seen": "2026-11-08",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 2,
+    "stale_days": 1,
     "use_rate": 0.0,
     "stale": false
    },
    {
     "group": "X",
     "name": "Alex Albert",
-    "days": 1,
-    "entries": 2,
+    "days": 2,
+    "entries": 5,
     "selected": 0,
-    "last_seen": "2026-10-31",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 10,
+    "stale_days": 1,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1115,19 +1151,19 @@
     "selected": 0,
     "last_seen": "2026-11-05",
     "configured": false,
-    "stale_days": 5,
+    "stale_days": 6,
     "use_rate": 0.0,
     "stale": false
    },
    {
     "group": "X",
     "name": "Dan Shipper",
-    "days": 10,
-    "entries": 26,
+    "days": 11,
+    "entries": 29,
     "selected": 0,
-    "last_seen": "2026-11-07",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 3,
+    "stale_days": 1,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1139,19 +1175,19 @@
     "selected": 0,
     "last_seen": "2026-11-03",
     "configured": false,
-    "stale_days": 7,
+    "stale_days": 8,
     "use_rate": 0.0,
     "stale": false
    },
    {
     "group": "X",
     "name": "Madhu Guru",
-    "days": 1,
-    "entries": 1,
+    "days": 2,
+    "entries": 2,
     "selected": 0,
-    "last_seen": "2026-11-06",
+    "last_seen": "2026-11-10",
     "configured": false,
-    "stale_days": 4,
+    "stale_days": 1,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1163,17 +1199,17 @@
     "selected": 0,
     "last_seen": "2026-11-09",
     "configured": false,
-    "stale_days": 1,
+    "stale_days": 2,
     "use_rate": 0.0,
     "stale": false
    },
    {
     "group": "X",
     "name": "Nan Yu",
-    "days": 8,
-    "entries": 13,
+    "days": 9,
+    "entries": 14,
     "selected": 0,
-    "last_seen": "2026-11-09",
+    "last_seen": "2026-11-10",
     "configured": false,
     "stale_days": 1,
     "use_rate": 0.0,
@@ -1187,7 +1223,7 @@
     "selected": 0,
     "last_seen": "2026-11-08",
     "configured": false,
-    "stale_days": 2,
+    "stale_days": 3,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1199,7 +1235,7 @@
     "selected": 0,
     "last_seen": "2026-11-09",
     "configured": false,
-    "stale_days": 1,
+    "stale_days": 2,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1211,19 +1247,7 @@
     "selected": 0,
     "last_seen": "2026-11-04",
     "configured": false,
-    "stale_days": 6,
-    "use_rate": 0.0,
-    "stale": false
-   },
-   {
-    "group": "X",
-    "name": "Swyx",
-    "days": 13,
-    "entries": 104,
-    "selected": 0,
-    "last_seen": "2026-11-09",
-    "configured": false,
-    "stale_days": 1,
+    "stale_days": 7,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1235,7 +1259,7 @@
     "selected": 0,
     "last_seen": "2026-11-07",
     "configured": false,
-    "stale_days": 3,
+    "stale_days": 4,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1247,7 +1271,7 @@
     "selected": 0,
     "last_seen": "2026-11-09",
     "configured": false,
-    "stale_days": 1,
+    "stale_days": 2,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1259,19 +1283,19 @@
     "selected": 0,
     "last_seen": "2026-11-06",
     "configured": true,
-    "stale_days": 4,
+    "stale_days": 5,
     "use_rate": 0.0,
     "stale": false
    },
    {
     "group": "YouTube",
     "name": "Two Minute Papers",
-    "days": 4,
-    "entries": 4,
+    "days": 5,
+    "entries": 5,
     "selected": 0,
-    "last_seen": "2026-11-08",
+    "last_seen": "2026-11-10",
     "configured": true,
-    "stale_days": 2,
+    "stale_days": 1,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1283,7 +1307,7 @@
     "selected": 0,
     "last_seen": "2026-11-05",
     "configured": false,
-    "stale_days": 5,
+    "stale_days": 6,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1295,7 +1319,7 @@
     "selected": 0,
     "last_seen": "2026-10-30",
     "configured": false,
-    "stale_days": 11,
+    "stale_days": 12,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1307,7 +1331,7 @@
     "selected": 0,
     "last_seen": "2026-11-06",
     "configured": false,
-    "stale_days": 4,
+    "stale_days": 5,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1319,7 +1343,7 @@
     "selected": 0,
     "last_seen": "2026-11-05",
     "configured": true,
-    "stale_days": 5,
+    "stale_days": 6,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1331,7 +1355,7 @@
     "selected": 0,
     "last_seen": "2026-11-06",
     "configured": true,
-    "stale_days": 4,
+    "stale_days": 5,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1343,7 +1367,7 @@
     "selected": 0,
     "last_seen": "2026-11-09",
     "configured": true,
-    "stale_days": 1,
+    "stale_days": 2,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1355,7 +1379,7 @@
     "selected": 0,
     "last_seen": "2026-10-30",
     "configured": true,
-    "stale_days": 11,
+    "stale_days": 12,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1367,7 +1391,7 @@
     "selected": 0,
     "last_seen": "2026-11-05",
     "configured": true,
-    "stale_days": 5,
+    "stale_days": 6,
     "use_rate": 0.0,
     "stale": false
    },
@@ -1379,7 +1403,7 @@
     "selected": 0,
     "last_seen": "2026-10-31",
     "configured": true,
-    "stale_days": 10,
+    "stale_days": 11,
     "use_rate": 0.0,
     "stale": false
    }
@@ -1684,17 +1708,32 @@
      "entries": 36,
      "selected": 9
     }
+   },
+   {
+    "date": "2026-11-10",
+    "X": {
+     "sources": 15,
+     "entries": 34,
+     "selected": 2
+    },
+    "播客": {
+     "sources": 1,
+     "entries": 1,
+     "selected": 0
+    },
+    "简报": {
+     "sources": 13,
+     "entries": 22,
+     "selected": 15
+    },
+    "YouTube": {
+     "sources": 3,
+     "entries": 4,
+     "selected": 0
+    }
    }
   ],
   "errors_7d": [
-   {
-    "date": "2026-11-04",
-    "error": "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden"
-   },
-   {
-    "date": "2026-11-04",
-    "error": "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限"
-   },
    {
     "date": "2026-11-05",
     "error": "source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden"
@@ -1730,23 +1769,27 @@
    {
     "date": "2026-11-09",
     "error": "source3 部分频道无更新/失败(忽略): Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+   },
+   {
+    "date": "2026-11-10",
+    "error": "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway"
+   },
+   {
+    "date": "2026-11-10",
+    "error": "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 I"
    }
   ],
   "link_hosts_30d": [
    {
     "host": "x.com",
-    "items": 90
+    "items": 92
    },
    {
     "host": "anthropic.com",
-    "items": 14
+    "items": 15
    },
    {
     "host": "youtube.com",
-    "items": 12
-   },
-   {
-    "host": "github.com",
     "items": 10
    },
    {
@@ -1754,39 +1797,43 @@
     "items": 10
    },
    {
-    "host": "blogs.nvidia.com",
-    "items": 7
-   },
-   {
-    "host": "lennysnewsletter.com",
-    "items": 6
+    "host": "github.com",
+    "items": 9
    },
    {
     "host": "arxiv.org",
-    "items": 6
+    "items": 7
    },
    {
     "host": "mistral.ai",
     "items": 6
    },
    {
+    "host": "blogs.nvidia.com",
+    "items": 6
+   },
+   {
     "host": "huggingface.co",
+    "items": 6
+   },
+   {
+    "host": "deepmind.google",
     "items": 5
    },
    {
-    "host": "news.ycombinator.com",
-    "items": 4
+    "host": "lennysnewsletter.com",
+    "items": 5
    },
    {
     "host": "blog.google",
     "items": 3
    },
    {
-    "host": "deepmind.google",
+    "host": "simonwillison.net",
     "items": 3
    },
    {
-    "host": "simonwillison.net",
+    "host": "news.ycombinator.com",
     "items": 3
    },
    {
@@ -1797,20 +1844,6 @@
  },
  "quality": {
   "daily": [
-   {
-    "date": "2026-10-12",
-    "status": "published",
-    "pipeline": "v2",
-    "items": 8,
-    "check_numbers": 2,
-    "weak_links": 0,
-    "fact_check": null,
-    "video": false,
-    "youtube": false,
-    "shorts": 0,
-    "qc_errors": 0,
-    "qc_warnings": 0
-   },
    {
     "date": "2026-10-13",
     "status": "published",
@@ -2292,6 +2325,26 @@
     "shorts": 2,
     "qc_errors": 0,
     "qc_warnings": 2
+   },
+   {
+    "date": "2026-11-10",
+    "status": "published",
+    "pipeline": "v2",
+    "items": 9,
+    "check_numbers": 0,
+    "weak_links": 0,
+    "fact_check": {
+     "mode": "on",
+     "flagged": 1,
+     "dropped": 0,
+     "errors": 0,
+     "block": false
+    },
+    "video": true,
+    "youtube": false,
+    "shorts": 2,
+    "qc_errors": 0,
+    "qc_warnings": 2
    }
   ]
  },
@@ -2306,11 +2359,11 @@
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 0.92,
-    "avg_minutes": 4.5
+    "avg_minutes": 3.1
    },
    "30d": {
-    "runs": 59,
-    "success": 58,
+    "runs": 60,
+    "success": 59,
     "failure": 1,
     "cancelled": 0,
     "skipped": 0,
@@ -2319,8 +2372,8 @@
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-11-10T01:33:59Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42736680036",
+    "created_at": "2026-11-10T23:24:42Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42923136766",
     "event": "schedule"
    },
    "last_failure": {
@@ -2340,7 +2393,7 @@
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 1.0,
-    "avg_minutes": 5.1
+    "avg_minutes": 2.7
    },
    "30d": {
     "runs": 30,
@@ -2353,8 +2406,8 @@
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-11-09T16:06:41Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42651406638",
+    "created_at": "2026-11-10T16:06:49Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42851283808",
     "event": "workflow_dispatch"
    },
    "last_failure": null
@@ -2369,21 +2422,21 @@
     "cancelled": 0,
     "skipped": 0,
     "success_rate": 1.0,
-    "avg_minutes": 25.7
+    "avg_minutes": 23.8
    },
    "30d": {
-    "runs": 42,
-    "success": 32,
+    "runs": 43,
+    "success": 33,
     "failure": 8,
     "cancelled": 2,
     "skipped": 0,
-    "success_rate": 0.76,
+    "success_rate": 0.77,
     "avg_minutes": 23.5
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-11-09T16:07:56Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42651623092",
+    "created_at": "2026-11-10T16:07:52Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42851455939",
     "event": "workflow_dispatch"
    },
    "last_failure": {
@@ -2406,13 +2459,13 @@
     "avg_minutes": null
    },
    "30d": {
-    "runs": 5,
-    "success": 4,
+    "runs": 4,
+    "success": 3,
     "failure": 1,
     "cancelled": 0,
     "skipped": 0,
-    "success_rate": 0.8,
-    "avg_minutes": 1.8
+    "success_rate": 0.75,
+    "avg_minutes": 1.7
    },
    "last": {
     "conclusion": "success",
@@ -2431,17 +2484,17 @@
    "workflow": "tests.yml",
    "name": "测试",
    "7d": {
-    "runs": 18,
-    "success": 16,
-    "failure": 2,
+    "runs": 19,
+    "success": 18,
+    "failure": 1,
     "cancelled": 0,
     "skipped": 0,
-    "success_rate": 0.89,
-    "avg_minutes": 2.5
+    "success_rate": 0.95,
+    "avg_minutes": 1.4
    },
    "30d": {
-    "runs": 131,
-    "success": 115,
+    "runs": 134,
+    "success": 118,
     "failure": 10,
     "cancelled": 6,
     "skipped": 0,
@@ -2450,8 +2503,8 @@
    },
    "last": {
     "conclusion": "success",
-    "created_at": "2026-11-09T16:05:42Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42651240275",
+    "created_at": "2026-11-10T19:16:05Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42883536904",
     "event": "push"
    },
    "last_failure": {
@@ -2474,8 +2527,8 @@
     "avg_minutes": 0.7
    },
    "30d": {
-    "runs": 16,
-    "success": 16,
+    "runs": 17,
+    "success": 17,
     "failure": 0,
     "cancelled": 0,
     "skipped": 0,
@@ -2484,43 +2537,69 @@
    },
    "last": {
     "conclusion": "in_progress",
-    "created_at": "2026-11-10T03:40:29Z",
-    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42750960669",
+    "created_at": "2026-11-11T01:20:43Z",
+    "url": "https://github.com/hymanqiu/daily_ai/actions/runs/42938270113",
     "event": "schedule"
    },
    "last_failure": null
   }
  ],
  "github": {
-  "repo_size_mb": 162.4,
+  "repo_size_mb": 163.1,
   "private": true,
   "artifacts": {
    "count": 3,
-   "mb": 161.4,
+   "mb": 142.9,
    "largest": [
     {
-     "name": "news-video-2026-11-09",
-     "mb": 94.5,
-     "expires_at": "2026-11-10T16:23:52Z"
+     "name": "news-video-2026-11-10",
+     "mb": 87.2,
+     "expires_at": "2026-11-11T16:22:55Z"
     },
     {
-     "name": "news-pack-2026-11-09",
-     "mb": 56.9,
-     "expires_at": "2026-11-10T16:17:50Z"
+     "name": "news-pack-2026-11-10",
+     "mb": 41.1,
+     "expires_at": "2026-11-11T16:15:20Z"
     },
     {
-     "name": "news-short-2026-11-09",
-     "mb": 10.1,
-     "expires_at": "2026-11-10T16:28:53Z"
+     "name": "news-short-2026-11-10",
+     "mb": 14.6,
+     "expires_at": "2026-11-11T16:30:14Z"
     }
    ]
   },
   "cache_mb": 0.0
  },
  "buttondown": {
-  "subscribers_regular": 2,
+  "subscribers_regular": 3,
   "subscribers_unactivated": 1,
   "emails": [
+   {
+    "subject": "一手 AI 日报 · 11月10日 · Claude Fable 5.2词元降价20%，GDPx单任务成本却从67.16升至88.15美元",
+    "publish_date": "2026-11-10T16:09:00.403813Z",
+    "status": "sent",
+    "analytics": {
+     "recipients": 3,
+     "attempts": 3,
+     "deliveries": 3,
+     "opens": 0,
+     "clicks": 0,
+     "temporary_failures": 0,
+     "permanent_failures": 0,
+     "unsubscriptions": 0,
+     "complaints": 0,
+     "survey_responses": 0,
+     "webmentions": 0,
+     "page_views_lifetime": 0,
+     "page_views_30": 0,
+     "page_views_7": 0,
+     "subscriptions": 0,
+     "paid_subscriptions": 0,
+     "replies": 0,
+     "comments": 0,
+     "social_mentions": 0
+    }
+   },
    {
     "subject": "一手 AI 日报 · 11月9日 · PSI称AI证明Aaronson–Ambainis猜想，最终版本通过Lean验证",
     "publish_date": "2026-11-09T16:08:35.198588Z",
@@ -2702,32 +2781,6 @@
      "comments": 0,
      "social_mentions": 0
     }
-   },
-   {
-    "subject": "一手 AI 日报 · 11月2日 · Figma用31项Claude Code技能覆盖全部产品经理",
-    "publish_date": "2026-11-02T16:07:12.047515Z",
-    "status": "sent",
-    "analytics": {
-     "recipients": 1,
-     "attempts": 1,
-     "deliveries": 1,
-     "opens": 0,
-     "clicks": 0,
-     "temporary_failures": 0,
-     "permanent_failures": 0,
-     "unsubscriptions": 0,
-     "complaints": 0,
-     "survey_responses": 0,
-     "webmentions": 0,
-     "page_views_lifetime": 0,
-     "page_views_30": 0,
-     "page_views_7": 0,
-     "subscriptions": 0,
-     "paid_subscriptions": 0,
-     "replies": 0,
-     "comments": 0,
-     "social_mentions": 0
-    }
    }
   ]
  },
@@ -2743,47 +2796,47 @@
   {
    "key": "stale:YouTube:Google DeepMind",
    "level": "warn",
-   "text": "信息源「Google DeepMind」（YouTube）已经 14 天没有新内容"
+   "text": "信息源「Google DeepMind」（YouTube）已经 15 天没有新内容"
   },
   {
    "key": "stale:YouTube:Andrej Karpathy",
    "level": "warn",
-   "text": "信息源「Andrej Karpathy」（YouTube）已经 16 天没有新内容"
+   "text": "信息源「Andrej Karpathy」（YouTube）已经 17 天没有新内容"
   },
   {
    "key": "stale:YouTube:Anthropic",
    "level": "warn",
-   "text": "信息源「Anthropic」（YouTube）已经 16 天没有新内容"
+   "text": "信息源「Anthropic」（YouTube）已经 17 天没有新内容"
   },
   {
    "key": "stale:YouTube:Yannic Kilcher",
    "level": "warn",
-   "text": "信息源「Yannic Kilcher」（YouTube）已经 16 天没有新内容"
+   "text": "信息源「Yannic Kilcher」（YouTube）已经 17 天没有新内容"
   },
   {
    "key": "stale:简报:Anthropic Engineering",
    "level": "warn",
-   "text": "信息源「Anthropic Engineering」（简报）已经 16 天没有新内容"
+   "text": "信息源「Anthropic Engineering」（简报）已经 17 天没有新内容"
   },
   {
    "key": "stale:简报:Claude Blog",
    "level": "warn",
-   "text": "信息源「Claude Blog」（简报）已经 16 天没有新内容"
-  },
-  {
-   "key": "srcerr:2026-11-08:source2 部分源失败(忽略): Import AI: HTTPError:",
-   "level": "info",
-   "text": "2026-11-08 抓取出错：source2 部分源失败(忽略): Import AI: HTTPError: HTTP Error 403: Forbidden；Peter Yang: HTTPError: HTTP Error 403: Forbidden"
-  },
-  {
-   "key": "srcerr:2026-11-08:source3 部分频道无更新/失败(忽略): Dwarkesh Patel: ",
-   "level": "info",
-   "text": "2026-11-08 抓取出错：source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Two Minute Papers: 1/1 个"
+   "text": "信息源「Claude Blog」（简报）已经 17 天没有新内容"
   },
   {
    "key": "srcerr:2026-11-09:source3 部分频道无更新/失败(忽略): Y Combinator: 1/",
    "level": "info",
    "text": "2026-11-09 抓取出错：source3 部分频道无更新/失败(忽略): Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+  },
+  {
+   "key": "srcerr:2026-11-10:source2 部分源失败(忽略): Hacker News: HTTPErro",
+   "level": "info",
+   "text": "2026-11-10 抓取出错：source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway"
+  },
+  {
+   "key": "srcerr:2026-11-10:source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的",
+   "level": "info",
+   "text": "2026-11-10 抓取出错：source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: "
   }
  ]
 }
