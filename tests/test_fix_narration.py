@@ -155,5 +155,41 @@ i_fix, i_cap, i_tts = wf.find("python scripts/fix_narration.py"), wf.find("pytho
 check("工作流：分镜表之后、抓画面 / 配音之前跑；失败不阻断", 0 < i_fix < i_cap < i_tts and "NARRATION_FIX: ${{ vars.NARRATION_FIX || 'on' }}" in wf
       and "continue-on-error: true" in wf[wf.rfind("- name:", 0, i_fix):i_fix])
 
+print("7. 只删一截（11-10：出处说错了、价格是对的，删整句把价格也删没了）")
+AA = "据Artificial Analysis发布的信息，新版每百万输入词元收费8美元，输出词元收费40美元。"
+KEEP = "新版每百万输入词元收费8美元，输出词元收费40美元。"
+check("fix 只从原句删字 → 能用", F.trim_of(AA, KEEP) == KEEP)
+check("fix 删到半截没句号 → 补上原句的句号", F.trim_of(AA, KEEP[:-1]) == KEEP)
+check("fix 改了字（换了出处）→ 不能用", F.trim_of(AA, "据Anthropic发布的信息，" + KEEP) is None)
+check("fix 调了顺序 → 不能用", F.trim_of(AA, "新版收费40美元，8美元输入。") is None)
+check("fix 太短（< 6 字）/ 空 / 和原句一样 → 不能用", F.trim_of(AA, "收费8美元。") is None and F.trim_of(AA, "") is None and F.trim_of(AA, AA) is None)
+check("原句开头是过渡语：fix 把过渡语也删了 → 不能用（换下一件新闻要说出来）",
+      F.trim_of("首先，Mistral 开放权重，据说是最强的。", "Mistral 开放权重。") is None
+      and F.trim_of("首先，Mistral 开放权重，据说是最强的。", "首先，Mistral 开放权重。") == "首先，Mistral 开放权重。")
+s7 = copy.deepcopy(SL)
+s7["shots"][3]["narration"] = AA + "词元是模型处理文字的基本单位。"
+seen7 = []
+rec7 = F.run(s7, {}, llm=llm_of({"issues": [{"story": "s2", "problem": "日报原文没提 Artificial Analysis", "quote": AA, "fix": KEEP}],
+                                 "restated": []}, seen7))
+check("prompt 要求每个问题给 fix（只删字）", '"fix"' in seen7[0] and "只删字" in seen7[0])
+check("只删出处那一截：价格留着、后面的术语解释也留着", s7["shots"][3]["narration"] == KEEP + "词元是模型处理文字的基本单位。", s7["shots"][3]["narration"])
+check("记录里有原句和删成什么", rec7["dropped"] == [{"shot": 4, "sentence": AA, "why": "内容：日报原文没提 Artificial Analysis", "now": KEEP}], rec7["dropped"])
+s7 = copy.deepcopy(SL)
+rec7 = F.run(s7, {}, llm=llm_of({"issues": [{"story": "s2", "problem": "数字不对", "quote": "GitHub 每月合并 2.2 亿次拉取请求",
+                                             "fix": "GitHub 每月合并拉取请求。"}], "restated": []}))
+check("这一镜只有这一句：整句删不了，但能删一截 → 删一截", s7["shots"][3]["narration"] == "GitHub 每月合并拉取请求。" and rec7["dropped"][0]["now"], s7["shots"][3])
+s7 = copy.deepcopy(SL)
+rec7 = F.run(s7, {}, llm=llm_of({"issues": [{"story": "s2", "problem": "原文是 8 亿", "quote": "平台上的仓库总数达到 9 亿个",
+                                             "fix": "平台上的仓库总数达到 8 亿个。"}], "restated": []}))
+check("fix 偷偷改了数字（9 → 8，不是只删字）→ 不用它，照旧整句删", "8 亿" not in s7["shots"][4]["narration"] and "9 亿" not in s7["shots"][4]["narration"]
+      and "now" not in rec7["dropped"][0], (s7["shots"][4]["narration"][:40], rec7["dropped"]))
+s7["audio"] = s7["video"] = {}
+s7["narration_fix"]["dropped"].append({"shot": 4, "sentence": AA, "why": "出处不对", "now": KEEP})
+P7 = os.path.join(TMP, "video_qc7.json"); json.dump(s7, open(P7, "w"), ensure_ascii=False)
+sys.argv = ["check_video.py", P7, "--no-email"]
+C.main()
+q7 = json.load(open(P7))["qc"]
+check("成片质检：删一截的写成「把「…」删成「…」」", any("删成「新版每百万" in x for x in q7.get("fixed") or []), q7.get("fixed"))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

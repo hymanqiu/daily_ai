@@ -262,7 +262,8 @@ def main():
     errors, warns = tech_checks(sl)
     note = ""
     nf = sl.get("narration_fix") if isinstance(sl.get("narration_fix"), dict) else {}
-    fixed = [f"第 {d.get('shot')} 镜删了「{str(d.get('sentence'))[:50]}」——{d.get('why')}" for d in nf.get("dropped") or []]
+    fixed = [(f"第 {d.get('shot')} 镜把「{str(d.get('sentence'))[:50]}」删成「{str(d['now'])[:50]}」——{d.get('why')}" if d.get("now")
+              else f"第 {d.get('shot')} 镜删了「{str(d.get('sentence'))[:50]}」——{d.get('why')}") for d in nf.get("dropped") or []]
     warns += [f"配音前核对：{k}" for k in nf.get("kept") or []]
     if nf.get("reviewed"):
         pass                       # 配音前已经对照日报核过旁白（fix_narration.py），之后旁白没变，不再花一次模型
