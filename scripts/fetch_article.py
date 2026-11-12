@@ -120,10 +120,14 @@ def html_to_text(doc, max_chars=6000, min_para=40):
         p.close()
     except Exception:
         pass
-    paras = next((b for k in ("article", "main", "body") for b in [p.buckets[k]] if sum(len(x) for x in b) >= 400), p.buckets["body"])
+    scope = next((k for k in ("article", "main", "body") if sum(len(x) for x in p.buckets[k]) >= 400), "body")
+    paras = p.buckets[scope]
     seen, out, n = set(), [], 0
     for t in paras:
-        if len(t) < min_para or t in seen:
+        # 短碎片多半是导航 / 按钮，丢掉。但正文区（article / main）里带数字的短行是价格表、跑分、要点列表
+        # （「Input: $2 / 1M tokens」「SWE-bench: 71.5%」），丢了以后写作只能用简报转述的数字、核对也看不到原文。
+        short_fact = scope != "body" and len(t) >= 8 and re.search(r"\d", t)
+        if (len(t) < min_para and not short_fact) or t in seen:
             continue
         seen.add(t)
         out.append(t)

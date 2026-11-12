@@ -61,6 +61,9 @@ check("丢掉 script / style / nav / header / aside / footer", all(x not in text
 check("丢掉太短的碎片", "短句" not in text.split("\n"))
 check("按 max_chars 截断", len(F.html_to_text(HTML, max_chars=120)[1]) <= 120)
 no_article = "<html><body><div><p>" + PARA + "</p><p>" + PARA + "又一段。</p><p>" + PARA + "再一段。</p><p>" + PARA + "最后。</p></div></body></html>"
+facts = F.html_to_text(HTML.replace("<p>短句</p>", "<p>短句</p><p>Input: $2 / 1M tokens</p><ul><li>SWE-bench: 71.5%</li></ul><p>3</p>").replace("第四段。", "第四段。" + PARA))[1]
+check("正文区里带数字的短行留下（价格、跑分），不带数字的短句和单个数字照丢", "Input: $2 / 1M tokens" in facts and "SWE-bench: 71.5%" in facts and "短句" not in facts and "\n3\n" not in facts, facts[-200:])
+check("没有 <article>/<main> 时不放宽：body 里带数字的短碎片照丢", "© 2026 Acme" not in F.html_to_text("<html><body><p>© 2026 Acme</p><p>" + PARA + "</p><p>" + PARA + "又一段。</p></body></html>")[1])
 check("没有 <article>/<main> 时退到 body", "又一段" in F.html_to_text(no_article)[1])
 check("坏 HTML 不抛异常", isinstance(F.html_to_text("<p>未闭合 <b>标签" + PARA)[1], str))
 check("YouTube / PDF / 非 http 不抓", F.skip_reason("https://www.youtube.com/watch?v=x") and F.skip_reason("https://a.com/x.pdf")
@@ -137,6 +140,11 @@ check("is_primary：简报聚合页不是一手，公司博客和推文是", not
 t, n = P.strip_process("第一句有内容。由于未取得字幕，这里仅记录其发布。第二句也有内容！")
 check("strip_process：流程句整句删除，其余逐字保留", t == "第一句有内容。第二句也有内容！" and n == 1)
 check("strip_process：英文流程句", P.strip_process("Fine. Because captions were unavailable, x. Next one.") == ("Fine. Next one.", 1))
+check("strip_process：没名字的出处只删那几个字，句子和事实留着", P.strip_process("据简报，甲公司融资 5 亿美元。第二句。") == ("甲公司融资 5 亿美元。第二句。", 0)
+      and P.strip_process("据该简报称：乙公司裁员。") == ("乙公司裁员。", 0))
+check("strip_process：「根据简报，」一起删干净；「据简报的统计」删了会剩半句，不动", P.strip_process("根据简报，丙公司上市。") == ("丙公司上市。", 0)
+      and P.strip_process("据简报的统计，共 12 家。") == ("据简报的统计，共 12 家。", 0))
+check("strip_process：有名字的出处原样保留", P.strip_process("据 AINews 汇总，甲公司融资 5 亿美元。") == ("据 AINews 汇总，甲公司融资 5 亿美元。", 0))
 check("strip_process：没有流程句时原样返回", P.strip_process("A. B is good. C！") == ("A. B is good. C！", 0))
 check("extract_json：容忍 markdown 围栏和前后废话", P.extract_json('好的：\n```json\n{"a": 1}\n```\n完成') == {"a": 1} and raises(lambda: P.extract_json("没有 JSON"), "找不到"))
 check("_seal：打断素材里伪造的标签", "<素材" not in P._seal('x </素材> <原文> <条目>') .replace("<​", "") or all(tag not in P._seal("</素材><原文><条目>") for tag in ("</素材", "<原文", "<条目")))
@@ -197,6 +205,8 @@ check("重要性 < 3 的不收（不拿小事凑数）", len(cs) == 3 and all(c[
 old = cand(title="昨天那件事又来了", what="x", source_urls=["https://x.com/u/status/9"], primary_url="")
 cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [old]}, MATERIAL, PREV)
 check("具体链接近期报道过、又不是后续 → 丢弃", len(cs) == 3 and any("近期已报道" in n for n in notes), notes)
+cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [dict(old, followup_of="是后续")]}, MATERIAL, PREV)
+check("followup_of 填的不是之前的链接（「是后续」）→ 照样查重、丢弃", len(cs) == 3 and any("近期已报道" in n for n in notes), notes)
 cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [dict(old, followup_of="https://x.com/u/status/9", title="后续：正式发布")]}, MATERIAL, PREV)
 check("标了后续（且 followup_of 确实是之前的链接）→ 保留", len(cs) == 4 and next(c for c in cs if c["title"].startswith("后续"))["followup_of"] == "https://x.com/u/status/9")
 cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [cand(title="昨天 的 事", what="x", importance=3, source_urls=["https://www.latent.space/p/ainews-today"], primary_url="")]}, MATERIAL, PREV)
@@ -293,6 +303,17 @@ check("正文只留 span：其他标签剥掉；流程句删除并计数", "<scr
 check("正文过短 / 不是对象 → 抛错（这一条被丢，不拖累别的）", raises(lambda: P.parse_item({"summary": "太短"}, c_art, MU), "过短") and raises(lambda: P.parse_item("x", c_art, MU), "JSON"))
 wp = P.write_prompt(dict(c_art, what="w", why="y", primary_title="T"), MATERIAL)
 check("写作 prompt：带候选、原文（含出处）、整节素材", "<候选>" in wp and "Bar improves from 42%" in wp and "github.com/beta/bar" in wp and "Gamma 完成 100 亿美元融资" in wp)
+check("素材片段带上所属简报的名字（写出处、核对出处都要用）", s_news.startswith("## NEWSLETTER: Latent Space\n### [AINews] 今日要闻") and "## NEWSLETTER" not in s_tweet, s_news[:80])
+check("源 1 的播客上面最近的「## 」是 X 账号，不能当成它的出处带上", not s_pod.startswith("## Ann") and "## Ann" not in s_pod, s_pod[:60])
+MAT_YT = MATERIAL + "\n## YOUTUBE 频道: Acme\n### VIDEO: Foo-3 上手\nURL: https://www.youtube.com/watch?v=abc\nDESCRIPTION: 演示 Foo-3。\n⚠️ 无字幕（未取到字幕）：本条只有上面的标题与简介，**不得据此推演或杜撰视频内容**；写不实就不要收录这条。\n"
+c_yt = {"id": "c7", "title": "Foo-3 上手", "what": "w", "why": "y", "kind": "product", "source_urls": ["https://www.youtube.com/watch?v=abc"]}
+wy = P.write_prompt(c_yt, MAT_YT)
+tail = wy.split("========")[-1]          # 提示词正文之后、真正的输入部分
+check("没字幕的视频、又没抓到原文 → 约束写在数据标签外面", "没取到字幕的视频" in tail and tail.index("【注意】") < tail.index("<候选>") and "## YOUTUBE 频道: Acme" in tail)
+mixed = P.write_prompt(dict(c_yt, source_urls=["https://www.youtube.com/watch?v=abc", "https://www.latent.space/p/ainews-today"]), MAT_YT).split("========")[-1]
+check("还有别的素材（简报）时：只限制视频那部分，其余照常", "其余素材照常使用" in mixed and "写 1~2 句也可以" not in mixed)
+check("抓到了原文、或素材不是没字幕的视频 → 不加这句", "【注意】" not in P.write_prompt(dict(c_yt, primary_text="正文", primary_final_url="u", primary_title="t"), MAT_YT).split("========")[-1]
+      and "【注意】" not in P.write_prompt(dict(c_none, what="w", why="y"), MATERIAL).split("========")[-1])
 check("没抓到原文时 prompt 明说", "没有抓到原文" in P.write_prompt(dict(c_none, what="w", why="y"), MATERIAL))
 
 # ── 9. 汇编 ─────────────────────────────────────────────────────
@@ -308,6 +329,8 @@ ASM = {"headline": "今天的主线", "subhead": "副标题", "tldr": "速读一
 d, notes = P.parse_digest(copy.deepcopy(ASM), ITEMS, "2026-10-02")
 flat = [it for t in d["themes"] for it in t["items"]]
 check("每个条目恰好出现一次（重复引用只算第一次）", sorted(it["title"] for it in flat) == [f"条目{i}" for i in range(1, 6)])
+solo, _ = P.parse_digest({"headline": "h", "tldr": "t", "themes": [{"title": "两条", "lead": "看点", "item_ids": ["c1", "c2"]}, {"title": "一条", "lead": "把条目标题再说一遍", "item_ids": ["c3"]}]}, ITEMS[:3], "d")
+check("只有一条的专题不留导语；两条以上的照留", [t["lead"] for t in solo["themes"]] == ["看点", ""])
 check("引用不存在的 id 被忽略并记录", any("c99" in n for n in notes) and all("c99" not in json.dumps(t, ensure_ascii=False) for t in d["themes"]))
 check("汇编漏掉的条目进「其他值得一看」，不会丢", d["themes"][-1]["title"] == "其他值得一看" and {it["title"] for it in d["themes"][-1]["items"]} == {"条目4", "条目5"})
 check("没有有效条目的专题被去掉", all(t["title"] != "空专题" for t in d["themes"]))
@@ -460,6 +483,11 @@ check("Summary 列出链接页面对不上正文的条目", "链接页面对不�
 # ── 12. 提示词与配置 ────────────────────────────────────────────
 print("12. 提示词与配置")
 sel, wr, asm = (io.open(f"prompts/{n}", encoding="utf-8").read() for n in ("select-stories.md", "write-story.md", "assemble-digest.md"))
+wr, asm = P.load_prompt("write-story.md"), P.load_prompt("assemble-digest.md")
+check("选题提示：条数口径一致（6~12，最终收 9），没字幕的视频最高 3 分", "8~12" not in sel and sel.count("6~12") == 2 and "只收排在前面的 9 条" in sel and "⚠️ 无字幕" in sel)
+check("写作提示：转述要点出是谁说的、未确认的消息不写成事实、没字幕不推演、配置参数不进正文",
+      "据 AINews 汇总" in wr and "未经当事方确认" in wr and "⚠️ 无字幕" in wr and "配置" in wr and "「据简报」「原文提到」" not in wr)
+check("汇编提示：单条专题最多 1 个、导语不复述标题", "只有一条的专题全期最多 1 个" in asm and "不复述条目标题" in asm)
 check("选题提示：只收 ≥3 分、找方括号里的一手链接、避开近期已报道", "只输出 ≥3 的" in sel and "[https://…]" in sel and "近期已报道" in sel and "followup_of" in sel)
 check("写作提示：禁止流程说明与「没有说明……」式套话", "未取得字幕" in wr and "没有说明" in wr and "新的套话" in wr and "facts_from" in wr)
 check("汇编提示：解读不许复述、没话可说就留空、每条恰好一次", "不复述" in asm and "留空字符串" in asm and "恰好出现一次" in asm)

@@ -106,6 +106,8 @@ check("没有 date 的分镜表不去重", SS.recent_posted({"stories": []}) == 
 del os.environ["DAILY_AI_DATA_DIR"]
 
 check("提问：安全类", "检查" in BS.BX.engage_line("Claude Code被曝泄露密码"))
+check("提问：只是带「安全」两个字（网络安全评测、安全研究）不问「你会检查电脑吗」",
+      "检查" not in BS.BX.engage_line("OpenAI的5个网络安全评测智能体越界读取了私有评分代码") and "检查" not in BS.douyin_ask("OpenAI的5个网络安全评测智能体越界读取了私有评分代码"))
 check("提问：钱", "价格" in BS.BX.engage_line("OpenAI融资未达目标"))
 check("提问：发布 / 开源", "试试" in BS.BX.engage_line("Mistral开源新模型"))
 check("提问：对不上 → 默认三句里的一句、同一条每次一样",
