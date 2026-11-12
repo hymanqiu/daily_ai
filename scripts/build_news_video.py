@@ -527,8 +527,8 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         rel = os.path.relpath(mp4, ROOT)
     except ValueError:
         rel = mp4
-    # 重跑合成时留住已经上传过的记录：publish_youtube / publish_shorts 据此跳过，不在 YouTube 上重复传
-    kept = {k: v for k, v in (sl.get("video") or {}).items() if k in ("youtube", "shorts")}
+    # 重跑合成时留住已经上传 / 投过的记录：publish_youtube / publish_shorts / B站两个脚本据此跳过，不重复传
+    kept = {k: v for k, v in (sl.get("video") or {}).items() if k in ("youtube", "shorts", "bilibili", "bilibili_shorts")}   # 同 build_shotlist.UPLOAD_KEYS
     sl["video"] = {"file": rel, "srt": os.path.basename(srt_name), "duration_sec": probe(mp4),
                    "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
                    "width": W, "height": H,

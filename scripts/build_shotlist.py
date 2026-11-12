@@ -733,13 +733,18 @@ def revalidate(sl, digest):
     # 指纹保留「旁白当初依据的内容」：编辑台靠它判断分镜是不是按旧内容写的；重新校验不等于重新写
     new["source_hash"] = old_hash or new["source_hash"]
     # 传过 YouTube / Shorts 的记录留着（编辑台改旁白、CI --reuse 都走这里）：丢了重跑就会重复上传
-    kept = {k: v for k, v in (sl.get("video") or {}).items() if k in ("youtube", "shorts") and v}
+    kept = {k: v for k, v in (sl.get("video") or {}).items() if k in UPLOAD_KEYS and v}
     if kept:
         new["video"] = kept
     if isinstance(sl.get("narration_fix"), dict):    # 配音前删过哪几句（fix_narration.py）：重跑时留着记录；
         # reviewed 只表示「这一次运行核过」：作者之后可能在编辑台又改了旁白，这次的修旁白步骤没跑成的话，成片质检要自己再核一遍
         new["narration_fix"] = dict(sl["narration_fix"], reviewed=False)
     return new
+
+
+# 传过 / 投过的平台记录：分镜表重建、重新合成都要留着，丢了重跑就会重复上传（2026-11-12 起加上 B站：
+# 之前只留 youtube / shorts，重跑 11-12 时 B站横屏和已投的 B站竖屏各被重投了一遍）
+UPLOAD_KEYS = ("youtube", "shorts", "bilibili", "bilibili_shorts")
 
 
 def carry_uploads(sl, path):
@@ -750,7 +755,7 @@ def carry_uploads(sl, path):
             old = (json.load(f).get("video") or {})
     except (OSError, ValueError, AttributeError):
         return
-    kept = {k: old[k] for k in ("youtube", "shorts") if old.get(k)}
+    kept = {k: old[k] for k in UPLOAD_KEYS if old.get(k)}
     if kept:
         sl.setdefault("video", {}).update(kept)
 

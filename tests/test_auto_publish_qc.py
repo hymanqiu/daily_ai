@@ -131,6 +131,11 @@ _t = os.path.join(tempfile.mkdtemp(), "v.json")
 json.dump({"video": {"youtube": {"id": "y1"}, "shorts": {"s1": {"id": "a"}}, "file": "x.mp4"}}, open(_t, "w"))
 BS.carry_uploads(z, _t)
 check("重新生成的分镜表带上旧的 youtube / shorts 记录（不带成片字段）", z.get("video") == {"youtube": {"id": "y1"}, "shorts": {"s1": {"id": "a"}}}, z)
+z2 = {"shots": []}
+json.dump({"video": {"bilibili": {"bvid": "BV1"}, "bilibili_shorts": {"s2": {"bvid": "BV2"}}, "file": "x.mp4"}}, open(_t, "w"))
+BS.carry_uploads(z2, _t)
+check("B站横屏 / 竖屏记录也带上（11-12 重跑时丢了、各重投一遍）",
+      z2.get("video") == {"bilibili": {"bvid": "BV1"}, "bilibili_shorts": {"s2": {"bvid": "BV2"}}}, z2)
 BS.carry_uploads(z, "/nonexistent.json")
 check("没有旧分镜表 → 不动", z["video"]["youtube"]["id"] == "y1")
 
