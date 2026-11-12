@@ -81,6 +81,9 @@ check("打分：英文名贴着别的字母不算大公司（Metaview ≠ Meta�
       and "+3 大公司" not in SS.score({"title": "Macrohard发布新品"})[1])
 check("打分：后面跟数字 / 连字符 / 中文、大小写不同照常认",
       all("+3 大公司" in SS.score({"title": t})[1] for t in ("GPT-6发布", "Qwen3.8开源", "NVIDIA发布新卡", "iPhone17上市", "MacBook降价", "Meta发布Muse Ember", "谷歌发布新模型")))
+check("打分：高管变动（辞职 / 离任 / 下台）算冲突 —— 11-12 黄仁勋辞任只得 3 分、排在 IPO 和 Gemini 后面没出竖屏",
+      SS.score({"title": "英伟达宣布黄仁勋辞职，克雷斯临时接任"}) == (6, ["+3 大公司", "+3 冲突/风险"])
+      and all("+3 冲突/风险" in SS.score({"title": t})[1] for t in ("OpenAI CTO离任", "微软高管卸任", "Meta AI负责人下台")))
 check("同一个产品 / 型号换说法 → 算重复", SS.similar("Mistral Large 4开放预览", "Mistral Large 4开放万亿参数"))
 check("同公司不同事（只共用 Claude / Code 这类通用词）→ 不算重复",
       not SS.similar("Claude Code被曝泄露密码", "Claude Code扩展遭植入后门") and not SS.similar("Mistral发布Voxtral 3", "Mistral Large 4开放预览"))
