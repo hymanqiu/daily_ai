@@ -39,10 +39,13 @@ import glob
 
 MIN_SCORE = 3
 
-BIG_RE = re.compile(
-    r"OpenAI|ChatGPT|GPT|Codex|Sora|Anthropic|Claude|谷歌|Google|Gemini|DeepMind|YouTube|微软|Microsoft|Copilot|"
-    r"Meta|Llama|英伟达|Nvidia|NVIDIA|苹果|Apple|iPhone|Mac(?![A-Za-z])|亚马逊|Amazon|AWS|特斯拉|Tesla|马斯克|xAI|Grok|"
-    r"DeepSeek|字节|豆包|阿里|通义|Qwen|腾讯|华为|Cursor|Figma|甲骨文|Oracle|三星|Samsung", re.I)
+# 大家认识的公司 / 产品。英文名两边不能再贴着字母（2026-11-12）：之前按子串找，「Metaview」算成 Meta、「GPTZero」算成 GPT，
+# 小公司融资反而拿到大公司的分。型号名也要认（Fable、Opus、Sonnet……）：11-10 头条「Fable 5.2降价，评测任务成本反升」
+# 标题 / 专题 / 理由里都没写 Claude 或 Anthropic，只得 1 分、四件里最低，没出竖屏。
+_BIG_EN = (r"OpenAI|ChatGPT|GPTs?|Codex|Sora|Anthropic|Claude|Fable|Mythos|Opus|Sonnet|Haiku|Google|Gemini|DeepMind|YouTube|"
+           r"Microsoft|Copilot|Meta|Llama|Nvidia|Apple|iPhone|Mac|MacBook|Amazon|AWS|Tesla|xAI|Grok|DeepSeek|Qwen|Cursor|Figma|Oracle|Samsung")
+_BIG_ZH = r"谷歌|微软|英伟达|苹果|亚马逊|特斯拉|马斯克|字节|豆包|阿里|通义|腾讯|华为|甲骨文|三星"
+BIG_RE = re.compile(rf"(?<![A-Za-z])(?:{_BIG_EN})(?![A-Za-z])|{_BIG_ZH}", re.I)
 TENSION_RE = re.compile(
     r"未达|不到一半|重挫|暴跌|大跌|下跌|裁员|后门|漏洞|攻破|窃取|泄露|泄漏|投毒|恶意|冒牌|诈骗|起诉|诉讼|罚款|禁令|封禁|"
     r"禁止|叫停|暂停|管制|曝光|反驳|越界|失控|翻车|下架|冲击|威胁|抢|取代|逼近|反超|打败|击败")

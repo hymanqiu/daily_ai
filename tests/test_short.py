@@ -73,6 +73,14 @@ check("打分：默认（YouTube / B站）不加大数字分，别的平台排�
 check("打分：只是提到「用户」不算大数字；小公司也不算", "+1 大数字" not in SS.score({"title": "Claude用户可以改默认设置"}, SS.DOMESTIC_BONUS)[1]
       and "+1 大数字" not in SS.score({"title": "某小公司完成5亿美元融资"}, SS.DOMESTIC_BONUS)[1])
 check("提问：安全类不写死「密码」", "密码" not in BS.BX.engage_line("Anthropic模型安全评估"))
+check("打分：型号名也算大公司（Fable / Opus / Haiku，标题里没写 Claude 也认）",
+      SS.score({"title": "Fable 5.2降价，评测任务成本反升"}) == (5, ["+3 大公司", "+1 有数字", "+2 能直接用", "-1 小众评测/学术"])
+      and "+3 大公司" in SS.score({"title": "Haiku 5.5发布，平均成本降约75%"})[1] and "+3 大公司" in SS.score({"title": "Opus生成61万行CPython形式化代码"})[1])
+check("打分：英文名贴着别的字母不算大公司（Metaview ≠ Meta、GPTZero ≠ GPT），小公司融资照扣",
+      SS.score({"title": "Metaview 完成 3500 万美元 B 轮融资"})[0] == -2 and SS.score({"title": "GPTZero 融资 1000 万美元"})[0] == -2
+      and "+3 大公司" not in SS.score({"title": "Macrohard发布新品"})[1])
+check("打分：后面跟数字 / 连字符 / 中文、大小写不同照常认",
+      all("+3 大公司" in SS.score({"title": t})[1] for t in ("GPT-6发布", "Qwen3.8开源", "NVIDIA发布新卡", "iPhone17上市", "MacBook降价", "Meta发布Muse Ember", "谷歌发布新模型")))
 check("同一个产品 / 型号换说法 → 算重复", SS.similar("Mistral Large 4开放预览", "Mistral Large 4开放万亿参数"))
 check("同公司不同事（只共用 Claude / Code 这类通用词）→ 不算重复",
       not SS.similar("Claude Code被曝泄露密码", "Claude Code扩展遭植入后门") and not SS.similar("Mistral发布Voxtral 3", "Mistral Large 4开放预览"))
