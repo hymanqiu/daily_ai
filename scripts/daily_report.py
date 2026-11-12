@@ -150,7 +150,8 @@ def report(date, data_dir=DATA, event=None, shorts_max=2):
         mail_bad = bool(bd) and not any(r.get("ok", True) for r in bd)
         lines.append(f"{BAD if mail_bad else OK} 发布：网站已更新 · {mail}"); bad |= mail_bad
     else:
-        why = "事实核对拿掉太多" if (fc or {}).get("block") else ("v2 回落 v1" if ver != "v2" else "")
+        why = (("事实核对出错，没核对成" if (fc or {}).get("errors") or ((fc or {}).get("digest") or {}).get("action") == "error"
+                else "事实核对拿掉太多") if (fc or {}).get("block") else ("v2 回落 v1" if ver != "v2" else ""))
         lines.append(f"{BAD} 发布：停在草稿{('（' + why + '）') if why else ''} {run if stage in ('daily-ai.yml', 'review.yml') else ''}".rstrip())
         bad = True
         return "\n".join(lines), bad

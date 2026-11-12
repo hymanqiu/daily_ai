@@ -70,6 +70,9 @@ jobs:
       - name: 安装 Chromium（给微信封面图截图用）
         if: steps.guard.outputs.skip != 'true'
         timeout-minutes: 15
+        # 非阻断：这一步只服务微信封面图，而 build_wechat.py 没有 Chromium 时会自己降级成卡片 HTML。
+        # 2026-11-11 整期断更就是卡在这里——装不上也要照常出刊。
+        continue-on-error: true
         run: |
           # 2026-11-11 16:00 UTC：runner 解析不了 azure.archive.ubuntu.com，字体包全下载失败，整期断更。
           # 同 news-video.yml：换 Ubuntu 官方源 + apt 自带重试，再外包一层最多 3 次的重试（失败后等一会儿再装）。

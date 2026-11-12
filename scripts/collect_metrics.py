@@ -228,7 +228,8 @@ def quality_summary(digests, data_dir, today, days=30):
                      "items": sum(len(t.get("items", [])) for t in d.get("themes", [])),
                      "check_numbers": len(p.get("check_numbers") or []), "weak_links": len(p.get("weak_links") or []),
                      "fact_check": ({"mode": fc.get("mode"), "flagged": fc.get("flagged", 0), "dropped": fc.get("dropped", 0),
-                                     "errors": fc.get("errors", 0), "block": bool(fc.get("block"))} if fc else None),
+                                     "errors": fc.get("errors", 0) + (1 if (fc.get("digest") or {}).get("action") == "error" else 0),
+                                     "block": bool(fc.get("block"))} if fc else None),
                      "video": bool(vid.get("file") or vid.get("youtube")), "youtube": bool((vid.get("youtube") or {}).get("id")),
                      "shorts": len(vid.get("shorts") or {}),
                      "qc_errors": len(qc.get("errors") or []), "qc_warnings": len(qc.get("warnings") or [])})
@@ -384,7 +385,7 @@ def alerts(snap, cfg):
         add(f"budget:{m['month']}", "warn", f"按现在的速度本月要花 ${m['projected_usd']}（预算 ${m['budget_usd']}）")
     for q in ((snap.get("quality") or {}).get("daily") or [])[-1:]:
         if q.get("fact_check") and q["fact_check"].get("block"):
-            add(f"fcblock:{q['date']}", "warn", f"{q['date']} 事实核对拿掉太多，停在草稿")
+            add(f"fcblock:{q['date']}", "warn", f"{q['date']} 事实核对{'出错没核对成' if q['fact_check'].get('errors') else '拿掉太多'}，停在草稿")
     for name in ("github", "runs", "buttondown"):
         err = (snap.get("errors") or {}).get(name)
         if err:

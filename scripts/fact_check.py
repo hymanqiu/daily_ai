@@ -13,17 +13,22 @@
 防止核对的模型自己编（和「链接必须出现在素材里」同一个思路）：
   · 判 ok / contradicted 必须附原文片段 evidence，代码逐字（忽略空白和大小写）去依据里找；
   · 找不到的 contradicted 降为 unsupported（说它错却拿不出原文，至少说明依据里没有这句）；
-  · 找不到的 ok 记为「没证据的 ok」，不处罚这句，只计数。
+  · 找不到的 ok 记为「没证据的 ok」，不处罚这句，只计数；
+  · 问过的句子模型没给判定（漏了、判定词不认识）→ 这次核对算失败（等于没核对过，不能当通过）。
 
 处理（FACT_CHECK=on 时）：
   1. 有问题的条目先带着「核对意见」重写一次（只给依据里的事实），重写稿再核对一遍；
   2. 还有问题：删掉有问题的句子；标题有问题、或删完正文太短 → 整条拿掉；
   3. 汇编后的部分有问题：带着意见重新汇编一次，还有问题就删句（头条有问题换成第一条新闻的标题）；
-  4. 证据确凿的 ok 句里的数字从「请核对数字」里划掉（单位换算的误报）。
+  4. ok 句里的数字，只有**证据片段里也有这个数**（含万 / 亿 ↔ million / billion 换算）才从「请核对数字」里划掉
+     （单位换算的误报）。证据里没有这个数的照旧留给作者核对——2026-11-12 之前是「这句有证据就整句的数字全划掉」，
+     开 on 之后「请核对数字」再没出现过，等于把数字核对关了。
   FACT_CHECK=shadow：只核对、只记录，什么都不改（上线前先看几天误报多不多）。off：整步跳过。
 
 拦不拦（只在 on 模式）：拿掉 ≥ BLOCK_DROPPED 条、拿掉后不足 3 条、或拿掉的是当天最重要的那条 → report["block"]，
-出刊停在草稿并发审核提醒。核对本身出错（接口挂了）→ 那条原样保留、记进 errors，不拦——不为核对断更。
+出刊停在草稿并发审核提醒。核对本身出错（接口挂了、输出解析不了、漏判）→ 那条原样保留、记进 errors，on 模式下同样
+停在草稿（2026-11-12 起；之前是不拦）：自动发布后核对是唯一的闸门，没核对过的稿子不能自己发出去。日报照样生成，
+只是等作者看一眼再发，不算断更。汇编部分核对出错同理（block_on_digest_error）。
 
 结果写进 digest["pipeline"]["fact_check"]，审核提醒 / 「请核对数字」邮件和监控面板都读它。
 
@@ -96,7 +101,7 @@ def _extract_json(text):
 
 
 def parse_verdicts(obj, refs, source):
-    """模型输出 → {ref: 判定}。只认我们问过的 ref；缺的当「没核对」（不处罚）；证据逐字校验。"""
+    """模型输出 → {ref: 判定}。只认我们问过的 ref；证据逐字校验。缺的 ref 不在返回里，由 require_all() 当失败处理。"""
     if not isinstance(obj, dict) or not isinstance(obj.get("verdicts"), list):
         raise ValueError("核对输出缺 verdicts")
     out = {}
@@ -114,6 +119,14 @@ def parse_verdicts(obj, refs, source):
                          "problem": " ".join(str(v.get("problem") or "").split())[:200],
                          "fix": " ".join(str(v.get("fix") or "").split())[:400]}
     return out
+
+
+def require_all(verdicts, refs):
+    """问过的每一句都要有判定；缺了就抛错（调用方按「核对失败」处理），不能把没核对的句子当通过。"""
+    missing = [r for r in refs if r not in verdicts]
+    if missing:
+        raise ValueError(f"核对漏判 {len(missing)} 句：{'、'.join(missing[:6])}")
+    return verdicts
 
 
 # ─────────────────────────────────────────────────────────
@@ -141,8 +154,8 @@ def check_item(item, cand, snippet, llm):
     """→ {basis, verdicts, problems:[{ref, sentence, ...}]}；模型调用 / 解析失败抛异常，由调用方兜。"""
     source = item_source(cand, snippet)
     refs, _ = item_refs(item)
-    v = parse_verdicts(_extract_json(llm(item_prompt(item, source), 3000, label=f"factcheck:{item['id']}")),
-                       {r for r, _ in refs}, source)
+    v = require_all(parse_verdicts(_extract_json(llm(item_prompt(item, source), 3000, label=f"factcheck:{item['id']}")),
+                                   {r for r, _ in refs}, source), [r for r, _ in refs])
     problems = [{"ref": r, "sentence": plain(s), **v[r]} for r, s in refs if r in v and v[r]["verdict"] in PROBLEMS]
     return {"basis": "primary" if (cand.get("primary_text") or "").strip() else "material",
             "verdicts": v, "problems": problems, "source": source}
@@ -166,15 +179,39 @@ def trim_item(item, problems):
 
 
 def explained_numbers(item, verdicts):
-    """证据确凿的 ok 句里的数字（标题算 T）：这些不必再请作者核对。"""
+    """ok 句里、证据片段也写了的数字（标题算 T）：这些不必再请作者核对。
+    只认证据里真有这个数的（含万 / 亿 ↔ million / billion 换算）——证据是「Company A raised」这种不带数的片段时，
+    句子里的「95 亿」照旧留在待核对清单里。"""
     import pipeline_v2 as P
     refs, _ = item_refs(item)
     nums = set()
     for r, s in refs:
         v = verdicts.get(r)
-        if v and v["verdict"] == "ok" and v["evidence_ok"]:
-            nums |= P.numbers_in(s)
+        if not (v and v["verdict"] == "ok" and v["evidence_ok"]):
+            continue
+        ev = {x for _, x in _scaled_numbers(v["evidence"])}
+        wanted = P.numbers_in(s)
+        for key, x in _scaled_numbers(s):
+            if key in wanted and any(abs(e - x) <= 1e-6 * max(1.0, abs(x)) for e in ev):
+                nums.add(key)
     return nums
+
+
+_ANY_NUM = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:(万亿|千万|百万|万|亿|千)|(thousand|million|billion|trillion|bn|mn|tn|k|m|b|t)\b)?", re.I)
+
+
+def _scaled_numbers(text):
+    """→ [(数字的字面写法（去千分位，同 numbers_in）, 带上单位后的数值)]。中英文单位都认：「7.5 亿」「750 million」都是 7.5e8。
+    两边都带单位比较，所以「15 亿」对不上「15 million」（en_number_mismatches 那种「裸数字相同就算」在这里不够严）。"""
+    out = []
+    for n, zh, en in _ANY_NUM.findall(plain(text)):
+        key = n.replace(",", "").rstrip(".")
+        try:
+            x = float(key)
+        except ValueError:
+            continue
+        out.append((key, x * (ZH_UNIT[zh] if zh else EN_UNIT[en.lower()] if en else 1)))
+    return out
 
 
 def _entry(item, res, action, final=None):
@@ -195,7 +232,7 @@ def run_items(items, cands, snippet_for, llm, run_mode, rewrite=None, workers=4,
         snip = snippet_for(cand)
         try:
             res = check_item(item, cand, snip, llm)
-        except Exception as e:  # noqa: BLE001  核对挂了不拦出刊：原样保留
+        except Exception as e:  # noqa: BLE001  核对挂了：原样保留、记 error；on 模式下面会 block（停在草稿）
             return item, {"id": item["id"], "title": item["title"], "action": "error", "error": str(e)[:200], "problems": []}
         if not res["problems"]:
             final = item
@@ -247,9 +284,20 @@ def run_items(items, cands, snippet_for, llm, run_mode, rewrite=None, workers=4,
         reasons.append(f"核对后只剩 {len(kept)} 条")
     if run_mode == "on" and top and any(e["id"] == top["id"] for e in dropped):
         reasons.append(f"当天最重要的一条「{top['title'][:20]}」核对没过")
+    if run_mode == "on" and report["errors"]:
+        reasons.append(f"有 {report['errors']} 条没核对成（核对出错），没核对过的稿子不自动发布")
     report["block"] = bool(reasons)
     report["block_reason"] = "；".join(reasons)
     return kept, report
+
+
+def block_on_digest_error(report, digest_report):
+    """汇编部分（头条 / 速读 / 导语 / 关注清单）核对出错 → on 模式下同样停在草稿。就地改逐条那份报告并返回。"""
+    if report.get("mode") == "on" and (digest_report or {}).get("action") == "error":
+        why = "头条 / 速读 / 导语没核对成（核对出错）"
+        report["block_reason"] = "；".join(x for x in (report.get("block_reason"), why) if x)
+        report["block"] = True
+    return report
 
 
 # ─────────────────────────────────────────────────────────
@@ -279,7 +327,8 @@ def check_digest_once(d, llm, label="factcheck:digest"):
     lines = "\n".join(f"{r}：{plain(s)}" for r, s, _ in refs)
     prompt = (f"{load_prompt('fact-check-digest.md')}\n\n========\n**只输出规则里的那个 JSON 对象**。\n\n"
               f"<条目>\n{_seal(source)}\n</条目>\n\n<待核对>\n{_seal(lines)}\n</待核对>\n")
-    v = parse_verdicts(_extract_json(llm(prompt, 4000, label=label)), {r for r, _, _ in refs}, source)
+    v = require_all(parse_verdicts(_extract_json(llm(prompt, 4000, label=label)), {r for r, _, _ in refs}, source),
+                    [r for r, _, _ in refs])
     problems = [{"ref": r, "sentence": plain(s), "where": w, **v[r]} for r, s, w in refs if r in v and v[r]["verdict"] in PROBLEMS]
     return {"verdicts": v, "problems": problems}
 

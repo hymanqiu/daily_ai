@@ -89,11 +89,12 @@ check("shadow：不 block，数字核对清单不动", not rep["block"] and item
 def rewrite_ok(cand, feedback):
     rewrite_ok.fb = feedback
     return dict(ITEM, summary=ITEM["summary"].replace("这将彻底改变推理市场。", "CEO 认为这将改变推理市场。"))
-fixed = lambda r, s: (bad_s3(r, s) if "彻底" in s else None)
+# S2 的证据要带上「2000」这个数，数字才算核对过（证据不带数的见下面「数字核对」一节）
+fixed = lambda r, s: (bad_s3(r, s) if "彻底" in s else verdict(r, "ok", "推理速度达到每秒 2000 token") if r == "S2" else None)
 items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, fake_llm(fixed), "on", rewrite=rewrite_ok)
 check("on：带着核对意见重写一次，意见里有问题句和改法", "S3" in rewrite_ok.fb and "CEO 认为" in rewrite_ok.fb)
 check("on：重写稿再核对通过 → 用重写稿", rep["items"][0]["action"] == "rewritten" and "CEO 认为" in items[0]["summary"] and "彻底" not in items[0]["summary"])
-check("on：证据确凿的 ok 句里的数字从待核对清单里划掉", items[0]["_unverified_numbers"] == [], items[0]["_unverified_numbers"])
+check("on：ok 句的证据里有这个数 → 从待核对清单里划掉", items[0]["_unverified_numbers"] == [], items[0]["_unverified_numbers"])
 
 items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, fake_llm(bad_s3), "on", rewrite=lambda c, f: copy.deepcopy(ITEM))
 check("on：重写后问题还在 → 删掉问题句，其余保留", rep["items"][0]["action"] == "trimmed" and "彻底改变" not in items[0]["summary"] and "59 片晶圆" in items[0]["summary"])
@@ -121,7 +122,38 @@ check("on：删完正文太短 → 整条拿掉", items == [] and rep["items"][0
 
 def broken(prompt, max_tokens=None, label="?"): raise RuntimeError("接口 502")
 items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, broken, "on")
-check("核对接口挂了 → 原样保留、记 error、不 block", items[0]["summary"] == ITEM["summary"] and rep["errors"] == 1 and not rep["block"] and "502" in rep["items"][0]["error"])
+check("on：核对接口挂了 → 原样保留、记 error、停在草稿", items[0]["summary"] == ITEM["summary"] and rep["errors"] == 1 and rep["block"] and "没核对成" in rep["block_reason"] and "502" in rep["items"][0]["error"])
+items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, broken, "shadow")
+check("shadow：核对接口挂了只记 error，不 block", rep["errors"] == 1 and not rep["block"])
+empty = lambda prompt, max_tokens=None, label="?": json.dumps({"verdicts": []})
+items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, empty, "on")
+check("on：模型一句都没判（verdicts 为空）→ 算核对失败、停在草稿，不当通过", rep["errors"] == 1 and rep["block"] and "漏判" in rep["items"][0]["error"], rep)
+skip_s2 = lambda prompt, max_tokens=None, label="?": json.dumps({"verdicts": [verdict(r, "ok", "59 片晶圆上部署约 3 万亿参数") for r in refs_in(prompt) if r != "S2"]}, ensure_ascii=False)
+items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, skip_s2, "on")
+check("on：漏判一句也算核对失败", rep["errors"] == 1 and rep["block"] and "S2" in rep["items"][0]["error"])
+
+print("2b. 数字核对：证据里得有这个数")
+items, rep = FC.run_items([copy.deepcopy(ITEM)], [CAND], snip, fake_llm(lambda r, s: None), "on")
+check("ok 句的证据不带这个数 → 数字留在待核对清单里", rep["items"][0]["action"] == "ok" and items[0]["_unverified_numbers"] == ["2000"], items[0]["_unverified_numbers"])
+SRC95 = "Company A raised $59 billion in a new round led by B."
+IT95 = {"id": "c9", "title": "A 公司完成新一轮融资", "importance": 3, "summary": "A 公司融资 95 亿美元，由 B 领投，本轮估值没有披露。", "_unverified_numbers": ["95"]}
+C95 = {"id": "c9", "primary_text": SRC95}
+items, rep = FC.run_items([copy.deepcopy(IT95)], [C95], snip, fake_llm(lambda r, s: verdict(r, "ok", "Company A raised")), "on")
+check("59 写成 95、证据是不带数的片段 → 95 不划掉", items[0]["_unverified_numbers"] == ["95"])
+items, rep = FC.run_items([copy.deepcopy(IT95)], [C95], snip, fake_llm(lambda r, s: verdict(r, "ok", "Company A raised $59 billion")), "on")
+check("证据里是 59 不是 95 → 95 不划掉", items[0]["_unverified_numbers"] == ["95"])
+IT590 = dict(IT95, summary="A 公司融资 590 亿美元，由 B 领投，本轮估值没有披露。", _unverified_numbers=["590"])
+items, rep = FC.run_items([copy.deepcopy(IT590)], [C95], snip, fake_llm(lambda r, s: verdict(r, "ok", "Company A raised $59 billion")), "on")
+check("单位换算对得上（590 亿 = 59 billion）→ 划掉", items[0]["_unverified_numbers"] == [], items[0]["_unverified_numbers"])
+IT59 = dict(IT95, summary="A 公司融资 59 亿美元，由 B 领投，本轮估值没有披露。", _unverified_numbers=["59"])
+items, rep = FC.run_items([copy.deepcopy(IT59)], [C95], snip, fake_llm(lambda r, s: verdict(r, "ok", "Company A raised $59 billion")), "on")
+check("数字相同但单位错了（59 亿 ≠ 59 billion）→ 不划掉", items[0]["_unverified_numbers"] == ["59"], items[0]["_unverified_numbers"])
+sc = dict(FC._scaled_numbers("7.5 亿、$750 million、1,200 个、594B、2000 token、20%、3 万亿"))
+check("带单位取值：中英文单位都认，token 的 t 不当单位", sc == {"7.5": 7.5e8, "750": 7.5e8, "1200": 1200.0, "594": 5.94e11, "2000": 2000.0, "20": 20.0, "3": 3e12}, sc)
+ITM = {"id": "c8", "title": "某模型降价", "importance": 2, "summary": "新版每百万词元 8 美元，比上一版低 20%，上一版是 10 美元，评测得分 71.5。", "_unverified_numbers": ["20", "71.5", "10"]}
+items, rep = FC.run_items([ITM], [{"id": "c8", "primary_text": "The new model costs $8 per million tokens, down from $10. It scored 71.5 on the eval."}], snip,
+                          fake_llm(lambda r, s: verdict(r, "ok", "down from $10. It scored 71.5 on the eval")), "on")
+check("一句多个数：证据里有的划掉，算出来的（20%）留给作者核对", items[0]["_unverified_numbers"] == ["20"], items[0]["_unverified_numbers"])
 items, rep = FC.run_items([copy.deepcopy(ITEM)], [dict(CAND, primary_text="")], snip, fake_llm(lambda r, s: None), "shadow")
 check("报告记下依据类型：没抓到原文的算 material", rep["basis_material"] == 1 and rep["items"][0]["basis"] == "material")
 
@@ -151,6 +183,12 @@ dg, rep = FC.run_digest(copy.deepcopy(DG), fake_llm(lambda r, s: drule(r, s) if 
 check("on：带意见重新汇编，问题变少就用新的", rep["action"] == "reassembled" and dg["headline"] == fixed_dg["headline"])
 dg, rep = FC.run_digest(copy.deepcopy(DG), broken, "on")
 check("汇编部分核对出错 → 原样返回、记 error", dg == DG and rep["action"] == "error")
+r_on = FC.block_on_digest_error({"mode": "on", "block": False, "block_reason": ""}, rep)
+check("on：汇编部分核对出错 → 停在草稿", r_on["block"] and "没核对成" in r_on["block_reason"])
+r_sh = FC.block_on_digest_error({"mode": "shadow", "block": False, "block_reason": ""}, rep)
+check("shadow：汇编部分核对出错不 block；核对正常也不 block", not r_sh["block"] and not FC.block_on_digest_error({"mode": "on", "block": False, "block_reason": ""}, {"action": "ok"})["block"])
+dg, rep = FC.run_digest(copy.deepcopy(DG), lambda prompt, max_tokens=None, label="?": json.dumps({"verdicts": []}), "on")
+check("汇编部分一句都没判 → 记 error，不当通过", rep["action"] == "error" and "漏判" in rep["error"])
 d1 = FC.trim_digest(dict(copy.deepcopy(DG), tldr="只有一句错的。"), [{"where": ("tldr", 0)}])
 check("速读全删光时用头条顶上（速读不能空）", d1["tldr"] == DG["headline"])
 

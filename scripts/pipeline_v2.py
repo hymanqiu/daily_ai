@@ -355,13 +355,20 @@ def numbers_in(text):
     return out
 
 
+def number_in_text(n, text):
+    """数字 n 是否作为一个完整的数出现在 text 里（text 已去千分位逗号）。
+    不能按子串找：「20」会被「2026」、「15」会被「1500」、「3.8」会被「13.8」算成有出处。"""
+    tail = r"0*" if "." in n else r"(?:\.0+)?"          # 「71.5」对「71.50」、「20」对「20.0」是同一个数
+    return re.search(r"(?<![\d.])" + re.escape(n) + tail + r"(?!\d|\.\d)", text) is not None
+
+
 def ground_numbers(summary, primary_text, snippet):
-    """(在原文里找到的, 只在素材片段里找到的, 两处都找不到的)。按字面匹配，单位换算过的数字会落进第三类，留给人核对。"""
+    """(在原文里找到的, 只在素材片段里找到的, 两处都找不到的)。按整个数字匹配（不是子串），单位换算过的数字会落进第三类，留给人核对。"""
     norm = lambda t: (t or "").replace(",", "")  # noqa: E731
     prim, snip = norm(primary_text), norm(snippet)
     nums = numbers_in(summary)
-    in_p = {n for n in nums if n in prim}
-    in_s = {n for n in nums - in_p if n in snip}
+    in_p = {n for n in nums if number_in_text(n, prim)}
+    in_s = {n for n in nums - in_p if number_in_text(n, snip)}
     return in_p, in_s, nums - in_p - in_s
 
 
@@ -648,7 +655,7 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_l
                        for it in items if it.get("_link_coverage") is not None and it["_link_coverage"] < WEAK_LINK],
     }
     if fc_items is not None:
-        digest["pipeline"]["fact_check"] = {**fc_items, "digest": fc_digest,
+        digest["pipeline"]["fact_check"] = {**FC.block_on_digest_error(fc_items, fc_digest), "digest": fc_digest,
                                             "model": os.environ.get("FACT_CHECK_MODEL") or os.environ.get("OPENAI_MODEL") or ""}
     p = digest["pipeline"]
     log(f"  [v2] 完成：{p['items']} 条 · 事实主要来自原文 {p['with_primary_text']} 条 · 一手链接 {p['primary_links']} 条 · 删掉流程句 {p['process_sentences_removed']} 处")

@@ -263,6 +263,12 @@ print("8. 逐条写作：数字核对与链接")
 check("numbers_in：忽略单个数字，去千分位", P.numbers_in("第 5 名，成本 1,200 美元，<span class='term'>63.7%</span>，3 个") == {"1200", "63.7"})
 in_p, in_s, miss = P.ground_numbers("从 63.7% 升到 71.5%，花费 1,200 美元，共 100 亿", "from 63.7% to 71.5%", "cost $1,200; 10 billion")
 check("ground_numbers：原文里的 / 只在素材里的 / 都找不到的 分三类", in_p == {"63.7", "71.5"} and in_s == {"1200"} and miss == {"100"})
+in_p, in_s, miss = P.ground_numbers("增长 20%，融资 15 亿，裁员 300 人，得分 3.8", "In 2026 it raised 1500 and hired 3000; score 13.8", "")
+check("ground_numbers：不按子串算（20 ≠ 2026、15 ≠ 1500、300 ≠ 3000、3.8 ≠ 13.8）", in_p == set() and miss == {"20", "15", "300", "3.8"}, (in_p, miss))
+in_p, in_s, miss = P.ground_numbers("增长 20%，价格 2.50 美元，版本 3.8，共 1,200 个", "up 20%. Price: $2.50. Qwen3.8 shipped, 1,200 total.", "")
+check("ground_numbers：完整的数照常找到（后面跟 %、句号、前面贴着字母或 $）", miss == set(), miss)
+in_p, in_s, miss = P.ground_numbers("得分 71.5，增长 20%，另有 71.5 和 35", "score 71.50, up 20.0%; not 71.55, not 0.35, not 35.2", "")
+check("ground_numbers：末尾补零算同一个数（71.5 = 71.50、20 = 20.0），小数的一部分不算", in_p == {"71.5", "20"} and miss == {"35"}, (in_p, miss))
 MU = P.urls_in(MATERIAL)
 c_art = {"id": "c1", "title": "Beta 开源 Bar", "kind": "agent", "importance": 4, "source_urls": ["https://www.latent.space/p/ainews-today"],
          "primary_text": "Bar improves from 42% to 54% across four harnesses.", "primary_final_url": "https://github.com/beta/bar", "primary_kind": "article"}
