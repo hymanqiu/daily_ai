@@ -54,12 +54,15 @@ CONFIG_PATH = os.path.join(ROOT, "config", "sources.json")
 BACKUP_DIR = os.path.join(ROOT, "config", ".backups")
 
 # web_newsletters[] 里 method 的合法取值（与 fetch_newsletters.py 支持的取法一致）
-VALID_METHODS = ["rss", "beehiiv_web", "html_index"]
+VALID_METHODS = ["rss", "beehiiv_web", "html_index", "techmeme_river"]
 
 # 每条订阅频道可选的细调字段（与 fetch_newsletters.py 一致）。后台保存时原样保留、按类型校验，
 # 不认识的键丢掉——否则在后台点一次「保存」就会把 AINews 的 title_prefix / max_chars 静默抹掉。
 OPTIONAL_STR_FIELDS = ("post_base", "title_prefix", "title_exclude_prefix", "link_pattern", "link_base", "note")
 OPTIONAL_INT_FIELDS = ("max_chars", "max_items", "scan")
+# 后台表单里没有输入框的字段：保存时从原配置按名称带过来。不带的话在后台点一次「保存」就把它们全抹掉——
+# require_date 没了，Anthropic News 的分类页又会每天当新文进料；date_pattern 没了，DeepSeek 永远取不到日期。
+PASSTHROUGH_FIELDS = ("require_date", "date_pattern", "keywords")
 
 # 受保护分支：后台的「保存并 push」拒绝直接推到这些分支（防止误推 main）。
 # 由 main() 从 --protected-branches 覆盖；元素统一小写比较。
@@ -114,6 +117,7 @@ def _validate_and_normalize(payload, full):
     # 3) RSS/网页订阅频道（核心）：顶层 web_newsletters[]
     new_channels = []
     seen_names = set()
+    prev_channels = {c.get("name"): c for c in cfg.get("web_newsletters") or [] if isinstance(c, dict)}
     for i, item in enumerate(payload.get("web_newsletters") or []):
         name = _clean_str(item.get("name"))
         method = _clean_str(item.get("method"))
@@ -148,6 +152,10 @@ def _validate_and_normalize(payload, full):
             if val <= 0:
                 raise ValueError(f"「{name}」的 {key} 必须是正整数")
             chan[key] = val
+        for key in PASSTHROUGH_FIELDS:
+            val = item[key] if key in item else prev_channels.get(name, {}).get(key)
+            if val not in (None, "", False):
+                chan[key] = val
         if method == "html_index":
             pat = chan.get("link_pattern")
             if not pat:
@@ -973,6 +981,7 @@ function channelCard(c){
         <select class="c_method">
           <option value="rss" ${c.method==='rss'?'selected':''}>rss</option>
           <option value="beehiiv_web" ${c.method==='beehiiv_web'?'selected':''}>beehiiv_web</option>
+          <option value="techmeme_river" ${c.method==='techmeme_river'?'selected':''}>techmeme_river</option>
           <option value="html_index" ${c.method==='html_index'?'selected':''}>html_index</option>
         </select>
       </div>

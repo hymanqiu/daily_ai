@@ -117,7 +117,7 @@ def source_label(url):
 
 
 # Hacker News 的 item 页是讨论帖，不是新闻本身：当它是一手链接时，Karpathy 那条（10-12）链到了 HN、读者点开找不到正文里的话
-AGGREGATORS = ("latent.space", "smol.ai", "theaivalley.com", "substack.com", "news.ycombinator.com")
+AGGREGATORS = ("latent.space", "smol.ai", "theaivalley.com", "substack.com", "news.ycombinator.com", "techmeme.com")
 
 
 def is_primary(url):

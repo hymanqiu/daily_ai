@@ -14,12 +14,18 @@ AI内参日报 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
                   link_pattern 抽文章链接，逐篇抓正文，并从页面 meta（article:published_time /
                   datePublished）取发布时间参与新鲜度过滤；取不到时间的条目保留。
 
+  - "techmeme_river" Techmeme 的全天列表页（techmeme.com/river）→ 回看窗口内、标题对得上 keywords 的头条合成**一条**素材，
+                  每行「- 标题（作者 / 媒体）[原始报道链接]」。它的 RSS 只留最新 15 条（两三个小时的量），所以读网页。
+
 每个源可选的细调字段（都只对 rss 生效，除 max_chars 对三种都生效）：
   - title_prefix          只要标题以它开头的条目（AINews 现在发在 Latent Space 的 feed 里，靠 "[AINews]" 挑出来）
   - title_exclude_prefix  丢掉标题以它开头的条目（同一个 feed 的另一份订阅用它排除 AINews，避免两边重复）
   - max_chars             单篇正文上限，覆盖默认的 CONTENT_MAX（AINews 全文 1.5–4 万字，默认上限会砍掉大半）
   - max_items             这个源每次最多取几条，覆盖命令行 --max（Hacker News 一天几十条、Simon Willison 一天几条，2 条不够）
   - scan                  html_index / beehiiv_web：索引页最多翻几篇文章再按时间挑（默认 8 / 4）
+  - date_pattern          html_index：页面 meta 里没有发布时间时的兜底正则，先在文章链接里找、再在页面里找。
+                          1 个分组 = 日期字符串（"April 8, 2026"）；3 个分组 = 两位年、月、日（DeepSeek 的 /news/news261017）
+  - keywords              techmeme_river：标题要匹配的正则（不分大小写），默认 TECHMEME_KEYWORDS（AI 公司 / 模型 / 芯片 / 机器人）
 
 已验证可直取（截至 2026-10）：
   - AINews               https://www.latent.space/feed（rss + title_prefix "[AINews]"；news.smol.ai 的旧 feed 2026-09 起停更）
@@ -233,6 +239,85 @@ def _page_meta(page):
     return title, published
 
 
+def _latest_possible(dt):
+    """只有日期、没有时刻的发布时间（解析出来是 00:00:00）：按当天最后一刻算新鲜度。
+    不然「11-09」的文章在 11-09 17:00 出刊时可能还没发、11-10 17:00 出刊时已经「40 小时前」被滤掉，两头都赶不上。
+    连续两天进料没关系：选过的那条第二天按链接去重。"""
+    if (dt.hour, dt.minute, dt.second) == (0, 0, 0):
+        return dt + datetime.timedelta(days=1) - datetime.timedelta(seconds=1)
+    return dt
+
+
+def _date_by_pattern(pattern, url, page):
+    """date_pattern 兜底：先在文章链接里找、再在页面文字里找。3 个分组当成「两位年、月、日」，否则取第 1 个分组。找不到返回 ""。"""
+    m = re.search(pattern, url) or re.search(pattern, strip_html(page))
+    if not m:
+        return ""
+    g = m.groups()
+    if len(g) == 3:
+        return f"20{g[0]}-{g[1]}-{g[2]}"
+    return (g[0] if g else m.group(0)).strip()
+
+
+# Techmeme 是科技商业头条的聚合页，不只讲 AI：按标题里的词先筛一遍，免得每天塞一百多条无关头条给选题。
+TECHMEME_KEYWORDS = (r"\bAI\b|A\.I\.|OpenAI|ChatGPT|\bGPT|Anthropic|Claude|Gemini|DeepMind|Nvidia|\bxAI\b|Grok|Mistral|DeepSeek|"
+                     r"Llama|Copilot|\bLLMs?\b|chatbot|\bagents?\b|agentic|superintelligence|\bAGI\b|machine learning|"
+                     r"data cent(?:er|re)|\bGPUs?\b|\bchips?\b|semiconductor|TSMC|humanoid|robot|Waymo|self-driving|inference|"
+                     r"foundation model|\bmodels?\b")
+_RIVER_DAY = re.compile(r"(?is)<h2>\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*</h2>(.*?)(?=<h2>|\Z)")
+_RIVER_ROW = re.compile(r'(?is)<tr class="ritem">\s*<td>\s*(\d{1,2}):(\d{2})\s*([AP]M).*?<cite>(.*?)</cite>.*?<a href="([^"]+)"[^>]*>(.*?)</a>')
+
+
+def parse_river(page, max_items, max_age_hours=None, now=None, keywords=None):
+    """techmeme.com/river → [(发布时间, 标题, 作者 / 媒体, 原始报道链接)]，新的在前。页面上的时间是美东时间。"""
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/New_York")
+    except Exception:                      # 没有时区库（极少见）：按 UTC-5 算，差一小时不影响 30 小时的窗口
+        tz = datetime.timezone(datetime.timedelta(hours=-5))
+    cutoff = None
+    if max_age_hours:
+        cutoff = (now or datetime.datetime.now(datetime.timezone.utc)) - datetime.timedelta(hours=max_age_hours)
+    kw = re.compile(keywords or TECHMEME_KEYWORDS, re.I)
+    rows = []
+    for day, block in _RIVER_DAY.findall(page):
+        try:
+            d = datetime.datetime.strptime(day.strip(), "%B %d, %Y")
+        except ValueError:
+            continue
+        for row in re.split(r'(?i)(?=<tr class="ritem">)', block):      # 先按行切开，免得一行缺字段时正则跨到下一行去凑
+            m = _RIVER_ROW.match(row)
+            if not m:
+                continue
+            hh, mm, ap, cite, url, title = m.groups()
+            hour = int(hh) % 12 + (12 if ap.upper() == "PM" else 0)
+            dt = d.replace(hour=hour, minute=int(mm), tzinfo=tz)
+            title = strip_html(title)
+            url = html.unescape(url).strip()
+            if (cutoff is not None and dt < cutoff) or not url.startswith(("http://", "https://")) or not kw.search(title):
+                continue
+            rows.append((dt, title, strip_html(cite).rstrip(":： ").strip(), url))
+    rows.sort(key=lambda r: r[0], reverse=True)
+    return rows[:max_items]
+
+
+def fetch_techmeme_river(src, max_items, max_age_hours=None, now=None):
+    """Techmeme 全天头条 → 一条素材（和 AINews 一样是「一篇里很多条新闻、每条后面方括号里是原始链接」，选题步骤认这个格式）。
+    一行都解析不出来 → 抛错（页面改版），和 html_index 一样不静默。"""
+    page = fetch(src["url"])
+    if not parse_river(page, 1, None, now, keywords="."):
+        raise ValueError(f"{src['url']} 没解析出任何头条，页面结构可能变了")
+    rows = parse_river(page, max_items, max_age_hours, now, src.get("keywords"))
+    if not rows:
+        return []
+    lines = [f"- {title}（{cite}）[{url}]" if cite else f"- {title} [{url}]" for _, title, cite, url in rows]
+    body = "科技商业头条（Techmeme 汇总，按时间从新到旧；每行末尾方括号里是原始报道）：\n" + "\n".join(lines)
+    newest = rows[0][0]
+    return [{"title": f"Techmeme 头条 · {newest.strftime('%Y-%m-%d')}（{len(rows)} 条）", "url": src["url"],
+             "published": newest.astimezone(datetime.timezone.utc).isoformat(timespec="seconds"),
+             "content": _cap(body, src.get("max_chars"))}]
+
+
 def fetch_html_index(src, max_items, max_age_hours=None, now=None):
     """没有 RSS 的官方博客：索引页抽链接 → 逐篇抓正文 → 按页面里的发布时间过滤、排序。
 
@@ -267,8 +352,10 @@ def fetch_html_index(src, max_items, max_age_hours=None, now=None):
         except Exception:                 # 404 / 超时 / 半截响应……一篇抓不到不该让整个源空掉
             continue
         title, published = _page_meta(page)
+        if not published and src.get("date_pattern"):      # meta 里没有时间：按配置的正则从链接 / 页面里找
+            published = _date_by_pattern(src["date_pattern"], url, page)
         dt = parse_pub_date(published)
-        if cutoff is not None and dt is not None and dt < cutoff:
+        if cutoff is not None and dt is not None and _latest_possible(dt) < cutoff:
             continue
         if dt is None and src.get("require_date"):
             continue
@@ -323,7 +410,8 @@ def fetch_beehiiv_web(src, max_items, max_age_hours=None, now=None):
     return items
 
 
-METHODS = {"rss": fetch_rss, "beehiiv_web": fetch_beehiiv_web, "html_index": fetch_html_index}
+METHODS = {"rss": fetch_rss, "beehiiv_web": fetch_beehiiv_web, "html_index": fetch_html_index,
+           "techmeme_river": fetch_techmeme_river}
 
 
 def main():

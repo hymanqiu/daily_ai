@@ -26,7 +26,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 > 为网页可见字段补内联 `_en` 字段而来；口播/微信仍是中文（口播是中文单人音频，英文页不展示播放器）。
 
 **关于信息源（可退订邮件）**：源 2 默认由 `scripts/fetch_newsletters.py` 直接从公开 RSS/网页抓取
-（AINews、Latent Space、Peter Yang、OpenAI News、Hugging Face、DeepMind、Mistral / Google AI / NVIDIA / YC 官方博客、Lenny's、Import AI、播客走 RSS；AI Valley 走 beehiiv 网页；Anthropic 三个站没有 RSS、走 `html_index` 抓索引页），所以你可以**退订这些邮件、邮箱只留我这一份**。
+（AINews、Latent Space、Peter Yang、OpenAI News、Hugging Face、DeepMind、Mistral / Google AI / NVIDIA / YC 官方博客、Lenny's、Import AI、Microsoft Blog、播客走 RSS；AI Valley 走 beehiiv 网页；Anthropic 三个站、Meta AI、DeepSeek 没有 RSS、走 `html_index` 抓索引页；Techmeme 的科技商业头条走 `techmeme_river` 读全天列表页），所以你可以**退订这些邮件、邮箱只留我这一份**。
 唯一例外是 **Every**（every.to 付费墙、无公开 feed）——它的旗舰 AI 内容「AI & I」播客已由 source 1 覆盖；
 若想要 Every 简报全文，保留它的邮件、由 Gmail 连接器补这一个源即可。
 
@@ -53,7 +53,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `prompts/quality-checklist.md` | 发布前质检清单（防幻觉 / 防风格漂移） |
 | `scripts/fetch_followbuilders.sh` | 取「源 1」：封装 follow-builders 的 `prepare-digest.js`，零密钥 |
 | `scripts/add_host_episode.py` | **主持单集（作者自己的声音）**：录音 → 单声道 mp3 → `site/audio/host_<date>.mp3`，以 `kind: host` 登记进同一个 `podcast.xml`（与日播互不挤占，最多 200 期）。命令行版；编辑台「播客」视图（`scripts/desk_podcast.py`）是上传 + 试听 + 直接推到 main 的版本 |
-| `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报与官方博客（AINews、Latent Space、OpenAI/Anthropic/DeepMind/Hugging Face 官方、Import AI、播客 show notes、AI Valley），无需 Gmail、可退订；`rss` / `beehiiv_web` / `html_index` 三种取法 |
+| `scripts/fetch_newsletters.py` | 取「源 2」：直接从 RSS/网页抓订阅简报与官方博客（AINews、Latent Space、OpenAI/Anthropic/DeepMind/Hugging Face 官方、Import AI、播客 show notes、AI Valley、Techmeme 头条），无需 Gmail、可退订；`rss` / `beehiiv_web` / `html_index` / `techmeme_river` 四种取法 |
 | `scripts/fetch_youtube.py` | 取「源 3」：**订阅 YouTube 频道**，官方 Atom feed 抓当天新视频（免费无 key）+ best-effort 取字幕。频道清单见 `config/sources.json` 的 `youtube_channels[]` |
 | `scripts/build_site.py` | 结构化 digest JSON → 杂志风单日页（中文 `.html` + 英文 `.en.html`）+ 中英历史归档索引 + **站内订阅页** `subscribe.html`（视觉规范唯一真源） |
 | `scripts/build_audio.py` | 取 digest 的口播稿 → **单一音色** mp3（**分段合成**，回填时长 + `segments` 供视频字幕）|

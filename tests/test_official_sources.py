@@ -265,6 +265,10 @@ out = save(chans)
 check("把当前配置原样保存一遍：细调字段一个不丢", all(
     all(c.get(k) == o.get(k) for k in ("title_prefix", "title_exclude_prefix", "max_chars", "max_items", "link_pattern", "link_base", "scan", "post_base"))
     for c, o in zip(chans, out["web_newsletters"])))
+check("后台表单里没有的字段（require_date / date_pattern / keywords）保存时从原配置带过来，不被抹掉",
+      all(c.get(k) == o.get(k) for c, o in zip(chans, out["web_newsletters"]) for k in A.PASSTHROUGH_FIELDS)
+      and any(o.get("require_date") for o in out["web_newsletters"]) and any(o.get("date_pattern") for o in out["web_newsletters"])
+      and all(o.get(k) == c.get(k) for c, o in zip(chans, save([{k: v for k, v in c.items() if k not in A.PASSTHROUGH_FIELDS} for c in chans])["web_newsletters"]) for k in A.PASSTHROUGH_FIELDS))
 check("html_index 没填 link_pattern → 拒绝",
       raises(lambda: save([{"name": "A", "method": "html_index", "url": "https://a.test/"}]), "link_pattern"))
 check("link_pattern 没有分组 → 拒绝",
@@ -276,6 +280,73 @@ check("link_base 不是 http(s) → 拒绝",
 ok_out = save([{"name": "A", "method": "rss", "url": "https://a.test/", "max_chars": "40000", "title_prefix": "[AINews]", "bogus": 1}])
 check("合法值：字符串数字转 int，不认识的键丢掉", ok_out["web_newsletters"][0]["max_chars"] == 40000 and ok_out["web_newsletters"][0]["title_prefix"] == "[AINews]" and "bogus" not in ok_out["web_newsletters"][0])
 check("后台页面有 html_index 选项和高级字段输入框", 'value="html_index"' in A.PAGE_HTML and "c_extra" in A.PAGE_HTML and "parseExtra" in A.PAGE_HTML)
+
+
+# ─────────────────────────────────────────────────────────
+print("\n新增源（2026-11-12）：Techmeme 全天列表、只有日期的发布时间、date_pattern")
+# ─────────────────────────────────────────────────────────
+def row(t, cite, url, title):
+    return (f'<tr class="ritem"><td>{t} &nbsp;&bull;</td><td><div class="rshr" id="s0" twurl="https://twitter.com/Techmeme/status/1"></div>'
+            f'<cite>{cite}:</cite>&nbsp; <a href="{url}">{title}</a></td></tr>\n')
+RIVER = ('<DIV ID="countercol">\n<H2>November 12, 2026</H2>\n<TABLE>\n'
+         + row("7:05 AM", 'Jess W / <A HREF="https://www.theverge.com/">The Verge</A>', "https://www.theverge.com/a?x=1&amp;y=2", "Google launches an AI platform")
+         + row("6:20 AM", '<A HREF="https://www.bloomberg.com/">Bloomberg</A>', "https://www.bloomberg.com/b", "Nintendo sold 5.2M copies of a remake")
+         + row("12:10 AM", "Reuters", "https://www.reuters.com/c", "Chinese firms rent Nvidia compute overseas")
+         + '</TABLE>\n<H2>November 11, 2026</H2>\n<TABLE>\n'
+         + row("11:30 PM", "WSJ", "https://www.wsj.com/d", "OpenAI &ldquo;weighs&rdquo; a new chip deal")
+         + row("9:00 AM", "FT", "https://www.ft.com/e", "Anthropic IPO draws orders")
+         + '<tr class="ritem"><td>8:00 AM</td><td>坏掉的一行，没有链接</td></tr>\n'
+         + row("7:00 AM", "Axios", "/relative/f", "AI chips story with a relative link")
+         + '</TABLE>\n')
+R_NOW = datetime.datetime(2026, 11, 12, 16, 0, tzinfo=datetime.timezone.utc)      # 美东 11:00
+rows = N.parse_river(RIVER, 99, None, now=R_NOW)
+check("按标题关键词只留 AI / 芯片相关（任天堂那条不要）；坏行、相对链接跳过", [r[1][:6] for r in rows] == ["Google", "Chines", "OpenAI", "Anthro"], [r[1] for r in rows])
+check("时间按美东换算、新的在前；链接里的 &amp; 还原；作者 / 媒体去掉标签和冒号",
+      rows[0][0].astimezone(datetime.timezone.utc).hour == 12 and rows[0][3] == "https://www.theverge.com/a?x=1&y=2" and rows[0][2] == "Jess W / The Verge"
+      and rows[2][0].astimezone(datetime.timezone.utc).strftime("%d %H") == "12 04")
+check("回看窗口：30 小时内的留下、更早的不要", [r[1][:6] for r in N.parse_river(RIVER, 99, 30, now=R_NOW)] == ["Google", "Chines", "OpenAI", "Anthro"]
+      and [r[1][:6] for r in N.parse_river(RIVER, 99, 14, now=R_NOW)] == ["Google", "Chines", "OpenAI"])
+check("max_items 取最新的几条；keywords 可在配置里改", len(N.parse_river(RIVER, 2, None, now=R_NOW)) == 2
+      and [r[1][:8] for r in N.parse_river(RIVER, 9, None, now=R_NOW, keywords="Nintendo")] == ["Nintendo"])
+N.fetch = lambda url, timeout=25: RIVER
+got = N.fetch_techmeme_river({"name": "Techmeme", "url": "https://www.techmeme.com/river", "max_chars": 16000}, 40, 30, now=R_NOW)
+check("合成一条素材：每行「- 标题（媒体）[原始链接]」，链接逐字可用", len(got) == 1 and "（4 条）" in got[0]["title"]
+      and "- Google launches an AI platform（Jess W / The Verge）[https://www.theverge.com/a?x=1&y=2]" in got[0]["content"]
+      and got[0]["url"] == "https://www.techmeme.com/river" and N.parse_pub_date(got[0]["published"]) is not None, got)
+check("窗口内没有对得上的头条 → 空列表（算「无更新」，不算失败）", N.fetch_techmeme_river({"url": "u", "keywords": "zzzz"}, 40, 30, now=R_NOW) == [])
+N.fetch = lambda url, timeout=25: "<html><body>改版了</body></html>"
+try:
+    N.fetch_techmeme_river({"url": "https://www.techmeme.com/river"}, 40, 30, now=R_NOW); check("页面改版、一行都解析不出 → 抛错", False)
+except ValueError as e:
+    check("页面改版、一行都解析不出 → 抛错", "页面结构" in str(e))
+check("METHODS 里注册了 techmeme_river", N.METHODS.get("techmeme_river") is N.fetch_techmeme_river)
+
+D_NOW = datetime.datetime(2026, 11, 10, 16, 0, tzinfo=datetime.timezone.utc)
+DPAGES = {"https://m.test/blog": '<a href="/blog/day-only">a</a><a href="/blog/two-days">b</a><a href="/blog/timed">c</a>',
+          "https://m.test/blog/day-only": page("Day only", "2026-11-09T00:00:00.000Z", "x " * 100),
+          "https://m.test/blog/two-days": page("Two days", "2026-11-08T00:00:00.000Z", "y " * 100),
+          "https://m.test/blog/timed": page("Timed", "2026-11-09T09:00:00.000Z", "z " * 100)}
+N.fetch = lambda url, timeout=25: DPAGES[url]
+got = N.fetch_html_index({"url": "https://m.test/blog", "link_pattern": r'href="(/blog/[a-z-]+)"', "require_date": True}, 9, 30, now=D_NOW)
+check("只有日期的发布时间按当天最后一刻算：昨天发的今天还能进，前天的不进；带时刻的照旧按时刻算",
+      [g["title"] for g in got] == ["Day only"], [g["title"] for g in got])
+DS = {"https://d.test/news": '<a href="/news/news261110">a</a><a href="/news/news261017">b</a>',
+      "https://d.test/news/news261110": page("V5 发布", "", "n " * 100, how="none"),
+      "https://d.test/news/news261017": page("V4.1", "", "o " * 100, how="none")}
+N.fetch = lambda url, timeout=25: DS[url]
+dsrc = {"url": "https://d.test/news", "link_pattern": r'href="(/news/news[0-9]+)"', "require_date": True, "date_pattern": r"/news/news(\d{2})(\d{2})(\d{2})"}
+got = N.fetch_html_index(dsrc, 9, 30, now=D_NOW)
+check("date_pattern（3 个分组 = 年月日）：页面没有时间时从链接里取，过期的滤掉", [(g["title"], g["published"]) for g in got] == [("V5 发布", "2026-11-10")], got)
+check("date_pattern（1 个分组）：从页面文字里取日期", N._date_by_pattern(r"([A-Z][a-z]+ \d{1,2}, 20\d{2})", "https://x.test/a", "<p>Posted <b>April 8, 2026</b></p>") == "April 8, 2026"
+      and N._date_by_pattern(r"(\d{4}-\d{2}-\d{2})", "https://x.test/a", "<p>none</p>") == "")
+N.fetch = _orig_fetch
+import pipeline_v2 as _P
+check("Techmeme 的页面算聚合页，不当一手链接；原始报道算", not _P.is_primary("https://www.techmeme.com/river") and _P.is_primary("https://www.theverge.com/a"))
+_cfg = json.load(open(os.path.join(_ROOT, "config", "sources.json"), encoding="utf-8"))["web_newsletters"]
+_by = {n["name"]: n for n in _cfg}
+check("配置里有四个新源，method 都认识，html_index 的正则能编译",
+      all(k in _by and _by[k]["enabled"] and _by[k]["method"] in N.METHODS for k in ("Techmeme", "Meta AI", "DeepSeek", "Microsoft Blog"))
+      and all(re.compile(n[f]) for n in _cfg for f in ("link_pattern", "date_pattern") if n.get(f)))
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
