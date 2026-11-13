@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="前Anthropic研究人员创立的Mirendil获得10亿美元A轮融资至少需要合计500GB显存。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-13.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-13.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-13.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Mirendil获10亿美元A轮融资，瞄准加速AI研发的工具">
+<meta property="og:description" content="前Anthropic研究人员创立的Mirendil获得10亿美元A轮融资至少需要合计500GB显存。">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-13.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-13/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月13日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-13.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Mirendil获10亿美元A轮融资，瞄准加速AI研发的工具<span class="sub">Gemini 4 Hydrogen进入搜索、应用与API，Inkling 2 Small开放百万词元模型权重</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月13日</b> 周五</span>
+      <span>来源 · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>前Anthropic研究人员创立的Mirendil获得<span class="hl">10亿美元A轮融资&lt;/span，目标是开发加速AI研发的工具。谷歌发布Gemini 4 Hydrogen，称任务完成速度为Gemini 3.8 Flash的2.5倍，输入、输出每百万词元分别收费1.50和7.50美元。Thinking Machines开放Inkling 2 Small权重，同样支持百万词元上下文，但主版本本地部署<span class="hl-d">至少需要合计500GB显存</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">💰</span>AI研发工具融资</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mirendil获10亿美元A轮融资</span><span class="tagchip">融资</span></div><p>据 Techmeme 援引《华尔街日报》报道，Mirendil 获得 <span class="term">10 亿美元</span>A 轮融资，由 Kleiner Perkins 和 Clearlake Capital 领投。这家公司由前 Anthropic 研究人员创立。其目标是开发<span class="term">加速 AI 研发的工具</span>。</p><a class="more" href="https://www.wsj.com/pro/venture-capital/this-startup-raised-1-billion-to-build-ai-faster-and-with-fewer-humans-f7f07a59" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>模型获取方式与权重透明度</h2><div class="sec-rule"></div><p class="sec-lead">百万词元能力同时走向商业API和开放权重，部署门槛与权重可审计性成为不同的选型维度。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌发布Gemini 4 Hydrogen</span><span class="tagchip">发布</span></div><p>谷歌发布 <span class="term">Gemini 4 Hydrogen</span>，支持百万词元上下文，进入搜索、Gemini 应用及 API。谷歌称，其完成任务的速度是 Gemini 3.8 Flash 的2.5倍；同步推出的 Orchestrator 可在同一会话中自动切换模型。输入、输出每百万词元分别收费1.50、7.50美元，整个上下文窗口统一定价。</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Inkling 2 Small开放模型权重</span><span class="tagchip">发布</span></div><p>Thinking Machines 开放 <span class="term">Inkling 2 Small</span> 权重，支持图文输入、文本输出，上下文最高达百万词元。它采用混合专家架构，总参数5940亿，每次仅激活170亿，权重可用于研究、微调及第三方产品集成。本地部署已支持 vLLM、SGLang 等框架，但主版本至少需要合计 <span class="term">500GB显存</span>。</p><a class="more" href="https://huggingface.co/thinkingmachines/Inkling-2-Small" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">研究称六款中国模型带有Blackwell指纹</span><span class="tagchip">研究</span></div><p>Will DePue 发布权重取证研究，称 DeepSeek、月之暗面等四家公司的六款模型带有 Blackwell 芯片指纹。方法从公开权重中恢复初始化痕迹；作者称，在已公开训练硬件的24款模型上全部匹配。但指纹识别的是权重创建硬件，不能证明后续训练也使用该芯片，更不能据此认定违反出口管制。</p><a class="more" href="https://unemploymentlabs.com/checkpoint-forensics" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Gemini 4 Hydrogen与Inkling 2 Small都提供百万词元上下文，但前者按整个窗口统一计价，后者主版本至少需要500GB显存，企业比较的应是调用费用与自部署资源，而不只是上下文长度。开放权重也让模型成为硬件取证的对象，Will DePue的Blackwell指纹研究把透明度问题从模型行为延伸到了权重创建环节。对企业而言，可部署、可审计和可作为合规证据是三件不同的事，不能把权重指纹直接当作训练硬件或违规认定。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体运行层的托管边界</h2><div class="sec-rule"></div><p class="sec-lead">开发者可以把工具编排交给平台，也可以把智能体控制程序和会话数据留在企业环境。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek将应用工具能力开放给API</span><span class="tagchip">发布</span></div><p>DeepSeek 为 <span class="term">V4.1-Flash</span> 开放联网搜索、深度思考搜索、文件输入、链接读取和安全检查。工具调用与上下文组装由服务端处理，开发者还可独立调用文字识别、语音识别和语音合成接口，并使用开源聊天前端。扩展能力在词元费用之外另收工具费；面向公众的应用必须启用安全检查，开发者仍须承担内容审核等责任。</p><a class="more" href="https://api-docs.deepseek.com/news/news261113/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude智能体服务开放自托管私测</span><span class="tagchip">发布</span></div><p>Anthropic 开启 Claude Managed Agents <span class="term">自托管私测</span>，企业可在自有云或本地运行智能体服务。此前只能自托管沙箱，如今连控制智能体运行的程序、凭据和会话历史也能留在企业环境，仍沿用托管版核心 API。模型请求可直连 Anthropic，也可经云服务商或自有网关发送；私测需联系客户团队申请。</p><a class="more" href="https://claude.com/resources/articles/self-hosted-claude-managed-agents" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：DeepSeek把工具调用和上下文组装收进服务端，Claude Managed Agents自托管私测则把控制程序、凭据和会话历史交回企业环境，两者在运行层上选择了不同的托管边界。对开发者而言，接入方便与运行控制权需要分开评估：DeepSeek代管工具并不接走内容审核责任，Claude运行层自托管也不等于模型推理必须在本地完成。选型因此不能只看API是否兼容，还要核对数据留在哪里、调用由谁编排、责任由谁承担。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>智能体执行权限与人工关口</h2><div class="sec-rule"></div><p class="sec-lead">购物、代码修复和会议共创开始交给智能体，授权关口分别落在用户、工程师和组织管理员手中。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI推出智能体支付钱包</span><span class="tagchip">发布</span></div><p>OpenAI 推出 ChatGPT Wallet，让 dots 智能体代用户购物，每笔交易都需用户通过安全检查批准。OpenAI 称，智能体不接触真实卡片信息，而是使用仅限单笔交易的支付凭证，用户仍保留原有信用卡奖励与保障。首批仅向美国18岁以上的 ChatGPT Pro 用户开放，初期不抽取交易佣金。</p><a class="more" href="https://www.cnbc.com/2026/11/13/openai-chatgpt-wallet-dot-purchases.html" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI推出Daybreak自动攻防工具</span><span class="tagchip">安全</span></div><p>11月12日，OpenAI推出Daybreak Red Team和Daybreak Defense Factory，分别用于网页应用漏洞测试和自动修复。前者已开放早期访问，还可验证外部报告的漏洞并测试补丁；后者扫描代码库、验证漏洞，生成附带测试的补丁合并请求。修复方案进入生产环境前，仍须由<span class="term">工程师审核批准</span>。</p><a class="more" href="https://www.theregister.com/security/2026/11/12/openai-launches-security-products-tells-orgs-theyre-doomed-if-they-dont-use-them/5309500" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Meetings开测实时共创</span><span class="tagchip">发布</span></div><p>Anthropic 向 Team 和 Enterprise 用户推出 <span class="term">Claude Meetings</span> 测试版，首批支持 Google Meet。它不只做会后摘要，还以可见参会者身份实时创建文档、白板，让团队边讨论边修改；会后保存笔记、行动项和转录。默认不参加有组织外来宾的会议，管理员可放开；系统保存转录而非音频。</p><a class="more" href="https://claude.com/resources/articles/claude-meetings" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：ChatGPT Wallet把批准关口放在每笔交易前，Daybreak把工程师审核放在修复进入生产环境前，Claude Meetings则用默认不参加含组织外来宾会议的规则限制信息边界。这三种设计对应的是资金支出、代码变更和会议信息流转，不能用一个笼统的“允许智能体执行”开关替代。对企业而言，落地时需要按后果设置授权节点，而不是把能完成任务等同于能自主完成整个流程。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">AI研发工具</div><div class="d">Mirendil把加速AI研发本身作为工具开发目标，并为此获得10亿美元A轮融资。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">运行层自托管</div><div class="d">企业留在自有环境中的不再只有沙箱，还可以包括控制智能体的程序、凭据和会话历史。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">权重硬件指纹</div><div class="d">从公开权重追溯创建硬件的痕迹，不等于证明后续训练使用了同一种芯片。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Mirendil首先交付什么工具，以及用什么结果衡量对AI研发的加速效果。</li><li>Gemini 4的Orchestrator在实际会话中如何切换模型，以及切换后的任务成本与耗时。</li><li>Blackwell权重指纹方法能否得到独立复核，尤其是权重创建硬件与后续训练硬件的区分。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=YmxpxJZvm4M" target="_blank" rel="noopener">Cyber at the Frontier</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=PbD9pVXxsYM" target="_blank" rel="noopener">Cyberattacks Used to Take Months. AI Can Do It in Minutes.</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月13日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

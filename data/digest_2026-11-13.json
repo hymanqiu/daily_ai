@@ -1,0 +1,702 @@
+{
+  "date": "2026-11-13",
+  "edition": "",
+  "headline": "Mirendil获10亿美元A轮融资，瞄准加速AI研发的工具",
+  "subhead": "Gemini 4 Hydrogen进入搜索、应用与API，Inkling 2 Small开放百万词元模型权重",
+  "tldr": "前Anthropic研究人员创立的Mirendil获得<span class='hl'>10亿美元A轮融资</span，目标是开发加速AI研发的工具。谷歌发布Gemini 4 Hydrogen，称任务完成速度为Gemini 3.8 Flash的2.5倍，输入、输出每百万词元分别收费1.50和7.50美元。Thinking Machines开放Inkling 2 Small权重，同样支持百万词元上下文，但主版本本地部署<span class='hl-d'>至少需要合计500GB显存</span>。",
+  "sources_note": "Blog",
+  "themes": [
+    {
+      "emoji": "💰",
+      "title": "AI研发工具融资",
+      "lead": "",
+      "items": [
+        {
+          "title": "Mirendil获10亿美元A轮融资",
+          "summary": "据 Techmeme 援引《华尔街日报》报道，Mirendil 获得 <span class='term'>10 亿美元</span>A 轮融资，由 Kleiner Perkins 和 Clearlake Capital 领投。这家公司由前 Anthropic 研究人员创立。其目标是开发<span class='term'>加速 AI 研发的工具</span>。",
+          "source": "Blog",
+          "url": "https://www.wsj.com/pro/venture-capital/this-startup-raised-1-billion-to-build-ai-faster-and-with-fewer-humans-f7f07a59",
+          "tag": "融资",
+          "title_en": "Mirendil raises $1 billion in Series A funding",
+          "summary_en": "According to Techmeme, citing The Wall Street Journal, Mirendil has raised <span class='term'>$1 billion</span> in Series A funding led by Kleiner Perkins and Clearlake Capital. Founded by former Anthropic researchers, the company aims to develop <span class='term'>tools that accelerate AI R&D</span>.",
+          "tag_en": "Funding"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Funding for AI R&D tools"
+    },
+    {
+      "emoji": "🚀",
+      "title": "模型获取方式与权重透明度",
+      "lead": "百万词元能力同时走向商业API和开放权重，部署门槛与权重可审计性成为不同的选型维度。",
+      "items": [
+        {
+          "title": "谷歌发布Gemini 4 Hydrogen",
+          "summary": "谷歌发布 <span class='term'>Gemini 4 Hydrogen</span>，支持百万词元上下文，进入搜索、Gemini 应用及 API。谷歌称，其完成任务的速度是 Gemini 3.8 Flash 的2.5倍；同步推出的 Orchestrator 可在同一会话中自动切换模型。输入、输出每百万词元分别收费1.50、7.50美元，整个上下文窗口统一定价。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/models/model-cards/gemini-4-hydrogen/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://antigravity.google/blog/gemini-4-hydrogen-in-google-antigravity/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://blog.google/products-and-platforms/products/search/gemini-4-hydrogen-search-upgrade/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Google launches Gemini 4 Hydrogen",
+          "summary_en": "Google has launched <span class='term'>Gemini 4 Hydrogen</span> with a million-token context window across Search, the Gemini app and the API. Google says it completes tasks 2.5 times as fast as Gemini 3.8 Flash. The accompanying Orchestrator can automatically switch models within the same conversation. Input and output cost $1.50 and $7.50 per million tokens, respectively, with uniform pricing across the entire context window.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Inkling 2 Small开放模型权重",
+          "summary": "Thinking Machines 开放 <span class='term'>Inkling 2 Small</span> 权重，支持图文输入、文本输出，上下文最高达百万词元。它采用混合专家架构，总参数5940亿，每次仅激活170亿，权重可用于研究、微调及第三方产品集成。本地部署已支持 vLLM、SGLang 等框架，但主版本至少需要合计 <span class='term'>500GB显存</span>。",
+          "source": "Blog",
+          "url": "https://huggingface.co/thinkingmachines/Inkling-2-Small",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thinkymachines/status/2120982625582195011",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/miramurati/status/2120983826407268458",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ariG23498/status/2120986234810228737",
+              "source": "X"
+            }
+          ],
+          "title_en": "Inkling 2 Small releases model weights",
+          "summary_en": "Thinking Machines has released the weights for <span class='term'>Inkling 2 Small</span>, which accepts text and image inputs, produces text output and supports a context window of up to one million tokens. Its mixture-of-experts architecture has 594 billion total parameters, with only 17 billion activated at a time. The weights can be used for research, fine-tuning and integration into third-party products. Local deployment already supports frameworks including vLLM and SGLang, but the main version requires at least <span class='term'>500GB of total GPU memory</span>.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "研究称六款中国模型带有Blackwell指纹",
+          "summary": "Will DePue 发布权重取证研究，称 DeepSeek、月之暗面等四家公司的六款模型带有 Blackwell 芯片指纹。方法从公开权重中恢复初始化痕迹；作者称，在已公开训练硬件的24款模型上全部匹配。但指纹识别的是权重创建硬件，不能证明后续训练也使用该芯片，更不能据此认定违反出口管制。",
+          "source": "Blog",
+          "url": "https://unemploymentlabs.com/checkpoint-forensics",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/willdepue/status/2120992457630326841",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/willdepue/status/2121087423727685896",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/willdepue/status/2121031298013651060",
+              "source": "X"
+            }
+          ],
+          "title_en": "Study claims six Chinese models carry Blackwell fingerprints",
+          "summary_en": "Will DePue has published a weight-forensics study claiming that six models from four companies, including DeepSeek and Moonshot AI, carry fingerprints of Blackwell chips. The method recovers traces of initialization from publicly available weights. The author says it matched all 24 models whose training hardware had been disclosed. However, the fingerprints identify the hardware used to create the weights; they do not prove that subsequent training used the same chips, much less establish an export-control violation.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Gemini 4 Hydrogen与Inkling 2 Small都提供百万词元上下文，但前者按整个窗口统一计价，后者主版本至少需要500GB显存，企业比较的应是调用费用与自部署资源，而不只是上下文长度。开放权重也让模型成为硬件取证的对象，Will DePue的Blackwell指纹研究把透明度问题从模型行为延伸到了权重创建环节。对企业而言，可部署、可审计和可作为合规证据是三件不同的事，不能把权重指纹直接当作训练硬件或违规认定。",
+      "title_en": "Model access and weight transparency",
+      "lead_en": "Million-token context windows are reaching both commercial APIs and open-weight models, making deployment requirements and weight auditability separate factors in model selection.",
+      "analysis_en": "🔍 Analysis: Gemini 4 Hydrogen and Inkling 2 Small both offer million-token context windows, but the former uses uniform pricing across the entire window, while the main version of the latter requires at least 500GB of GPU memory. Businesses are therefore comparing API costs with self-hosting resources, not just context length. Open weights also make models a subject of hardware forensics: Will DePue's Blackwell fingerprinting research extends transparency questions from model behavior to the creation of the weights. For businesses, being deployable, auditable and usable as compliance evidence are three different things. Weight fingerprints alone cannot establish what hardware was used for training or whether a violation occurred."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体运行层的托管边界",
+      "lead": "开发者可以把工具编排交给平台，也可以把智能体控制程序和会话数据留在企业环境。",
+      "items": [
+        {
+          "title": "DeepSeek将应用工具能力开放给API",
+          "summary": "DeepSeek 为 <span class='term'>V4.1-Flash</span> 开放联网搜索、深度思考搜索、文件输入、链接读取和安全检查。工具调用与上下文组装由服务端处理，开发者还可独立调用文字识别、语音识别和语音合成接口，并使用开源聊天前端。扩展能力在词元费用之外另收工具费；面向公众的应用必须启用安全检查，开发者仍须承担内容审核等责任。",
+          "source": "Blog",
+          "url": "https://api-docs.deepseek.com/news/news261113/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://api-docs.deepseek.com/news/news261113",
+              "source": "Blog"
+            },
+            {
+              "url": "https://api-docs.deepseek.com/guides/build_a_chatbot",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/deepseek-ai/chat-demo",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "DeepSeek brings its app's tools to the API",
+          "summary_en": "DeepSeek has enabled web search, deep-thinking search, file input, link reading and safety checks for <span class='term'>V4.1-Flash</span>. Tool calls and context assembly are handled server-side. Developers can also call OCR, speech recognition and speech synthesis APIs independently and use an open-source chat frontend. These extensions incur tool fees in addition to token charges. Public-facing applications must enable safety checks, and developers remain responsible for content moderation and other obligations.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Claude智能体服务开放自托管私测",
+          "summary": "Anthropic 开启 Claude Managed Agents <span class='term'>自托管私测</span>，企业可在自有云或本地运行智能体服务。此前只能自托管沙箱，如今连控制智能体运行的程序、凭据和会话历史也能留在企业环境，仍沿用托管版核心 API。模型请求可直连 Anthropic，也可经云服务商或自有网关发送；私测需联系客户团队申请。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/self-hosted-claude-managed-agents",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://platform.claude.com/docs/en/managed-agents/self-hosted",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/ClaudeDevs/status/2120938988165091693",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/katelyn_lesse/status/2120968799130386656",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude Managed Agents opens a self-hosted private beta",
+          "summary_en": "Anthropic has opened a <span class='term'>self-hosted private beta</span> for Claude Managed Agents, allowing businesses to run the agent service in their own cloud or on-premises. Previously, only the sandbox could be self-hosted; now the software controlling agent execution, credentials and session history can also stay within the enterprise environment, while retaining the managed version's core API. Model requests can go directly to Anthropic or through a cloud provider or an enterprise's own gateway. Access to the private beta requires contacting the account team.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：DeepSeek把工具调用和上下文组装收进服务端，Claude Managed Agents自托管私测则把控制程序、凭据和会话历史交回企业环境，两者在运行层上选择了不同的托管边界。对开发者而言，接入方便与运行控制权需要分开评估：DeepSeek代管工具并不接走内容审核责任，Claude运行层自托管也不等于模型推理必须在本地完成。选型因此不能只看API是否兼容，还要核对数据留在哪里、调用由谁编排、责任由谁承担。",
+      "title_en": "Hosting boundaries for agent runtimes",
+      "lead_en": "Developers can delegate tool orchestration to a platform or keep agent control software and session data within their own enterprise environment.",
+      "analysis_en": "🔍 Analysis: DeepSeek moves tool calls and context assembly to the server, while the self-hosted private beta of Claude Managed Agents puts control software, credentials and session history back in the enterprise environment. The two approaches draw different hosting boundaries at the runtime layer. For developers, ease of integration and operational control need to be assessed separately: DeepSeek's managed tools do not transfer content-moderation responsibility to DeepSeek, and self-hosting Claude's runtime does not mean model inference must run locally. Model selection therefore involves more than API compatibility; it also requires checking where data stays, who orchestrates calls and who bears responsibility."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "智能体执行权限与人工关口",
+      "lead": "购物、代码修复和会议共创开始交给智能体，授权关口分别落在用户、工程师和组织管理员手中。",
+      "items": [
+        {
+          "title": "OpenAI推出智能体支付钱包",
+          "summary": "OpenAI 推出 ChatGPT Wallet，让 dots 智能体代用户购物，每笔交易都需用户通过安全检查批准。OpenAI 称，智能体不接触真实卡片信息，而是使用仅限单笔交易的支付凭证，用户仍保留原有信用卡奖励与保障。首批仅向美国18岁以上的 ChatGPT Pro 用户开放，初期不抽取交易佣金。",
+          "source": "Blog",
+          "url": "https://www.cnbc.com/2026/11/13/openai-chatgpt-wallet-dot-purchases.html",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/introducing-chatgpt-wallet",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI launches a payment wallet for agents",
+          "summary_en": "OpenAI has launched ChatGPT Wallet, allowing the dots agent to shop on users' behalf, with every transaction requiring user approval through a security check. OpenAI says the agent never accesses actual card details, instead using payment credentials valid for a single transaction, while users retain their existing credit card rewards and protections. Initial access is limited to ChatGPT Pro users over 18 in the United States, with no transaction commission charged at launch.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "OpenAI推出Daybreak自动攻防工具",
+          "summary": "11月12日，OpenAI推出Daybreak Red Team和Daybreak Defense Factory，分别用于网页应用漏洞测试和自动修复。前者已开放早期访问，还可验证外部报告的漏洞并测试补丁；后者扫描代码库、验证漏洞，生成附带测试的补丁合并请求。修复方案进入生产环境前，仍须由<span class='term'>工程师审核批准</span>。",
+          "source": "Blog",
+          "url": "https://www.theregister.com/security/2026/11/12/openai-launches-security-products-tells-orgs-theyre-doomed-if-they-dont-use-them/5309500",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/gdb/status/2121004237413142656",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/thsottiaux/status/2121036562058400200",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/fW371aFjB5",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI launches Daybreak tools for automated security testing and fixes",
+          "summary_en": "On November 12, OpenAI launched Daybreak Red Team and Daybreak Defense Factory for web application vulnerability testing and automated fixes, respectively. Red Team is available in early access and can also validate externally reported vulnerabilities and test patches. Defense Factory scans codebases, validates vulnerabilities and generates patch pull requests with tests. Fixes still require <span class='term'>engineer review and approval</span> before entering production.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "Claude Meetings开测实时共创",
+          "summary": "Anthropic 向 Team 和 Enterprise 用户推出 <span class='term'>Claude Meetings</span> 测试版，首批支持 Google Meet。它不只做会后摘要，还以可见参会者身份实时创建文档、白板，让团队边讨论边修改；会后保存笔记、行动项和转录。默认不参加有组织外来宾的会议，管理员可放开；系统保存转录而非音频。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-meetings",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/claudeai/status/2120973994191094179",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2120973996304830859",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2120973999295643679",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude Meetings begins beta testing for real-time collaboration",
+          "summary_en": "Anthropic has launched a beta of <span class='term'>Claude Meetings</span> for Team and Enterprise users, initially supporting Google Meet. Beyond post-meeting summaries, it joins as a visible participant and creates documents and whiteboards in real time, allowing teams to edit them as they discuss. Notes, action items and transcripts are saved after the meeting. By default, it does not join meetings with guests from outside the organization, though administrators can allow this. The system stores transcripts, not audio.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：ChatGPT Wallet把批准关口放在每笔交易前，Daybreak把工程师审核放在修复进入生产环境前，Claude Meetings则用默认不参加含组织外来宾会议的规则限制信息边界。这三种设计对应的是资金支出、代码变更和会议信息流转，不能用一个笼统的“允许智能体执行”开关替代。对企业而言，落地时需要按后果设置授权节点，而不是把能完成任务等同于能自主完成整个流程。",
+      "title_en": "Agent execution permissions and human checkpoints",
+      "lead_en": "Shopping, code fixes and live meeting collaboration are being delegated to agents, with approval gates controlled by users, engineers and organization administrators, respectively.",
+      "analysis_en": "🔍 Analysis: ChatGPT Wallet places an approval gate before every transaction, Daybreak requires engineer review before fixes enter production, and Claude Meetings limits information sharing by defaulting to not joining meetings with guests from outside the organization. These designs govern spending, code changes and the flow of meeting information, respectively; a single blanket switch to “allow agents to act” cannot replace them. For businesses, deployment requires authorization checkpoints tailored to the consequences, rather than treating the ability to complete a task as permission to carry out the entire workflow autonomously."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "AI研发工具",
+      "desc": "Mirendil把加速AI研发本身作为工具开发目标，并为此获得10亿美元A轮融资。",
+      "term_en": "AI R&D tools",
+      "desc_en": "Mirendil aims to develop tools that accelerate AI R&D itself and has raised $1 billion in Series A funding to do so."
+    },
+    {
+      "term": "运行层自托管",
+      "desc": "企业留在自有环境中的不再只有沙箱，还可以包括控制智能体的程序、凭据和会话历史。",
+      "term_en": "Self-hosted runtime",
+      "desc_en": "Businesses can now keep not only the sandbox but also agent control software, credentials and session history within their own environment."
+    },
+    {
+      "term": "权重硬件指纹",
+      "desc": "从公开权重追溯创建硬件的痕迹，不等于证明后续训练使用了同一种芯片。",
+      "term_en": "Hardware fingerprints in model weights",
+      "desc_en": "Tracing the hardware used to create publicly available weights does not prove that subsequent training used the same type of chip."
+    }
+  ],
+  "watchlist": [
+    "Mirendil首先交付什么工具，以及用什么结果衡量对AI研发的加速效果。",
+    "Gemini 4的Orchestrator在实际会话中如何切换模型，以及切换后的任务成本与耗时。",
+    "Blackwell权重指纹方法能否得到独立复核，尤其是权重创建硬件与后续训练硬件的区分。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "谷歌发布Gemini 4 Hydrogen",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Mirendil获10亿美元A轮融资",
+          "basis": "material",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S3",
+              "verdict": "unsupported",
+              "sentence": "它的目标是开发加速 AI 研发的工具，而非直接面向消费者的应用。",
+              "problem": "依据只说公司要开发加速 AI 研发的工具，没有说明其不开发直接面向消费者的应用。",
+              "fix": "它的目标是开发加速 AI 研发的工具。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c3",
+          "title": "Inkling 2 Small开放模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "OpenAI推出智能体支付钱包",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "DeepSeek将应用工具能力开放给API",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "OpenAI推出Daybreak自动攻防工具",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "研究称六款中国模型带有Blackwell指纹",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Claude智能体服务开放自托管私测",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Claude Meetings开测实时共创",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Cyber at the Frontier",
+      "url": "https://www.youtube.com/watch?v=YmxpxJZvm4M",
+      "published": "2026-11-12T22:37:14+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Cyberattacks Used to Take Months. AI Can Do It in Minutes.",
+      "url": "https://www.youtube.com/watch?v=PbD9pVXxsYM",
+      "published": "2026-11-13T15:30:16+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Mirendil raises $1 billion in Series A funding to build tools that accelerate AI R&D",
+  "subhead_en": "Gemini 4 Hydrogen comes to Search, the Gemini app and the API; Inkling 2 Small releases weights with a million-token context window",
+  "tldr_en": "Mirendil, founded by former Anthropic researchers, has raised <span class='hl'>$1 billion in Series A funding</span> to develop tools that accelerate AI R&D. Google has launched Gemini 4 Hydrogen, saying it completes tasks 2.5 times as fast as Gemini 3.8 Flash, with input and output priced at $1.50 and $7.50 per million tokens, respectively. Thinking Machines has released the weights for Inkling 2 Small, which also supports a million-token context window, but running the main version locally <span class='hl-d'>requires at least 500GB of total GPU memory</span>.",
+  "sources_note_en": "Blog",
+  "watchlist_en": [
+    "Which tools Mirendil delivers first, and what results it uses to measure how much they accelerate AI R&D.",
+    "How Gemini 4's Orchestrator switches models in real conversations, and the resulting task costs and completion times.",
+    "Whether the Blackwell weight-fingerprinting method can be independently verified, particularly its distinction between hardware used to create weights and hardware used for subsequent training."
+  ],
+  "my_take": {
+    "zh": "我更关心智能体在哪里必须停下来，而不只是它能做多少事。ChatGPT Wallet逐笔交易要批准，Daybreak的修复上线前要工程师审核：在我看来，这两条消息的共同重点是，执行可以自动化，授权并没有一并交出去。",
+    "en": "I care more about where agents have to stop than how much they can do. ChatGPT Wallet requires approval for every transaction, and Daybreak requires engineer sign-off before fixes reach production. To me, the shared point is that automating execution doesn’t mean handing over authority.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 585,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 3,
+        "chars": 545,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 557,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 506,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 2,
+        "chars": 190,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 492,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 1,
+        "chars": 457,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Alex Albert",
+        "entries": 1,
+        "chars": 310,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 2,
+        "chars": 526,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 3,
+        "chars": 844,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 2,
+        "chars": 380,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 515,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 3,
+        "chars": 516,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 714,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 161,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 3,
+        "chars": 667,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 8174,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40152,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 7782,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 547,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 11436,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 296,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 6029,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 3204,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6379,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 11650,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "DeepSeek",
+        "entries": 1,
+        "chars": 2257,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Microsoft Blog",
+        "entries": 2,
+        "chars": 17812,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 287,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 2,
+        "chars": 9760,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 2050,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 262,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3281,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 16,
+        "entries": 42,
+        "selected": 2
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 15,
+        "entries": 39,
+        "selected": 18
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-13/wechat_2026-11-13.html",
+    "cover_wide": "wechat/2026-11-13/cover_wide.png",
+    "cover_square": "wechat/2026-11-13/cover_square.png"
+  }
+}
