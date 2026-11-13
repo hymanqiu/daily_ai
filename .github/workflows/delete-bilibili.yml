@@ -1,0 +1,31 @@
+name: 删 B站重复稿（手动）
+
+# scripts/delete_bilibili.py：只删分镜表里没记着、标题和已记录稿相同的稿（防误删原稿）。先用 dry-run 看一眼再真删。
+on:
+  workflow_dispatch:
+    inputs:
+      bvids:
+        description: '要删的 BV 号，空格分隔'
+        required: true
+      dry_run:
+        description: '只检查不删'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 删稿
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          BVIDS: ${{ inputs.bvids }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python scripts/delete_bilibili.py $BVIDS $DRY
