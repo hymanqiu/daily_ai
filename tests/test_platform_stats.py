@@ -149,6 +149,9 @@ check("远端没有 metrics 分支：照样取到 main 上的最新各平台数�
       (list(j["platform"].get("entries", {})), j.get("warning")))
 
 print("6. HTTP：POST /api/metrics/platform")
+# 接口返回的汇总是「今天往前 14 天」，所以这一节的日期要跟着今天走。之前写死 2026-10-29，
+# 11-12 起它掉出窗口，「返回新汇总」这条从那天起在 CI 里一直红（不是哪次提交弄坏的）。
+D6 = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()      # 前面几节用了近 3 天，这里挑一个没用过的
 server = A.make_server("127.0.0.1", 0, DA.hash_password("pw"))
 PORT = server.server_address[1]
 threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -161,23 +164,23 @@ def post(body, cookie=COOKIE, origin=None):
     conn.request("POST", "/api/metrics/platform", body=json.dumps(body), headers=h)
     r = conn.getresponse(); raw = r.read(); conn.close()
     return r.status, json.loads(raw.decode("utf-8"))
-st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": 10}}}, cookie=None)
-check("未登录 → 401、没存", st_ == 401 and "2026-10-29" not in remote_stats()["entries"], st_)
-st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": 10}}}, origin="https://evil.test")
+st_, j = post({"date": D6, "rows": {"xiaohongshu": {"views": 10}}}, cookie=None)
+check("未登录 → 401、没存", st_ == 401 and D6 not in remote_stats()["entries"], st_)
+st_, j = post({"date": D6, "rows": {"xiaohongshu": {"views": 10}}}, origin="https://evil.test")
 check("跨站 → 403", st_ == 403, st_)
-st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": "abc"}}})
+st_, j = post({"date": D6, "rows": {"xiaohongshu": {"views": "abc"}}})
 check("坏数据 → 400 + 人话", st_ == 400 and "播放" in j["error"], (st_, j))
-st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": "1.2万", "followers": 3, "links": ["https://xhslink.com/a"]}}})
-check("正常 → 200、推上去、返回新汇总", st_ == 200 and j["ok"] and remote_stats()["entries"]["2026-10-29"]["xiaohongshu"]["views"] == 12000
+st_, j = post({"date": D6, "rows": {"xiaohongshu": {"views": "1.2万", "followers": 3, "links": ["https://xhslink.com/a"]}}})
+check("正常 → 200、推上去、返回新汇总", st_ == 200 and j["ok"] and remote_stats()["entries"][D6]["xiaohongshu"]["views"] == 12000
       and next(p for p in j["summary"]["platforms"] if p["platform"] == "xiaohongshu")["followers"] == 3, (st_, j.get("error")))
 # 两台设备：手机先存了 10-29 的抖音；电脑页面打开得早（没看到抖音），只改了小红书 → 只交小红书，抖音不受影响
-st_, j = post({"date": "2026-10-29", "rows": {"douyin": {"views": 77}}, "base": {"douyin": None}})
-st_, j = post({"date": "2026-10-29", "rows": {"xiaohongshu": {"views": 11}},
-               "base": {"xiaohongshu": remote_stats()["entries"]["2026-10-29"]["xiaohongshu"]["updated_at"]}})
-day = remote_stats()["entries"]["2026-10-29"]
+st_, j = post({"date": D6, "rows": {"douyin": {"views": 77}}, "base": {"douyin": None}})
+st_, j = post({"date": D6, "rows": {"xiaohongshu": {"views": 11}},
+               "base": {"xiaohongshu": remote_stats()["entries"][D6]["xiaohongshu"]["updated_at"]}})
+day = remote_stats()["entries"][D6]
 check("两台设备各改各的平台：都在", st_ == 200 and day["douyin"]["views"] == 77 and day["xiaohongshu"]["views"] == 11, (st_, day))
-st_, j = post({"date": "2026-10-29", "rows": {"douyin": {"views": 1}}, "base": {"douyin": None}})
-check("同一个平台别处刚改过 → 400 + 提示刷新、没覆盖", st_ == 400 and "刷新" in j["error"] and remote_stats()["entries"]["2026-10-29"]["douyin"]["views"] == 77, (st_, j))
+st_, j = post({"date": D6, "rows": {"douyin": {"views": 1}}, "base": {"douyin": None}})
+check("同一个平台别处刚改过 → 400 + 提示刷新、没覆盖", st_ == 400 and "刷新" in j["error"] and remote_stats()["entries"][D6]["douyin"]["views"] == 77, (st_, j))
 server.shutdown()
 
 print(f"\n{ok} passed, {fail} failed")
