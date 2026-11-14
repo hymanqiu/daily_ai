@@ -1,0 +1,83 @@
+name: 到点没出刊？（看门狗：没出就提醒，当天还来得及就补跑）
+
+# scripts/issue_watchdog.py：日报靠外部定时器（cron-job.org）在荷兰时间 17:00 触发。它哑火时没有任何失败的运行，
+# 也就没有任何告警。这个工作流每天查几次「该出的那一期出了没有」：
+#   · 文件都没有 → 发 Telegram（不行再邮件）；还在当天 23 点前就顺手触发一次「每日自动出刊」补上；
+#   · 生成了、本该自动发布却还是草稿 → 发提醒；
+#   · 已发布，或草稿本来就在等作者审核 → 什么都不做。
+# 同一期只提醒 / 补跑一次（用缓存键 watchdog-<日期> 记着）。
+#
+# GitHub 的定时器在这个仓库实测要晚 3～7 小时才触发，所以挂五个、从中午开始：按实测的延迟，
+# 总有一两次落在荷兰 18:30～午夜之间；18:30 之前触发的那几次查的是昨天那期（正常情况下早已发布，十几秒就结束）。
+# 想要准点：在 cron-job.org 再加一个任务，荷兰时间 18:30 调这个工作流的 workflow_dispatch 接口（见 部署指南.md「出刊时间」）。
+on:
+  schedule:
+    - cron: "23 11,13,15,17,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write      # 补跑：触发 daily-ai.yml
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main          # 读最新的 main，不是触发那一刻的提交
+
+      - name: 该出的那一期出了没有
+        id: check
+        env:
+          DAILY_AI_TZ: Europe/Amsterdam
+          WATCHDOG_AFTER: ${{ vars.WATCHDOG_AFTER || '18:30' }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || '1' }}
+        run: python3 scripts/issue_watchdog.py
+
+      # 这一期提醒过了吗：缓存里有这个键就是提醒过（保存在最后一步）
+      - name: 这一期提醒过了吗
+        if: steps.check.outputs.alert == '1'
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .watchdog
+          key: watchdog-${{ steps.check.outputs.date }}
+
+      - name: 发提醒
+        if: steps.check.outputs.alert == '1' && steps.seen.outputs.cache-hit != 'true'
+        env:
+          DAILY_AI_TZ: Europe/Amsterdam
+          WATCHDOG_AFTER: ${{ vars.WATCHDOG_AFTER || '18:30' }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || '1' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+        run: |
+          pip install --quiet --break-system-packages resend || true     # 只有 Telegram 发不出去、改走邮件时才用得上
+          python3 scripts/issue_watchdog.py --notify
+
+      # !cancelled()：上一步「发提醒」万一出错，补跑和记缓存照做——提醒发不出去不该连带着不补跑
+      - name: 补跑今天的出刊（只在当天、23 点前）
+        if: (!cancelled()) && steps.check.outputs.heal == '1' && steps.seen.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-ai.yml --ref main -R "$GITHUB_REPOSITORY"
+
+      - name: 记下这一期已经提醒过
+        if: (!cancelled()) && steps.check.outputs.alert == '1' && steps.seen.outputs.cache-hit != 'true'
+        run: mkdir -p .watchdog && date -u +%FT%TZ > .watchdog/alerted
+
+      - name: 保存提醒记录
+        if: (!cancelled()) && steps.check.outputs.alert == '1' && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .watchdog
+          key: watchdog-${{ steps.check.outputs.date }}

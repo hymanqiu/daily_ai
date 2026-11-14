@@ -276,17 +276,23 @@ def auto_publish_follows(digest, auto_publish=None):
     return str(auto_publish) != "0" and p.get("version") == "v2" and not fc.get("block")
 
 
-def should_send(stage, conclusion, digest, auto_publish=None):
+ISSUE_HOUR = 17      # 出刊的钟点（荷兰时间）；daily-ai.yml 的闸门在这之前触发的定时运行一律跳过
+
+
+def should_send(stage, conclusion, digest, auto_publish=None, hour=None):
     """出刊成功并已触发发布、发布成功 → 不发（等后面那一步）；其余都发。
     出刊结束那一刻 review.yml 还没发布（10-27：汇总比自动发布早 10 秒读到草稿，误报「停在草稿」），
-    所以出刊成功 + 草稿 + 自动发布会接着跑 → 不发；发布失败由 review.yml 结束时那次汇总报。"""
+    所以出刊成功 + 草稿 + 自动发布会接着跑 → 不发；发布失败由 review.yml 结束时那次汇总报。
+    hour：现在是荷兰时间几点。出刊「成功」却没有今天这期、又还没到 17 点 → 那是兜底定时器被闸门跳过的空跑
+    （提前触发，或昨晚那次拖过午夜才触发），不是「没生成」——以前每晚都因此多一条「❌ 出刊：没生成」。
+    真没出刊由看门狗（issue_watchdog.py）报。"""
     if stage == "news-video.yml":
         return True
     if conclusion != "success":
         return True
     if stage == "daily-ai.yml":
         if not digest:
-            return True
+            return not (hour is not None and hour < ISSUE_HOUR)
         if digest.get("status") == "published":
             return False
         return not auto_publish_follows(digest, auto_publish)
@@ -312,12 +318,13 @@ def main(argv=None):
     ap.add_argument("--print", action="store_true", help="只打印，不发")
     args = ap.parse_args(argv)
     from zoneinfo import ZoneInfo
-    today = datetime.datetime.now(ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam")).date().isoformat()
+    now = datetime.datetime.now(ZoneInfo(os.environ.get("DAILY_AI_TZ") or "Europe/Amsterdam"))
+    today = now.date().isoformat()
     stage = os.path.basename(os.environ.get("EVENT_PATH") or "")
     conclusion = os.environ.get("EVENT_CONCLUSION") or ""
     date = args.date or date_for_event(stage, os.environ.get("EVENT_CREATED_AT"), today)
     digest = load(os.path.join(DATA, f"digest_{date}.json"))
-    if not args.print and stage and not should_send(stage, conclusion, digest):
+    if not args.print and stage and not should_send(stage, conclusion, digest, hour=now.hour):
         print(f"{stage} 正常结束、后面还有步骤 → 这次不发汇总。")
         return 0
     text, bad = report(date, event={"path": stage, "conclusion": conclusion, "url": os.environ.get("EVENT_URL")},

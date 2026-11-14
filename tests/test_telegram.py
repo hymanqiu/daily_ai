@@ -208,6 +208,10 @@ print("4. 什么时候发")
 pub, draft = {"status": "published"}, {"status": "draft"}
 check("新闻视频跑完：不论成败都发", DR.should_send("news-video.yml", "success", pub) and DR.should_send("news-video.yml", "failure", pub))
 check("出刊成功且已自动发布：不发（等视频）", not DR.should_send("daily-ai.yml", "success", pub))
+check("出刊「成功」但没有今天这期：17 点后发（真没生成）；17 点前不发（兜底定时器被闸门跳过的空跑）",
+      DR.should_send("daily-ai.yml", "success", None, hour=19) and DR.should_send("daily-ai.yml", "success", None)
+      and not DR.should_send("daily-ai.yml", "success", None, hour=0) and not DR.should_send("daily-ai.yml", "success", None, hour=16))
+check("出刊失败：几点都发", DR.should_send("daily-ai.yml", "failure", None, hour=1))
 check("出刊成功但停在草稿（没有流水线信息、不会自动发布）：发", DR.should_send("daily-ai.yml", "success", draft))
 v2_draft = {"status": "draft", "pipeline": {"version": "v2", "fact_check": {"block": False}}}
 check("出刊成功、草稿、自动发布会接着跑（v2、核对没拦）：不发，等发布 / 视频那次", not DR.should_send("daily-ai.yml", "success", v2_draft, auto_publish="1"))
