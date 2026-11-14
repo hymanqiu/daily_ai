@@ -144,6 +144,15 @@ check("strip_process：没名字的出处只删那几个字，句子和事实留
       and P.strip_process("据该简报称：乙公司裁员。") == ("乙公司裁员。", 0))
 check("strip_process：「根据简报，」一起删干净；「据简报的统计」删了会剩半句，不动", P.strip_process("根据简报，丙公司上市。") == ("丙公司上市。", 0)
       and P.strip_process("据简报的统计，共 12 家。") == ("据简报的统计，共 12 家。", 0))
+check("strip_process：汇总站套在原始媒体外面的那层去掉", P.strip_process("据 Techmeme 汇总的《华尔街日报》报道，甲公司融资 3 亿美元。")[0] == "据《华尔街日报》报道，甲公司融资 3 亿美元。"
+      and P.strip_process("据 AINews 援引彭博报道，乙公司上市。")[0] == "据彭博报道，乙公司上市。")
+check("strip_process：汇总站是唯一出处、或后面不是出处时不动", P.strip_process("据 AINews 汇总，丙评测里模型作弊。")[0] == "据 AINews 汇总，丙评测里模型作弊。"
+      and P.strip_process("据 AINews 汇总的数据，共 12 家。")[0] == "据 AINews 汇总的数据，共 12 家。" and P.strip_process("据 Techmeme 转述，AWS 发布工具。")[0] == "据 Techmeme 转述，AWS 发布工具。")
+check("numbers_in：日期里的月、日不算要核对的数字，年份和别的数字照算", P.numbers_in("官网预计11月18日定价、19日交易，2026年筹资904亿美元，12个月内完成，3 月 5 号发布") == {"19", "2026", "904", "12"},
+      P.numbers_in("官网预计11月18日定价、19日交易，2026年筹资904亿美元，12个月内完成，3 月 5 号发布"))
+check("numbers_in：「月活」和多位数后面的「月」不当日期", P.numbers_in("12月活用户破 30 亿，1200月均调用，共 45 家") == {"12", "30", "1200", "45"}, P.numbers_in("12月活用户破 30 亿，1200月均调用，共 45 家"))
+check("来源标签：新闻媒体标媒体名，官方博客 / 没列到的站点照旧", [P.source_label(u) for u in ("https://www.wsj.com/a", "https://www.cnbc.com/2026/x", "https://asia.nikkei.com/b",
+      "https://blog.google/x", "https://x.com/a/status/1", "https://notwsj.com/a")] == ["WSJ", "CNBC", "Nikkei", "Blog", "X", "Blog"])
 check("strip_process：有名字的出处原样保留", P.strip_process("据 AINews 汇总，甲公司融资 5 亿美元。") == ("据 AINews 汇总，甲公司融资 5 亿美元。", 0))
 check("strip_process：没有流程句时原样返回", P.strip_process("A. B is good. C！") == ("A. B is good. C！", 0))
 check("extract_json：容忍 markdown 围栏和前后废话", P.extract_json('好的：\n```json\n{"a": 1}\n```\n完成') == {"a": 1} and raises(lambda: P.extract_json("没有 JSON"), "找不到"))
@@ -486,8 +495,8 @@ sel, wr, asm = (io.open(f"prompts/{n}", encoding="utf-8").read() for n in ("sele
 wr, asm = P.load_prompt("write-story.md"), P.load_prompt("assemble-digest.md")
 check("选题提示：条数口径一致（6~12，最终收 9），没字幕的视频最高 3 分", "8~12" not in sel and sel.count("6~12") == 2 and "只收排在前面的 9 条" in sel and "⚠️ 无字幕" in sel)
 check("写作提示：转述要点出是谁说的、未确认的消息不写成事实、没字幕不推演、配置参数不进正文",
-      "据 AINews 汇总" in wr and "未经当事方确认" in wr and "⚠️ 无字幕" in wr and "配置" in wr and "「据简报」「原文提到」" not in wr)
-check("汇编提示：单条专题最多 1 个、导语不复述标题", "只有一条的专题全期最多 1 个" in asm and "不复述条目标题" in asm)
+      "据《华尔街日报》报道" in wr and "汇总站不是出处" in wr and "未经当事方确认" in wr and "⚠️ 无字幕" in wr and "配置" in wr and "「据简报」「原文提到」" not in wr)
+check("汇编提示：单条专题最多 2 个、不硬并不相干的事、导语不复述标题", "只有一条的专题全期最多 2 个" in asm and "不要为了少一个专题" in asm and "不复述条目标题" in asm)
 check("选题提示：只收 ≥3 分、找方括号里的一手链接、避开近期已报道", "只输出 ≥3 的" in sel and "[https://…]" in sel and "近期已报道" in sel and "followup_of" in sel)
 check("写作提示：禁止流程说明与「没有说明……」式套话", "未取得字幕" in wr and "没有说明" in wr and "新的套话" in wr and "facts_from" in wr)
 check("汇编提示：解读不许复述、没话可说就留空、每条恰好一次", "不复述" in asm and "留空字符串" in asm and "恰好出现一次" in asm)

@@ -57,6 +57,11 @@ PROCESS_RE = re.compile(r"未取得字幕|未取到字幕|没有可用字幕|仅
 # 没有名字的出处（「据简报，……」）：只删这几个字，句子留着——整句删会把后面的事实一起删掉。
 # 有名字的出处（「据 AINews 汇总」）是要的：事实只来自转述时，得让读者知道是谁说的（2026-11-12 起，见 write-story.md）。
 # 只认「(根)据简报，」「据简报称 / 报道 / 显示……」这两种完整的开头；「据简报的统计」这类删了会留下半句，不动它。
+# 汇总站套在原始媒体外面的那一层：「据 Techmeme 汇总的《华尔街日报》报道」→「据《华尔街日报》报道」。
+# 提示词已经要求直接写原始媒体，这里兜住漏网的；只处理后面还跟着别的出处的写法，单独的「据 AINews 汇总，」不动（那是唯一的出处）。
+# 后面 20 个字以内（逗号之前）得有「报道 / 消息 / 称 / 披露」才算套了一层；「据 AINews 汇总的数据」这种不动。
+AGG_WRAP_RE = re.compile(r"据\s*(?:Techmeme|AINews|Hacker News|Latent Space|AI Valley)\s*(?:汇总|转述|转引|引述|援引)的?\s*"
+                         r"(?=[^，,。；;]{1,20}?(?:报道|消息|称|披露))")
 ANON_SOURCE_RE = re.compile(r"根?据(?:该|这份|一份)?简报(?:(?:称|报道|显示|汇总|介绍|提到)[，,：:]?|[，,：:])\s*")
 OWNER_HEADS = ("## NEWSLETTER:", "## YOUTUBE 频道:")     # 素材里「这一节是谁的」那一行（generate_brief.py 写的）
 NO_TRANSCRIPT_MARK = "⚠️ 无字幕"        # generate_brief.py 给没取到字幕的视频加的标记（在素材里，模型只当数据看）
@@ -113,7 +118,20 @@ def source_label(url):
         return "AI Valley"
     if h.endswith("youtube.com") or h == "youtu.be":
         return "YouTube"
+    for dom, name in MEDIA_LABELS:
+        if h == dom or h.endswith("." + dom):
+            return name
     return "Blog"
+
+
+# 新闻媒体的条目标媒体名，不标「Blog」（Techmeme 进来后这类条目多了：华尔街日报的报道标成 Blog 不对）。
+# 没列到的站点照旧标 Blog；build_site 对不认识的标签用默认颜色。
+MEDIA_LABELS = (("wsj.com", "WSJ"), ("ft.com", "FT"), ("bloomberg.com", "Bloomberg"), ("reuters.com", "Reuters"), ("nytimes.com", "NYT"),
+                ("theinformation.com", "The Information"), ("cnbc.com", "CNBC"), ("theverge.com", "The Verge"), ("techcrunch.com", "TechCrunch"),
+                ("wired.com", "Wired"), ("theregister.com", "The Register"), ("axios.com", "Axios"), ("semafor.com", "Semafor"),
+                ("arstechnica.com", "Ars Technica"), ("fortune.com", "Fortune"), ("forbes.com", "Forbes"), ("businessinsider.com", "Business Insider"),
+                ("bbc.co.uk", "BBC"), ("bbc.com", "BBC"), ("nikkei.com", "Nikkei"), ("economist.com", "The Economist"), ("theatlantic.com", "The Atlantic"),
+                ("washingtonpost.com", "Washington Post"), ("theguardian.com", "The Guardian"), ("geekwire.com", "GeekWire"), ("siliconangle.com", "SiliconANGLE"))
 
 
 # Hacker News 的 item 页是讨论帖，不是新闻本身：当它是一手链接时，Karpathy 那条（10-12）链到了 HN、读者点开找不到正文里的话
@@ -364,7 +382,7 @@ def write_prompt(cand, material):
 
 def strip_process(text):
     """删掉解释流程的句子；没有名字的出处（「据简报，」）只删那几个字。返回 (text, n_removed)，n 只数整句删掉的。"""
-    text = ANON_SOURCE_RE.sub("", text) if text else text
+    text = AGG_WRAP_RE.sub("据", ANON_SOURCE_RE.sub("", text)) if text else text
     if not text or not PROCESS_RE.search(text):
         return text, 0
     parts = re.split(r"(?<=[。！？])|(?<=[.!?])(?=\s)", text)       # 零宽切分：拼回去与原文逐字相同
@@ -373,12 +391,16 @@ def strip_process(text):
 
 
 NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# 日期里的月、日不是要核对的数字：「11月18日」对原文的「Nov. 18」，「11」按字面永远找不到，每次都进「请核对数字」。
+# 只认独立的一两位数（「1200月活」里的「00月」不算），「月活」不是月份。
+DATE_RE = re.compile(r"(?<![\d.,])\d{1,2}\s*月(?!活)(?:\s*\d{1,2}\s*[日号])?")
 
 
 def numbers_in(text):
     """正文里值得核对的数字：去掉千分位逗号；忽略单个数字（「3 个」「第 5」这类不值得查）。"""
     out = set()
-    for n in NUM_RE.findall(re.sub(r"<[^>]+>", "", text or "")):
+    text = DATE_RE.sub(" ", re.sub(r"<[^>]+>", "", text or ""))
+    for n in NUM_RE.findall(text):
         n = n.replace(",", "").rstrip(".")
         if len(n.replace(".", "")) >= 2:
             out.add(n)
