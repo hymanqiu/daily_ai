@@ -131,7 +131,8 @@ MEDIA_LABELS = (("wsj.com", "WSJ"), ("ft.com", "FT"), ("bloomberg.com", "Bloombe
                 ("wired.com", "Wired"), ("theregister.com", "The Register"), ("axios.com", "Axios"), ("semafor.com", "Semafor"),
                 ("arstechnica.com", "Ars Technica"), ("fortune.com", "Fortune"), ("forbes.com", "Forbes"), ("businessinsider.com", "Business Insider"),
                 ("bbc.co.uk", "BBC"), ("bbc.com", "BBC"), ("nikkei.com", "Nikkei"), ("economist.com", "The Economist"), ("theatlantic.com", "The Atlantic"),
-                ("washingtonpost.com", "Washington Post"), ("theguardian.com", "The Guardian"), ("geekwire.com", "GeekWire"), ("siliconangle.com", "SiliconANGLE"))
+                ("washingtonpost.com", "Washington Post"), ("theguardian.com", "The Guardian"), ("geekwire.com", "GeekWire"), ("siliconangle.com", "SiliconANGLE"),
+                ("scmp.com", "SCMP"))
 
 
 # Hacker News 的 item 页是讨论帖，不是新闻本身：当它是一手链接时，Karpathy 那条（10-12）链到了 HN、读者点开找不到正文里的话
