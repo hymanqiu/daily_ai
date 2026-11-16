@@ -1,0 +1,194 @@
+name: 一手 AI 日报 · 竖屏加观点（选一个观点，出最终版；手机可用）
+
+# 2026-11-16 起（视频号复盘：单篇改写 + AI 配音像「编译搬运」，要有作者自己的判断）：
+# 每晚新闻视频的 shorts job 出的精修竖屏还没有观点；稿子里带 2～3 个「我认为……」的观点候选，手机发布包把候选和这张表的链接发给作者。
+# 作者在这里选「第几条」「第几个」（或自己写一句），这里用分镜表里记下的同一份稿子（不调模型、不改旁白），
+# 在最后加一句观点（观点卡 + 同一个 AI 声音）重渲两个品牌的竖屏，观点也写进三个平台的文案，再把最终版发到 Telegram。
+# 素材包（news-pack-<日期>）只留 1 天：要在新闻视频跑完后 24 小时内选；过期了就在「新闻视频」里重跑那一期再来。
+# YouTube Shorts / B站竖屏已经在晚上传过没加观点的版本，这里不重传。
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: '哪一条'
+        type: choice
+        required: true
+        default: '第 1 条'
+        options:
+          - '第 1 条'
+          - '第 2 条'
+      pick:
+        description: '用第几个观点候选（Telegram 里列的编号）'
+        type: choice
+        required: true
+        default: '1'
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '自己写（填在下一栏）'
+      text:
+        description: '自己写的观点（选了「自己写」才用；一句话，60 字以内）'
+        required: false
+        default: ''
+      date:
+        description: '日期 YYYY-MM-DD（留空 = 最新一期）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: read      # 取新闻视频那次运行的素材包
+
+concurrency:
+  group: short-take
+  cancel-in-progress: false
+
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 定日期、哪一条、哪个观点
+        id: args
+        env:
+          IN_DATE: ${{ inputs.date }}
+          IN_ITEM: ${{ inputs.item }}
+          IN_PICK: ${{ inputs.pick }}
+          IN_TEXT: ${{ inputs.text }}
+        run: |
+          d="$IN_DATE"
+          if [ -z "$d" ]; then d=$(ls data/video_????-??-??.json | sort | tail -1 | sed -E 's#.*video_([0-9-]{10})\.json#\1#'); fi
+          if ! printf '%s' "$d" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || [ ! -f "data/video_$d.json" ]; then
+            echo "::error::没有这一期的分镜表：data/video_$d.json"; exit 1
+          fi
+          if [ "$IN_ITEM" = "第 2 条" ]; then extra="--extra"; key="short_extra"; else extra=""; key="short"; fi
+          if [ "$IN_PICK" = "自己写（填在下一栏）" ]; then
+            if [ -z "$IN_TEXT" ]; then echo "::error::选了「自己写」，但下一栏是空的"; exit 1; fi
+          fi
+          echo "date=$d" >> "$GITHUB_OUTPUT"
+          echo "extra=$extra" >> "$GITHUB_OUTPUT"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "日期 $d · $IN_ITEM · 观点：${IN_PICK}"
+
+      - name: 找这一期的素材包（新闻视频那次运行的产物，只留 1 天）
+        id: pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_DATE: ${{ steps.args.outputs.date }}
+        run: |
+          rid=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=news-pack-${VIDEO_DATE}&per_page=5" \
+                --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.id // empty')
+          if [ -z "$rid" ]; then
+            echo "::error::news-pack-${VIDEO_DATE} 已过期或不存在（素材包只留 1 天）。在「新闻视频」里重跑这一期，再回来选观点。"
+            exit 1
+          fi
+          echo "run_id=$rid" >> "$GITHUB_OUTPUT"
+
+      - name: 安装依赖（ffmpeg、中文字体）
+        timeout-minutes: 15
+        run: |
+          if [ -f /etc/apt/apt-mirrors.txt ]; then echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null; fi
+          sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          pip install --quiet -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          fc-cache -f >/dev/null 2>&1 || true
+
+      - name: 取素材包
+        uses: actions/download-artifact@v4
+        with:
+          name: news-pack-${{ steps.args.outputs.date }}
+          path: pack_tmp
+          run-id: ${{ steps.pack.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: 素材包放到 output/video/<date>/
+        env:
+          VIDEO_DATE: ${{ steps.args.outputs.date }}
+        run: |
+          dst="output/video/$VIDEO_DATE"; mkdir -p "$dst"
+          if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
+          ls "$dst" | head
+
+      # 钩子卡动画和晚上那版保持一致；装不上不阻断（build_short.py 退回 ffmpeg + ASS 版）
+      - uses: actions/setup-node@v4
+        continue-on-error: true
+        with: { node-version: "22" }
+
+      - name: 装 Remotion（钩子卡动画用；失败不阻断）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: npm ci --prefix video_fx --no-audit --no-fund
+
+      - name: 加观点重渲（同一份稿子，最后加一句观点）
+        id: take
+        timeout-minutes: 20
+        env:
+          SHORT_TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}
+          TTS_VOICE: ${{ vars.VIDEO_TTS_VOICE }}
+          VOLC_TTS_APPID: ${{ secrets.VOLC_TTS_APPID }}
+          VOLC_TTS_TOKEN: ${{ secrets.VOLC_TTS_TOKEN }}
+          VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
+          VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
+          SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
+          VIDEO_DATE: ${{ steps.args.outputs.date }}
+          EXTRA: ${{ steps.args.outputs.extra }}
+          IN_PICK: ${{ inputs.pick }}
+          IN_TEXT: ${{ inputs.text }}
+        run: |
+          if [ "$IN_PICK" = "自己写（填在下一栏）" ]; then take="$IN_TEXT"; else take="$IN_PICK"; fi
+          python scripts/build_short.py "data/video_${VIDEO_DATE}.json" --record $EXTRA --take "$take"
+
+      - name: 最终版留作 Actions 产物（1 天）
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-short-take-${{ steps.args.outputs.date }}-${{ steps.args.outputs.key }}
+          path: |
+            output/video/*/${{ steps.args.outputs.key }}/*.mp4
+            output/video/*/${{ steps.args.outputs.key }}/short.json
+          retention-days: 1
+
+      - name: 最终版发到手机（Telegram）
+        id: phone
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DESK_URL: ${{ secrets.DESK_URL }}
+          VIDEO_DATE: ${{ steps.args.outputs.date }}
+          KEY: ${{ steps.args.outputs.key }}
+        run: python scripts/send_phone_pack.py "data/video_${VIDEO_DATE}.json" --final "$KEY"
+
+      - name: 把选好的观点提交回仓库
+        if: always() && steps.take.outputs.take_ok == '1'
+        env:
+          VIDEO_DATE: ${{ steps.args.outputs.date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- "data/video_${VIDEO_DATE}.json"
+          if git diff --cached --quiet; then echo "无改动，跳过提交。"; exit 0; fi
+          git commit -m "竖屏观点：${VIDEO_DATE}"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && { echo "推送成功（第 $i 次）"; exit 0; }
+            echo "推送冲突，重试…"; sleep 3
+          done
+          echo "推送失败。" >&2; exit 1
+
+      - name: 最终版没发到手机 → 让运行失败
+        if: steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
+        run: |
+          echo "::error::最终版渲好了但没发到 Telegram，见上一步日志；视频在这次运行的产物里。"
+          exit 1
+
+      - name: 提交用量记录（配音；非阻断）
+        if: always()
+        continue-on-error: true
+        run: bash scripts/commit_usage.sh

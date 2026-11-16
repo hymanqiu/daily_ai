@@ -348,5 +348,77 @@ for boom in (False, True):
         check("Remotion 失败：退回 ffmpeg 段 + ASS 钩子字", "hookfx" not in concat and ",Num,," in ass and any("回到 ASS 版" in l for l in logs), logs)
 BS.FX.fx_available, BS.render_hook_fx = _orig
 
+print("11. 观点候选（2026-11-16）：第一人称、不碰政府 / 官员、不给投资建议、数字出自材料；不合格的去掉、不打回整份稿子")
+_tk = good(takes=["我认为卸载后的残留比扩展本身更值得在意。",
+                  "在我看来，扩展市场的审核才是这件事的关键。",
+                  "这件事说明扩展市场需要更严格的审核。",                 # 不是第一人称
+                  "我认为政府应该出手管管扩展市场的审核。",               # 政府
+                  "我认为受影响的人可能多达12000名。",                    # 编数字
+                  "我认为现在应该趁这个消息做空这家公司。",               # 投资建议
+                  "我更关心你的电脑里还有没有残留？"])                    # 提问
+_s3, _w3 = BS.validate(_tk, SRC, ASSETS)
+check("合格的两个留下、顺序不变", _s3["takes"] == ["我认为卸载后的残留比扩展本身更值得在意。", "在我看来，扩展市场的审核才是这件事的关键。"], _s3["takes"])
+check("去掉的每个都有原因", sum("观点候选去掉" in w for w in _w3) == 5 and any("政府" in w for w in _w3) and any("12000" in w for w in _w3)
+      and any("投资建议" in w for w in _w3) and any("第一人称" in w for w in _w3), _w3)
+_s4, _w4 = BS.validate(good(takes=["这件事说明审核要更严。"]), SRC, ASSETS)
+check("一个合格的都没有：不打回，只提醒作者自己写", _s4["takes"] == [] and any("只剩 0 个" in w for w in _w4), _w4)
+check("观点里的「我认为」不算旁白里的判断词（旁白照样不许）", "takes" in _s3 and not BS.BANNED_RE.search(" ".join(l["text"] for l in _s3["lines"])))
+check("作者自己写的：只查长度、账号名、链接",
+      BS.take_problem("这事儿我站审核更严那边", "", custom=True) == "" and "字" in BS.take_problem("好", "", custom=True)
+      and "链接" in BS.take_problem("我认为看 cursor.com 的公告就懂了", "", custom=True) and "账号名" in BS.take_problem("关注 NeuronX 看后续吧朋友们", "", custom=True))
+
+print("11b. --take：数字 = 第几个候选，文字 = 自己写的")
+_prior = {"story": "s1", "script": dict(_s3)}
+check("1 / 2 → 对应候选", BS.resolve_take(_prior, "2") == _s3["takes"][1] and BS.resolve_take(_prior, " 1 ") == _s3["takes"][0])
+for bad_arg, word in (("3", "第 3 个"), ("", "空"), ("好", "字")):
+    try:
+        BS.resolve_take(_prior, bad_arg); check(f"--take {bad_arg!r} → 报错", False)
+    except BS.ShortError as e:
+        check(f"--take {bad_arg!r} → 报错（{word}）", word in str(e), str(e))
+check("自己写的原样用", BS.resolve_take(_prior, "我觉得这次卸载不干净的问题更麻烦") == "我觉得这次卸载不干净的问题更麻烦")
+try:
+    BS.build(SL, DIGEST, _md, os.path.join(TMP, "take_out"), sid="s1", take="我认为……", prior={})
+    check("加观点但分镜表里没有记下的稿子 → 报错，不重写稿子", False)
+except BS.ShortError as e:
+    check("加观点但分镜表里没有记下的稿子 → 报错，不重写稿子", "记下的稿子" in str(e), str(e))
+
+print("11c. 加观点：旁白最后多一句、观点卡单独一段、文案带「我的看法」")
+_wt = BS.with_take(script, "我认为卸载后的残留更值得在意。")
+check("原稿不变，渲的稿子多一句观点卡", len(_wt["lines"]) == len(script["lines"]) + 1 and _wt["lines"][-1]["visual"] == "take"
+      and script["lines"][-1]["visual"] != "take" and BS.with_take(script, "") is script)
+_sp, _tt = BS.timeline(_wt, [3.0] * len(_wt["lines"]))
+_sg = BS.segments(_wt, _sp, _tt)
+check("观点卡是单独一段，后面才是结尾卡", [g["visual"] for g in _sg][-2:] == ["take", "end"], [g["visual"] for g in _sg])
+_a3 = BS.build_ass(_wt, _sp, _tt, "Claude Code扩展遭植入后门", "neuronx", "10.30", ASSETS)
+check("观点卡写「我的看法」和观点原文，底下不再重复字幕", "我的看法" in _a3 and "残留更值得在意" in _a3
+      and not any("残留更值得在意" in l for l in _a3.splitlines() if ",Sub,," in l))
+_p3 = BS.posts(script, "我认为卸载后的残留更值得在意。")
+check("三个平台的文案都带观点，没选观点时不带",
+      all("我的看法：我认为卸载后的残留更值得在意。" in _p3[k]["body"] for k in ("xhs", "douyin", "channels"))
+      and all("我的看法" not in BS.posts(script)[k]["body"] for k in ("xhs", "douyin", "channels")))
+check("记进分镜表的字段里有 take", "take" in BS.RECORD_KEYS)
+
+print("11d. 多家出处：读到正文的才加，标明媒体；付费墙 / 报错跳过；最多 3 家")
+_calls = []
+def _fetch(url, max_chars=0):
+    _calls.append(url)
+    if url.endswith("/err"):
+        raise RuntimeError("boom")
+    if url.endswith("/pay"):
+        return {"kind": "skipped", "text": "subscribe"}
+    return {"kind": "article", "text": f"正文来自 {url}。" + "细节" * 150, "final_url": url}
+_st = {"url": "https://cnbc.com/a", "source": "CNBC",
+       "extra_urls": [{"url": "https://bloomberg.com/pay", "source": "Bloomberg"}, {"url": "https://x.com/err", "source": "X"},
+                      {"url": "https://bi.com/b", "source": "Business Insider"}, {"url": "https://cnbc.com/a", "source": "CNBC"},
+                      {"url": "https://r.com/c", "source": "Reuters"}, {"url": "https://t.com/d", "source": "TechCrunch"}]}
+_ot = BS.other_sources(_st, fetch=_fetch, log=lambda m: None)
+check("读到正文的按顺序加、标明媒体；付费墙和报错的跳过；同一个链接不抓两次",
+      _ot.count("【出处 · ") == 3 and _ot.index("【出处 · CNBC】") < _ot.index("【出处 · Business Insider】") < _ot.index("【出处 · Reuters】")
+      and "Bloomberg" not in _ot and _calls.count("https://cnbc.com/a") == 1, _ot[:200])
+check("最多 3 家，够了就不再抓", "https://t.com/d" not in _calls, _calls)
+check("每家截到上限", all(len(seg) <= BS.SOURCE_CHARS + 40 for seg in _ot.split("\n")))
+check("出处正文接在原始材料最后（也是数字核对的依据）", BS.source_text(SL, DIGEST, "s1", "【出处 · CNBC】增至7000人").endswith("增至7000人")
+      and BS.bad_numbers("7000人", BS.source_text(SL, DIGEST, "s1", "【出处 · CNBC】增至7000人")) == [])
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

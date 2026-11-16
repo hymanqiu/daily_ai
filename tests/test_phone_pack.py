@@ -281,5 +281,45 @@ try:
 except RuntimeError as e:
     check("连着 429 → 只重试一次、最多等 60 秒、然后抛错带原因", naps == [60] and "Too Many Requests" in str(e), (naps, str(e)))
 
+print("9. 观点（2026-11-16）：有候选、没选 → 文案后面加一条「选一个观点」带填表链接；选过了就不发；最终版只发这一条")
+def put_takes(take=""):
+    m = json.load(open(os.path.join(SHORT, "short.json")))
+    m["script"] = {"takes": ["我认为 <残留> 更值得在意。", "在我看来审核才是关键。"]}
+    m["take"] = take
+    if take:
+        m["posts"] = BS.posts({"titles": {"xhs": "小红书标题", "douyin": "抖音标题", "channels": "视频号短标题"},
+                               "body": "正文。", "tags": ["AI安全"]}, take)
+    json.dump(m, open(os.path.join(SHORT, "short.json"), "w"), ensure_ascii=False)
+os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SERVER_URL"] = "me/daily_ai", "https://github.com"
+reset(); clear_short(); put_short(); put_takes()
+r = go()
+check("发完 → 1；文案一条 + 选观点一条", r == "1" and len(texts) == 2, [t[:30] for t in texts])
+tm = texts[-1]
+check("选观点那条：编号列出候选（HTML 转义）、填表链接指向 short-take.yml、提醒素材包只留 1 天",
+      "1. 我认为 &lt;残留&gt; 更值得在意。" in tm and "2. 在我看来审核才是关键。" in tm
+      and 'href="https://github.com/me/daily_ai/actions/workflows/short-take.yml"' in tm and "1 天" in tm and "第 1 条" in tm, tm)
+reset(); clear_short(); put_short(); put_takes(take="我认为残留更值得在意。")
+go()
+check("已经选过观点 → 不再发「选一个观点」", len(texts) == 1 and "选一个观点" not in texts[0], [t[:30] for t in texts])
+os.environ.pop("GITHUB_REPOSITORY")
+reset(); clear_short(); put_short(); put_takes()
+go()
+check("本机没有仓库信息 → 不带链接，写明去 Actions 里运行哪个工作流", "short-take.yml" in texts[-1] and "href" not in texts[-1], texts[-1])
+
+print("9b. --final：这一条的 NeuronX 版、小红书版视频 + 带观点的三段文案")
+reset(); clear_short(); put_short(); put_takes(take="我认为残留更值得在意。")
+texts.clear(); videos.clear()
+r = PP.run_final(VJ, "short", shots_dir=SHOTS, send_text=fake_text, send_video=fake_video, probe=lambda p: 40.0, log=lambda m: None)
+check("发完 → 1；先 NeuronX 版再小红书版", r == "1" and [v[0] for v in videos] == [f"{D}_s1_short_neuronx.mp4", f"{D}_s1_short_xhs.mp4"]
+      and "最终版" in videos[0][1], videos)
+check("文案：开头说明是带观点的最终版，三个平台的正文都带「我的看法」",
+      texts and "最终版（带观点）" in texts[0] and "我的看法：我认为残留更值得在意。" in texts[0]
+      and texts[0].count("我的看法：我认为残留更值得在意。") >= 4, texts[:1])
+clear_short()
+check("最终版不在 → 0", PP.run_final(VJ, "short", shots_dir=SHOTS, send_text=fake_text, send_video=fake_video, log=lambda m: None) == "0")
+os.environ.pop("TELEGRAM_BOT_TOKEN")
+check("没配 Telegram → skipped", PP.run_final(VJ, "short", shots_dir=SHOTS, log=lambda m: None) == "skipped")
+os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

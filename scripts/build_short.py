@@ -25,6 +25,12 @@
        └────────────────┘  y >1600     留空（平台按钮 / 文案区）
      第 1 帧就是钩子卡（小红书默认拿首帧当封面），结尾卡 = 关注引导，不提问（账号名只出现在画面上，旁白里不提）。
   4. 封面：3:4（1080×1440）一张，大数字 + 大字 + 小字，两个品牌各一张；只进 Actions 产物（2026-11-01 起手机发布包不发封面，上传时从视频里选）。
+  5. 多家出处 + 作者观点（2026-11-16 起，视频号复盘：单篇改写 + 别人的图 + AI 配音在平台看来像「编译搬运」，
+     官方条款里「整合引用内容」也不能声明原创——要有作者自己的判断）：
+       · 原始材料里加上这件事各家出处的正文（主出处 + extra_urls，读得到的才加；付费墙的跳过），稿子按出处整合、标明谁说的；
+       · 模型同时起草 2～3 个「我认为……」的观点候选（script.takes），不进旁白；先出的是没加观点的版本，手机发布包把候选和填表链接发给作者；
+       · 作者在「竖屏加观点」工作流（short-take.yml）里选一个或自己写，--take 用同一份稿子在最后加一句观点（观点卡 + 同一个 AI 声音）重渲，
+         观点也写进三个平台的发布文案。
 
 输出（--brands 默认两个都出）：
   short/<date>_<sid>_short_xhs.mp4 / _neuronx.mp4      小红书用 xhs；抖音、视频号用 neuronx
@@ -35,8 +41,10 @@
   python scripts/build_short.py data/video_2026-10-29.json                 # 素材包在 output/video/<date>/
   python scripts/build_short.py data/video_2026-10-29.json --reuse         # 改了画面代码，只重渲（不调模型；配音有缓存）
   python scripts/build_short.py data/video_2026-10-29.json --story s2      # 指定这件事
+  python scripts/build_short.py data/video_2026-10-29.json --record --take 2           # 用记下的稿子 + 第 2 个观点候选重渲
+  python scripts/build_short.py data/video_2026-10-29.json --record --extra --take "我认为……"   # 第 2 条，自己写的观点
 环境变量：OPENAI_API_KEY / OPENAI_MODEL（同分镜表）、SHORT_TTS_PROVIDER（默认 VIDEO 的 TTS_PROVIDER，再默认 doubao2）、
-         SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）。
+         SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）、SHORT_FETCH_SOURCES=0（不抓各家出处的正文）。
 依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
 """
 
@@ -127,6 +135,16 @@ HOOK_BIG_MAX, COVER_BIG_MAX, COVER_SUB_MAX = 14, 10, 16
 NUMBER_MAX, LABEL_MAX, QUOTE_MAX = 8, 12, 30
 XHS_TITLE_MAX, DOUYIN_TITLE_MAX, CH_MIN, CH_MAX = 20, 30, 6, 16
 BODY_MAX = 160
+# 观点候选（2026-11-16 起）：第一人称、一句话，作者挑一个加在旁白最后。
+TAKES_MAX = 3
+TAKE_LEN_MIN, TAKE_LEN_MAX = 14, 44                  # 按 narration_len 算；作者自己写的放宽到 CUSTOM_TAKE_MAX
+CUSTOM_TAKE_MAX = 60
+TAKE_OPENER_RE = re.compile(r"^(我认为|我觉得|在我看来|我更关心|我更在意|我的看法是|我更看重)")
+TAKE_BANNED_RE = re.compile(r"重磅|炸裂|王炸|颠覆|吊打|细思极恐|震惊|值得关注|意义重大")
+# 观点只谈公司、产品、行业和普通人，不评价政府、官员和政策立场（没有新闻资质的自媒体碰时政的风险最大）；也不给投资建议
+TAKE_POLITICS_RE = re.compile(r"政府|白宫|国会|议员|部长|总统|特朗普|拜登|贝森特|卢特尼克|鲁比奥|中方|美方|北京方面|华盛顿|当局|官方立场|执政")
+TAKE_ADVICE_RE = re.compile(r"买入|卖出|抄底|做空|押注|加仓|减仓|值得投资|建议(大家|你)|股价(会|将)")
+SOURCES_MAX, SOURCE_CHARS = 3, 2500                  # 各家出处的正文：最多几家、每家多少字
 BANNED_RE = re.compile(r"我认为|我觉得|我们认为|重磅|炸裂|王炸|颠覆|吊打|值得关注|意义重大|细思极恐|震惊")
 ACCOUNT_RE = re.compile(r"AI\s*晨读|晨读|NeuronX|一手\s*AI\s*日报", re.I)
 NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
@@ -158,9 +176,9 @@ def story_shots(sl, sid):
     return [s for s in sl.get("shots") or [] if s.get("story") == sid]
 
 
-def source_text(sl, digest, sid):
+def source_text(sl, digest, sid, extra=""):
     """这件事的全部原始材料（给模型看，也是数字核对的依据）：日报条目标题 / 摘要 / 英文摘要 / 所在专题解读 + 分镜里这件事的旁白、
-    数字卡、引语、原文划亮句；它是头条时再加开场镜。"""
+    数字卡、引语、原文划亮句；它是头条时再加开场镜。extra：各家出处的正文（other_sources），接在最后。"""
     st = next(s for s in sl["stories"] if s["id"] == sid)
     info = SL.story_pool(digest).get(st.get("url"), {})
     parts = [st.get("title"), st.get("why"), st.get("summary_en"), st.get("source"),
@@ -177,6 +195,33 @@ def source_text(sl, digest, sid):
         if p and p not in seen:
             seen.add(p)
             out.append(p)
+    if extra:
+        out.append(extra)
+    return "\n".join(out)
+
+
+def other_sources(st, fetch=None, max_sources=SOURCES_MAX, max_chars=SOURCE_CHARS, log=print):
+    """这件事各家出处的正文（主出处 + extra_urls），给短稿做多源整合：「【出处 · CNBC】正文……」一家一段。
+    读不到正文的（付费墙、推文、视频、抓取失败）跳过——只有标题的报道已经在日报摘要里了。任何失败都不抛。"""
+    if fetch is None:
+        import fetch_article
+        fetch = fetch_article.fetch_text
+    cands = [(st.get("url"), st.get("source"))] + [(e.get("url"), e.get("source")) for e in st.get("extra_urls") or []
+                                                   if isinstance(e, dict)]
+    out, seen = [], set()
+    for url, name in cands:
+        if not url or url in seen or len(out) >= max_sources:
+            continue
+        seen.add(url)
+        try:
+            rec = fetch(url, max_chars=max_chars) or {}
+        except Exception as e:  # noqa: BLE001
+            log(f"  出处没抓到（{name or url}）：{str(e)[:120]}")
+            continue
+        text = SL.plain(rec.get("text") or "")
+        if rec.get("kind") != "article" or len(text) < 200:
+            continue
+        out.append(f"【出处 · {SL.plain(name) or rec.get('final_url') or url}】{text[:max_chars]}")
     return "\n".join(out)
 
 
@@ -278,6 +323,56 @@ def hook_problem(hook_line, hook_big=""):
     if SL.label_width(hook_big or "") < HOOK_BIG_MIN:
         return f"hook.big 太短（至少 {HOOK_BIG_MIN} 字），要能单独看懂这件事"
     return ""
+
+
+def take_problem(text, source, custom=False):
+    """一个观点合不合格 → 原因或 ""。custom：作者自己写的，只查长度、账号名、链接（观点和数字由作者负责）。"""
+    t = (text or "").strip()
+    n = SL.narration_len(t)
+    hi = CUSTOM_TAKE_MAX if custom else TAKE_LEN_MAX
+    if n < (6 if custom else TAKE_LEN_MIN) or n > hi:
+        return f"{n} 字，要 {6 if custom else TAKE_LEN_MIN}～{hi} 字"
+    for pat, what in ((ACCOUNT_RE, "账号名"), (VV._LINK_RE, "链接 / 域名")):
+        if pat.search(t):
+            return f"出现了{what}"
+    if custom:
+        return ""
+    if not TAKE_OPENER_RE.match(t):
+        return "要用第一人称开头（我认为 / 在我看来 / 我更关心……）"
+    if re.search(r"[？?]", t):
+        return "不要提问"
+    for pat, what in ((TAKE_BANNED_RE, "情绪词"), (TAKE_POLITICS_RE, "政府 / 官员 / 政策立场"), (TAKE_ADVICE_RE, "投资建议")):
+        m = pat.search(t)
+        if m:
+            return f"出现了{what}「{m.group(0)}」"
+    nums = bad_numbers(t, source)
+    if nums:
+        return "数字不在原始材料里：" + "、".join(nums)
+    return ""
+
+
+def clean_takes(raw, source):
+    """模型给的观点候选 → (合格的, 警告)。不合格的去掉，不打回整份稿子（观点是作者挑的，少一个不影响出片）。"""
+    out, warns = [], []
+    for x in raw if isinstance(raw, list) else []:
+        t = _s(x if isinstance(x, str) else (x or {}).get("text") if isinstance(x, dict) else "")
+        if not t or t in out:
+            continue
+        why = take_problem(t, source)
+        if why:
+            warns.append(f"观点候选去掉一个（{why}）：{t}")
+        else:
+            out.append(t)
+    if len(out) < 2:
+        warns.append(f"观点候选只剩 {len(out)} 个合格，作者可以在表里自己写")
+    return out[:TAKES_MAX], warns
+
+
+def with_take(script, take):
+    """在旁白最后加一句观点（观点卡）。不改原稿。"""
+    if not take:
+        return script
+    return dict(script, lines=list(script["lines"]) + [{"text": take, "visual": "take"}])
 
 
 def validate(obj, source, assets, title=""):
@@ -392,8 +487,9 @@ def validate(obj, source, assets, title=""):
     if len(body) > BODY_MAX:
         body = "".join(VV._sentences(body)[:3])[:BODY_MAX]
     assign_visuals(lines, assets)
+    takes, tw = clean_takes(obj.get("takes"), source)
     return {"hook": hook, "lines": lines, "titles": titles, "cover": cover,
-            "body": body, "tags": tags}, warns
+            "body": body, "tags": tags, "takes": takes}, warns + tw
 
 
 def assign_visuals(lines, assets):
@@ -448,8 +544,11 @@ def generate(source, assets, llm=None, retries=1, title=""):
 # ─────────────────────────────────────────────────────────
 # 发布文案（三个平台各一份；小红书 AI晨读 人设，抖音 / 视频号 NeuronX）
 # ─────────────────────────────────────────────────────────
-def posts(script):
+def posts(script, take=None):
+    """take：作者选好的观点，写在正文后面（三个平台都写）。"""
     body, tags = script["body"], script["tags"]
+    if take:
+        body = f"{body}\n\n我的看法：{take}"
     t = script["titles"]
     xhs_tags = list(dict.fromkeys(tags + BX.BASE_TAGS))[:BX.MAX_TAGS]
     short_tags = list(dict.fromkeys(tags + ["AI", "人工智能"]))[:5]
@@ -614,13 +713,18 @@ def build_ass(script, spans, total, title, brand, date, assets, fx_hook=False):
         elif vis == "quote":
             add(1, st, en, "Mark", "“", (SIDE - 10, BOX_Y + 10))
             add(1, st, en, "Quote", r"{\fad(200,0)}" + _wrap(ln["quote"], 76, 5, VW - 2 * SIDE - 40), (SIDE + 20, BOX_MID + 30))
+        elif vis == "take":
+            add(1, st, en, "Cta", r"{\fad(200,0)}我的看法", (VW // 2, BOX_Y + 90))
+            add(1, st, en, "Quote", r"{\fad(200,0)}" + _wrap(ln["text"], 76, 5, VW - 2 * SIDE - 40), (SIDE + 20, BOX_MID + 40))
         elif vis == "end":
             add(1, st, en, "Big", r"{\fs86\fad(200,0)}" + _wrap(BRANDS[brand]["cta"], 86, 3), (VW // 2, BOX_MID - 60))
             add(1, st, en, "Foot", V._esc_ass(f"{BRANDS[brand]['foot']} · {date}"), (VW // 2, BOX_Y + BOX_H + 40))
         elif host.get(vis):
             add(1, st, en, "Badge", r"{\bord2}来源 · " + V._esc_ass(host[vis]), (VW - SIDE, BOX_Y + BOX_H - 44))
-    for (st, d), text in zip(spans, [ln["text"] for ln in lines]):
-        parts = chunks(text)
+    for (st, d), ln in zip(spans, lines):
+        if ln.get("visual") == "take":                # 观点卡上已经是整句大字，底下不再重复一遍字幕
+            continue
+        parts = chunks(ln["text"])
         n = sum(SL.narration_len(p) or 1 for p in parts)
         cur = st
         for p in parts:
@@ -640,7 +744,7 @@ def segments(script, spans, total):
     out = []
     for i, (ln, (st, d)) in enumerate(zip(script["lines"], spans)):
         en = spans[i + 1][0] if i + 1 < len(spans) else snap(spans[-1][0] + spans[-1][1] + GAP)
-        if out and out[-1]["visual"] == ln["visual"] and ln["visual"] not in ("number", "quote", "hook"):
+        if out and out[-1]["visual"] == ln["visual"] and ln["visual"] not in ("number", "quote", "hook", "take"):
             out[-1]["end"] = snap(en)
             continue
         out.append({"start": 0.0 if i == 0 else snap(st), "end": snap(en), "visual": ln["visual"], "line": ln})
@@ -852,24 +956,31 @@ def load_digest(sl, shotlist_path):
 
 
 def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", "neuronx"), provider=None,
-          llm=None, synth=None, log=print, prior=None):
+          llm=None, synth=None, log=print, prior=None, take=None, fetch=None):
     """出精修版。返回 short.json 的内容（含输出文件路径）。
-    prior：分镜表里记下的上一次（video.short）——同一件事、原始材料没变就复用那份稿子（CI 重跑不再调模型、稿子也不变）。"""
+    prior：分镜表里记下的上一次（video.short）——同一件事、原始材料没变就复用那份稿子（CI 重跑不再调模型、稿子也不变）。
+    take：作者选好的观点——一定复用 prior 的稿子（不重写），旁白最后加这一句重渲。
+    fetch：抓出处正文的函数（测试替换）；SHORT_FETCH_SOURCES=0 不抓。"""
     sid = sid or pick_story(sl)
     st = next((s for s in sl.get("stories") or [] if s.get("id") == sid), None)
     if not st:
         raise ShortError(f"分镜表里没有 {sid}")
     os.makedirs(out_dir, exist_ok=True)
     meta_path = os.path.join(out_dir, "short.json")
-    source = source_text(sl, digest, sid)
+    base = source_text(sl, digest, sid)
     assets = asset_list(sl, shots_dir, sid)
-    src_hash = hashlib.sha1(source.encode()).hexdigest()[:12]
+    src_hash = hashlib.sha1(base.encode()).hexdigest()[:12]   # 只算日报 / 分镜里的材料：网页正文每次抓都可能有出入，不能让重跑换稿子
     old = {}
     if os.path.exists(meta_path):
         with open(meta_path, encoding="utf-8") as f:
             old = json.load(f)
     prior = prior or {}
-    if reuse and old.get("story") == sid and old.get("script"):
+    if take:
+        if prior.get("story") != sid or not prior.get("script"):
+            raise ShortError("加观点要用记下的稿子（分镜表里的 video.short / short_extra），但没找到这件事的稿子")
+        script, warns = prior["script"], prior.get("warnings", [])
+        log(f"加观点重渲（{sid}）：{take}")
+    elif reuse and old.get("story") == sid and old.get("script"):
         script, warns = old["script"], old.get("warnings", [])
         log(f"复用短稿（{sid}）")
     elif prior.get("story") == sid and prior.get("source_hash") == src_hash and prior.get("script"):
@@ -877,12 +988,16 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         log(f"复用分镜表里记下的短稿（{sid}，原始材料没变）")
     else:
         log(f"写短稿：{sid} {st.get('title')}")
-        script, warns = generate(source, assets, llm=llm, title=st.get("title") or "")
+        extra = "" if os.environ.get("SHORT_FETCH_SOURCES") == "0" else other_sources(st, fetch=fetch, log=log)
+        if extra:
+            log(f"  多源整合：{extra.count('【出处 · ')} 家出处读到了正文")
+        script, warns = generate(source_text(sl, digest, sid, extra), assets, llm=llm, title=st.get("title") or "")
     reassign_stale(script["lines"], assets)
+    rs = with_take(script, take)                      # 要渲的稿子：有观点就多一句
     provider = tts_provider(provider, log=log)
-    texts = [ln["text"] for ln in script["lines"]]
+    texts = [ln["text"] for ln in rs["lines"]]
     voiced = voice_lines(texts, os.path.join(out_dir, "tts"), provider, synth=synth)
-    spans, total = timeline(script, [d for _, d in voiced])
+    spans, total = timeline(rs, [d for _, d in voiced])
     audio = os.path.join(out_dir, "narration_short.wav")
     mix_audio([w for w, _ in voiced], spans, total, audio)
     date = (sl.get("date") or "").replace("-", ".")[5:]
@@ -892,12 +1007,12 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
     for b in brands:
         mp4 = os.path.join(out_dir, f"{slug}_{sid}_short_{b}.mp4")
         png = os.path.join(out_dir, f"{slug}_{sid}_cover_{b}.png")
-        render_video(script, spans, total, assets, shots_dir, os.path.join(out_dir, "work"), mp4, audio, title, b, date)
+        render_video(rs, spans, total, assets, shots_dir, os.path.join(out_dir, "work"), mp4, audio, title, b, date)
         render_cover(script, assets, shots_dir, os.path.join(out_dir, "work"), png, b, date)
         files[b] = {"video": os.path.relpath(mp4, out_dir), "cover": os.path.relpath(png, out_dir)}
         log(f"精修版 ✓ {b}: {os.path.relpath(mp4, ROOT) if mp4.startswith(ROOT) else mp4} · {V.probe(mp4)}s")
     meta = {"date": sl.get("date"), "story": sid, "title": title, "source_hash": src_hash, "script": script,
-            "warnings": warns, "posts": posts(script), "duration_sec": total, "tts_provider": provider,
+            "warnings": warns, "posts": posts(script, take), "take": take or "", "duration_sec": total, "tts_provider": provider,
             "spans": spans, "files": files,
             "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     with open(meta_path, "w", encoding="utf-8") as f:
@@ -907,7 +1022,25 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
     return meta
 
 
-RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "duration_sec", "tts_provider", "generated_at")
+RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "take", "duration_sec", "tts_provider", "generated_at")
+
+
+def resolve_take(prior, arg):
+    """--take 的值 → 观点原文。数字 = 记下的第几个候选；其它 = 作者自己写的。不合格抛 ShortError。"""
+    arg = (arg or "").strip()
+    if not arg:
+        raise ShortError("--take 是空的")
+    if re.fullmatch(r"\d", arg):
+        takes = ((prior or {}).get("script") or {}).get("takes") or []
+        n = int(arg)
+        if not 1 <= n <= len(takes):
+            raise ShortError(f"没有第 {n} 个观点候选（这条只有 {len(takes)} 个），请自己写一句")
+        return takes[n - 1]
+    text = SL.plain(arg)
+    why = take_problem(text, "", custom=True)
+    if why:
+        raise ShortError(f"自己写的观点不合格：{why}")
+    return text
 EXTRA_DIR, EXTRA_KEY = "short_extra", "short_extra"   # 第 2 条（两个品牌都出，2026-11-11 起）：素材包 short_extra/、分镜表 video.short_extra
 
 
@@ -956,6 +1089,8 @@ def main():
                          "没有够分的第 2 件就什么都不做")
     ap.add_argument("--record", action="store_true",
                     help="CI 用：结果写回分镜表 video.short；GITHUB_OUTPUT 给 short_ok=1/0；出错不退非零（手机发布包会改发试水版）")
+    ap.add_argument("--take", help="加观点重渲（short-take.yml）：1 / 2 / 3 = 记下的第几个观点候选，其它文字 = 作者自己写的；"
+                                   "用分镜表里记下的同一份稿子（不调模型），配合 --extra 改第 2 条；GITHUB_OUTPUT 给 take_ok=1/0")
     args = ap.parse_args()
     with open(args.shotlist_path, encoding="utf-8") as f:
         sl = json.load(f)
@@ -967,6 +1102,32 @@ def main():
         sys.exit("错误：ffmpeg 没有 libass，烧不了字幕（macOS：PATH 里放 /opt/homebrew/opt/ffmpeg-full/bin）")
     brands = [b.strip() for b in args.brands.split(",") if b.strip() in BRANDS]
     sid, sub_dir, key, ok_key = args.story, "short", "short", "short_ok"
+    take = None
+    if args.take is not None:
+        key = EXTRA_KEY if args.extra else "short"
+        prior = (sl.get("video") or {}).get(key) or {}
+        try:
+            take = resolve_take(prior, args.take)
+        except ShortError as e:
+            print(f"错误：{e}", file=sys.stderr)
+            _gh_output(take_ok="0")
+            raise SystemExit(1)
+        sid = prior.get("story")
+        sub_dir = EXTRA_DIR if args.extra else "short"
+        try:
+            meta = build(sl, load_digest(sl, args.shotlist_path), shots_dir, os.path.join(shots_dir, sub_dir), sid=sid,
+                         brands=brands, provider=args.tts_provider, prior=prior, take=take)
+        except Exception as e:  # noqa: BLE001
+            print(f"错误：加观点没渲成：{type(e).__name__}: {str(e)[:500]}", file=sys.stderr)
+            _gh_output(take_ok="0")
+            raise SystemExit(1)
+        if args.record:
+            with open(args.shotlist_path, encoding="utf-8") as f:
+                cur = json.load(f)
+            with open(args.shotlist_path, "w", encoding="utf-8") as f:
+                json.dump(record(cur, meta, key), f, ensure_ascii=False, indent=2)
+        _gh_output(take_ok="1")
+        return
     if args.extra:
         sid = args.story or extra_story(sl)
         sub_dir, key, ok_key = EXTRA_DIR, EXTRA_KEY, "short_extra_ok"
