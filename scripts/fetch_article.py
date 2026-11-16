@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-读原文：把一条新闻的原始链接抓成可喂给模型的正文（纯标准库，零依赖）
+读原文：把一条新闻的原始链接抓成可喂给模型的正文（标准库；JS 渲染兜底可选用 playwright，没装就跳过）
 ══════════════════════════════════════════════════════════════════════════
 旧流水线只看简报的转述和推文的 400 字，模型从没读过原文，写出来是「转述的转述」。
 新流水线（pipeline_v2）在选题之后、写作之前，用本模块把每条候选的一手链接抓回来：
@@ -9,7 +9,8 @@
   - 普通网页：取 <article> / <main> / 最大的正文块，去掉导航、脚注、脚本，折叠成段落，截到 max_chars；
   - 推文（x.com / twitter.com）：走 publish.twitter.com 的 oEmbed（免登录、免 key），拿到推文全文；
     推文里的 t.co 短链会展开，调用方可以继续抓它指向的文章；
-  - YouTube / PDF / 二进制：不抓（返回空），交给调用方降级为「只用素材里已有的描述」。
+  - YouTube / PDF / 二进制：不抓（返回空），交给调用方降级为「只用素材里已有的描述」；
+  - 静态 HTML 只是个 JS 壳（正文 < 200 字）：有 playwright 时用浏览器渲染一次再抽（见 render_html）。
 
 结果按 URL 哈希缓存在 data/raw/articles/（gitignore 之内），同一天重跑不重复抓。
 所有失败都吞成空结果，绝不让一条抓不到的链接毁掉整期。
@@ -44,6 +45,16 @@ MAX_BYTES = 2_000_000
 SKIP_HOSTS = ("youtube.com", "youtu.be", "spotify.com", "apple.com/podcast")
 SKIP_EXT = (".pdf", ".mp3", ".mp4", ".zip", ".png", ".jpg", ".jpeg", ".gif", ".webp")
 TWEET_HOSTS = ("x.com", "twitter.com", "mobile.twitter.com")
+# 正文靠 JS 渲染的页面（静态 HTML 只有一个壳）：用 playwright 的浏览器渲染一次再抽正文。
+# 2026-11-16 头条 Qwen4-Max 的官方博客 qwen.ai/blog 静态抓只有整站通用的一句描述，渲染后是完整的发布文。
+# 只在「静态抓到的正文太短」时才渲染；付费墙站点渲染了也读不到，直接跳过；一次运行最多渲染 RENDER_MAX 次、串行（省时间、不并发开浏览器）。
+# 没装 playwright / 浏览器起不来 → 静默退回原来的结果，绝不因此失败。FETCH_RENDER=0 关掉。
+RENDER_MAX = int(os.environ.get("FETCH_RENDER_MAX") or "6")
+RENDER_WAIT_MS = 6000
+PAYWALL_HOSTS = ("wsj.com", "bloomberg.com", "ft.com", "theinformation.com", "nytimes.com", "economist.com",
+                 "barrons.com", "businessinsider.com", "washingtonpost.com")
+_render_lock = __import__("threading").Lock()
+_render_count = [0]
 TCO = re.compile(r"https?://t\.co/[A-Za-z0-9]+")
 URL_RE = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+")
 
@@ -255,6 +266,40 @@ def fetch_tweet(url, timeout=15):
             "text": text, "links": sorted(set(TCO.findall(frag) + URL_RE.findall(text))), "kind": "tweet"}
 
 
+def should_render(url):
+    if (os.environ.get("FETCH_RENDER") or "1") == "0":
+        return False
+    host = host_of(url)
+    return not any(host == h or host.endswith("." + h) for h in PAYWALL_HOSTS + TWEET_HOSTS)
+
+
+def render_html(url, timeout=15):
+    """用浏览器渲染页面，返回渲染后的 HTML；做不到（没装 / 起不来 / 超时 / 次数用完）返回 ""。从不抛异常。"""
+    with _render_lock:
+        if _render_count[0] >= RENDER_MAX:
+            return ""
+        _render_count[0] += 1
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            return ""
+        try:
+            with sync_playwright() as p:
+                try:
+                    browser = p.chromium.launch()
+                except Exception:
+                    browser = p.chromium.launch(channel="chrome")     # 本机没装 playwright 自带的 chromium 时用系统 Chrome
+                try:
+                    page = browser.new_page(user_agent=UA)
+                    page.goto(url, wait_until="domcontentloaded", timeout=(timeout + 10) * 1000)
+                    page.wait_for_timeout(RENDER_WAIT_MS)              # 等前端把正文拉回来；networkidle 在有长连接的站上永远等不到
+                    return page.content()
+                finally:
+                    browser.close()
+        except Exception:
+            return ""
+
+
 def fetch_text(url, max_chars=6000, timeout=15, expand_links=True):
     """抓一条链接的正文。返回 dict：
        {url, final_url, title, text, kind: 'article'|'tweet'|'skipped'|'error', reason?, links?}
@@ -284,6 +329,13 @@ def fetch_text(url, max_chars=6000, timeout=15, expand_links=True):
                 rec.update(kind="skipped", reason="JSON 接口")
             else:
                 title, text = html_to_text(body, max_chars=max_chars)
+                if len(text) < 200 and should_render(final):
+                    doc = render_html(final, timeout=timeout)
+                    if doc:
+                        t2, x2 = html_to_text(doc, max_chars=max_chars)
+                        if len(x2) > len(text):
+                            title, text = t2 or title, x2
+                            rec["rendered"] = True
                 rec.update(title=title, text=text, kind="article" if len(text) >= 200 else "skipped")
                 if rec["kind"] == "skipped":
                     rec["reason"] = f"正文太短（{len(text)} 字），可能是付费墙 / 需要 JS 渲染"

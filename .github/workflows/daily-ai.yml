@@ -122,6 +122,18 @@ jobs:
           YOUTUBE_PROXY: ${{ secrets.YOUTUBE_PROXY }}
         run: python scripts/generate_brief.py
 
+      # 当天喂给选题的素材存一份（约 100 KB），留 7 天：抓取窗口按「此刻」算，过后抓不回同一份。
+      # 某期选题不对劲时下载下来，DAILY_AI_REPLAY=<文件> python scripts/generate_brief.py 就能原样回放。
+      - name: 素材存档（artifact，留 7 天）
+        if: steps.guard.outputs.skip != 'true' && always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: material-${{ steps.gen.outputs.date || github.run_id }}
+          path: data/raw/material_*.json
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: 把「我的判断」草稿写进本次运行的 Summary（待你审核；非阻断）
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true

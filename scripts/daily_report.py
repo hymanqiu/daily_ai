@@ -115,6 +115,23 @@ def _bj(iso):
         return ""
 
 
+def thin_material_line(d, date):
+    """工作日 AINews 没更新（素材里一条都没有）→ 提醒一句：这天主力素材缺席，选题多半偏薄（2026-11-16 就是）。
+    周末 AINews 本来不发，不提醒；老期数没有 source_stats，不提醒。"""
+    ss = d.get("source_stats") if isinstance(d.get("source_stats"), dict) else None
+    try:
+        weekday = datetime.date.fromisoformat(date).weekday()
+    except ValueError:
+        return None
+    if not ss or weekday >= 5:
+        return None
+    if any(s.get("name") == "AINews" and s.get("entries") for s in ss.get("sources") or []):
+        return None
+    p = d.get("pipeline") if isinstance(d.get("pipeline"), dict) else {}
+    bare = p.get("headline_only")
+    return f"{WARN} 今天没有 AINews，素材偏薄" + (f"（只有标题的条目 {bare} 条）" if isinstance(bare, int) else "")
+
+
 def report(date, data_dir=DATA, event=None, shorts_max=2):
     """→ (消息 HTML, 有没有 ❌)。event = {path, conclusion, url}。"""
     ev = event or {}
@@ -201,6 +218,9 @@ def report(date, data_dir=DATA, event=None, shorts_max=2):
         lines.append(f"{WARN} 请核对数字：{nums} 条")
     if weak:
         lines.append(f"{WARN} 链接对不上正文：{weak} 条")
+    thin = thin_material_line(d, date)
+    if thin:
+        lines.append(thin)
     if failed and stage == "news-video.yml" and not bad:
         lines.append(f"{WARN} 视频工作流没跑完 {run}".rstrip())
 

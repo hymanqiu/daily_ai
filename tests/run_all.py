@@ -18,6 +18,8 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 # 测试里的假模型 / 假配音别记进 data/usage/（CI 里 GITHUB_ACTIONS=true 默认会记）
 os.environ["DAILY_AI_USAGE"] = "0"
+# 读原文的浏览器渲染兜底会真联网、真开浏览器；测试一律关掉（要测它的用例自己打开并换掉渲染函数）
+os.environ["FETCH_RENDER"] = "0"
 
 
 def main():

@@ -261,6 +261,16 @@ for n in ("AI内参日报 · 每日自动出刊", "AI内参日报 · 审核与�
 for k, v in SAVED.items():
     if v is None: os.environ.pop(k, None)
     else: os.environ[k] = v
+# ── 工作日没有 AINews → 提醒素材偏薄 ──
+print("素材偏薄提醒")
+ss = lambda n: {"sources": [{"group": "简报", "name": "AINews", "entries": n}, {"group": "简报", "name": "Techmeme", "entries": 1}]}
+thin = DR.thin_material_line({"source_stats": ss(0), "pipeline": {"headline_only": 4}}, "2026-11-16")
+check("周一 AINews 0 条 → 提醒，带只有标题的条数", thin and "没有 AINews" in thin and "4 条" in thin, thin)
+check("AINews 有更新 → 不提醒", DR.thin_material_line({"source_stats": ss(1)}, "2026-11-16") is None)
+check("周末 AINews 本来不发 → 不提醒", DR.thin_material_line({"source_stats": ss(0)}, "2026-11-15") is None)
+check("老期数没有 source_stats → 不提醒", DR.thin_material_line({}, "2026-11-16") is None)
+check("AINews 根本不在来源列表里也算没有", "没有 AINews" in (DR.thin_material_line({"source_stats": {"sources": []}}, "2026-11-17") or ""))
+
 shutil.rmtree(_TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

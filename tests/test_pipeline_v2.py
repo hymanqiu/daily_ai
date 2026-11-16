@@ -19,6 +19,7 @@ _TMP = os.path.join(tempfile.gettempdir(), "daily_ai_tests")
 os.makedirs(_TMP, exist_ok=True)
 os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
 os.environ["ARTICLE_CACHE_DIR"] = os.path.join(_TMP, "article_cache_test")
+os.environ["FETCH_RENDER"] = "0"   # 渲染兜底会真开浏览器、真联网
 import io, re, json, copy, glob, shutil, types
 
 sys.modules.setdefault("resend", types.ModuleType("resend"))
@@ -222,9 +223,9 @@ cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [cand(title=
 check("标题与近期某条几乎一样 → 丢弃（聚合页链接靠标题判重）", len(cs) == 3 and any("相似标题" in n for n in notes), notes)
 cs, notes = P.parse_candidates({"candidates": copy.deepcopy(good) + [cand(title="Acme发布Foo-3", what="重复", importance=3)]}, MATERIAL, PREV)
 check("同一批里标题几乎一样的只留靠前的", len(cs) == 3 and any("同一件事" in n for n in notes))
-many = [cand(title=f"完全不同的第{i}件大事{'甲乙丙丁戊己庚辛壬癸子丑寅卯'[i]}", what=f"w{i}", importance=3 + i % 3) for i in range(14)]
+many = [cand(title="".join(chr(0x4e00 + i * 211 + k * 17) for k in range(10)), what=f"w{i}", importance=3 + i % 3) for i in range(14)]
 cs, _ = P.parse_candidates({"candidates": many}, MATERIAL, [])
-check(f"最多收 {P.MAX_ITEMS} 条，按重要性取", len(cs) == P.MAX_ITEMS and cs[0]["importance"] == 5 and cs[-1]["importance"] >= 3)
+check(f"候选池最多 {P.POOL_ITEMS} 条（读完原文再截到 {P.MAX_ITEMS}），按重要性取", len(cs) == P.POOL_ITEMS and cs[0]["importance"] == 5 and cs[-1]["importance"] >= 3)
 check("有效候选不足 3 条 → 抛错（让调用方回落 v1）", raises(lambda: P.parse_candidates({"candidates": good[:2]}, MATERIAL, PREV), "不足以成刊"))
 check("输出形态不对 → 抛错", raises(lambda: P.parse_candidates({"items": []}, MATERIAL), "candidates") and raises(lambda: P.parse_candidates("x", MATERIAL), "candidates"))
 cs, _ = P.parse_candidates({"candidates": copy.deepcopy(good) + ["不是对象", {"title": "", "what": ""}, cand(title="奇怪的分数", importance="很高")]}, MATERIAL, PREV)
@@ -493,7 +494,7 @@ check("Summary 列出链接页面对不上正文的条目", "链接页面对不�
 print("12. 提示词与配置")
 sel, wr, asm = (io.open(f"prompts/{n}", encoding="utf-8").read() for n in ("select-stories.md", "write-story.md", "assemble-digest.md"))
 wr, asm = P.load_prompt("write-story.md"), P.load_prompt("assemble-digest.md")
-check("选题提示：条数口径一致（6~12，最终收 9），没字幕的视频最高 3 分", "8~12" not in sel and sel.count("6~12") == 2 and "只收排在前面的 9 条" in sel and "⚠️ 无字幕" in sel)
+check("选题提示：条数口径一致（9~12 条候选，读完原文截到 9），没字幕的视频最高 3 分", "6~12" not in sel and sel.count("9~12") == 2 and "再截到 9 条" in sel and "⚠️ 无字幕" in sel)
 check("写作提示：转述要点出是谁说的、未确认的消息不写成事实、没字幕不推演、配置参数不进正文",
       "据《华尔街日报》报道" in wr and "汇总站不是出处" in wr and "未经当事方确认" in wr and "⚠️ 无字幕" in wr and "配置" in wr and "「据简报」「原文提到」" not in wr)
 check("汇编提示：单条专题最多 2 个、不硬并不相干的事、导语不复述标题", "只有一条的专题全期最多 2 个" in asm and "不要为了少一个专题" in asm and "不复述条目标题" in asm)
@@ -525,6 +526,72 @@ check("条目的补充链接：去掉主链接本身、只留 http(s)、最多 3
 check("补充链接带来源名", all(e["source"] for e in it["_extra_urls"]))
 it1 = P.parse_item({"title": "Beta 开源 Bar 框架", "summary": SUM, "facts_from": "primary"}, dict(c_art, source_urls=["https://github.com/beta/bar"]), MU, snippet="")
 check("没有其它出处时不带补充链接", it1["_extra_urls"] == [])
+
+# ── 读完原文再定稿：有原文的优先、只有标题的限量（2026-11-16 整期 7/9 条只有标题）──────────
+print("定稿 rerank：读到原文的优先，只有标题的最多 HEADLINE_ONLY_MAX 条")
+def rc(i, imp, text):
+    return {"id": f"c{i}", "title": f"第{i}条", "importance": imp, "primary_text": "正文" * 150 if text else ""}
+pool = [rc(1, 5, False), rc(2, 4, False), rc(3, 4, False), rc(4, 4, False), rc(5, 4, False), rc(6, 4, False),
+        rc(7, 4, False), rc(8, 4, True), rc(9, 3, True), rc(10, 3, True), rc(11, 3, True), rc(12, 3, False)]
+kept, notes = P.rerank(copy.deepcopy(pool), max_items=9, headline_only_max=4)
+titles = [c["title"] for c in kept]
+check("5 分的大事没原文也收、排第一，不占限额", titles[0] == "第1条")
+check("同为 4 分：有原文的排在没原文的前面", titles.index("第8条") < titles.index("第2条"), titles)
+check("只有标题的（5 分除外）最多 4 条", sum(1 for c in kept if not c["primary_text"] and c["importance"] < 5) == 4, titles)
+check("空出来的名额由有原文的 3 分条目补上", {"第9条", "第10条", "第11条"} <= set(titles), titles)
+check("限额挤掉的写进说明", sum("只有标题" in n for n in notes) == 2 and any("排在 9 条之后" in n for n in notes), notes)
+check("id 重排成 c1..cN", [c["id"] for c in kept] == [f"c{i + 1}" for i in range(len(kept))])
+check("4 分无原文排在 3 分有原文之前（只降半档）", titles.index("第2条") < titles.index("第9条"), titles)
+kept, notes = P.rerank([rc(i, 4, False) for i in range(1, 9)], max_items=9, headline_only_max=4)
+check("补不满就少收（宁可少，不拿只有标题的凑数）", len(kept) == 4)
+check("定稿后不足 3 条 → 抛错（回落 v1）", raises(lambda: P.rerank([rc(1, 4, False), rc(2, 4, False)], 9, 0), "不足以成刊"))
+kept, _ = P.rerank([rc(i, 3 + i % 3, True) for i in range(1, 13)], max_items=9)
+check("都有原文时只按重要性截到 9 条", len(kept) == 9 and kept[0]["importance"] == 5 and all(c["importance"] >= 4 for c in kept[:8]))
+sel = io.open("prompts/select-stories.md", encoding="utf-8").read()
+check("选题提示：多给候选、只有标题的限 4 条、同分一手优先", "9~12" in sel and "最多收 4 条" in sel and "同分时，一手内容排前面" in sel)
+check("汇编提示：头条所在专题名要说得通头条本身", "头条所在的专题" in io.open("prompts/assemble-digest.md", encoding="utf-8").read())
+
+# ── 读原文：JS 壳页面用浏览器渲染兜底 ─────────────────────────────────
+print("读原文：静态正文太短时渲染一次")
+saved = (F._get, F.render_html, os.environ.get("FETCH_RENDER"))
+shell = "<html><head><title>Qwen</title></head><body><div id='root'></div><script>x</script></body></html>"
+full = "<html><head><title>Qwen4-Max 发布</title></head><body><article>" + "<p>" + "Qwen4-Max 有一百万词元的上下文窗口和原生视觉能力，" * 12 + "</p></article></body></html>"
+F._get = lambda url, timeout=15, max_bytes=0: (url, "text/html", shell)
+rendered = []
+F.render_html = lambda url, timeout=15: (rendered.append(url), full)[1]
+os.environ["FETCH_RENDER"] = "1"
+shutil.rmtree(F.CACHE_DIR, ignore_errors=True)
+r = F.fetch_text("https://qwen.ai/blog?id=qwen4-max")
+check("壳页面 → 渲染后拿到正文", r["kind"] == "article" and "一百万词元" in r["text"] and r.get("rendered") and r["title"] == "Qwen4-Max 发布", r)
+rendered.clear()
+r = F.fetch_text("https://www.wsj.com/tech/ai/x")
+check("付费墙站点不渲染（读不到，白花时间）", r["kind"] == "skipped" and rendered == [], rendered)
+os.environ["FETCH_RENDER"] = "0"
+r = F.fetch_text("https://other.example.com/p")
+check("FETCH_RENDER=0 → 不渲染", r["kind"] == "skipped" and rendered == [])
+os.environ["FETCH_RENDER"] = "1"
+F.render_html = lambda url, timeout=15: ""
+r = F.fetch_text("https://third.example.com/p")
+check("渲染失败 → 照旧返回「正文太短」，不抛错", r["kind"] == "skipped" and "正文太短" in r["reason"])
+F._get, F.render_html = saved[0], saved[1]
+os.environ["FETCH_RENDER"] = saved[2] or "0"
+check("渲染次数有上限、串行", F.RENDER_MAX >= 1 and hasattr(F._render_lock, "acquire"))
+
+# ── 素材存档 + 回放 ──
+print("素材存档：当天三路素材存一份，可回放")
+gb = io.open("scripts/generate_brief.py", encoding="utf-8").read()
+_old_data = G.DATA
+G.DATA = os.path.join(_TMP, "mat_test")
+G.save_material("2026-11-16", 30, "源1", "源2", "源3", [{"id": "v"}])
+m = json.load(open(os.path.join(G.DATA, "raw", "material_2026-11-16.json"), encoding="utf-8"))
+check("存下三路素材和视频更新", m["src1"] == "源1" and m["src2"] == "源2" and m["src3"] == "源3" and m["video_updates"] == [{"id": "v"}] and m["hours"] == 30)
+G.DATA = "/dev/null/不可写"
+G.save_material("2026-11-16", 30, "", "", "", [])
+check("存不进去不抛错（不影响出刊）", True)
+G.DATA = _old_data
+shutil.rmtree(os.path.join(_TMP, "mat_test"), ignore_errors=True)
+check("DAILY_AI_REPLAY 回放时不重新抓取", "DAILY_AI_REPLAY" in gb and gb.index("DAILY_AI_REPLAY") < gb.index("src1 = fetch_source1_text(cutoff)"))
+check("CI 把素材传成 artifact、留 7 天、失败不挡出刊", re.search(r"素材存档[\s\S]{0,400}material_\*\.json[\s\S]{0,80}retention-days: 7", daily) is not None and "continue-on-error: true\n        uses: actions/upload-artifact@v4" in daily)
 
 shutil.rmtree(DD, ignore_errors=True); shutil.rmtree(OUT, ignore_errors=True); shutil.rmtree(F.CACHE_DIR, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")

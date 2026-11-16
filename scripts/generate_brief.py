@@ -602,15 +602,39 @@ def quality_gate(d):
 # ─────────────────────────────────────────────────────────
 # 主流程
 # ─────────────────────────────────────────────────────────
+def save_material(date_iso, hours, src1, src2, src3, video_updates):
+    """把当天喂给选题的三路素材原样存一份（data/raw/，gitignore 之内；CI 另传成 artifact 留 7 天）。
+    抓取窗口是从「此刻」往前算的，过后再抓拿不到同一份素材——不存的话，哪期选题出了问题都没法回放。
+    用 DAILY_AI_REPLAY=<这个文件> 重跑。写不进去只提示，不影响出刊。"""
+    path = os.path.join(DATA, "raw", f"material_{date_iso}.json")
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"date": date_iso, "hours": hours, "src1": src1, "src2": src2, "src3": src3,
+                       "video_updates": video_updates}, f, ensure_ascii=False)
+        print(f"  素材已存档 → {os.path.relpath(path, ROOT) if path.startswith(ROOT) else path}")
+    except (OSError, TypeError) as e:
+        print(f"  素材存档失败（不影响出刊）：{e}", file=sys.stderr)
+
+
 def main():
     dry = "--dry-run" in sys.argv
     today = datetime.datetime.now(TZ).date().isoformat()
     cutoff, hours = _lookback_cutoff()
     print(f"[{datetime.datetime.now(TZ):%H:%M:%S}] 取素材… date={today} tz={TZ} "
           f"新鲜度窗口={f'{hours}h' if hours else '不过滤'}")
-    src1 = fetch_source1_text(cutoff)
-    src2 = fetch_source2_text()
-    src3, video_updates = fetch_source3_text(cutoff, published_urls(today))
+    replay = os.environ.get("DAILY_AI_REPLAY")
+    if replay:   # 回放某天存下的素材（不重新抓）：排查某期选题、改了选题逻辑后前后对比
+        with open(replay, encoding="utf-8") as f:
+            m = json.load(f)
+        today = m.get("date") or today
+        src1, src2, src3, video_updates = m.get("src1", ""), m.get("src2", ""), m.get("src3", ""), m.get("video_updates") or []
+        print(f"  回放素材 {replay}（{today}）")
+    else:
+        src1 = fetch_source1_text(cutoff)
+        src2 = fetch_source2_text()
+        src3, video_updates = fetch_source3_text(cutoff, published_urls(today))
+        save_material(today, hours, src1, src2, src3, video_updates)
     print(f"  源1 {len(src1)} 字 · 源2 {len(src2)} 字 · 源3 {len(src3)} 字"
           f"（{len(video_updates)} 个新视频，其中 {sum(1 for v in video_updates if v['has_transcript'])} 个取到字幕）")
 

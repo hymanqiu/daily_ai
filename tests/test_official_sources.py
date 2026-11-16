@@ -12,6 +12,7 @@ _TMP = os.path.join(tempfile.gettempdir(), "daily_ai_tests")
 os.makedirs(_TMP, exist_ok=True)
 os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
 os.environ["ARTICLE_CACHE_DIR"] = os.path.join(_TMP, "article_cache_official")
+os.environ["FETCH_RENDER"] = "0"   # 渲染兜底会真开浏览器、真联网
 import io, re, json, gzip, types, datetime
 
 sys.modules.setdefault("resend", types.ModuleType("resend"))

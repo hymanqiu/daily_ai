@@ -44,6 +44,11 @@ import fetch_article  # noqa: E402
 from safe_url import safe_url  # noqa: E402
 
 MAX_ITEMS = int(os.environ.get("DAILY_AI_MAX_ITEMS") or "9")          # 最终收录条数上限
+# 选题先多留几条（候选池），全部读过原文再截到 MAX_ITEMS（rerank）。2026-11-16：AINews 没更新，
+# 选题给 8 条付费媒体标题都打了 4 分，先截到 9 条再读原文 → 7 条读不到正文、也没有候补能顶上，builder / 官方源一条进不来。
+POOL_ITEMS = max(MAX_ITEMS, int(os.environ.get("DAILY_AI_POOL_ITEMS") or "12"))
+# 读不到原文的条目（只有简报里一句标题）最多收几条；5 分的大事不算在内。
+HEADLINE_ONLY_MAX = int(os.environ.get("DAILY_AI_HEADLINE_ONLY_MAX") or "4")
 MIN_IMPORTANCE = 3            # 低于 3 分的（小更新、个人见闻、故障修复）宁可不收，也不拿来凑数
 PRIMARY_CHARS = 6000          # 喂给写作阶段的原文长度上限
 SNIPPET_CHARS = 2500          # 一条推文 / 一小段素材的长度上限
@@ -243,7 +248,35 @@ def parse_candidates(obj, material, prev=()):
         c["id"] = f"c{i + 1}"
     if len(out) < 3:
         raise ValueError(f"选题只得到 {len(out)} 条有效候选（<3），不足以成刊")
-    return out[:MAX_ITEMS], notes
+    return out[:POOL_ITEMS], notes
+
+
+def rerank(cands, max_items=None, headline_only_max=None):
+    """读完原文后定最终的 max_items 条（默认 MAX_ITEMS）。返回 (kept, notes)。
+
+    - 同分的，读到原文的排前面（没读到的降半档：4 分无原文排在 4 分有原文之后、3 分有原文之前）；
+    - 读不到原文的（只有标题）最多 headline_only_max 条，5 分的不受限、也不占名额；
+    - 补不满就少收几条（宁可少，不拿只有标题的凑数）。最终 id 重排成 c1..cN。"""
+    max_items = MAX_ITEMS if max_items is None else max_items
+    cap = HEADLINE_ONLY_MAX if headline_only_max is None else headline_only_max
+    has_text = lambda c: bool((c.get("primary_text") or "").strip())  # noqa: E731
+    order = sorted(enumerate(cands), key=lambda p: (-(p[1]["importance"] - (0 if has_text(p[1]) else 0.5)), p[0]))
+    kept, notes, bare = [], [], 0
+    for _, c in order:
+        if len(kept) >= max_items:
+            notes.append(f"候选「{c['title'][:20]}」排在 {max_items} 条之后，没收")
+            continue
+        if not has_text(c) and c["importance"] < 5:
+            if bare >= cap:
+                notes.append(f"候选「{c['title'][:20]}」读不到原文、只有标题，这类已收满 {cap} 条，没收")
+                continue
+            bare += 1
+        kept.append(c)
+    if len(kept) < 3:
+        raise ValueError(f"读完原文后只剩 {len(kept)} 条可收（<3），不足以成刊")
+    for i, c in enumerate(kept):
+        c["id"] = f"c{i + 1}"
+    return kept, notes
 
 
 # ─────────────────────────────────────────────────────────
@@ -646,9 +679,14 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_l
 
     log(f"  [v2 2/4] 读原文：{len(cands)} 条候选")
     cands = enrich(cands, fetch)
-    got = sum(1 for c in cands if c.get("primary_text"))
     for c in cands:
         log(f"    · {c['id']} ★{c['importance']} {c['title'][:28]} ← {c['primary_kind']} {len(c.get('primary_text', ''))} 字 {fetch_article.host_of(c.get('primary_final_url', ''))}")
+    pool = len(cands)
+    cands, rr_notes = rerank(cands)
+    for n in rr_notes:
+        log(f"    · {n}")
+    got = sum(1 for c in cands if c.get("primary_text"))
+    log(f"    · 定稿：候选 {pool} 条 → 收 {len(cands)} 条（只有标题的 {sum(1 for c in cands if not c.get('primary_text'))} 条）")
 
     log(f"  [v2 3/4] 逐条写作：{got}/{len(cands)} 条抓到了原文")
     items = write_items(cands, material, llm)
@@ -698,7 +736,8 @@ def run(date_iso, src1, src2, src3, llm, data_dir, fetch=None, log=None, check_l
 
     all_items = [it for t in digest["themes"] for it in t["items"]]
     digest["pipeline"] = {
-        "version": "v2", "candidates": len(cands), "items": len(all_items),
+        "version": "v2", "candidates": len(cands), "pool": pool, "headline_only": sum(1 for c in cands if not c.get("primary_text")),
+        "items": len(all_items),
         "with_primary_text": sum(1 for it in items if it["_facts_from"] == "primary"),
         "primary_links": sum(1 for it in all_items if is_primary(it["url"])),
         "process_sentences_removed": sum(it["_process_removed"] for it in items),
