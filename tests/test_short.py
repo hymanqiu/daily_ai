@@ -70,6 +70,21 @@ check("打分：大公司 + 周活 / 亿美元 → 国内精修版（bonus=DOMES
 check("打分：默认（YouTube / B站）不加大数字分，别的平台排序不变",
       "+1 大数字" not in SS.score({"title": "ChatGPT周活增至12亿"})[1]
       and SS.score({"title": "ChatGPT周活增至12亿"})[0] + 1 == SS.score({"title": "ChatGPT周活增至12亿"}, SS.DOMESTIC_BONUS)[0])
+_nv = {"title": "贝森特要求英伟达十天内解释对华销售", "source": "CNBC", "extra_urls": [{"url": "u", "source": "Bloomberg"}]}
+_w = SS.score(_nv, SS.DOMESTIC_BONUS)[1]
+check("打分（2026-11-16 视频号）：人物 +2、与中国有关 +3、主流媒体 +2、中文数字「十天」算数字；不开 bonus 时只多数字那 1 分",
+      all(x in _w for x in ("+2 人物", "+3 与中国有关", "+2 主流媒体", "+1 有数字")) and SS.score(_nv, SS.DOMESTIC_BONUS)[0] == 11
+      and SS.score(_nv)[0] == 4, _w)
+check("打分：与中国有关只认政策 / 贸易词，要带大公司或人物；模型名、没有大公司的不加",
+      "+3 与中国有关" not in SS.score({"title": "DeepSeek开源推理框架DeepInfer"}, SS.DOMESTIC_BONUS)[1]
+      and "+3 与中国有关" not in SS.score({"title": "研究称六款中国模型带有某指纹"}, SS.DOMESTIC_BONUS)[1]
+      and "+3 与中国有关" in SS.score({"title": "黄仁勋回应出口管制"}, SS.DOMESTIC_BONUS)[1])
+check("打分：主流媒体只看出处标签，科技媒体和博客不算；计数类中文数字（三项、五个）不算数字",
+      SS.press_sources({"source": "Blog", "extra_urls": [{"source": "TechCrunch"}, {"source": "WSJ"}]}) == ["WSJ"]
+      and not SS.press_sources({"source": "X"}) and "+1 有数字" not in SS.score({"title": "Claude新版API移除三项采样参数"})[1]
+      and "+1 有数字" in SS.score({"title": "大企业AI采用率约四成"})[1])
+check("选题：同一天里「人物 + 对华 + 主流媒体」的事排到普通大公司新闻前面（以前同分、靠日报顺序）",
+      SS.pick_story({"stories": [{"id": "s1", "title": "Gemini接入Google Wallet分析支出"}, dict(_nv, id="s2")]}, SS.DOMESTIC_BONUS) == "s2")
 check("打分：只是提到「用户」不算大数字；小公司也不算", "+1 大数字" not in SS.score({"title": "Claude用户可以改默认设置"}, SS.DOMESTIC_BONUS)[1]
       and "+1 大数字" not in SS.score({"title": "某小公司完成5亿美元融资"}, SS.DOMESTIC_BONUS)[1])
 check("提问：安全类不写死「密码」", "密码" not in BS.BX.engage_line("Anthropic模型安全评估"))

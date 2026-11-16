@@ -16,6 +16,11 @@
   + 2  大公司的钱：上市、S-1、盈利、亏损、股价、收入（只有带大公司名才加）
   + 1  标题里有具体数字
   + 1  普通人有感的大数字（仅 bonus 含 scale 时，即国内精修版）：周活 / 月活 / 亿用户 / 亿美元 / 万亿（只有带大公司名才加；2026-11-09 视频号：ChatGPT 周活 12 亿、Anthropic 年化收入 800 亿是最高的两条）
+  + 3  与中国有关的大公司事件（仅 bonus 含 china）：对华、出口管制、实体清单、关税、中美……（带大公司名或人物才加；
+       只认政策和贸易的词，不认 DeepSeek、Qwen 这些模型名）
+  + 2  点名的人物（仅 bonus 含 person）：黄仁勋、奥尔特曼、马斯克、贝森特……
+  + 2  主流媒体报道（仅 bonus 含 press）：出处里有彭博、路透、华尔街日报、金融时报、CNBC 等
+       （这三项来自 2026-11-16 视频号 14 条的复盘，见 docs/平台数据分析-视频号.md）
   + 2  能直接用上：本地运行、开源、免费、降价、打法 / 教程
   − 3  小公司的常规融资（融资 / 估值 / X 轮，但标题里没有大公司名）
   − 2  小众评测 / 学术：基准、评测、数据集、形式化、论文、arXiv（带大公司名只扣 1）
@@ -55,16 +60,36 @@ ROUND_RE = re.compile(r"融资|估值|[A-H]\+?轮|首关|募资|天使轮|种子
 SCALE_RE = re.compile(r"周活|月活|日活|[亿万]用户|亿美元|万亿|\d+亿")
 NICHE_RE = re.compile(r"基准|评测|测评|数据集|形式化|论文|arXiv|benchmark|榜单|单群|证明", re.I)
 USEFUL_RE = re.compile(r"本地|开源|免费|降价|半价|成本|教程|打法|技巧|上手|实测|技能|工作流")
-NUM_RE = re.compile(r"\d")
+# 数字：阿拉伯数字，或带量词的中文数字（2026-11-16：「贝森特要求英伟达十天内解释对华销售」的「十天」以前不算数字）。
+# 只认时间和量级（十天、三倍、四成、五千万），不认「三项」「五个」「六家」这类计数：回测里它们会把普通的产品更新也算成有数字。
+NUM_RE = re.compile(r"\d|[两二三四五六七八九十百千]+[天日周月年倍成]|[一两二三四五六七八九十]+[百千万亿]")
+# 与中国有关：只认政策 / 贸易 / 地缘的词。模型名和公司名（DeepSeek、Qwen、阿里）不算——那些多是给开发者看的模型新闻。
+CHINA_RE = re.compile(r"对华|中美|中国|中方|在华|出口管制|出口限制|实体清单|制裁|关税|禁售|禁运|脱钩|国产替代|自主可控|商务部|北京方面")
+# 大众认识的人物：有他们名字的事，不带公司名也算大公司的事。
+PERSON_RE = re.compile(r"黄仁勋|奥尔特曼|阿尔特曼|马斯克|皮查伊|纳德拉|扎克伯格|阿莫迪|阿莫代伊|哈萨比斯|库克|贝索斯|苏莱曼|李飞飞|辛顿|"
+                       r"杨立昆|苏茨克维|卡帕西|贝森特|卢特尼克|特朗普|任正非|马化腾|张一鸣|梁文锋|李彦宏|雷军|"
+                       r"(?<![A-Za-z])(?:Altman|Musk|Jensen Huang|Karpathy|Sutskever|LeCun|Amodei|Hassabis|Zuckerberg)(?![A-Za-z])", re.I)
+# 主流媒体（pipeline_v2.MEDIA_LABELS 里的标签）。科技媒体（TechCrunch、The Verge……）不算：它们也报产品发布，分不出「大众新闻」。
+PRESS = frozenset(("Bloomberg", "Reuters", "WSJ", "FT", "NYT", "CNBC", "The Information", "Fortune", "Forbes", "Business Insider",
+                   "Axios", "Semafor", "Washington Post", "BBC", "Nikkei", "The Economist", "The Guardian", "The Atlantic", "SCMP"))
 
 
 def _text(story):
     return " ".join(str(story.get(k) or "") for k in ("title", "theme", "why"))
 
 
+def press_sources(story):
+    """这件事的出处里有哪些主流媒体（主来源 + 其它出处的标签）。"""
+    labels = [story.get("source")] + [e.get("source") for e in story.get("extra_urls") or [] if isinstance(e, dict)]
+    return sorted({str(x) for x in labels if x} & PRESS)
+
+
 # 按平台才打开的加分项（2026-11-09 起）：各平台用户不同、数据分开分析，只有那个平台的数据支持过的规则才进来，其余平台排序不变。
 #   scale：普通人有感的大数字 +1 —— 视频号 12 条的复盘（ChatGPT 周活 12 亿、Anthropic 年化收入 800 亿最高）；抖音 / YouTube 还没数据验证。
-DOMESTIC_BONUS = ("scale",)    # build_short.py（小红书 / 抖音 / 视频号的精修版选题）传这个；YouTube Shorts、B站竖屏不传
+#   china / person / press：视频号 11-10～11-16 的 14 条里，破圈的两条（3.6 万、3,948 播放）都是「人物 + 大公司」，最高那条还带「对华」
+#     和三家主流媒体出处；而它按旧规则只有 3 分，和「Gemini 接入钱包」同分，靠日报顺序才被选中。小红书 / 抖音跟着用同一个选题（作者 11-16 定：
+#     先把视频号做起来）。YouTube Shorts、B站竖屏不开。
+DOMESTIC_BONUS = ("scale", "china", "person", "press")    # build_short.py（小红书 / 抖音 / 视频号的精修版选题）传这个；YouTube Shorts、B站竖屏不传
 
 
 def score(story, bonus=()):
@@ -73,9 +98,16 @@ def score(story, bonus=()):
     title = str(story.get("title") or "")
     text = _text(story)
     big = bool(BIG_RE.search(title)) or bool(BIG_RE.search(text))
+    person = bool(PERSON_RE.search(title))
     s, why = 0, []
     if big:
         s += 3; why.append("+3 大公司")
+    if "person" in bonus and person:
+        s += 2; why.append("+2 人物")
+    if "china" in bonus and (big or person) and CHINA_RE.search(title):
+        s += 3; why.append("+3 与中国有关")
+    if "press" in bonus and press_sources(story):
+        s += 2; why.append("+2 主流媒体")
     if TENSION_RE.search(title):
         s += 3; why.append("+3 冲突/风险")
     if MONEY_RE.search(title):
@@ -201,8 +233,10 @@ def main(argv=None):
         print(f"== {path}")
         for s in _stories(sl):
             sc, why = score(s)
-            print(f"  {s['id']}  {sc:+d}  {s.get('title')}   [{' '.join(why)}]")
-        print(f"  → Shorts：{shorts_picks(sl, 2)}　国内精修版：{pick_story(sl)}")
+            dom, dwhy = score(s, DOMESTIC_BONUS)
+            extra = f"　国内 {dom:+d} [{' '.join(x for x in dwhy if x not in why)}]" if dom != sc else ""
+            print(f"  {s['id']}  {sc:+d}  {s.get('title')}   [{' '.join(why)}]{extra}")
+        print(f"  → Shorts：{shorts_picks(sl, 2)}　国内精修版：{pick_story(sl, DOMESTIC_BONUS)}")
     return 0
 
 
