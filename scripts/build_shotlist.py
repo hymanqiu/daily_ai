@@ -417,10 +417,29 @@ def slim_digest(digest):
             "watchlist": [plain(w) for w in (digest.get("watchlist") or [])]}
 
 
-def build_prompt(digest, feedback=""):
+def must_story(digest):
+    """国内竖屏（视频号 / 抖音 / 小红书）选题分最高的那条日报条目 → (url, 标题)；不够分（< MIN_SCORE）→ None。
+    2026-11-16 起：竖屏只能从这里选出的 3～5 件里挑，模型挑件时把竖屏打分最高的那条刷掉过（11-16 黄仁勋 / 特朗普两条被刷掉；
+    回测 10-09～11-16 共 34 天里有 5 天当天打分最高的那条不在分镜里）。所以这条要求模型必选。近期发过竖屏的旧闻不算（story_score 的去重）。"""
+    import story_score
+    pool = story_pool(digest)
+    items = [dict(p, id=f"p{i}", url=u) for i, (u, p) in enumerate(pool.items())]
+    if not items:
+        return None
+    ranked = story_score.rank({"date": digest.get("date"), "stories": items}, bonus=story_score.DOMESTIC_BONUS)
+    top = next(x for x in items if x["id"] == ranked[0])
+    if story_score.is_repeat(top, story_score.recent_posted({"date": digest.get("date")})):
+        return None
+    if story_score.score(top, story_score.DOMESTIC_BONUS)[0] < story_score.MIN_SCORE:
+        return None
+    return top["url"], top["title"]
+
+
+def build_prompt(digest, feedback="", must=None):
     fb = f"\n\n上一版输出被打回，原因：{feedback}\n请修正后重新输出完整 JSON。" if feedback else ""
+    req = (f"\n<必选>\n这一件必须在 stories 里（排第几都行，按它的重要性排）：「{must[1]}」 {must[0]}\n</必选>" if must else "")
     return (f"{load_prompt()}\n\n{GUARD}========\n今天日期：{digest.get('date')}\n"
-            f"<digest>\n{json.dumps(slim_digest(digest), ensure_ascii=False, indent=1)}\n</digest>{fb}")
+            f"<digest>\n{json.dumps(slim_digest(digest), ensure_ascii=False, indent=1)}\n</digest>{req}{fb}")
 
 
 def transition_for(pos, total):
@@ -784,17 +803,30 @@ def call_llm(prompt, label="shotlist"):
     return (resp.output_text or "").strip()
 
 
-def generate(digest, llm=None, retries=1):
-    """调模型 → 校验；打回时把原因喂回去再试 retries 次。返回分镜表 dict。"""
+def generate(digest, llm=None, retries=1, must=False):
+    """调模型 → 校验；打回时把原因喂回去再试 retries 次。返回分镜表 dict。
+    must：国内竖屏打分最高的那条必选（False = 自己算 must_story；None = 不要求）。漏选了打回重写；最后一次还漏就只记警告，
+    不为它让整张分镜表失败（横屏日播照出，竖屏从选上的几件里挑）。"""
     llm = llm or call_llm
+    if must is False:
+        must = must_story(digest)
     feedback = ""
     for attempt in range(retries + 1):
-        raw = llm(build_prompt(digest, feedback), label="shotlist" if not attempt else f"shotlist-retry{attempt}")
+        raw = llm(build_prompt(digest, feedback, must), label="shotlist" if not attempt else f"shotlist-retry{attempt}")
         try:
-            return validate(extract_json(raw), digest)
+            sl = validate(extract_json(raw), digest)
         except (ShotlistError, ValueError, json.JSONDecodeError) as e:
             feedback = str(e)
             print(f"  分镜表打回（第 {attempt + 1} 次）：{feedback}", file=sys.stderr)
+            continue
+        if must and must[0] not in {x["url"] for x in sl["stories"]}:
+            why = f"<必选> 那一件「{must[1]}」没有选进 stories（竖屏要用它），请把它选进来"
+            if attempt < retries:
+                feedback = why
+                print(f"  分镜表打回（第 {attempt + 1} 次）：{why}", file=sys.stderr)
+                continue
+            sl["warnings"].append(f"竖屏打分最高的「{must[1]}」两次都没选进分镜，竖屏只能从选上的几件里挑")
+        return sl
     raise ShotlistError(f"分镜表 {retries + 1} 次都不合格：{feedback}")
 
 

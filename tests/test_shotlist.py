@@ -167,6 +167,43 @@ try:
 except S.ShotlistError:
     check("两次都坏 → 抛错", True)
 
+print("7b. 必选（2026-11-16）：国内竖屏打分最高的那条要选进分镜；漏了打回一次，再漏只记警告")
+U3 = URLS[2]
+calls.clear()
+def miss_then_hit(prompt, label=""):
+    calls.append(prompt)
+    o = good_output()
+    if len(calls) > 1:
+        o["stories"].append({"id": "s3", "url": U3, "why": "竖屏要用"})
+        o["shots"][-1:-1] = [{"kind": "chapter", "story": "s3", "label": "维基百科智能体事件", "narration": "最后来看维基百科。" + para(60)},
+                             {"kind": "screenshot", "story": "s3", "narration": "维基媒体基金会公布了调查。" + para(60)}]
+    return json.dumps(o, ensure_ascii=False)
+sl = S.generate(BASE, llm=miss_then_hit, retries=1, must=(U3, "必选那件"))
+check("提示词带 <必选>（标题 + 链接）", "<必选>\n" in calls[0] and U3 in calls[0].split("<必选>\n")[1])
+check("漏选 → 打回一次，原因写明哪一件；第二次选上了 → 用第二次的", len(calls) == 2 and "必选那件" in calls[1].split("被打回")[-1]
+      and U3 in [x["url"] for x in sl["stories"]], [x["url"] for x in sl["stories"]])
+calls.clear()
+sl = S.generate(BASE, llm=lambda p, label="": (calls.append(p), json.dumps(good_output(), ensure_ascii=False))[1], retries=1, must=(U3, "必选那件"))
+check("两次都漏 → 不让分镜表失败，只记警告", len(calls) == 2 and U3 not in [x["url"] for x in sl["stories"]]
+      and any("必选那件" in w for w in sl["warnings"]), sl["warnings"][-1:])
+calls.clear()
+sl = S.generate(BASE, llm=lambda p, label="": (calls.append(p), json.dumps(good_output(), ensure_ascii=False))[1], retries=1, must=None)
+check("must=None → 不要求、不打回", len(calls) == 1 and "<必选>\n" not in calls[0])
+_dg = {"date": "2026-11-16", "themes": [{"title": "t", "items": [
+    {"url": "https://e.com/a", "title": "苹果启动最多20万人健康AI研究", "source": "TechCrunch"},
+    {"url": "https://e.com/b", "title": "黄仁勋回应对华芯片出口管制", "source": "Reuters"},
+    {"url": "https://e.com/c", "title": "某小公司完成5亿美元融资", "source": "Blog"}]}]}
+_old = os.environ.get("DAILY_AI_DATA_DIR"); os.environ["DAILY_AI_DATA_DIR"] = tempfile.mkdtemp(prefix="daily_ai_must_")
+check("must_story：按国内竖屏的打分挑（人物 + 对华 + 主流媒体 > 普通大公司新闻）", S.must_story(_dg) == ("https://e.com/b", "黄仁勋回应对华芯片出口管制"),
+      S.must_story(_dg))
+check("must_story：最高的也不够分 → None", S.must_story({"date": "2026-11-16", "themes": [{"title": "t", "items": [
+    {"url": "https://e.com/c", "title": "某小公司完成5亿美元融资", "source": "Blog"}]}]}) is None)
+json.dump({"date": "2026-11-14", "stories": [{"id": "s1", "title": "黄仁勋回应对华芯片出口管制"}], "video": {"short": {"story": "s1"}}},
+          open(os.path.join(os.environ["DAILY_AI_DATA_DIR"], "video_2026-11-14.json"), "w"), ensure_ascii=False)
+check("must_story：近期发过竖屏的旧闻不必选，换下一件够分的", S.must_story(_dg) == ("https://e.com/a", "苹果启动最多20万人健康AI研究"), S.must_story(_dg))
+if _old is None: os.environ.pop("DAILY_AI_DATA_DIR")
+else: os.environ["DAILY_AI_DATA_DIR"] = _old
+
 print("8. 结束语差几个字 → 整句替换，不重复念；「不构成威胁」不算免责句")
 o = good_output(); o["shots"][-1]["narration"] = "接下来继续关注验证进度。以上就是今天的一手AI日报，明天见！"
 n = S.validate(o, BASE)["shots"][-1]["narration"]
