@@ -83,6 +83,10 @@ check("打分：主流媒体只看出处标签，科技媒体和博客不算；�
       SS.press_sources({"source": "Blog", "extra_urls": [{"source": "TechCrunch"}, {"source": "WSJ"}]}) == ["WSJ"]
       and not SS.press_sources({"source": "X"}) and "+1 有数字" not in SS.score({"title": "Claude新版API移除三项采样参数"})[1]
       and "+1 有数字" in SS.score({"title": "大企业AI采用率约四成"})[1])
+_small = {"id": "s9", "title": "Databento营收增至3亿美元", "source": "Bloomberg"}
+check("打分：主流媒体只给大公司 / 人物的事加分——小公司的事被彭博报了也不够第 2 条的门槛",
+      "+2 主流媒体" not in SS.score(_small, SS.DOMESTIC_BONUS)[1] and SS.score(_small, SS.DOMESTIC_BONUS)[0] < SS.MIN_SCORE
+      and SS.shorts_picks({"stories": [dict(_nv, id="s1"), _small]}, 2, bonus=SS.DOMESTIC_BONUS) == ["s1"])
 check("选题：同一天里「人物 + 对华 + 主流媒体」的事排到普通大公司新闻前面（以前同分、靠日报顺序）",
       SS.pick_story({"stories": [{"id": "s1", "title": "Gemini接入Google Wallet分析支出"}, dict(_nv, id="s2")]}, SS.DOMESTIC_BONUS) == "s2")
 check("打分：只是提到「用户」不算大数字；小公司也不算", "+1 大数字" not in SS.score({"title": "Claude用户可以改默认设置"}, SS.DOMESTIC_BONUS)[1]

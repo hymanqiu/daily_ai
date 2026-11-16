@@ -19,7 +19,7 @@
   + 3  与中国有关的大公司事件（仅 bonus 含 china）：对华、出口管制、实体清单、关税、中美……（带大公司名或人物才加；
        只认政策和贸易的词，不认 DeepSeek、Qwen 这些模型名）
   + 2  点名的人物（仅 bonus 含 person）：黄仁勋、奥尔特曼、马斯克、贝森特……
-  + 2  主流媒体报道（仅 bonus 含 press）：出处里有彭博、路透、华尔街日报、金融时报、CNBC 等
+  + 2  主流媒体报道（仅 bonus 含 press）：出处里有彭博、路透、华尔街日报、金融时报、CNBC 等（带大公司名或人物才加）
        （这三项来自 2026-11-16 视频号 14 条的复盘，见 docs/平台数据分析-视频号.md）
   + 2  能直接用上：本地运行、开源、免费、降价、打法 / 教程
   − 3  小公司的常规融资（融资 / 估值 / X 轮，但标题里没有大公司名）
@@ -106,7 +106,8 @@ def score(story, bonus=()):
         s += 2; why.append("+2 人物")
     if "china" in bonus and (big or person) and CHINA_RE.search(title):
         s += 3; why.append("+3 与中国有关")
-    if "press" in bonus and press_sources(story):
+    # 主流媒体也只给大公司 / 人物的事加：不然小公司的事只要是彭博报的、标题带个数字就够 3 分，第 2 条会越发越多（extra_story 的门槛是 MIN_SCORE）
+    if "press" in bonus and (big or person) and press_sources(story):
         s += 2; why.append("+2 主流媒体")
     if TENSION_RE.search(title):
         s += 3; why.append("+3 冲突/风险")
