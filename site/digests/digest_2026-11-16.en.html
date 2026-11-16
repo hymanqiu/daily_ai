@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Alibaba has launched Qwen4-Max without releasing the flagship model&#x27;s weights, with separate plans to open the weights of smaller Qwen4 models. The US Commerce Department is restricting remote access ">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-16.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-16.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-16.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Alibaba launches Qwen4-Max, keeps flagship model weights closed">
+<meta property="og:description" content="Alibaba has launched Qwen4-Max without releasing the flagship model&#x27;s weights, with separate plans to open the weights of smaller Qwen4 models. The US Commerce Department is restri">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-16.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-16/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 16, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-16.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Alibaba launches Qwen4-Max, keeps flagship model weights closed<span class="sub">Smaller Qwen4 models are slated for open weights; US extends advanced AI chip controls to remote access</span></h1>
+    <div class="mast-meta">
+      <span><b>November 16, 2026</b> Monday</span>
+      <span>Sources · Blog · Bloomberg · Reuters · TechCrunch · SCMP · WSJ</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Alibaba has launched <span class="hl">Qwen4-Max</span> without releasing the flagship model&#x27;s weights, with separate plans to open the weights of smaller Qwen4 models. The US Commerce Department is restricting remote access to advanced AI chips and servers from certain countries, including Singapore and Malaysia. Meanwhile, the Trump administration plans to back more than 24 AI “national champions” in winning overseas business. Anthropic&#x27;s IPO is reportedly about seven times oversubscribed, with plans to raise <span class="hl-d">up to $90.4 billion through the IPO and a separate private placement combined—not entirely through the listing</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Trade-offs in cybersecurity capabilities</h2><div class="sec-rule"></div><p class="sec-lead">General-purpose models are curbing offensive capabilities, while specialized agents are building their value around defensive tasks.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Alibaba launches flagship model Qwen4-Max</span><span class="tagchip">Launch</span></div><p>According to Bloomberg, Alibaba has launched its flagship model, <span class="term">Qwen4-Max</span>, without releasing its weights. Alibaba plans to open the weights of smaller Qwen4 models, but the flagship is excluded. Separately, the South China Morning Post reports that Alibaba says it filtered training data to remove offensive cyber capabilities and reduce chemical, biological, radiological and nuclear risks.</p><a class="more" href="https://qwen.ai/blog?id=qwen4-max" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">WSJ</span><span class="it">Corma raises $125 million to develop cyberdefense agents</span><span class="tagchip">Funding</span></div><p>According to The Wall Street Journal, Corma has completed a <span class="term">$125 million Series A</span> led by NEA. The company, based in Tel Aviv and San Francisco, develops AI agents specifically trained for cyberdefense. Corma had only just raised $60 million in seed funding in August.</p><a class="more" href="https://www.wsj.com/pro/cybersecurity/cyber-startup-corma-raises-125-million-for-defensive-ai-agents-f30a4387" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Qwen4-Max and Corma draw different boundaries around capabilities: Alibaba reduces offensive cyber capabilities during general-purpose model training, while Corma uses tailored training to focus on defensive tasks. They are working toward different measures of success: reducing the risk of model misuse does not necessarily improve performance on defensive tasks. When businesses buy security tools, risk controls and defensive effectiveness need to be assessed separately.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏛️</span>Policy gatekeepers for the US AI industry</h2><div class="sec-rule"></div><p class="sec-lead">Access to overseas business depends not only on product competitiveness, but also on access eligibility and policy support.</p><div class="item"><div class="ihead"><span class="src ">Bloomberg</span><span class="it">US restricts remote access to advanced AI chips and servers</span><span class="tagchip">Regulation</span></div><p>According to a November 16 Bloomberg report, the US Commerce Department has issued an interim rule covering advanced AI chips and servers. The rule restricts <span class="term">remote access</span> to this equipment from certain countries, including Singapore and Malaysia.</p><a class="more" href="https://www.bloomberg.com/news/articles/2026-11-16/us-moves-to-limit-remote-access-to-advanced-ai-chips" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">WSJ</span><span class="it">Trump administration plans to designate AI national champions</span><span class="tagchip">Policy</span></div><p>The Trump administration plans to designate <span class="term">more than 24 AI companies</span> as “national champions,” The Wall Street Journal reports, citing people familiar with the matter. Companies under consideration include Nvidia, Amazon, Microsoft, OpenAI and Anthropic. The plan is intended to help them win overseas business.</p><a class="more" href="https://www.wsj.com/tech/ai/trump-administration-to-name-nvidia-among-ai-national-champions-c9284344?st=e6my7o&amp;reflink=desktopwebshare_permalink" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">Reuters</span><span class="it">Jensen Huang reportedly discusses returning to lead Nvidia</span><span class="tagchip">Leadership</span></div><p>According to the Financial Times, Jensen Huang has discussed returning as <span class="term">Nvidia CEO</span> with close confidants. His allies are reportedly assembling a “war room” to lobby for his return and seek White House support. The South China Morning Post separately reports that tech figures including Elon Musk are also backing Huang; an online petition calling on the board to reinstate him has not been verified.</p><a class="more" href="https://www.reuters.com/world/china/jensen-huang-discusses-comeback-nvidia-ceo-with-allies-ft-reports-2026-11-15/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The US Commerce Department&#x27;s remote-access restrictions, alongside the Trump administration&#x27;s plan to back more than 24 “national champions” in winning overseas business, point to selective market access rather than a blanket shutdown or unrestricted opening. Efforts by Jensen Huang&#x27;s allies to secure White House support for his return to Nvidia bring policy influence into a corporate leadership battle as well. For businesses deploying AI across borders, a supplier&#x27;s willingness to provide service is no longer enough to establish whether computing resources will remain available; the location from which they are accessed has also become a key condition.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>The financial realities of AI commercialization</h2><div class="sec-rule"></div><p class="sec-lead">Investor demand, AI&#x27;s share of revenue and actual operating returns need to be considered separately.</p><div class="item"><div class="ihead"><span class="src ">Bloomberg</span><span class="it">Anthropic seeks to raise up to $90.4 billion</span><span class="tagchip">Funding</span></div><p>Anthropic&#x27;s IPO is about <span class="term">seven times oversubscribed</span>, Bloomberg reports, citing people familiar with the matter. The company and some investors are seeking to raise a combined total of up to <span class="term">$90.4 billion</span>. That target covers both the IPO and a separate private placement, rather than funds raised entirely through the listing.</p><a class="more" href="https://www.bloomberg.com/news/features/2026-11-15/anthropic-s-ipo-makes-dario-amodei-the-new-face-of-the-ai-boom" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">Baidu&#x27;s third-quarter revenue falls as AI accounts for over half</span><span class="tagchip">Earnings</span></div><p>According to the South China Morning Post, Baidu&#x27;s third-quarter revenue fell 1% year over year to RMB 30.8 billion, while adjusted net profit dropped <span class="term">46%</span> to RMB 1.4 billion. Bloomberg reports that this was Baidu&#x27;s sixth consecutive quarter of declining revenue, with AI businesses now accounting for more than <span class="term">50%</span> of revenue. Despite growth in AI, that revenue remains insufficient to offset the decline in its traditional search advertising business.</p><a class="more" href="https://www.scmp.com/tech/big-tech/article/3374604/baidu-quarterly-profit-plunges-46-ad-slump-overshadows-ai-growth" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">ChatPRD reviews six types of fraud and ends free trials</span><span class="tagchip">Security</span></div><p>ChatPRD founder Claire Vo says token fraud cost her <span class="term">tens of thousands of dollars</span> over the past year and consumed nearly all of her engineering effort. She reviewed six patterns of abuse, including mass exploitation of free trials, reselling promo codes and repackaging the product as a relay service to steal computing resources. Countermeasures included using Jev to classify fraud in real time, but she ultimately decided to <span class="term">permanently end free trials</span>.</p><a class="more" href="https://www.lennysnewsletter.com/p/how-i-fight-token-fraud-as-a-solo" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Anthropic&#x27;s roughly sevenfold IPO oversubscription measures investor enthusiasm, while AI&#x27;s share of more than 50% of Baidu&#x27;s revenue measures business mix. Neither is a substitute for profitability metrics. ChatPRD&#x27;s decision to end free trials because of token fraud exposes cost constraints beyond revenue: abuse consumes both computing capacity and engineering resources. For AI companies, raising more capital, increasing AI&#x27;s share of revenue and establishing sustainable unit economics are three distinct goals, none of which can substitute for another.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🩺</span>Long-term user research for health AI</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Apple launches health AI study for up to 200,000 participants</span><span class="tagchip">Research</span></div><p>According to TechCrunch, Apple and OpenEvidence have launched a health AI research app, aiming to recruit <span class="term">up to 200,000</span> US users for more than 12 months. The app grounds health questions and answers in medical literature, and users can share HealthKit data for personalized recommendations. Apple says the data is anonymized before being processed by a third-party cloud service and is not used to train models; OpenEvidence deletes question-and-answer records after 24 hours.</p><a class="more" href="https://techcrunch.com/2026/11/15/apple-launches-new-app-to-study-how-people-use-ai-for-health/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Closed-weight flagship</div><div class="d">Alibaba has excluded Qwen4-Max from its plans to release model weights, while planning to open the weights of smaller Qwen4 models.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Remote compute access controls</div><div class="d">The new US restrictions target remote use of advanced AI chips and servers from certain countries, extending controls beyond the movement of the equipment itself.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Token fraud</div><div class="d">Abusers exploit free trials at scale, resell promo codes or steal computing resources, leaving AI product providers to pay the actual inference costs.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Which smaller Qwen4 models Alibaba will release weights for, and how it will draw the boundary between flagship and open-weight models.</li><li>The enforcement scope of the US interim remote-access rule, and which companies the proposed “national champions” program ultimately covers.</li><li>The final sizes of the IPO and separate private placement within Anthropic&#x27;s fundraising target of up to $90.4 billion.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 1</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=soNLXvgUqNY" target="_blank" rel="noopener">La Cousinade</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 16, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
