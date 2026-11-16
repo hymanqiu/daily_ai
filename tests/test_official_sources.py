@@ -348,5 +348,14 @@ check("配置里有四个新源，method 都认识，html_index 的正则能编�
       all(k in _by and _by[k]["enabled"] and _by[k]["method"] in N.METHODS for k in ("Techmeme", "Meta AI", "DeepSeek", "Microsoft Blog"))
       and all(re.compile(n[f]) for n in _cfg for f in ("link_pattern", "date_pattern") if n.get(f)))
 
+_kw = re.compile(N.TECHMEME_KEYWORDS, re.I)
+check("Techmeme 关键词（2026-11-16）：对华 / 监管 / 人物的头条不带 AI、芯片字样也留下；无关的照旧不要",
+      all(_kw.search(t) for t in ("Scott Bessent says Treasury favored putting Megaspeed on the entity list",
+                                  "Jensen Huang has agreed to testify under oath to Congress",
+                                  "SMIC reports Q3 revenue up 34% YoY", "Beijing says the US should stop fabricating a spy narrative"))
+      and not _kw.search("Nintendo sold 5.2M copies of a remake") and not _kw.search("Kalshi ends an advisory contract"))
+check("配置里有两个新闻源（2026-11-16）：TechCrunch AI、SCMP Tech，走 rss",
+      all(k in _by and _by[k]["enabled"] and _by[k]["method"] == "rss" for k in ("TechCrunch AI", "SCMP Tech")))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

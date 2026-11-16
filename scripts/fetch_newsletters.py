@@ -25,7 +25,7 @@ AI内参日报 · 「源 2」直取脚本：从公开网页 / RSS 直接抓订�
   - scan                  html_index / beehiiv_web：索引页最多翻几篇文章再按时间挑（默认 8 / 4）
   - date_pattern          html_index：页面 meta 里没有发布时间时的兜底正则，先在文章链接里找、再在页面里找。
                           1 个分组 = 日期字符串（"April 8, 2026"）；3 个分组 = 两位年、月、日（DeepSeek 的 /news/news261017）
-  - keywords              techmeme_river：标题要匹配的正则（不分大小写），默认 TECHMEME_KEYWORDS（AI 公司 / 模型 / 芯片 / 机器人）
+  - keywords              techmeme_river：标题要匹配的正则（不分大小写），默认 TECHMEME_KEYWORDS（AI 公司 / 模型 / 芯片 / 机器人 / 对华与监管 / 人物）
 
 已验证可直取（截至 2026-10）：
   - AINews               https://www.latent.space/feed（rss + title_prefix "[AINews]"；news.smol.ai 的旧 feed 2026-09 起停更）
@@ -263,7 +263,11 @@ def _date_by_pattern(pattern, url, page):
 TECHMEME_KEYWORDS = (r"\bAI\b|A\.I\.|OpenAI|ChatGPT|\bGPT|Anthropic|Claude|Gemini|DeepMind|Nvidia|\bxAI\b|Grok|Mistral|DeepSeek|"
                      r"Llama|Copilot|\bLLMs?\b|chatbot|\bagents?\b|agentic|superintelligence|\bAGI\b|machine learning|"
                      r"data cent(?:er|re)|\bGPUs?\b|\bchips?\b|semiconductor|TSMC|humanoid|robot|Waymo|self-driving|inference|"
-                     r"foundation model|\bmodels?\b")
+                     r"foundation model|\bmodels?\b|"
+                     # 2026-11-16：对华 / 监管 / 人物。11-11～11-16 的 223 条头条里，英伟达对华销售这条线有 13 条因为标题里没有
+                     # AI / 芯片字样被滤掉（「贝森特称财政部支持把 Megaspeed 列入实体清单」「黄仁勋同意赴国会作证」「中芯国际财报」）。
+                     r"China|Chinese|Beijing|export controls?|entity list|tariffs?|sanctions?|Huawei|SMIC|ByteDance|Alibaba|Tencent|Baidu|"
+                     r"Jensen Huang|Altman|Musk|Pichai|Nadella|Zuckerberg|Amodei|Bessent|Lutnick|Commerce Department")
 _RIVER_DAY = re.compile(r"(?is)<h2>\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*</h2>(.*?)(?=<h2>|\Z)")
 _RIVER_ROW = re.compile(r'(?is)<tr class="ritem">\s*<td>\s*(\d{1,2}):(\d{2})\s*([AP]M).*?<cite>(.*?)</cite>.*?<a href="([^"]+)"[^>]*>(.*?)</a>')
 

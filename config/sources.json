@@ -162,9 +162,25 @@
       "enabled": true,
       "method": "techmeme_river",
       "url": "https://www.techmeme.com/river",
-      "max_items": 40,
-      "max_chars": 16000,
-      "note": "科技商业头条聚合（融资、上市、财报、芯片、监管、人事），人工编辑按重要性挑，每条指向原始报道。2026-11-12 加：之前商业 / 财经类只能靠 AINews 转述，AINews 没更新的日子整期缩水（11-11 英伟达董事会的事整期没提）。RSS 只留最新 15 条，所以读全天列表页；按标题关键词只留 AI / 芯片 / 机器人相关，一天约 40～50 条、合成一条素材。原始报道多是付费墙（WSJ / FT / Bloomberg），读不到正文时只有标题这一句。"
+      "max_items": 50,
+      "max_chars": 20000,
+      "note": "科技商业头条聚合（融资、上市、财报、芯片、监管、人事），人工编辑按重要性挑，每条指向原始报道。2026-11-12 加：之前商业 / 财经类只能靠 AINews 转述，AINews 没更新的日子整期缩水（11-11 英伟达董事会的事整期没提）。RSS 只留最新 15 条，所以读全天列表页；按标题关键词只留 AI / 芯片 / 机器人相关，一天约 40～50 条、合成一条素材。原始报道多是付费墙（WSJ / FT / Bloomberg），读不到正文时只有标题这一句。2026-11-16：关键词加了对华 / 监管 / 人物（见 TECHMEME_KEYWORDS），上限放到 50 条。"
+    },
+    {
+      "name": "TechCrunch AI",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "max_items": 6,
+      "note": "2026-11-16 加（视频号复盘）：大公司的人事 / 监管 / 商业新闻，免费、文章页读得到正文（实测约 5000 字）。Techmeme 上这类事的原始报道多是付费墙，只有一句标题；这里给同一件事补一份读得到的正文。feed 只有标题 + 一句话摘要。"
+    },
+    {
+      "name": "SCMP Tech",
+      "enabled": true,
+      "method": "rss",
+      "url": "https://www.scmp.com/rss/36/feed",
+      "max_items": 6,
+      "note": "2026-11-16 加（视频号复盘）：南华早报科技频道，对华芯片 / 出口管制 / 中国 AI 公司的英文报道，一天约 6 条。feed 每条带约 500 字符的摘要；文章页对机房 IP 回 403（2026-11-16 实测），读不到正文时就用摘要。"
     },
     {
       "name": "Meta AI",
