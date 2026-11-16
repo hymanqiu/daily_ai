@@ -465,7 +465,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
-          SHORT_REWRITE: ${{ inputs.rewrite_short == '重写' && '1' || '' }}
+          SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 不复用记下的稿子
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record
 
       # 第 2 条（2026-11-04 起抖音 / 视频号；2026-11-11 起小红书也发）：选题分第二高、也够分（story_score.MIN_SCORE）的那件再出一条精修竖屏，
@@ -485,7 +485,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
-          SHORT_REWRITE: ${{ inputs.rewrite_short == '重写' && '1' || '' }}
+          SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 不复用记下的稿子
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record --extra
 
       # Shorts（2026-11-05 起排在精修版之后）：挑出的件有精修版（short/、short_extra/ 的 NeuronX 版：首帧钩子卡、30～45 秒短稿）就传精修版、
@@ -525,7 +525,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PHONE_PACK_RESEND: ${{ (inputs.rewrite_short == '重写' && '1') || vars.PHONE_PACK_RESEND }}
+          PHONE_PACK_RESEND: ${{ vars.PHONE_PACK_RESEND }}
+          SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 手机发布包全部重发
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
           DESK_URL: ${{ secrets.DESK_URL }}          # 编辑台地址（tailscale serve 的 https://…ts.net:8443）：文案下面带「发完记一笔」；不设就不带
         run: python scripts/send_phone_pack.py "data/video_${{ needs.video.outputs.date }}.json"

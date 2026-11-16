@@ -45,7 +45,7 @@
   python scripts/build_short.py data/video_2026-10-29.json --record --extra --take "我认为……"   # 第 2 条，自己写的观点
 环境变量：OPENAI_API_KEY / OPENAI_MODEL（同分镜表）、SHORT_TTS_PROVIDER（默认 VIDEO 的 TTS_PROVIDER，再默认 doubao2）、
          SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）、SHORT_FETCH_SOURCES=0（不抓各家出处的正文）、
-         SHORT_REWRITE=1（不复用记下的稿子，重写；新闻视频「竖屏稿要不要重写」选「重写」时设）。
+         SHORT_REWRITE=1 / 重写（不复用记下的稿子；新闻视频「竖屏稿要不要重写」选「重写」时传进来）。
 依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
 """
 
@@ -981,7 +981,7 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
             raise ShortError("加观点要用记下的稿子（分镜表里的 video.short / short_extra），但没找到这件事的稿子")
         script, warns = prior["script"], prior.get("warnings", [])
         log(f"加观点重渲（{sid}）：{take}")
-    elif os.environ.get("SHORT_REWRITE") == "1":
+    elif os.environ.get("SHORT_REWRITE") in ("1", "重写"):
         log(f"重写短稿（SHORT_REWRITE=1，不复用记下的稿子）：{sid} {st.get('title')}")
         script, warns = None, []
     elif reuse and old.get("story") == sid and old.get("script"):

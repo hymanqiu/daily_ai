@@ -354,7 +354,7 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
     shots_dir = os.path.abspath(shots_dir or os.path.join(VV.V.OUTPUT_BASE, "video", slug))
     digest = _digest(sl)
     rec = (sl.get("video") or {}).get("phone_pack") or {}
-    resend = os.environ.get("PHONE_PACK_RESEND") == "1"
+    resend = os.environ.get("PHONE_PACK_RESEND") == "1" or os.environ.get("SHORT_REWRITE") in ("1", "重写")   # 竖屏稿重写过：全部重发
     try:
         pack = short_pack(sl, shots_dir)
         if pack is not None:
