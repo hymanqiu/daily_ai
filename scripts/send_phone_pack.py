@@ -20,6 +20,10 @@
 每发完一步记进分镜表 video.phone_pack {mode, story, sent: [xhs, neuronx, (extra_xhs, extra,) copy], want: 步数}
 （重跑只补没发的；要全部重发设 PHONE_PACK_RESEND=1）。
 
+观点（2026-11-16 起）：精修版稿子里有观点候选（script.takes）、还没选（meta.take 为空）时，文案之后再发一条「选一个观点」：
+每条的候选编号列出来 + 「竖屏加观点」工作流（short-take.yml）的填表链接。先发的视频是没加观点的版本；作者在表里选好后，
+那个工作流重渲并用 --final short|short_extra 只发这一条的最终版（两个品牌的视频 + 带观点的文案）。
+
 诚实边界：退出码恒为 0，不阻断任何东西；GITHUB_OUTPUT 的 phone_ok：
   - phone_ok=1        都发了（或这期已经发过）
   - phone_ok=skipped  没配 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
@@ -31,6 +35,7 @@
 用法：
   python scripts/send_phone_pack.py data/video_2026-10-29.json               # 素材包要在 output/video/<date>/
   python scripts/send_phone_pack.py data/video_2026-10-29.json --dry-run     # 打印要发的东西，不发
+  python scripts/send_phone_pack.py data/video_2026-10-29.json --final short  # 加了观点的最终版（short-take.yml 用）
 """
 
 import os
@@ -203,13 +208,43 @@ def status_line(sl, pack):
     return "\n".join(lines)
 
 
+TAKE_WORKFLOW = "short-take.yml"
+
+
+def take_form_url():
+    """「竖屏加观点」工作流的填表页（Actions 里自带 GITHUB_SERVER_URL / GITHUB_REPOSITORY）；本机没有就 ""。"""
+    repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    server = (os.environ.get("GITHUB_SERVER_URL") or "https://github.com").rstrip("/")
+    return safe_url(f"{server}/{repo}/actions/workflows/{TAKE_WORKFLOW}") if repo else ""
+
+
+def takes_message(sl, pack):
+    """「选一个观点」那条：还没选观点、又有候选的件（第 1 条 / 第 2 条）各列一组编号；都没有 → ""。"""
+    groups = []
+    for label, item in (("第 1 条", pack), ("第 2 条", pack.get("extra") or {})):
+        takes = item.get("takes") or []
+        if takes and not item.get("take"):
+            rows = "\n".join(f"{i}. {_e(t)}" for i, t in enumerate(takes, 1))
+            groups.append(f"<b>{label}</b>「{_e(item.get('title'))}」\n{rows}")
+    if not groups:
+        return ""
+    url = take_form_url()
+    how = (f'<a href="{html.escape(url, quote=True)}">👉 去选：Run workflow → 选第几条、第几个（或自己写一句）</a>' if url
+           else f"👉 在 GitHub Actions 里运行「竖屏加观点」（{TAKE_WORKFLOW}），选第几条、第几个，或自己写一句")
+    return ("🗣 <b>选一个观点，出最终版</b>（上面的视频还没加观点）\n\n" + "\n\n".join(groups)
+            + f"\n\n{how}\n选好后大约 10 分钟，这里会收到带观点的视频和文案。素材包只留 1 天，请在明晚之前选。")
+
+
 def copy_messages(sl, pack):
-    """一条文案：状态行 + 小红书 / 抖音 / 视频号三段；超过上限就按平台拆，状态行跟着第一段。"""
+    """一条文案：状态行 + 小红书 / 抖音 / 视频号三段；超过上限就按平台拆，状态行跟着第一段。有观点候选再加一条「选一个观点」。"""
     ex = (pack.get("extra") or {}).get("blocks") or {}
     blocks = pack["parts"]["xhs"]["blocks"] + pack["parts"]["neuronx"]["blocks"] + [b for k in EXTRA_STEPS for b in ex.get(k) or []]
     msgs = part_messages(blocks, sl.get("date", ""))
     if msgs:
         msgs[0] = status_line(sl, pack) + "\n\n" + msgs[0]
+    tm = takes_message(sl, pack)
+    if tm:
+        msgs.append(tm)
     return msgs
 
 
@@ -235,6 +270,7 @@ def short_pack(sl, shots_dir):
         return None
     ps = meta.get("posts") or {}
     return {"mode": "short", "story": meta.get("story"), "title": meta.get("title") or "", "warnings": meta.get("warnings") or [],
+            "takes": (meta.get("script") or {}).get("takes") or [], "take": meta.get("take") or "",
             "parts": {"xhs": {"video": os.path.join(d, files["xhs"]["video"]),
                               "blocks": [("小红书", _post(ps.get("xhs") or {}), "xiaohongshu")]},
                       "neuronx": {"video": os.path.join(d, files["neuronx"]["video"]),
@@ -262,6 +298,7 @@ def extra_pack(sl, shots_dir, main_story=None):
     if "extra_xhs" in videos:
         blocks["extra_xhs"] = [("小红书 · 第 2 条", _post(ps.get("xhs") or {}), "xiaohongshu")]
     return {"story": meta.get("story"), "title": meta.get("title") or "", "warnings": meta.get("warnings") or [],
+            "takes": (meta.get("script") or {}).get("takes") or [], "take": meta.get("take") or "",
             "videos": videos, "blocks": blocks}
 
 
@@ -384,12 +421,70 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
     return "1" if ok else "0"
 
 
+FINAL_DIRS = {"short": ("short", "第 1 条"), "short_extra": ("short_extra", "第 2 条")}
+
+
+def run_final(path, key, shots_dir=None, send_text=None, send_video=None, probe=None, log=print):
+    """加了观点的最终版（short-take.yml 重渲之后）：这一条的 NeuronX 版、小红书版视频 + 带观点的三段文案。返回 phone_ok 的值。"""
+    import build_vertical_video as VV
+    send_text = send_text or tg_text
+    send_video = send_video or tg_video
+    probe = probe or VV.V.probe
+    with open(path, encoding="utf-8") as f:
+        sl = json.load(f)
+    if not configured():
+        log("未配置 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID → 跳过。")
+        YT._gh_output(phone_ok="skipped")
+        return "skipped"
+    sub_dir, label = FINAL_DIRS[key]
+    date = sl.get("date", "")
+    slug = date + (f"_{sl['edition']}" if sl.get("edition") else "")
+    d = os.path.join(os.path.abspath(shots_dir or os.path.join(VV.V.OUTPUT_BASE, "video", slug)), sub_dir)
+    try:
+        with open(os.path.join(d, "short.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+    except (OSError, ValueError) as e:
+        log(f"警告：最终版不在（{e}）。")
+        YT._gh_output(phone_ok="0")
+        return "0"
+    files, ps = meta.get("files") or {}, meta.get("posts") or {}
+    blocks = [("小红书", _post(ps.get("xhs") or {}), "xiaohongshu"), ("抖音", _post(ps.get("douyin") or {}), "douyin"),
+              ("视频号", _post(ps.get("channels") or {}, True), "channels")]
+    head = (f"✅ <b>{_e(date)} · {label}最终版（带观点）</b>「{_e(meta.get('title'))}」\n"
+            f"我的看法：{_e(meta.get('take'))}\n用下面的视频和文案发；之前那版没有观点，不用了。")
+    ok = True
+    try:
+        for b, name in (("neuronx", "抖音 / 视频号 · NeuronX 版"), ("xhs", "小红书 · AI晨读 版")):
+            mp4 = os.path.join(d, (files.get(b) or {}).get("video") or "-")
+            if not os.path.isfile(mp4):
+                continue
+            cap = f"<b>{_e(name)}</b> · {label}最终版 · {_e(meta.get('title'))}"
+            if os.path.getsize(mp4) > TG_MAX_UPLOAD:
+                send_text(f"{cap}\n⚠ {os.path.getsize(mp4) / 1e6:.0f} MB，超过 Telegram 机器人 50 MB 上限，到这次运行的产物里拿。")
+            else:
+                send_video(mp4, cap, duration=probe(mp4))
+        msgs = part_messages(blocks, date)
+        if msgs:
+            msgs[0] = head + "\n\n" + msgs[0]
+        for m in msgs:
+            send_text(m)
+    except Exception as e:  # noqa: BLE001
+        log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}）。")
+        ok = False
+    YT._gh_output(phone_ok="1" if ok else "0")
+    return "1" if ok else "0"
+
+
 def main():
     ap = argparse.ArgumentParser(description="竖屏 + 各平台文案发到作者的 Telegram（手机上直接发抖音 / 小红书 / 视频号）")
     ap.add_argument("path", help="data/video_<date>.json")
     ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
     ap.add_argument("--dry-run", action="store_true", help="打印要发的东西（精修版不在时会出试水版），不发")
+    ap.add_argument("--final", choices=sorted(FINAL_DIRS), help="只发这一条加了观点的最终版（short-take.yml 用）")
     args = ap.parse_args()
+    if args.final:
+        run_final(args.path, args.final, shots_dir=args.shots_dir)
+        return 0
     run(args.path, shots_dir=args.shots_dir, dry_run=args.dry_run)
     return 0
 
