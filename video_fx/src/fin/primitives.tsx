@@ -48,7 +48,7 @@ export const Backdrop: React.FC<{footage?: Footage | null; full?: boolean; durFr
 export const Header: React.FC<{kicker?: string; title?: string; sub?: string}> = ({kicker, title, sub}) => {
   const frame = useCurrentFrame();
   const k = ease(frame, 0, 14);
-  const t = ease(frame, 4, 22);
+  const t = ease(frame, 0, 18);                            // 标题和画面同时进，切镜后不留空帧
   return (
     <>
       {kicker ? (

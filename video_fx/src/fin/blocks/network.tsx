@@ -118,7 +118,7 @@ export const RelationGraph: React.FC<BlockProps<{nodes: GNode[]; edges: GEdge[]}
           );
         })}
         {nodes.map((n, i) => {
-          const q = layout[n.id], at = 2 + i * STAGGER;
+          const q = layout[n.id], at = i * STAGGER;
           const s = ease(frame, at, at + 18), core = n.role === 'core';
           const fs = n.label.length > 5 ? 26 : n.label.length > 3 ? 30 : 36;
           return (
@@ -175,9 +175,9 @@ export const MoneyFlow: React.FC<BlockProps<{nodes: FNode[]; links: FLink[]; dec
     }, [nodes, links, w, h]);
 
     const sweepEnd = Math.min(Math.round(durFrames * 0.62), 150);
-    const sweep = easeIO(frame, 8, sweepEnd);                   // 0→1：资金从左流到右
+    const sweep = easeIO(frame, 2, sweepEnd);                   // 0→1：资金从左流到右
     const sweepX = L.padL - 10 + (w - L.padL - L.padR + 40) * sweep;
-    const colAt = (c: number) => 8 + (sweepEnd - 8) * (L.cols > 1 ? c / (L.cols - 1) : 0) * 0.92;
+    const colAt = (c: number) => (c === 0 ? 0 : 2 + (sweepEnd - 2) * (L.cols > 1 ? c / (L.cols - 1) : 0) * 0.92);
 
     return (
       <Stage {...CONTENT} overflow>
@@ -228,7 +228,7 @@ export const Timeline: React.FC<BlockProps<{items: {date: string; label: string;
   const {x, y, w, h} = CONTENT;
   const n = items.length, pad = 190, step = (w - pad * 2) / Math.max(1, n - 1);     // pad ≥ 卡片半宽：首尾卡片不伸出版心
   const lineEnd = Math.min(Math.round(durFrames * 0.66), 40 + n * 22);
-  const lp = lin(frame, 6, lineEnd);
+  const lp = lin(frame, 1, lineEnd);
   const cy = h * 0.5, cardW = Math.min(360, pad * 2 - 20, step * 1.7);
   return (
     <>
@@ -236,7 +236,7 @@ export const Timeline: React.FC<BlockProps<{items: {date: string; label: string;
         <line x1={0} x2={w} y1={cy} y2={cy} stroke={C.line} strokeWidth={2} />
         <line x1={0} x2={w * lp} y1={cy} y2={cy} stroke={C.gold} strokeWidth={3} />
         {items.map((it, i) => {
-          const px = pad + i * step, at = 6 + (px / w) * (lineEnd - 6), o = ease(frame, at, at + 16), up = i % 2 === 0;
+          const px = pad + i * step, at = 1 + (px / w) * (lineEnd - 1), o = ease(frame, at, at + 16), up = i % 2 === 0;
           const col = toneColor(it.tone);
           return (
             <g key={i} opacity={o}>
@@ -247,7 +247,7 @@ export const Timeline: React.FC<BlockProps<{items: {date: string; label: string;
         })}
       </Stage>
       {items.map((it, i) => {
-        const px = pad + i * step, at = 6 + (px / w) * (lineEnd - 6), o = ease(frame, at + 4, at + 22), up = i % 2 === 0;
+        const px = pad + i * step, at = 1 + (px / w) * (lineEnd - 1), o = ease(frame, at + 4, at + 22), up = i % 2 === 0;
         const col = toneColor(it.tone);
         return (
           <div key={i} style={{position: 'absolute', left: x + px - cardW / 2, width: cardW, textAlign: 'center', opacity: o,

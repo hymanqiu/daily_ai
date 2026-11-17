@@ -77,7 +77,7 @@ export const LineChart: React.FC<BlockProps<{
   const xLabel = (d: Date) => spanDays > 900 ? String(d.getUTCFullYear())
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
   const hx = sx(head.x), hy = sy(head.v);
-  const axisO = ease(frame, 2, 20);
+  const axisO = ease(frame, 0, 18);
   const pulse = 1 + 0.5 * ((frame % 40) / 40);
 
   return (
@@ -123,8 +123,10 @@ export const LineChart: React.FC<BlockProps<{
           <path d={gen(shown) || ''} fill="none" stroke={col} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" />
           {/* 事件标注：笔尖经过时出现 */}
           {marks.map((mk, i) => {
-            const o = ease(frame, mk.at, mk.at + 14);
             const x = sx(mk.x), y = sy(mk.v), ly = -36 + (i % 2) * 40, c = toneColor(mk.tone);
+            // 推近之后这个时间点不在画面里了：标签跟着淡出，不夹在边缘冒充当前区间的事件
+            const inView = interpolate(x, [-40, 0, pw, pw + 40], [0, 1, 1, 0], clamp);
+            const o = ease(frame, mk.at, mk.at + 14) * inView;
             const tw = textW(mk.label, 25) + 28;
             const lx = Math.min(Math.max(x - tw / 2, 0), pw - tw);
             return (
@@ -171,7 +173,7 @@ export const BarRace: React.FC<BlockProps<{
   const u = interpolate(frame, [14, durFrames - 30], [0, 1], {...clamp, easing: Easing.bezier(0.3, 0, 0.3, 1)});
   const k = u * (K - 1), k0 = Math.min(K - 2, Math.floor(k)), kf = k - k0;
   const sm = kf * kf * (3 - 2 * kf);                       // 名次交换用平滑插值
-  const grow = ease(frame, 4, 26);
+  const grow = ease(frame, 0, 22);                         // 切进来第一帧就有内容，不留空画面
   const rows = Math.min(topN, ids.length);
   const rowH = (h - 20) / rows, barH = Math.min(58, rowH * 0.62);
   const labelW = 250, valueW = 190, maxW = w - labelW - valueW;

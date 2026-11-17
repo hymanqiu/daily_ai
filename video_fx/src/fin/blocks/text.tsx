@@ -30,7 +30,7 @@ export const TitleCard: React.FC<BlockProps<{eyebrow?: string; lines: string[]; 
         {eyebrow ? <div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 28, letterSpacing: 8, color: C.gold, opacity: ease(frame, 6, 24)}}>{eyebrow}</div> : null}
       </div>
       {lines.map((l, i) => (
-        <Reveal key={i} at={6 + i * 7}>
+        <Reveal key={i} at={1 + i * 7}>
           <div style={{fontFamily: F.serif, fontWeight: 900, fontSize: size, lineHeight: 1.16, color: C.text, letterSpacing: 2}}>{rich(l)}</div>
         </Reveal>
       ))}
@@ -54,8 +54,8 @@ export const BigNumber: React.FC<BlockProps<{
   const ticks = 48;
   return (
     <div style={{position: 'absolute', left: SAFE.x, right: SAFE.x, top: 150, height: SAFE.contentBottom - 150, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
-      <Reveal at={2}><div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 44, color: C.text, letterSpacing: 2}}>{rich(label)}</div></Reveal>
-      <div style={{display: 'flex', alignItems: 'baseline', marginTop: 6, opacity: ease(frame, 4, 18)}}>
+      <Reveal at={0}><div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 44, color: C.text, letterSpacing: 2}}>{rich(label)}</div></Reveal>
+      <div style={{display: 'flex', alignItems: 'baseline', marginTop: 6, opacity: ease(frame, 0, 14)}}>
         {prefix ? <span style={{fontFamily: F.num, fontWeight: 500, fontSize: 150, color: col[1], marginRight: 12}}>{prefix}</span> : null}
         <span style={{fontFamily: F.num, fontWeight: 600, fontSize: 330, lineHeight: 1.08, letterSpacing: -4, fontVariantNumeric: 'tabular-nums',
           backgroundImage: `linear-gradient(180deg, ${col[0]} 8%, ${col[1]} 48%, ${col[2]} 96%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}}>
