@@ -4,11 +4,30 @@ name: 一手 AI 日报 · 竖屏重出（用当晚的素材包，只出竖屏，
 # 用那一期新闻视频运行留下的素材包（news-pack-<日期>，只留 1 天），按现在的代码重写竖屏稿（SHORT_REWRITE=1：
 # 重新抓各家出处、出观点候选）——第 1 条和第 2 条都重出——再把手机发布包全部重发（带「选一个观点」）。
 # 选观点照旧用「竖屏加观点」（short-take.yml）。YouTube Shorts / B站竖屏已经传过的不重传。
+# 2026-11-17 起可以只重出某一条，并给编辑要求（角度 / 要结合的背景 / 要做的比较）和补充材料（链接去抓正文，文字原样当材料）：
+# 要求只管写法，事实和数字仍然只能出自材料（日报 + 各家出处 + 补充材料）。只重出一条时，手机上只收到这一条（重出版 + 选观点）。
 on:
   workflow_dispatch:
     inputs:
       date:
         description: '日期 YYYY-MM-DD（留空 = 最新一期）'
+        required: false
+        default: ''
+      item:
+        description: '重出哪一条'
+        type: choice
+        required: true
+        default: '两条都重出'
+        options:
+          - '两条都重出'
+          - '第 1 条'
+          - '第 2 条'
+      note:
+        description: '编辑要求（可空；只管写法，例如「结合 Claude 在国内被限制使用的背景」「和上一代模型比较」）'
+        required: false
+        default: ''
+      extra:
+        description: '补充材料（可空；链接或文字，多条用「 | 」隔开；链接会去抓正文）'
         required: false
         default: ''
 
@@ -30,11 +49,17 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
 
-      - name: 定日期
+      - name: 定日期、哪一条
         id: args
         env:
           IN_DATE: ${{ inputs.date }}
+          IN_ITEM: ${{ inputs.item }}
         run: |
+          case "$IN_ITEM" in
+            "第 1 条") echo "main=1" >> "$GITHUB_OUTPUT"; echo "only=short" >> "$GITHUB_OUTPUT" ;;
+            "第 2 条") echo "extra=1" >> "$GITHUB_OUTPUT"; echo "only=short_extra" >> "$GITHUB_OUTPUT" ;;
+            *) echo "main=1" >> "$GITHUB_OUTPUT"; echo "extra=1" >> "$GITHUB_OUTPUT" ;;
+          esac
           d="$IN_DATE"
           if [ -z "$d" ]; then d=$(ls data/video_????-??-??.json | sort | tail -1 | sed -E 's#.*video_([0-9-]{10})\.json#\1#'); fi
           if ! printf '%s' "$d" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || [ ! -f "data/video_$d.json" ]; then
@@ -93,8 +118,15 @@ jobs:
         timeout-minutes: 10
         run: npm ci --prefix video_fx --no-audit --no-fund
 
+      # 有的出处是 JS 页面（如 qwen.ai 的发布博客，静态抓只有一个壳）：装上浏览器，fetch_article 会渲染一次再抽正文。装不上不阻断。
+      - name: 装 Chromium（读 JS 页面的出处用；失败不阻断）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: pip install --quiet playwright && python -m playwright install --with-deps chromium
+
       - name: 重出第 1 条（重写稿子：多家出处 + 观点候选）
         id: short
+        if: steps.args.outputs.main == '1'
         timeout-minutes: 20
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -107,12 +139,14 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
           SHORT_REWRITE: '1'
+          SHORT_NOTE: ${{ inputs.note }}
+          SHORT_EXTRA: ${{ inputs.extra }}
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: python scripts/build_short.py "data/video_${VIDEO_DATE}.json" --record
 
       - name: 重出第 2 条（够分才出）
         id: short_extra
-        if: steps.short.outputs.short_ok == '1'
+        if: steps.args.outputs.extra == '1' && (steps.args.outputs.main != '1' || steps.short.outputs.short_ok == '1')
         continue-on-error: true
         timeout-minutes: 20
         env:
@@ -126,11 +160,13 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
           SHORT_REWRITE: '1'
+          SHORT_NOTE: ${{ inputs.note }}
+          SHORT_EXTRA: ${{ inputs.extra }}
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: python scripts/build_short.py "data/video_${VIDEO_DATE}.json" --record --extra
 
       - name: 竖屏留作 Actions 产物（1 天）
-        if: steps.short.outputs.short_ok == '1'
+        if: steps.short.outputs.short_ok == '1' || steps.short_extra.outputs.short_extra_ok == '1'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -144,7 +180,7 @@ jobs:
 
       - name: 竖屏 + 文案重发到手机（Telegram）
         id: phone
-        if: steps.short.outputs.short_ok == '1'
+        if: steps.short.outputs.short_ok == '1' || steps.short_extra.outputs.short_extra_ok == '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -152,10 +188,13 @@ jobs:
           DESK_URL: ${{ secrets.DESK_URL }}
           SHORT_REWRITE: '1'
           VIDEO_DATE: ${{ steps.args.outputs.date }}
-        run: python scripts/send_phone_pack.py "data/video_${VIDEO_DATE}.json"
+          ONLY: ${{ steps.args.outputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then python scripts/send_phone_pack.py "data/video_${VIDEO_DATE}.json" --final "$ONLY"
+          else python scripts/send_phone_pack.py "data/video_${VIDEO_DATE}.json"; fi
 
       - name: 把新稿子提交回仓库
-        if: always() && steps.short.outputs.short_ok == '1'
+        if: always() && (steps.short.outputs.short_ok == '1' || steps.short_extra.outputs.short_extra_ok == '1')
         env:
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: |
@@ -171,13 +210,13 @@ jobs:
           echo "推送失败。" >&2; exit 1
 
       - name: 竖屏没出成 → 让运行失败
-        if: steps.short.outputs.short_ok != '1'
+        if: (steps.args.outputs.main == '1' && steps.short.outputs.short_ok != '1') || (steps.args.outputs.only == 'short_extra' && steps.short_extra.outputs.short_extra_ok != '1')
         run: |
-          echo "::error::第 1 条竖屏没出成，见「重出第 1 条」那步的日志（短稿两次都没通过核对、配音或渲染失败）。"
+          echo "::error::要重出的竖屏没出成，见「重出第 1 / 2 条」那步的日志（短稿两次都没通过核对、配音或渲染失败、或第 2 条不够分）。"
           exit 1
 
       - name: 手机发布包没发成 → 让运行失败
-        if: steps.short.outputs.short_ok == '1' && steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
+        if: steps.phone.outcome != 'skipped' && steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
         run: |
           echo "::error::竖屏出好了但没发到 Telegram，见上一步日志；视频在这次运行的产物里。"
           exit 1

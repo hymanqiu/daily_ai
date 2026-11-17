@@ -420,5 +420,17 @@ check("每家截到上限", all(len(seg) <= BS.SOURCE_CHARS + 40 for seg in _ot.
 check("出处正文接在原始材料最后（也是数字核对的依据）", BS.source_text(SL, DIGEST, "s1", "【出处 · CNBC】增至7000人").endswith("增至7000人")
       and BS.bad_numbers("7000人", BS.source_text(SL, DIGEST, "s1", "【出处 · CNBC】增至7000人")) == [])
 
+print("11e. 作者的编辑要求 + 补充材料（2026-11-17）：要求进提示词但不算材料；补充的链接去抓、文字原样当材料")
+_am = BS.author_material("https://a.com/ok | Anthropic's IPO is closed to institutional investors in mainland China\nhttps://a.com/pay",
+                         fetch=lambda u, max_chars=0: ({"kind": "article", "title": "官方公告", "text": "限制条款 " * 100} if u.endswith("/ok")
+                                                       else {"kind": "skipped", "reason": "付费墙"}), log=lambda m: None)
+check("链接读到正文 → 带标题当材料；读不到 → 跳过；文字 → 【作者补充】原样",
+      "【作者补充的出处 · 官方公告】" in _am and "【作者补充】Anthropic's IPO is closed" in _am and "pay" not in _am, _am[:160])
+check("空的补充材料 → 空", BS.author_material("", fetch=lambda u, max_chars=0: {}) == "")
+_pp = BS.build_prompt(SRC, ASSETS, note="结合 Claude 在国内被限制使用的背景")
+check("编辑要求放在材料之后、单独一段，不混进 <原始材料>",
+      "<作者的编辑要求>\n结合 Claude 在国内被限制使用的背景" in _pp and "限制使用" not in _pp.split("<原始材料>")[1].split("</原始材料>")[0])
+check("没有要求时不出现这一段", "<作者的编辑要求>\n" not in BS.build_prompt(SRC, ASSETS))
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

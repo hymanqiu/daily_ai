@@ -321,5 +321,12 @@ os.environ.pop("TELEGRAM_BOT_TOKEN")
 check("没配 Telegram → skipped", PP.run_final(VJ, "short", shots_dir=SHOTS, log=lambda m: None) == "skipped")
 os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
 
+print("9c. 只重出某一条（short-redo 选了一条）：发「重出版」+ 这一条的选观点")
+reset(); clear_short(); put_short(); put_takes()
+texts.clear(); videos.clear()
+r = PP.run_final(VJ, "short", shots_dir=SHOTS, send_text=fake_text, send_video=fake_video, probe=lambda p: 40.0, log=lambda m: None)
+check("重出版：说明 + 视频 + 文案 + 选观点", r == "1" and "重出版" in texts[0] and "重出版" in videos[0][1]
+      and "选一个观点" in texts[-1] and "第 1 条" in texts[-1] and "最终版" not in texts[0], [t[:40] for t in texts])
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

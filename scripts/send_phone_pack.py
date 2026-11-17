@@ -450,15 +450,20 @@ def run_final(path, key, shots_dir=None, send_text=None, send_video=None, probe=
     files, ps = meta.get("files") or {}, meta.get("posts") or {}
     blocks = [("小红书", _post(ps.get("xhs") or {}), "xiaohongshu"), ("抖音", _post(ps.get("douyin") or {}), "douyin"),
               ("视频号", _post(ps.get("channels") or {}, True), "channels")]
-    head = (f"✅ <b>{_e(date)} · {label}最终版（带观点）</b>「{_e(meta.get('title'))}」\n"
-            f"我的看法：{_e(meta.get('take'))}\n用下面的视频和文案发；之前那版没有观点，不用了。")
+    if meta.get("take"):
+        head = (f"✅ <b>{_e(date)} · {label}最终版（带观点）</b>「{_e(meta.get('title'))}」\n"
+                f"我的看法：{_e(meta.get('take'))}\n用下面的视频和文案发；之前那版没有观点，不用了。")
+    else:                                             # 只重出这一条（short-redo.yml 选了某一条）：还没加观点
+        head = f"🔁 <b>{_e(date)} · {label}重出版</b>「{_e(meta.get('title'))}」\n之前那版不用了。"
+    item = {"title": meta.get("title"), "takes": (meta.get("script") or {}).get("takes") or [], "take": meta.get("take") or ""}
+    tm = takes_message(sl, item if key == "short" else {"extra": item})
     ok = True
     try:
         for b, name in (("neuronx", "抖音 / 视频号 · NeuronX 版"), ("xhs", "小红书 · AI晨读 版")):
             mp4 = os.path.join(d, (files.get(b) or {}).get("video") or "-")
             if not os.path.isfile(mp4):
                 continue
-            cap = f"<b>{_e(name)}</b> · {label}最终版 · {_e(meta.get('title'))}"
+            cap = f"<b>{_e(name)}</b> · {label}{'最终版' if meta.get('take') else '重出版'} · {_e(meta.get('title'))}"
             if os.path.getsize(mp4) > TG_MAX_UPLOAD:
                 send_text(f"{cap}\n⚠ {os.path.getsize(mp4) / 1e6:.0f} MB，超过 Telegram 机器人 50 MB 上限，到这次运行的产物里拿。")
             else:
@@ -466,7 +471,7 @@ def run_final(path, key, shots_dir=None, send_text=None, send_video=None, probe=
         msgs = part_messages(blocks, date)
         if msgs:
             msgs[0] = head + "\n\n" + msgs[0]
-        for m in msgs:
+        for m in msgs + ([tm] if tm else []):
             send_text(m)
     except Exception as e:  # noqa: BLE001
         log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}）。")
@@ -480,7 +485,8 @@ def main():
     ap.add_argument("path", help="data/video_<date>.json")
     ap.add_argument("--shots-dir", help="素材包目录（默认 output/video/<date>/）")
     ap.add_argument("--dry-run", action="store_true", help="打印要发的东西（精修版不在时会出试水版），不发")
-    ap.add_argument("--final", choices=sorted(FINAL_DIRS), help="只发这一条加了观点的最终版（short-take.yml 用）")
+    ap.add_argument("--final", choices=sorted(FINAL_DIRS),
+                    help="只发这一条（short-take.yml 发加了观点的最终版；short-redo.yml 只重出某一条时发重出版 + 选观点）")
     args = ap.parse_args()
     if args.final:
         run_final(args.path, args.final, shots_dir=args.shots_dir)
