@@ -226,10 +226,10 @@ export const MoneyFlow: React.FC<BlockProps<{nodes: FNode[]; links: FLink[]; dec
 export const Timeline: React.FC<BlockProps<{items: {date: string; label: string; sub?: string; tone?: Tone}[]}>> = ({items, durFrames}) => {
   const frame = useCurrentFrame();
   const {x, y, w, h} = CONTENT;
-  const n = items.length, pad = 120, step = (w - pad * 2) / Math.max(1, n - 1);
+  const n = items.length, pad = 190, step = (w - pad * 2) / Math.max(1, n - 1);     // pad ≥ 卡片半宽：首尾卡片不伸出版心
   const lineEnd = Math.min(Math.round(durFrames * 0.66), 40 + n * 22);
   const lp = lin(frame, 6, lineEnd);
-  const cy = h * 0.5, cardW = Math.min(360, step * 1.7);
+  const cy = h * 0.5, cardW = Math.min(360, pad * 2 - 20, step * 1.7);
   return (
     <>
       <Stage x={x} y={y} w={w} h={h} overflow>
