@@ -295,6 +295,18 @@ jobs:
             output/video/*/*.mp4
           retention-days: 1
 
+      # 画面质检的逐秒截图检查表（scripts/visual_qc.py，check_video.py 出的 qc/sheet_NN.jpg，每期十来张、几 MB）：
+      # 机器只查得出黑屏 / 闪帧，文字重叠、出界要靠看这个。单独一个产物，不动上面成片产物的内容（本机拉片的脚本按它的结构取文件）。
+      - name: 画面检查表留作 Actions 产物（1 天）
+        if: steps.video.outputs.video_ok == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-qc-${{ steps.shotlist.outputs.date }}
+          path: output/video/*/qc/*.jpg
+          if-no-files-found: ignore
+          retention-days: 1       # 和其它产物一样只留 1 天（私有仓库产物存储免费 500 MB）
+
       # 播客：把旁白转成 64 kbps mp3 放进 site/audio/，更新订阅源 site/podcast.xml 和这期 digest 的 podcast 字段。
       # 只在成片这一步通过（= 已发布 + 判断已批准）时跑；失败不影响视频和 YouTube。
       - name: ⑥ 播客订阅源（旁白 mp3 → site/podcast.xml）
@@ -516,6 +528,19 @@ jobs:
             output/video/*/short_extra/*.png
             output/video/*/short_extra/short.json
           retention-days: 1       # 和素材包一样只留 1 天（私有仓库产物存储免费 500 MB）
+
+      # 竖屏的逐秒截图检查表（build_short.py 出片后顺手做的，short/qc/sheet_NN.jpg，两三张）：单独一个产物，不动上面那个
+      - name: 竖屏画面检查表留作 Actions 产物（1 天）
+        if: steps.short.outputs.short_ok == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-qc-short-${{ needs.video.outputs.date }}
+          path: |
+            output/video/*/short/qc/*.jpg
+            output/video/*/short_extra/qc/*.jpg
+          if-no-files-found: ignore
+          retention-days: 1       # 和其它产物一样只留 1 天（私有仓库产物存储免费 500 MB）
 
       # 手机发布包（2026-10-29 起；10-31 起每天一条）：上一步的精修版——小红书 AI晨读 版、抖音 / 视频号 NeuronX 版，各带封面和文案——
       # 有第 2 条再加它的两版（11-11 起；小红书图文 11-11 停了），推到作者的 Telegram，手机上直接发。精修版没出成就改发试水版（头条从整期横屏切的竖屏）。发过的组记进 video.phone_pack，重跑只补没发的。

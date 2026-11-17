@@ -48,7 +48,9 @@
          SHORT_REWRITE=1 / 重写（不复用记下的稿子；新闻视频「竖屏稿要不要重写」选「重写」时传进来）、
          SHORT_NOTE（作者的编辑要求：角度 / 要结合什么，只管写法、不算事实依据）、
          SHORT_EXTRA（作者补充的材料，换行或「 | 」分隔：链接会去抓正文，文字原样当作原始材料；只在重写稿子时用）、
-         SHORT_TAKES_ONLY=1 / 只重新生成观点（旁白、标题、文案都用记下的稿子，只重写观点候选）。
+         SHORT_TAKES_ONLY=1 / 只重新生成观点（旁白、标题、文案都用记下的稿子，只重写观点候选）、
+         SHORT_VISUAL_QC=0（出片后不看画面；默认看一遍：黑屏 / 闪帧 / 连续 3 秒不动记进 short.json 的 visual_qc，
+         并出逐秒截图检查表 short/qc/sheet_NN.jpg，见 scripts/visual_qc.py）。
 依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
 """
 
@@ -96,6 +98,8 @@ SAFE_R = 150
 SUB_Y = 1370
 SUB_W = VW - SIDE - SAFE_R
 SUB_X = SIDE + SUB_W // 2
+VISUAL_QC = os.environ.get("SHORT_VISUAL_QC", "1") != "0"      # 出片后看一遍画面（黑屏 / 闪帧 / 静止 + 检查表），只记录不拦
+VISUAL_FREEZE_SEC = 3.0
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（之前样片 -18 LUFS，手机外放偏小）
 # 钩子卡改用 Remotion（video_fx/src/HookCard.tsx）：数字从 0 数上去、强调色横线扫开、大字逐字升起。
 # 2026-11-10 起。本机默认关，SHORT_FX_HOOK=1 打开；CI（news-video.yml shorts job）默认开，仓库变量 SHORT_FX_HOOK=0 关。渲不出来（没装 Node 依赖 / 渲染报错）就回到 ffmpeg + ASS 版，不会因此失败
@@ -1145,15 +1149,41 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         render_cover(script, assets, shots_dir, os.path.join(out_dir, "work"), png, b, date)
         files[b] = {"video": os.path.relpath(mp4, out_dir), "cover": os.path.relpath(png, out_dir)}
         log(f"精修版 ✓ {b}: {os.path.relpath(mp4, ROOT) if mp4.startswith(ROOT) else mp4} · {V.probe(mp4)}s")
+    first_mp4 = os.path.join(out_dir, files[brands[0]]["video"]) if brands else ""
+    visual = visual_qc_short(first_mp4, log=log) if VISUAL_QC and first_mp4 and os.path.exists(first_mp4) and shutil.which("ffmpeg") else None
     meta = {"date": sl.get("date"), "story": sid, "title": title, "source_hash": src_hash, "script": script,
             "warnings": warns, "posts": posts(script, take), "take": take or "", "duration_sec": total, "tts_provider": provider,
-            "spans": spans, "files": files,
+            "spans": spans, "files": files, **({"visual_qc": visual} if visual else {}),
             "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     for w in warns:
         log(f"  ⚠️ {w}")
     return meta
+
+
+def visual_qc_short(mp4, log=print, qc=None):
+    """看一遍竖屏成片的画面（scripts/visual_qc.py）：黑屏、闪帧、连续 3 秒完全不动，并出逐秒截图检查表 qc/sheet_NN.jpg。
+    只记录、不拦：结果写进 short.json 的 visual_qc 和日志（两个品牌的画面只差品牌字，看第一条就够）。
+    检查不了（没有 ffmpeg / 解码失败）就记一句说明，不影响出片。SHORT_VISUAL_QC=0 关掉。qc：测试替身。"""
+    out = {"video": os.path.basename(mp4), "hard": [], "notes": [], "sheets": 0}
+    try:
+        if qc is None:
+            import visual_qc as qc
+        hard, soft = qc.findings(qc.analyze(mp4, freeze_sec=VISUAL_FREEZE_SEC, with_content=False))
+        out["hard"], out["notes"] = hard[:8], soft[:8]
+        qc_dir = os.path.join(os.path.dirname(os.path.abspath(mp4)), "qc")
+        os.makedirs(qc_dir, exist_ok=True)
+        out["sheets"] = len(qc.make_sheets(mp4, qc_dir))
+    except Exception as e:  # noqa: BLE001
+        out["notes"].append(f"画面质检没跑完（{type(e).__name__}: {str(e)[-120:].strip()}）")
+    for x in out["hard"]:
+        log(f"  ⚠️ 画面：{x}")
+    for x in out["notes"]:
+        log(f"  👁 画面（只记录）：{x}")
+    if out["sheets"]:
+        log(f"  🖼 逐秒截图检查表 {out['sheets']} 张 → {os.path.join(os.path.dirname(mp4), 'qc')}")
+    return out
 
 
 RECORD_KEYS = ("story", "title", "source_hash", "script", "warnings", "posts", "take", "duration_sec", "tts_provider", "generated_at")

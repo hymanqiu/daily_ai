@@ -114,9 +114,14 @@ check("合成前后各有一步打印耗时（date +%s）：前一步在 ④ 之
       and "if: always() && steps.video.outcome != 'skipped'" in WF.split("⏱ 合成后")[1][:200] and "T_PRE_VIDEO" in WF)
 check("装依赖 / ①②③ / 划亮各步末尾把时间戳记进 GITHUB_ENV",
       all(f'echo "T_{k}=$(date +%s)" >> "$GITHUB_ENV"' in WF for k in ("JOB", "DEPS", "1", "2", "3", "FX")))
-check("三个产物（素材包、成片、竖屏精修版）都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
-      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 3 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
+check("五个产物（素材包、成片、竖屏精修版，加 2026-11-17 起的两份画面检查表）都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
+      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 5 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
       and "500 MB" in WF and "811 MB" in WF and "503" in WF and "2026-10-16" in WF)
+qc_arts = [WF.split(f"name: {n}-${{{{ {d} }}}}")[1].split("- name:")[0] for n, d in
+           (("news-qc", "steps.shotlist.outputs.date"), ("news-qc-short", "needs.video.outputs.date"))]
+check("画面检查表是单独的产物（不混进成片 / 精修版产物，本机拉片脚本按那两个的结构取文件）：只收 qc/*.jpg、没有文件不报错、失败不拦",
+      all(".mp4" not in a and "qc/*.jpg" in a and "if-no-files-found: ignore" in a for a in qc_arts)
+      and all("continue-on-error: true" in WF.split(f"name: {n}-${{{{")[0][-260:] for n in ("news-qc", "news-qc-short")))
 vid_art = WF.split("name: news-video-${{ steps.shotlist.outputs.date }}")[1].split("- name:")[0]
 check("日播成片产物每次都带 mp4 + .srt（本机自动拉）；这一步在 ⑤ 之后",
       "output/video/*/*.srt" in vid_art and vid_art.count("output/video/*/*.mp4") == 1 and "yt_ok" not in vid_art

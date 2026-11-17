@@ -13,6 +13,10 @@
     · 缺画面、太多镜头退成标题卡、字幕没烧进去、片长异常、分镜表自带的 warnings；
     · 内容核对（OPENAI_API_KEY 在时）：模型对照日报原文看旁白，只报确定的问题——日报里没有的事实 / 数字 / 人名、
       和日报矛盾、句子残缺或乱码、出现第一人称「我」等。
+    · 画面（2026-11-17 起，scripts/visual_qc.py，一遍解码）：黑屏（连续 0.3 秒以上全黑）、闪帧（单帧亮度突变 / 整帧发白）。
+      「画面静止」（连续 3 秒完全不动）先只记在 qc.visual.notes 和 Step Summary 里、不进提醒——还没在真片上校准过，
+      不想让作者每天收到误报。镜头之间是淡入淡出的，所以不查「切镜空帧」。
+      另外每秒截一帧拼成检查表 output/video/<date>/qc/sheet_NN.jpg（随成片产物一起留，机器查不出的文字重叠 / 出界靠它看）。
 
 配音之前 fix_narration.py 已经对照日报核过旁白、删掉了能删的句子（narration_fix.reviewed）→ 这里不再重复跑内容核对，
 只把它删了哪几句（qc.fixed，✂️）、删不了留着的（警告）带进来。
@@ -22,6 +26,7 @@
 用法：
   python scripts/check_video.py data/video_2026-10-24.json
   python scripts/check_video.py data/video_2026-10-24.json --no-llm --no-email    # 本地只跑技术检查
+  python scripts/check_video.py data/video_2026-10-24.json --no-visual            # 不看画面（也可设 VIDEO_VISUAL_QC=0）
 """
 
 import os
@@ -52,6 +57,9 @@ VOICE_FIXED_MAX = 3                 # 串音重配超过这么多句提醒听一
 CARD_MAX = 3                        # 素材镜头退成标题卡超过这么多
 DUR_RANGE = (60, 15 * 60)
 NON_BROLL = {"hook", "chapter", "outro", "take", "intro"}   # 这些本来就是卡片
+VISUAL_QC = os.environ.get("VIDEO_VISUAL_QC", "1") != "0"   # 画面质检总开关
+VISUAL_FREEZE_SEC = 3.0             # 连续这么久完全不动才记一笔（卡片有 5% 慢推、长截图滚到底只停 1 秒，正常都到不了）
+VISUAL_MAX_ITEMS = 6                # 同一类问题最多列几条，剩下的只报数量
 
 
 def _abs(p):
@@ -167,6 +175,38 @@ def tech_checks(sl, probe=None, volume=mean_volume, silences=long_silences, exis
 
 
 # ─────────────────────────────────────────────────────────
+# 画面（visual_qc.py）
+# ─────────────────────────────────────────────────────────
+def _clip_items(items, limit=VISUAL_MAX_ITEMS):
+    return items[:limit] + ([f"……同类还有 {len(items) - limit} 处"] if len(items) > limit else [])
+
+
+def visual_checks(sl, v_path, sheets=True, qc=None):
+    """看一遍成片画面。返回 {"hard": [...], "notes": [...], "sheets": 张数, "dir": 检查表目录}：
+    hard 进提醒（黑屏 / 闪帧）；notes 只记录（画面静止）。检查不了（没有 ffmpeg / 解码失败）→ notes 里说明一句，不抛错。
+    镜头之间是淡入淡出（build_news_video.FADE），第一帧天然是黑的，所以不查切镜空帧；镜内的硬切点不用传：
+    硬切是亮度台阶、不是单帧尖峰，闪帧检测不会误报。qc：visual_qc 模块的替身，只给测试注入。"""
+    out = {"hard": [], "notes": [], "sheets": 0, "dir": ""}
+    if not shutil.which("ffmpeg"):
+        out["notes"].append("没有 ffmpeg，没看画面")
+        return out
+    try:
+        if qc is None:
+            import visual_qc as qc
+        intro = float((sl.get("video") or {}).get("intro_sec") or 0)
+        cuts = [intro + float(s["start"]) for s in sl.get("shots") or [] if s.get("start") is not None]
+        hard, soft = qc.findings(qc.analyze(v_path, freeze_sec=VISUAL_FREEZE_SEC, with_content=False), cuts)
+        out["hard"], out["notes"] = _clip_items(hard), _clip_items(soft)
+        if sheets:
+            out["dir"] = os.path.join(os.path.dirname(os.path.abspath(v_path)), "qc")
+            os.makedirs(out["dir"], exist_ok=True)
+            out["sheets"] = len(qc.make_sheets(v_path, out["dir"]))
+    except Exception as e:  # noqa: BLE001  画面质检自己出问题不能拦住别的检查
+        out["notes"].append(f"画面质检没跑完（{type(e).__name__}: {str(e)[-120:].strip()}）")
+    return out
+
+
+# ─────────────────────────────────────────────────────────
 # 内容核对（模型对照日报看旁白）
 # ─────────────────────────────────────────────────────────
 def review_prompt(sl, digest):
@@ -256,10 +296,16 @@ def main():
     ap.add_argument("path", help="data/video_<date>.json")
     ap.add_argument("--no-llm", action="store_true", help="不跑内容核对")
     ap.add_argument("--no-email", action="store_true", help="不发邮件，只打印")
+    ap.add_argument("--no-visual", action="store_true", help="不看画面（黑屏 / 闪帧 / 检查表）")
     args = ap.parse_args()
     with open(args.path, encoding="utf-8") as f:
         sl = json.load(f)
     errors, warns = tech_checks(sl)
+    visual = None
+    v_path = _abs((sl.get("video") or {}).get("file") or "")
+    if VISUAL_QC and not args.no_visual and v_path and os.path.exists(v_path):
+        visual = visual_checks(sl, v_path)
+        warns += [f"画面：{x}" for x in visual["hard"]]
     note = ""
     nf = sl.get("narration_fix") if isinstance(sl.get("narration_fix"), dict) else {}
     fixed = [(f"第 {d.get('shot')} 镜把「{str(d.get('sentence'))[:50]}」删成「{str(d['now'])[:50]}」——{d.get('why')}" if d.get("now")
@@ -273,12 +319,15 @@ def main():
         found, note = content_review(sl, digest)
         warns += found
     sl["qc"] = {"checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-                "errors": errors, "warnings": warns, **({"fixed": fixed} if fixed else {}), **({"note": note} if note else {})}
+                "errors": errors, "warnings": warns, **({"fixed": fixed} if fixed else {}), **({"note": note} if note else {}),
+                **({"visual": {"notes": visual["notes"], "sheets": visual["sheets"]}} if visual else {})}
     with open(args.path, "w", encoding="utf-8") as f:
         json.dump(sl, f, ensure_ascii=False, indent=2)
 
     lines = ([f"❌ {x}" for x in errors] + [f"⚠️ {x}" for x in warns] + [f"✂️ {x}" for x in fixed]
-             + ([f"ℹ️ {note}"] if note else []))
+             + ([f"ℹ️ {note}"] if note else [])
+             + [f"👁 画面（只记录，不进提醒）：{x}" for x in (visual or {}).get("notes") or []]
+             + ([f"🖼 逐秒截图检查表 {visual['sheets']} 张（在成片产物的 qc/ 里）"] if visual and visual["sheets"] else []))
     print("视频质检：" + ("全部通过 ✓" if not (errors or warns) else f"{len(errors)} 个错误、{len(warns)} 处警告"))
     for x in lines:
         print("  " + x)
