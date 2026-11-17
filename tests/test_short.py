@@ -454,5 +454,24 @@ for t, bad in (("约1亿 Token", ["1"]), ("101万 Token", ["101"]), ("15亿用�
     check(f"换算不相等 / 约数 → 挑出来：{t}", BS.bad_numbers(t, _US) == bad, BS.bad_numbers(t, _US))
 check("Token 不算编出来的英文名", "token" in BS.LATIN_OK)
 
+print("11f. 只重新生成观点（2026-11-17）：旁白不变，只换观点候选；不够两个重写一次")
+_tc = []
+def _llm_t(prompt, label=""):
+    _tc.append((label, prompt))
+    return json.dumps({"takes": ["我认为要分清这两件不同的事情才行。"] if len(_tc) == 1 else _tk["takes"][:2]}, ensure_ascii=False)
+_nt, _ntw = BS.generate_takes(SRC, script, llm=_llm_t, note="说狠一点")
+check("第一次 AI 腔 → 带原因重写；第二次拿到两个", len(_tc) == 2 and _nt == _tk["takes"][:2] and "AI 腔「我认为」" in _tc[1][1], (_nt, [c[0] for c in _tc]))
+check("提示词：只有观点那一节（不带画面规则）、带已定稿的旁白和编辑要求",
+      "## 观点候选" in _tc[0][1] and "## 画面" not in _tc[0][1] and script["lines"][0]["text"] in _tc[0][1] and "说狠一点" in _tc[0][1])
+os.environ["SHORT_TAKES_ONLY"] = "只重新生成观点"
+check("SHORT_TAKES_ONLY 认表单里的选项文字", BS.takes_only())
+try:
+    BS.build(SL, DIGEST, _md, os.path.join(TMP, "takes_out"), sid="s1", prior={})
+    check("只重新生成观点但没有记下的稿子 → 报错", False)
+except BS.ShortError as e:
+    check("只重新生成观点但没有记下的稿子 → 报错", "记下的稿子" in str(e), str(e))
+os.environ.pop("SHORT_TAKES_ONLY")
+check("没设时不是只生成观点", not BS.takes_only())
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

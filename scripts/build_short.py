@@ -47,7 +47,8 @@
          SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）、SHORT_FETCH_SOURCES=0（不抓各家出处的正文）、
          SHORT_REWRITE=1 / 重写（不复用记下的稿子；新闻视频「竖屏稿要不要重写」选「重写」时传进来）、
          SHORT_NOTE（作者的编辑要求：角度 / 要结合什么，只管写法、不算事实依据）、
-         SHORT_EXTRA（作者补充的材料，换行或「 | 」分隔：链接会去抓正文，文字原样当作原始材料；只在重写稿子时用）。
+         SHORT_EXTRA（作者补充的材料，换行或「 | 」分隔：链接会去抓正文，文字原样当作原始材料；只在重写稿子时用）、
+         SHORT_TAKES_ONLY=1 / 只重新生成观点（旁白、标题、文案都用记下的稿子，只重写观点候选）。
 依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
 """
 
@@ -1026,6 +1027,55 @@ def load_digest(sl, shotlist_path):
     return {"date": d}
 
 
+def takes_only():
+    """SHORT_TAKES_ONLY：只重新生成观点候选，旁白 / 标题 / 文案都用记下的稿子（short-redo.yml「重出什么」选「只重新生成观点」）。"""
+    return (os.environ.get("SHORT_TAKES_ONLY") or "").strip() in ("1", "只重新生成观点")
+
+
+def gather_material(st, fetch=None, log=print):
+    """写稿 / 写观点用的额外材料：各家出处的正文（SHORT_FETCH_SOURCES=0 不抓）+ 作者补充的材料（SHORT_EXTRA）。"""
+    extra = "" if os.environ.get("SHORT_FETCH_SOURCES") == "0" else other_sources(st, fetch=fetch, log=log)
+    if extra:
+        log(f"  多源整合：{extra.count('【出处 · ')} 家出处读到了正文")
+    mine = author_material(os.environ.get("SHORT_EXTRA") or "", fetch=fetch, log=log)
+    if mine:
+        log(f"  作者补充的材料：{mine.count('【作者补充')} 段")
+    return "\n".join(x for x in (extra, mine) if x)
+
+
+def takes_prompt(source, script, feedback="", note=""):
+    """只写观点候选的提示词：build-short.md 里「观点候选」那一节 + 原始材料 + 已经定稿的旁白。"""
+    with open(PROMPT, encoding="utf-8") as f:
+        rules = f.read()
+    sec = rules[rules.index("## 观点候选"):]
+    sec = sec[:sec.index("\n## ", 4)] if "\n## " in sec[4:] else sec
+    spoken = "\n".join(f"- {ln['text']}" for ln in script.get("lines") or [])
+    nt = f"\n\n<作者的编辑要求>\n{note}\n</作者的编辑要求>" if note else ""
+    fb = f"\n\n<上次被打回的原因>\n{feedback}\n</上次被打回的原因>" if feedback else ""
+    return (f"{GUARD}你是一个中文 AI 科技短视频的编导。下面这条视频的旁白已经定稿，只需要为它起草观点候选。\n\n{sec}\n"
+            f"只输出 JSON：{{\"takes\": [\"……\", \"……\", \"……\"]}}，不要输出任何别的文字。\n\n"
+            f"<原始材料>\n{source}\n</原始材料>\n\n<已定稿的旁白>\n{spoken}\n</已定稿的旁白>{nt}{fb}")
+
+
+def generate_takes(source, script, llm=None, retries=1, note=""):
+    """只重新生成观点候选 → (候选, 警告)。合格的不到 2 个就带着原因重写一次；最后一次有几个用几个（作者也可以自己写）。"""
+    llm = llm or call_llm
+    feedback, takes, warns = "", [], []
+    for attempt in range(retries + 1):
+        raw = llm(takes_prompt(source, script, feedback, note), label="short-takes" if not attempt else f"short-takes-retry{attempt}")
+        try:
+            obj = extract_json(raw)
+        except (ValueError, json.JSONDecodeError) as e:
+            feedback = f"输出不是 JSON：{e}"
+            continue
+        takes, warns = clean_takes((obj or {}).get("takes") if isinstance(obj, dict) else None, source)
+        if len(takes) >= 2:
+            break
+        feedback = "观点候选不合格：" + "；".join(w for w in warns if "去掉" in w)[:600]
+        print(f"  观点候选打回（第 {attempt + 1} 次）：{feedback}", file=sys.stderr)
+    return takes, warns
+
+
 def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", "neuronx"), provider=None,
           llm=None, synth=None, log=print, prior=None, take=None, fetch=None):
     """出精修版。返回 short.json 的内容（含输出文件路径）。
@@ -1051,6 +1101,13 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
             raise ShortError("加观点要用记下的稿子（分镜表里的 video.short / short_extra），但没找到这件事的稿子")
         script, warns = prior["script"], prior.get("warnings", [])
         log(f"加观点重渲（{sid}）：{take}")
+    elif takes_only():
+        if prior.get("story") != sid or not prior.get("script"):
+            raise ShortError("只重新生成观点要用记下的稿子（分镜表里的 video.short / short_extra），但没找到这件事的稿子")
+        log(f"只重新生成观点（{sid}）：旁白、标题、文案都用记下的稿子")
+        src = source_text(sl, digest, sid, gather_material(st, fetch, log))
+        new, tw = generate_takes(src, prior["script"], llm=llm, note=SL.plain(os.environ.get("SHORT_NOTE") or ""))
+        script, warns = dict(prior["script"], takes=new), list(prior.get("warnings") or []) + tw
     elif os.environ.get("SHORT_REWRITE") in ("1", "重写"):
         log(f"重写短稿（SHORT_REWRITE=1，不复用记下的稿子）：{sid} {st.get('title')}")
         script, warns = None, []
@@ -1064,13 +1121,7 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         script, warns = None, []
     if script is None:
         log(f"写短稿：{sid} {st.get('title')}")
-        extra = "" if os.environ.get("SHORT_FETCH_SOURCES") == "0" else other_sources(st, fetch=fetch, log=log)
-        if extra:
-            log(f"  多源整合：{extra.count('【出处 · ')} 家出处读到了正文")
-        mine = author_material(os.environ.get("SHORT_EXTRA") or "", fetch=fetch, log=log)
-        if mine:
-            log(f"  作者补充的材料：{mine.count('【作者补充')} 段")
-            extra = "\n".join(x for x in (extra, mine) if x)
+        extra = gather_material(st, fetch, log)
         note = SL.plain(os.environ.get("SHORT_NOTE") or "")
         if note:
             log(f"  作者的编辑要求：{note}")

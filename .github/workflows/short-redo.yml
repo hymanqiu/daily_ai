@@ -6,6 +6,7 @@ name: 一手 AI 日报 · 竖屏重出（用当晚的素材包，只出竖屏，
 # 选观点照旧用「竖屏加观点」（short-take.yml）。YouTube Shorts / B站竖屏已经传过的不重传。
 # 2026-11-17 起可以只重出某一条，并给编辑要求（角度 / 要结合的背景 / 要做的比较）和补充材料（链接去抓正文，文字原样当材料）：
 # 要求只管写法，事实和数字仍然只能出自材料（日报 + 各家出处 + 补充材料）。只重出一条时，手机上只收到这一条（重出版 + 选观点）。
+# 「重出什么」选「只重新生成观点」：旁白、标题、文案都用记下的稿子，只换一组观点候选（视频照样重渲一遍，画面和配音不变）。
 on:
   workflow_dispatch:
     inputs:
@@ -22,6 +23,14 @@ on:
           - '两条都重出'
           - '第 1 条'
           - '第 2 条'
+      scope:
+        description: '重出什么（「只重新生成观点」= 旁白、标题、文案都不变，只换一组观点候选）'
+        type: choice
+        required: true
+        default: '整条重写'
+        options:
+          - '整条重写'
+          - '只重新生成观点'
       note:
         description: '编辑要求（可空；只管写法，例如「结合 Claude 在国内被限制使用的背景」「和上一代模型比较」）'
         required: false
@@ -140,6 +149,7 @@ jobs:
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
           SHORT_REWRITE: '1'
           SHORT_NOTE: ${{ inputs.note }}
+          SHORT_TAKES_ONLY: ${{ inputs.scope }}
           SHORT_EXTRA: ${{ inputs.extra }}
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: python scripts/build_short.py "data/video_${VIDEO_DATE}.json" --record
@@ -161,6 +171,7 @@ jobs:
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
           SHORT_REWRITE: '1'
           SHORT_NOTE: ${{ inputs.note }}
+          SHORT_TAKES_ONLY: ${{ inputs.scope }}
           SHORT_EXTRA: ${{ inputs.extra }}
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: python scripts/build_short.py "data/video_${VIDEO_DATE}.json" --record --extra
