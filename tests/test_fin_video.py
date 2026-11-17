@@ -199,6 +199,14 @@ for f in sorted(os.listdir(fx + "blocks")):
     bad += [f"{f}: {m_}" for m_ in re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\d", src)]
 check("积木里没有写死的颜色", bad == [], bad)
 theme = io.open(fx + "theme.ts", encoding="utf-8").read()
+min_font = int(re.search(r"MIN_FONT = (\d+)", theme).group(1))
+small = []
+for root, _, files in os.walk(fx):
+    for f in files:
+        if f.endswith(".tsx"):
+            src = io.open(os.path.join(root, f), encoding="utf-8").read()
+            small += [f"{f}: {n}" for n in re.findall(r"fontSize[:=] *\{?(\d+)\b", src) if int(n) < min_font]
+check(f"积木里没有小于 {min_font}px 的字", min_font == 24 and small == [], small)
 check("手册里的禁用特效都在校验名单里", {"shake", "flash", "glitch"} <= V.FORBIDDEN_KEYS)
 check("节奏常量和手册一致（6.5 / 9 / 2 秒）", (V.MAX_SCENE, V.MAX_SCENE_BEAT, V.MIN_SCENE) == (6.5, 9.0, 2.0)
       and all(x in io.open(".claude/skills/finance-video/reference/aesthetic.md", encoding="utf-8").read() for x in ("6.5 秒", "9 秒", "2 秒")))

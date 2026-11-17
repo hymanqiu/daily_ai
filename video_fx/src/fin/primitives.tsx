@@ -76,7 +76,7 @@ export const SourceTag: React.FC<{source?: Source | null; credit?: string}> = ({
   const missing = source?.status === '未取得';
   return (
     <div style={{position: 'absolute', left: SAFE.x, right: SAFE.x, top: SAFE.sourceY, display: 'flex', justifyContent: 'space-between',
-      fontFamily: F.sans, fontSize: 21, fontWeight: 500, color: C.mute, opacity: o, letterSpacing: 0.5}}>
+      fontFamily: F.sans, fontSize: 24, fontWeight: 500, color: C.mute, opacity: o, letterSpacing: 0.5}}>
       <div>
         {source ? (
           <>
@@ -118,7 +118,7 @@ export const Captions: React.FC<{cues?: Cue[]}> = ({cues}) => {
 export const Chrome: React.FC<{progress: number; brand?: string}> = ({progress, brand}) => (
   <>
     {brand ? (
-      <div style={{position: 'absolute', right: SAFE.x, top: SAFE.headerY - 14, fontFamily: F.sans, fontWeight: 700, fontSize: 22,
+      <div style={{position: 'absolute', right: SAFE.x, top: SAFE.headerY - 14, fontFamily: F.sans, fontWeight: 700, fontSize: 24,
         letterSpacing: 4, color: C.mute}}>{brand}</div>
     ) : null}
     <div style={{position: 'absolute', left: 0, bottom: 0, height: 4, width: W, background: 'rgba(255,255,255,0.06)'}} />

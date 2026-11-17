@@ -203,9 +203,9 @@ export const BarRace: React.FC<BlockProps<{
         const hi = tone !== 'grey';
         return (
           <g key={c.id} transform={`translate(0,${y})`} opacity={o * grow}>
-            <text x={labelW - 22} y={barH / 2 + 2} textAnchor="end" fontFamily={F.sans} fontWeight={hi ? 900 : 700} fontSize={34}
+            <text x={labelW - 22} y={barH / 2 - 2} textAnchor="end" fontFamily={F.sans} fontWeight={hi ? 900 : 700} fontSize={34}
               fill={hi ? toneColor(tone) : C.text}>{labels[c.id] || c.id}</text>
-            <text x={labelW - 22} y={barH / 2 + 28} textAnchor="end" fontFamily={F.num} fontSize={19} fill={C.dim} letterSpacing={2}>{c.id}</text>
+            <text x={labelW - 22} y={barH / 2 + 28} textAnchor="end" fontFamily={F.num} fontSize={24} fill={C.dim} letterSpacing={2}>{c.id}</text>
             <rect x={labelW} y={0} width={bw} height={barH} fill={`url(#br-${tone})`} />
             <rect x={labelW + bw - 4} y={0} width={4} height={barH} fill={hi ? C.white : C.mute} opacity={hi ? 0.85 : 0.5} />
             <text x={labelW + bw + 18} y={barH / 2 + 15} fontFamily={F.num} fontWeight={600} fontSize={hi ? 48 : 40} fill={hi ? toneColor(tone) : C.text}
@@ -276,7 +276,7 @@ export const BarCompare: React.FC<BlockProps<{
             {dual ? <>{col(it.value, cx - bw - 6, at, 'grey')}{col(it.value2, cx + 6, at + 6, it.tone || 'gold')}</>
               : col(it.value, cx - bw / 2, at, it.tone || 'grey')}
             <text x={cx} y={top + ph + 46} textAnchor="middle" fontFamily={F.sans} fontWeight={700} fontSize={32} fill={C.text} opacity={ease(frame, at, at + 14)}>{it.label}</text>
-            {it.sub ? <text x={cx} y={top + ph + 80} textAnchor="middle" fontFamily={F.sans} fontWeight={500} fontSize={22} fill={C.mute} opacity={ease(frame, at + 4, at + 18)}>{it.sub}</text> : null}
+            {it.sub ? <text x={cx} y={top + ph + 80} textAnchor="middle" fontFamily={F.sans} fontWeight={500} fontSize={24} fill={C.mute} opacity={ease(frame, at + 4, at + 18)}>{it.sub}</text> : null}
           </g>
         );
       })}

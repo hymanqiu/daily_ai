@@ -55,8 +55,8 @@ export const RelationGraph: React.FC<BlockProps<{nodes: GNode[]; edges: GEdge[]}
       const p0 = [a.x + ux * (a.r + 8), a.y + uy * (a.r + 8)];
       const p1 = [b.x - ux * (b.r + 20), b.y - uy * (b.r + 20)];
       const c = [(p0[0] + p1[0]) / 2 + nx * bend, (p0[1] + p1[1]) / 2 + ny * bend];
-      const amountW = e.amount ? textW(e.amount, 30) : 0, labelW = e.label ? textW(e.label, 22) : 0;
-      const boxW = Math.max(amountW, labelW) + 28, boxH = (e.amount ? 38 : 0) + (e.label ? 30 : 0) + 12;
+      const amountW = e.amount ? textW(e.amount, 30) : 0, labelW = e.label ? textW(e.label, 24) : 0;
+      const boxW = Math.max(amountW, labelW) + 28, boxH = (e.amount ? 38 : 0) + (e.label ? 32 : 0) + 12;
       let box = {x: 0, y: 0, w: boxW, h: boxH};
       if ((e.amount || e.label) && !e.pre) {
         const tries = [0.5, 0.62, 0.38, 0.72, 0.28, 0.82, 0.18];
@@ -111,7 +111,7 @@ export const RelationGraph: React.FC<BlockProps<{nodes: GNode[]; edges: GEdge[]}
                 <g transform={`translate(${lx},${ly + (1 - lo) * 8})`} opacity={lo}>
                   <rect width={boxW} height={boxH} fill={C.bg} stroke={col} strokeWidth={1.5} opacity={0.96} />
                   {e.amount ? <text x={boxW / 2} y={36} textAnchor="middle" fontFamily={F.num} fontWeight={600} fontSize={30} fill={col}>{e.amount}</text> : null}
-                  {e.label ? <text x={boxW / 2} y={(e.amount ? 38 : 0) + 30} textAnchor="middle" fontFamily={F.sans} fontWeight={500} fontSize={22} fill={C.text}>{e.label}</text> : null}
+                  {e.label ? <text x={boxW / 2} y={(e.amount ? 38 : 0) + 30} textAnchor="middle" fontFamily={F.sans} fontWeight={500} fontSize={24} fill={C.text}>{e.label}</text> : null}
                 </g>
               ) : null}
             </g>
@@ -126,7 +126,7 @@ export const RelationGraph: React.FC<BlockProps<{nodes: GNode[]; edges: GEdge[]}
               {core ? <circle r={q.r + 16} fill="none" stroke={C.gold} strokeWidth={1.5} opacity={0.35 + 0.2 * Math.sin(frame / 14)} /> : null}
               <circle r={q.r} fill={core ? C.gold : C.panel} stroke={core ? C.goldHi : C.gold} strokeWidth={core ? 0 : 2.5} />
               <text y={n.sub ? -2 : fs * 0.36} textAnchor="middle" fontFamily={F.sans} fontWeight={900} fontSize={core ? fs + 4 : fs} fill={core ? C.bg : C.text}>{n.label}</text>
-              {n.sub ? <text y={30} textAnchor="middle" fontFamily={F.sans} fontWeight={500} fontSize={20} fill={core ? C.onGold : C.mute}>{n.sub}</text> : null}
+              {n.sub ? <text y={30} textAnchor="middle" fontFamily={F.sans} fontWeight={500} fontSize={24} fill={core ? C.onGold : C.mute}>{n.sub}</text> : null}
             </g>
           );
         })}
@@ -254,7 +254,7 @@ export const Timeline: React.FC<BlockProps<{items: {date: string; label: string;
             ...(up ? {bottom: 1080 - (y + cy) + 58 - (1 - o) * 14} : {top: y + cy + 58 - (1 - o) * 14})}}>
             <div style={{fontFamily: F.num, fontWeight: 600, fontSize: 46, color: col, letterSpacing: 1}}>{it.date}</div>
             <div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 30, lineHeight: 1.35, color: C.text, marginTop: 4}}>{it.label}</div>
-            {it.sub ? <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: 22, lineHeight: 1.4, color: C.mute, marginTop: 4}}>{it.sub}</div> : null}
+            {it.sub ? <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: 24, lineHeight: 1.4, color: C.mute, marginTop: 4}}>{it.sub}</div> : null}
           </div>
         );
       })}

@@ -41,6 +41,10 @@ ffmpeg -i ref.mp4 -af "silencedetect=n=-35dB:d=0.3" -f null - 2>&1 | grep silenc
 4. 改完重渲、重跑质检，再比一次。一轮只动 2–3 条，否则看不出是哪条起了作用。
 5. 把结论写进 `aesthetic.md` 的修订记录：日期 · 改了什么 · 对标了谁。
 
+## 已有的拆解
+
+- `data/finvideo/_benchmarks/fredtalk_2026-11-17.md` —— FredTalk（方法和工程拆得深；视频本身的逐镜头实测还缺，等拿到视频文件再补）。
+
 ## 注意
 
 - 学的是**结构和规范**（节奏、占比、层次），不是照搬别人的片头、角标、配乐和具体画面。

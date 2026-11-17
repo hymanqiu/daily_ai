@@ -75,6 +75,7 @@ export const lin = (f: number, from: number, to: number, a = 0, b = 1) =>
   interpolate(f, [from, Math.max(from + 1, to)], [a, b], clamp);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const STAGGER = 4;       // 逐项入场的帧间隔
+export const MIN_FONT = 24;     // 最小字号（1080 画布）：再小在手机上读不出来；tests/test_fin_video.py 会扫积木里的字号
 
 // ── 数字格式 ──
 export const fmt = (v: number, decimals = 0) =>
