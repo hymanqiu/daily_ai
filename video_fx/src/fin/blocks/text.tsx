@@ -94,7 +94,7 @@ export const QuoteCard: React.FC<BlockProps<{text: string; original?: string; wh
       <div style={{fontFamily: F.serif, fontWeight: 900, fontSize: 260, lineHeight: 0.6, color: C.gold, height: 110, opacity: ease(frame, 0, 16),
         transform: `translateY(${(1 - ease(frame, 0, 18)) * -30}px)`}}>“</div>
       {lines.map((l, i) => (
-        <Reveal key={i} at={8 + i * 9} dist={0.6}>
+        <Reveal key={i} at={i * 9} dist={0.6}>
           <div style={{fontFamily: F.serif, fontWeight: 700, fontSize: lines.join('').length > 44 ? 58 : 70, lineHeight: 1.4, color: C.text}}>{rich(l)}</div>
         </Reveal>
       ))}
@@ -137,7 +137,7 @@ export const Outro: React.FC<BlockProps<{title: string; points?: string[]; cta?:
   return (
     <div style={{position: 'absolute', left: 0, width: W, top: 0, height: SAFE.captionY, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
       <div style={{height: 4, width: 120 * ease(frame, 0, 20), background: C.gold, marginBottom: 36}} />
-      <Reveal at={4}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: 92, color: C.text, letterSpacing: 3, textAlign: 'center'}}>{rich(title)}</div></Reveal>
+      <Reveal at={0}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: 92, color: C.text, letterSpacing: 3, textAlign: 'center'}}>{rich(title)}</div></Reveal>
       {points?.length ? (
         <div style={{display: 'flex', gap: 56, marginTop: 54}}>
           {points.map((p, i) => (

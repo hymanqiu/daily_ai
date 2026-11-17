@@ -101,7 +101,8 @@ def find_empty_cuts(luma, cuts, fps):
             continue
         first = min(luma[i:i + 2])                # 切点可能有一帧取整误差，取前两帧里更暗的
         settled = luma[i + EMPTY_SETTLE] - base
-        if settled > 1.0 and (first - base) / settled < EMPTY_RATIO:
+        # 两个条件都要满足：比入场完成时暗一成以上（确实还没东西），且内容亮度不到那时的三成
+        if settled > 1.0 and first < 0.9 * luma[i + EMPTY_SETTLE] and (first - base) / settled < EMPTY_RATIO:
             out.append((i, f"切镜后第一帧是空画面（亮度 {first:.1f}，{EMPTY_SETTLE} 帧后 {luma[i + EMPTY_SETTLE]:.1f}，底色 {base:.1f}）"))
     return out
 
