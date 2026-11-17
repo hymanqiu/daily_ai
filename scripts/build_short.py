@@ -101,7 +101,7 @@ LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（
 FX_HOOK = os.environ.get("SHORT_FX_HOOK", "0") == "1"
 HOOK_SRC = os.path.join(FX.FX_DIR, "src", "HookCard.tsx")
 AI_TAG = "AI 合成配音"                                 # 显式标识：画面右上角一直挂着（发布时平台的 AI 声明照样要勾）
-LATIN_OK = {"ai", "app", "api", "ceo", "cto", "gpu", "cpu", "pc", "it", "ok"}
+LATIN_OK = {"ai", "app", "api", "ceo", "cto", "gpu", "cpu", "pc", "it", "ok", "token", "tokens"}   # Token 直接写（作者 11-17 定）
 
 # 品牌：顶部小字、结尾卡的关注引导、封面角标。只有小红书用 AI晨读 人设，抖音 / 视频号用 NeuronX（2026-10-30 作者定）
 BRANDS = {
@@ -232,14 +232,50 @@ def _norm_num_src(text):
     return re.sub(r"\s+", "", text or "").replace(",", "").replace("，", "")
 
 
+def _unit_values(text):
+    """带单位的数字 → 数值集合（2.4T、1M、$90.4B、7.5 亿、100 万……；没带单位的不算）。和 fact_check 同一套单位表。"""
+    import fact_check as FC
+    out = set()
+    for m in FC._ANY_NUM.finditer(FC.plain(text or "")):
+        n, zh, en = m.groups()
+        if not (zh or en):
+            continue
+        try:
+            out.add(float(n.replace(",", "").rstrip(".")) * (FC.ZH_UNIT[zh] if zh else FC.EN_UNIT[en.lower()]))
+        except (ValueError, KeyError):
+            continue
+    return out
+
+
+UNIT_AFTER_RE = re.compile(r"\s*(?:(万亿|千万|百万|万|亿|千)|(thousand|million|billion|trillion|bn|mn|tn|k|m|b|t)\b)", re.I)
+
+
 def bad_numbers(text, source):
-    """text 里不在原始材料里的阿拉伯数字（按完整数字比，不让 5 混进 5000；千分位逗号不计）。"""
+    """text 里不在原始材料里的阿拉伯数字（按完整数字比，不让 5 混进 5000；千分位逗号不计）。
+    2026-11-17 起允许标准的单位换算（作者定）：「100万」对得上材料里的「1M」、「2.4万亿」对得上「2.4T」。
+    带单位的数字按换算后的数值比（必须完全相等；「1亿」对不上「1M」，四舍五入、约数照旧不行）；不带单位的照旧按字面比。"""
+    import fact_check as FC
     src = _norm_num_src(source)
+    src_vals = None
     out = []
-    for m in NUM_RE.findall(text or ""):
-        n = m.replace(",", "")
+    t = text or ""
+    for m in NUM_RE.finditer(t):
+        raw = m.group(0)
+        n = raw.replace(",", "")
+        u = UNIT_AFTER_RE.match(t, m.end())
+        if u:
+            try:
+                v = float(n) * (FC.ZH_UNIT[u.group(1)] if u.group(1) else FC.EN_UNIT[u.group(2).lower()])
+            except (ValueError, KeyError):
+                v = None
+            if v is not None:
+                src_vals = _unit_values(source) if src_vals is None else src_vals
+                if any(abs(v - x) <= 1e-9 * max(abs(x), 1) for x in src_vals):
+                    continue
+                out.append(raw)
+                continue
         if not re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d])", src):
-            out.append(m)
+            out.append(raw)
     return out
 
 
@@ -477,7 +513,7 @@ def validate(obj, source, assets, title=""):
     blob = "\n".join(every)
     nums = sorted(set(bad_numbers(blob, source)))
     if nums:
-        errs.append("这些数字在原始材料里找不到（必须原样出自材料，不换算）：" + "、".join(nums))
+        errs.append("这些数字在原始材料里找不到（必须出自材料；只能做数值完全相等的单位换算，不能四舍五入或取约数）：" + "、".join(nums))
     alien = sorted({w for w in re.findall(r"[A-Za-z]+", blob) if w.lower() not in LATIN_OK
                     and w.lower() not in source.lower()})
     if alien:

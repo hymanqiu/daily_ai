@@ -432,5 +432,13 @@ check("编辑要求放在材料之后、单独一段，不混进 <原始材料>"
       "<作者的编辑要求>\n结合 Claude 在国内被限制使用的背景" in _pp and "限制使用" not in _pp.split("<原始材料>")[1].split("</原始材料>")[0])
 check("没有要求时不出现这一段", "<作者的编辑要求>\n" not in BS.build_prompt(SRC, ASSETS))
 
+print("2b. 标准单位换算（2026-11-17 作者定）：数值完全相等才算；Token 直接写")
+_US = "Qwen4-Max is a 2.4T-parameter MoE model with a 1M-token context. Raise up to $90.4B. 7.5 亿元。15 million users"
+for t in ("2.4万亿参数", "一次能读100万 Token", "至多904亿美元", "7.5亿元", "750 million", "1500万用户"):
+    check(f"换算相等 → 通过：{t}", BS.bad_numbers(t, _US) == [], BS.bad_numbers(t, _US))
+for t, bad in (("约1亿 Token", ["1"]), ("101万 Token", ["101"]), ("15亿用户", ["15"]), ("2.5万亿参数", ["2.5"])):
+    check(f"换算不相等 / 约数 → 挑出来：{t}", BS.bad_numbers(t, _US) == bad, BS.bad_numbers(t, _US))
+check("Token 不算编出来的英文名", "token" in BS.LATIN_OK)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
