@@ -37,8 +37,10 @@ BLACK_SEC = 0.3
 FREEZE_SEC = 1.5
 FLASH_DELTA = 18.0          # 平均亮度（0-255）单帧突变阈值
 WHITE_YAVG = 215.0          # 整帧平均亮度高过它 = 闪白
+CONTENT_Y = 70              # 亮度（0-255）高过它算内容像素；生成底色最亮处约 35
 EMPTY_SETTLE = 10           # 切镜后第几帧算「入场基本完成」
-EMPTY_RATIO = 0.3           # 第一帧的内容亮度不到那时的 30% = 切到了空画面
+EMPTY_RATIO = 0.35          # 第一帧的内容像素不到那时的 35% = 切到了空画面
+EMPTY_MIN_SETTLED = 0.002   # 十帧后内容像素至少占 0.2% 才判（本来就很空的画面不判）
 SHEET_COLS, SHEET_ROWS = 5, 4
 
 
@@ -88,22 +90,26 @@ def find_flashes(luma, cuts, fps):
     return out
 
 
-def find_empty_cuts(luma, cuts, fps):
-    """切镜后的第一帧是空画面：亮度掉回全片最暗的水平（= 只有底色），十帧之后才升上来。
-    硬切进空画面再淡入，看起来像每次切镜闪了一下黑；闪帧检测为了不误报镜头切换，恰好不看切点这几帧，所以单独查。"""
-    if not luma:
-        return []
-    base = min(luma)
+def content_series(video):
+    """每帧里「有内容」的像素占比：亮度高过 CONTENT_Y 的像素（底色最亮处也到不了；文字、线条、实拍都高过它）。"""
+    r = run(["ffmpeg", "-hide_banner", "-nostats", "-i", video, "-vf",
+             f"scale=320:-2,format=gray,lutyuv=y='if(gt(val,{CONTENT_Y}),255,0)',signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+             "-an", "-f", "null", "-"])
+    return [float(x) / 255.0 for x in re.findall(r"lavfi\.signalstats\.YAVG=([\d.]+)", r.stdout)]
+
+
+def find_empty_cuts(content, cuts, fps):
+    """切镜后的第一帧是空画面：几乎没有内容像素，而十帧之后内容才出来。
+    硬切进空画面再淡入，看起来像每次切镜闪了一下黑；闪帧检测为了不误报镜头切换，恰好不看切点这几帧，所以单独查。
+    用「内容像素占比」而不是平均亮度：稀疏的正常画面（只有标题和坐标轴）平均亮度也很低，但内容像素明明白白在那里。"""
     out = []
     for c in cuts[:-1]:
         i = round(c * fps)
-        if i + EMPTY_SETTLE >= len(luma):
+        if i + EMPTY_SETTLE >= len(content):
             continue
-        first = min(luma[i:i + 2])                # 切点可能有一帧取整误差，取前两帧里更暗的
-        settled = luma[i + EMPTY_SETTLE] - base
-        # 两个条件都要满足：比入场完成时暗一成以上（确实还没东西），且内容亮度不到那时的三成
-        if settled > 1.0 and first < 0.9 * luma[i + EMPTY_SETTLE] and (first - base) / settled < EMPTY_RATIO:
-            out.append((i, f"切镜后第一帧是空画面（亮度 {first:.1f}，{EMPTY_SETTLE} 帧后 {luma[i + EMPTY_SETTLE]:.1f}，底色 {base:.1f}）"))
+        first, settled = max(content[i:i + 2]), content[i + EMPTY_SETTLE]     # 切点可能有一帧取整误差，取前两帧里内容多的
+        if settled >= EMPTY_MIN_SETTLED and first < EMPTY_RATIO * settled:
+            out.append((i, f"切镜后第一帧是空画面（内容像素 {first:.2%}，{EMPTY_SETTLE} 帧后 {settled:.2%}）"))
     return out
 
 
@@ -165,7 +171,7 @@ def check(sb, video, sheets=True):
     luma = luma_series(video)
     for i, why in find_flashes(luma, cuts, info["fps"] or FV.FPS):
         errors.append(f"闪帧 @ {i / (info['fps'] or FV.FPS):.2f} 秒：{why}")
-    for i, why in find_empty_cuts(luma, cuts, info["fps"] or FV.FPS):
+    for i, why in find_empty_cuts(content_series(video), cuts, info["fps"] or FV.FPS):
         errors.append(f"切镜空帧 @ {i / (info['fps'] or FV.FPS):.2f} 秒：{why}")
     for a, b in freeze_segments(video):
         warnings.append(f"画面静止 {a:.2f}–{(b if b is not None else info['duration']):.2f} 秒")
