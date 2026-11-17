@@ -71,6 +71,7 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/evidence.py` | **原文划亮的挑句**（纯确定性、不调模型）：网页截图范围内的正文句子 → 与这件事的英文摘要 `summary_en` 比对过门槛，且必须和本镜旁白对得上（旁白里的数字——中文「18亿」换算成 1.8 billion 再比——或夹的英文词，对不上就不划亮）→ 按稀有度加权排序，旁白数字 / 英文词对上的优先、标题数字次之 → 输出原句、逐行坐标与黑白底。原文一定是页面上原样存在的句子 |
 | `scripts/fx_clips.py` | **原文划亮片段**（成片与草稿共用）：带 evidence 的截图镜头第一段 → Remotion 渲染 → `fx_NN.mp4`（成片画幅 2560×1440 / 30fps / tv 色域、不带淡入淡出、帧数向上取整不短于段长）+ `fx_NN.json`（输入指纹 key 与帧数）。截图 / 原句坐标 / 段长 / 组件源码任一变了才重渲，否则复用；一次只打一个 Remotion 包，只放要用的截图；失败只跳过不阻断。CI 在配音之后跑，片段随素材包下载 |
 | `video_fx/` | **Remotion 动效工程**（Node，`npm ci --prefix video_fx`）：`ScreenshotEvidence` 组合 = 截图推近到原文 → 逐行划亮 → 其余淡化，动效取自 `stock-long-video` 的推近 / 证据高亮 / 证据淡化组件。`npm run preview --prefix video_fx` 开 Studio 看 demo；`video_fx/tools/locate_quote.py` 可给任意网页 + 原句单独出一份 demo 素材 |
+| `scripts/fin_*.py` + `video_fx/src/fin/` | **财经视频（积木式，代码直接出画面）**：`fin_data.py` 取真实数据（带来源和日期，取不到写「未取得」）→ `fin_footage.py` 真实画面素材库（检索 / 下载 / 拆镜头，同一镜头只用一次）→ `fin_video.py` 时间轴 + 审美规范校验 + Remotion 渲染 → `fin_qc.py` 逐秒截图 + 黑屏 / 闪帧 / 静止质检。积木库 12 块（标题、大数字、折线、赛跑图、柱状对比、关系网、资金流向、地球推近、时间线、引语、实拍、片尾），配色 / 字体 / 缓动只在 `video_fx/src/fin/theme.ts`。编排手册与审美手册见 `.claude/skills/finance-video/`，样片分镜 `data/finvideo/ai-money-loop/`；下文「财经视频」一节有用法 |
 | `scripts/build_capcut_draft.py` | 前三步产物 → **CapCut / 剪映草稿 + 素材包**（方案 2：你在剪辑软件里换画面、套模板、导出）。视频轨（有片头图才放片头卡）+ 每镜一张图（长截图按宽铺满、位置关键帧从页顶滚到页底；卡片推近 5%）+ 音频轨旁白 + 文本轨逐句字幕；素材复制进草稿文件夹；另出 `subtitles.srt` 与 `broll_<date>.md`（每镜时间段、旁白、换画面建议、AI 提示词）。带 `evidence` 的截图镜头，第一段放原文划亮**视频素材** `fx_NN.mp4`（素材包里有就用；缺了且本机装有 `video_fx` 依赖就补渲，`--no-fx-render` 不补渲），B-roll 清单注明划的是哪句。`--install` 直接装进 CapCut / 剪映草稿目录（主文件 `draft_info.json`，兼容旧版再写一份 `draft_content.json`；CapCut 9.5 与剪映实测可开）。**已有同名草稿绝不覆盖**（自动加 `_2` 后缀）；`export_draft()` 供编辑台调用 |
 | `scripts/build_vertical_video.py` | **竖屏试水版**（小红书 / 抖音，本机手动；编辑台「视频」标签的「竖屏」区块一键出 + 发布文案）：素材包 → 不烧字幕的横屏（缓存 `vertical/clean.mp4`）→ 1080×1920：顶部品牌 + 当前这件事的标题、中间横屏画面裁 4:3 放大到 1080×810（素材镜居中裁、文字卡靠左裁）、画面外铺模糊压暗底、下面逐句大字幕 + 来源角标，四周给平台界面留空；章节镜不放章节卡，改放这件事的第一张素材。`--story s1` 只截一件事、`--story all` 每件各一条、不填出整期；单件开头的串场话（「接下来，」「再来看 X。」）按配音原轨的停顿切掉。用法见部署指南 5.2 |
 | `scripts/pull_videos.py` | **本机自动拉成片和素材包**：最近 3 期已传 YouTube、本机还没有的成片 mp4（产物 `news-video-<日期>`）和素材包（`news-pack-<日期>`）下到 `output/video/<日期>/`（复用编辑台的 `desk_issues.download_video` / `download_pack`）；CI 重跑过的（线上成片 / 分镜表和本机 `.video.json` / `.pack.json` 记的版本对不上）自动重下，旧成片留作 `<日期>_旧版.mp4`；每期各最多试 3 次（`.desk/video_pull.json`）。本机 LaunchAgent `com.chen.dailyai-video-pull` 每小时跑一次；`--date` 拉指定一期，`--no-pack` 只拉成片 |
@@ -260,6 +261,26 @@ docstring 对不上就会红（这套代码前后改了五轮，注释脱节是�
 > **预算按 `youtube_channels[]` 的顺序消耗**：忙日里排在前面的频道先拿字幕，排最后的可能一直
 > 拿不到。想让某个频道优先，把它在配置里往上挪。被跳过的视频元数据不受影响，照样进
 > 「今日频道更新」清单。
+
+## 财经视频（积木式）
+
+和日报的新闻视频是两条独立的线：这条线**不截图、不走剪辑软件**，一期视频就是一份分镜表，画面由 Remotion 积木逐帧算出来。
+对 Claude Code 说「做一期财经视频：<选题>」即可（skill：`.claude/skills/finance-video/`）；也可以手动跑：
+
+```bash
+npm ci --prefix video_fx                                                          # 首次
+python scripts/fin_data.py prices NVDA --start 2022-11-01 --interval 1wk --out data/finvideo/<slug>/data/nvda_price.json
+python scripts/fin_video.py timeline data/finvideo/<slug>/storyboard.json          # 配音（TTS_PROVIDER）+ 时间轴；没配引擎只出字幕
+python scripts/fin_video.py lint     data/finvideo/<slug>/storyboard.json          # 审美手册的硬性标准，有错误不渲染
+python scripts/fin_video.py render   data/finvideo/<slug>/storyboard.json --scale 0.5   # 小样；--scale 1 出 1080p 正片
+python scripts/fin_qc.py             data/finvideo/<slug>/storyboard.json          # 逐秒截图 + 黑屏 / 闪帧 / 静止
+```
+
+- **硬性标准**（`fin_video.py lint` 拦截）：配色只有黑 / 金 / 红；不用震屏、闪白；每个画面 ≤ 6.5 秒；图表必须带来源和日期，
+  查不到如实标「未取得」；同一个实拍镜头只用一次。详见 `.claude/skills/finance-video/reference/aesthetic.md`。
+- **样片**：`data/finvideo/ai-money-loop/`（「AI 的钱，在转圈吗？」，12 个场景）。行情来自 Yahoo Finance 接口；
+  交易金额、财报、引语目前只到「搜索摘要」核验级别（见各数据文件的 `verification` 和 `caveats`），正式发布前要逐条打开原始页面核对。
+- 成片和素材在 `output/finvideo/<slug>/`（不入库）。
 
 ## 设计原则（与 daily-stock 一致）
 

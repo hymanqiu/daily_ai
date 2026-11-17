@@ -2,17 +2,27 @@
   "name": "daily-ai-video-fx",
   "version": "0.1.0",
   "private": true,
-  "description": "daily_ai 新闻视频动效 demo（Remotion）。动效源自 stock-long-video 的 paper_push_v1 / evidence_highlight_v1 / evidence_focus_v1。",
+  "description": "daily_ai 视频动效（Remotion）：新闻视频的原文划亮 / 钩子卡（src/index.tsx）+ 财经视频积木库（src/fin/）。动效源自 stock-long-video 的 paper_push_v1 / evidence_highlight_v1 / evidence_focus_v1。",
   "scripts": {
     "preview": "remotion studio src/index.tsx",
+    "preview:fin": "remotion studio src/fin/index.tsx",
     "typecheck": "tsc --noEmit",
     "render": "remotion render src/index.tsx ScreenshotEvidence out/screenshot_evidence_demo.mp4 --codec=h264 --pixel-format=yuv420p --crf=18 --muted"
   },
   "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.2.5",
+    "@fontsource/noto-serif-sc": "^5.2.5",
+    "@fontsource/oswald": "^5.2.5",
     "@remotion/cli": "4.0.450",
+    "d3-array": "^3.2.4",
+    "d3-geo": "^3.1.1",
+    "d3-scale": "^4.0.2",
+    "d3-shape": "^3.2.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "remotion": "4.0.450"
+    "remotion": "4.0.450",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "overrides": {
     "@remotion/bundler": "4.0.450",
@@ -37,7 +47,13 @@
     "remotion": "$remotion"
   },
   "devDependencies": {
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-geo": "^3.1.1",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/react": "19.0.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "typescript": "5.5.4"
   }
 }

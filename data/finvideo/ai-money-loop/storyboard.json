@@ -1,0 +1,762 @@
+{
+ "meta": {
+  "title": "AI 的钱，在转圈吗？",
+  "slug": "ai-money-loop",
+  "date": "2026-11-17",
+  "brand": "工作流样片"
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "block": "title",
+   "dur": 3.78,
+   "narration": "AI 的钱，是不是在几家公司之间**转圈**？",
+   "props": {
+    "eyebrow": "算力资本循环",
+    "lines": [
+     "AI 的钱",
+     "在**转圈**吗？"
+    ],
+    "sub": "数据截至 2026-11-16 · 每个数字都标来源"
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 3.351,
+     "text": "AI 的钱，是不是在几家公司之间**转圈**？"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "block": "bigNumber",
+   "dur": 6.45,
+   "kicker": "01 · 回报",
+   "narration": "2023 年初投 **100 美元**买英伟达，到这周一，变成 **802 美元**。",
+   "source": {
+    "name": "Yahoo Finance · 复权收盘价",
+    "asOf": "2026-11-16",
+    "url": "https://finance.yahoo.com/quote/NVDA/history/",
+    "status": "ok",
+    "verification": "api"
+   },
+   "props": {
+    "label": "2023 年 1 月底的 **100 美元**，买英伟达，现在是",
+    "value": 802,
+    "prefix": "$",
+    "note": "2023-01 月末 → 2026-11-16 收盘",
+    "facts": [
+     {
+      "label": "同期 Meta",
+      "value": "$425"
+     },
+     {
+      "label": "同期谷歌",
+      "value": "$290"
+     },
+     {
+      "label": "同期微软",
+      "value": "$215"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 3.309,
+     "text": "2023 年初投 **100 美元**买英伟达"
+    },
+    {
+     "t": 3.389,
+     "d": 1.061,
+     "text": "到这周一"
+    },
+    {
+     "t": 4.45,
+     "d": 1.655,
+     "text": "变成 **802 美元**"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "block": "barRace",
+   "dur": 5.39,
+   "kicker": "02 · 赛跑",
+   "narration": "同一条起跑线，七巨头里，它把第二名甩开了**将近一倍**。",
+   "props": {
+    "title": "七巨头赛跑：2023 年 1 月底各投 100 美元",
+    "frames": {
+     "$data": "mag7_race",
+     "pick": "frames"
+    },
+    "labels": {
+     "NVDA": "英伟达",
+     "MSFT": "微软",
+     "AAPL": "苹果",
+     "GOOGL": "谷歌",
+     "AMZN": "亚马逊",
+     "META": "Meta",
+     "TSLA": "特斯拉"
+    },
+    "highlight": "NVDA",
+    "prefix": "$"
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.389,
+     "text": "同一条起跑线"
+    },
+    {
+     "t": 1.469,
+     "d": 0.992,
+     "text": "七巨头里"
+    },
+    {
+     "t": 2.461,
+     "d": 2.58,
+     "text": "它把第二名甩开了**将近一倍**"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "block": "lineChart",
+   "dur": 5.39,
+   "kicker": "03 · 股价",
+   "narration": "但从九月底的高点算起，**七周**时间，它跌掉了**三分之一**。",
+   "props": {
+    "title": "英伟达股价（周线 · 复权）",
+    "points": {
+     "$data": "nvda_price",
+     "pick": "points"
+    },
+    "prefix": "$",
+    "decimals": 2,
+    "markers": [
+     {
+      "t": "2022-11-30",
+      "label": "ChatGPT 发布"
+     },
+     {
+      "t": "2026-09-28",
+      "label": "高点 $233.95",
+      "tone": "red"
+     }
+    ],
+    "focus": {
+     "from": "2026-05-04",
+     "to": "2026-11-16"
+    }
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 2.183,
+     "text": "但从九月底的高点算起"
+    },
+    {
+     "t": 2.263,
+     "d": 0.992,
+     "text": "**七周**时间"
+    },
+    {
+     "t": 3.255,
+     "d": 1.786,
+     "text": "它跌掉了**三分之一**"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "block": "globeZoom",
+   "dur": 6.24,
+   "kicker": "04 · 产地",
+   "narration": "它的芯片，在加州圣克拉拉设计，在**一万公里**外的台湾新竹制造。",
+   "props": {
+    "title": "芯片从哪里来",
+    "from": {
+     "name": "圣克拉拉 · 英伟达总部",
+     "lon": -121.97,
+     "lat": 37.37
+    },
+    "to": {
+     "name": "新竹",
+     "lon": 120.99,
+     "lat": 24.78,
+     "label": "台积电总部 · 英伟达芯片的主要代工方"
+    },
+    "country": "Taiwan",
+    "zoom": 6
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.002,
+     "text": "它的芯片"
+    },
+    {
+     "t": 1.082,
+     "d": 2.004,
+     "text": "在加州圣克拉拉设计"
+    },
+    {
+     "t": 3.086,
+     "d": 2.806,
+     "text": "在**一万公里**外的台湾新竹制造"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "block": "moneyFlow",
+   "dur": 6.03,
+   "kicker": "05 · 收入",
+   "narration": "上个财季，它收入 **962 亿美元**，九成以上来自**数据中心**。",
+   "source": {
+    "name": "NVIDIA 2027 财年第二季度财报（GAAP）",
+    "asOf": "2026-07-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000073/q2fy27pr.htm",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "props": {
+    "title": "英伟达一个季度的钱（单位：亿美元）",
+    "prefix": "$",
+    "nodes": [
+     {
+      "id": "dc",
+      "label": "数据中心",
+      "col": 0
+     },
+     {
+      "id": "edge",
+      "label": "边缘计算",
+      "col": 0,
+      "tone": "grey"
+     },
+     {
+      "id": "rev",
+      "label": "总收入",
+      "col": 1
+     },
+     {
+      "id": "gp",
+      "label": "毛利",
+      "col": 2
+     },
+     {
+      "id": "cogs",
+      "label": "成本",
+      "col": 2,
+      "tone": "red"
+     },
+     {
+      "id": "op",
+      "label": "营业利润",
+      "col": 3
+     },
+     {
+      "id": "opex",
+      "label": "营业费用",
+      "col": 3,
+      "tone": "red"
+     }
+    ],
+    "links": [
+     {
+      "from": "dc",
+      "to": "rev",
+      "value": 890
+     },
+     {
+      "from": "edge",
+      "to": "rev",
+      "value": 72
+     },
+     {
+      "from": "rev",
+      "to": "gp",
+      "value": 721
+     },
+     {
+      "from": "rev",
+      "to": "cogs",
+      "value": 241
+     },
+     {
+      "from": "gp",
+      "to": "op",
+      "value": 637
+     },
+     {
+      "from": "gp",
+      "to": "opex",
+      "value": 84
+     }
+    ]
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.085,
+     "text": "上个财季"
+    },
+    {
+     "t": 1.165,
+     "d": 2.127,
+     "text": "它收入 **962 亿美元**"
+    },
+    {
+     "t": 3.292,
+     "d": 2.387,
+     "text": "九成以上来自**数据中心**"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "block": "relationGraph",
+   "dur": 5.99,
+   "kicker": "06 · 钱出去",
+   "narration": "钱从哪来？英伟达**入股** OpenAI，OpenAI 再向云厂商签下**天量合同**。",
+   "source": {
+    "name": "各公司公告与财报（逐条出处见数据文件）",
+    "asOf": "2026-11",
+    "url": "data/finvideo/ai-money-loop/data/deals.json",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "props": {
+    "title": "钱出去：入股，与算力合同",
+    "nodes": [
+     {
+      "id": "nvda",
+      "label": "英伟达",
+      "role": "core",
+      "x": 0.5,
+      "y": 0.56
+     },
+     {
+      "id": "openai",
+      "label": "OpenAI",
+      "x": 0.5,
+      "y": 0.1
+     },
+     {
+      "id": "msft",
+      "label": "微软",
+      "x": 0.87,
+      "y": 0.3
+     },
+     {
+      "id": "orcl",
+      "label": "甲骨文",
+      "x": 0.83,
+      "y": 0.86
+     },
+     {
+      "id": "crwv",
+      "label": "CoreWeave",
+      "x": 0.17,
+      "y": 0.86
+     },
+     {
+      "id": "amd",
+      "label": "AMD",
+      "x": 0.13,
+      "y": 0.3
+     }
+    ],
+    "edges": [
+     {
+      "from": "nvda",
+      "to": "openai",
+      "amount": "$300 亿",
+      "label": "入股",
+      "curve": 0
+     },
+     {
+      "from": "openai",
+      "to": "msft",
+      "amount": "$2500 亿",
+      "label": "Azure 采购承诺",
+      "curve": -0.1
+     },
+     {
+      "from": "openai",
+      "to": "orcl",
+      "amount": "约 $3000 亿",
+      "label": "算力合同 · 媒体报道",
+      "dashed": true,
+      "curve": -0.5
+     },
+     {
+      "from": "openai",
+      "to": "amd",
+      "amount": "6 吉瓦",
+      "label": "芯片订单 + 认股权证",
+      "curve": 0.1
+     },
+     {
+      "from": "openai",
+      "to": "crwv",
+      "amount": "$224 亿",
+      "label": "算力合同",
+      "curve": 0.5
+     },
+     {
+      "from": "nvda",
+      "to": "crwv",
+      "amount": "$20 亿",
+      "label": "入股",
+      "curve": 0.12
+     }
+    ]
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 0.901,
+     "text": "钱从哪来？"
+    },
+    {
+     "t": 0.981,
+     "d": 1.787,
+     "text": "英伟达**入股** OpenAI"
+    },
+    {
+     "t": 2.768,
+     "d": 2.868,
+     "text": "OpenAI 再向云厂商签下**天量合同**"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "block": "relationGraph",
+   "dur": 5.51,
+   "kicker": "07 · 钱回来",
+   "narration": "云厂商拿到订单，回头向英伟达**买芯片**。一个圈，**闭合**了。",
+   "source": {
+    "name": "NVIDIA 财报：数据中心收入占九成以上",
+    "asOf": "2026-07-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000073/q2fy27pr.htm",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "props": {
+    "title": "钱回来：云厂商采购芯片",
+    "nodes": [
+     {
+      "id": "nvda",
+      "label": "英伟达",
+      "role": "core",
+      "x": 0.5,
+      "y": 0.56
+     },
+     {
+      "id": "openai",
+      "label": "OpenAI",
+      "x": 0.5,
+      "y": 0.1
+     },
+     {
+      "id": "msft",
+      "label": "微软",
+      "x": 0.87,
+      "y": 0.3
+     },
+     {
+      "id": "orcl",
+      "label": "甲骨文",
+      "x": 0.83,
+      "y": 0.86
+     },
+     {
+      "id": "crwv",
+      "label": "CoreWeave",
+      "x": 0.17,
+      "y": 0.86
+     },
+     {
+      "id": "amd",
+      "label": "AMD",
+      "x": 0.13,
+      "y": 0.3
+     }
+    ],
+    "edges": [
+     {
+      "from": "nvda",
+      "to": "openai",
+      "curve": 0,
+      "pre": true
+     },
+     {
+      "from": "openai",
+      "to": "msft",
+      "curve": -0.1,
+      "pre": true
+     },
+     {
+      "from": "openai",
+      "to": "orcl",
+      "dashed": true,
+      "curve": -0.5,
+      "pre": true
+     },
+     {
+      "from": "openai",
+      "to": "amd",
+      "curve": 0.1,
+      "pre": true
+     },
+     {
+      "from": "openai",
+      "to": "crwv",
+      "curve": 0.5,
+      "pre": true
+     },
+     {
+      "from": "nvda",
+      "to": "crwv",
+      "curve": 0.12,
+      "pre": true
+     },
+     {
+      "from": "msft",
+      "to": "nvda",
+      "label": "买 GPU",
+      "tone": "red",
+      "curve": -0.14
+     },
+     {
+      "from": "orcl",
+      "to": "nvda",
+      "label": "买 GPU",
+      "tone": "red",
+      "curve": 0.14
+     },
+     {
+      "from": "crwv",
+      "to": "nvda",
+      "label": "买 GPU",
+      "tone": "red",
+      "curve": 0.12
+     }
+    ]
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.563,
+     "text": "云厂商拿到订单"
+    },
+    {
+     "t": 1.643,
+     "d": 1.954,
+     "text": "回头向英伟达**买芯片**"
+    },
+    {
+     "t": 3.598,
+     "d": 1.563,
+     "text": "一个圈，**闭合**了"
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "block": "timeline",
+   "dur": 6.24,
+   "kicker": "08 · 落地",
+   "narration": "但头条和落地是两回事：**1000 亿**的意向，最后落成 **300 亿**的入股。",
+   "source": {
+    "name": "NVIDIA 公告、CNBC、SEC 8-K（逐条出处见数据文件）",
+    "asOf": "2026-08-17",
+    "url": "data/finvideo/ai-money-loop/data/deals.json",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "props": {
+    "title": "头条与落地：英伟达 × OpenAI",
+    "items": [
+     {
+      "date": "2025.09.22",
+      "label": "意向书：至多 $1000 亿",
+      "sub": "对应 10 吉瓦英伟达系统"
+     },
+     {
+      "date": "2026.02.27",
+      "label": "实际入股 $300 亿",
+      "sub": "OpenAI 新一轮融资"
+     },
+     {
+      "date": "2026.03.04",
+      "label": "“1000 亿多半不会发生”",
+      "sub": "黄仁勋 · 摩根士丹利科技大会",
+      "tone": "red"
+     },
+     {
+      "date": "2026.08.17",
+      "label": "租约担保上限 $1050 亿",
+      "sub": "是担保，不是投资"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 2.089,
+     "text": "但头条和落地是两回事"
+    },
+    {
+     "t": 2.169,
+     "d": 1.481,
+     "text": "**1000 亿**的意向"
+    },
+    {
+     "t": 3.651,
+     "d": 2.241,
+     "text": "最后落成 **300 亿**的入股"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "block": "barCompare",
+   "dur": 6.24,
+   "kicker": "09 · 谁掏现金",
+   "narration": "真正掏现金的是四大云厂商：今年开支指引，合计超 **7000 亿美元**。",
+   "source": {
+    "name": "各公司财报与业绩指引（口径不一，指引取中值）",
+    "asOf": "2026-10-29",
+    "url": "data/finvideo/ai-money-loop/data/capex.json",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "props": {
+    "title": "四大云厂商资本开支（单位：亿美元）",
+    "series": [
+     "2025 实际",
+     "2026 指引"
+    ],
+    "items": [
+     {
+      "label": "微软",
+      "value": 1180,
+      "value2": 1700,
+      "sub": "指引约 1700–1750"
+     },
+     {
+      "label": "谷歌",
+      "value": 914,
+      "value2": 2000,
+      "sub": "指引 1950–2050"
+     },
+     {
+      "label": "亚马逊",
+      "value": 1283,
+      "value2": 2200,
+      "sub": "指引约 2200"
+     },
+     {
+      "label": "Meta",
+      "value": 722,
+      "value2": 1400,
+      "sub": "指引 1350–1450"
+     }
+    ]
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 2.489,
+     "text": "真正掏现金的是四大云厂商"
+    },
+    {
+     "t": 2.569,
+     "d": 1.34,
+     "text": "今年开支指引"
+    },
+    {
+     "t": 3.909,
+     "d": 1.983,
+     "text": "合计超 **7000 亿美元**"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "block": "quote",
+   "dur": 4.75,
+   "kicker": "10 · 原话",
+   "narration": "连奥特曼自己都说过：投资者对 AI，**过度兴奋**了。",
+   "source": {
+    "name": "The Verge 报道",
+    "asOf": "2025-08-15",
+    "url": "https://www.theverge.com/ai-artificial-intelligence/759965/sam-altman-openai-ai-bubble-interview",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "props": {
+    "text": "投资者整体上，是不是对 AI **过度兴奋**了？\n我的看法是：是的。",
+    "original": "Are we in a phase where investors as a whole are overexcited about AI? My opinion is yes.",
+    "who": "萨姆·奥特曼",
+    "role": "OpenAI CEO",
+    "date": "2025 年 8 月"
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.906,
+     "text": "连奥特曼自己都说过"
+    },
+    {
+     "t": 1.986,
+     "d": 1.273,
+     "text": "投资者对 AI"
+    },
+    {
+     "t": 3.259,
+     "d": 1.144,
+     "text": "**过度兴奋**了"
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "block": "outro",
+   "dur": 5.82,
+   "narration": "圈本身不是问题。关键看**终端收入**、**现金流**，和真正落地的钱。",
+   "props": {
+    "title": "圈本身，**不是问题**",
+    "points": [
+     "看**终端收入**：谁在为 AI 真付费",
+     "看**现金流**：开支能否被利润覆盖",
+     "看**落地**：意向书不等于到账"
+    ],
+    "cta": "工作流样片 · 数据截至 2026-11-16 · 不构成投资建议"
+   },
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.539,
+     "text": "圈本身不是问题"
+    },
+    {
+     "t": 1.619,
+     "d": 2.308,
+     "text": "关键看**终端收入**、**现金流**"
+    },
+    {
+     "t": 3.927,
+     "d": 1.539,
+     "text": "和真正落地的钱"
+    }
+   ]
+  }
+ ],
+ "audio": {}
+}

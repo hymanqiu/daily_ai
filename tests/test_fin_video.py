@@ -1,0 +1,213 @@
+# -*- coding: utf-8 -*-
+"""财经视频流水线（scripts/fin_*.py）：取数解析、时间轴、审美规范校验、素材拆镜头、质检判定、积木登记不漂移。
+
+全程离线：行情 / 财报 / 素材检索都用手写的假响应；需要 ffmpeg 的用例没有 ffmpeg 就跳过。
+"""
+import os, sys, re, io, json, copy, shutil, tempfile
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+os.chdir(_ROOT)
+_TMP = tempfile.mkdtemp(prefix="fin_video_test_")
+os.environ["FIN_OUTPUT_DIR"] = os.path.join(_TMP, "out")       # 工程目录指到临时目录，不碰 output/
+os.environ.pop("TTS_PROVIDER", None)
+
+import fin_data as D, fin_video as V, fin_footage as FT, fin_qc as Q
+
+ok = fail = 0
+def check(n, c, e=""):
+    global ok, fail
+    if c: ok += 1; print(f"  ✓ {n}")
+    else: fail += 1; print(f"  ✗ {n}  {e}")
+
+# ───────────────────────── 取数 ─────────────────────────
+print("取数 · Yahoo 行情解析")
+def yahoo(ts_vals):
+    return json.dumps({"chart": {"result": [{"timestamp": [t for t, _ in ts_vals],
+            "indicators": {"quote": [{"close": [v for _, v in ts_vals]}], "adjclose": [{"adjclose": [v for _, v in ts_vals]}]}}], "error": None}})
+DAY = 86400
+T0 = 1672704000                                               # 2023-01-03 00:00 UTC
+rows = D.parse_yahoo(yahoo([(T0, 10.0), (T0 + DAY, None), (T0 + 2 * DAY, 12.0), (T0 + 2 * DAY + 60, 12.5)]))
+check("空值丢掉、同一天留最后一条", rows == [("2023-01-03", 10.0), ("2023-01-05", 12.5)], rows)
+env = D.fetch_prices("NVDA", "2023-01-01", "2023-01-10", "1d", fetch=lambda url, **k: yahoo([(T0, 10.0), (T0 + DAY, 11.0)]))
+check("信封带来源 / 日期 / 核验级别", env["source"]["status"] == "ok" and env["source"]["asOf"] == "2023-01-04" and env["verification"] == "api"
+      and "Yahoo" in env["source"]["name"] and len(env["points"]) == 2, env)
+def boom(url, **k): raise RuntimeError("403 blocked")
+env = D.fetch_prices("NVDA", "2023-01-01", "2023-01-10", "1d", fetch=boom)
+check("取不到 → 未取得（不补数）", env["source"]["status"] == "未取得" and env["points"] == [] and "403" in env["reason"], env)
+try:
+    D.parse_yahoo(json.dumps({"chart": {"result": None}})); check("空 result 抛错", False)
+except ValueError:
+    check("空 result 抛错", True)
+
+print("取数 · 赛跑图归一")
+frames = D.build_race({"A": [("2023-01-10", 10.0), ("2023-01-31", 20.0), ("2023-02-28", 30.0)],
+                       "B": [("2023-01-31", 50.0), ("2023-02-28", 25.0), ("2023-03-31", 99.0)]}, 100)
+check("按月取最后一个值、起点归一、只留共同月份", frames == [{"t": "2023-01", "values": {"A": 100.0, "B": 100.0}},
+                                              {"t": "2023-02", "values": {"A": 150.0, "B": 50.0}}], frames)
+calls = []
+def flaky(url, **k):
+    calls.append(url)
+    if "BBB" in url: raise RuntimeError("boom")
+    return yahoo([(T0, 10.0), (T0 + 40 * DAY, 11.0)])
+env = D.fetch_race(["AAA", "BBB"], "2023-01-01", "2023-03-01", 100, fetch=flaky)
+check("少一家 → 整份未取得（不悄悄少画一条）", env["source"]["status"] == "未取得" and "BBB" in env["reason"] and env["frames"] == [], env)
+check("赛跑图取的是日线", all("interval=1d" in u for u in calls), calls)
+
+print("取数 · FRED / SEC")
+check("FRED：'.' 当天无数据跳过", D.parse_fred_csv("observation_date,DGS10\n2026-01-02,4.1\n2026-01-03,.\n2026-01-05,4.2\n") == [("2026-01-02", 4.1), ("2026-01-05", 4.2)])
+sec = json.dumps({"facts": {"us-gaap": {"Revenues": {"units": {"USD": [
+    {"start": "2026-02-01", "end": "2026-04-26", "val": 1, "form": "10-Q", "filed": "2026-05-20", "fp": "Q1", "fy": 2027},
+    {"start": "2026-02-01", "end": "2026-04-26", "val": 2, "form": "10-Q", "filed": "2026-08-20", "fp": "Q1", "fy": 2027},
+    {"start": "2026-04-27", "end": "2026-07-26", "val": 3, "form": "8-K", "filed": "2026-08-26"}]}}}}})
+r = D.parse_sec_concept(sec, "Revenues")
+check("SEC：同一期取最新申报、只要 10-*", len(r) == 1 and r[0]["v"] == 2, r)
+os.environ.pop("SEC_USER_AGENT", None)
+check("SEC：没设联系方式 → 未取得", D.fetch_sec("1045810", "Revenues")["source"]["status"] == "未取得")
+
+# ───────────────────────── 时间轴 ─────────────────────────
+print("\n时间轴 · 估时长 / 切字幕")
+check("数字按中文读法算拍数", [V._number_beats(n, False) for n in ("100", "802", "962", "7000")] == [2, 4, 5, 2])
+check("年份逐位念", V._number_beats("2023", True) == 4)
+e = V.estimate_sec("AI 的钱，是不是在几家公司之间**转圈**？")
+check("估时长在合理范围", 2.5 < e < 4.0, e)
+cues = V.split_cues("但从九月底的高点算起，**七周**时间，它跌掉了**三分之一**。", 5.0)
+check("按标点切三句、保留 ** 标记、去掉句尾逗号句号", [c["text"] for c in cues] == ["但从九月底的高点算起", "**七周**时间", "它跌掉了**三分之一**"], cues)
+check("字幕时间首尾相接、不超出配音", abs(cues[-1]["t"] + cues[-1]["d"] - 5.0) < 0.01 and all(abs(a["t"] + a["d"] - b["t"]) < 0.01 for a, b in zip(cues, cues[1:])))
+check("太短的并到前一句", [c["text"] for c in V.split_cues("一个圈，闭合了。", 2.0)] == ["一个圈，闭合了"])
+
+SB_PATH = "data/finvideo/ai-money-loop/storyboard.json"
+sample = V.load(SB_PATH)
+sb = copy.deepcopy(sample)
+voiced = V.build_timeline(sb, voice="off", log=lambda *a: None)
+check("没配音引擎：只出字幕不出人声", voiced is False and "narration" not in sb["audio"])
+check("每个场景都有时长和字幕", all(s["dur"] >= V.MIN_SCENE and s["cues"] for s in sb["scenes"]))
+
+if shutil.which("ffmpeg"):
+    import subprocess
+    def fake_synth(text, out):
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=3.2", out], check=True)
+        return 3.2
+    sb2 = copy.deepcopy(sample); sb2["scenes"] = sb2["scenes"][:3]; sb2["meta"]["slug"] = "t_voice"
+    V.build_timeline(sb2, voice="on", synth=fake_synth)
+    nar = os.path.join(V.work_dir(sb2), "narration.mp3")
+    check("有人声：场景时长 = 配音 + 气口", all(abs(s["dur"] - (3.2 + V.GAP)) < 0.01 for s in sb2["scenes"]), [s["dur"] for s in sb2["scenes"]])
+    check("人声总长和画面总长对齐", abs(V.ffprobe_dur(nar) - V.total_sec(sb2)) < 0.15, (V.ffprobe_dur(nar), V.total_sec(sb2)))
+else:
+    print("  - 没有 ffmpeg，跳过人声拼接")
+
+# ───────────────────────── 规范校验 ─────────────────────────
+print("\n规范校验 · 样片")
+full = V.resolve_data(sample, SB_PATH)
+errors, warnings = V.lint(full)
+check("样片 0 错误", errors == [], errors)
+check("数据引用换成了真数据", len(full["scenes"][3]["props"]["points"]) > 100 and isinstance(sample["scenes"][3]["props"]["points"], dict))
+check("没写来源的图表用数据文件的来源", full["scenes"][3]["source"]["name"].startswith("Yahoo") and full["scenes"][3]["source"]["verification"] == "api")
+check("没有实拍 → 警告占比不足", any("实拍画面占比" in w for w in warnings))
+check("只到搜索摘要的来源 → 警告", sum("search-excerpt" in w for w in warnings) >= 4)
+
+print("规范校验 · 硬性标准逐条")
+def lint_with(mut):
+    s = copy.deepcopy(full); mut(s); return V.lint(s)
+def has(errs, word): return any(word in e for e in errs)
+def m(s): s["scenes"][1]["props"]["color"] = "#00FF00"
+check("写颜色 → 拦", has(lint_with(m)[0], "不许写颜色"))
+def m(s): s["scenes"][2]["props"]["shake"] = True
+check("震屏字段 → 拦", has(lint_with(m)[0], "禁用特效"))
+def m(s): s["scenes"][5]["dur"] = 7.2
+check("普通画面超 6.5 秒 → 拦", has(lint_with(m)[0], "不切换"))
+def m(s): s["scenes"][2]["dur"] = 8.5
+check("赛跑图自带画面变化，8.5 秒放行", not has(lint_with(m)[0], "s03"))
+def m(s): s["scenes"][2]["dur"] = 9.5
+check("自带变化的也不能超 9 秒", has(lint_with(m)[0], "s03"))
+def m(s): s["scenes"][0]["dur"] = 1.2
+check("短于 2 秒 → 拦", has(lint_with(m)[0], "短于"))
+def m(s): s["scenes"][5]["source"] = None
+check("图表没来源 → 拦", has(lint_with(m)[0], "必须带数据来源"))
+def m(s): s["scenes"][5]["source"]["asOf"] = ""
+check("来源没日期 → 拦", has(lint_with(m)[0], "来源没有日期"))
+def m(s): s["scenes"][5]["source"] = {"name": "某数据", "status": "未取得"}
+e_, w_ = lint_with(m)
+check("未取得：不拦、列警告", not has(e_, "s06") and any("未取得" in w for w in w_))
+def m(s):
+    s["scenes"][1]["footage"] = {"shotId": "a_001"}; s["scenes"][3]["footage"] = {"shotId": "a_001"}
+check("同一个镜头用两次 → 拦", has(lint_with(m)[0], "只用一次"))
+def m(s): s["scenes"][0]["block"] = "sparkle"
+check("未知积木 → 拦", has(lint_with(m)[0], "未知积木"))
+def m(s): s["scenes"][0]["props"]["lines"] = ["这是一行明显超过十二个字的开场标题啊"]
+check("标题超字数 → 拦", has(lint_with(m)[0], "太长"))
+def m(s): s["scenes"][0]["cues"][0]["text"] = "字" * 40
+check("字幕超出版心 → 拦", has(lint_with(m)[0], "字幕超出版心"))
+def m(s): s["scenes"].insert(1, {"id": "sx", "block": "footage", "dur": 4, "props": {"headline": "现场"}})
+check("footage 积木没指定镜头 → 拦", has(lint_with(m)[0], "必须指定实拍镜头"))
+def m(s):
+    for x in s["scenes"]: x["block"], x["props"], x["source"] = "title", {"lines": ["同一块"]}, None
+check("积木种类太少 → 警告", any("种积木" in w for w in lint_with(m)[1]))
+
+# ───────────────────────── 素材库 ─────────────────────────
+print("\n素材库")
+plan = FT.plan_shots([3.0, 4.0, 24.0], 30.0)
+check("短镜头丢掉、长镜头均分、切点两侧让开", [round(d, 2) for _, d in plan] == [2.84, 6.61, 6.61, 6.61, 5.84] and plan[0][0] == 0.08, plan)
+check("每个镜头都在 2.5–8 秒", all(FT.MIN_SHOT <= d <= FT.MAX_SHOT for _, d in plan))
+hits = FT.parse_commons({"query": {"pages": {"1": {"title": "File:Fab.webm", "imageinfo": [{"url": "u", "descriptionurl": "p", "width": 1920, "height": 1080,
+    "duration": 42, "extmetadata": {"LicenseShortName": {"value": "CC BY-SA 4.0"}, "Artist": {"value": "<a href='x'>Someone</a>"}}}]}}}})
+check("Commons 结果带授权和作者（去掉 HTML）", hits[0]["license"] == "CC BY-SA 4.0" and hits[0]["artist"] == "Someone", hits)
+check("占用情况按 shotId 统计", FT.usage({}, {"scenes": [{"id": "s1", "footage": {"shotId": "a_001"}}, {"id": "s2"}]}) == {"a_001": ["s1"]})
+if shutil.which("ffmpeg"):
+    import subprocess
+    raw = os.path.join(_TMP, "three_shots.mp4")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=320x180:d=3.5:r=30",
+                    "-f", "lavfi", "-i", "testsrc=s=320x180:d=3.5:r=30", "-f", "lavfi", "-i", "color=c=blue:s=320x180:d=1.0:r=30",
+                    "-filter_complex", "[0][1][2]concat=n=3:v=1:a=0", "-pix_fmt", "yuv420p", raw], check=True)
+    FT.add_source("t_footage", raw, "demo", "https://example.org/x", "CC0", "测试素材")
+    shots = FT.split_source("t_footage", "demo")
+    check("拆出两个镜头（1 秒的那段丢掉）", len(shots) == 2 and all(s["id"].startswith("demo_") and s["license"] == "CC0" for s in shots), shots)
+    check("镜头文件落地", all(os.path.exists(os.path.join(V.OUT_BASE, "t_footage", s["file"])) for s in shots))
+    sb3 = {"meta": {"slug": "t_footage"}, "scenes": [{"id": "s1", "footage": {"shotId": shots[0]["id"]}}]}
+    V.resolve_footage(sb3)
+    check("分镜里的 shotId 解析成文件和署名", sb3["scenes"][0]["footage"]["src"] == shots[0]["file"] and sb3["scenes"][0]["footage"]["credit"] == "测试素材")
+else:
+    print("  - 没有 ffmpeg，跳过拆镜头")
+
+# ───────────────────────── 质检判定 ─────────────────────────
+print("\n质检 · 闪帧判定")
+base = [40.0] * 30
+spike = base[:]; spike[10] = 90.0
+check("单帧亮度突变 → 闪帧", [i for i, _ in Q.find_flashes(spike, [], 30)] == [10])
+check("镜头切换点不算闪帧", Q.find_flashes(spike, [10 / 30], 30) == [])
+step = [40.0] * 15 + [90.0] * 15
+check("亮度台阶（正常切镜）不算", Q.find_flashes(step, [], 30) == [])
+white = base[:]; white[5] = 230.0
+check("整帧接近全白 → 闪白", any("全白" in why for _, why in Q.find_flashes(white, [5 / 30], 30)))
+
+# ───────────────────────── 不漂移 ─────────────────────────
+print("\n哨兵 · 积木登记四处一致、颜色只在 theme.ts")
+fx = "video_fx/src/fin/"
+types = io.open(fx + "types.ts", encoding="utf-8").read()
+names_ts = set(re.findall(r"'(\w+)'", types[types.index("export type BlockName"):types.index("export type Scene")]))
+reg = io.open(fx + "FinVideo.tsx", encoding="utf-8").read()
+names_reg = set(re.findall(r"^  (\w+): \{component:", reg, re.M))
+doc = io.open(".claude/skills/finance-video/reference/blocks.md", encoding="utf-8").read()
+check("types.ts = FinVideo.tsx = fin_video.py", names_ts == names_reg == set(V.BLOCKS), (names_ts ^ set(V.BLOCKS), names_reg ^ set(V.BLOCKS)))
+check("积木目录每块都有一节", all(f"**{n}**" in doc for n in V.BLOCKS), [n for n in V.BLOCKS if f"**{n}**" not in doc])
+check("样片用到的积木都登记过", {s["block"] for s in sample["scenes"]} <= set(V.BLOCKS))
+bad = []
+for f in sorted(os.listdir(fx + "blocks")):
+    src = io.open(fx + "blocks/" + f, encoding="utf-8").read()
+    src = re.sub(r"url\(#[\w${}-]+\)|id=[\"{`][^\"}`]*[\"}`]", "", src)
+    bad += [f"{f}: {m_}" for m_ in re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\d", src)]
+check("积木里没有写死的颜色", bad == [], bad)
+theme = io.open(fx + "theme.ts", encoding="utf-8").read()
+check("手册里的禁用特效都在校验名单里", {"shake", "flash", "glitch"} <= V.FORBIDDEN_KEYS)
+check("节奏常量和手册一致（6.5 / 9 / 2 秒）", (V.MAX_SCENE, V.MAX_SCENE_BEAT, V.MIN_SCENE) == (6.5, 9.0, 2.0)
+      and all(x in io.open(".claude/skills/finance-video/reference/aesthetic.md", encoding="utf-8").read() for x in ("6.5 秒", "9 秒", "2 秒")))
+for script in ("fin_data", "fin_video", "fin_footage", "fin_qc"):
+    src = io.open(f"scripts/{script}.py", encoding="utf-8").read()
+    docstr = src.split('"""')[1]
+    flags = set(re.findall(r'add_argument\("(--[a-z-]+)"', src))
+    check(f"{script}.py 的参数都写在用法里", all(f in docstr for f in flags), [f for f in flags if f not in docstr])
+
+shutil.rmtree(_TMP, ignore_errors=True)
+print(f"\n{ok} passed, {fail} failed")
+sys.exit(1 if fail else 0)

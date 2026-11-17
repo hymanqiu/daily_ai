@@ -1,0 +1,53 @@
+{
+ "id": "capex",
+ "kind": "facts",
+ "verification": "search-excerpt",
+ "note": "2026-11-17 由检索子任务整理：只看到了搜索结果摘要，没能打开原始页面（本机网络策略挡住了这些站点）。发布前逐条打开 source_url 核对。",
+ "fetched_at": "2026-11-17T19:00:00Z",
+ "unit": "USD billions",
+ "source": {
+  "name": "各公司财报与业绩指引",
+  "url": "",
+  "asOf": "2026-10-29",
+  "status": "ok"
+ },
+ "facts": [
+  {
+   "k": "Microsoft",
+   "cy2025": 118.0,
+   "guide2026": "约 170–175",
+   "shown2026": 170,
+   "basis": "2025 = 四个季度「含融资租赁的资本开支」相加（公司不披露自然年合计）",
+   "source_url": "https://www.cnbc.com/2026/10/28/microsoft-msft-q1-earnings-report-2027.html"
+  },
+  {
+   "k": "Alphabet",
+   "cy2025": 91.447,
+   "guide2026": "195–205",
+   "shown2026": 200,
+   "basis": "现金流量表购置物业设备，不含融资租赁",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+  },
+  {
+   "k": "Amazon",
+   "cy2025": 128.3,
+   "guide2026": "约 220",
+   "shown2026": 220,
+   "basis": "公司口径「现金资本开支」（净额）；毛额为 131.8",
+   "source_url": "https://s2.q4cdn.com/299287126/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf"
+  },
+  {
+   "k": "Meta",
+   "cy2025": 72.22,
+   "guide2026": "135–145",
+   "shown2026": 140,
+   "basis": "含融资租赁本金支付",
+   "source_url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/"
+  }
+ ],
+ "caveats": [
+  "四家口径不一（微软、Meta 含融资租赁；谷歌、亚马逊不含），合计只表示量级",
+  "2026 指引是区间，画面取中值并在柱子下方标出区间",
+  "微软 2026 指引 170 与 175 两处来源不一致"
+ ]
+}
