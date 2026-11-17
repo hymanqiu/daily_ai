@@ -328,5 +328,18 @@ r = PP.run_final(VJ, "short", shots_dir=SHOTS, send_text=fake_text, send_video=f
 check("重出版：说明 + 视频 + 文案 + 选观点", r == "1" and "重出版" in texts[0] and "重出版" in videos[0][1]
       and "选一个观点" in texts[-1] and "第 1 条" in texts[-1] and "最终版" not in texts[0], [t[:40] for t in texts])
 
+print("9d. 不加观点（2026-11-17）：记进分镜表、回一句，不重渲")
+reset(short={"story": "s1", "title": "第一件事", "take": ""})
+texts.clear()
+r = PP.run_no_take(VJ, "short", send_text=fake_text, log=lambda m: None)
+_v = json.load(open(VJ))["video"]["short"]
+check("记下 take_skipped、回一句「发之前那版」", r == "1" and _v["take_skipped"] is True and _v["take"] == ""
+      and len(texts) == 1 and "不加观点" in texts[0] and "第 1 条" in texts[0], (r, _v, texts))
+reset()
+check("这一条没出过竖屏 → 0", PP.run_no_take(VJ, "short_extra", send_text=fake_text, log=lambda m: None) == "0")
+reset(); clear_short(); put_short(); put_takes()
+go()
+check("选观点那条提示：不适合加观点就直接发", "不加观点" in texts[-1] and "直接发上面那版" in texts[-1])
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
