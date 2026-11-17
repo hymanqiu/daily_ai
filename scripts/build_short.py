@@ -140,9 +140,12 @@ XHS_TITLE_MAX, DOUYIN_TITLE_MAX, CH_MIN, CH_MAX = 20, 30, 6, 16
 BODY_MAX = 160
 # 观点候选（2026-11-16 起）：第一人称、一句话，作者挑一个加在旁白最后。
 TAKES_MAX = 3
-TAKE_LEN_MIN, TAKE_LEN_MAX = 14, 44                  # 按 narration_len 算；作者自己写的放宽到 CUSTOM_TAKE_MAX
+TAKE_LEN_MIN, TAKE_LEN_MAX = 10, 36                  # 按 narration_len 算；作者自己写的放宽到 CUSTOM_TAKE_MAX
 CUSTOM_TAKE_MAX = 60
-TAKE_OPENER_RE = re.compile(r"^(我认为|我觉得|在我看来|我更关心|我更在意|我的看法是|我更看重)")
+# AI 腔（2026-11-17 作者：观点「太 AI 化，像硬塞进去的」——11-16 的候选全是「我认为，最该分清的是……」「需要把……分开看」）：
+# 套话开头、说教、两边都不得罪的空话。命中就去掉，第一次生成时合格的不到 2 个会打回重写一次。
+TAKE_CLICHE_RE = re.compile(r"^(我认为|在我看来|我更关心|我更在意|我的看法是|我觉得)|分清|分开看|区分开|值得(关注|思考|细看|留意)|更值得|最该|"
+                            r"不容忽视|意味着|需要(注意|留意|关注|警惕)|要(注意|留意)|对于.{1,12}(而言|来说)|不能(简单地?)?(把|只看|等同)|关键(不是|在于)")
 TAKE_BANNED_RE = re.compile(r"重磅|炸裂|王炸|颠覆|吊打|细思极恐|震惊|值得关注|意义重大")
 # 观点只谈公司、产品、行业和普通人，不评价政府、官员和政策立场（没有新闻资质的自媒体碰时政的风险最大）；也不给投资建议
 TAKE_POLITICS_RE = re.compile(r"政府|白宫|国会|议员|部长|总统|特朗普|拜登|贝森特|卢特尼克|鲁比奥|中方|美方|北京方面|华盛顿|当局|官方立场|执政")
@@ -402,8 +405,9 @@ def take_problem(text, source, custom=False):
             return f"出现了{what}"
     if custom:
         return ""
-    if not TAKE_OPENER_RE.match(t):
-        return "要用第一人称开头（我认为 / 在我看来 / 我更关心……）"
+    m = TAKE_CLICHE_RE.search(t)
+    if m:
+        return f"AI 腔「{m.group(0)}」：要像人说话、直接给判断，不要套话 / 说教"
     if re.search(r"[？?]", t):
         return "不要提问"
     for pat, what in ((TAKE_BANNED_RE, "情绪词"), (TAKE_POLITICS_RE, "政府 / 官员 / 政策立场"), (TAKE_ADVICE_RE, "投资建议")):
@@ -417,7 +421,7 @@ def take_problem(text, source, custom=False):
 
 
 def clean_takes(raw, source):
-    """模型给的观点候选 → (合格的, 警告)。不合格的去掉，不打回整份稿子（观点是作者挑的，少一个不影响出片）。"""
+    """模型给的观点候选 → (合格的, 警告)。不合格的去掉；整份稿子要不要因此打回由 validate(strict_takes) 决定。"""
     out, warns = [], []
     for x in raw if isinstance(raw, list) else []:
         t = _s(x if isinstance(x, str) else (x or {}).get("text") if isinstance(x, dict) else "")
@@ -440,7 +444,7 @@ def with_take(script, take):
     return dict(script, lines=list(script["lines"]) + [{"text": take, "visual": "take"}])
 
 
-def validate(obj, source, assets, title=""):
+def validate(obj, source, assets, title="", strict_takes=False):
     """→ (script, warnings)。事实 / 规则问题抛 ShortError（会喂回模型重写）；格式小问题就地修、记警告。"""
     if not isinstance(obj, dict):
         raise ShortError("输出不是 JSON 对象")
@@ -553,6 +557,8 @@ def validate(obj, source, assets, title=""):
         body = "".join(VV._sentences(body)[:3])[:BODY_MAX]
     assign_visuals(lines, assets)
     takes, tw = clean_takes(obj.get("takes"), source)
+    if strict_takes and len(takes) < 2:                 # 第一次生成：观点候选不够两个像样的，带着原因重写一次（最后一次就不拦了）
+        raise ShortError("观点候选不合格：" + "；".join(w for w in tw if "去掉" in w)[:600])
     return {"hook": hook, "lines": lines, "titles": titles, "cover": cover,
             "body": body, "tags": tags, "takes": takes}, warns + tw
 
@@ -599,7 +605,7 @@ def generate(source, assets, llm=None, retries=1, title="", note=""):
     for attempt in range(retries + 1):
         raw = llm(build_prompt(source, assets, feedback, note), label="short" if not attempt else f"short-retry{attempt}")
         try:
-            return validate(extract_json(raw), source, assets, title=title)
+            return validate(extract_json(raw), source, assets, title=title, strict_takes=attempt < retries)
         except (ShortError, ValueError, json.JSONDecodeError) as e:
             feedback = str(e)
             print(f"  短稿打回（第 {attempt + 1} 次）：{feedback}", file=sys.stderr)
