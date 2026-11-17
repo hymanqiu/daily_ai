@@ -6,6 +6,7 @@ name: 一手 AI 日报 · 竖屏加观点（选一个观点，出最终版；手
 # 在最后加一句观点（观点卡 + 同一个 AI 声音）重渲两个品牌的竖屏，观点也写进三个平台的文案，再把最终版发到 Telegram。
 # 素材包（news-pack-<日期>）只留 1 天：要在新闻视频跑完后 24 小时内选；过期了就在「新闻视频」里重跑那一期再来。
 # YouTube Shorts / B站竖屏已经在晚上传过没加观点的版本，这里不重传。
+# 「不加观点」（2026-11-17 起）：有的视频不适合加观点——不重渲，只在分镜表记下「这条不加观点」，Telegram 回一句「发之前那版就行」。
 on:
   workflow_dispatch:
     inputs:
@@ -27,6 +28,7 @@ on:
           - '2'
           - '3'
           - '自己写（填在下一栏）'
+          - '不加观点'
       text:
         description: '自己写的观点（选了「自己写」才用；一句话，60 字以内）'
         required: false
@@ -72,11 +74,13 @@ jobs:
             if [ -z "$IN_TEXT" ]; then echo "::error::选了「自己写」，但下一栏是空的"; exit 1; fi
           fi
           echo "date=$d" >> "$GITHUB_OUTPUT"
+          if [ "$IN_PICK" = "不加观点" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
           echo "extra=$extra" >> "$GITHUB_OUTPUT"
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "日期 $d · $IN_ITEM · 观点：${IN_PICK}"
 
       - name: 找这一期的素材包（新闻视频那次运行的产物，只留 1 天）
+        if: steps.args.outputs.skip != '1'
         id: pack
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,6 +95,7 @@ jobs:
           echo "run_id=$rid" >> "$GITHUB_OUTPUT"
 
       - name: 安装依赖（ffmpeg、中文字体）
+        if: steps.args.outputs.skip != '1'
         timeout-minutes: 15
         run: |
           if [ -f /etc/apt/apt-mirrors.txt ]; then echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null; fi
@@ -102,6 +107,7 @@ jobs:
           fc-cache -f >/dev/null 2>&1 || true
 
       - name: 取素材包
+        if: steps.args.outputs.skip != '1'
         uses: actions/download-artifact@v4
         with:
           name: news-pack-${{ steps.args.outputs.date }}
@@ -110,6 +116,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: 素材包放到 output/video/<date>/
+        if: steps.args.outputs.skip != '1'
         env:
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: |
@@ -119,15 +126,18 @@ jobs:
 
       # 钩子卡动画和晚上那版保持一致；装不上不阻断（build_short.py 退回 ffmpeg + ASS 版）
       - uses: actions/setup-node@v4
+        if: steps.args.outputs.skip != '1'
         continue-on-error: true
         with: { node-version: "22" }
 
       - name: 装 Remotion（钩子卡动画用；失败不阻断）
+        if: steps.args.outputs.skip != '1'
         continue-on-error: true
         timeout-minutes: 10
         run: npm ci --prefix video_fx --no-audit --no-fund
 
       - name: 加观点重渲（同一份稿子，最后加一句观点）
+        if: steps.args.outputs.skip != '1'
         id: take
         timeout-minutes: 20
         env:
@@ -147,6 +157,7 @@ jobs:
           python scripts/build_short.py "data/video_${VIDEO_DATE}.json" --record $EXTRA --take "$take"
 
       - name: 最终版留作 Actions 产物（1 天）
+        if: steps.args.outputs.skip != '1'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -157,6 +168,7 @@ jobs:
           retention-days: 1
 
       - name: 最终版发到手机（Telegram）
+        if: steps.args.outputs.skip != '1'
         id: phone
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -166,8 +178,18 @@ jobs:
           KEY: ${{ steps.args.outputs.key }}
         run: python scripts/send_phone_pack.py "data/video_${VIDEO_DATE}.json" --final "$KEY"
 
+      - name: 不加观点：记下来，Telegram 回一句
+        id: notake
+        if: steps.args.outputs.skip == '1'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VIDEO_DATE: ${{ steps.args.outputs.date }}
+          KEY: ${{ steps.args.outputs.key }}
+        run: python scripts/send_phone_pack.py "data/video_${VIDEO_DATE}.json" --no-take "$KEY"
+
       - name: 把选好的观点提交回仓库
-        if: always() && steps.take.outputs.take_ok == '1'
+        if: always() && (steps.take.outputs.take_ok == '1' || steps.notake.outcome == 'success')
         env:
           VIDEO_DATE: ${{ steps.args.outputs.date }}
         run: |
@@ -183,7 +205,7 @@ jobs:
           echo "推送失败。" >&2; exit 1
 
       - name: 最终版没发到手机 → 让运行失败
-        if: steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
+        if: steps.args.outputs.skip != '1' && steps.phone.outputs.phone_ok != '1' && steps.phone.outputs.phone_ok != 'skipped'
         run: |
           echo "::error::最终版渲好了但没发到 Telegram，见上一步日志；视频在这次运行的产物里。"
           exit 1

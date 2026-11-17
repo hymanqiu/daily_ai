@@ -232,7 +232,8 @@ def takes_message(sl, pack):
     how = (f'<a href="{html.escape(url, quote=True)}">👉 去选：Run workflow → 选第几条、第几个（或自己写一句）</a>' if url
            else f"👉 在 GitHub Actions 里运行「竖屏加观点」（{TAKE_WORKFLOW}），选第几条、第几个，或自己写一句")
     return ("🗣 <b>选一个观点，出最终版</b>（上面的视频还没加观点）\n\n" + "\n\n".join(groups)
-            + f"\n\n{how}\n选好后大约 10 分钟，这里会收到带观点的视频和文案。素材包只留 1 天，请在明晚之前选。")
+            + f"\n\n{how}\n选好后大约 10 分钟，这里会收到带观点的视频和文案。素材包只留 1 天，请在明晚之前选。"
+            + "\n不适合加观点的条目：直接发上面那版就行（想记一笔就在表里选「不加观点」）。")
 
 
 def copy_messages(sl, pack):
@@ -421,6 +422,33 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
     return "1" if ok else "0"
 
 
+def run_no_take(path, key, send_text=None, log=print):
+    """作者选了「不加观点」（short-take.yml）：分镜表 video.<key> 记 take_skipped=true（以后复盘看加不加观点的差别），
+    Telegram 回一句「发之前那版」。不重渲。返回 phone_ok 的值。"""
+    send_text = send_text or tg_text
+    with open(path, encoding="utf-8") as f:
+        sl = json.load(f)
+    item = (sl.get("video") or {}).get(key)
+    if not isinstance(item, dict) or not item.get("story"):
+        log(f"警告：分镜表里没有 video.{key}，这一条没出过竖屏。")
+        YT._gh_output(phone_ok="0")
+        return "0"
+    item["take"], item["take_skipped"] = "", True
+    _save(sl, path)
+    label = FINAL_DIRS[key][1]
+    if not configured():
+        YT._gh_output(phone_ok="skipped")
+        return "skipped"
+    try:
+        send_text(f"👌 <b>{_e(sl.get('date', ''))} · {label}不加观点</b>「{_e(item.get('title'))}」\n直接发之前收到的那版（最近一次的重出版 / 精修版）和文案就行。")
+    except Exception as e:  # noqa: BLE001
+        log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}）。")
+        YT._gh_output(phone_ok="0")
+        return "0"
+    YT._gh_output(phone_ok="1")
+    return "1"
+
+
 FINAL_DIRS = {"short": ("short", "第 1 条"), "short_extra": ("short_extra", "第 2 条")}
 
 
@@ -487,7 +515,11 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="打印要发的东西（精修版不在时会出试水版），不发")
     ap.add_argument("--final", choices=sorted(FINAL_DIRS),
                     help="只发这一条（short-take.yml 发加了观点的最终版；short-redo.yml 只重出某一条时发重出版 + 选观点）")
+    ap.add_argument("--no-take", choices=sorted(FINAL_DIRS), help="这一条不加观点：记进分镜表、Telegram 回一句（short-take.yml 用）")
     args = ap.parse_args()
+    if args.no_take:
+        run_no_take(args.path, args.no_take)
+        return 0
     if args.final:
         run_final(args.path, args.final, shots_dir=args.shots_dir)
         return 0
