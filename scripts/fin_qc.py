@@ -9,6 +9,7 @@
     · 成片时长和分镜表对不上（差 0.2 秒以上）、分辨率 / 帧率不对、该有人声却没有音轨
     · 黑屏：连续 0.3 秒以上几乎全黑（ffmpeg blackdetect）
     · 闪帧：某一帧的平均亮度比前后两帧都突然高 / 低一大截（闪白、闪黑、错帧），或整帧接近全白
+    · 切镜空帧：切镜后的第一帧只有底色、内容十帧后才淡入（看起来像每次切镜闪一下黑）
     · 静止：同一个场景内连续 1.5 秒以上画面完全不动（积木都有缓慢推近，不该静止；ffmpeg freezedetect）——警告
   人 / AI 看（必须看，机器查不出文字重叠）：
     · qc/sheet_NN.jpg   逐秒截图拼成的检查表（每张 20 格，左上角是秒数）
@@ -36,6 +37,8 @@ BLACK_SEC = 0.3
 FREEZE_SEC = 1.5
 FLASH_DELTA = 18.0          # 平均亮度（0-255）单帧突变阈值
 WHITE_YAVG = 215.0          # 整帧平均亮度高过它 = 闪白
+EMPTY_SETTLE = 10           # 切镜后第几帧算「入场基本完成」
+EMPTY_RATIO = 0.3           # 第一帧的内容亮度不到那时的 30% = 切到了空画面
 SHEET_COLS, SHEET_ROWS = 5, 4
 
 
@@ -82,6 +85,24 @@ def find_flashes(luma, cuts, fps):
             out.append((i, f"整帧接近全白（亮度 {b:.0f}）"))
         elif i not in cut_frames and abs(b - a) > FLASH_DELTA and abs(b - c) > FLASH_DELTA and abs(a - c) < FLASH_DELTA / 2:
             out.append((i, f"单帧亮度突变（{a:.0f} → {b:.0f} → {c:.0f}）"))
+    return out
+
+
+def find_empty_cuts(luma, cuts, fps):
+    """切镜后的第一帧是空画面：亮度掉回全片最暗的水平（= 只有底色），十帧之后才升上来。
+    硬切进空画面再淡入，看起来像每次切镜闪了一下黑；闪帧检测为了不误报镜头切换，恰好不看切点这几帧，所以单独查。"""
+    if not luma:
+        return []
+    base = min(luma)
+    out = []
+    for c in cuts[:-1]:
+        i = round(c * fps)
+        if i + EMPTY_SETTLE >= len(luma):
+            continue
+        first = min(luma[i:i + 2])                # 切点可能有一帧取整误差，取前两帧里更暗的
+        settled = luma[i + EMPTY_SETTLE] - base
+        if settled > 1.0 and (first - base) / settled < EMPTY_RATIO:
+            out.append((i, f"切镜后第一帧是空画面（亮度 {first:.1f}，{EMPTY_SETTLE} 帧后 {luma[i + EMPTY_SETTLE]:.1f}，底色 {base:.1f}）"))
     return out
 
 
@@ -140,8 +161,11 @@ def check(sb, video, sheets=True):
         cuts.append(t)
     for a, b in black_segments(video):
         errors.append(f"黑屏 {a:.2f}–{b:.2f} 秒")
-    for i, why in find_flashes(luma_series(video), cuts, info["fps"] or FV.FPS):
+    luma = luma_series(video)
+    for i, why in find_flashes(luma, cuts, info["fps"] or FV.FPS):
         errors.append(f"闪帧 @ {i / (info['fps'] or FV.FPS):.2f} 秒：{why}")
+    for i, why in find_empty_cuts(luma, cuts, info["fps"] or FV.FPS):
+        errors.append(f"切镜空帧 @ {i / (info['fps'] or FV.FPS):.2f} 秒：{why}")
     for a, b in freeze_segments(video):
         warnings.append(f"画面静止 {a:.2f}–{(b if b is not None else info['duration']):.2f} 秒")
     qc_dir = os.path.join(os.path.dirname(os.path.abspath(video)), "qc")

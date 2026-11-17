@@ -189,6 +189,10 @@ check("单帧亮度突变 → 闪帧", [i for i, _ in Q.find_flashes(spike, [], 
 check("镜头切换点不算闪帧", Q.find_flashes(spike, [10 / 30], 30) == [])
 step = [40.0] * 15 + [90.0] * 15
 check("亮度台阶（正常切镜）不算", Q.find_flashes(step, [], 30) == [])
+empty = [30.0] * 30 + [13.0, 13.5, 14.5, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 27.0, 28.0] + [28.0] * 20 + [13.0] * 5
+check("切镜后第一帧掉回底色、十帧后才亮起来 → 切镜空帧", [i for i, _ in Q.find_empty_cuts(empty, [1.0, 3.0], 30)] == [30], Q.find_empty_cuts(empty, [1.0, 3.0], 30))
+onaction = [30.0] * 30 + [24.0, 25.0, 26.0, 27.0, 27.5, 28.0, 28.0, 28.0, 28.0, 28.0, 28.0] + [28.0] * 20 + [13.0] * 5
+check("切在动作上（第一帧已有大半内容）不报", Q.find_empty_cuts(onaction, [1.0, 3.0], 30) == [])
 white = base[:]; white[5] = 230.0
 check("整帧接近全白 → 闪白", any("全白" in why for _, why in Q.find_flashes(white, [5 / 30], 30)))
 
@@ -241,6 +245,7 @@ check(f"积木里没有小于 {min_font}px 的字", min_font == 24 and small == 
 globe = io.open(fx + "blocks/globe.tsx", encoding="utf-8").read()
 check("地球积木默认不画国界（国内平台的地图合规）", "borders = false" in globe and "{borders ? <path d={path(BORDERS)" in globe)
 check("样片没有打开国界 / 地区高亮", all("borders" not in s_["props"] and "country" not in s_["props"] for s_ in sample["scenes"]))
+check("场景内容提前起跑（硬切不落在空画面上）", re.search(r"PRE_ROLL = (\d+)", reg) and int(re.search(r"PRE_ROLL = (\d+)", reg).group(1)) >= 4 and "from={-PRE_ROLL}" in reg)
 check("手册里的禁用特效都在校验名单里", {"shake", "flash", "glitch"} <= V.FORBIDDEN_KEYS)
 check("节奏常量和手册一致（6.5 / 9 / 2 秒）", (V.MAX_SCENE, V.MAX_SCENE_BEAT, V.MIN_SCENE) == (6.5, 9.0, 2.0)
       and all(x in io.open(".claude/skills/finance-video/reference/aesthetic.md", encoding="utf-8").read() for x in ("6.5 秒", "9 秒", "2 秒")))

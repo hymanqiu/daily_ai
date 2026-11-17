@@ -1,6 +1,6 @@
 // 财经视频主合成：分镜表（storyboard）→ 逐场景拼积木。镜头之间一律硬切，入场动效由积木自己负责（无震屏、无闪白）。
 import React from 'react';
-import {AbsoluteFill, Audio, Series, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, Series, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {C, FPS, clamp} from './theme';
 import {ensureFonts} from './fonts';
 import {Backdrop, Captions, Chrome, Header, SourceTag} from './primitives';
@@ -26,6 +26,9 @@ export const BLOCKS: Record<BlockName, {component: React.FC<any>; header: boolea
   outro: {component: Outro, header: false},
 };
 
+/** 场景内容相对切点提前起跑的帧数（见 SceneView） */
+export const PRE_ROLL = 6;
+
 export const sceneFrames = (s: Scene) => Math.max(1, Math.round(s.dur * FPS));
 export const totalFrames = (sb: Storyboard) => sb.scenes.reduce((n, s) => n + sceneFrames(s), 0);
 
@@ -39,11 +42,14 @@ const SceneView: React.FC<{scene: Scene}> = ({scene}) => {
     <AbsoluteFill style={{background: C.bg}}>
       <Backdrop footage={scene.footage} full={def.fullBleed} durFrames={durFrames} />
       {/* 整块积木全程缓慢推近 2%：入场动画走完之后画面也不会完全静止（质检的「画面静止」项） */}
-      <AbsoluteFill style={{transform: `scale(${1 + 0.02 * (frame / durFrames)})`, transformOrigin: '50% 46%'}}>
-        <Block {...scene.props} durFrames={durFrames} hasFootage={!!scene.footage?.src} />
-      </AbsoluteFill>
-      <Header kicker={scene.kicker} title={def.header ? scene.props.title : undefined} sub={def.header ? scene.props.sub : undefined} />
-      <SourceTag source={scene.source} credit={scene.footage?.credit} />
+      {/* 内容提前 PRE_ROLL 帧起跑：硬切进来的第一帧，入场已经走完大半（切在动作上），而不是切到空画面再淡入 */}
+      <Sequence from={-PRE_ROLL} durationInFrames={durFrames + PRE_ROLL}>
+        <AbsoluteFill style={{transform: `scale(${1 + 0.02 * (frame / durFrames)})`, transformOrigin: '50% 46%'}}>
+          <Block {...scene.props} durFrames={durFrames} hasFootage={!!scene.footage?.src} />
+        </AbsoluteFill>
+        <Header kicker={scene.kicker} title={def.header ? scene.props.title : undefined} sub={def.header ? scene.props.sub : undefined} />
+        <SourceTag source={scene.source} credit={scene.footage?.credit} />
+      </Sequence>
       <Captions cues={scene.cues} />
     </AbsoluteFill>
   );
