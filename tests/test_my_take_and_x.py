@@ -375,7 +375,7 @@ def _run_generate(narration):
     finally:
         sys.stdout = _stdout
         (G.call_openai, G.fetch_source1_text, G.fetch_source2_text, G.fetch_source3_text, G.DATA, G.NARRATION_ENABLED) = saved
-    f = os.path.join(out_dir, os.listdir(out_dir)[0])
+    f = os.path.join(out_dir, next(n for n in sorted(os.listdir(out_dir)) if n.startswith("digest_") and n.endswith(".json")))  # 目录里还有 raw/（素材存档）
     return calls, json.load(io.open(f, encoding="utf-8"))
 calls0, d0 = _run_generate(False)
 check("默认：不调用口播稿生成（含扩写）", not any(c.startswith("narration") for c in calls0), calls0)
