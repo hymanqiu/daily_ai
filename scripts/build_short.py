@@ -45,7 +45,9 @@
   python scripts/build_short.py data/video_2026-10-29.json --record --extra --take "我认为……"   # 第 2 条，自己写的观点
 环境变量：OPENAI_API_KEY / OPENAI_MODEL（同分镜表）、SHORT_TTS_PROVIDER（默认 VIDEO 的 TTS_PROVIDER，再默认 doubao2）、
          SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）、SHORT_FETCH_SOURCES=0（不抓各家出处的正文）、
-         SHORT_REWRITE=1 / 重写（不复用记下的稿子；新闻视频「竖屏稿要不要重写」选「重写」时传进来）。
+         SHORT_REWRITE=1 / 重写（不复用记下的稿子；新闻视频「竖屏稿要不要重写」选「重写」时传进来）、
+         SHORT_NOTE（作者的编辑要求：角度 / 要结合什么，只管写法、不算事实依据）、
+         SHORT_EXTRA（作者补充的材料，换行或「 | 」分隔：链接会去抓正文，文字原样当作原始材料；只在重写稿子时用）。
 依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
 """
 
@@ -276,12 +278,38 @@ def asset_list(sl, shots_dir, sid):
 # ─────────────────────────────────────────────────────────
 # 短稿：提示词 → 校验
 # ─────────────────────────────────────────────────────────
-def build_prompt(source, assets, feedback=""):
+def build_prompt(source, assets, feedback="", note=""):
     with open(PROMPT, encoding="utf-8") as f:
         rules = f.read()
     lst = "\n".join(f"- {a['id']}：{a['desc']}" for a in assets) or "（没有素材，只能用 hook / number / quote 卡）"
+    nt = f"\n\n<作者的编辑要求>\n{note}\n</作者的编辑要求>" if note else ""
     fb = f"\n\n<上次被打回的原因>\n{feedback}\n</上次被打回的原因>\n请改正后重新输出完整 JSON。" if feedback else ""
-    return f"{GUARD}{rules}\n\n<原始材料>\n{source}\n</原始材料>\n\n<素材清单>\n{lst}\n</素材清单>{fb}"
+    return f"{GUARD}{rules}\n\n<原始材料>\n{source}\n</原始材料>\n\n<素材清单>\n{lst}\n</素材清单>{nt}{fb}"
+
+
+def author_material(spec, fetch=None, log=print):
+    """作者补充的材料（SHORT_EXTRA）：换行或「 | 」分隔；http(s) 链接去抓正文（读不到就跳过并说明），其它原样当作材料。"""
+    if fetch is None:
+        import fetch_article
+        fetch = fetch_article.fetch_text
+    out = []
+    for part in re.split(r"\n|\s\|\s", spec or ""):
+        part = part.strip()
+        if not part:
+            continue
+        if re.match(r"https?://\S+$", part):
+            try:
+                rec = fetch(part, max_chars=SOURCE_CHARS) or {}
+            except Exception as e:  # noqa: BLE001
+                rec = {"kind": "error", "reason": str(e)[:120]}
+            text = SL.plain(rec.get("text") or "")
+            if rec.get("kind") == "article" and len(text) >= 200:
+                out.append(f"【作者补充的出处 · {rec.get('title') or part}】{text[:SOURCE_CHARS]}")
+            else:
+                log(f"  ⚠️ 作者补充的链接没读到正文，跳过：{part}（{rec.get('reason') or rec.get('kind')}）")
+        else:
+            out.append(f"【作者补充】{SL.plain(part)}")
+    return "\n".join(out)
 
 
 def _s(v):
@@ -529,11 +557,11 @@ def call_llm(prompt, label="short"):
     return SL.call_llm(prompt, label=label)
 
 
-def generate(source, assets, llm=None, retries=1, title=""):
+def generate(source, assets, llm=None, retries=1, title="", note=""):
     llm = llm or call_llm
     feedback = ""
     for attempt in range(retries + 1):
-        raw = llm(build_prompt(source, assets, feedback), label="short" if not attempt else f"short-retry{attempt}")
+        raw = llm(build_prompt(source, assets, feedback, note), label="short" if not attempt else f"short-retry{attempt}")
         try:
             return validate(extract_json(raw), source, assets, title=title)
         except (ShortError, ValueError, json.JSONDecodeError) as e:
@@ -997,7 +1025,14 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         extra = "" if os.environ.get("SHORT_FETCH_SOURCES") == "0" else other_sources(st, fetch=fetch, log=log)
         if extra:
             log(f"  多源整合：{extra.count('【出处 · ')} 家出处读到了正文")
-        script, warns = generate(source_text(sl, digest, sid, extra), assets, llm=llm, title=st.get("title") or "")
+        mine = author_material(os.environ.get("SHORT_EXTRA") or "", fetch=fetch, log=log)
+        if mine:
+            log(f"  作者补充的材料：{mine.count('【作者补充')} 段")
+            extra = "\n".join(x for x in (extra, mine) if x)
+        note = SL.plain(os.environ.get("SHORT_NOTE") or "")
+        if note:
+            log(f"  作者的编辑要求：{note}")
+        script, warns = generate(source_text(sl, digest, sid, extra), assets, llm=llm, title=st.get("title") or "", note=note)
     reassign_stale(script["lines"], assets)
     rs = with_take(script, take)                      # 要渲的稿子：有观点就多一句
     provider = tts_provider(provider, log=log)
