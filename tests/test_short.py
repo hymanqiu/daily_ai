@@ -349,19 +349,33 @@ for boom in (False, True):
 BS.FX.fx_available, BS.render_hook_fx = _orig
 
 print("11. 观点候选（2026-11-16）：第一人称、不碰政府 / 官员、不给投资建议、数字出自材料；不合格的去掉、不打回整份稿子")
-_tk = good(takes=["我认为卸载后的残留比扩展本身更值得在意。",
-                  "在我看来，扩展市场的审核才是这件事的关键。",
-                  "这件事说明扩展市场需要更严格的审核。",                 # 不是第一人称
-                  "我认为政府应该出手管管扩展市场的审核。",               # 政府
-                  "我认为受影响的人可能多达12000名。",                    # 编数字
-                  "我认为现在应该趁这个消息做空这家公司。",               # 投资建议
-                  "我更关心你的电脑里还有没有残留？"])                    # 提问
+_tk = good(takes=["装了这种扩展的人，卸载那一下才最容易中招。",
+                  "冒牌货都能上架，这个扩展市场的审核基本等于没有。",
+                  "我认为卸载后的残留比扩展本身更值得在意。",               # AI 腔：我认为 / 更值得
+                  "政府应该出手管管扩展市场的审核才对。",                   # 政府
+                  "受影响的人可能多达12000名，比说的多。",                  # 编数字
+                  "现在正好趁这个消息做空这家公司。",                       # 投资建议
+                  "你的电脑里还有没有残留？"])                              # 提问
 _s3, _w3 = BS.validate(_tk, SRC, ASSETS)
-check("合格的两个留下、顺序不变", _s3["takes"] == ["我认为卸载后的残留比扩展本身更值得在意。", "在我看来，扩展市场的审核才是这件事的关键。"], _s3["takes"])
+check("合格的两个留下、顺序不变", _s3["takes"] == ["装了这种扩展的人，卸载那一下才最容易中招。", "冒牌货都能上架，这个扩展市场的审核基本等于没有。"], _s3["takes"])
 check("去掉的每个都有原因", sum("观点候选去掉" in w for w in _w3) == 5 and any("政府" in w for w in _w3) and any("12000" in w for w in _w3)
-      and any("投资建议" in w for w in _w3) and any("第一人称" in w for w in _w3), _w3)
-_s4, _w4 = BS.validate(good(takes=["这件事说明审核要更严。"]), SRC, ASSETS)
+      and any("投资建议" in w for w in _w3) and any("AI 腔" in w for w in _w3) and any("提问" in w for w in _w3), _w3)
+_s4, _w4 = BS.validate(good(takes=["我认为审核要更严格才行。"]), SRC, ASSETS)
 check("一个合格的都没有：不打回，只提醒作者自己写", _s4["takes"] == [] and any("只剩 0 个" in w for w in _w4), _w4)
+check("AI 腔（2026-11-17）：套话开头、说教、空话都去掉",
+      all("AI 腔" in BS.take_problem(t, SRC) for t in ("我认为，最该分清的是募资目标和实际到账。", "在我看来，需要把认购热度和盈利分开看。",
+                                                      "这件事值得关注，影响不容忽视。", "对于普通用户而言，需要留意后续进展。")))
+try:
+    BS.validate(good(takes=["我认为审核要更严格才行。"]), SRC, ASSETS, strict_takes=True)
+    check("第一次生成（strict_takes）：合格的观点不到 2 个 → 打回重写", False)
+except BS.ShortError as e:
+    check("第一次生成（strict_takes）：合格的观点不到 2 个 → 打回重写，原因带 AI 腔", "AI 腔" in str(e), str(e))
+_gc = []
+def _llm_takes(prompt, label=""):
+    _gc.append(prompt)
+    return json.dumps(good(takes=["我认为审核要更严格才行。"] if len(_gc) == 1 else _tk["takes"]), ensure_ascii=False)
+_sg, _ = BS.generate(SRC, ASSETS, llm=_llm_takes)
+check("generate：第一次观点不合格 → 重写一次；最后一次不再因观点拦整份稿子", len(_gc) == 2 and len(_sg["takes"]) == 2 and "AI 腔" in _gc[1])
 check("观点里的「我认为」不算旁白里的判断词（旁白照样不许）", "takes" in _s3 and not BS.BANNED_RE.search(" ".join(l["text"] for l in _s3["lines"])))
 check("作者自己写的：只查长度、账号名、链接",
       BS.take_problem("这事儿我站审核更严那边", "", custom=True) == "" and "字" in BS.take_problem("好", "", custom=True)
