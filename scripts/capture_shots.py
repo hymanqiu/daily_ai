@@ -26,6 +26,12 @@
 写进 shot["evidence"]（原句 + 截图像素坐标，见 scripts/evidence.py）；第四步据此渲染「推近 → 划亮 → 淡化」。
 同一件事的几个截图镜头各划不同的句子；挑不到合格的句子就不写，照旧滚动截图。
 
+卡片入场动效（2026-11-17 起，VIDEO_CARD_ANIM=1 时）：章节 / 数字 / 引语的文字层除了那张静态透明 PNG，再用**同一份模板**
+逐帧截出入场的 1 秒（数字从 0 数上去、文字块滑入、标签升起；动效代码在 templates/video_card_anim.js，截帧时注入），存成 anim_NN_000.png…，
+并在分镜表里记 shot["overlay_anim"] = {pattern, frames, fps}。第四步先放这几帧、再接静态文字层——最后一帧和静态层是同一份
+模板的终态，接上不会跳。这些帧不进素材包（文件名不带 shot_ 前缀），本机拿素材包重渲时没有它们，就照旧用静态文字层。
+截不出来只记一行日志，不影响这一镜。
+
 画面原则（路线图）：来源画面必须是真实的，推文走官方嵌入页、网页直接截图；不用 AI 生成画面冒充新闻。
 不碰登录墙、不过人机验证：遇到「Just a moment」这类拦截页直接回退到 og:image / 卡片。
 cookie 横幅只「拒绝」或用 CSS 隐藏，不点「接受」。
@@ -38,7 +44,8 @@ cookie 横幅只「拒绝」或用 CSS 隐藏，不点「接受」。
   python scripts/capture_shots.py data/video_...json --only 3,7      # 只重抓这几镜
   python scripts/capture_shots.py data/video_...json --cards-only    # 不联网，只渲染卡片（排版调试）
 环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SITE_BASE_URL（收尾卡的网址）、VIDEO_YT_CLIPS（默认 0，设 1 才下载 YouTube 片段）、
-         VIDEO_CLIPS（默认 1；设 0 不收任何视频素材）。
+         VIDEO_CLIPS（默认 1；设 0 不收任何视频素材）、
+         VIDEO_CARD_ANIM（默认 0；设 1 给章节 / 数字 / 引语的文字层截入场动效帧。CI 默认开，仓库变量 VIDEO_CARD_ANIM=0 关）。
 """
 
 import os
@@ -63,9 +70,10 @@ from brand import BRAND_ZH, PRODUCT_ZH, DOMAIN  # noqa: E402
 import evidence as EV  # noqa: E402
 from fetch_article import _get as http_get, host_of, TWEET_HOSTS  # noqa: E402
 from safe_url import safe_url  # noqa: E402
-from video_frame import W, H, DESIGN_W, DESIGN_H, SCALE  # noqa: E402
+from video_frame import W, H, DESIGN_W, DESIGN_H, SCALE, FPS  # noqa: E402
 
 TEMPLATE = os.path.join(ROOT, "templates", "video_card.html")
+ANIM_JS = os.path.join(ROOT, "templates", "video_card_anim.js")      # 卡片入场动效（截帧时注入；模板本身不带脚本）
 ASSETS = os.path.join(ROOT, "assets")
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 VIEW_W, VIEW_H = DESIGN_W, DESIGN_H     # 卡片 / 网页的视口（CSS 像素）：排版不变，按 DSF 截成成片像素
@@ -660,6 +668,30 @@ def card_html(shot, story, ctx, tpl=None):
             .replace("{{NEURON}}", neuron))
 
 
+def card_anim_enabled():
+    return os.environ.get("VIDEO_CARD_ANIM", "0") == "1"
+
+
+def anim_js():
+    with open(ANIM_JS, encoding="utf-8") as f:
+        return f.read()
+
+
+def anim_pattern(shot_id):
+    """入场动效帧的文件名模式。故意不用 shot_ 前缀：素材包按 shot_*.png 收文件，这些帧（每镜 30 张）不该进去。"""
+    return f"anim_{int(shot_id):02d}_%03d.png"
+
+
+def clear_anim(out_dir, shot_id):
+    prefix = f"anim_{int(shot_id):02d}_"
+    try:
+        for name in os.listdir(out_dir):
+            if name.startswith(prefix) and name.endswith(".png"):
+                os.remove(os.path.join(out_dir, name))
+    except OSError:
+        pass
+
+
 # ─────────────────────────────────────────────────────────
 # Playwright 抓取
 # ─────────────────────────────────────────────────────────
@@ -686,6 +718,34 @@ class Capturer:
         finally:
             page.close()
         return "card", H
+
+    def render_card_anim(self, shot, story, out_dir, transparent=True):
+        """卡片的入场动效：同一份模板逐帧截图（注入 video_card_anim.js，逐帧调 window.__seek(秒)），存成 anim_NN_000.png…（与静态卡同一画幅）。
+        返回 {"pattern", "frames", "fps"}。模板没有动效、截图失败都抛异常（调用方照旧用静态卡）。"""
+        pattern = anim_pattern(shot["id"])
+        clear_anim(out_dir, shot["id"])
+        page = self._page()
+        try:
+            try:
+                page.set_content(card_html(shot, story, self.ctx, self.tpl), wait_until="networkidle", timeout=20000)
+                page.evaluate("() => document.fonts.ready")
+            except Exception as e:      # 字体 / 网络慢：按现状截（和静态卡同一个策略，两边一致）
+                print(f"    提示：卡片等字体超时，按现状截图（{e.__class__.__name__}）", file=sys.stderr)
+            page.evaluate(anim_js())                 # 模板不带脚本：动效代码现注入（templates/video_card_anim.js）
+            sec = float(page.evaluate("() => (typeof window.__seek === 'function' && window.__animSec) || 0"))
+            n = int(round(sec * FPS))
+            if n < 2:
+                raise RuntimeError("模板里没有入场动效（window.__seek）")
+            stage = page.locator(".stage")
+            for i in range(n):
+                page.evaluate("(t) => window.__seek(t)", i / FPS)
+                stage.screenshot(path=os.path.join(out_dir, pattern % i), omit_background=transparent)
+        except Exception:
+            clear_anim(out_dir, shot["id"])          # 半截的帧不留
+            raise
+        finally:
+            page.close()
+        return {"pattern": pattern, "frames": n, "fps": FPS}
 
     def render_overlay(self, shot, story, out_png):
         """章节 / 数字 / 引语的文字层：透明 PNG，叠在真实画面上。"""
@@ -1076,12 +1136,20 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
         ov_name = f"shot_{shot['id']:02d}_overlay.png"
         src = overlay_source(sl, shot.get("story"), out_dir)
         shot.pop("overlay", None)
+        shot.pop("overlay_anim", None)
         done = False
         if src:
             try:
                 cap.render_overlay(shot, story, os.path.join(out_dir, ov_name))
                 shot.update({"image": src, "image_kind": "bg", "image_h": H, "overlay": ov_name})
-                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → 叠层 · 底图 {src}")
+                anim = ""
+                if card_anim_enabled() and hasattr(cap, "render_card_anim"):
+                    try:                        # 入场动效：同一份模板再逐帧截 1 秒；失败照旧只用静态文字层
+                        shot["overlay_anim"] = cap.render_card_anim(dict(shot, overlay=True), story, out_dir)
+                        anim = f" · 入场动效 {shot['overlay_anim']['frames']} 帧"
+                    except Exception as e:
+                        anim = f" · 入场动效没截成（{str(e)[:60]}）"
+                log(f"  [{shot['id']:02d}] {shot['kind']:<10} → 叠层 · 底图 {src}{anim}")
                 done = True
             except Exception as e:
                 log(f"  [{shot['id']:02d}] 叠层失败（{str(e)[:80]}）→ 回退整卡")

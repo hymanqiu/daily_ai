@@ -14,6 +14,9 @@
            主图居中（推文约 1300 宽、其它最多放大 2 倍）——ffmpeg split → 缩小 → gblur → 压暗 → 放大 → overlay（6.1 可用）。
            章节 / 数字 / 引语（bg）：这件事的来源页截图 / 推文 / 配图本身模糊铺满压暗做底 + 透明文字层 shot_NN_overlay.png。
   动效     长截图：缓慢下滚（滚到页底的那一段停 1 秒）；其它：缓慢推近或拉远 5%；每镜第一段淡入、最后一段淡出，镜内硬切。
+  入场动效 章节 / 数字 / 引语的文字层（2026-11-17 起）：capture_shots.py 用同一份卡片模板截了入场的 1 秒（anim_NN_000.png…，
+           数字从 0 数上去、文字块滑入），这一镜第一段先放这几帧、停在最后一帧——它和静态文字层 shot_NN_overlay.png 是同一个终态，
+           后面几段接静态文字层不会跳。帧不在（素材包里不带）/ VIDEO_CARD_ANIM=0 / 接入失败 → 照旧用静态文字层。
   原文划亮 网页截图镜头带 evidence（第二步挑出的原句 + 坐标）时，这一镜的第一段换成 fx_clips.py 的划亮片段 fx_NN.mp4
            「推近到原句 → 逐行划亮 → 其余淡化」（素材包里有且最新就复用，缺了在装有 Node 依赖时补渲），
            缩放到成片画幅（旧的 1080p 片段 lanczos 放大）、裁到段长、加同样的首尾淡入淡出后进 concat；
@@ -33,6 +36,7 @@
 环境变量：VIDEO_OUTPUT_DIR（默认 output/）、SUB_FONT（默认 CI Noto Sans CJK SC / macOS PingFang SC）、
          VIDEO_CRF（默认 20）、VIDEO_PRESET（默认 fast）、VIDEO_JOBS（默认 CPU 数）、VIDEO_INTRO_SEC（片头秒数，默认 2.5；只有分镜表里有 intro_image 才加，capture_shots 默认不再写它：冷开场）、
          VIDEO_TAIL_SEC（默认 1.5）、VIDEO_FX（默认 1；设 0 关掉原文划亮，全部走 ffmpeg）、
+         VIDEO_CARD_ANIM（默认 1：分镜表里有 overlay_anim 且帧文件在就用入场动效；设 0 一律用静态文字层）、
          BGM_FILE（背景音乐，默认 assets/bgm/ 下第一个 mp3；设 0 不加）、BGM_VOLUME（默认 0.07，约 -23 dB；旁白出声时再自动压低）。
 """
 
@@ -72,8 +76,9 @@ JOBS = max(1, int(os.environ.get("VIDEO_JOBS") or (os.cpu_count() or 2)))
 SUB_FONT = os.environ.get("SUB_FONT") or ("PingFang SC" if platform.system() == "Darwin" else "Noto Sans CJK SC")
 SUB_SIZE = int(os.environ.get("SUB_FONTSIZE") or px(58))      # 字幕字号按 1080p 设计稿 58 等比放大
 BADGE_SIZE = px(30)
-BRAND_SIZE = px(20)
+BRAND_SIZE = px(24)                           # 角标也不小于 24（1080 设计稿）：再小手机上读不出
 MIN_SHOT = 0.8                                # 镜头窗口下限，防止 0 长度片段
+CARD_ANIM = os.environ.get("VIDEO_CARD_ANIM", "1") != "0"     # 文字层入场动效：有帧就用（帧由 capture_shots 截）；设 0 一律用静态文字层
 
 # 画面类型
 FRAMED_KINDS = ("tweet", "og", "media", "video")   # 非满屏：模糊底 + 居中主图
@@ -103,7 +108,7 @@ def shot_windows(sl):
         dur = max(nxt - s["start"], MIN_SHOT)
         wins.append({"id": s["id"], "kind": s.get("kind"), "start": round(intro + s["start"], 3), "dur": round(dur, 3),
                      "image": s.get("image"), "image_kind": s.get("image_kind"), "image_h": int(s.get("image_h") or H),
-                     "host": s.get("host") or "", "overlay": s.get("overlay")})
+                     "host": s.get("host") or "", "overlay": s.get("overlay"), "overlay_anim": s.get("overlay_anim")})
     return wins, intro
 
 
@@ -315,8 +320,23 @@ def encode_args():
 LOOP = "loop=loop=-1:size=1"      # 静态图：前面的滤镜只算一次，这一帧之后无限重复，输出用 -t 截到段长
 
 
-def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg, overlay_path=None, ass_name=None):
+def anim_ready(shots_dir, anim):
+    """文字层入场动效（capture_shots 截的 anim_NN_000.png…）能不能用：开关没关、帧数合理、第一帧和最后一帧都在。
+    返回 (帧文件的模式路径, fps) 或 None。素材包里不带这些帧，本机重渲时自然走 None → 静态文字层。"""
+    if not CARD_ANIM or not isinstance(anim, dict):
+        return None
+    try:
+        n, fps, pat = int(anim["frames"]), int(anim.get("fps") or FPS), os.path.join(shots_dir, anim["pattern"])
+        if n < 2 or not (os.path.exists(pat % 0) and os.path.exists(pat % (n - 1))):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    return pat, fps
+
+
+def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg, overlay_path=None, ass_name=None, overlay_anim=None):
     """一段画面 → 无声小片段（已烧字幕）。没有画面文件就用黑场；overlay_path（透明 PNG，章节 / 数字 / 引语的文字层）叠在上面。
+    overlay_anim = anim_ready() 的返回值：文字层换成入场动效的帧序列，放完停在最后一帧（它和静态文字层是同一份模板的终态）。
     image_kind=video 时 image_path 是视频素材：从 win['offset'] 秒截起、静音、不够长就停在最后一帧。
     静态图不用 -loop 1（那样模糊底 / 缩放每帧都重算，PNG 也每帧重新解码）：只读一帧，底板和静态缩放算一次，
     再用 loop 滤镜无限重复，之后只剩逐帧的推近 / 下滚 / 淡入淡出 / 字幕；段长由输出的 -t 决定，各版本 ffmpeg 帧数一致。"""
@@ -336,7 +356,12 @@ def render_clip(image_path, win, out_name, cwd, runner=run_ffmpeg, overlay_path=
     static, dynamic = motion_parts(win)
     once = static if (is_video or not ok) else f"{static},{LOOP}"
     tail = ",".join(fade_filters(win) + [f"fps={FPS}"] + sub_filters(win, ass_name) + ["format=yuv420p"])
-    if overlay_path and os.path.exists(overlay_path):
+    if overlay_anim:
+        pat, afps = overlay_anim
+        src += ["-framerate", str(afps), "-i", pat]
+        fc = (head + (chain + ";" if chain else "") + f"{lab}{once},{dynamic}[b];"
+              f"[1:v]fps={FPS},format=rgba,tpad=stop=-1:stop_mode=clone[o];[b][o]overlay=0:0:format=auto,{tail}[v]")
+    elif overlay_path and os.path.exists(overlay_path):
         src += ["-framerate", str(FPS), "-i", overlay_path]
         fc = (head + (chain + ";" if chain else "") + f"{lab}{once},{dynamic}[b];[1:v]format=rgba,{LOOP}[o];"
               f"[b][o]overlay=0:0:format=auto,{tail}[v]")
@@ -481,6 +506,13 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
                 tag = " +原文划亮"
             except Exception as e:
                 warn = f"  [{g['id']:02d}] 原文划亮片段接入失败（{str(e)[-160:].strip()}）→ 照旧下滚"
+        anim = anim_ready(shots_dir, g.get("overlay_anim")) if ov and os.path.exists(ov) else None
+        if not tag and anim:
+            try:                # 文字层入场动效：出问题就退回下面的静态文字层，这一段不因此失败
+                render_clip(img, g, name, work, runner, overlay_path=ov, ass_name=ass_arg, overlay_anim=anim)
+                tag = " +入场动效"
+            except Exception as e:
+                warn = f"  [{g['id']:02d}] 文字层入场动效接入失败（{str(e)[-160:].strip()}）→ 照旧用静态文字层"
         if not tag:
             try:
                 render_clip(img, g, name, work, runner, overlay_path=ov, ass_name=ass_arg)
@@ -494,7 +526,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         line = (f"  [{g['id']:02d}.{g['beat'] + 1}/{g['beats']}] {g['kind']:<10} {g['image_kind'] or '黑场':<6} {g['dur']:5.1f}s"
                 + (f" @{g['offset']:.0f}s" if g.get("image_kind") == "video" else "")
                 + (" +叠层" if ov and os.path.exists(ov) else "") + tag)
-        return name, bool(tag), line, warn
+        return name, tag, line, warn
 
     for g in segs:
         img = os.path.join(shots_dir, g["image"]) if g.get("image") else ""
@@ -509,10 +541,12 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
             results = list(pool.map(one, segs))
     else:
         results = [one(g) for g in segs]
-    for name, used_fx, line, warn in results:
+    anim_done = 0
+    for name, tag, line, warn in results:
         if warn:
             log(warn)
-        fx_done += used_fx
+        fx_done += "原文划亮" in tag
+        anim_done += "入场动效" in tag
         names.append(name)
         log(line)
 
@@ -533,6 +567,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
                    "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
                    "width": W, "height": H,
                    "shots": len(wins), "segments": len(segs), "missing_images": missing, "evidence_clips": fx_done,
+                   "card_anims": anim_done,
                    "video_clips": sum(1 for g in segs if g.get("image_kind") == "video"),
                    "intro_sec": intro, "subtitles_burned": burn,
                    "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **kept}
@@ -574,6 +609,7 @@ def main():
     print(f"成片 ✓ {v['file']} · {v['duration_sec']}s · {v['size_mb']} MB · {W}×{H} · {v['shots']} 镜"
           + (f" · {v['missing_images']} 镜黑场" if v["missing_images"] else "")
           + (f" · {v['evidence_clips']} 镜原文划亮" if v["evidence_clips"] else "")
+          + (f" · {v['card_anims']} 镜文字层入场动效" if v.get("card_anims") else "")
           + (f" · {v['video_clips']} 段视频素材" if v["video_clips"] else "")
           + ("" if v["subtitles_burned"] else " · 未烧字幕"))
 

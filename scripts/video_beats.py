@@ -137,6 +137,7 @@ def expand(wins, sl, exists=None, videos=True):
             en = round(w["start"] + (i + 1) * step, 3) if i < n - 1 else round(w["start"] + w["dur"], 3)
             seg = {"id": w["id"], "kind": w.get("kind"), "start": st, "dur": round(en - st, 3),
                    "host": w.get("host") or "", "overlay": w.get("overlay"), "beat": i, "beats": n,
+                   "overlay_anim": w.get("overlay_anim") if i == 0 else None,      # 文字层入场动效只在这一镜的第一段放
                    "first": i == 0, "last": i == n - 1, "scroll": None, "zoom": "in"}
             if (b["main"] and media and not (i == 0 and w["id"] in has_fx)
                     and ident(w.get("image")) == streak_id and streak_t + (en - st) > SAME_MAX + 0.01):

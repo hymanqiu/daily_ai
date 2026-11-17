@@ -116,10 +116,13 @@ jobs:
           NARRATION_FIX: ${{ vars.NARRATION_FIX || 'on' }}
         run: python scripts/fix_narration.py "${{ steps.shotlist.outputs.video_json }}"
 
+      # 章节 / 数字 / 引语文字层的入场动效（2026-11-17 起）：同一份卡片模板再逐帧截 1 秒（数字从 0 数上去、文字块滑入），
+      # 约十张卡片多花一分钟。截不出来只记日志，照旧用静态文字层。想关：仓库变量 VIDEO_CARD_ANIM=0。
       - name: ② 抓画面（推文嵌入页 / 网页整页截图 / 卡片）
         if: steps.shotlist.outputs.shotlist_ok == '1'
         env:
           SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          VIDEO_CARD_ANIM: ${{ vars.VIDEO_CARD_ANIM || '1' }}
         run: |
           python scripts/capture_shots.py "${{ steps.shotlist.outputs.video_json }}"
           echo "T_2=$(date +%s)" >> "$GITHUB_ENV"
