@@ -405,15 +405,26 @@ def render(sb, sb_path, scale=1.0, only=None, out=None, run=subprocess.run):
     if only:
         full["scenes"] = [s for s in full["scenes"] if s["id"] in only]
         full.get("audio", {}).pop("narration", None)     # 抽场景试渲时人声对不上，去掉
+    # Remotion 会把 --public-dir 整个复制进渲染包：只放这次用得到的文件（配音、配乐、用到的镜头），别把成片和素材原片也带进去
+    pub = os.path.join(wd, "public")
+    shutil.rmtree(pub, ignore_errors=True)
+    os.makedirs(pub)
     bgm = pick_bgm()
     if bgm and not only:
-        shutil.copyfile(bgm, os.path.join(wd, "bgm.mp3"))
+        shutil.copyfile(bgm, os.path.join(pub, "bgm.mp3"))
         full.setdefault("audio", {})["bgm"] = "bgm.mp3"
+    used = [(full.get("audio") or {}).get("narration")] + [(s.get("footage") or {}).get("src") for s in full["scenes"]]
+    for rel in filter(None, used):
+        src = os.path.join(wd, rel)
+        if not os.path.exists(src):
+            raise SystemExit(f"找不到素材文件：{src}")
+        os.makedirs(os.path.dirname(os.path.join(pub, rel)), exist_ok=True)
+        shutil.copyfile(src, os.path.join(pub, rel))
     props = os.path.join(wd, "props.json")
     save(props, {"storyboard": full})
     out = out or os.path.join(wd, (sb["meta"]["slug"] + ("_part" if only else "")) + ".mp4")
     cmd = ["npx", "--no-install", "remotion", "render", "src/fin/index.tsx", "FinVideo", out, f"--props={props}",
-           f"--public-dir={wd}", "--codec=h264", "--pixel-format=yuv420p", "--crf=18", f"--scale={scale:g}", "--log=error"]
+           f"--public-dir={pub}", "--codec=h264", "--pixel-format=yuv420p", "--crf=18", f"--scale={scale:g}", "--log=error"]
     browser = find_browser()
     if browser:
         cmd.append(f"--browser-executable={browser}")
