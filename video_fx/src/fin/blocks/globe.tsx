@@ -18,7 +18,9 @@ const GRATICULE = geoGraticule10();
 
 const coord = (p: Place) => `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? 'N' : 'S'}  ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? 'E' : 'W'}`;
 
-export const GlobeZoom: React.FC<BlockProps<{to: Place; from?: Place; zoom?: number; country?: string}>> = ({to, from, zoom = 5.5, country, durFrames: D}) => {
+// borders / country 默认关：底图是 Natural Earth，它的国界画法和中国标准地图不一致（藏南、阿克赛钦、台湾、南海等），
+// 在国内平台发布带这套国界的地图有「问题地图」风险。默认只画陆地轮廓；确认发布地区后才打开。
+export const GlobeZoom: React.FC<BlockProps<{to: Place; from?: Place; zoom?: number; country?: string; borders?: boolean}>> = ({to, from, zoom = 5.5, country, borders = false, durFrames: D}) => {
   const frame = useCurrentFrame();
   const cx = W / 2, cy = 560, R0 = 330;
   const travel = from ? easeIO(frame, D * 0.1, D * 0.6) : easeIO(frame, D * 0.06, D * 0.66);
@@ -31,7 +33,7 @@ export const GlobeZoom: React.FC<BlockProps<{to: Place; from?: Place; zoom?: num
 
   const projection = geoOrthographic().translate([cx, cy]).scale(R).rotate([-lon, -lat, 0]).clipAngle(90).precision(0.4);
   const path = geoPath(projection);
-  const target = country ? COUNTRIES.find((f) => f.properties?.name === country) : null;
+  const target = borders && country ? COUNTRIES.find((f) => f.properties?.name === country) : null;
   const route = center ? {type: 'LineString' as const, coordinates: Array.from({length: 65}, (_, i) => center((i / 64) * travel))} : null;
   const pt = projection([to.lon, to.lat]) || [cx, cy];
   const pf = from ? projection([from.lon, from.lat]) : null;
@@ -56,7 +58,7 @@ export const GlobeZoom: React.FC<BlockProps<{to: Place; from?: Place; zoom?: num
           <circle cx={cx} cy={cy} r={R} fill="url(#gl-sphere)" stroke={C.gold} strokeOpacity={0.5} strokeWidth={1.5} />
           <path d={path(GRATICULE) || ''} fill="none" stroke={C.gold} strokeOpacity={0.09} strokeWidth={1} />
           <path d={path(LAND) || ''} fill={C.land} stroke={C.gold} strokeOpacity={0.55} strokeWidth={1.1} />
-          <path d={path(BORDERS) || ''} fill="none" stroke={C.mute} strokeOpacity={0.28} strokeWidth={0.8} />
+          {borders ? <path d={path(BORDERS) || ''} fill="none" stroke={C.mute} strokeOpacity={0.28} strokeWidth={0.8} /> : null}
           {target ? <path d={path(target) || ''} fill={C.gold} fillOpacity={0.22 * zin} stroke={C.gold} strokeWidth={1.6} strokeOpacity={zin} /> : null}
           {route ? <path d={path(route) || ''} fill="none" stroke={C.gold} strokeWidth={3.5} strokeLinecap="round" strokeDasharray="2 12" /> : null}
           {pf && fromVisible ? (

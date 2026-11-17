@@ -57,8 +57,10 @@
 **moneyFlow** — `title`、`nodes`（`[{id, label, col, tone?}]`，`col` 是第几列）、`links`（`[{from, to, value}]`）、`prefix` / `suffix` / `decimals`。
 每个节点的进出要平（进 = 出），否则说明数据没对上。成本 / 亏损给 `tone: red`。
 
-**globeZoom** — `title`、`to`（`{name, lon, lat, label?}`）、`from`（可选，镜头从这里飞过去并画出航线）、`zoom`（默认 5.5）、
-`country`（Natural Earth 英文国名 / 地区名，金色高亮）。不需要来源（地理位置），但 `label` 里的事实要经得起查。
+**globeZoom** — `title`、`to`（`{name, lon, lat, label?}`）、`from`（可选，镜头从这里飞过去并画出航线）、`zoom`（默认 5.5）。
+默认**只画陆地轮廓、不画国界**：底图是 Natural Earth，国界画法和中国标准地图不一致，在国内平台发布有「问题地图」风险。
+确认只在境外平台发布时才用 `borders: true`（画国界）和 `country`（Natural Earth 英文名，金色高亮；只在 `borders` 打开时生效）。
+不需要来源（地理位置），但 `label` 里的事实要经得起查。
 
 **timeline** — `title`、`items`（`[{date, label, sub?, tone?}]`，3–5 个，上下交替）。
 

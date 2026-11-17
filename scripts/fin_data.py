@@ -16,7 +16,8 @@
 并把原因记在 reason 里。图表积木遇到「未取得」会在画面上如实标出来，scripts/fin_video.py lint 会把它列成警告。
 
 数据源：
-  prices   Yahoo Finance 行情（复权收盘价，免密钥）
+  prices   Yahoo Finance 行情（复权收盘价，免密钥）。一律取日线；--interval 1wk / 1mo 是自己按周 / 按月取最后一个交易日的收盘价，
+           日期是那一天的真实日期（Yahoo 自带的周线日期标周一、数值却是周五收盘，会错位）
   race     多只股票同一起点归一化（起点 = base；取日线后按月取最后一个收盘价），给「动态赛跑图」用
   fred     FRED 宏观序列（fredgraph.csv，免密钥）
   sec      SEC EDGAR companyfacts（XBRL 财报指标，免密钥；按 SEC 要求请求头要带联系方式，用环境变量 SEC_USER_AGENT 提供）
@@ -116,11 +117,26 @@ def parse_yahoo(text):
     return out
 
 
+def resample_last(rows, interval):
+    """日线 → 周线 / 月线：每周（ISO 周）/ 每月取最后一个交易日的收盘价，日期就是那一天。
+
+    不直接用 Yahoo 的 1wk / 1mo：它给的日期是周一 / 月初，数值却是周五 / 月末的收盘价（日期错位最多四天 / 一个月），
+    而且对还没走完的当周 / 当月取值不稳定。事件标注要对准真实日期，所以自己重采样。"""
+    if interval == "1d":
+        return list(rows)
+    last = {}
+    for t, v in rows:
+        d = datetime.date.fromisoformat(t)
+        key = d.isocalendar()[:2] if interval == "1wk" else (d.year, d.month)
+        last[key] = (t, v)                                   # rows 已按日期升序，后面的覆盖前面的
+    return [last[k] for k in sorted(last)]
+
+
 def fetch_prices(symbol, start, end, interval, fetch=http_get):
-    url = yahoo_url(symbol, start, end, interval)
+    url = yahoo_url(symbol, start, end, "1d")
     name = f"Yahoo Finance · {symbol} 复权收盘价"
     try:
-        rows = parse_yahoo(fetch(url))
+        rows = resample_last(parse_yahoo(fetch(url)), interval)
     except Exception as e:                                   # noqa: BLE001  任何失败都如实记成未取得
         return missing(symbol.lower() + "_price", "series", name, url, e)
     return _finish(envelope(symbol.lower() + "_price", "series", name, url, symbol=symbol, interval=interval, unit="USD",

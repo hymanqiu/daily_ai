@@ -27,7 +27,7 @@ data/finvideo/<slug>/data/*.json        这期用到的数据（入库，带出�
 output/finvideo/<slug>/                 工程目录（不入库）：配音、素材镜头、成片 mp4、qc/
 ```
 
-样片：`data/finvideo/ai-money-loop/`（12 个场景、68 秒，用到了 9 块积木）。新做一期时照它的结构写。
+样片：`data/finvideo/ai-money-loop/`（12 个场景、约 68 秒，用到了 11 块积木）。新做一期时照它的结构写。
 
 ## 流程
 

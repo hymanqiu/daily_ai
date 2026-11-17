@@ -41,6 +41,17 @@ try:
 except ValueError:
     check("空 result 抛错", True)
 
+print("取数 · 周线 / 月线重采样（日期必须是真实交易日）")
+daily = [("2026-09-28", 228.86), ("2026-09-30", 228.38), ("2026-10-02", 233.95), ("2026-10-05", 238.90), ("2026-10-06", 239.24), ("2026-10-09", 229.28)]
+check("周线 = 每周最后一个交易日的收盘、日期是那一天", D.resample_last(daily, "1wk") == [("2026-10-02", 233.95), ("2026-10-09", 229.28)], D.resample_last(daily, "1wk"))
+check("月线同理", D.resample_last(daily, "1mo") == [("2026-09-30", 228.38), ("2026-10-09", 229.28)])
+check("日线原样", D.resample_last(daily, "1d") == daily)
+seen = []
+def spy(url, **k):
+    seen.append(url); return yahoo([(T0, 10.0), (T0 + DAY, 11.0), (T0 + 7 * DAY, 12.0)])
+env = D.fetch_prices("NVDA", "2023-01-01", "2023-01-20", "1wk", fetch=spy)
+check("周线也是取日线后自己重采样（不用 Yahoo 的 1wk）", "interval=1d" in seen[0] and [p_["t"] for p_ in env["points"]] == ["2023-01-04", "2023-01-10"], (seen, env["points"]))
+
 print("取数 · 赛跑图归一")
 frames = D.build_race({"A": [("2023-01-10", 10.0), ("2023-01-31", 20.0), ("2023-02-28", 30.0)],
                        "B": [("2023-01-31", 50.0), ("2023-02-28", 25.0), ("2023-03-31", 99.0)]}, 100)
@@ -181,6 +192,26 @@ check("亮度台阶（正常切镜）不算", Q.find_flashes(step, [], 30) == []
 white = base[:]; white[5] = 230.0
 check("整帧接近全白 → 闪白", any("全白" in why for _, why in Q.find_flashes(white, [5 / 30], 30)))
 
+if shutil.which("ffmpeg"):
+    print("质检 · 故意做坏的片子：黑屏 / 闪白 / 静止都要报")
+    import subprocess
+    bad = os.path.join(_TMP, "bad.mp4")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                    "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=2", "-f", "lavfi", "-i", "color=c=black:s=320x180:r=30:d=0.6",
+                    "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=1", "-f", "lavfi", "-i", "color=c=white:s=320x180:r=30:d=0.034",
+                    "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=1", "-f", "lavfi", "-i", "color=c=0x202020:s=320x180:r=30:d=3",
+                    "-filter_complex", "[0][1][2][3][4][5]concat=n=6:v=1:a=0", "-pix_fmt", "yuv420p", bad], check=True)
+    blacks = Q.black_segments(bad)
+    check("黑屏段被报出（2.0–2.6 秒）", len(blacks) == 1 and abs(blacks[0][0] - 2.0) < 0.1 and abs(blacks[0][1] - 2.6) < 0.1, blacks)
+    flashes = Q.find_flashes(Q.luma_series(bad), [], 30)
+    check("闪白帧被报出（约 3.6 秒）", any(abs(i / 30 - 3.6) < 0.1 and "全白" in why for i, why in flashes), flashes[:4])
+    freezes = Q.freeze_segments(bad)
+    check("尾部静止被报出（片尾没有结束点也不出错）", len(freezes) == 1 and abs(freezes[0][0] - 4.67) < 0.2, freezes)
+    rep = Q.check({"meta": {"slug": "t_bad"}, "scenes": [{"id": "s1", "dur": 7.67}]}, bad, sheets=False)
+    check("整体判定：有错误", len(rep["errors"]) >= 2 and any("黑屏" in e for e in rep["errors"]) and any("静止" in w for w in rep["warnings"]), rep)
+else:
+    print("  - 没有 ffmpeg，跳过坏片子自检")
+
 # ───────────────────────── 不漂移 ─────────────────────────
 print("\n哨兵 · 积木登记四处一致、颜色只在 theme.ts")
 fx = "video_fx/src/fin/"
@@ -207,6 +238,9 @@ for root, _, files in os.walk(fx):
             src = io.open(os.path.join(root, f), encoding="utf-8").read()
             small += [f"{f}: {n}" for n in re.findall(r"fontSize[:=] *\{?(\d+)\b", src) if int(n) < min_font]
 check(f"积木里没有小于 {min_font}px 的字", min_font == 24 and small == [], small)
+globe = io.open(fx + "blocks/globe.tsx", encoding="utf-8").read()
+check("地球积木默认不画国界（国内平台的地图合规）", "borders = false" in globe and "{borders ? <path d={path(BORDERS)" in globe)
+check("样片没有打开国界 / 地区高亮", all("borders" not in s_["props"] and "country" not in s_["props"] for s_ in sample["scenes"]))
 check("手册里的禁用特效都在校验名单里", {"shake", "flash", "glitch"} <= V.FORBIDDEN_KEYS)
 check("节奏常量和手册一致（6.5 / 9 / 2 秒）", (V.MAX_SCENE, V.MAX_SCENE_BEAT, V.MIN_SCENE) == (6.5, 9.0, 2.0)
       and all(x in io.open(".claude/skills/finance-video/reference/aesthetic.md", encoding="utf-8").read() for x in ("6.5 秒", "9 秒", "2 秒")))
