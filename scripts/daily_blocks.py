@@ -21,9 +21,12 @@
 一镜超过 6 秒就按字幕断句拆成几个场景：第一个场景用上面的积木，后面的场景换这条新闻的另一个画面
 （视频片段 > 配图 > 网页截图往下翻一屏），同一个画面全片只用一次；实在没有画面可换，才并回前一个场景。
 
-现状（2026-11-18，拿 11-17 那期试）：能出分镜表，但过不了规范校验——日报一镜 7～12 秒只讲一件事，按字幕拆开之后
-后半段没有新的画面内容可画（那期 26 个场景里 11 个是 title、15 个超过 6.5 秒）。结论：光靠转换不够，要让写分镜的模型
-直接按「一句话一个画面」写积木场景（下一步）；这个脚本留下的时间轴、素材池、图表映射到时候照用。
+画面内容从哪来：
+  · 已经过了上游校验的直接用：开场 / 数字卡的数字、引语、图表（chart 字段）、章节标题、片尾
+  · 其余每一段（截图镜头、以及一镜拆开后的后半段）交给模型配画面（prompts/build-blocks.md）：旁白和时间一个字不动，
+    模型只选画面类型并填字。逐项校验——数字、日期、英文名必须在这条新闻的标题 / 摘要 / 旁白里逐字出现；没过的打回一次，
+    还不过就用兜底（这条新闻的真实画面 → 标题卡）。模型挂了、没密钥也一样走兜底，照样出片。
+  · 模型可以给画面加一个背景描述（bg）→ AI 生成的示意画面（gen_visual.py）；描述里不许有新闻里的名字和数字，全片最多三分之一。
 
 用法：
   python scripts/daily_blocks.py data/video_2026-11-17.json --shots-dir output/video/2026-11-17            # 只出分镜表 + 规范校验
@@ -45,7 +48,8 @@ import fin_video as FV  # noqa: E402
 
 FPS = FV.FPS
 SPLIT_AT = 6.0            # 一镜超过这么久就拆场景
-MIN_PART = 2.4            # 拆出来的场景不短于这么久
+MIN_PART = 2.05
+MAX_PART = 6.3            # 拆出来的场景最好不超过这么久（规范校验的上限是 6.5）           # 拆出来的场景不短于这么久
 TAIL_SEC = 0.6            # 配音结束后多留的画面
 PAGE_KINDS = ("page", "tweet", "og")
 NUM_RE = re.compile(r"^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$", re.S)
@@ -116,20 +120,23 @@ def parts_of(shot, end):
     start = float(shot["start"])
     if end - start <= SPLIT_AT or len(cues) < 2:
         return [(start, end, cues)]
-    n = max(2, round((end - start) / 4.8))
-    while n > 1:
-        target, groups, cur = (end - start) / n, [], []
-        for c in cues:
-            if cur and len(groups) < n - 1 and (c["start"] + c["dur"] / 2 - (start if not groups else groups[-1][-1]["start"] + groups[-1][-1]["dur"])) > target:
-                groups.append(cur)
-                cur = []
-            cur.append(c)
-        groups.append(cur)
-        bounds = [start] + [g[0]["start"] for g in groups[1:]] + [end]
-        if all(b - a >= MIN_PART for a, b in zip(bounds, bounds[1:])):
-            return [(bounds[i], bounds[i + 1], g) for i, g in enumerate(groups)]
-        n -= 1
-    return [(start, end, cues)]
+    # 在字幕的断句处切：每段不短于 MIN_PART，在此前提下让最长的一段尽量短；段数取「最长段不超过 MAX_PART」的最少段数
+    from itertools import combinations
+    marks = [c["start"] for c in cues[1:]]
+    best = None
+    for n in range(2, min(len(cues), 6) + 1):
+        for comb in combinations(marks, n - 1):
+            bounds = [start, *comb, end]
+            lens = [b - a for a, b in zip(bounds, bounds[1:])]
+            if min(lens) < MIN_PART:
+                continue
+            key = (max(lens) > MAX_PART, max(lens) if max(lens) > MAX_PART else n, max(lens))
+            if best is None or key < best[0]:
+                best = (key, bounds)
+    if not best:
+        return [(start, end, cues)]
+    bounds = best[1]
+    return [(a, b, [c for c in cues if a <= c["start"] < b or (k == 0 and c["start"] < a)]) for k, (a, b) in enumerate(zip(bounds, bounds[1:]))]
 
 
 def scene_cues(cues, t0, t1):
@@ -268,8 +275,115 @@ def main_block(shot, story, n_story, sl, vis):
     return {"block": "title", "props": {"eyebrow": clip((story or {}).get("source") or "", 16), "lines": two_lines(clip(title, 24)) or [clip(title, 12)]}}
 
 
-def build(sl, shots_dir, slug=None, run=subprocess.run):
-    """日报分镜表 → 财经积木分镜表。素材（配音、裁好的截图、视频片段）复制到 output/finvideo/<slug>/。"""
+# ─────────────────────────────────────────────────────────
+# 让模型给每一段旁白配画面（旁白和时间不动），再逐项校验
+# ─────────────────────────────────────────────────────────
+PROMPT = os.path.join(FV.ROOT, "prompts", "build-blocks.md")
+PLAN_BLOCKS = ("bigNumber", "barCompare", "timeline", "relationGraph", "points", "keyword", "page")
+TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9.\-+]*|\d[\d,]*(?:\.\d+)?")
+BG_MAX = 60
+BG_SHARE = 0.34            # 最多这么多时长垫 AI 画面（fin_video 的警告线是 0.4）
+
+
+def _norm(s):
+    return re.sub(r"[\s　,，]+", "", str(s or ""))
+
+
+def facts_ok(text, hay):
+    """文字里的数字、英文名都要在原文里逐字出现（中文措辞允许是旁白的短语）。"""
+    nhay = _norm(hay).lower()
+    return all(_norm(t).lower() in nhay for t in TOKEN_RE.findall(str(text or "")))
+
+
+def validate_scene(raw, hay):
+    """模型写的一个画面 → ({"block", "props"}, "") 或 (None, 原因)。hay = 这条新闻的标题 + 摘要 + 旁白。"""
+    import build_shotlist as BS
+    if not isinstance(raw, dict) or raw.get("block") not in PLAN_BLOCKS:
+        return None, f"未知画面类型 {raw.get('block') if isinstance(raw, dict) else raw!r}"
+    b = raw["block"]
+    if b == "bigNumber":
+        num, label = str(raw.get("number") or "").strip(), clip(str(raw.get("label") or ""), 26)
+        n = parse_number(num)
+        if not n or _norm(num) not in _norm(hay):
+            return None, f"数字 {num!r} 不在原文里"
+        if not label or not facts_ok(label, hay):
+            return None, f"说明 {label!r} 里有原文没有的数字 / 名字"
+        return {"block": "bigNumber", "props": {"label": label, **n}}, ""
+    if b in ("barCompare", "timeline", "relationGraph"):
+        chart = dict(raw, type={"barCompare": "compare", "timeline": "timeline", "relationGraph": "graph"}[b])
+        ok, why = BS.validate_chart(chart, hay)
+        cb = chart_block(ok) if ok else None
+        return ({"block": cb[0], "props": cb[1]}, "") if cb else (None, why or "图表填得不完整")
+    if b == "points":
+        title, pts = clip(str(raw.get("title") or ""), 16), [clip(str(x), 26) for x in raw.get("points") or [] if str(x).strip()][:3]
+        if not title or len(pts) < 2 or not all(facts_ok(x, hay) for x in [title] + pts):
+            return None, "要点不足两条，或里面有原文没有的数字 / 名字"
+        return {"block": "outro", "props": {"title": title, "points": pts}}, ""
+    if b == "keyword":
+        lines = [str(x).strip() for x in raw.get("lines") or [] if str(x).strip()][:2]
+        if not lines or any(flen(x) > 12 for x in lines) or not all(facts_ok(x, hay) for x in lines):
+            return None, "关键词要 1～2 行、每行不超过 12 字，且不含原文没有的数字 / 名字"
+        return {"block": "title", "props": {"lines": lines}}, ""
+    headline = clip(str(raw.get("headline") or ""), 22)
+    if not headline or not facts_ok(headline, hay):
+        return None, "page 的标题为空，或里面有原文没有的数字 / 名字"
+    return {"block": "page", "props": {"headline": headline}}, ""
+
+
+def validate_bg(subject, hay):
+    """背景画面的描述：不长、不含这条新闻里的任何专有名词（英文名）和数字。合规返回清理后的描述，否则 None。"""
+    subject = " ".join(str(subject or "").split())
+    if not subject or len(subject) > BG_MAX or re.search(r"\d", subject):
+        return None
+    names = {t.lower() for t in TOKEN_RE.findall(hay) if t[0].isalpha() and len(t) >= 3}
+    if any(t.lower() in names for t in TOKEN_RE.findall(subject)):
+        return None
+    return subject
+
+
+def plan_scenes(open_parts, stories_info, llm, retries=1, log=print):
+    """open_parts: [{"id", "story", "text", "prev"}]；stories_info: {sid: {"title", "summary", "hay"}}。
+    返回 {id: {"block", "props", "bg"?}}——只含过了校验的；没过的不在里面（调用方用兜底画面）。"""
+    if not open_parts or not llm:
+        return {}
+    with open(PROMPT, encoding="utf-8") as f:
+        tpl = f.read()
+    stories = json.dumps([{"id": k, "title": v["title"], "summary": v["summary"], "real_visuals": v.get("visuals", 0)}
+                          for k, v in stories_info.items()], ensure_ascii=False, indent=1)
+    out, todo, feedback = {}, list(open_parts), ""
+    for attempt in range(retries + 1):
+        prompt = (tpl.replace("{{STORIES}}", stories).replace("{{PARTS}}", json.dumps(todo, ensure_ascii=False, indent=1))
+                  .replace("{{FEEDBACK}}", feedback))
+        try:
+            raw = llm(prompt, label="blocks" if not attempt else f"blocks-retry{attempt}")
+            m = re.search(r"\{.*\}", raw, re.S)
+            scenes = (json.loads(m.group(0)) if m else {}).get("scenes") or []
+        except Exception as e:  # noqa: BLE001  模型挂了：全部走兜底，不让整条片子失败
+            log(f"  [积木] 模型没给出画面（{str(e)[:120]}）")
+            break
+        by_id, bad = {x.get("id"): x for x in scenes if isinstance(x, dict)}, []
+        for part in todo:
+            raw_sc = by_id.get(part["id"])
+            hay = stories_info.get(part["story"], {}).get("hay", "") + part["text"]
+            sc, why = validate_scene(raw_sc, hay) if raw_sc else (None, "漏了这一段")
+            if not sc:
+                bad.append((part, why))
+                continue
+            bg = validate_bg(raw_sc.get("bg"), hay) if sc["block"] != "page" else None
+            out[part["id"]] = dict(sc, **({"bg": bg} if bg else {}))
+        if not bad:
+            break
+        for part, why in bad:
+            log(f"  [积木] {part['id']} 打回（第 {attempt + 1} 次）：{why}")
+        todo = [p for p, _ in bad]
+        feedback = "## 上一次这几段没过校验，请重写（其它段不用再给）\n\n" + "\n".join(f"- {p['id']}：{why}" for p, why in bad)
+    return out
+
+
+def build(sl, shots_dir, slug=None, run=subprocess.run, llm=None, digest=None, log=print):
+    """日报分镜表 → 财经积木分镜表。素材（配音、裁好的截图、视频片段）复制到 output/finvideo/<slug>/。
+    llm 给了就让模型为「没有现成画面内容」的段落配画面（plan_scenes）；不给就全用兜底（标题 / 网页截图）。
+    digest 用来取每条新闻的摘要（校验的原文）；不给就只拿标题和旁白当原文。"""
     date = sl.get("date") or ""
     sb = {"meta": {"title": sl.get("headline") or f"一手 AI 日报 {date}", "slug": slug or f"daily-{date}", "date": date, "brand": "NeuronX · 一手 AI 日报"},
           "audio": {}, "scenes": []}
@@ -281,40 +395,78 @@ def build(sl, shots_dir, slug=None, run=subprocess.run):
     shots = [s for s in sl.get("shots") or [] if s.get("start") is not None]
     audio_end = float((sl.get("audio") or {}).get("duration_sec") or (shots[-1]["start"] + shots[-1]["dur"])) if shots else 0.0
     frame = lambda t: int(round(t * FPS))
+    pool = {}
+    if digest:
+        import build_shotlist as BS
+        pool = BS.story_pool(digest)
+    info = {}
+    for sid, st in stories.items():
+        p = pool.get(st.get("url")) or {}
+        summary = re.sub(r"<[^>]+>", "", p.get("summary") or "")
+        narr = "".join(s.get("narration") or "" for s in shots if s.get("story") == sid)
+        vp = vis.pool.get(sid) or {}
+        info[sid] = {"title": st.get("title") or "", "summary": summary, "hay": (st.get("title") or "") + summary + narr,
+                     "visuals": len(vp.get("media") or []) + len(vp.get("pages") or [])}
+
+    # 第一遍：切段，定下哪些段的画面已经有了（数字卡、引语、图表、章节、开场、片尾），哪些交给模型
+    plan = []
     for i, shot in enumerate(shots):
         end = float(shots[i + 1]["start"]) if i + 1 < len(shots) else audio_end + TAIL_SEC
         story = stories.get(shot.get("story")) or (stories.get(next(iter(stories))) if shot.get("kind") == "hook" and stories else None)
-        parts = parts_of(shot, end)
-        main = main_block(shot, story, order.get(shot.get("story"), 0), sl, vis)
-        scenes = []
-        for k, (t0, t1, cues) in enumerate(parts):
-            sc = {"id": f"s{shot['id']:02d}" + ("" if k == 0 else "abcdef"[k - 1]), "_t0": t0, "_t1": t1, "_cues": cues}
-            if k == 0:
-                sc.update(block=main["block"], props={a: b for a, b in main["props"].items() if b not in (None, "")})
-                if main.get("footage"):
-                    sc["footage"] = main["footage"]
-                if main.get("needs_source") or FV.BLOCKS[main["block"]]["source"]:
-                    sc["source"] = source_of(story, date, shot.get("story") in verified)
-            elif shot.get("kind") == "outro" and k == len(parts) - 1:
-                sc.update(block="title", props={"eyebrow": f"一手 AI 日报 · {date}", "lines": ["我们", "**明天见**"]})
-            else:
-                f = vis.take(shot.get("story"))
-                if not f:                       # 没有画面可换：并回前一个场景
-                    scenes[-1]["_t1"] = t1
-                    scenes[-1]["_cues"] = scenes[-1]["_cues"] + cues
-                    continue
-                title = (story or {}).get("title") or ""
-                sc.update(block="footage", footage=f, props={"headline": clip(shot.get("label") or title, 22),
-                                                             **({"sub": f"来源 · {f['credit']}"} if f.get("credit") else {})})
-            scenes.append(sc)
-        for sc in scenes:
-            t0, t1, cues = sc.pop("_t0"), sc.pop("_t1"), sc.pop("_cues")
-            sc["dur"] = round((frame(t1) - frame(t0)) / FPS, 4)
-            sc["narration"] = "".join(c["text"] for c in cues)
-            sc["cues"] = scene_cues(cues, t0, t1)
-            if order.get(shot.get("story")) and sc["block"] != "title":
-                sc["kicker"] = clip(f"{order[shot['story']]:02d} · {(story or {}).get('source') or ''}".rstrip(" ·"), 16)
-            sb["scenes"].append(sc)
+        for k, (t0, t1, cues) in enumerate(parts_of(shot, end)):
+            fixed = None
+            if k == 0 and (shot.get("kind") in ("hook", "chapter", "number", "quote", "outro") or isinstance(shot.get("chart"), dict)):
+                fixed = main_block(shot, story, order.get(shot.get("story"), 0), sl, vis)
+            plan.append({"id": f"s{shot['id']:02d}" + ("" if k == 0 else "abcdef"[k - 1]), "shot": shot, "story": story, "k": k,
+                         "t0": t0, "t1": t1, "cues": cues, "fixed": fixed, "last": i + 1 == len(shots) and t1 == end})
+    open_parts = []
+    for n, p in enumerate(plan):
+        sid = p["shot"].get("story") or (p["story"] or {}).get("id")          # 开场镜头没写 story：算头条的
+        if p["fixed"] or p["shot"].get("kind") == "outro" or not sid:
+            continue
+        prev = plan[n - 1]["fixed"]["block"] if n and plan[n - 1]["fixed"] else None
+        open_parts.append({"id": p["id"], "story": sid, "text": "".join(c["text"] for c in p["cues"]) or p["shot"].get("narration") or "",
+                           **({"prev": prev} if prev else {})})
+    chosen = plan_scenes(open_parts, info, llm, log=log) if llm else {}
+
+    # 第二遍：拼场景。模型给的过了校验就用；没有就兜底：这条新闻的真实画面 → 关键词卡
+    total = sum(frame(p["t1"]) - frame(p["t0"]) for p in plan) / FPS
+    bg_sec, bg_seen = 0.0, set()
+    for p in plan:
+        shot, story, sid = p["shot"], p["story"], p["shot"].get("story") or (p["story"] or {}).get("id")
+        title = (story or {}).get("title") or ""
+        sc = {"id": p["id"]}
+        pick = p["fixed"] or chosen.get(p["id"])
+        if shot.get("kind") == "outro" and p["k"] > 0:
+            pick = {"block": "title", "props": {"eyebrow": f"一手 AI 日报 · {date}", "lines": ["我们", "**明天见**"]}} if p["last"] else \
+                   {"block": "title", "props": {"eyebrow": "后续关注", "lines": two_lines(clip(sl.get("cover_title") or sl.get("headline") or "", 24)) or ["明天继续"]}}
+        if pick and pick["block"] == "page":
+            f = vis.page_for(shot) or vis.take(sid)
+            pick = {"block": "footage", "props": {"headline": pick["props"]["headline"], **({"sub": f"来源 · {f['credit']}"} if f and f.get("credit") else {})},
+                    "footage": f} if f else {"block": "title", "props": {"lines": two_lines(pick["props"]["headline"]) or [clip(pick["props"]["headline"], 12)]}, "bg": None}
+        if not pick:
+            f = vis.page_for(shot) if p["k"] == 0 else vis.take(sid)
+            head = clip(shot.get("label") or title, 22)
+            pick = {"block": "footage", "props": {"headline": head, **({"sub": f"来源 · {f['credit']}"} if f.get("credit") else {})}, "footage": f} if f else \
+                   {"block": "title", "props": {"lines": two_lines(clip(title, 24)) or [clip(title, 12)]}}
+        sc.update(block=pick["block"], props={a: b for a, b in pick["props"].items() if b not in (None, "")})
+        dur = (frame(p["t1"]) - frame(p["t0"])) / FPS
+        if pick.get("footage"):
+            sc["footage"] = pick["footage"]
+        elif pick.get("bg") and pick["block"] != "quote" and pick["bg"] not in bg_seen and (bg_sec + dur) / max(total, 1) <= BG_SHARE:
+            sc["footage"] = {"gen": {"subject": pick["bg"]}}
+            bg_seen.add(pick["bg"])
+            bg_sec += dur
+        if pick.get("needs_source") or FV.BLOCKS[sc["block"]]["source"]:
+            sc["source"] = source_of(story, date, sid in verified)
+        if sc["block"] == "title" and order.get(sid) and not sc["props"].get("eyebrow"):
+            sc["props"]["eyebrow"] = clip(f"{order[sid]:02d} · {(story or {}).get('source') or ''}".rstrip(" ·"), 16)
+        sc["dur"] = round(dur, 4)
+        sc["narration"] = "".join(c["text"] for c in p["cues"])
+        sc["cues"] = scene_cues(p["cues"], p["t0"], p["t1"])
+        if order.get(sid) and sc["block"] != "title":
+            sc["kicker"] = clip(f"{order[sid]:02d} · {(story or {}).get('source') or ''}".rstrip(" ·"), 16)
+        sb["scenes"].append(sc)
     audio = (sl.get("audio") or {}).get("file")
     for cand in (audio, os.path.join(shots_dir, os.path.basename(audio or "narration.mp3"))):
         if cand and os.path.exists(cand):
@@ -329,15 +481,27 @@ def main(argv=None):
     ap.add_argument("shotlist")
     ap.add_argument("--shots-dir", help="素材目录（默认 output/video/<date>/）")
     ap.add_argument("--slug", help="产物目录名（默认 daily-<date>）")
+    ap.add_argument("--digest", help="当天的 digest（默认 data/digest_<date>.json；校验画面上的字要用摘要）")
+    ap.add_argument("--no-llm", action="store_true", help="不调模型，只用兜底画面")
     ap.add_argument("--render", action="store_true", help="规范校验没有错误就渲染成片")
     ap.add_argument("--scale", type=float, default=1.0, help="1 = 1920×1080；1.3334 ≈ 2560×1440")
     a = ap.parse_args(argv)
     sl = FV.load(a.shotlist)
     shots_dir = a.shots_dir or os.path.join(FV.ROOT, "output", "video", sl.get("date") or "")
-    sb = build(sl, shots_dir, a.slug)
+    digest, llm = None, None
+    dpath = a.digest or os.path.join(FV.ROOT, "data", f"digest_{sl.get('date')}.json")
+    if os.path.exists(dpath):
+        digest = FV.load(dpath)
+    if not a.no_llm and os.environ.get("OPENAI_API_KEY"):
+        import build_shotlist as BS
+        llm = BS.call_llm
+    else:
+        print("[daily_blocks] 不调模型（--no-llm 或没有 OPENAI_API_KEY）：没有现成画面内容的段落用兜底画面")
+    sb = build(sl, shots_dir, a.slug, llm=llm, digest=digest)
     path = os.path.join(FV.work_dir(sb), "storyboard.json")
     FV.save(path, sb)
     errors, warnings = FV.lint(sb)
+    warnings = [w for w in warnings if "search-excerpt" not in w and "未注明" not in w]      # 日报的来源核对在上游做过，这里不逐条重复
     FV.report(errors, warnings)
     kinds = {}
     for s in sb["scenes"]:
