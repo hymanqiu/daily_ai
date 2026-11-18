@@ -1,0 +1,441 @@
+{
+ "meta": {
+  "title": "日报对比样片 2026-11-17",
+  "slug": "daily-2026-11-17",
+  "date": "2026-11-17",
+  "brand": "NeuronX · 一手 AI 日报"
+ },
+ "audio": {},
+ "scenes": [
+  {
+   "id": "s01",
+   "block": "title",
+   "narration": "智能体拿到预算，能不能**花钱**把模型做得更好？",
+   "props": {
+    "eyebrow": "一手 AI 日报 · 2026-11-17",
+    "lines": [
+     "智能体会**花钱**",
+     "做研究吗？"
+    ],
+    "sub": "FrontierML 评测 · 据 Import AI 报道"
+   },
+   "dur": 4.63,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.601,
+     "text": "智能体拿到预算"
+    },
+    {
+     "t": 1.681,
+     "d": 2.602,
+     "text": "能不能**花钱**把模型做得更好？"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "block": "bigNumber",
+   "kicker": "01 · 评测",
+   "source": {
+    "name": "Import AI 481（Jack Clark）",
+    "asOf": "2026-11-16",
+    "url": "https://jack-clark.net/2026/11/16/import-ai-481-ai-sub-contractors-a-wet-lab-for-ai-and-subterfuge-during-development/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "FrontierML 用 **21 项**任务，测智能体能否把预算变成性能。",
+   "props": {
+    "label": "FrontierML 的**机器学习任务**",
+    "value": 21,
+    "suffix": " 项",
+    "note": "买算力、买数据的预算 → 模型性能"
+   },
+   "dur": 5.7,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 2.576,
+     "text": "FrontierML 用 **21 项**任务"
+    },
+    {
+     "t": 2.656,
+     "d": 2.691,
+     "text": "测智能体能否把预算变成性能"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "block": "relationGraph",
+   "kicker": "02 · 怎么做",
+   "source": {
+    "name": "Import AI 481（Jack Clark）",
+    "asOf": "2026-11-16",
+    "url": "https://jack-clark.net/2026/11/16/import-ai-481-ai-sub-contractors-a-wet-lab-for-ai-and-subterfuge-during-development/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "参测的智能体自己选**架构**、找**数据**、训练模型，怎么做由它决定。",
+   "props": {
+    "title": "智能体自己决定研究怎么做",
+    "nodes": [
+     {
+      "id": "b",
+      "label": "预算",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "a",
+      "label": "智能体",
+      "role": "core",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "x",
+      "label": "选架构",
+      "x": 0.85,
+      "y": 0.14
+     },
+     {
+      "id": "y",
+      "label": "找数据",
+      "x": 0.88,
+      "y": 0.5
+     },
+     {
+      "id": "z",
+      "label": "训练模型",
+      "x": 0.85,
+      "y": 0.86
+     }
+    ],
+    "edges": [
+     {
+      "from": "b",
+      "to": "a",
+      "label": "买算力和数据",
+      "curve": 0
+     },
+     {
+      "from": "a",
+      "to": "x",
+      "label": "自主",
+      "curve": -0.15
+     },
+     {
+      "from": "a",
+      "to": "y",
+      "label": "自主",
+      "curve": 0
+     },
+     {
+      "from": "a",
+      "to": "z",
+      "label": "自主",
+      "curve": 0.15
+     }
+    ]
+   },
+   "dur": 5.91,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 3.968,
+     "text": "参测的智能体自己选**架构**、找**数据**、训练模型"
+    },
+    {
+     "t": 4.048,
+     "d": 1.511,
+     "text": "怎么做由它决定"
+    }
+   ]
+  },
+  {
+   "id": "s03b",
+   "block": "bigNumber",
+   "kicker": "03 · 预算",
+   "source": {
+    "name": "Import AI 481（Jack Clark）",
+    "asOf": "2026-11-16",
+    "url": "https://jack-clark.net/2026/11/16/import-ai-481-ai-sub-contractors-a-wet-lab-for-ai-and-subterfuge-during-development/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "每项任务的预算，从 10 美元加到 **200 美元**。",
+   "props": {
+    "label": "每项任务的**预算**",
+    "value": 200,
+    "from": 10,
+    "suffix": " 美元",
+    "note": "从 10 美元提高到 200 美元"
+   },
+   "dur": 4.42,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.517,
+     "text": "每项任务的预算"
+    },
+    {
+     "t": 1.597,
+     "d": 2.473,
+     "text": "从 10 美元加到 **200 美元**"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "block": "barCompare",
+   "kicker": "04 · 结果",
+   "source": {
+    "name": "Import AI 481（Jack Clark）",
+    "asOf": "2026-11-16",
+    "url": "https://jack-clark.net/2026/11/16/import-ai-481-ai-sub-contractors-a-wet-lab-for-ai-and-subterfuge-during-development/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "Opus 5.5 的平均分增益，从 45.4 升到 **58.8**。",
+   "props": {
+    "title": "Opus 5.5 平均分增益：预算越多，增益越高",
+    "decimals": 1,
+    "items": [
+     {
+      "label": "每项 10 美元",
+      "value": 45.4
+     },
+     {
+      "label": "每项 200 美元",
+      "value": 58.8,
+      "tone": "gold"
+     }
+    ]
+   },
+   "dur": 4.97,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 2.464,
+     "text": "Opus 5.5 的平均分增益"
+    },
+    {
+     "t": 2.544,
+     "d": 2.079,
+     "text": "从 45.4 升到 **58.8**"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "block": "outro",
+   "kicker": "05 · 防作弊",
+   "narration": "防过拟合：**隔离环境**，加不公开的**分布外测试集**。",
+   "props": {
+    "title": "怎么防**过拟合**",
+    "points": [
+     "**隔离环境**里运行",
+     "**分布外测试集**评分",
+     "测试集不向智能体公开"
+    ],
+    "cta": "据 Import AI 报道 · 2026-11-16"
+   },
+   "dur": 4.75,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 0.982,
+     "text": "防过拟合"
+    },
+    {
+     "t": 1.062,
+     "d": 0.982,
+     "text": "**隔离环境**"
+    },
+    {
+     "t": 2.045,
+     "d": 2.358,
+     "text": "加不公开的**分布外测试集**"
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "block": "title",
+   "narration": "再看融资：Isomorphic Labs 完成 **50 亿美元** C 轮。",
+   "props": {
+    "eyebrow": "AI 药物研发",
+    "lines": [
+     "Isomorphic Labs",
+     "C 轮 **50 亿美元**"
+    ],
+    "sub": "据 TechCrunch 报道 · 2026-11-17"
+   },
+   "dur": 4.55,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 0.827,
+     "text": "再看融资"
+    },
+    {
+     "t": 0.907,
+     "d": 3.29,
+     "text": "Isomorphic Labs 完成 **50 亿美元** C 轮"
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "block": "timeline",
+   "kicker": "06 · 来路",
+   "source": {
+    "name": "TechCrunch",
+    "asOf": "2026-11-17",
+    "url": "https://techcrunch.com/2026/11/17/isomorphic-labs-raises-5b-as-it-looks-to-take-drug-candidates-to-clinical-trials/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "它 **2021 年**从 DeepMind 分拆，今年 5 月刚融了 **21 亿美元** B 轮。",
+   "props": {
+    "title": "Isomorphic Labs 的融资节奏",
+    "items": [
+     {
+      "date": "2021",
+      "label": "从 DeepMind 分拆"
+     },
+     {
+      "date": "5 月",
+      "label": "B 轮 21 亿美元"
+     },
+     {
+      "date": "本轮",
+      "label": "C 轮 50 亿美元",
+      "sub": "用于 AI 药物设计引擎"
+     }
+    ]
+   },
+   "dur": 6.38,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 2.819,
+     "text": "它 **2021 年**从 DeepMind 分拆"
+    },
+    {
+     "t": 2.899,
+     "d": 3.128,
+     "text": "今年 5 月刚融了 **21 亿美元** B 轮"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "block": "bigNumber",
+   "kicker": "07 · 本轮",
+   "source": {
+    "name": "TechCrunch",
+    "asOf": "2026-11-17",
+    "url": "https://techcrunch.com/2026/11/17/isomorphic-labs-raises-5b-as-it-looks-to-take-drug-candidates-to-clinical-trials/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "这一轮 **50 亿美元**，继续用来开发药物设计引擎，并拓展药物类型。",
+   "props": {
+    "label": "C 轮融资额",
+    "value": 50,
+    "from": 21,
+    "suffix": " 亿美元",
+    "note": "开发 AI 药物设计引擎 · 拓展药物类型",
+    "facts": [
+     {
+      "label": "5 月 B 轮",
+      "value": "21 亿美元"
+     },
+     {
+      "label": "分拆自",
+      "value": "DeepMind"
+     }
+    ]
+   },
+   "dur": 6.45,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 1.841,
+     "text": "这一轮 **50 亿美元**"
+    },
+    {
+     "t": 1.921,
+     "d": 2.59,
+     "text": "继续用来开发药物设计引擎"
+    },
+    {
+     "t": 4.511,
+     "d": 1.594,
+     "text": "并拓展药物类型"
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "block": "quote",
+   "kicker": "08 · 进展",
+   "source": {
+    "name": "TechCrunch",
+    "asOf": "2026-11-17",
+    "url": "https://techcrunch.com/2026/11/17/isomorphic-labs-raises-5b-as-it-looks-to-take-drug-candidates-to-clinical-trials/",
+    "status": "ok",
+    "verification": "search-excerpt"
+   },
+   "narration": "公司说，两类项目有了积极的**临床前**结果，还不是临床结果。",
+   "props": {
+    "text": "肿瘤学和免疫学项目已取得积极的**临床前**结果，\n尚不是临床试验结果。",
+    "who": "Isomorphic Labs",
+    "role": "公司说法 · TechCrunch 转述",
+    "date": "2026 年 11 月"
+   },
+   "dur": 5.82,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 3.79,
+     "text": "公司说，两类项目有了积极的**临床前**结果"
+    },
+    {
+     "t": 3.87,
+     "d": 1.596,
+     "text": "还不是临床结果"
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "block": "outro",
+   "narration": "接下来看：候选药物能否进**临床试验**。",
+   "props": {
+    "title": "接下来，看**落地**",
+    "points": [
+     "候选药物能否进入**临床试验**",
+     "临床前结果 ≠ 临床结果",
+     "预算换性能：等更多模型的成绩"
+    ],
+    "cta": "对比样片 · 内容取自 2026-11-17 日报 · 无配音"
+   },
+   "dur": 3.78,
+   "cues": [
+    {
+     "t": 0.08,
+     "d": 0.986,
+     "text": "接下来看"
+    },
+    {
+     "t": 1.066,
+     "d": 2.366,
+     "text": "候选药物能否进**临床试验**"
+    }
+   ]
+  }
+ ]
+}
