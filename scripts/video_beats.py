@@ -106,7 +106,7 @@ def expand(wins, sl, exists=None, videos=True):
     ident = lambda img: src_of.get(img) or img
     streak_id, streak_t = None, 0.0             # 当前这张画面已经连续上屏多久
     rot = {}                                    # story_id -> 配图都用过之后轮着再用的指针
-    has_fx = {s.get("id") for s in sl.get("shots") or [] if s.get("evidence")}   # 这些镜头的第一段要做划亮片段，不能换
+    has_fx = {s.get("id") for s in sl.get("shots") or [] if s.get("evidence") or s.get("chart")}   # 这些镜头的第一段要做划亮 / 图表片段，不能换
     used = {}                                   # story_id -> 已经用掉几张配图（轮流）
     vused = {}                                  # story_id -> 已经截掉几个视频窗口
     segs = []

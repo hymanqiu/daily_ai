@@ -17,6 +17,8 @@
   入场动效 章节 / 数字 / 引语的文字层（2026-11-17 起）：capture_shots.py 用同一份卡片模板截了入场的 1 秒（anim_NN_000.png…，
            数字从 0 数上去、文字块滑入），这一镜第一段先放这几帧、停在最后一帧——它和静态文字层 shot_NN_overlay.png 是同一个终态，
            后面几段接静态文字层不会跳。帧不在（素材包里不带）/ VIDEO_CARD_ANIM=0 / 接入失败 → 照旧用静态文字层。
+  图表     截图镜头带 chart 字段（对比 / 时间线 / 关系；build_shotlist 校验过，数字都出自日报原文）时，这一镜的第一段换成
+           chart_clips.py 的图表片段 chart_NN.mp4，后面几段照旧是截图 / 配图。拿不到片段（没依赖 / VIDEO_CHARTS=0 / 渲染失败）→ 照旧放截图。
   原文划亮 网页截图镜头带 evidence（第二步挑出的原句 + 坐标）时，这一镜的第一段换成 fx_clips.py 的划亮片段 fx_NN.mp4
            「推近到原句 → 逐行划亮 → 其余淡化」（素材包里有且最新就复用，缺了在装有 Node 依赖时补渲），
            缩放到成片画幅（旧的 1080p 片段 lanczos 放大）、裁到段长、加同样的首尾淡入淡出后进 concat；
@@ -57,6 +59,7 @@ from video_frame import W, H, FPS, px  # noqa: E402
 from video_beats import expand  # noqa: E402
 from brand import BRAND_ZH, PRODUCT_ZH  # noqa: E402
 import fx_clips as FX  # noqa: E402
+import chart_clips as CH  # noqa: E402
 
 OUTPUT_BASE = os.path.abspath(os.environ.get("VIDEO_OUTPUT_DIR") or os.path.join(ROOT, "output"))
 INTRO_SEC = float(os.environ.get("VIDEO_INTRO_SEC") or 2.5)
@@ -451,7 +454,7 @@ def _emit(ok, video_path=""):
                 f.write(f"video_path={video_path}\n")
 
 
-def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print, runner=run_ffmpeg, burn=None, fx=None):
+def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print, runner=run_ffmpeg, burn=None, fx=None, charts=None):
     """主流程。返回 video 元数据并写进 sl['video']。
     fx：原文划亮片段的渲染器（fx_clips.FxRenderer 或测试替身）；None = 需要补渲时环境具备就自动建一个。"""
     if not sl.get("take_approved") and not allow_draft:
@@ -493,6 +496,8 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
     segs = snap_to_frames(expand(wins, sl, exists=lambda n: os.path.exists(os.path.join(shots_dir, n))))
     # 原文划亮片段（fx_NN.mp4）：素材包里已有且最新就复用，缺了 / 过期了在环境具备时补渲；拿不到的镜头照旧下滚
     fx_ready = FX.ensure_clips(sl, segs, shots_dir, renderer=fx, log=log)
+    # 图表片段（chart_NN.mp4，截图镜头带 chart 字段时）：同样是有就复用、缺了补渲、拿不到照旧放截图
+    chart_ready = CH.ensure_clips(sl, segs, shots_dir, renderer=charts, log=log)
     def one(g):
         """渲染一段，返回 (片段名, 是否用了划亮片段, 日志行, 划亮失败提示)。各段互不依赖，可以并行。"""
         img = os.path.join(shots_dir, g["image"]) if g.get("image") else ""
@@ -500,7 +505,14 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
         name = f"clip_{g['id']:02d}_{g['beat']}.mp4"
         tag, warn = "", ""
         clip = fx_ready.get(g["id"]) if g["beat"] == 0 else None
-        if clip:
+        chart = chart_ready.get(g["id"]) if g["beat"] == 0 else None
+        if chart:               # 图表优先于原文划亮；接不上再试划亮、再不行放截图
+            try:
+                render_fx_clip(os.path.join(shots_dir, chart["file"]), g, name, work, runner, ass_name=ass_arg)
+                tag = " +图表"
+            except Exception as e:
+                warn = f"  [{g['id']:02d}] 图表片段接入失败（{str(e)[-160:].strip()}）→ 照旧放截图"
+        if clip and not tag:
             try:
                 render_fx_clip(os.path.join(shots_dir, clip["file"]), g, name, work, runner, ass_name=ass_arg)
                 tag = " +原文划亮"
@@ -541,12 +553,13 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
             results = list(pool.map(one, segs))
     else:
         results = [one(g) for g in segs]
-    anim_done = 0
+    anim_done = chart_done = 0
     for name, tag, line, warn in results:
         if warn:
             log(warn)
         fx_done += "原文划亮" in tag
         anim_done += "入场动效" in tag
+        chart_done += "图表" in tag
         names.append(name)
         log(line)
 
@@ -567,7 +580,7 @@ def build(sl, shots_dir, out_dir, allow_draft=False, keep_clips=False, log=print
                    "size_mb": round(os.path.getsize(mp4) / 1e6, 1) if os.path.exists(mp4) else None,
                    "width": W, "height": H,
                    "shots": len(wins), "segments": len(segs), "missing_images": missing, "evidence_clips": fx_done,
-                   "card_anims": anim_done,
+                   "card_anims": anim_done, "chart_clips": chart_done,
                    "video_clips": sum(1 for g in segs if g.get("image_kind") == "video"),
                    "intro_sec": intro, "subtitles_burned": burn,
                    "rendered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **kept}
@@ -610,6 +623,7 @@ def main():
           + (f" · {v['missing_images']} 镜黑场" if v["missing_images"] else "")
           + (f" · {v['evidence_clips']} 镜原文划亮" if v["evidence_clips"] else "")
           + (f" · {v['card_anims']} 镜文字层入场动效" if v.get("card_anims") else "")
+          + (f" · {v['chart_clips']} 镜图表" if v.get("chart_clips") else "")
           + (f" · {v['video_clips']} 段视频素材" if v["video_clips"] else "")
           + ("" if v["subtitles_burned"] else " · 未烧字幕"))
 

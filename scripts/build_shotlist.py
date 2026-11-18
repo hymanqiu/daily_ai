@@ -16,6 +16,9 @@
        - 每件事的 url 必须是 digest 里真实存在的条目 url，否则丢掉；
        - number 卡的数字必须出现在该条的标题/摘要里，否则降级成截图镜头；
        - quote 卡的引语必须逐字出自该条摘要，否则降级成截图镜头；
+       - 截图镜头上的图表（chart：对比 / 时间线 / 关系，2026-11-18 起）：每个数字、日期、名字都必须在该条的标题 / 摘要里逐字出现，
+         对比的几个数还必须是同一个单位；有一处不合格就去掉 chart（镜头照旧是截图镜头）；全片最多 CHART_MAX 个；
+         默认关：VIDEO_CHARTS=1 才开；关着时提示词里不提图表、分镜里有也去掉；
        - 不用第一人称：旁白里出现「我」（「我们」除外）→ 整篇打回重写；复用作者改过的稿时只提示；
        - 旧分镜里的 take（作者判断卡）丢掉——视频不再放作者判断；
        - 章节镜头（换下一件新闻）开头没有过渡语 →按位置补「首先 / 接下来 / 最后」；
@@ -72,6 +75,16 @@ BROLL = ("官方演示", "概念画面", "保留")   # 每镜的画面建议（�
 VISUAL_PROMPT_MAX = 60
 # 一期里「概念画面」镜头上限（AI 画面只做点缀）。日播全自动模式应设 SHOTLIST_CONCEPT_MAX=0：没人去画，标了也只是截图
 CONCEPT_MAX = int(os.environ.get("SHOTLIST_CONCEPT_MAX") or "3")
+# 图表（截图镜头的可选 chart 字段；画法见 video_fx/src/NewsChart.tsx，渲染见 scripts/chart_clips.py）
+# 默认关（VIDEO_CHARTS=1 才开）：这是让模型多写一种东西，日播是自动发布、没人逐期看片——校验只能保证数字出自原文，
+# 保证不了「这几个数该不该放在一起比」。先由作者打开看几期，再决定要不要常开。
+CHARTS = os.environ.get("VIDEO_CHARTS", "0") == "1"
+CHART_MAX = 2                          # 全片最多几个图表：多了就不是新闻播报了
+CHART_TYPES = ("compare", "timeline", "graph")
+CHART_TITLE_MAX, CHART_LABEL_MAX, CHART_NODE_MAX, CHART_EDGE_MAX, CHART_EVENT_MAX = 18, 10, 10, 10, 14
+CHART_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+CHART_VALUE_RE = re.compile(r"^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$")
+CHART_BLOCK_RE = re.compile(r"<!-- charts -->.*?<!-- /charts -->\n?", re.S)
 # 全片旁白字数目标。豆包播客大模型实测约 4.7 字/秒（10-15 那期 3276 字 = 691 秒 = 11.5 分钟），所以 10 分钟 ≈ 2900 字。TOTAL_MIN 只是参考（编辑台不再显示），不够不提示——不凑字数；超过 TOTAL_MAX 提示
 TOTAL_MIN, TOTAL_MAX = 2300, 2900
 TOTAL_HARD_MIN, TOTAL_HARD_MAX = 600, 3500    # 越过这条线才整篇打回 / 推送被拒。下限只防空稿：质量优先，不凑字数，短一点没关系
@@ -378,9 +391,119 @@ def fallback_label(chapter_label, title):
 # ─────────────────────────────────────────────────────────
 # 输入：digest 精简版 + prompt
 # ─────────────────────────────────────────────────────────
-def load_prompt():
+def load_prompt(charts=None):
+    """提示词全文。图表那一节夹在 <!-- charts --> 标记里：VIDEO_CHARTS=0 时整节拿掉，模型根本不知道有图表这回事。"""
     with open(os.path.join(PROMPTS, "build-shotlist.md"), encoding="utf-8") as f:
-        return f.read().replace("{{PRODUCT}}", PRODUCT_ZH)
+        text = f.read().replace("{{PRODUCT}}", PRODUCT_ZH)
+    if not (CHARTS if charts is None else charts):
+        text = CHART_BLOCK_RE.sub("", text)
+    return text.replace("<!-- charts -->\n", "").replace("<!-- /charts -->\n", "")
+
+
+def validate_chart(raw, hay):
+    """截图镜头的 chart 字段 → (规范化后的 chart, "") 或 (None, 原因)。hay = 这条新闻的标题 + 摘要。
+    原则和数字卡 / 引语卡一样：画面上出现的每个数字、日期、名字都必须在原文里逐字找得到；这里不改写、不换算、不补数。
+      compare   items 2~5 个 {label, value}：value 含阿拉伯数字且逐字出自原文；label 出自原文；所有 value 的单位（数字前后的文字）
+                必须一模一样（「50亿美元」和「3000万美元」不能放在一起比——换算是编辑的事，不是画图的事）；数值大于 0
+      timeline  items 2~5 个 {date, label}：date 含数字且逐字出自原文；label 里的数字出自原文
+      graph     nodes 2~5 个名字（都出自原文、不重复）；edges 1~6 条 {from, to, label}：两端都在 nodes 里；label 里的数字出自原文
+    title 可选（里面的数字同样要出自原文）。"""
+    if not isinstance(raw, dict):
+        return None, "不是对象"
+    typ = str(raw.get("type") or "").strip().lower()
+    if typ not in CHART_TYPES:
+        return None, f"未知类型 {typ!r}"
+    nhay = _norm(hay)
+    flat = nhay.replace(",", "")             # 比对时不看空白和千分位逗号（「50 亿美元」=「50亿美元」）；画面上用的还是模型写的原样
+
+    def quoted(text):
+        return _norm(text).replace(",", "") in flat
+
+    def nums_ok(text):
+        return all(n.replace(",", "") in flat for n in CHART_NUM_RE.findall(text))
+
+    def named(text):
+        return bool(text) and _norm(text) in nhay
+
+    out = {"type": typ}
+    title = clip_label(plain(raw.get("title")), CHART_TITLE_MAX)
+    if title:
+        if not nums_ok(title):
+            return None, f"标题里的数字不在原文里：{title!r}"
+        out["title"] = title
+    if typ == "compare":
+        items, unit = [], None
+        for it in raw.get("items") or []:
+            if not isinstance(it, dict):
+                return None, "items 里有不是对象的"
+            label, value = plain(it.get("label")), plain(it.get("value"))
+            m = CHART_VALUE_RE.match(value)
+            if not label or not m:
+                return None, f"对比项要有 label 和带一个数字的 value：{label!r} / {value!r}"
+            if not quoted(value):
+                return None, f"数值 {value!r} 不在原文里"
+            if not named(label):
+                return None, f"名称 {label!r} 不在原文里"
+            if label_width(label) > CHART_LABEL_MAX:
+                return None, f"名称 {label!r} 超过 {CHART_LABEL_MAX} 字"
+            u = (m.group(1).strip(), m.group(3).strip())
+            if unit is not None and u != unit:
+                return None, f"单位不一致，不能放在一起比：{value!r}"
+            unit = u
+            num = float(m.group(2).replace(",", ""))
+            if num <= 0:
+                return None, f"数值 {value!r} 不大于 0"
+            items.append({"label": label, "value": value, "num": num})
+        if not 2 <= len(items) <= 5 or len({i["label"] for i in items}) != len(items):
+            return None, "对比要 2~5 项、名称不重复"
+        out["items"] = items
+        hi = plain(raw.get("highlight"))
+        if hi in {i["label"] for i in items}:
+            out["highlight"] = hi
+    elif typ == "timeline":
+        items = []
+        for it in raw.get("items") or []:
+            if not isinstance(it, dict):
+                return None, "items 里有不是对象的"
+            date, label = plain(it.get("date")), plain(it.get("label"))
+            if not date or not label or not re.search(r"\d", date):
+                return None, f"时间线每项要有带数字的 date 和 label：{date!r} / {label!r}"
+            if not quoted(date):
+                return None, f"日期 {date!r} 不在原文里"
+            if not nums_ok(label):
+                return None, f"事件里的数字不在原文里：{label!r}"
+            if label_width(label) > CHART_EVENT_MAX or label_width(date) > CHART_LABEL_MAX:
+                return None, f"时间线的文字太长：{date!r} / {label!r}"
+            items.append({"date": date, "label": label})
+        if not 2 <= len(items) <= 5:
+            return None, "时间线要 2~5 项"
+        out["items"] = items
+    else:
+        nodes = []
+        for n in raw.get("nodes") or []:
+            n = plain(n)
+            if not named(n):
+                return None, f"名字 {n!r} 不在原文里"
+            if label_width(n) > CHART_NODE_MAX:
+                return None, f"名字 {n!r} 超过 {CHART_NODE_MAX} 字"
+            nodes.append(n)
+        if not 2 <= len(nodes) <= 5 or len(set(nodes)) != len(nodes):
+            return None, "关系图要 2~5 个不重复的名字"
+        edges, seen = [], set()
+        for e in raw.get("edges") or []:
+            if not isinstance(e, dict):
+                return None, "edges 里有不是对象的"
+            a, b, label = plain(e.get("from")), plain(e.get("to")), plain(e.get("label"))
+            if a not in nodes or b not in nodes or a == b or (a, b) in seen:
+                return None, f"连线两端要是 nodes 里两个不同的名字、且不重复：{a!r} → {b!r}"
+            if label and (not nums_ok(label) or label_width(label) > CHART_EDGE_MAX):
+                return None, f"连线说明里的数字不在原文里或太长：{label!r}"
+            seen.add((a, b))
+            edges.append({"from": a, "to": b, **({"label": label} if label else {})})
+        if not 1 <= len(edges) <= 6:
+            return None, "关系图要 1~6 条连线"
+        out["nodes"], out["edges"] = nodes, edges
+    return out, ""
 
 
 def story_pool(digest):
@@ -533,6 +656,13 @@ def validate(obj, digest, strict=True):
                 continue
             shot["story"] = sid
             info = pool[stories[sid]["url"]]
+            if kind == "screenshot" and raw.get("chart"):
+                # 图表是截图镜头上的可选项：不合格就去掉，这一镜照旧是截图镜头
+                chart, why = validate_chart(raw["chart"], info["title"] + info["summary"]) if CHARTS else (None, "VIDEO_CHARTS=0")
+                if chart:
+                    shot["chart"] = chart
+                else:
+                    warnings.append(f"截图镜头的图表不合格（{why}）→ 去掉图表，照旧放截图")
             if kind == "chapter":
                 label = plain(raw.get("label")) or info["title"]
                 shot["label"] = clip_label(label, LABEL_MAX)
@@ -635,6 +765,13 @@ def validate(obj, digest, strict=True):
         if a["kind"] == b["kind"] and a["kind"] != "screenshot":
             warnings.append(f"第 {shots.index(b) + 1} 镜与前一镜画面类型相同（{b['kind']}）")
 
+    # 3a) 图表全片最多 CHART_MAX 个：多出来的去掉（留前面的）
+    charts = [s for s in shots if s.get("chart")]
+    for s in charts[CHART_MAX:]:
+        s.pop("chart")
+    if len(charts) > CHART_MAX:
+        warnings.append(f"图表超过 {CHART_MAX} 个，只留前 {CHART_MAX} 个")
+
     # 3b) 概念画面不超过 CONCEPT_MAX 镜：多出来的降成「保留」（日播全自动 SHOTLIST_CONCEPT_MAX=0 → 全部降级）
     n_concept, over = 0, []
     for pos, s in enumerate(shots, 1):
@@ -732,7 +869,7 @@ def from_shotlist(sl):
     shots = []
     for s in sl.get("shots") or []:
         d = {"kind": s.get("kind"), "narration": s.get("narration", "")}
-        for k in ("id", "story", "label", "number", "quote", "broll", "visual_prompt"):
+        for k in ("id", "story", "label", "number", "quote", "broll", "visual_prompt", "chart"):
             if s.get(k):
                 d[k] = s[k]
         shots.append(d)

@@ -99,6 +99,9 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
           VIDEO_DATE: ${{ inputs.date }}
+          # 图表（对比 / 时间线 / 关系，2026-11-18 起）：默认关。仓库变量 VIDEO_CHARTS=1 打开后，模型可以在截图镜头上加图表
+          # （全片最多 2 个，数字都要出自日报原文，不合格自动去掉）；渲染在「原文划亮」那一步，渲不出来照旧放截图。
+          VIDEO_CHARTS: ${{ vars.VIDEO_CHARTS || '0' }}
         # --reuse：作者在编辑台生成并推送过分镜（可能改过旁白）→ 复用并按最新内容重新校验；没有或不合格才在这里重新生成
         run: |
           python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published --reuse
@@ -174,6 +177,8 @@ jobs:
             output/video/*/narration.mp3
             output/video/*/fx_*.mp4
             output/video/*/fx_*.json
+            output/video/*/chart_*.mp4
+            output/video/*/chart_*.json
           retention-days: 1       # 原 30 → 7 → 3 天；10-26 起 1 天：私有仓库产物存储免费 500 MB（留 3 天常年超额），本机每小时就拉走了
 
       # 带配音时间轴的分镜表先推回 main（2026-10-20 起）：编辑台竖屏区块和 pull_videos.py 都要线上分镜表已有 audio + 时间轴才认素材包，

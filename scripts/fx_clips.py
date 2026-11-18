@@ -279,6 +279,10 @@ def main():
     want = len(plan(sl, segs))
     ready = ensure_clips(sl, segs, shots_dir)
     print(f"原文划亮片段：{len(ready)}/{want} 镜可用 → {shots_dir}")
+    import chart_clips as CH                    # 图表片段也在这一步渲（同样要等配音定了段长），一起进素材包
+    cwant = len(CH.plan(sl, segs))
+    if cwant:
+        print(f"图表片段：{len(CH.ensure_clips(sl, segs, shots_dir))}/{cwant} 镜可用")
 
 
 if __name__ == "__main__":
