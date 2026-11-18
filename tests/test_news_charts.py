@@ -64,6 +64,14 @@ check("默认关（没设 VIDEO_CHARTS）", B.CHARTS is False)
 p_off, p_on = B.load_prompt(), B.load_prompt(charts=True)
 check("关着：提示词里完全不提图表", "图表" not in p_off and '"chart"' not in p_off and "<!--" not in p_off)
 check("开着：有图表那一节和示例，标记本身不留", "图表（可选" in p_on and '"chart"' in p_on and "<!--" not in p_on and "逐字抄" in p_on)
+_raw = io.open("prompts/build-shotlist.md", encoding="utf-8").read().replace("{{PRODUCT}}", B.PRODUCT_ZH)
+_expect_off = re.sub(r"<!-- charts -->.*?<!-- /charts -->\n?", "", _raw, flags=re.S)
+check("关着的提示词 = 原文去掉标记圈住的部分，别的一个字不动", p_off == _expect_off)
+check("标记只圈住图表的内容：数字卡说明、结构、输出格式这些原有规则关着时都还在（2026-11-18 推 main 前查出过圈多了一段）",
+      all(x in p_off for x in ("`label`（数字卡）在卡片上单独成行", "结构：`hook` → 每件事", "「参测模型整体比人类慢约」", '"kind": "number"', "## 七、输出")))
+_blocks = re.findall(r"<!-- charts -->(.*?)<!-- /charts -->", _raw, flags=re.S)
+check("每个被圈住的块都在讲图表", len(_blocks) == 2 and all("chart" in b_ for b_ in _blocks) and not any("数字卡）在卡片上" in b_ or "结构：" in b_ for b_ in _blocks), [b_[:40] for b_ in _blocks])
+check("开着时只多不少：关着的每一行开着时都在", all(l in p_on for l in p_off.splitlines() if l.strip()))
 check("两版只差图表那一节", p_on.replace("\n", "").startswith(p_off.replace("\n", "")[:200]) and len(p_on) - len(p_off) > 800)
 
 url = "https://www.anthropic.com/news/x"

@@ -238,6 +238,7 @@ jobs:
         if: steps.video.outputs.video_ok == '1'
         continue-on-error: true
         env:
+          VIDEO_VISUAL_QC: ${{ vars.VIDEO_VISUAL_QC || '1' }}    # 画面质检（黑屏 / 闪帧 + 检查表）；仓库变量设 0 关
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
           TTS_PROVIDER: ${{ vars.VIDEO_TTS_PROVIDER || 'doubao2' }}
@@ -489,6 +490,7 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
           SHORT_FX_CARDS: ${{ vars.SHORT_FX_CARDS || '1' }}
+          SHORT_VISUAL_QC: ${{ vars.SHORT_VISUAL_QC || '1' }}
           SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 不复用记下的稿子
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record
 
@@ -510,6 +512,7 @@ jobs:
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
           SHORT_FX_CARDS: ${{ vars.SHORT_FX_CARDS || '1' }}
+          SHORT_VISUAL_QC: ${{ vars.SHORT_VISUAL_QC || '1' }}
           SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 不复用记下的稿子
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record --extra
 
