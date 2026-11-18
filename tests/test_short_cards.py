@@ -165,6 +165,21 @@ check("版式锚点和 build_ass 里的一致", "BOX_MID - 70" in card and "BOX_
 check("不用随机数（逐帧渲染要可复现）", "Math.random" not in card)
 check("帧数算法和 Python 侧一致（向上取整）", "Math.ceil(durSec * FPS - 1e-6)" in card)
 
+print("\n7b. 钩子卡：第 1 帧就是完整的（Remotion 版 + ASS 版）")
+hook = io.open("video_fx/src/HookCard.tsx", encoding="utf-8").read()
+check("Remotion 版不再从 0 数上去（第 1 帧不能停在数到一半的数上）", "toFixed" not in hook and "splitNumber" not in hook and "{text}" in hook)
+check("数字从第 1 帧起不透明", "opacity: interpolate(frame, [0, 6]" not in hook)
+check("数字和大字都提前起跑", "useCurrentFrame() + PRE" in hook and "useCurrentFrame() + delay + (chars.length - 1) * step" in hook)
+h_ass = BS.build_ass(SCRIPT, spans, total, "标题", "neuronx", "11.18", ASSETS)
+h_num = next(l for l in h_ass.splitlines() if ",Num,," in l and "5000人" in l and f"{BS.BOX_MID - 150}" in l)
+h_big = next(l for l in h_ass.splitlines() if ",Big,," in l and "卸载仍可能有残留" in l)
+check("ASS 版：钩子的数字和大字都不从透明 / 淡入开始", all("\\alpha&HFF&" not in l and "\\fad(" not in l for l in (h_num, h_big)), (h_num[:90], h_big[:90]))
+check("ASS 版：数字略大 → 落回原大小", "\\fscx108" in h_num and "\\t(0,260,\\fscx100\\fscy100)" in h_num)
+no_num = dict(SCRIPT, hook={"big": "Anthropic 发布新模型", "number": ""})
+h_big2 = next(l for l in BS.build_ass(no_num, spans, total, "标题", "neuronx", "11.18", ASSETS).splitlines() if ",Big,," in l and "Anthropic" in l)
+check("ASS 版：没有数字的钩子卡同样第 1 帧可见", "\\alpha&HFF&" not in h_big2 and "\\fscx108" in h_big2, h_big2[:100])
+check("片子中间的数字卡照旧有弹出（那里不是第 1 帧）", any(",Num,," in l and "\\fscx70" in l for l in h_ass.splitlines()))
+
 if _keep_browser and os.path.exists(_keep_browser) and FX.fx_available() and shutil.which("ffmpeg"):
     print("\n8. 真渲染（本机设了 VIDEO_FX_BROWSER 才跑）")
     os.environ["VIDEO_FX_BROWSER"] = _keep_browser
@@ -178,6 +193,11 @@ if _keep_browser and os.path.exists(_keep_browser) and FX.fx_available() and shu
         check("没有黑屏 / 闪帧", Q.findings(an)[0] == [], Q.findings(an))
     finally:
         if st.get("fx"): st["fx"].cleanup()
+    hk = os.path.join(TMP, "real_hook.mp4")
+    BS.render_hook_fx({"hook": {"number": "5000人", "big": "卸载仍可能有残留"}}, 1.2, None, hk)
+    an = Q.analyze(hk)
+    c0, c_late = an["content"][0], an["content"][20]
+    check("钩子卡真渲染：第 1 帧的内容已经和落定后差不多（不是空的，也没有少一半）", c_late > 0.01 and c0 > 0.8 * c_late, (round(c0, 4), round(c_late, 4)))
 
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")

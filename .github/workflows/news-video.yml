@@ -452,7 +452,8 @@ jobs:
           if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
           ls "$dst" | head
 
-      # 精修版钩子卡的 Remotion 动画（2026-11-10 起，video_fx/src/HookCard.tsx）：数字从 0 数上去、横线扫开、大字逐字升起。
+      # 精修版钩子卡的 Remotion 动画（2026-11-10 起，video_fx/src/HookCard.tsx）：第 1 帧就是完整的钩子卡，数字回弹落定、横线扫开
+      # （11-18 起；第一版是数字从 0 数上去、大字逐字升起，第 1 帧是空的）。
       # 装不上 / 渲不出来都不阻断：build_short.py 自动退回 ffmpeg + ASS 版。想关：仓库变量 SHORT_FX_HOOK=0。
       # 数字卡 / 引语卡同理（2026-11-18 起，video_fx/src/ShortCard.tsx）：数字从 0 数上去、说明和引语逐行升起，
       # 每张卡多花半分钟左右；渲不出来那一张退回 ASS 版。想关：仓库变量 SHORT_FX_CARDS=0。

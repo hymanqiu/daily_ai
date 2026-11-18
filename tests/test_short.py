@@ -314,7 +314,11 @@ check("右上角一直挂着 AI 合成配音", BS.AI_TAG in a)
 import re as _re
 check("字幕在右侧按钮列左边（中心 x 往左挪）", all(f"\\pos({BS.SUB_X},{BS.SUB_Y})" in l for l in subs) and BS.SUB_X < 540, subs[:1])
 check("卡片整段慢放大（不是静止的）", "\\fscx106" in a)
-check("钩子卡有进场动画（从透明弹出）", "\\alpha&HFF&" in a.split(",Num,,")[1].split("\n")[0])
+_hook_num = a.split(",Num,,")[1].split("\n")[0]
+_hook_big = next(l for l in a.splitlines() if ",Big,," in l and "卸载仍可能有残留" in l)
+check("钩子卡第 1 帧就看得见：数字和大字都不从透明开始（可能被当封面）", "\\alpha&HFF&" not in _hook_num and "\\alpha&HFF&" not in _hook_big
+      and "\\fad(" not in _hook_big)
+check("钩子卡数字有落定动画（略大 → 原大小），之后慢放大", "\\fscx108" in _hook_num and "\\t(0,260,\\fscx100\\fscy100)" in _hook_num and "\\fscx106" in _hook_num)
 
 print("10. 钩子卡 Remotion 版（SHORT_FX_HOOK）：字画在片段里、ASS 不再叠；渲不出来退回 ASS 版")
 a2 = BS.build_ass(script, spans, total, "Claude Code扩展遭植入后门", "neuronx", "10.30", ASSETS, fx_hook=True)

@@ -103,7 +103,8 @@ SUB_X = SIDE + SUB_W // 2
 VISUAL_QC = os.environ.get("SHORT_VISUAL_QC", "1") != "0"      # 出片后看一遍画面（黑屏 / 闪帧 / 静止 + 检查表），只记录不拦
 VISUAL_FREEZE_SEC = 3.0
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（之前样片 -18 LUFS，手机外放偏小）
-# 钩子卡改用 Remotion（video_fx/src/HookCard.tsx）：数字从 0 数上去、强调色横线扫开、大字逐字升起。
+# 钩子卡改用 Remotion（video_fx/src/HookCard.tsx）：第 1 帧就是完整的钩子卡（真实数字 + 整句大字），数字回弹落定、强调色横线扫开、光晕亮起。
+# （2026-11-10 的第一版是数字从 0 数上去、大字逐字升起；11-18 改掉：第 1 帧不能是空的，也不能停在数到一半的数上。）
 # 2026-11-10 起。本机默认关，SHORT_FX_HOOK=1 打开；CI（news-video.yml shorts job）默认开，仓库变量 SHORT_FX_HOOK=0 关。渲不出来（没装 Node 依赖 / 渲染报错）就回到 ffmpeg + ASS 版，不会因此失败
 FX_HOOK = os.environ.get("SHORT_FX_HOOK", "0") == "1"
 HOOK_SRC = os.path.join(FX.FX_DIR, "src", "HookCard.tsx")
@@ -785,9 +786,10 @@ def build_ass(script, spans, total, title, brand, date, assets, fx_hook=False, f
             pass
         elif vis == "hook":
             h = script["hook"]
-            # 进场：大数字 0~0.3 秒弹出，大字 0.15~0.45 秒淡入，然后整段慢放大；旁白 LEAD 秒才开口
-            pop = rf"{{\fscx60\fscy60\alpha&HFF&\t(0,300,\fscx100\fscy100\alpha&H00&)\t(300,{max(ms, 400)},\fscx106\fscy106)}}"
-            rise = rf"{{\alpha&HFF&\t(150,450,\alpha&H00&)\t(450,{max(ms, 500)},\fscx106\fscy106)}}"
+            # 这是整条片子的第 1 帧（可能被当封面，前 2 秒也最容易被划走）：第 1 帧数字和大字就都在，不从透明开始（2026-11-18 起）。
+            # 数字略大、0.26 秒落回原大小，然后整段慢放大；大字直接在、跟着慢放大；旁白 LEAD 秒才开口
+            pop = rf"{{\fscx108\fscy108\t(0,260,\fscx100\fscy100)\t(260,{max(ms, 400)},\fscx106\fscy106)}}"
+            rise = drift
             if h["number"]:
                 add(1, st, en, "Num", pop + V._esc_ass(h["number"]), (VW // 2, BOX_MID - 150))
                 add(1, st, en, "Big", rise + r"{\fs88}" + _wrap(h["big"], 88, 2), (VW // 2, BOX_MID + 120))
