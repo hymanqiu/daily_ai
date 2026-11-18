@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI has launched GPT-6.2 Astra and Sol, both with 1-million-token context windows. Astra costs $8 per million input tokens and $40 per million output tokens; Sol costs $2 and $10, respectively. Nvi">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-18.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-18.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-18.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="OpenAI launches GPT-6.2 Astra and Sol with million-token context windows at two price points">
+<meta property="og:description" content="OpenAI has launched GPT-6.2 Astra and Sol, both with 1-million-token context windows. Astra costs $8 per million input tokens and $40 per million output tokens; Sol costs $2 and $1">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-18.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-18/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 18, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-18.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">OpenAI launches GPT-6.2 Astra and Sol with million-token context windows at two price points<span class="sub">Model competition focuses on token efficiency; Nvidia doubles quarterly revenue and excludes data center compute revenue from China from its next-quarter guidance.</span></h1>
+    <div class="mast-meta">
+      <span><b>November 18, 2026</b> Wednesday</span>
+      <span>Sources · X · Blog · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>OpenAI has launched GPT-6.2 Astra and Sol, both with <span class="hl">1-million-token context windows</span>. Astra costs $8 per million input tokens and $40 per million output tokens; Sol costs $2 and $10, respectively. Nvidia reported quarterly revenue of $115.8 billion, up 103% year over year, and announced it would stop selling H200 chips in China. Its $130 billion revenue guidance for next quarter <span class="hl-d">excludes data center compute revenue from China</span>. Google is making Gemini Tasks free for users in six countries, connecting email, calendars and payment services. Sharing payment or private account information requires user permission.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Model efficiency moves to task-level accounting</h2><div class="sec-rule"></div><p class="sec-lead">Token prices, task success rates and actual output volume are becoming cost metrics that need to be assessed together.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI launches two GPT-6.2 models</span><span class="tagchip">Launch</span></div><p>OpenAI has released GPT-6.2 Astra and Sol, emphasizing token efficiency. According to Vals, both support <span class="term">1-million-token context windows</span>. Astra costs $8 per million input tokens and $40 per million output tokens, while Sol costs $2 and $10, respectively. Sam Altman said the new models are highly capable but acknowledged that the collaboration experience still needs improvement, making it a priority for future releases.</p><a class="more" href="https://x.com/theo/status/2122760447103484410" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Microsoft releases MAI Code 2 coding models</span><span class="tagchip">Launch</span></div><p>Microsoft has released <span class="term">MAI Code 2</span> and a Flash variant, both now integrated into GitHub Copilot. Microsoft says Code 2 averages <span class="term">98%</span> of GPT-6.1 Sol&#x27;s performance across four enterprise coding benchmarks at roughly 40% of the price. Neither model has yet been tuned for basic scientific research or very long-horizon agent tasks. Flash is available only in a limited-access preview on Foundry.</p><a class="more" href="https://microsoft.ai/news/microsoft-ignite-2026/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Qwen adapter improves coding task success rates</span><span class="tagchip">Research</span></div><p>A lightweight adapter for Qwen3.8-27B has been published on Hugging Face, using reinforcement learning to adapt the model to the pi coding agent. Reported results show that its success rate on the 51 hardest SWE-bench Pro tasks rose from 39.2% to <span class="term">64.7%</span>. Without enabling thinking, it matches the base model&#x27;s score at its highest thinking setting while generating roughly a quarter as many tokens. These results apply only to the pi environment and cannot be compared directly with full leaderboard results obtained using other frameworks.</p><a class="more" href="https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: MAI Code 2&#x27;s 98% performance figure is measured against GPT-6.1 Sol, so it cannot establish how the model compares with the newly released GPT-6.2. The Qwen adapter&#x27;s token savings are also specific to the pi environment. That means GPT-6.2&#x27;s two price points cannot simply be combined with those two results to produce a value-for-money ranking. Developers need to measure both success rates and actual token consumption on the same tasks in the same runtime environment.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>The market boundaries of Nvidia&#x27;s growth</h2><div class="sec-rule"></div><p class="sec-lead">Data centers account for more than 90% of revenue, but data center compute revenue from China is excluded from next-quarter guidance.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Nvidia&#x27;s quarterly revenue doubles to $115.8 billion</span><span class="tagchip">Earnings</span></div><p>Nvidia reported revenue of <span class="term">$115.8 billion</span> for the third quarter of fiscal 2027, up 103% year over year. Data center revenue reached $107.6 billion, up 110%, accounting for more than 90% of total revenue. The company said <span class="term">Vera Rubin NVL72</span> has begun shipping and is running at cloud providers including Microsoft and Google. It forecasts next-quarter revenue of $130 billion, plus or minus 3%, excluding data center compute revenue from China.</p><a class="more" href="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Nvidia to stop selling H200 chips in China</span><span class="tagchip">Policy</span></div><p>According to TechCrunch, Nvidia&#x27;s acting CEO Colette Kress said the company would stop selling <span class="term">H200</span> chips in China. The previous sales arrangement, brokered by Jensen Huang and Trump, required the chips to be routed through the United States so the U.S. government could collect a <span class="term">25% tariff</span>. The move comes as the United States introduces new rules banning sales of advanced U.S. chips to overseas data centers that remotely serve Chinese customers.</p><a class="more" href="https://techcrunch.com/2026/11/17/nvidia-is-abandoning-china-after-jensen-huangs-ouster/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Nvidia&#x27;s $130 billion revenue guidance for next quarter does not depend on data center compute revenue from China, so its growth outlook should not be read as a bet on continued H200 sales to China. The halt in H200 sales, combined with new rules restricting overseas data centers that remotely serve Chinese customers, also means Chinese customers&#x27; access to advanced computing cannot be assessed solely by whether chips enter the country directly.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>AI takes on hands-on software engineering</h2><div class="sec-rule"></div><p class="sec-lead">From retaining project context to fixing tests and finding vulnerabilities, engineering outputs require different forms of validation.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Devin Bots gain separate memories and persistent identities</span><span class="tagchip">Launch</span></div><p>Cognition has introduced <span class="term">Devin Bots</span>, with one bot leading a team of agents on engineering tasks ranging from writing firmware to merging code. Swyx explained that teams can create dedicated bots for different projects, each with its own memory, goals and persistent identity, and able to communicate with one another when needed. Unlike ad hoc groups of agents, these bots bring cross-session context by default, retaining project background over time.</p><a class="more" href="https://x.com/cognition/status/2122737511684587551" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Nvidia releases Nemotron tools for scientific agents</span><span class="tagchip">Launch</span></div><p>Nvidia has launched Nemotron for Science, combining open models, chemistry datasets and post-training recipes to help researchers build specialized scientific agents. Its chemistry dataset contains nearly 50,000 questions for training and evaluating models&#x27; chemical reasoning. Nvidia says an agent developed by KTH Royal Institute of Technology in Sweden using Nemotron fixed 81% of test cases in the molecular dynamics software GROMACS during a single overnight run, with all fixes independently verified by the software.</p><a class="more" href="https://nvidianews.nvidia.com/news/nvidia-introduces-nemotron-for-science-to-accelerate-discoveries-with-agents" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Calif uses AI to discover Java4Shell vulnerability</span><span class="tagchip">Security</span></div><p>Calif says it used AI to discover <span class="term">Java4Shell</span>, a memory corruption vulnerability in OpenJDK&#x27;s Base64 decoder that can lead to sensitive information disclosure or remote code execution. Its researcher found the vulnerability in one hour and built the first working exploit in another two hours, at a token cost of less than $200. The flaw is in low-level acceleration code, but there is no universal exploit: the specific attack steps depend on how an application uses Base64.</p><a class="more" href="https://calif.io/java4shell" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Devin Bots retain project context in cross-session memory, addressing continuity between engineering tasks. The 81% repair rate in the Nemotron example was independently verified by GROMACS, addressing how results are validated. Calif discovered a vulnerability and built the first exploit for less than $200 in token costs, but exploitation depends on how an application uses Base64, so that cost cannot be extrapolated directly to arbitrary applications. For engineering teams, a persistent identity does not guarantee reliable delivery: completion criteria still depend on test validation and application-specific conditions.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Gemini Tasks opens up errands and payments</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Gemini Tasks becomes free for users in six countries</span><span class="tagchip">Launch</span></div><p>Google announced that Tasks, powered by <span class="term">Gemini 4 Hydrogen</span>, is now free for users in the United States, Japan, South Korea, Canada, Australia and India. It connects email, calendars and payment services, and can make phone calls to book appointments, analyze bills and complete purchases through Google Pay. <span class="term">Advanced features are launching first in the United States</span>. It identifies itself as AI when a call connects, businesses can opt out, and sharing payment or private account information requires user permission.</p><a class="more" href="https://blog.google/innovation-and-ai/products/gemini-app/tasks-in-gemini-free-new-features/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Token efficiency</div><div class="d">Whether a model saves money depends not just on its price per million tokens, but also on how many tokens it actually generates to complete a task and whether the result meets acceptance criteria.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Persistent identity</div><div class="d">Devin Bots retain separate memories and goals for projects, allowing bots to carry project context across sessions.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Compute export boundaries</div><div class="d">Restrictions on advanced chips for China cover not only direct sales but also supplies to overseas data centers that remotely serve Chinese customers.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How future GPT-6.2 releases deliver the improvements to the collaboration experience that Altman has made a priority.</li><li>Whether Nvidia&#x27;s next-quarter revenue meets its guidance of $130 billion, plus or minus 3%, and whether data center compute revenue from China continues to be excluded from guidance.</li><li>How access expands to the advanced Gemini Tasks features currently launching first in the United States.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 5</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=pmOJIq7Ah00" target="_blank" rel="noopener">Introducing ChatGPT for Sales</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=tKoDPOrLMX0" target="_blank" rel="noopener">Building 3D video sets with GPT-6.2 Astra</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=kBJe4H_WobA" target="_blank" rel="noopener">What It Takes to Build an AI That Actually Knows You</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=h_aA1-R70E8" target="_blank" rel="noopener">OpenAI’s Cofounder &amp; Research Chief Explain Self-Improving AI</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=0Hvs6-XODgU" target="_blank" rel="noopener">How To Build The Future: Eric Glyman, Co-CEO of Ramp</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 18, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
