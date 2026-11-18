@@ -719,9 +719,11 @@ class Capturer:
             page.close()
         return "card", H
 
-    def render_card_anim(self, shot, story, out_dir, transparent=True):
+    def render_card_anim(self, shot, story, out_dir, transparent=True, static_png=None):
         """卡片的入场动效：同一份模板逐帧截图（注入 video_card_anim.js，逐帧调 window.__seek(秒)），存成 anim_NN_000.png…（与静态卡同一画幅）。
-        返回 {"pattern", "frames", "fps"}。模板没有动效、截图失败都抛异常（调用方照旧用静态卡）。"""
+        返回 {"pattern", "frames", "fps"}。模板没有动效、截图失败都抛异常（调用方照旧用静态卡）。
+        static_png：全部帧截成之后，把同一个页面的终态再截一张覆盖到这个路径（静态文字层）。两个页面各自加载字体，
+        时机不同就可能差几个像素、甚至一边是回退字体；静态层和动效帧出自同一个页面，接上才一定不跳。"""
         pattern = anim_pattern(shot["id"])
         clear_anim(out_dir, shot["id"])
         page = self._page()
@@ -740,6 +742,11 @@ class Capturer:
             for i in range(n):
                 page.evaluate("(t) => window.__seek(t)", i / FPS)
                 stage.screenshot(path=os.path.join(out_dir, pattern % i), omit_background=transparent)
+            if static_png:
+                page.evaluate("(t) => window.__seek(t)", sec + 1.0)          # 终态
+                tmp_png = static_png + ".tmp.png"
+                stage.screenshot(path=tmp_png, omit_background=transparent)
+                os.replace(tmp_png, static_png)                              # 截成了才换上，原来那张不会被半截文件顶掉
         except Exception:
             clear_anim(out_dir, shot["id"])          # 半截的帧不留
             raise
@@ -1145,7 +1152,8 @@ def capture_all(sl, out_dir, cap, only=None, cards_only=False, log=print):
                 anim = ""
                 if card_anim_enabled() and hasattr(cap, "render_card_anim"):
                     try:                        # 入场动效：同一份模板再逐帧截 1 秒；失败照旧只用静态文字层
-                        shot["overlay_anim"] = cap.render_card_anim(dict(shot, overlay=True), story, out_dir)
+                        shot["overlay_anim"] = cap.render_card_anim(dict(shot, overlay=True), story, out_dir,
+                                                                    static_png=os.path.join(out_dir, ov_name))
                         anim = f" · 入场动效 {shot['overlay_anim']['frames']} 帧"
                     except Exception as e:
                         anim = f" · 入场动效没截成（{str(e)[:60]}）"

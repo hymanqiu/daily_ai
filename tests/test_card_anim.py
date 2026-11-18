@@ -56,8 +56,9 @@ class Fake:
     def render_card(self, shot, story, out_png): self.calls.append("card"); self._w(out_png); return "card", 1080
     def capture_page(self, url, out_png): self.calls.append("page"); self._w(out_png); return "page", 2400
     def render_overlay(self, shot, story, out_png): self.calls.append("overlay"); self._w(out_png); return "overlay", 1080
-    def render_card_anim(self, shot, story, out_dir, transparent=True):
+    def render_card_anim(self, shot, story, out_dir, transparent=True, static_png=None):
         self.calls.append(("anim", shot["id"], bool(shot.get("overlay"))))
+        self.static = getattr(self, "static", []) + [static_png]
         if not self.anim_ok:
             raise RuntimeError("anim boom")
         for i in range(30):
@@ -76,6 +77,7 @@ C.capture_all(sl, TMP, f, log=logs.append)
 check("打开后：每个叠层镜头各截一次，按叠层样式截", [c for c in f.calls if isinstance(c, tuple)] == [("anim", 2, True), ("anim", 3, True)], f.calls)
 check("分镜表记下模式 / 帧数 / 帧率", sl["shots"][1].get("overlay_anim") == {"pattern": "anim_02_%03d.png", "frames": 30, "fps": 30}, sl["shots"][1])
 check("截图镜头不受影响", "overlay_anim" not in sl["shots"][0])
+check("截帧时把这一镜的静态文字层路径传过去（同一个页面的终态覆盖它）", f.static == [os.path.join(TMP, "shot_02_overlay.png"), os.path.join(TMP, "shot_03_overlay.png")], f.static)
 check("日志里写了帧数", any("入场动效 30 帧" in x for x in logs), logs)
 
 logs.clear(); sl2 = copy.deepcopy(sl); f = Fake(anim_ok=False)        # 上一轮记过 overlay_anim，这一轮截帧失败
@@ -191,7 +193,8 @@ if have_pw and shutil.which("ffmpeg"):
             for shot in ({"id": 4, "kind": "number", "number": "1,200", "label": "家企业客户"}, {"id": 5, "kind": "quote", "quote": "一句引语"},
                          {"id": 6, "kind": "chapter", "n": 1, "total": 3, "label": "第一件事"}):
                 cap.render_overlay(shot, story, os.path.join(P, f"static_{shot['id']}.png"))
-                a = cap.render_card_anim(dict(shot, overlay=True), story, P)
+                a = cap.render_card_anim(dict(shot, overlay=True), story, P, static_png=os.path.join(P, f"static_{shot['id']}.png"))
+                check(f"{shot['kind']}：没有留下临时文件", not os.path.exists(os.path.join(P, f"static_{shot['id']}.png.tmp.png")))
                 r = subprocess.run(["ffmpeg", "-hide_banner", "-i", os.path.join(P, a["pattern"] % (a["frames"] - 1)), "-i", os.path.join(P, f"static_{shot['id']}.png"),
                                     "-filter_complex", "[0:v]format=rgba[a];[1:v]format=rgba[b];[a][b]psnr", "-f", "null", "-"], capture_output=True, text=True)
                 psnr = re.findall(r"average:(\S+)", r.stderr)
