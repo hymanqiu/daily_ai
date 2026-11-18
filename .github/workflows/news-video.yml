@@ -454,6 +454,8 @@ jobs:
 
       # 精修版钩子卡的 Remotion 动画（2026-11-10 起，video_fx/src/HookCard.tsx）：数字从 0 数上去、横线扫开、大字逐字升起。
       # 装不上 / 渲不出来都不阻断：build_short.py 自动退回 ffmpeg + ASS 版。想关：仓库变量 SHORT_FX_HOOK=0。
+      # 数字卡 / 引语卡同理（2026-11-18 起，video_fx/src/ShortCard.tsx）：数字从 0 数上去、说明和引语逐行升起，
+      # 每张卡多花半分钟左右；渲不出来那一张退回 ASS 版。想关：仓库变量 SHORT_FX_CARDS=0。
       - uses: actions/setup-node@v4
         continue-on-error: true
         with: { node-version: "22" }
@@ -480,6 +482,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
+          SHORT_FX_CARDS: ${{ vars.SHORT_FX_CARDS || '1' }}
           SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 不复用记下的稿子
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record
 
@@ -500,6 +503,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
+          SHORT_FX_CARDS: ${{ vars.SHORT_FX_CARDS || '1' }}
           SHORT_REWRITE: ${{ inputs.rewrite_short }}          # 「重写」→ 不复用记下的稿子
         run: python scripts/build_short.py "data/video_${{ needs.video.outputs.date }}.json" --record --extra
 

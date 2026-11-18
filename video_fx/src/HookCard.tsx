@@ -17,10 +17,11 @@ export type HookCardProps = {
 
 export const HOOK_W = 1080, HOOK_H = 1920;
 const FPS = 30;
-const BOX_MID = 520 + 810 / 2;
-const SIDE = 64;
-const ACCENT = '#FFD54A';
-const ASS_K = 0.72;
+export const BOX_Y = 520;                // 画面框顶（scripts/build_short.py 的 BOX_Y）
+export const BOX_MID = BOX_Y + 810 / 2;
+export const SIDE = 64;
+export const ACCENT = '#FFD54A';
+export const ASS_K = 0.72;
 export const hookFrames = (durSec: number) => Math.max(1, Math.ceil(durSec * FPS - 1e-6));
 
 // 「10天」→ {pre:'', value:10, decimals:0, post:'天'}；拆不出数字就整串原样显示，不数
@@ -30,7 +31,7 @@ const splitNumber = (s: string) => {
   return {pre: m[1], value: parseFloat(m[2]), decimals: (m[2].split('.')[1] || '').length, post: m[3]};
 };
 
-const Background: React.FC<{bg: string | null}> = ({bg}) => {
+export const Background: React.FC<{bg: string | null}> = ({bg}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
   if (!bg) return <AbsoluteFill style={{backgroundColor: '#101418'}} />;

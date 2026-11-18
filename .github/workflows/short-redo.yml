@@ -147,6 +147,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
+          SHORT_FX_CARDS: ${{ vars.SHORT_FX_CARDS || '1' }}
           SHORT_REWRITE: '1'
           SHORT_NOTE: ${{ inputs.note }}
           SHORT_TAKES_ONLY: ${{ inputs.scope }}
@@ -169,6 +170,7 @@ jobs:
           VOLC_PODCAST_APPID: ${{ secrets.VOLC_PODCAST_APPID }}
           VOLC_PODCAST_TOKEN: ${{ secrets.VOLC_PODCAST_TOKEN }}
           SHORT_FX_HOOK: ${{ vars.SHORT_FX_HOOK || '1' }}
+          SHORT_FX_CARDS: ${{ vars.SHORT_FX_CARDS || '1' }}
           SHORT_REWRITE: '1'
           SHORT_NOTE: ${{ inputs.note }}
           SHORT_TAKES_ONLY: ${{ inputs.scope }}

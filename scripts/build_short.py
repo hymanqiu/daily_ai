@@ -49,6 +49,8 @@
          SHORT_NOTE（作者的编辑要求：角度 / 要结合什么，只管写法、不算事实依据）、
          SHORT_EXTRA（作者补充的材料，换行或「 | 」分隔：链接会去抓正文，文字原样当作原始材料；只在重写稿子时用）、
          SHORT_TAKES_ONLY=1 / 只重新生成观点（旁白、标题、文案都用记下的稿子，只重写观点候选）、
+         SHORT_FX_HOOK / SHORT_FX_CARDS（1 = 钩子卡 / 数字卡和引语卡用 Remotion 动画，见 video_fx/src/HookCard.tsx、ShortCard.tsx；
+         本机默认 0，CI 默认 1；渲不出来自动回到 ffmpeg + ASS 版）、
          SHORT_VISUAL_QC=0（出片后不看画面；默认看一遍：黑屏 / 闪帧 / 连续 3 秒不动记进 short.json 的 visual_qc，
          并出逐秒截图检查表 short/qc/sheet_NN.jpg，见 scripts/visual_qc.py）。
 依赖：ffmpeg 要带 libass（macOS 用 /opt/homebrew/opt/ffmpeg-full/bin）。
@@ -105,6 +107,12 @@ LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"            # 平台常见的响度（
 # 2026-11-10 起。本机默认关，SHORT_FX_HOOK=1 打开；CI（news-video.yml shorts job）默认开，仓库变量 SHORT_FX_HOOK=0 关。渲不出来（没装 Node 依赖 / 渲染报错）就回到 ffmpeg + ASS 版，不会因此失败
 FX_HOOK = os.environ.get("SHORT_FX_HOOK", "0") == "1"
 HOOK_SRC = os.path.join(FX.FX_DIR, "src", "HookCard.tsx")
+# 数字卡 / 引语卡也改用 Remotion（video_fx/src/ShortCard.tsx，2026-11-18 起）：数字从 0 数上去、横线扫开、说明逐行升起；
+# 引语左边一道竖线往下长、引语逐行升起。版式和 ASS 版对齐（折行用同一个 VV.wrap，在这边算好传过去）。
+# 开关和回退同钩子卡：本机默认关，SHORT_FX_CARDS=1 打开；CI 默认开，仓库变量 SHORT_FX_CARDS=0 关；渲不出来回到 ffmpeg + ASS 版
+FX_CARDS = os.environ.get("SHORT_FX_CARDS", "0") == "1"
+CARD_SRC = os.path.join(FX.FX_DIR, "src", "ShortCard.tsx")
+FX_CARD_KINDS = ("number", "quote")
 AI_TAG = "AI 合成配音"                                 # 显式标识：画面右上角一直挂着（发布时平台的 AI 声明照样要勾）
 LATIN_OK = {"ai", "app", "api", "ceo", "cto", "gpu", "cpu", "pc", "it", "ok", "token", "tokens"}   # Token 直接写（作者 11-17 定）
 
@@ -748,8 +756,9 @@ def _wrap(text, size, lines, width=VW - 2 * SIDE):
     return r"\N".join(V._esc_ass(x) for x in VV.wrap(text, width / (size * GLYPH), lines))
 
 
-def build_ass(script, spans, total, title, brand, date, assets, fx_hook=False):
-    """整条竖屏的 ASS。spans[i] 对应 lines[i]。fx_hook：钩子卡的字已经画在 Remotion 片段里，这里不再叠。"""
+def build_ass(script, spans, total, title, brand, date, assets, fx_hook=False, fx_segs=()):
+    """整条竖屏的 ASS。spans[i] 对应 lines[i]。fx_hook：钩子卡的字已经画在 Remotion 片段里，这里不再叠。
+    fx_segs：这些画面段（segments() 里的下标）的数字卡 / 引语卡同样已经画在 Remotion 片段里，不再叠。"""
     ev = []
     t = lambda x: V._ass_time(x)  # noqa: E731
 
@@ -765,12 +774,14 @@ def build_ass(script, spans, total, title, brand, date, assets, fx_hook=False):
     add(0, 0, q_st - GAP / 2, "Title", _wrap(title, 76, 2, VW - 2 * SIDE - 40), (SIDE, 250))
     host = {a["id"]: a.get("host") for a in assets}
     segs = segments(script, spans, total)
-    for sg in segs:
+    for si, sg in enumerate(segs):
         st, en, ln = sg["start"], sg["end"], sg["line"]
         vis = sg["visual"]
         ms = int((en - st) * 1000)
         drift = rf"{{\t(0,{ms},\fscx106\fscy106)}}"   # 卡片停几秒不动容易被划走：整段慢慢放大 6%
         if vis == "hook" and fx_hook:
+            pass
+        elif vis in FX_CARD_KINDS and si in fx_segs:
             pass
         elif vis == "hook":
             h = script["hook"]
@@ -938,6 +949,69 @@ def render_hook_fx(script, d, bg, out, remotion=FX.run_remotion, ffmpeg=V.run_ff
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def card_fx_props(sg):
+    """数字卡 / 引语卡这一段 → ShortCard 的 props。折行在这里算（和 build_ass 里 ASS 版用的是同一个 VV.wrap、同样的宽度），两版断行一致。"""
+    ln = sg["line"]
+    if sg["visual"] == "number":
+        return {"kind": "number", "number": ln["number"], "labelLines": VV.wrap(ln["label"], (VW - 2 * SIDE) / (60 * GLYPH), 2)}
+    return {"kind": "quote", "quoteLines": VV.wrap(ln["quote"], (VW - 2 * SIDE - 40) / (76 * GLYPH), 5)}
+
+
+def card_fx_key(props, d, bg):
+    h = hashlib.sha1()
+    for p in (CARD_SRC, HOOK_SRC):                      # ShortCard 复用 HookCard 的模糊底和常量：两份源码都算进指纹
+        with open(p, "rb") as f:
+            h.update(f.read())
+    bgh = FX._sha1_file(bg) if bg and os.path.exists(bg) else ""
+    return hashlib.sha1(json.dumps([props, round(d, 3), bgh, h.hexdigest(), V.SUB_FONT], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+
+
+class CardFx:
+    """一条竖屏里的几张数字卡 / 引语卡共用一个 Remotion 包（底图都是同一张）：打一次包、每张卡 render 一次。
+    Remotion 出的是全色域，转成 tv 色域再拼（同 fx_clips / render_hook_fx）。"""
+
+    def __init__(self, bg, remotion=FX.run_remotion, ffmpeg=V.run_ffmpeg):
+        import tempfile
+        self.remotion, self.ffmpeg = remotion, ffmpeg
+        self.tmp = tempfile.mkdtemp(prefix="daily_ai_cardfx_")
+        self.pub, self.bundle = os.path.join(self.tmp, "public"), os.path.join(self.tmp, "bundle")
+        os.makedirs(self.pub)
+        self.bg_name = None
+        if bg and os.path.exists(bg):
+            self.bg_name = "bg" + os.path.splitext(bg)[1]
+            shutil.copyfile(bg, os.path.join(self.pub, self.bg_name))
+        self.bundled, self.n = False, 0
+
+    def render(self, props, d, out):
+        if not self.bundled:
+            self.remotion(["bundle", "src/index.tsx", "--public-dir", self.pub, "--out-dir", self.bundle])
+            self.bundled = True
+        self.n += 1
+        pf, raw = os.path.join(self.tmp, f"props_{self.n}.json"), os.path.join(self.tmp, f"raw_{self.n}.mp4")
+        with open(pf, "w", encoding="utf-8") as f:
+            json.dump(dict(props, bg=self.bg_name, durSec=round(d, 3), font=f"{V.SUB_FONT}, sans-serif"), f, ensure_ascii=False)
+        self.remotion(["render", self.bundle, "ShortCard", raw, f"--props={pf}", "--codec=h264", "--pixel-format=yuv420p", "--crf=16", "--muted"])
+        self.ffmpeg(["-i", raw, "-vf", f"scale=out_range=tv,fps={FPS},format=yuv420p", "-color_range", "tv",
+                     "-c:v", "libx264", "-preset", V.PRESET, "-crf", CRF, "-r", str(FPS), "-pix_fmt", "yuv420p", "-an",
+                     "-t", f"{d:.3f}", out], self.tmp)
+
+    def cleanup(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+def render_card_fx(props, d, bg, out, state):
+    """一张数字卡 / 引语卡（模糊底 + 卡片文字，无声）用 Remotion 渲 → out。state：同一条竖屏里复用的 {"fx": CardFx}。"""
+    if state.get("fx") is None:
+        state["fx"] = CardFx(bg)
+    part = out + ".part.mp4"                            # 先写临时名，成功才换上：半截文件不会被当成缓存
+    try:
+        state["fx"].render(props, d, part)
+        os.replace(part, out)
+    finally:
+        if os.path.exists(part):
+            os.remove(part)
+
+
 def card_bg(assets, shots_dir):
     """卡片段的模糊底用哪张图：第一张配图 → 第一张截图；都没有就纯色。"""
     for kind in ("media", "page"):
@@ -948,15 +1022,30 @@ def card_bg(assets, shots_dir):
 
 
 def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, title, brand, date, runner=V.run_ffmpeg,
-                 dims=_dims, fx_hook=None, log=print):
-    """各段画面 → 拼接 → 烧 ASS + 配音。段落画面两个品牌共用（缓存在 work/seg_*.mp4），只有 ASS 不同。"""
+                 dims=_dims, fx_hook=None, log=print, fx_cards=None):
+    """各段画面 → 拼接 → 烧 ASS + 配音。段落画面两个品牌共用（缓存在 work/seg_*.mp4），只有 ASS 不同。
+    fx_hook / fx_cards：钩子卡、数字卡 / 引语卡走不走 Remotion（None = 按环境变量）；哪一段渲不出来，那一段回到 ffmpeg 底 + ASS 字。"""
     os.makedirs(work, exist_ok=True)
     bg = card_bg(assets, shots_dir)
     segs = segments(script, spans, total)
     names = []
     fx_hook = FX_HOOK if fx_hook is None else fx_hook
+    fx_cards = FX_CARDS if fx_cards is None else fx_cards
     hook_done = False
+    card_state, cards_done = {}, set()
     for i, sg in enumerate(segs):
+        if sg["visual"] in FX_CARD_KINDS and fx_cards and FX.fx_available():
+            d = max(sg["end"] - sg["start"], 0.2)
+            try:
+                props = card_fx_props(sg)
+                name = os.path.join(work, f"seg_{i:02d}_cardfx_{card_fx_key(props, d, bg)}.mp4")
+                if not os.path.exists(name):
+                    render_card_fx(props, d, bg, name, card_state)
+                names.append(name)
+                cards_done.add(i)
+                continue
+            except Exception as e:  # noqa: BLE001
+                log(f"  ⚠️ {'数字卡' if sg['visual'] == 'number' else '引语卡'} Remotion 没渲出来，回到 ASS 版：{str(e)[:160]}")
         if sg["visual"] == "hook" and fx_hook and FX.fx_available():
             d = max(sg["end"] - sg["start"], 0.2)
             try:
@@ -978,7 +1067,9 @@ def render_video(script, spans, total, assets, shots_dir, work, out_mp4, audio, 
         f.write("".join(f"file '{n}'\n" for n in names))
     ass = os.path.join(work, f"{brand}.ass")
     with open(ass, "w", encoding="utf-8") as f:
-        f.write(build_ass(script, spans, total, title, brand, date, assets, fx_hook=hook_done))
+        f.write(build_ass(script, spans, total, title, brand, date, assets, fx_hook=hook_done, fx_segs=cards_done))
+    if card_state.get("fx") is not None:
+        card_state["fx"].cleanup()
     fade = f"fade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4"
     runner(["-f", "concat", "-safe", "0", "-i", lst, "-i", audio,
             "-filter_complex", f"[0:v]ass={os.path.basename(ass)},{fade},format=yuv420p[v]",

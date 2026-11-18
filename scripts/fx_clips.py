@@ -12,7 +12,8 @@
            输入没变就直接复用，变了（重抓截图 / 改旁白导致时间轴变）才重渲。
   何时渲   第三步配音之后（要知道每段多长）：CI 出素材包时跑一次，片段随素材包下载；本机装草稿 / 合成时缺了或过期了，
            装了 Node 依赖就就地补渲，没有就跳过（草稿里照旧放截图、成片照旧下滚）——绝不因此失败。
-  依赖     Node + `npm ci --prefix video_fx`；首次渲染 Remotion 会自动下载它自带的无头浏览器。VIDEO_FX=0 整个关掉。
+  依赖     Node + `npm ci --prefix video_fx`；首次渲染 Remotion 会自动下载它自带的无头浏览器（下载不了时设 VIDEO_FX_BROWSER=<浏览器路径>，
+           竖屏的钩子卡 / 数字卡 / 引语卡也走这里）。VIDEO_FX=0 整个关掉。
 
 用法：
   python scripts/fx_clips.py data/video_2026-10-08.json                 # 给这期补齐所有划亮片段（已是最新的跳过）
@@ -50,6 +51,10 @@ def frames_for(dur_sec):
 # 执行器（测试可替换）
 # ─────────────────────────────────────────────────────────
 def run_remotion(args, timeout=900):
+    # VIDEO_FX_BROWSER：渲染时用这个浏览器，不让 Remotion 去下载它自带的无头浏览器（下载不了的网络环境 / 想复用已装的 Chromium）
+    browser = os.environ.get("VIDEO_FX_BROWSER")
+    if browser and args and args[0] in ("render", "still"):
+        args = list(args) + [f"--browser-executable={browser}"]
     r = subprocess.run(["npx", "--no-install", "remotion"] + args + ["--log=error"], cwd=FX_DIR,
                        capture_output=True, text=True, timeout=timeout)
     if r.returncode != 0:
