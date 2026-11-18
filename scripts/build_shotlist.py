@@ -18,7 +18,7 @@
        - quote 卡的引语必须逐字出自该条摘要，否则降级成截图镜头；
        - 截图镜头上的图表（chart：对比 / 时间线 / 关系，2026-11-18 起）：每个数字、日期、名字都必须在该条的标题 / 摘要里逐字出现，
          对比的几个数还必须是同一个单位；有一处不合格就去掉 chart（镜头照旧是截图镜头）；全片最多 CHART_MAX 个；
-         默认关：VIDEO_CHARTS=1 才开；关着时提示词里不提图表、分镜里有也去掉；
+         默认开，VIDEO_CHARTS=0 关；关着时提示词里不提图表、分镜里有也去掉；
        - 不用第一人称：旁白里出现「我」（「我们」除外）→ 整篇打回重写；复用作者改过的稿时只提示；
        - 旧分镜里的 take（作者判断卡）丢掉——视频不再放作者判断；
        - 章节镜头（换下一件新闻）开头没有过渡语 →按位置补「首先 / 接下来 / 最后」；
@@ -76,9 +76,9 @@ VISUAL_PROMPT_MAX = 60
 # 一期里「概念画面」镜头上限（AI 画面只做点缀）。日播全自动模式应设 SHOTLIST_CONCEPT_MAX=0：没人去画，标了也只是截图
 CONCEPT_MAX = int(os.environ.get("SHOTLIST_CONCEPT_MAX") or "3")
 # 图表（截图镜头的可选 chart 字段；画法见 video_fx/src/NewsChart.tsx，渲染见 scripts/chart_clips.py）
-# 默认关（VIDEO_CHARTS=1 才开）：这是让模型多写一种东西，日播是自动发布、没人逐期看片——校验只能保证数字出自原文，
-# 保证不了「这几个数该不该放在一起比」。先由作者打开看几期，再决定要不要常开。
-CHARTS = os.environ.get("VIDEO_CHARTS", "0") == "1"
+# 默认开（2026-11-18 作者决定；VIDEO_CHARTS=0 关）。要知道的局限：校验只能保证数字出自原文，保证不了「这几个数该不该放在一起比」
+# （同是亿美元，一个是收入一个是估值）；日播自动发布、没人逐期看片，所以头几期要看一眼成片里的图表。
+CHARTS = os.environ.get("VIDEO_CHARTS", "1") != "0"
 CHART_MAX = 2                          # 全片最多几个图表：多了就不是新闻播报了
 CHART_TYPES = ("compare", "timeline", "graph")
 CHART_TITLE_MAX, CHART_LABEL_MAX, CHART_NODE_MAX, CHART_EDGE_MAX, CHART_EVENT_MAX = 18, 10, 10, 10, 14

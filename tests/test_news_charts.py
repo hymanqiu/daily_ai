@@ -12,9 +12,11 @@ os.chdir(_ROOT)
 os.environ["DAILY_AI_USAGE"] = "0"
 for k in ("VIDEO_CHARTS", "VIDEO_FX"):
     os.environ.pop(k, None)
+os.environ["VIDEO_CHARTS"] = "0"            # 先按「关着」导入，逐项测开关；默认值本身在下面单独查
 TMP = tempfile.mkdtemp(prefix="daily_ai_charts_")
 
 import build_shotlist as B, chart_clips as CH, build_news_video as V, video_beats as VB, fx_clips as FX
+os.environ.pop("VIDEO_CHARTS")
 
 ok = fail = 0
 def check(n, c, e=""):
@@ -59,9 +61,13 @@ check("关系：连线指向不存在的名字 / 自己连自己 / 重复 → �
       and bad(good_g, edges=[{"from": "微软", "to": "微软"}])[0] is None and bad(good_g, edges=[good_g["edges"][0], good_g["edges"][0]])[0] is None)
 check("未知类型 / 不是对象 → 不要", B.validate_chart({"type": "pie"}, HAY)[0] is None and B.validate_chart("compare", HAY)[0] is None)
 
-print("\n2. 分镜表：默认关；打开后不合格的只去掉图表，镜头照旧")
-check("默认关（没设 VIDEO_CHARTS）", B.CHARTS is False)
-p_off, p_on = B.load_prompt(), B.load_prompt(charts=True)
+print("\n2. 分镜表：默认开、可以关；不合格的只去掉图表，镜头照旧")
+import subprocess as _sp
+_d = lambda env: _sp.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import build_shotlist as B; print(B.CHARTS)"],
+                         capture_output=True, text=True, env={**{k: v for k, v in os.environ.items() if k != "VIDEO_CHARTS"}, **env}).stdout.strip()  # noqa: E731
+check("默认开（没设 VIDEO_CHARTS）；设 0 关", _d({}) == "True" and _d({"VIDEO_CHARTS": "0"}) == "False" and _d({"VIDEO_CHARTS": "1"}) == "True", (_d({}), _d({"VIDEO_CHARTS": "0"})))
+check("这个测试文件里按关着起步", B.CHARTS is False)
+p_off, p_on = B.load_prompt(charts=False), B.load_prompt(charts=True)
 check("关着：提示词里完全不提图表", "图表" not in p_off and '"chart"' not in p_off and "<!--" not in p_off)
 check("开着：有图表那一节和示例，标记本身不留", "图表（可选" in p_on and '"chart"' in p_on and "<!--" not in p_on and "逐字抄" in p_on)
 _raw = io.open("prompts/build-shotlist.md", encoding="utf-8").read().replace("{{PRODUCT}}", B.PRODUCT_ZH)
@@ -211,7 +217,7 @@ check("带图表的镜头第一段不会被换成配图（图表要放在这儿�
 
 print("\n5. 哨兵")
 wf = io.open(".github/workflows/news-video.yml", encoding="utf-8").read()
-check("CI 默认关、仓库变量 VIDEO_CHARTS=1 才开", "VIDEO_CHARTS: ${{ vars.VIDEO_CHARTS || '0' }}" in wf)
+check("CI 默认开、仓库变量 VIDEO_CHARTS=0 关", "VIDEO_CHARTS: ${{ vars.VIDEO_CHARTS || '1' }}" in wf)
 pack = wf.split("name: news-pack-${{ steps.shotlist.outputs.date }}")[1].split("retention-days")[0]
 check("图表片段随素材包走（本机重渲不丢图表）", "chart_*.mp4" in pack and "chart_*.json" in pack)
 tsx = io.open("video_fx/src/NewsChart.tsx", encoding="utf-8").read()

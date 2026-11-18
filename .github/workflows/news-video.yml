@@ -99,9 +99,9 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
           VIDEO_DATE: ${{ inputs.date }}
-          # 图表（对比 / 时间线 / 关系，2026-11-18 起）：默认关。仓库变量 VIDEO_CHARTS=1 打开后，模型可以在截图镜头上加图表
+          # 图表（对比 / 时间线 / 关系，2026-11-18 起）：默认开，仓库变量 VIDEO_CHARTS=0 关。模型可以在截图镜头上加图表
           # （全片最多 2 个，数字都要出自日报原文，不合格自动去掉）；渲染在「原文划亮」那一步，渲不出来照旧放截图。
-          VIDEO_CHARTS: ${{ vars.VIDEO_CHARTS || '0' }}
+          VIDEO_CHARTS: ${{ vars.VIDEO_CHARTS || '1' }}
         # --reuse：作者在编辑台生成并推送过分镜（可能改过旁白）→ 复用并按最新内容重新校验；没有或不合格才在这里重新生成
         run: |
           python scripts/build_shotlist.py --date "$VIDEO_DATE" --require-published --reuse
