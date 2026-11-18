@@ -312,6 +312,8 @@ def validate_scene(raw, hay):
     if b in ("barCompare", "timeline", "relationGraph"):
         chart = dict(raw, type={"barCompare": "compare", "timeline": "timeline", "relationGraph": "graph"}[b])
         ok, why = BS.validate_chart(chart, hay)
+        if ok and b == "relationGraph" and len(ok.get("nodes") or []) < 3:
+            return None, "关系图至少要三个对象（两个对象一条线撑不起一个画面，改用 points 或 keyword）"
         cb = chart_block(ok) if ok else None
         return ({"block": cb[0], "props": cb[1]}, "") if cb else (None, why or "图表填得不完整")
     if b == "points":
