@@ -158,10 +158,10 @@
     {"kind": "hook", "number": "722", "label": "篇模型生成的数学研究稿", "narration": "OpenAI 一次公开了 722 篇由模型写出的数学研究稿。<第二句：这件事最硬的一个事实，出自 digest>"},
     {"kind": "chapter", "story": "s1", "label": "722 篇数学研究稿", "narration": "首先来看 OpenAI。……"},
     {"kind": "screenshot", "story": "s1", "narration": "…", "broll": "官方演示"},
+    {"kind": "number", "story": "s1", "number": "722", "label": "篇模型生成的数学研究稿", "narration": "…"},
 <!-- charts -->
     {"kind": "screenshot", "story": "s1", "narration": "…", "chart": {"type": "compare", "title": "两轮融资规模", "items": [{"label": "<原文里的名称>", "value": "<原文里的数，带单位>"}, {"label": "…", "value": "…"}]}},
 <!-- /charts -->
-    {"kind": "number", "story": "s1", "number": "722", "label": "篇模型生成的数学研究稿", "narration": "…"},
     {"kind": "quote", "story": "s1", "quote": "<summary 里逐字摘出的一句>", "narration": "…", "broll": "概念画面", "visual_prompt": "黑色背景里一束光穿过层层半透明的方格，逐层点亮"},
     {"kind": "outro", "narration": "…全文和订阅入口在简介里。以上就是今天的{{PRODUCT}}，我们明天见。"}
   ]
