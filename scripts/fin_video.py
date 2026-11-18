@@ -51,6 +51,9 @@ FPS = 30
 CPS = float(os.environ.get("FIN_CPS") or 4.7)          # 豆包解说男声实测约 4.7 字 / 秒
 GAP = 0.35                                              # 每个场景配音后的气口（秒）
 MIN_SCENE, MAX_SCENE, MAX_SCENE_BEAT = 2.0, 6.5, 9.0
+GEN_CREDIT = "AI 生成示意"                               # 和 gen_visual.CREDIT 一致（测试会比对）
+GEN_SUBJECT_MAX = 120
+GEN_MAX_SHARE = 0.4                                     # AI 生成的画面最多占全片这么多时长（超了给警告）
 IDEAL = (4.0, 6.0)
 CAPTION_MAX_W = 1700                                    # 字幕一行的最大宽度（设计稿像素，46px 字 + 2px 字距）
 MISSING = "未取得"
@@ -254,12 +257,26 @@ def resolve_data(sb, sb_path):
     return out
 
 
-def resolve_footage(sb):
-    """footage.shotId → 素材库里的文件 / 出处（output/finvideo/<slug>/footage/library.json，scripts/fin_footage.py 维护）。"""
-    lib_path = os.path.join(work_dir(sb), "footage", "library.json")
+def resolve_footage(sb, gen=None, log=print):
+    """footage.shotId → 素材库里的文件 / 出处（output/finvideo/<slug>/footage/library.json，scripts/fin_footage.py 维护）。
+    footage.gen = {"subject", "kind"?} → AI 生成的示意画面（scripts/gen_visual.py；同一段描述只生成一次）：生成出来就填上 src，
+    署名固定为「AI 生成示意」、记 ai = true；生成不出来（没密钥 / 接口报错）就把这个场景的 footage 去掉，照旧用代码画的暗纹底。"""
+    wd = work_dir(sb)
+    lib_path = os.path.join(wd, "footage", "library.json")
     shots = {s["id"]: s for s in (load(lib_path).get("shots") or [])} if os.path.exists(lib_path) else {}
     for s in sb["scenes"]:
         f = s.get("footage")
+        if f and f.get("gen") and not f.get("src") and not f.get("shotId"):
+            import gen_visual as GV
+            g = f["gen"]
+            r = (gen or GV.generate)(g.get("subject"), os.path.join(wd, "footage", "gen"), g.get("kind") or "image", log=log)
+            if not r:
+                log(f"  [AI 画面] 场景 {s['id']} 没有生成出画面 → 用暗纹底")
+                if BLOCKS.get(s.get("block"), {}).get("footage"):
+                    raise SystemExit(f"场景 {s['id']}：footage 积木的 AI 画面没生成出来（换一块积木，或先把画面生成好）")
+                s["footage"] = None
+                continue
+            f.update(src=os.path.relpath(r["file"], wd), credit=GV.CREDIT, ai=True)
         if f and f.get("shotId") and not f.get("src"):
             shot = shots.get(f["shotId"])
             if not shot:
@@ -302,7 +319,7 @@ def _walk_keys(node):
 def lint(sb):
     """返回 (errors, warnings)。sb 要先过 resolve_data（来源已经补齐）。"""
     errors, warnings = [], []
-    seen_shots, total, with_footage, prev_block = {}, 0.0, 0.0, None
+    seen_shots, total, with_footage, ai_sec, prev_block = {}, 0.0, 0.0, 0.0, None
     for s in sb.get("scenes") or []:
         sid, block, props = s.get("id", "?"), s.get("block"), s.get("props") or {}
         rule = BLOCKS.get(block)
@@ -345,14 +362,31 @@ def lint(sb):
             errors.append(f"{sid}：lineChart 的数据不足两个点")
         # 实拍：同一个镜头只用一次
         f = s.get("footage")
-        if rule.get("footage") and not (f and (f.get("src") or f.get("shotId"))):
+        if rule.get("footage") and not (f and (f.get("src") or f.get("shotId") or f.get("gen"))):
             errors.append(f"{sid}：footage 积木必须指定实拍镜头")
-        if f and (f.get("src") or f.get("shotId")):
-            key = f.get("shotId") or (f.get("src"), f.get("startSec") or 0)
+        is_ai = bool(f and (f.get("gen") or f.get("ai")))
+        if is_ai:                                           # AI 生成的示意画面：必须署名、只写主体、不算实拍
+            g = f.get("gen") or {}
+            if f.get("gen") is not None:
+                subject = " ".join(str(g.get("subject") or "").split())
+                if not subject:
+                    errors.append(f"{sid}：footage.gen 要写 subject（画面主体）")
+                elif len(subject) > GEN_SUBJECT_MAX:
+                    errors.append(f"{sid}：footage.gen.subject 太长（{len(subject)} 字 > {GEN_SUBJECT_MAX}）：只写画面主体，不写情节")
+                if g.get("kind") not in (None, "image", "video"):
+                    errors.append(f"{sid}：footage.gen.kind 只能是 image 或 video")
+            if f.get("src") and GEN_CREDIT not in (f.get("credit") or ""):
+                errors.append(f"{sid}：AI 生成的画面必须署「{GEN_CREDIT}」")
+            if block == "quote":
+                errors.append(f"{sid}：引语下面不垫 AI 生成的画面（容易被当成说话人的现场）")
+            ai_sec += dur
+        if f and (f.get("src") or f.get("shotId") or f.get("gen")):
+            key = f.get("shotId") or (f.get("src"), f.get("startSec") or 0) if not f.get("gen") else ("gen", " ".join(str((f.get("gen") or {}).get("subject") or "").split()))
             if key in seen_shots:
                 errors.append(f"{sid}：镜头 {key} 已经在 {seen_shots[key]} 用过（同一个镜头全片只用一次）")
             seen_shots[key] = sid
-            with_footage += dur
+            if not is_ai:
+                with_footage += dur
         total += dur
         # 文字预算
         for path, limit in (rule.get("text") or {}).items():
@@ -371,6 +405,8 @@ def lint(sb):
     kinds = {s.get("block") for s in sb.get("scenes") or []}
     if len(sb.get("scenes") or []) >= 8 and len(kinds) < 5:
         warnings.append(f"全片只用了 {len(kinds)} 种积木（手册：至少 5 种，画面才不重样）")
+    if total and ai_sec / total > GEN_MAX_SHARE:
+        warnings.append(f"AI 生成的画面占 {ai_sec / total:.0%}，超过 {GEN_MAX_SHARE:.0%}（它只是找不到实拍时的补位，多了全片就假）")
     if total and with_footage / total < 0.5:
         warnings.append(f"实拍画面占比 {with_footage / total:.0%}，不到一半（手册：一半以上用真实新闻 / 发布会 / 工厂实拍）")
     return errors, warnings

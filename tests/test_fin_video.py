@@ -144,6 +144,74 @@ check("未取得：不拦、列警告", not has(e_, "s06") and any("未取得" i
 def m(s):
     s["scenes"][1]["footage"] = {"shotId": "a_001"}; s["scenes"][3]["footage"] = {"shotId": "a_001"}
 check("同一个镜头用两次 → 拦", has(lint_with(m)[0], "只用一次"))
+# ── AI 生成的示意画面（scripts/gen_visual.py）──
+import gen_visual as GV
+check("署名两边一致", GV.CREDIT == V.GEN_CREDIT and GV.SUBJECT_MAX == V.GEN_SUBJECT_MAX)
+pr = GV.build_prompt("数据中心的  服务器机柜，俯拍")
+check("提示词 = 风格 + 主体 + 禁项（不许有字 / 标志 / 人脸 / 图表）", pr.startswith(GV.STYLE) and "数据中心的 服务器机柜，俯拍" in pr
+      and all(k in pr for k in ("No text", "no logos", "no recognizable people", "no charts")))
+check("视频提示词要求慢推、不闪不抖", "no shake, no flashes" in GV.build_prompt("x", "video") and "no shake" not in pr)
+for bad in ("", "写" * 121):
+    try:
+        GV.build_prompt(bad); _raised = False
+    except ValueError:
+        _raised = True
+    check(f"主体为空 / 太长 → 抛（{len(bad)} 字）", _raised)
+def m(s): s["scenes"][1]["footage"] = {"gen": {"subject": "数据中心的服务器机柜"}}
+e_, w_ = lint_with(m)
+check("footage.gen 合规 → 不拦", not has(e_, "s02"), e_)
+def m(s): s["scenes"][1]["footage"] = {"gen": {"subject": ""}}
+check("gen 没写主体 → 拦", has(lint_with(m)[0], "要写 subject"))
+def m(s): s["scenes"][1]["footage"] = {"gen": {"subject": "写" * 121}}
+check("gen 主体太长 → 拦", has(lint_with(m)[0], "只写画面主体"))
+def m(s): s["scenes"][1]["footage"] = {"gen": {"subject": "机房", "kind": "gif"}}
+check("gen.kind 写错 → 拦", has(lint_with(m)[0], "只能是 image 或 video"))
+def m(s): s["scenes"][1]["footage"] = {"src": "footage/gen/x.png", "ai": True, "credit": "某图库"}
+check("AI 画面没署名 → 拦", has(lint_with(m)[0], "必须署"))
+def m(s):
+    q = next(x for x in s["scenes"] if x["block"] == "quote"); q["footage"] = {"gen": {"subject": "演讲台"}}
+check("引语下面垫 AI 画面 → 拦", has(lint_with(m)[0], "引语下面不垫"))
+def m(s):
+    s["scenes"][1]["footage"] = {"gen": {"subject": "机房"}}; s["scenes"][3]["footage"] = {"gen": {"subject": " 机房 "}}
+check("同一段描述用两次 → 拦", has(lint_with(m)[0], "只用一次"))
+def m(s):
+    for i, x in enumerate(s["scenes"]):
+        if x["block"] not in ("quote", "footage"):
+            x["footage"] = {"gen": {"subject": f"画面 {i}"}}
+e_, w_ = lint_with(m)
+check("AI 画面太多 → 警告，且不算实拍", any("AI 生成的画面占" in w for w in w_) and any("实拍画面占比 0%" in w for w in w_), w_)
+
+_gen_dir = os.path.join(V.OUT_BASE, "t_gen")
+shutil.rmtree(_gen_dir, ignore_errors=True)
+import base64 as _b64
+_calls = []
+def _fake(url, body=None, raw=False, timeout=180):
+    _calls.append((url, body))
+    return {"data": [{"b64_json": _b64.b64encode(b"\x89PNG" + b"0" * 4096).decode()}]}
+os.environ["OPENAI_API_KEY"] = "test"
+r1 = GV.generate("机房", os.path.join(_gen_dir, "g"), log=lambda *a: None, request=_fake)
+r2 = GV.generate("机房", os.path.join(_gen_dir, "g"), log=lambda *a: None, request=_fake)
+check("生成一次、第二次走缓存", r1 and not r1["cached"] and r2["cached"] and r1["file"] == r2["file"] and len(_calls) == 1, _calls)
+check("请求体：模型 / 尺寸 / 提示词", _calls[0][0].endswith("/images/generations") and _calls[0][1]["size"] == GV.IMAGE_SIZE and _calls[0][1]["prompt"] == GV.build_prompt("机房"))
+check("旁边记了提示词", json.load(open(os.path.splitext(r1["file"])[0] + ".json", encoding="utf-8"))["subject"] == "机房")
+r3 = GV.generate("机房", os.path.join(_gen_dir, "g"), kind="video", log=lambda *a: None, request=_fake)
+check("视频默认关 → 退成图片（还是那张缓存）", r3["kind"] == "image" and r3["cached"])
+def _boom(url, body=None, raw=False, timeout=180):
+    raise RuntimeError("接口挂了")
+check("接口报错 → 返回 None、不留半截文件", GV.generate("另一个画面", os.path.join(_gen_dir, "g"), log=lambda *a: None, request=_boom) is None
+      and len(os.listdir(os.path.join(_gen_dir, "g"))) == 2)
+del os.environ["OPENAI_API_KEY"]
+check("没有密钥 → 只用缓存", GV.generate("机房", os.path.join(_gen_dir, "g"), log=lambda *a: None, request=_boom)["cached"]
+      and GV.generate("没生成过的", os.path.join(_gen_dir, "g"), log=lambda *a: None, request=_boom) is None)
+sbg = {"meta": {"slug": "t_gen"}, "scenes": [{"id": "s1", "block": "bigNumber", "footage": {"gen": {"subject": "机房"}}},
+                                             {"id": "s2", "block": "bigNumber", "footage": {"gen": {"subject": "生成不出来的"}}}]}
+V.resolve_footage(sbg, gen=lambda subj, d, kind, log=None: {"file": os.path.join(V.OUT_BASE, "t_gen", "footage", "gen", "a.png")} if subj == "机房" else None,
+                  log=lambda *a: None)
+f1 = sbg["scenes"][0]["footage"]
+check("分镜里的 gen 解析成文件 + 署名 + ai 标记", f1["src"] == os.path.join("footage", "gen", "a.png") and f1["credit"] == GV.CREDIT and f1["ai"] is True, f1)
+check("生成不出来 → 这个场景不垫画面", sbg["scenes"][1]["footage"] is None)
+shutil.rmtree(_gen_dir, ignore_errors=True)
+
 def m(s): s["scenes"][0]["block"] = "sparkle"
 check("未知积木 → 拦", has(lint_with(m)[0], "未知积木"))
 def m(s): s["scenes"][0]["props"]["lines"] = ["这是一行明显超过十二个字的开场标题啊"]
