@@ -14,7 +14,7 @@ AI 生成的示意画面：给积木垫底用的图片（默认）或短视频�
 主体里出现人名 / 公司名这类专有名词不拦（模型自己会处理），但 NEGATIVE 里明确要求不出现可辨认的人脸、标志和文字。
 
 接口：OpenAI（沿用仓库已有的 OPENAI_API_KEY）。
-  图片  POST /v1/images/generations，模型 FIN_GEN_IMAGE_MODEL（默认 gpt-image-1），1536×1024，渲染时裁成 16:9
+  图片  POST /v1/images/generations，模型 FIN_GEN_IMAGE_MODEL（默认 gpt-image-2；2026-11-18 实测能用），1536×1024，渲染时裁成 16:9
   视频  实验，默认关（FIN_GEN_VIDEO=1 才用）：POST /v1/videos，模型 FIN_GEN_VIDEO_MODEL（默认 sora-2）。
         这一路写的时候读不到官方文档、没有实测过；调不通会退回图片，再不行就不垫画面。
 缓存：同一段提示词只生成一次，文件名是提示词的哈希（output/finvideo/<slug>/footage/gen/<hash>.png|mp4），旁边的 .json 记提示词和模型。
@@ -37,7 +37,7 @@ import urllib.error
 import urllib.request
 
 API = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-IMAGE_MODEL = os.environ.get("FIN_GEN_IMAGE_MODEL", "gpt-image-1")
+IMAGE_MODEL = os.environ.get("FIN_GEN_IMAGE_MODEL", "gpt-image-2")
 IMAGE_SIZE = "1536x1024"
 IMAGE_QUALITY = os.environ.get("FIN_GEN_IMAGE_QUALITY", "medium")
 VIDEO_MODEL = os.environ.get("FIN_GEN_VIDEO_MODEL", "sora-2")

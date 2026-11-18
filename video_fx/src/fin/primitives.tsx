@@ -86,7 +86,7 @@ export const SourceTag: React.FC<{source?: Source | null; credit?: string}> = ({
           </>
         ) : null}
       </div>
-      <div style={{color: C.dim}}>{credit ? `画面：${credit}` : ''}</div>
+      <div style={{color: C.mute}}>{credit ? `画面：${credit}` : ''}</div>
     </div>
   );
 };

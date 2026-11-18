@@ -53,6 +53,7 @@ GAP = 0.35                                              # 每个场景配音后�
 MIN_SCENE, MAX_SCENE, MAX_SCENE_BEAT = 2.0, 6.5, 9.0
 GEN_CREDIT = "AI 生成示意"                               # 和 gen_visual.CREDIT 一致（测试会比对）
 GEN_SUBJECT_MAX = 120
+GEN_DIM = 0.72                                          # AI 画面垫底时的亮度（实拍默认 0.34）
 GEN_MAX_SHARE = 0.4                                     # AI 生成的画面最多占全片这么多时长（超了给警告）
 IDEAL = (4.0, 6.0)
 CAPTION_MAX_W = 1700                                    # 字幕一行的最大宽度（设计稿像素，46px 字 + 2px 字距）
@@ -277,6 +278,7 @@ def resolve_footage(sb, gen=None, log=print):
                 s["footage"] = None
                 continue
             f.update(src=os.path.relpath(r["file"], wd), credit=GV.CREDIT, ai=True)
+            f.setdefault("dim", GEN_DIM)            # 生成的画面本来就是暗调，按实拍那样压到三成多就看不见了
         if f and f.get("shotId") and not f.get("src"):
             shot = shots.get(f["shotId"])
             if not shot:
