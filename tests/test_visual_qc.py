@@ -62,6 +62,10 @@ if HAVE:
     no_c = Q.analyze(bad, freeze_sec=3.0, with_content=False)
     check("不要内容像素时少走一路滤镜，其余不变", no_c["content"] == [] and no_c["black"] == one["black"] and no_c["luma"] == one["luma"])
 
+    lum = [40.0] * 30 + [240.0] * 2 + [40.0] * 30 + [240.0] * 90 + [40.0] * 30      # 两帧闪白 + 3 秒白底网页
+    fl = Q.find_flashes(lum, [], 30)
+    check("白底画面连着白几秒不算闪帧，一闪而过的才算", [i for i, _ in fl] == [30, 31], fl)
+
     audio = os.path.join(_TMP, "out", "narration.mp3")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=8.6", audio], check=True)
     sl = {"date": "2026-01-01", "narration_chars": 40, "shots": [{"id": 1, "kind": "hook", "start": 0.0, "dur": 8.6, "narration": "测" * 40}],

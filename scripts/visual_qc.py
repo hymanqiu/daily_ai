@@ -35,6 +35,7 @@ BLACK_SEC = 0.3
 FREEZE_SEC = 1.5
 FLASH_DELTA = 18.0          # 平均亮度（0-255）单帧突变阈值
 WHITE_YAVG = 215.0          # 整帧平均亮度高过它 = 闪白
+WHITE_FLASH_SEC = 0.15         # 全白持续不超过这么久才算闪白；更久的是白底画面
 CONTENT_Y = 70              # 亮度（0-255）高过它算内容像素；生成的暗底最亮处约 35
 EMPTY_SETTLE = 10           # 切镜后第几帧算「入场基本完成」
 EMPTY_RATIO = 0.35          # 第一帧的内容像素不到那时的 35% = 切到了空画面
@@ -117,11 +118,22 @@ def content_series(video):
 def find_flashes(luma, cuts, fps):
     """单帧亮度突变：和前后两帧都差得远、而前后两帧彼此接近（= 这一帧是多出来的）。镜头切换点不算。"""
     cut_frames = {round(c * fps) + d for c in cuts for d in (-1, 0, 1)}
+    # 全白只在「一闪而过」时才算闪帧：连着白很多帧的是白底网页截图这类正常画面（2026-11-18 样片里一张白底网页被报了两百多条）
+    max_run, white, i = max(1, round(WHITE_FLASH_SEC * fps)), set(), 0
+    while i < len(luma):
+        j = i
+        while j < len(luma) and luma[j] >= WHITE_YAVG:
+            j += 1
+        if 0 < j - i <= max_run:
+            white.update(range(i, j))
+        i = max(j, i + 1)
     out = []
     for i in range(1, len(luma) - 1):
         a, b, c = luma[i - 1], luma[i], luma[i + 1]
-        if b >= WHITE_YAVG:
+        if i in white:
             out.append((i, f"整帧接近全白（亮度 {b:.0f}）"))
+        elif b >= WHITE_YAVG:
+            continue
         elif i not in cut_frames and abs(b - a) > FLASH_DELTA and abs(b - c) > FLASH_DELTA and abs(a - c) < FLASH_DELTA / 2:
             out.append((i, f"单帧亮度突变（{a:.0f} → {b:.0f} → {c:.0f}）"))
     return out
