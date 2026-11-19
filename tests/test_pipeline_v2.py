@@ -21,6 +21,7 @@ os.environ["YOUTUBE_CACHE_PATH"] = os.path.join(_TMP, "yt_cache_test.json")
 os.environ["ARTICLE_CACHE_DIR"] = os.path.join(_TMP, "article_cache_test")
 os.environ["FETCH_RENDER"] = "0"   # 渲染兜底会真开浏览器、真联网
 import io, re, json, copy, glob, shutil, types
+import urllib.error
 
 sys.modules.setdefault("resend", types.ModuleType("resend"))
 
@@ -547,6 +548,51 @@ check("补不满就少收（宁可少，不拿只有标题的凑数）", len(kep
 check("定稿后不足 3 条 → 抛错（回落 v1）", raises(lambda: P.rerank([rc(1, 4, False), rc(2, 4, False)], 9, 0), "不足以成刊"))
 kept, _ = P.rerank([rc(i, 3 + i % 3, True) for i in range(1, 13)], max_items=9)
 check("都有原文时只按重要性截到 9 条", len(kept) == 9 and kept[0]["importance"] == 5 and all(c["importance"] >= 4 for c in kept[:8]))
+def rt(i, imp, n):
+    return {"id": f"c{i}", "title": f"短{i}", "importance": imp, "primary_text": "字" * n}
+kept, _ = P.rerank([rt(1, 4, 124), rt(2, 4, 201), rt(3, 4, 3000), rt(4, 4, 0), rt(5, 3, 3000)], max_items=5, headline_only_max=4)
+order_ = [c["title"] for c in kept]
+check("同为 4 分：完整原文 > 短推文 > 什么都没读到（11-17 的 124 字推文不再算完整原文）",
+      order_.index("短3") < order_.index("短1") < order_.index("短4") and order_.index("短2") < order_.index("短4"), order_)
+check("4 分短推文仍排在 3 分完整原文之前", order_.index("短1") < order_.index("短5"), order_)
+check("短推文不占「只有标题」的限额", len(P.rerank([rt(i, 4, 150) for i in range(1, 7)], max_items=9, headline_only_max=0)[0]) == 6)
+
+print("选题漏填一手链接 → 从素材里补")
+GMAT = ("### [AINews] big day\nURL: https://www.latent.space/p/ainews-big\n"
+        "OpenAI shipped GPT-6.2 Astra and Sol [https://openai.com/index/introducing-gpt-6-2-astra-sol/] today. "
+        "Artificial Analysis ranks GPT-6.2 Astra #2 [https://artificialanalysis.ai/articles/openai-gpt-6-2-astra-and-sol]. "
+        "Hy4 Flash. Tencent's multimodal model activates 12B per token. Tencent's release [https://hy.tencent.ai/research/hy4-flash] "
+        "· Discussion [https://www.reddit.com/r/LocalLLaMA/comments/1/introducing_hy4_flash/]\n"
+        "California sues OpenAI [https://www.politico.com/news/2026/11/16/bonta-sues-openai-over-hack]. "
+        "Claude Code tips [https://ai.engineer/code/2026/]\n"
+        "- OpenAI partners with NATO on cyber defense [https://openai.com/index/strengthening-nato-allied-cyber-defences-ai]\n")
+check("腾讯 Hy4 Flash → 官方页，不选 Reddit 讨论", P.guess_primary("腾讯Hy4 Flash激活参数120亿", "Tencent 的 Hy4 Flash", GMAT) == "https://hy.tencent.ai/research/hy4-flash")
+check("GPT-6.2 → openai.com 发布页（官方站优先于第三方评测）", P.guess_primary("OpenAI发布GPT-6.2双模型", "GPT-6.2 Astra 和 Sol", GMAT) == "https://openai.com/index/introducing-gpt-6-2-astra-sol/")
+check("只有公司名对得上路径（sues-openai）→ 不补", P.guess_primary("OpenAI拟向二十万科学家免费开放模型", "OpenAI 向科学家开放", GMAT) == "")
+check("普通词（code）对上路径 → 不补", P.guess_primary("微软发布MAI Code 2编码模型", "Microsoft MAI Code 2", GMAT) == "")
+check("单个词 + 官方站 → 补（NATO）", P.guess_primary("OpenAI与北约合作", "OpenAI 与 NATO 合作", GMAT).endswith("strengthening-nato-allied-cyber-defences-ai"))
+check("没有英文专有名词 → 不补", P.guess_primary("某公司发布新模型", "新模型", GMAT) == "")
+gc = {"title": "腾讯Hy4 Flash激活参数120亿", "what": "Tencent 的 Hy4 Flash 每词元激活 120 亿参数", "importance": 4,
+      "source_urls": ["https://www.latent.space/p/ainews-big"], "primary_url": "", "kind": "model"}
+gt = {"title": "OpenAI发布GPT-6.2双模型", "what": "GPT-6.2 Astra 和 Sol", "importance": 5,
+      "source_urls": ["https://www.latent.space/p/ainews-big"], "primary_url": "", "kind": "model"}
+GMAT2 = GMAT + "\nURL: https://x.com/theo/status/1 theo: GPT-6.2 is great\n"
+gt["primary_url"] = "https://x.com/theo/status/1"
+gr = {"title": "腾讯Hy4 Flash发布", "what": "Hy4 Flash", "importance": 4, "source_urls": ["https://www.reddit.com/r/LocalLLaMA/comments/1/introducing_hy4_flash/"],
+      "primary_url": "https://www.reddit.com/r/LocalLLaMA/comments/1/introducing_hy4_flash/", "kind": "model"}
+filler = [{"title": f"填充{i}", "what": "x", "importance": 3, "source_urls": ["https://www.latent.space/p/ainews-big"], "primary_url": "", "kind": "model"} for i in range(2)]
+cs_r, _ = P.parse_candidates({"candidates": [copy.deepcopy(gr)] + filler}, GMAT, [])
+check("一手链接是 Reddit 讨论帖 → 换成官方页", cs_r[0]["primary_url"] == "https://hy.tencent.ai/research/hy4-flash", cs_r[0])
+gx = {"title": "Gamma 发布", "what": "x", "importance": 4, "source_urls": ["https://www.latent.space/p/ainews-big"], "primary_url": "", "kind": "model"}
+cs, gnotes = P.parse_candidates({"candidates": [gc, gt, gx]}, GMAT2, [])
+byt = {c["title"]: c for c in cs}
+check("选题没填 → 补上官方链接，并排在出处第一个", byt[gc["title"]]["primary_url"] == "https://hy.tencent.ai/research/hy4-flash"
+      and byt[gc["title"]]["source_urls"][0] == "https://hy.tencent.ai/research/hy4-flash", byt[gc["title"]])
+check("只填了推文 → 换成官方页，推文留在出处里", byt[gt["title"]]["primary_url"].startswith("https://openai.com/")
+      and "https://x.com/theo/status/1" in byt[gt["title"]]["source_urls"], byt[gt["title"]])
+check("补链接写进说明", sum("从素材里补了" in n for n in gnotes) == 2, gnotes)
+check("找不到就保持原样", byt["Gamma 发布"]["primary_url"] == "")
+
 sel = io.open("prompts/select-stories.md", encoding="utf-8").read()
 check("选题提示：多给候选、只有标题的限 4 条、同分一手优先", "9~12" in sel and "最多收 4 条" in sel and "同分时，一手内容排前面" in sel)
 check("汇编提示：头条所在专题名要说得通头条本身", "头条所在的专题" in io.open("prompts/assemble-digest.md", encoding="utf-8").read())
@@ -573,6 +619,19 @@ os.environ["FETCH_RENDER"] = "1"
 F.render_html = lambda url, timeout=15: ""
 r = F.fetch_text("https://third.example.com/p")
 check("渲染失败 → 照旧返回「正文太短」，不抛错", r["kind"] == "skipped" and "正文太短" in r["reason"])
+def _forbidden(url, timeout=15, max_bytes=0):
+    raise urllib.error.HTTPError(url, 403, "Forbidden", None, None)
+F._get = _forbidden
+F.render_html = lambda url, timeout=15: (rendered.append(url), full)[1]
+rendered.clear()
+r = F.fetch_text("https://openai.com/index/introducing-gpt-6-2-astra-sol/")
+check("静态请求 403 → 渲染后拿到正文（11-18 openai.com）", r["kind"] == "article" and r.get("rendered") and "reason" not in r and rendered, r)
+rendered.clear()
+r = F.fetch_text("https://www.bloomberg.com/news/x")
+check("付费墙站点 403 → 不渲染，照旧报错", r["kind"] == "error" and rendered == [], r)
+F.render_html = lambda url, timeout=15: ""
+r = F.fetch_text("https://blocked.example.com/p")
+check("403 且渲染失败 → 照旧 error，不抛", r["kind"] == "error" and "403" in r["reason"], r)
 F._get, F.render_html = saved[0], saved[1]
 os.environ["FETCH_RENDER"] = saved[2] or "0"
 check("渲染次数有上限、串行", F.RENDER_MAX >= 1 and hasattr(F._render_lock, "acquire"))

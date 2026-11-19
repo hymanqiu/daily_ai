@@ -10,7 +10,7 @@
   - 推文（x.com / twitter.com）：走 publish.twitter.com 的 oEmbed（免登录、免 key），拿到推文全文；
     推文里的 t.co 短链会展开，调用方可以继续抓它指向的文章；
   - YouTube / PDF / 二进制：不抓（返回空），交给调用方降级为「只用素材里已有的描述」；
-  - 静态 HTML 只是个 JS 壳（正文 < 200 字）：有 playwright 时用浏览器渲染一次再抽（见 render_html）。
+  - 静态 HTML 只是个 JS 壳（正文 < 200 字），或静态请求被挡（403 / 5xx）：有 playwright 时用浏览器渲染一次再抽（见 render_html）。
 
 结果按 URL 哈希缓存在 data/raw/articles/（gitignore 之内），同一天重跑不重复抓。
 所有失败都吞成空结果，绝不让一条抓不到的链接毁掉整期。
@@ -47,9 +47,9 @@ SKIP_EXT = (".pdf", ".mp3", ".mp4", ".zip", ".png", ".jpg", ".jpeg", ".gif", ".w
 TWEET_HOSTS = ("x.com", "twitter.com", "mobile.twitter.com")
 # 正文靠 JS 渲染的页面（静态 HTML 只有一个壳）：用 playwright 的浏览器渲染一次再抽正文。
 # 2026-11-16 头条 Qwen4-Max 的官方博客 qwen.ai/blog 静态抓只有整站通用的一句描述，渲染后是完整的发布文。
-# 只在「静态抓到的正文太短」时才渲染；付费墙站点渲染了也读不到，直接跳过；一次运行最多渲染 RENDER_MAX 次、串行（省时间、不并发开浏览器）。
+# 只在「静态抓到的正文太短」或「静态请求被挡（403 / 5xx）」时才渲染；付费墙站点渲染了也读不到，直接跳过；一次运行最多渲染 RENDER_MAX 次、串行（省时间、不并发开浏览器）。
 # 没装 playwright / 浏览器起不来 → 静默退回原来的结果，绝不因此失败。FETCH_RENDER=0 关掉。
-RENDER_MAX = int(os.environ.get("FETCH_RENDER_MAX") or "6")
+RENDER_MAX = int(os.environ.get("FETCH_RENDER_MAX") or "8")
 RENDER_WAIT_MS = 6000
 PAYWALL_HOSTS = ("wsj.com", "bloomberg.com", "ft.com", "theinformation.com", "nytimes.com", "economist.com",
                  "barrons.com", "businessinsider.com", "washingtonpost.com")
@@ -341,6 +341,15 @@ def fetch_text(url, max_chars=6000, timeout=15, expand_links=True):
                     rec["reason"] = f"正文太短（{len(text)} 字），可能是付费墙 / 需要 JS 渲染"
     except Exception as e:  # 网络、超时、解析——都只是「这条没抓到」
         rec.update(kind="error", reason=str(e)[:160])
+        # 静态请求被挡（403 / 429 / 5xx，或连接被重置）→ 浏览器渲染再试一次。2026-11-18 头条 GPT-6.2 的官方发布页
+        # openai.com 静态抓返回 403，退回去用了一条第三方推文；浏览器打开能读到全文。腾讯 hy.tencent.ai 返回 567，同样。
+        if rec.get("kind") == "error" and host_of(url) not in TWEET_HOSTS and should_render(url):
+            doc = render_html(url, timeout=timeout)
+            if doc:
+                title, text = html_to_text(doc, max_chars=max_chars)
+                if len(text) >= 200:
+                    rec.update(title=title, text=text, kind="article", rendered=True)
+                    rec.pop("reason", None)
     _cache_put(url, rec)
     return rec
 

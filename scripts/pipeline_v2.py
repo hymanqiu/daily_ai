@@ -34,6 +34,7 @@ import re
 import sys
 import json
 import glob
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +50,8 @@ MAX_ITEMS = int(os.environ.get("DAILY_AI_MAX_ITEMS") or "9")          # 最终�
 POOL_ITEMS = max(MAX_ITEMS, int(os.environ.get("DAILY_AI_POOL_ITEMS") or "12"))
 # 读不到原文的条目（只有简报里一句标题）最多收几条；5 分的大事不算在内。
 HEADLINE_ONLY_MAX = int(os.environ.get("DAILY_AI_HEADLINE_ONLY_MAX") or "4")
+# 读到的原文短于这个字数（一条推文、一段摘要）不算「完整原文」：定稿时同分排在完整原文之后（见 rerank）。
+FULL_TEXT_CHARS = 400
 MIN_IMPORTANCE = 3            # 低于 3 分的（小更新、个人见闻、故障修复）宁可不收，也不拿来凑数
 PRIMARY_CHARS = 6000          # 喂给写作阶段的原文长度上限
 SNIPPET_CHARS = 2500          # 一条推文 / 一小段素材的长度上限
@@ -150,6 +153,77 @@ def is_primary(url):
     return bool(h) and not any(h.endswith(a) for a in AGGREGATORS)
 
 
+# 选题没填一手链接（或只填了推文 / Reddit 讨论帖这类）时，从素材里替它找：简报里新闻旁边方括号里的官方链接。
+# 2026-11-17 腾讯 Hy4 Flash：AINews 里写着 hy.tencent.ai/research/hy4-flash，选题没填 → 「读不到原文」排到第 9 条之后
+# （回放时另一次选题填的是 Reddit 讨论帖，只读到 218 字）；
+# 2026-11-18 头条 GPT-6.2：素材里有 openai.com 的发布页，最后用的是一条第三方推文。
+GUESS_SKIP_HOSTS = ("reddit.com", "youtube.com", "youtu.be", "linkedin.com", "t.co") + fetch_article.TWEET_HOSTS + fetch_article.PAYWALL_HOSTS
+GUESS_WINDOW = 300
+GUESS_RARE_MAX = 8
+_GUESS_STOP = {"the", "and", "for", "new", "with", "from", "model", "models", "launch", "launches", "release", "releases",
+               "series", "round", "funding", "raises", "raised", "billion", "million", "blog", "news", "index", "introducing"}
+_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[.\-][A-Za-z0-9]+)*")
+
+
+def _name_tokens(text):
+    """候选标题 / 摘要里的专有名词（有大写字母或数字的英文词）：Hy4、Flash、GPT-6.2、Astra、NATO、OpenAI……"""
+    out = []
+    for t in _TOKEN_RE.findall(text or ""):
+        if (len(t) >= 3 or any(ch.isdigit() for ch in t)) and any(ch.isupper() or ch.isdigit() for ch in t) \
+                and t.lower() not in _GUESS_STOP and t.lower() not in out:
+            out.append(t.lower())
+    return out
+
+
+def _slug(t):
+    return "-" + re.sub(r"[^a-z0-9]+", "-", (t or "").lower()).strip("-") + "-"
+
+
+def _host_labels(h):
+    return set((h or "").lower().split("."))
+
+
+def guess_primary(title, what, material):
+    """在素材里找这条候选的一手链接。返回链接或 ""。规则：
+    - 公司名（素材里某个链接的域名就是它：openai、nvidia、tencent……）不拿来比路径——否则「OpenAI 拟向科学家开放模型」
+      会挂到路径里带 sues-openai 的随便哪篇报道上；公司名只在「链接就是这家公司自己的站」时加分；
+    - 其余专有名词（型号、产品名：hy4、gpt-6.2、astra、nato）要在链接路径里按整词对上至少一个，
+      且链接前后 GUESS_WINDOW 字内也出现候选的名词；
+    - 只对上一个名词、又不是官方站的，那个词要带数字，或 5 个字母以上且在素材里少见（≤ GUESS_RARE_MAX 次）；
+    - 分数 = 3×路径对上的名词 + 4×官方站 + 附近出现的名词数，取最高。"""
+    toks = _name_tokens(f"{title} {what}")
+    if not toks:
+        return ""
+    urls = [(m, m.group(0).rstrip(".,;:!?、。，]")) for m in URL_RE.finditer(material or "")]
+    labels = set().union(*(_host_labels(fetch_article.host_of(u)) for _, u in urls)) if urls else set()
+    companies = {t for t in toks if t in labels}
+    products = [t for t in toks if t not in companies]
+    if not products:
+        return ""
+    low = (material or "").lower()
+    best, best_score = "", 0
+    for m, u in urls:
+        h = fetch_article.host_of(u)
+        if not h or not is_primary(u) or any(h == x or h.endswith("." + x) for x in GUESS_SKIP_HOSTS) or fetch_article.skip_reason(u):
+            continue
+        path = _slug(urllib.parse.urlsplit(u).path)
+        hits = [t for t in products if len(t) >= 3 and _slug(t) in path]
+        official = bool(companies & _host_labels(h))
+        # 只对上一个词、又不是官方站：这个词得够具体（带数字，或 5 个字母以上且素材里少见），「code」这种普通词不算
+        if not hits or (len(hits) == 1 and not official
+                        and not (any(ch.isdigit() for ch in hits[0]) or (len(hits[0]) >= 5 and low.count(hits[0]) <= GUESS_RARE_MAX))):
+            continue
+        in_path = len(hits)
+        win = low[max(0, m.start() - GUESS_WINDOW): m.end() + GUESS_WINDOW]
+        near = sum(1 for t in toks if t in win)
+        if not near:
+            continue
+        score = 3 * in_path + 4 * official + near
+        if score > best_score:
+            best, best_score = u, score
+    return best
+
+
 # ─────────────────────────────────────────────────────────
 # 近期已报道
 # ─────────────────────────────────────────────────────────
@@ -229,6 +303,14 @@ def parse_candidates(obj, material, prev=()):
                 continue
         primary = _clean(c.get("primary_url"))
         primary = primary if primary.rstrip(".,;:!?、。，") in known else ""
+        ph = fetch_article.host_of(primary)
+        weak = ph and any(ph == x or ph.endswith("." + x) for x in GUESS_SKIP_HOSTS)   # 推文、Reddit 讨论帖、YouTube……
+        if not primary or weak:
+            guess = guess_primary(title, what, material)
+            if guess and guess.rstrip(".,;:!?、。，") in known and guess != primary:
+                notes.append(f"候选「{title[:20]}」{'没填一手链接' if not primary else '一手链接是 ' + ph}，从素材里补了 {guess[:60]}")
+                srcs = [guess] + [u for u in srcs if u != guess] + ([primary] if primary and primary not in srcs else [])
+                primary = guess
         twin_in = next((o for o in out if similarity(title, o["title"]) >= SIMILAR), None)
         if twin_in is not None:
             # 同一件事：别把后一条的链接一起丢了——并进靠前的那条（多个出处正是视频要用的素材），重要性取高的
@@ -254,13 +336,19 @@ def parse_candidates(obj, material, prev=()):
 def rerank(cands, max_items=None, headline_only_max=None):
     """读完原文后定最终的 max_items 条（默认 MAX_ITEMS）。返回 (kept, notes)。
 
-    - 同分的，读到原文的排前面（没读到的降半档：4 分无原文排在 4 分有原文之后、3 分有原文之前）；
+    - 同分的，读到完整原文的排前面：只有一条短推文（< FULL_TEXT_CHARS 字）的降 0.25 档，什么都没读到的降半档
+      （4 分完整原文 > 4 分短推文 > 4 分无原文 > 3 分完整原文）。2026-11-17 一条 124 字的推文、一条媒体转述的
+      201 字推文都算「有原文」，把有更具体内容的候选挤到了第 9 条之后；
     - 读不到原文的（只有标题）最多 headline_only_max 条，5 分的不受限、也不占名额；
     - 补不满就少收几条（宁可少，不拿只有标题的凑数）。最终 id 重排成 c1..cN。"""
     max_items = MAX_ITEMS if max_items is None else max_items
     cap = HEADLINE_ONLY_MAX if headline_only_max is None else headline_only_max
     has_text = lambda c: bool((c.get("primary_text") or "").strip())  # noqa: E731
-    order = sorted(enumerate(cands), key=lambda p: (-(p[1]["importance"] - (0 if has_text(p[1]) else 0.5)), p[0]))
+
+    def penalty(c):
+        n = len((c.get("primary_text") or "").strip())
+        return 0 if n >= FULL_TEXT_CHARS else 0.25 if n else 0.5
+    order = sorted(enumerate(cands), key=lambda p: (-(p[1]["importance"] - penalty(p[1])), p[0]))
     kept, notes, bare = [], [], 0
     for _, c in order:
         if len(kept) >= max_items:
