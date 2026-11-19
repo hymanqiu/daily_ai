@@ -1,0 +1,761 @@
+{
+  "date": "2026-11-19",
+  "edition": "",
+  "headline": "Anthropic以每股83美元定价IPO，预计于2026年11月19日登陆纳斯达克",
+  "subhead": "派拓网络拟以45亿美元全股票收购Applied Compute，AI企业融资与能力收购并行",
+  "tldr": "Anthropic将IPO发行价定为每股83美元，共发行9.8亿股，预计于2026年11月19日以ANT为代码在纳斯达克开始交易。OpenAI称，其模型帮助AMD优化GPU电路，功耗、性能与面积指标相比高度优化的基线<span class='hl'>最高改善14%</span>，部分改动已进入送交制造的设计。据《华尔街日报》报道，派拓网络同意以45亿美元收购Applied Compute，<span class='hl-d'>交易全部以股票支付，并非现金收购</span>。",
+  "sources_note": "Blog · X · SCMP",
+  "themes": [
+    {
+      "emoji": "💰",
+      "title": "AI公司的股权融资与并购",
+      "lead": "同样动用股权，上市融资与收购能力的资金流向并不相同。",
+      "items": [
+        {
+          "title": "Anthropic每股83美元定价上市",
+          "summary": "Anthropic将首次公开募股发行价定为每股<span class='term'>83美元</span>，共发行9.8亿股。此次发行中，约9.56亿股由公司出售，另约2365万股由现有股东出售。股票预计于<span class='term'>2026年11月19日</span>在纳斯达克开始交易，代码为ANT。公司不会获得现有股东售股的收入；承销商另有30天选择权，可增购最多1.47亿股。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/news/anthropic-prices-initial-public-offering",
+          "tag": "上市",
+          "extra_urls": [
+            {
+              "url": "https://www.scmp.com/tech/big-tech/article/3375005/anthropics-record-us813-billion-ipo-arms-us-ai-giant-price-war-chinese-rivals",
+              "source": "SCMP"
+            },
+            {
+              "url": "https://techcrunch.com/2026/11/19/anthropics-ipo-puts-ais-circular-financing-boom-to-the-test/",
+              "source": "TechCrunch"
+            }
+          ],
+          "title_en": "Anthropic prices IPO at $83 a share",
+          "summary_en": "Anthropic has priced its initial public offering at <span class='term'>$83 a share</span>, offering 980 million shares. Of these, approximately 956 million are being sold by the company and about 23.65 million by existing shareholders. Trading is expected to begin on Nasdaq on <span class='term'>November 19, 2026</span>, under the ticker ANT. The company will not receive any proceeds from existing shareholders' sales. Underwriters also have a 30-day option to purchase up to 147 million additional shares.",
+          "tag_en": "IPO"
+        },
+        {
+          "title": "派拓网络拟斥45亿美元收购AI公司",
+          "summary": "据《华尔街日报》报道，派拓网络（Palo Alto Networks）同意以<span class='term'>45亿美元</span>收购 Applied Compute，交易将全部以股票支付。Applied Compute 帮助企业定制<span class='term'>开放权重模型</span>，即权重可供获取的 AI 模型。该公司本月估值为32.5亿美元，此次收购价高于这一估值。",
+          "source": "Blog",
+          "url": "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open",
+          "tag": "收购",
+          "extra_urls": [
+            {
+              "url": "https://www.wsj.com/tech/ai/palo-alto-networks-to-buy-ai-startup-applied-compute-for-4-5-billion-39193611?st=xrTMe2&reflink=desktopwebshare_permalink",
+              "source": "WSJ"
+            }
+          ],
+          "title_en": "Palo Alto Networks plans $4.5 billion AI company acquisition",
+          "summary_en": "According to The Wall Street Journal, Palo Alto Networks has agreed to acquire Applied Compute for <span class='term'>$4.5 billion</span> in an all-stock deal. Applied Compute helps enterprises customize <span class='term'>open-weight models</span>—AI models whose weights are available to access. The acquisition price exceeds the company's $3.25 billion valuation earlier this month.",
+          "tag_en": "Acquisition"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic的发行结构把公司融资与现有股东退出放在同一笔交易中，派拓网络则拟以股票换取Applied Compute的企业模型定制能力。前者需要区分公司获得的发行收入与股东售股收入，后者需要区分45亿美元交易对价与现金支出；判断AI资本投入，不能只比较交易规模。",
+      "title_en": "Equity financing and acquisitions in AI",
+      "lead_en": "Both use equity, but going public to raise capital and acquiring capabilities send funds in different directions.",
+      "analysis_en": "🔍 Analysis: Anthropic's offering combines fundraising for the company with share sales by existing shareholders, while Palo Alto Networks plans to exchange stock for Applied Compute's enterprise model-customization capabilities. In the former, proceeds going to the company must be distinguished from those going to selling shareholders; in the latter, the $4.5 billion deal consideration must be distinguished from cash spending. Assessing capital investment in AI requires more than comparing deal sizes."
+    },
+    {
+      "emoji": "⚙️",
+      "title": "AI算力从电路走向实际工作负载",
+      "lead": "芯片设计、模型训练和本地常驻任务，对硬件提出了不同的落地要求。",
+      "items": [
+        {
+          "title": "OpenAI助AMD优化旗舰GPU电路",
+          "summary": "OpenAI 称，其模型通过改写电路描述代码，使 AMD 旗舰 GPU 模块的功耗、性能与面积指标相比高度优化的基线最高改善 <span class='term'>14%</span>。团队使用 Synopsys 芯片设计工具，验证改写前后电路行为一致，并评估优化效果。部分改动已进入 AMD 送交制造的设计，另一些已加入生产设计文件，供后续版本使用。",
+          "source": "Blog",
+          "url": "https://openai.com/index/advancing-chip-design-with-our-models/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thsottiaux/status/2123175166519992652",
+              "source": "X"
+            }
+          ],
+          "title_en": "OpenAI helps AMD optimize flagship GPU circuits",
+          "summary_en": "OpenAI says its models rewrote circuit-description code to improve power, performance and area metrics for modules in AMD's flagship GPUs by up to <span class='term'>14%</span> over highly optimized baselines. The team used Synopsys chip-design tools to verify that circuit behavior remained unchanged after the rewrites and to evaluate the improvements. Some changes have already been included in AMD designs sent for manufacturing, while others have been added to production design files for use in subsequent versions.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "阿里正用自研芯片训练下一代AI模型",
+          "summary": "据《南华早报》报道，阿里巴巴CEO吴泳铭周四在财报电话会上表示，公司正用<span class='term'>自研芯片</span>训练下一代AI模型。阿里正加快转向国产芯片；吴泳铭称，自研国产芯片支撑的基础设施，正成为阿里全栈AI能力的基础。同期，公司公布的营收和利润增长均超出预期。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/big-tech/article/3375093/alibabas-ai-bet-paying-cloud-services-drive-10-revenue-jump",
+          "tag": "算力",
+          "extra_urls": [
+            {
+              "url": "https://www.wsj.com/business/earnings/alibaba-earnings-rebound-sharply-as-ai-profitability-improves-70fd90d5?st=wx49Qv&reflink=desktopwebshare_permalink",
+              "source": "WSJ"
+            }
+          ],
+          "title_en": "Alibaba is training its next-generation AI models on in-house chips",
+          "summary_en": "According to the South China Morning Post, Alibaba CEO Eddie Wu said on Thursday's earnings call that the company is using <span class='term'>in-house chips</span> to train its next-generation AI models. Alibaba is accelerating its shift to domestically produced chips. Wu said infrastructure powered by its in-house, domestically produced chips is becoming the foundation of Alibaba's full-stack AI capabilities. The company also reported revenue and profit growth that both exceeded expectations.",
+          "tag_en": "Compute"
+        },
+        {
+          "title": "英伟达RTX Spark紧凑桌面机开售",
+          "summary": "华硕、戴尔和微星的 <span class='term'>RTX Spark</span> 紧凑桌面机已开售，面向本地 AI 工作流，运行 Windows。英伟达称，设备配备最高 128GB 统一内存，可在本地运行 <span class='term'>1200 亿参数</span>大模型，也支持图像、视频生成及模型微调。它主打独立常驻：即使笔记本被带走或用于其他工作，智能体和定时任务仍能继续运行。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/rtx-spark-desktop-local-ai-available-now/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.nvidia.com/en-us/products/rtx-spark/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA RTX Spark compact desktops go on sale",
+          "summary_en": "<span class='term'>RTX Spark</span> compact desktops from ASUS, Dell and MSI are now on sale, running Windows and targeting local AI workflows. NVIDIA says the devices offer up to 128GB of unified memory and can run <span class='term'>120-billion-parameter</span> models locally, while also supporting image and video generation and model fine-tuning. They are designed for independent, always-on operation: agents and scheduled tasks can keep running even when a laptop is taken elsewhere or used for other work.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "AI compute, from circuits to real-world workloads",
+      "lead_en": "Chip design, model training and always-on local tasks place different practical demands on hardware."
+    },
+    {
+      "emoji": "🚀",
+      "title": "长上下文的成本与部署门槛",
+      "lead": "上下文窗口之外，单任务费用、缓存占用和注意力计算决定了长文本任务的使用成本。",
+      "items": [
+        {
+          "title": "谷歌发布百万词元模型Gemini 4 Neon",
+          "summary": "11月18日，谷歌发布 <span class='term'>Gemini 4 Neon</span>，支持100万词元上下文，可同时处理文档、图表、音视频等输入。谷歌称，其默认推理档位下的单项任务成本比 Carbon 低32%，并提供四档推理强度，让团队按任务调整能力与开销。每百万输入和输出词元分别收费<span class='term'>3美元和15美元</span>，现已开始向API用户开放。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/joshwoodward/status/2123177835254952348",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/joshwoodward/status/2123178015874302328",
+              "source": "X"
+            },
+            {
+              "url": "https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Google launches Gemini 4 Neon with a million-token context window",
+          "summary_en": "On November 18, Google released <span class='term'>Gemini 4 Neon</span>, which supports a one-million-token context window and can process documents, charts, audio and video together. Google says its per-task cost at the default reasoning setting is 32% lower than Carbon's. It offers four reasoning levels so teams can adjust capability and spending to suit each task. Pricing is <span class='term'>$3 per million input tokens and $15 per million output tokens</span>, and access is now rolling out to API users.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "腾讯开放Hy4 Flash多模态模型权重",
+          "summary": "腾讯开放 <span class='term'>Hy4 Flash</span> 的指令版和基础版权重，支持文字、图像输入及100万词元上下文。官方称，相比Hy4，其推理缓存占用降至六分之一；在内部WorkIndex评测中，单任务平均成本为Hy4的二十分之一。需注意，基础版是预训练模型，并非经过指令微调的聊天模型。",
+          "source": "Blog",
+          "url": "https://github.com/Tencent-Hunyuan/Hy4-flash",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/vllm_project/status/2122917809948852559",
+              "source": "X"
+            }
+          ],
+          "title_en": "Tencent releases weights for multimodal model Hy4 Flash",
+          "summary_en": "Tencent has released the weights for the instruction-tuned and base versions of <span class='term'>Hy4 Flash</span>, supporting text and image inputs and a one-million-token context window. Tencent says its inference cache memory usage is one-sixth that of Hy4, while its average per-task cost in the internal WorkIndex evaluation is one-twentieth of Hy4's. The base version is a pretrained model, not an instruction-tuned chat model.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Zyphra称超长上下文注意力提速9至60倍",
+          "summary": "Zyphra 宣布将注意力方法 <span class='term'>ZHA</span> 应用于 Qwen、Nemotron 等开源模型。该方法的计算复杂度低于随上下文长度平方增长，官方称在 <span class='term'>1000万词元</span>长度下可实现9至60倍加速。Zyphra 同时称，转换后的模型保留了推理和智能体任务表现。",
+          "source": "X",
+          "url": "https://x.com/ZyphraAI/status/2122775085308354754",
+          "tag": "研究",
+          "title_en": "Zyphra reports 9–60× attention speedup for ultra-long contexts",
+          "summary_en": "Zyphra announced that it is applying its <span class='term'>ZHA</span> attention method to open-source models including Qwen and Nemotron. The method's computational complexity grows more slowly than the square of context length, and Zyphra says it delivers a 9–60× speedup at <span class='term'>10 million tokens</span>. The company also says the converted models retain their performance on reasoning and agent tasks.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Gemini 4 Neon和Hy4 Flash都支持100万词元上下文，但前者给出API价格及相对Carbon的任务成本，后者开放权重并强调缓存与内部评测成本；同样的窗口长度，并不对应相同的部署方式。ZHA针对的是更长上下文的注意力计算，其1000万词元下9至60倍的加速，不能直接等同于端到端任务降本。对开发者而言，选型需要把调用费用、本地内存需求和长序列计算效率拆开比较，不能把32%、二十分之一和9至60倍排成同一张性能榜。",
+      "title_en": "The costs and deployment requirements of long context",
+      "lead_en": "Beyond context-window size, per-task costs, cache memory usage and attention computation determine the cost of working with long texts.",
+      "analysis_en": "🔍 Analysis: Gemini 4 Neon and Hy4 Flash both support a one-million-token context window, but the former provides API pricing and task costs relative to Carbon, while the latter offers open weights and emphasizes cache usage and costs in internal evaluations. The same context-window length does not imply the same deployment model. ZHA targets attention computation at even longer context lengths; its reported 9–60× speedup at 10 million tokens cannot be directly equated with end-to-end task cost savings. For developers, comparing options requires separating API fees, local memory requirements and long-sequence computational efficiency, rather than putting 32%, one-twentieth and 9–60× on the same performance leaderboard."
+    },
+    {
+      "emoji": "🌍",
+      "title": "可实时编辑的生成式世界",
+      "lead": "",
+      "items": [
+        {
+          "title": "谷歌Genie 4上线，支持实时改世界",
+          "summary": "11月18日，谷歌在Project Genie上线<span class='term'>Genie 4</span>，支持边探索边用文字改变天气、添加角色，并生成随场景变化的音频。新增智能体可通过对话构建世界，社区画廊支持分享和改编作品。新体验向符合条件的Google AI Ultra订阅者逐步开放，Pro用户可加入候补名单。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/GoogleLabs/status/2123118145552749015",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/joshwoodward/status/2123123552052494529",
+              "source": "X"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=pVc6KkjeCfU",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Google launches Genie 4 with real-time world editing",
+          "summary_en": "On November 18, Google launched <span class='term'>Genie 4</span> in Project Genie, allowing users to change the weather and add characters through text while exploring, with generated audio that adapts to the scene. A new agent can build worlds through conversation, and a community gallery supports sharing and remixing creations. The new experience is rolling out to eligible Google AI Ultra subscribers, while Pro users can join a waitlist.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Generative worlds that can be edited in real time"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "全股票收购",
+      "desc": "派拓网络拟用股票支付45亿美元收购对价，交易规模不等于现金支出。",
+      "term_en": "All-stock acquisition",
+      "desc_en": "Palo Alto Networks plans to pay the $4.5 billion acquisition consideration in stock; the deal's size is not the same as its cash outlay."
+    },
+    {
+      "term": "电路描述代码优化",
+      "desc": "OpenAI通过模型改写电路描述代码，并借助芯片设计工具验证行为一致性和优化效果。",
+      "term_en": "Circuit-description code optimization",
+      "desc_en": "OpenAI uses models to rewrite circuit-description code, then uses chip-design tools to verify behavioral equivalence and evaluate the improvements."
+    },
+    {
+      "term": "长上下文成本",
+      "desc": "处理长输入不仅要看支持多少词元，还要区分API收费、推理缓存占用和注意力计算开销。",
+      "term_en": "Long-context costs",
+      "desc_en": "Processing long inputs requires looking beyond the number of tokens supported and distinguishing API charges, inference cache memory usage and attention computation costs."
+    }
+  ],
+  "watchlist": [
+    "Anthropic预计于2026年11月19日开始交易的安排，以及承销商30天增购选择权的行使情况。",
+    "OpenAI与AMD的电路优化中，已加入生产设计文件的改动何时用于后续版本。",
+    "Gemini 4 Neon向API用户开放、Genie 4向符合条件的Ultra订阅者开放的推进情况。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "Anthropic每股83美元定价上市",
+        "numbers": [
+          "2365",
+          "9.56"
+        ]
+      },
+      {
+        "title": "谷歌发布百万词元模型Gemini 4 Neon",
+        "numbers": [
+          "100"
+        ]
+      },
+      {
+        "title": "腾讯开放Hy4 Flash多模态模型权重",
+        "numbers": [
+          "100"
+        ]
+      },
+      {
+        "title": "英伟达RTX Spark紧凑桌面机开售",
+        "numbers": [
+          "1200"
+        ]
+      }
+    ],
+    "weak_links": [
+      {
+        "title": "阿里正用自研芯片训练下一代AI模型",
+        "url": "https://www.scmp.com/tech/big-tech/article/3375093/alibabas-ai-bet-paying-cloud-services-drive-10-revenue-jump",
+        "coverage": 0.0
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic每股83美元定价上市",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "OpenAI助AMD优化旗舰GPU电路",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "派拓网络拟斥45亿美元收购AI公司",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "谷歌发布百万词元模型Gemini 4 Neon",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 3,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "谷歌Genie 4上线，支持实时改世界",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "腾讯开放Hy4 Flash多模态模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "英伟达RTX Spark紧凑桌面机开售",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Zyphra称超长上下文注意力提速9至60倍",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "阿里正用自研芯片训练下一代AI模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "reassembled",
+        "sentences": 18,
+        "problems": [
+          {
+            "ref": "H",
+            "verdict": "unsupported",
+            "sentence": "Anthropic以每股83美元定价IPO，拟于今日登陆纳斯达克",
+            "problem": "条目仅给出预计上市日期为2026年11月19日，未说明该日期就是今日。",
+            "fix": "Anthropic以每股83美元定价IPO，预计于2026年11月19日登陆纳斯达克"
+          },
+          {
+            "ref": "D1",
+            "verdict": "unsupported",
+            "sentence": "Anthropic将IPO发行价定为每股83美元，共发行9.8亿股，预计今日以ANT为代码开始交易。",
+            "problem": "条目未说明今日是预计开始交易的2026年11月19日。",
+            "fix": "Anthropic将IPO发行价定为每股83美元，共发行9.8亿股，预计于2026年11月19日以ANT为代码在纳斯达克开始交易。"
+          }
+        ]
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "英伟达RTX Spark紧凑桌面机开售",
+          "numbers": [
+            "120"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Anthropic",
+      "title": "What we make of this moment, will make this moment.",
+      "url": "https://www.youtube.com/watch?v=JDsFHmq9hlA",
+      "published": "2026-11-19T15:02:49+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Meet Brian and Beast, the dots at work at Holiday Extras",
+      "url": "https://www.youtube.com/watch?v=ikNf7eW8CHk",
+      "published": "2026-11-19T11:38:57+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Introducing ChatGPT for Accounting",
+      "url": "https://www.youtube.com/watch?v=AhmCKHNqhB8",
+      "published": "2026-11-18T21:01:26+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Behind the scenes with Genie 4",
+      "url": "https://www.youtube.com/watch?v=pVc6KkjeCfU",
+      "published": "2026-11-18T18:12:24+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Introducing the new Project Genie, powered by Genie 4",
+      "url": "https://www.youtube.com/watch?v=EDp4IoAUsXY",
+      "published": "2026-11-18T18:12:21+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Two Minute Papers",
+      "title": "DeepMind Just Released The Best Thing AI Ever Did",
+      "url": "https://www.youtube.com/watch?v=Cy7Wz6Z4TWU",
+      "published": "2026-11-19T09:26:19+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Why Nick Bostrom Thinks Superintelligence Could End Aging",
+      "url": "https://www.youtube.com/watch?v=gDW9An30_c0",
+      "published": "2026-11-19T15:30:01+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "YC Debates: Should We Slow Down AI?",
+      "url": "https://www.youtube.com/watch?v=lwfewYL7X0o",
+      "published": "2026-11-19T15:00:34+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Anthropic prices IPO at $83 a share, expects Nasdaq debut on November 19, 2026",
+  "subhead_en": "Palo Alto Networks plans $4.5 billion all-stock acquisition of Applied Compute as AI companies pursue both funding and capability acquisitions",
+  "tldr_en": "Anthropic has priced its IPO at $83 a share, offering 980 million shares, with trading expected to begin on Nasdaq on November 19, 2026, under the ticker ANT. OpenAI says its models helped AMD optimize GPU circuits, improving power, performance and area metrics by <span class='hl'>up to 14%</span> over highly optimized baselines, with some changes already included in designs sent for manufacturing. According to The Wall Street Journal, Palo Alto Networks has agreed to acquire Applied Compute for $4.5 billion in <span class='hl-d'>an all-stock deal, not a cash acquisition</span>.",
+  "sources_note_en": "Blog · X · SCMP",
+  "watchlist_en": [
+    "Anthropic's expected trading debut on November 19, 2026, and whether underwriters exercise their 30-day option to purchase additional shares.",
+    "When the circuit optimizations from OpenAI and AMD that have been added to production design files will be used in subsequent versions.",
+    "The rollout of Gemini 4 Neon to API users and Genie 4 to eligible Ultra subscribers."
+  ],
+  "my_take": {
+    "zh": "比起IPO定价，我更关心OpenAI称已有部分电路优化进入AMD送交制造的设计。在我看来，改动被实际采用比“最高改善14%”更有分量，但模块指标的改善不能直接当成整颗GPU的性能提升。",
+    "en": "I'm more interested in OpenAI's claim that some circuit changes made it into AMD designs submitted for fabrication than in the IPO pricing. To me, actual adoption matters more than the “up to 14%” headline—but gains in module-level metrics don't establish a performance boost for the whole GPU.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 430,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 3,
+        "chars": 600,
+        "selected": 2
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 2,
+        "chars": 455,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 701,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 103,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 2,
+        "chars": 603,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Google Labs",
+        "entries": 2,
+        "chars": 706,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 1,
+        "chars": 287,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 1017,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 718,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 307,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 2,
+        "chars": 591,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "AI & I by Every",
+        "entries": 1,
+        "chars": 8154,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 2,
+        "chars": 26594,
+        "selected": 7
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 2117,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 295,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 4488,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 7730,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 6356,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 14625,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2056,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4310,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 310,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 2,
+        "chars": 17763,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 2300,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI & I (Every)",
+        "entries": 1,
+        "chars": 1986,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Anthropic",
+        "entries": 1,
+        "chars": 484,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1503,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Google DeepMind",
+        "entries": 2,
+        "chars": 3299,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 882,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 2737,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 2732,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway",
+      "source3 部分频道无更新/失败(忽略): Anthropic: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 "
+    ],
+    "totals": {
+      "X": {
+        "sources": 14,
+        "entries": 34,
+        "selected": 4
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 14,
+        "entries": 30,
+        "selected": 18
+      },
+      "YouTube": {
+        "sources": 6,
+        "entries": 8,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-19/wechat_2026-11-19.html",
+    "cover_wide": "wechat/2026-11-19/cover_wide.png",
+    "cover_square": "wechat/2026-11-19/cover_square.png"
+  }
+}
