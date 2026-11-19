@@ -113,8 +113,9 @@ export const QuoteCard: React.FC<BlockProps<{text: string; original?: string; wh
 };
 
 // ── footage：整屏实拍 + 下三分之一标题（画面本身是主角，只压一条字）──
-export const FootageCard: React.FC<BlockProps<{tag?: string; headline: string; sub?: string}>> = ({tag, headline, sub}) => {
+export const FootageCard: React.FC<BlockProps<{tag?: string; headline: string; sub?: string; quiet?: boolean}>> = ({tag, headline, sub, quiet}) => {
   const frame = useCurrentFrame();
+  if (quiet) return null;      // 画面自己就在说话（原文划亮）：不压标题，来源由右下角的署名交代
   const bar = ease(frame, 6, 26);
   return (
     <div style={{position: 'absolute', left: SAFE.x, right: SAFE.x, bottom: H - SAFE.contentBottom}}>

@@ -67,7 +67,7 @@
 
 **quote** — `text`（中文，`\n` 分行）、`original`（原文）、`who`、`role`、`date`。必须带来源；原话核对过原始出处才用。
 
-**footage** — `headline`、`sub`、`tag`（红色小标签，如「现场」）。必须指定 `footage.shotId`。整屏实拍，只压一条下三分之一标题。
+**footage** — `headline`、`sub`、`tag`（红色小标签，如「现场」）；`quiet: true` 不压标题（画面本身是带划亮的原文时用）。必须指定 `footage.shotId`。整屏实拍，只压一条下三分之一标题。
 
 **outro** — `title`、`points`（≤ 3 条）、`cta`。
 

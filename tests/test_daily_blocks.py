@@ -90,6 +90,15 @@ errors, warnings = FV.lint(sb)
 check("拼出来的分镜表过规范校验", not errors, errors)
 sb0 = DB.build(sl, os.path.join(_TMP, "shots"), slug="t_daily", llm=None, log=lambda *a: None)
 check("不调模型 → 兜底成标题卡，照样过校验", [s["block"] for s in sb0["scenes"]][2:4] == ["title", "title"] and not FV.lint(sb0)[0], FV.lint(sb0)[0])
+os.makedirs(os.path.join(_TMP, "shots"), exist_ok=True)
+open(os.path.join(_TMP, "shots", "fx_03.mp4"), "wb").write(b"x")
+ran = []
+sb1 = DB.build(sl, os.path.join(_TMP, "shots"), slug="t_daily", llm=llm2, log=lambda *a: None, run=lambda cmd, check=True: ran.append(cmd))
+s3 = sb1["scenes"][2]
+check("这一镜有原文划亮 → 第一段直接用它，不压标题", s3["block"] == "footage" and s3["footage"]["src"] == os.path.join("media", "fx_03.mp4")
+      and s3["props"].get("quiet") is True and any("tpad=stop_mode=clone" in " ".join(c) for c in ran), s3)
+check("……照样过规范校验", not FV.lint(sb1)[0], FV.lint(sb1)[0])
+os.remove(os.path.join(_TMP, "shots", "fx_03.mp4"))
 src = open(os.path.join(ROOT, "prompts", "build-blocks.md"), encoding="utf-8").read()
 check("提示词列的画面类型和代码一致", all(f"`{b}`" in src for b in DB.PLAN_BLOCKS) and all(k in src for k in ("{{STORIES}}", "{{PARTS}}", "{{FEEDBACK}}")))
 

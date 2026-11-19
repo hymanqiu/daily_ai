@@ -157,7 +157,7 @@ class Visuals:
 
     def __init__(self, sl, shots_dir, wd, run=subprocess.run):
         self.shots_dir, self.wd, self.run = shots_dir, wd, run
-        self.pool, self.made = {}, 0
+        self.pool, self.made, self.used_fx = {}, 0, set()
         os.makedirs(os.path.join(wd, "media"), exist_ok=True)
         for st in sl.get("stories") or []:
             items = []
@@ -175,8 +175,21 @@ class Visuals:
                     self.pool[s["story"]]["pages"].append({"file": s["image"], "screen": k, "shot": s["id"], "host": s.get("host") or ""})
 
     def page_for(self, shot):
-        """这一镜自己的网页截图（第一屏）；用过就从池子里拿掉。"""
+        """这一镜自己的原始网页：有「原文划亮」片段（fx_NN.mp4：整页推近到原文、逐行划亮，fx_clips.py 出的）就用它，
+        没有就用网页截图的第一屏；用过就从池子里拿掉。"""
         p = self.pool.get(shot.get("story"))
+        fx = os.path.join(self.shots_dir, f"fx_{int(shot['id']):02d}.mp4")
+        if p and os.path.exists(fx) and fx not in self.used_fx:
+            self.used_fx.add(fx)
+            p["pages"] = [it for it in p["pages"] if not (it["shot"] == shot["id"] and it["screen"] == 0)]
+            dst = os.path.join("media", f"fx_{int(shot['id']):02d}.mp4")
+            try:        # 统一成 1080p，并把最后一帧多停几秒：划亮片段只有一镜的头一段那么长，场景比它长时停在划亮完成的画面上
+                self.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", fx, "-an",
+                          "-vf", "scale=1920:1080,tpad=stop_mode=clone:stop_duration=4", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                          os.path.join(self.wd, dst)], check=True)
+                return {"src": dst, "credit": shot.get("host") or p["credit"], "dim": 0.92}
+            except (subprocess.CalledProcessError, OSError):
+                pass
         for it in (p or {}).get("pages", []):
             if it["shot"] == shot["id"] and it["screen"] == 0:
                 p["pages"].remove(it)
@@ -419,6 +432,11 @@ def build(sl, shots_dir, slug=None, run=subprocess.run, llm=None, digest=None, l
             fixed = None
             if k == 0 and (shot.get("kind") in ("hook", "chapter", "number", "quote", "outro") or isinstance(shot.get("chart"), dict)):
                 fixed = main_block(shot, story, order.get(shot.get("story"), 0), sl, vis)
+            elif k == 0 and shot.get("kind") == "screenshot" and os.path.exists(os.path.join(shots_dir, f"fx_{int(shot['id']):02d}.mp4")):
+                f = vis.page_for(shot)          # 这一镜有「原文划亮」：它是最硬的真实画面，第一段直接用，不交给模型
+                if f:
+                    fixed = {"block": "footage", "footage": f,
+                             "props": {"headline": clip((story or {}).get("title") or "", 22), "quiet": True}}
             plan.append({"id": f"s{shot['id']:02d}" + ("" if k == 0 else "abcdef"[k - 1]), "shot": shot, "story": story, "k": k,
                          "t0": t0, "t1": t1, "cues": cues, "fixed": fixed, "last": i + 1 == len(shots) and t1 == end})
     open_parts = []
