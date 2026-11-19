@@ -317,10 +317,10 @@ def validate_scene(raw, hay):
         cb = chart_block(ok) if ok else None
         return ({"block": cb[0], "props": cb[1]}, "") if cb else (None, why or "图表填得不完整")
     if b == "points":
-        title, pts = clip(str(raw.get("title") or ""), 16), [clip(str(x), 26) for x in raw.get("points") or [] if str(x).strip()][:3]
+        title, pts = clip(str(raw.get("title") or ""), 16), [clip(str(x), 22) for x in raw.get("points") or [] if str(x).strip()][:3]
         if not title or len(pts) < 2 or not all(facts_ok(x, hay) for x in [title] + pts):
             return None, "要点不足两条，或里面有原文没有的数字 / 名字"
-        return {"block": "outro", "props": {"title": title, "points": pts}}, ""
+        return {"block": "points", "props": {"title": title, "points": pts}}, ""
     if b == "keyword":
         lines = [str(x).strip() for x in raw.get("lines") or [] if str(x).strip()][:2]
         if not lines or any(flen(x) > 12 for x in lines) or not all(facts_ok(x, hay) for x in lines):

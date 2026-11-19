@@ -1,4 +1,4 @@
-// 文字类积木：title（开场）/ bigNumber（大数字）/ quote（引语）/ footage（实拍 + 下三分之一标题）/ outro（收尾）
+// 文字类积木：title（开场）/ bigNumber（大数字）/ points（要点）/ quote（引语）/ footage（实拍 + 下三分之一标题）/ outro（收尾）
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {C, F, H, SAFE, SHADOW, W, ease, fmt, lin, rgba} from '../theme';
@@ -52,16 +52,19 @@ export const BigNumber: React.FC<BlockProps<{
   const v = from + (value - from) * ease(frame, 8, countEnd);
   const col = tone === 'red' ? [C.red, C.red, C.redDeep] : [C.goldHi, C.gold, C.goldDeep];
   const ticks = 48;
+  // 只有一个数、没有小对照时放大一号把版面撑起来（数字太长就不放大，免得出界）
+  const solo = !facts?.length && (prefix + fmt(value, decimals) + suffix).length <= 9;
+  const numSize = solo ? 430 : 330;
   return (
     <div style={{position: 'absolute', left: SAFE.x, right: SAFE.x, top: 150, height: SAFE.contentBottom - 150, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
-      <Reveal at={0}><div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 44, color: C.text, letterSpacing: 2}}>{rich(label)}</div></Reveal>
+      <Reveal at={0}><div style={{fontFamily: F.sans, fontWeight: 700, fontSize: solo ? 54 : 44, color: C.text, letterSpacing: 2}}>{rich(label)}</div></Reveal>
       <div style={{display: 'flex', alignItems: 'baseline', marginTop: 6, opacity: ease(frame, 0, 14)}}>
         {prefix ? <span style={{fontFamily: F.num, fontWeight: 500, fontSize: 150, color: col[1], marginRight: 12}}>{prefix}</span> : null}
-        <span style={{fontFamily: F.num, fontWeight: 600, fontSize: 330, lineHeight: 1.08, letterSpacing: -4, fontVariantNumeric: 'tabular-nums',
+        <span style={{fontFamily: F.num, fontWeight: 600, fontSize: numSize, lineHeight: 1.08, letterSpacing: -4, fontVariantNumeric: 'tabular-nums',
           backgroundImage: `linear-gradient(180deg, ${col[0]} 8%, ${col[1]} 48%, ${col[2]} 96%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'}}>
           {fmt(v, decimals)}
         </span>
-        {suffix ? <span style={{fontFamily: F.serif, fontWeight: 900, fontSize: 110, color: col[1], marginLeft: 18}}>{suffix}</span> : null}
+        {suffix ? <span style={{fontFamily: F.serif, fontWeight: 900, fontSize: solo ? 140 : 110, color: col[1], marginLeft: 18}}>{suffix}</span> : null}
       </div>
       {/* 刻度尺：随数字走完 */}
       <div style={{display: 'flex', gap: 10, alignItems: 'flex-end', height: 26, marginTop: 4}}>
@@ -127,6 +130,33 @@ export const FootageCard: React.FC<BlockProps<{tag?: string; headline: string; s
             textShadow: `0 2px 12px ${rgba(SHADOW, 0.8)}`}}>{sub}</div> : null}
         </div>
       </div>
+    </div>
+  );
+};
+
+// ── points：并列的两三条要点，逐条出（片子中间用；片尾的结论用 outro）──
+export const PointsCard: React.FC<BlockProps<{title: string; points: string[]}>> = ({title, points, durFrames}) => {
+  const frame = useCurrentFrame();
+  const n = Math.max(1, points.length);
+  const step = Math.max(10, Math.min(26, Math.round((durFrames * 0.5) / n)));     // 条数多、场景短就出得快一点，后半段留给读
+  const size = points.some((p) => p.replace(/\*/g, '').length > 16) ? 56 : 64;
+  return (
+    <div style={{position: 'absolute', left: SAFE.x, right: SAFE.x, top: 150, height: SAFE.contentBottom - 150, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 22, marginBottom: 40}}>
+        <div style={{width: 6, height: 76 * ease(frame, 0, 18), background: C.gold}} />
+        <Reveal at={0}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: 76, color: C.text, letterSpacing: 2}}>{rich(title)}</div></Reveal>
+      </div>
+      {points.map((p, i) => {
+        const at = 6 + i * step;
+        const o = ease(frame, at, at + 18);
+        return (
+          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 40, padding: '26px 0', borderTop: `2px solid ${C.line}`,
+            opacity: o, transform: `translateX(${(1 - o) * -36}px)`}}>
+            <div style={{fontFamily: F.num, fontWeight: 600, fontSize: 84, lineHeight: 1, color: C.gold, width: 110, fontVariantNumeric: 'tabular-nums'}}>{String(i + 1).padStart(2, '0')}</div>
+            <div style={{fontFamily: F.sans, fontWeight: 700, fontSize: size, lineHeight: 1.3, color: C.text, whiteSpace: 'nowrap'}}>{rich(p)}</div>
+          </div>
+        );
+      })}
     </div>
   );
 };

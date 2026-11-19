@@ -11,7 +11,7 @@ export type Cue = {t: number; d: number; text: string};
 
 export type BlockName =
   | 'title' | 'bigNumber' | 'lineChart' | 'barRace' | 'barCompare' | 'relationGraph'
-  | 'moneyFlow' | 'globeZoom' | 'timeline' | 'quote' | 'footage' | 'outro';
+  | 'moneyFlow' | 'globeZoom' | 'timeline' | 'quote' | 'footage' | 'outro' | 'points';
 
 export type Scene = {
   id: string;

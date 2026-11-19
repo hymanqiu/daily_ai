@@ -1,6 +1,6 @@
 # 积木目录
 
-讲什么就拿哪块积木——不是所有内容都套同一个模板。现有 12 块，每期按题材新增（见 SKILL.md「加一块新积木」）。
+讲什么就拿哪块积木——不是所有内容都套同一个模板。现有 13 块，每期按题材新增（见 SKILL.md「加一块新积木」）。
 代码在 `video_fx/src/fin/blocks/`，登记在 `FinVideo.tsx` 的 `BLOCKS` 和 `scripts/fin_video.py` 的 `BLOCKS`。
 
 每个场景的公共字段：
@@ -30,6 +30,7 @@
 | 事件的先后顺序 | `timeline` | |
 | 有名有姓的原话 | `quote` | |
 | 新闻 / 发布会 / 工厂的真实画面 | `footage` | |
+| 并列的两三条要点 | `points` | |
 | 结论 + 观察点 | `outro` | |
 
 ## 各积木的 props
@@ -69,6 +70,8 @@
 **footage** — `headline`、`sub`、`tag`（红色小标签，如「现场」）。必须指定 `footage.shotId`。整屏实拍，只压一条下三分之一标题。
 
 **outro** — `title`、`points`（≤ 3 条）、`cta`。
+
+**points** — `title`（≤ 16 字）、`points`（2–3 条，每条 ≤ 22 字）。大字号纵向列表，逐条出；片子中间讲并列的做法 / 条件 / 要点用它，片尾的结论用 `outro`。不需要来源。
 
 ## 垫实拍
 

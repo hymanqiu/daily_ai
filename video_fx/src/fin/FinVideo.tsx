@@ -5,7 +5,7 @@ import {C, FPS, clamp} from './theme';
 import {ensureFonts} from './fonts';
 import {Backdrop, Captions, Chrome, Header, SourceTag} from './primitives';
 import {BlockName, Scene, Storyboard} from './types';
-import {BigNumber, FootageCard, Outro, QuoteCard, TitleCard} from './blocks/text';
+import {BigNumber, FootageCard, Outro, PointsCard, QuoteCard, TitleCard} from './blocks/text';
 import {BarCompare, BarRace, LineChart} from './blocks/charts';
 import {MoneyFlow, RelationGraph, Timeline} from './blocks/network';
 import {GlobeZoom} from './blocks/globe';
@@ -24,6 +24,7 @@ export const BLOCKS: Record<BlockName, {component: React.FC<any>; header: boolea
   quote: {component: QuoteCard, header: false},
   footage: {component: FootageCard, header: false, fullBleed: true},
   outro: {component: Outro, header: false},
+  points: {component: PointsCard, header: false},
 };
 
 /** 场景内容相对切点提前起跑的帧数（见 SceneView） */

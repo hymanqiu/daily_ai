@@ -43,7 +43,7 @@ r, why = v({"block": "timeline", "title": "来路", "items": [{"date": "2021年"
 check("时间线 → 过", r and r["block"] == "timeline", why)
 check("关系图只有两个对象 → 拦", v({"block": "relationGraph", "title": "分拆", "nodes": ["Isomorphic", "DeepMind"],
                                   "edges": [{"from": "Isomorphic", "to": "DeepMind", "label": "分拆"}]}, HAY)[0] is None)
-check("要点：两条以上、不夹带新事实 → 过，画成列表", v({"block": "points", "title": "钱怎么用", "points": ["开发药物设计引擎", "拓展药物类型"]}, HAY)[0]["block"] == "outro")
+check("要点：两条以上、不夹带新事实 → 过，画成列表", v({"block": "points", "title": "钱怎么用", "points": ["开发药物设计引擎", "拓展药物类型"]}, HAY)[0]["block"] == "points")
 check("要点：只有一条 → 拦", v({"block": "points", "title": "x", "points": ["一条"]}, HAY)[0] is None)
 check("关键词：超过 12 字 → 拦", v({"block": "keyword", "lines": ["这一行明显超过了十二个全宽字的上限"]}, HAY)[0] is None)
 check("关键词：夹了原文没有的数 → 拦", v({"block": "keyword", "lines": ["融资 99 亿"]}, HAY)[0] is None)

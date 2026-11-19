@@ -73,6 +73,7 @@ BLOCKS = {
     "quote":         {"need": ["text", "who"], "source": True, "text": {"text": 60}},
     "footage":       {"need": ["headline"], "source": False, "footage": True, "text": {"headline": 22, "sub": 34}},
     "outro":         {"need": ["title"], "source": False, "text": {"title": 16, "points[]": 26}},
+    "points":        {"need": ["title", "points"], "source": False, "text": {"title": 16, "points[]": 22}},
 }
 FORBIDDEN_KEYS = {"shake", "flash", "glitch", "strobe", "whiteflash", "transition", "rgbsplit", "zoomblur"}
 COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
