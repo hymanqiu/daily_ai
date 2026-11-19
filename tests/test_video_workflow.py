@@ -114,8 +114,8 @@ check("合成前后各有一步打印耗时（date +%s）：前一步在 ④ 之
       and "if: always() && steps.video.outcome != 'skipped'" in WF.split("⏱ 合成后")[1][:200] and "T_PRE_VIDEO" in WF)
 check("装依赖 / ①②③ / 划亮各步末尾把时间戳记进 GITHUB_ENV",
       all(f'echo "T_{k}=$(date +%s)" >> "$GITHUB_ENV"' in WF for k in ("JOB", "DEPS", "1", "2", "3", "FX")))
-check("五个产物（素材包、成片、竖屏精修版，加 2026-11-17 起的两份画面检查表）都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
-      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 5 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
+check("六个产物（素材包、成片、竖屏精修版，加 2026-11-17 起的两份画面检查表、2026-11-19 起的积木版）都只留 1 天，注释写明原因（免费存储 500 MB、10-26 实测 811 MB；流量上限 2026-10-16 实测 503）",
+      WF.count("retention-days: 1\n") + WF.count("retention-days: 1 ") == 6 and "retention-days: 3" not in WF and "retention-days: 30" not in WF and "retention-days: 7" not in WF
       and "500 MB" in WF and "811 MB" in WF and "503" in WF and "2026-10-16" in WF)
 qc_arts = [WF.split(f"name: {n}-${{{{ {d} }}}}")[1].split("- name:")[0] for n, d in
            (("news-qc", "steps.shotlist.outputs.date"), ("news-qc-short", "needs.video.outputs.date"))]

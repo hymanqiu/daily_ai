@@ -415,6 +415,80 @@ jobs:
         continue-on-error: true
         run: bash scripts/commit_usage.sh
 
+  # 积木版（试验线，2026-11-19 起，默认关）：同一期的分镜表、配音和素材，换一种画法——每个画面由代码逐帧画
+  # （数字滚动、要点逐条出、关系线画出来、原文划亮；scripts/daily_blocks.py + 财经积木库 video_fx/src/fin/）。
+  # 只出一条对比用的成片放进 Actions 产物，不上传任何平台、不改分镜表、不影响横屏和竖屏：整个 job 失败也不告警。
+  # 打开：仓库变量 VIDEO_BLOCKS=1。AI 生成的背景图要花一点图像接口的钱（每期最多十来张）；想只关背景图：仓库变量 FIN_GEN_VISUALS=0。
+  blocks:
+    needs: video
+    if: vars.VIDEO_BLOCKS == '1' && needs.video.outputs.date != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }       # 要带时间轴的分镜表：video job 中途才推上去
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: 安装依赖（ffmpeg、中文字体）
+        timeout-minutes: 15
+        run: |
+          if [ -f /etc/apt/apt-mirrors.txt ]; then echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt >/dev/null; fi
+          sudo sed -i 's#http://azure.archive.ubuntu.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null || true
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
+          pip install --quiet -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          fc-cache -f >/dev/null 2>&1 || true
+
+      - name: 取素材包（同一次运行的产物）
+        uses: actions/download-artifact@v4
+        with:
+          name: news-pack-${{ needs.video.outputs.date }}
+          path: pack_tmp
+
+      - name: 素材包放到 output/video/<date>/
+        env:
+          VIDEO_DATE: ${{ needs.video.outputs.date }}
+        run: |
+          dst="output/video/$VIDEO_DATE"; mkdir -p "$dst"
+          if [ -f "pack_tmp/narration.mp3" ]; then cp -R pack_tmp/. "$dst/"; else cp -R "pack_tmp/$VIDEO_DATE/." "$dst/"; fi
+
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+
+      - name: 装 Remotion
+        timeout-minutes: 10
+        run: npm ci --prefix video_fx --no-audit --no-fund
+
+      - name: 出积木版（模型给每段旁白配画面 → 规范校验 → 渲染 → 画面质检）
+        timeout-minutes: 45
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.1-sol
+          FIN_GEN_VISUALS: ${{ vars.FIN_GEN_VISUALS || '1' }}
+          VIDEO_DATE: ${{ needs.video.outputs.date }}
+        run: |
+          python scripts/daily_blocks.py "data/video_${VIDEO_DATE}.json" --shots-dir "output/video/${VIDEO_DATE}" --render
+          out="output/finvideo/daily-${VIDEO_DATE}"
+          python scripts/fin_qc.py "$out/storyboard.json" || true
+          # 产物只留一份压过的成片（原片一百多兆，免费存储只有 500 MB）
+          ffmpeg -hide_banner -loglevel error -y -i "$out/daily-${VIDEO_DATE}.mp4" -c:v libx264 -crf 25 -preset fast -c:a aac -b:a 96k "$out/blocks-${VIDEO_DATE}.mp4"
+
+      - name: 积木版留作 Actions 产物（1 天；成片 + 分镜表 + 画面检查表）
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-blocks-${{ needs.video.outputs.date }}
+          path: |
+            output/finvideo/daily-${{ needs.video.outputs.date }}/blocks-*.mp4
+            output/finvideo/daily-${{ needs.video.outputs.date }}/storyboard.json
+            output/finvideo/daily-${{ needs.video.outputs.date }}/qc/*.jpg
+            output/finvideo/daily-${{ needs.video.outputs.date }}/qc/report.json
+          retention-days: 1       # 和其它产物一样只留 1 天（私有仓库产物存储免费 500 MB）
+          if-no-files-found: warn
+
   # 竖屏 Shorts：单独一个 job（自己的 60 分钟）——要先按素材包重渲一遍不烧字幕的横屏，再按件出竖屏，和合成差不多慢。
   # 只在横屏日播已传上 YouTube、或按周限额这期不传（held，2026-11-05 起）时跑——两种都意味着质检没拦；已传过的件重跑时跳过，不重复占配额。
   shorts:
