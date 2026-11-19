@@ -1,0 +1,697 @@
+{
+  "date": "2026-11-18",
+  "edition": "",
+  "headline": "OpenAI发布GPT-6.2 Astra与Sol，百万词元上下文采用两档定价",
+  "subhead": "模型竞争聚焦词元效率；英伟达季度营收翻倍，中国市场的数据中心计算收入不计入下一季度指引。",
+  "tldr": "OpenAI发布GPT-6.2 Astra和Sol，均支持<span class='hl'>100万词元上下文</span>，每百万输入／输出词元分别收费8／40美元和2／10美元。英伟达季度营收达1158亿美元、同比增长103%，同时宣布停止在中国销售H200；下一季度1300亿美元的营收指引<span class='hl-d'>不计入中国市场的数据中心计算收入</span>。谷歌将Gemini Tasks向六国用户免费开放，打通邮件、日历和支付服务，提供支付或私人账户信息须经用户许可。",
+  "sources_note": "X · Blog · TechCrunch",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "模型效率开始按任务核算",
+      "lead": "词元单价、任务通过率和实际生成量，正在成为需要一起核对的成本指标。",
+      "items": [
+        {
+          "title": "OpenAI发布GPT-6.2双模型",
+          "summary": "OpenAI 发布 GPT-6.2 Astra 和 Sol，主打词元使用效率。据 Vals，两者均支持 <span class='term'>100 万词元上下文</span>；Astra 每百万输入、输出词元分别收费 8 和 40 美元，Sol 则为 2 和 10 美元。Sam Altman 称新模型能力出色，但也承认仍需改善协作体验，并将其列为后续版本的优先事项。",
+          "source": "X",
+          "url": "https://x.com/theo/status/2122760447103484410",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://artificialanalysis.ai/es/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-6-2-sol",
+              "source": "Blog"
+            },
+            {
+              "url": "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI launches two GPT-6.2 models",
+          "summary_en": "OpenAI has released GPT-6.2 Astra and Sol, emphasizing token efficiency. According to Vals, both support <span class='term'>1-million-token context windows</span>. Astra costs $8 per million input tokens and $40 per million output tokens, while Sol costs $2 and $10, respectively. Sam Altman said the new models are highly capable but acknowledged that the collaboration experience still needs improvement, making it a priority for future releases.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "微软发布 MAI Code 2 编码模型",
+          "summary": "微软发布 <span class='term'>MAI Code 2</span> 及 Flash 版编码模型，均已接入 GitHub Copilot。官方称，Code 2 在四项企业编码基准上的平均表现达到 GPT-6.1 Sol 的 <span class='term'>98%</span>，价格约为其 40%。两者尚未针对基础科学研究和超长程智能体任务调优；Flash 在 Foundry 仅开放有限访问预览。",
+          "source": "Blog",
+          "url": "https://microsoft.ai/news/microsoft-ignite-2026/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://blogs.microsoft.com/blog/2026/11/17/ignite-2026-building-the-frontier-ecosystem/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.axios.com/2026/11/17/microsoft-ai-models-openai-anthropic-ignite",
+              "source": "Axios"
+            },
+            {
+              "url": "https://x.com/jayparikh/status/2122782972994838781",
+              "source": "X"
+            }
+          ],
+          "title_en": "Microsoft releases MAI Code 2 coding models",
+          "summary_en": "Microsoft has released <span class='term'>MAI Code 2</span> and a Flash variant, both now integrated into GitHub Copilot. Microsoft says Code 2 averages <span class='term'>98%</span> of GPT-6.1 Sol's performance across four enterprise coding benchmarks at roughly 40% of the price. Neither model has yet been tuned for basic scientific research or very long-horizon agent tasks. Flash is available only in a limited-access preview on Foundry.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Qwen适配器提升编程任务通过率",
+          "summary": "Hugging Face 上公布了 Qwen3.8-27B 的轻量适配器，通过强化学习适配 pi 编程智能体。官方数据显示，在 SWE-bench Pro 最难的51道任务上，通过率从39.2%升至<span class='term'>64.7%</span>。它不开启思考即可追平基础模型最高思考档的成绩，生成词元约为其四分之一。这些结果仅针对 pi 环境，不能与采用其他框架的全量榜单直接比较。",
+          "source": "Blog",
+          "url": "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-gpt-6-2-astra-the-2-frontier-model-is-better-and-20-600-cheaper-but-has-mixed-reviews-6-2-sol/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Qwen adapter improves coding task success rates",
+          "summary_en": "A lightweight adapter for Qwen3.8-27B has been published on Hugging Face, using reinforcement learning to adapt the model to the pi coding agent. Reported results show that its success rate on the 51 hardest SWE-bench Pro tasks rose from 39.2% to <span class='term'>64.7%</span>. Without enabling thinking, it matches the base model's score at its highest thinking setting while generating roughly a quarter as many tokens. These results apply only to the pi environment and cannot be compared directly with full leaderboard results obtained using other frameworks.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：MAI Code 2的98%表现参照对象是GPT-6.1 Sol，不能据此推断它与新发布GPT-6.2的差距；Qwen适配器的词元节省也限定于pi环境。这意味着GPT-6.2两档定价不能直接与另外两项结果拼成性价比排名，开发者需要在同一任务和运行环境下，同时核算通过率与实际词元消耗。",
+      "title_en": "Model efficiency moves to task-level accounting",
+      "lead_en": "Token prices, task success rates and actual output volume are becoming cost metrics that need to be assessed together.",
+      "analysis_en": "🔍 Analysis: MAI Code 2's 98% performance figure is measured against GPT-6.1 Sol, so it cannot establish how the model compares with the newly released GPT-6.2. The Qwen adapter's token savings are also specific to the pi environment. That means GPT-6.2's two price points cannot simply be combined with those two results to produce a value-for-money ranking. Developers need to measure both success rates and actual token consumption on the same tasks in the same runtime environment."
+    },
+    {
+      "emoji": "💰",
+      "title": "英伟达增长的市场边界",
+      "lead": "数据中心贡献了九成以上营收，但中国市场的数据中心计算收入不在下一季度指引之内。",
+      "items": [
+        {
+          "title": "英伟达季度营收1158亿美元，同比翻倍",
+          "summary": "英伟达公布2027财年第三季度财报，营收达 <span class='term'>1158亿美元</span>，同比增长103%。其中数据中心营收1076亿美元，同比增长110%，占总营收九成以上。公司称，<span class='term'>Vera Rubin NVL72</span> 已开始出货，并在微软、谷歌等云服务商运行。下一季度营收预计为1300亿美元、上下浮动3%，该指引不计入中国市场的数据中心计算收入。",
+          "source": "Blog",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+          "tag": "财报",
+          "extra_urls": [
+            {
+              "url": "https://techcrunch.com/2026/11/17/nvidia-promises-that-revenue-will-keep-soaring-for-now/",
+              "source": "TechCrunch"
+            },
+            {
+              "url": "https://latent.space/p/ainews-gpt-6-2-astra-the-2-frontier-model-is-better-and-20-600-cheaper-but-has-mixed-reviews-6-2-sol/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Nvidia's quarterly revenue doubles to $115.8 billion",
+          "summary_en": "Nvidia reported revenue of <span class='term'>$115.8 billion</span> for the third quarter of fiscal 2027, up 103% year over year. Data center revenue reached $107.6 billion, up 110%, accounting for more than 90% of total revenue. The company said <span class='term'>Vera Rubin NVL72</span> has begun shipping and is running at cloud providers including Microsoft and Google. It forecasts next-quarter revenue of $130 billion, plus or minus 3%, excluding data center compute revenue from China.",
+          "tag_en": "Earnings"
+        },
+        {
+          "title": "英伟达停止向中国销售H200芯片",
+          "summary": "据 TechCrunch 报道，英伟达代理首席执行官 Colette Kress 表示，将停止在中国销售 <span class='term'>H200</span> 芯片。此前的销售安排由黄仁勋与特朗普促成，要求芯片经美国转运，让美国政府收取 <span class='term'>25% 关税</span>。此举适逢美国出台新规，禁止向远程服务中国客户的海外数据中心销售先进美国芯片。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/17/nvidia-is-abandoning-china-after-jensen-huangs-ouster/",
+          "tag": "政策",
+          "title_en": "Nvidia to stop selling H200 chips in China",
+          "summary_en": "According to TechCrunch, Nvidia's acting CEO Colette Kress said the company would stop selling <span class='term'>H200</span> chips in China. The previous sales arrangement, brokered by Jensen Huang and Trump, required the chips to be routed through the United States so the U.S. government could collect a <span class='term'>25% tariff</span>. The move comes as the United States introduces new rules banning sales of advanced U.S. chips to overseas data centers that remotely serve Chinese customers.",
+          "tag_en": "Policy"
+        }
+      ],
+      "analysis": "🔍 深度解读：1300亿美元的下一季度营收指引不依赖中国市场的数据中心计算收入，因此不能把英伟达的增长预期理解为押注H200对华销售延续。停止销售H200与限制海外数据中心远程服务中国客户的新规叠加，也意味着中国客户的先进算力可得性不能只看芯片是否直接入境。",
+      "title_en": "The market boundaries of Nvidia's growth",
+      "lead_en": "Data centers account for more than 90% of revenue, but data center compute revenue from China is excluded from next-quarter guidance.",
+      "analysis_en": "🔍 Analysis: Nvidia's $130 billion revenue guidance for next quarter does not depend on data center compute revenue from China, so its growth outlook should not be read as a bet on continued H200 sales to China. The halt in H200 sales, combined with new rules restricting overseas data centers that remotely serve Chinese customers, also means Chinese customers' access to advanced computing cannot be assessed solely by whether chips enter the country directly."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "AI进入软件工程实作",
+      "lead": "从保留项目背景到修复测试、发现漏洞，工程产出需要不同的验收方式。",
+      "items": [
+        {
+          "title": "Devin Bots加入独立记忆与长期身份",
+          "summary": "Cognition 推出 <span class='term'>Devin Bots</span>，由一个机器人带领智能体团队完成工程任务，覆盖固件编写、代码合并等工作。Swyx 介绍，团队可为不同项目创建专属机器人，各自拥有独立记忆、目标和长期身份，必要时还能相互沟通。相比临时组建的智能体群，这些机器人会默认带入跨会话上下文，持续保留项目背景。",
+          "source": "X",
+          "url": "https://x.com/cognition/status/2122737511684587551",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/cognition/status/2122737511684587551?a=bI1PW2j7KugfD5NuFhk&s=20",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/swyx/status/2122818291144229075",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/swyx/status/2122746401482592549",
+              "source": "X"
+            }
+          ],
+          "title_en": "Devin Bots gain separate memories and persistent identities",
+          "summary_en": "Cognition has introduced <span class='term'>Devin Bots</span>, with one bot leading a team of agents on engineering tasks ranging from writing firmware to merging code. Swyx explained that teams can create dedicated bots for different projects, each with its own memory, goals and persistent identity, and able to communicate with one another when needed. Unlike ad hoc groups of agents, these bots bring cross-session context by default, retaining project background over time.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "英伟达发布Nemotron科研智能体工具",
+          "summary": "英伟达推出 Nemotron for Science，整合开放模型、化学数据集和后训练配方，帮助研究者构建专用科研智能体。其化学数据集含近5万道题，可用于训练和评估模型的化学推理能力。英伟达称，瑞典皇家理工学院基于 Nemotron 开发的智能体在一次隔夜运行中修复了81%的分子动力学软件 GROMACS 测试案例，修复结果均由该软件独立校验。",
+          "source": "Blog",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-introduces-nemotron-for-science-to-accelerate-discoveries-with-agents",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://blogs.nvidia.com/blog/ian-buck-sc26/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Nvidia releases Nemotron tools for scientific agents",
+          "summary_en": "Nvidia has launched Nemotron for Science, combining open models, chemistry datasets and post-training recipes to help researchers build specialized scientific agents. Its chemistry dataset contains nearly 50,000 questions for training and evaluating models' chemical reasoning. Nvidia says an agent developed by KTH Royal Institute of Technology in Sweden using Nemotron fixed 81% of test cases in the molecular dynamics software GROMACS during a single overnight run, with all fixes independently verified by the software.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Calif用AI发现Java4Shell漏洞",
+          "summary": "Calif称，借助AI发现了<span class='term'>Java4Shell</span>：OpenJDK的Base64解码器存在内存破坏漏洞，可导致敏感信息泄露或远程代码执行。其研究员用1小时发现漏洞，再用2小时完成首个可用利用程序，词元费用低于200美元。漏洞位于底层加速代码中，但不存在通用利用方式，具体攻击步骤取决于应用如何使用Base64。",
+          "source": "Blog",
+          "url": "https://calif.io/java4shell",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://calif.io/java4shell/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.nytimes.com/2026/11/17/us/politics/ai-security-bug-java.html?unlocked_article_code=1.RFE.J4uR.JL0Qv-280ALN",
+              "source": "NYT"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50538240",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Calif uses AI to discover Java4Shell vulnerability",
+          "summary_en": "Calif says it used AI to discover <span class='term'>Java4Shell</span>, a memory corruption vulnerability in OpenJDK's Base64 decoder that can lead to sensitive information disclosure or remote code execution. Its researcher found the vulnerability in one hour and built the first working exploit in another two hours, at a token cost of less than $200. The flaw is in low-level acceleration code, but there is no universal exploit: the specific attack steps depend on how an application uses Base64.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：Devin Bots把项目背景留在跨会话记忆中，解决的是工程任务如何接续；Nemotron案例中的81%修复率则由GROMACS独立校验，回答的是结果如何验收。Calif在低于200美元词元费用下完成漏洞发现和首个利用程序，但利用方式依赖应用如何使用Base64，不能把这一成本直接外推到任意应用。对工程团队而言，长期身份不等于可靠交付，任务完成标准仍要落到测试校验和具体应用条件上。",
+      "title_en": "AI takes on hands-on software engineering",
+      "lead_en": "From retaining project context to fixing tests and finding vulnerabilities, engineering outputs require different forms of validation.",
+      "analysis_en": "🔍 Analysis: Devin Bots retain project context in cross-session memory, addressing continuity between engineering tasks. The 81% repair rate in the Nemotron example was independently verified by GROMACS, addressing how results are validated. Calif discovered a vulnerability and built the first exploit for less than $200 in token costs, but exploitation depends on how an application uses Base64, so that cost cannot be extrapolated directly to arbitrary applications. For engineering teams, a persistent identity does not guarantee reliable delivery: completion criteria still depend on test validation and application-specific conditions."
+    },
+    {
+      "emoji": "🤖",
+      "title": "Gemini Tasks开放代办与支付",
+      "lead": "",
+      "items": [
+        {
+          "title": "Gemini Tasks向六国用户免费开放",
+          "summary": "谷歌宣布，由 <span class='term'>Gemini 4 Hydrogen</span> 驱动的 Tasks 向美国、日本、韩国、加拿大、澳大利亚和印度用户免费开放。它连接邮件、日历和支付服务，可代打电话预约、分析账单，并通过 Google Pay 购物结账。<span class='term'>高级功能率先在美国推出</span>；电话接通时会表明 AI 身份，商家可选择退出，提供支付或私人账户信息须经用户许可。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/tasks-in-gemini-free-new-features/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/joshwoodward/status/2122737427970425171",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/sundarpichai/status/2122741728247738688",
+              "source": "X"
+            }
+          ],
+          "title_en": "Gemini Tasks becomes free for users in six countries",
+          "summary_en": "Google announced that Tasks, powered by <span class='term'>Gemini 4 Hydrogen</span>, is now free for users in the United States, Japan, South Korea, Canada, Australia and India. It connects email, calendars and payment services, and can make phone calls to book appointments, analyze bills and complete purchases through Google Pay. <span class='term'>Advanced features are launching first in the United States</span>. It identifies itself as AI when a call connects, businesses can opt out, and sharing payment or private account information requires user permission.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Gemini Tasks opens up errands and payments"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "词元效率",
+      "desc": "模型是否省钱，不只看每百万词元报价，还要看完成任务实际生成多少词元、能否通过验收。",
+      "term_en": "Token efficiency",
+      "desc_en": "Whether a model saves money depends not just on its price per million tokens, but also on how many tokens it actually generates to complete a task and whether the result meets acceptance criteria."
+    },
+    {
+      "term": "长期身份",
+      "desc": "Devin Bots为项目保留独立记忆和目标，让机器人跨会话延续项目背景。",
+      "term_en": "Persistent identity",
+      "desc_en": "Devin Bots retain separate memories and goals for projects, allowing bots to carry project context across sessions."
+    },
+    {
+      "term": "算力出口边界",
+      "desc": "对华先进芯片限制不仅涉及直接销售，也涉及向远程服务中国客户的海外数据中心供货。",
+      "term_en": "Compute export boundaries",
+      "desc_en": "Restrictions on advanced chips for China cover not only direct sales but also supplies to overseas data centers that remotely serve Chinese customers."
+    }
+  ],
+  "watchlist": [
+    "GPT-6.2后续版本如何落实Altman列为优先事项的协作体验改进。",
+    "英伟达下一季度营收对1300亿美元、上下浮动3%指引的兑现情况，以及中国市场的数据中心计算收入是否继续不计入指引。",
+    "Gemini Tasks目前率先在美国推出的高级功能，后续开放范围如何变化。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "daily_2026-11-18.mp3",
+    "duration_hms": "00:02:46",
+    "duration_sec": 166.0
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "OpenAI发布GPT-6.2双模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "英伟达季度营收1158亿美元，同比翻倍",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "英伟达停止向中国销售H200芯片",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "微软发布 MAI Code 2 编码模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Devin Bots加入独立记忆与长期身份",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Gemini Tasks向六国用户免费开放",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "英伟达发布Nemotron科研智能体工具",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Calif用AI发现Java4Shell漏洞",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Qwen适配器提升编程任务通过率",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "reassembled",
+        "sentences": 20,
+        "problems": [
+          {
+            "ref": "L2.1",
+            "verdict": "unsupported",
+            "sentence": "数据中心支撑营收翻倍，中国市场则被排除在下一季度指引之外。",
+            "problem": "条目仅称指引不计入中国市场的数据中心计算收入，不能扩大为排除整个中国市场。",
+            "fix": "数据中心支撑营收翻倍，中国市场的数据中心计算收入则不计入下一季度营收指引。"
+          }
+        ]
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "英伟达季度营收1158亿美元，同比翻倍",
+          "numbers": [
+            "90"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "published",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Introducing ChatGPT for Sales",
+      "url": "https://www.youtube.com/watch?v=pmOJIq7Ah00",
+      "published": "2026-11-17T23:24:04+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Building 3D video sets with GPT-6.2 Astra",
+      "url": "https://www.youtube.com/watch?v=tKoDPOrLMX0",
+      "published": "2026-11-17T18:41:32+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "What It Takes to Build an AI That Actually Knows You",
+      "url": "https://www.youtube.com/watch?v=kBJe4H_WobA",
+      "published": "2026-11-18T15:30:09+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "OpenAI’s Cofounder & Research Chief Explain Self-Improving AI",
+      "url": "https://www.youtube.com/watch?v=h_aA1-R70E8",
+      "published": "2026-11-17T17:41:29+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "How To Build The Future: Eric Glyman, Co-CEO of Ramp",
+      "url": "https://www.youtube.com/watch?v=0Hvs6-XODgU",
+      "published": "2026-11-18T15:00:24+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "OpenAI launches GPT-6.2 Astra and Sol with million-token context windows at two price points",
+  "subhead_en": "Model competition focuses on token efficiency; Nvidia doubles quarterly revenue and excludes data center compute revenue from China from its next-quarter guidance.",
+  "tldr_en": "OpenAI has launched GPT-6.2 Astra and Sol, both with <span class='hl'>1-million-token context windows</span>. Astra costs $8 per million input tokens and $40 per million output tokens; Sol costs $2 and $10, respectively. Nvidia reported quarterly revenue of $115.8 billion, up 103% year over year, and announced it would stop selling H200 chips in China. Its $130 billion revenue guidance for next quarter <span class='hl-d'>excludes data center compute revenue from China</span>. Google is making Gemini Tasks free for users in six countries, connecting email, calendars and payment services. Sharing payment or private account information requires user permission.",
+  "sources_note_en": "X · Blog · TechCrunch",
+  "watchlist_en": [
+    "How future GPT-6.2 releases deliver the improvements to the collaboration experience that Altman has made a priority.",
+    "Whether Nvidia's next-quarter revenue meets its guidance of $130 billion, plus or minus 3%, and whether data center compute revenue from China continues to be excluded from guidance.",
+    "How access expands to the advanced Gemini Tasks features currently launching first in the United States."
+  ],
+  "my_take": {
+    "zh": "我更关心完成同一项任务、通过验收到底花多少钱，而不是谁的词元单价更低。MAI Code 2对标的是GPT-6.1 Sol，Qwen的省词元结果又限于pi环境，在我看来，这些数字还排不出今天的性价比赢家。",
+    "en": "I care more about the cost of getting the same task done—and passing checks—than the price per token. MAI Code 2 was compared with GPT-6.1 Sol, while Qwen’s token savings are specific to the pi environment; I don’t think those numbers establish today’s best value.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 13,
+        "chars": 1456,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 2,
+        "chars": 598,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 939,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 914,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 746,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 618,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Ryo Lu",
+        "entries": 1,
+        "chars": 151,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 437,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 2,
+        "chars": 547,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 324,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 757,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 564,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 2,
+        "chars": 606,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 13496,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 7643,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 562,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 1,
+        "chars": 12120,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 264,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 2,
+        "chars": 14801,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 9757,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 5591,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 15428,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2099,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4246,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Microsoft Blog",
+        "entries": 1,
+        "chars": 12144,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 299,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 2,
+        "chars": 15540,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 1,
+        "chars": 12178,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1188,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 2,
+        "chars": 4901,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 2397,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 2/2 个视频的字幕被 YouTube 挡住（机房 I"
+    ],
+    "totals": {
+      "X": {
+        "sources": 13,
+        "entries": 43,
+        "selected": 2
+      },
+      "简报": {
+        "sources": 16,
+        "entries": 52,
+        "selected": 20
+      },
+      "YouTube": {
+        "sources": 3,
+        "entries": 5,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-18/wechat_2026-11-18.html",
+    "cover_wide": "wechat/2026-11-18/cover_wide.png",
+    "cover_square": "wechat/2026-11-18/cover_square.png"
+  },
+  "published_at": "2026-11-18T16:09:59Z"
+}
