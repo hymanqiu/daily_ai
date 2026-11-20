@@ -418,6 +418,18 @@ check("聚合页再像也不换过去", P.choose_link(dict(VC, source_urls=VC["s
       _link_texts=dict(VC["_link_texts"], **{"https://x.com/vllm_project/status/1": "nothing", "https://www.latent.space/p/x": "vLLM v0.32.0 814 43 85 NVFP4"})), set(), True, facts)[0] != "https://www.latent.space/p/x")
 lt = P.link_texts({"source_urls": ["https://x.com/ann/status/1", "https://www.latent.space/p/ainews-today"], "fetched_texts": {"https://a.example.com/x": "page"}}, MATERIAL)
 check("link_texts：抓到的页面 + 素材里的推文原文；简报转述不算", "https://a.example.com/x" in lt and "https://x.com/ann/status/1" in lt and "https://www.latent.space/p/ainews-today" not in lt, list(lt))
+RSS = ("### SCMP Tech\n### Alibaba accelerates pivot to in-house chips\nURL: https://www.scmp.com/tech/article/3375093/alibaba\n"
+       "Alibaba is training its next-generation AI models on in-house chips, CEO Eddie Wu said.\n"
+       "### AINews\n- Alibaba Q2 revenue up 10% [https://www.wsj.com/alibaba-earnings]\n")
+lt = P.link_texts({"source_urls": ["https://www.scmp.com/tech/article/3375093/alibaba", "https://www.wsj.com/alibaba-earnings"],
+                   "fetched_texts": {"https://www.scmp.com/tech/article/3375093/alibaba": "Subscribe to read."}}, RSS)
+check("link_texts：订阅源里这篇文章自己那一节补进页面文字（付费墙只抓到导语）；简报里顺带提到的不算",
+      "in-house chips" in lt.get("https://www.scmp.com/tech/article/3375093/alibaba", "") and "Subscribe" in lt["https://www.scmp.com/tech/article/3375093/alibaba"]
+      and "https://www.wsj.com/alibaba-earnings" not in lt, lt)
+lt = P.link_texts({"source_urls": ["https://www.scmp.com/tech/article/3375093/alibaba"], "fetched_texts": {}}, RSS)
+check("没抓过的链接不凭空补订阅源文字", lt == {}, lt)
+check("coverage：可比事实不足 LINK_MIN_FACTS 个 → 不算（11-19 阿里只认出一个 ceo，被误列「链接对不上」）",
+      P.coverage({"ceo"}, "Subscribe to read.") is None and P.coverage({"ceo", "alibaba"}, "Subscribe to read.") == 0)
 
 # 事实核对接进流水线（scripts/fact_check.py；详细用例在 tests/test_fact_check.py）
 def with_fc(inner, bad_ids=()):
@@ -572,6 +584,22 @@ check("只有公司名对得上路径（sues-openai）→ 不补", P.guess_prima
 check("普通词（code）对上路径 → 不补", P.guess_primary("微软发布MAI Code 2编码模型", "Microsoft MAI Code 2", GMAT) == "")
 check("单个词 + 官方站 → 补（NATO）", P.guess_primary("OpenAI与北约合作", "OpenAI 与 NATO 合作", GMAT).endswith("strengthening-nato-allied-cyber-defences-ai"))
 check("没有英文专有名词 → 不补", P.guess_primary("某公司发布新模型", "新模型", GMAT) == "")
+NMAT = ("### [AINews] research day\nURL: https://www.latent.space/p/ainews-research\n"
+        "- Perplexity raised at $50B, qualifying for our >$10B rule [https://www.theinformation.com/briefings/perplexity-50b]. "
+        "Automations [https://www.perplexity.ai/hub/blog/computer-adds-automations]\n"
+        "- OpenAI ships a new safety dashboard [https://openai.com/index/safety-dashboard]\n"
+        "- OpenAI says agents now complete 46% of researchers' 2-to-4-hour tasks, up from 23%（OpenAI）"
+        "[https://openai.com/index/research-acceleration-jagged-frontier]\n")
+check("路径对不上、但官方链接前面那句话里有这条的百分比 → 补（11-19 OpenAI 46%）",
+      P.guess_primary("OpenAI称智能体独立完成46%研究任务", "OpenAI 称智能体独立完成 46% 的研究任务", NMAT)
+      == "https://openai.com/index/research-acceleration-jagged-frontier")
+check("数字在别的链接那句话里 → 不挂到下一个官方链接上",
+      P.guess_primary("OpenAI称智能体独立完成46%研究任务", "46%", NMAT.replace("46%", "四成").replace("ships a new", "46% ships a new")) == "https://openai.com/index/safety-dashboard"
+      and P.guess_primary("OpenAI称智能体独立完成23%研究任务", "", NMAT.replace("up from 23%", "")) == "")
+check("「10亿」不当数字比（11-17 Perplexity 配到 >$10B 后面的博客）",
+      P.guess_primary("Perplexity称年化收入突破10亿美元", "Perplexity 年化收入 10 亿美元", NMAT) == "")
+check("_guess_numbers：百分比、小数、三位以上整数；年份、两位整数、带亿万的不算",
+      P._guess_numbers("46% 提速 60 倍 6.2 版 2026 年 45亿 100 亿 2400 美元 3 月") == ["46%", "6.2", "2400"], P._guess_numbers("46% 提速 60 倍 6.2 版 2026 年 45亿 2400 美元 3 月"))
 gc = {"title": "腾讯Hy4 Flash激活参数120亿", "what": "Tencent 的 Hy4 Flash 每词元激活 120 亿参数", "importance": 4,
       "source_urls": ["https://www.latent.space/p/ainews-big"], "primary_url": "", "kind": "model"}
 gt = {"title": "OpenAI发布GPT-6.2双模型", "what": "GPT-6.2 Astra 和 Sol", "importance": 5,
@@ -634,6 +662,16 @@ r = F.fetch_text("https://blocked.example.com/p")
 check("403 且渲染失败 → 照旧 error，不抛", r["kind"] == "error" and "403" in r["reason"], r)
 F._get, F.render_html = saved[0], saved[1]
 os.environ["FETCH_RENDER"] = saved[2] or "0"
+F._get = lambda url, timeout=15, max_bytes=0: (url, "text/html", "<html><body><article><p>" + "派拓网络将收购 Applied Compute。" * 14 + "</p></article></body></html>")
+F.render_html = lambda url, timeout=15: (rendered.append(url), full)[1]
+os.environ["FETCH_RENDER"] = "1"
+rendered.clear()
+r = F.fetch_text("https://investors.example.com/news-release")
+check("静态只读到 200～400 字（导语）→ 也渲染一次，拿到更长的（11-19 派拓投资者页 294 字）",
+      200 <= len(F.html_to_text(F._get("x")[2])[1]) < F.RENDER_BELOW and rendered and r.get("rendered") and "一百万词元" in r["text"], (r, rendered))
+F._get, F.render_html = saved[0], saved[1]
+os.environ["FETCH_RENDER"] = saved[2] or "0"
+check("渲染门槛和定稿排序的「读全」门槛一致", F.RENDER_BELOW == P.FULL_TEXT_CHARS)
 check("渲染次数有上限、串行", F.RENDER_MAX >= 1 and hasattr(F._render_lock, "acquire"))
 
 # ── 素材存档 + 回放 ──
