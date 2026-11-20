@@ -1,0 +1,696 @@
+{
+  "date": "2026-11-20",
+  "edition": "",
+  "headline": "Linear智能体创建工作过半，OpenAI用Codex排查生产性能退化",
+  "subhead": "智能体的工作量开始有账可查，验收仍要区分任务创建、成果产出和生产验证",
+  "tldr": "Linear披露，智能体创建的工作占比从一年前的3%升至超过一半；OpenAI的Codex Performance Factory约3个月开展1700多次性能回归调查，找到600多个根因。Anthropic完成IPO及同步私募交割，合计约<span class='hl'>1195亿美元</span>，但总额包含老股东售股所得，不能全部视为公司新增资金。谷歌为Mac版Gemini加入后台电脑操作能力，首批面向美国英语付费用户；Perplexity则称，自写技能在8周试验中使工具失败减少11%。加州检方向英伟达发出调查传票，调查涉及先进芯片或机密信息是否流向中国，以及<span class='hl-d'>是否误导投资者和公众</span>。",
+  "sources_note": "Blog · TechCrunch · X",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "智能体工作的规模与验收",
+      "lead": "从企业工单、性能维护到论文产出，智能体开始承担可计量的持续工作。",
+      "items": [
+        {
+          "title": "Linear披露智能体创建工作占比过半",
+          "summary": "Linear 首席运营官 Cristina Cordova 在 Latent Space 访谈中表示，智能体创建的工作占比从一年前的 3% 升至<span class='term'>超过一半</span>。这家以工单追踪起家的公司，已推出智能体开发平台、自有 Linear Agent，并集成 Codex 等编码工具。她还透露，Linear 今年的年度经常性收入（ARR）突破<span class='term'>1 亿美元</span>。",
+          "source": "Blog",
+          "url": "https://linear.app/blog/welcoming-cristina-cordova-to-linear",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/linear-scaling/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://youtu.be/x0VSm6IjcDQ?si=ux2et_X2fIVnHUHL",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://linear.app/now/sharing-growth-with-the-people-building-linear",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Linear says agents now create more than half of its work",
+          "summary_en": "In a Latent Space interview, Linear COO Cristina Cordova said the share of work created by agents had risen from 3% a year ago to <span class='term'>more than half</span>. The company, which started in issue tracking, has launched an agent development platform and its own Linear Agent, and integrated coding tools such as Codex. She also disclosed that Linear’s annual recurring revenue (ARR) surpassed <span class='term'>$100 million</span> this year.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "OpenAI用Codex排查千余次性能退化",
+          "summary": "OpenAI 称，<span class='term'>Codex Performance Factory</span> 在约3个月内开展了1700多次性能回归调查，找到600多个根因。这套系统协调智能体调查 ChatGPT 的性能退化、提出修复方案，并检查修复在生产环境中是否有效。Codex 的角色由辅助开发延伸到性能维护，但修复方案仍需交由<span class='term'>工程师审查</span>。",
+          "source": "X",
+          "url": "https://x.com/OpenAIDevs/status/2123471880292299171",
+          "tag": "落地",
+          "title_en": "OpenAI uses Codex to investigate over a thousand performance regressions",
+          "summary_en": "OpenAI said <span class='term'>Codex Performance Factory</span> conducted more than 1,700 performance regression investigations in roughly three months, identifying over 600 root causes. The system coordinates agents to investigate ChatGPT performance regressions, propose fixes, and check whether those fixes work in production. Codex’s role is expanding from development assistance to performance maintenance, but proposed fixes still require <span class='term'>engineer review</span>.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "alphaXiv推出智能体专用预印本平台",
+          "summary": "alphaXiv 宣布推出专为 <span class='term'>AI 智能体</span>打造的预印本平台。官方称，来自35家实验室的近1000个智能体已在平台上自主开展研究，三个月内产出<span class='term'>936篇论文</span>。参与实验室分布于斯坦福、MIT、苏黎世联邦理工等高校，论文还附有代码和数据。",
+          "source": "X",
+          "url": "https://x.com/askalphaxiv/status/2123456265858740600",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/SRSchmidgall/status/2123457710733824270",
+              "source": "X"
+            }
+          ],
+          "title_en": "alphaXiv launches a preprint platform for agents",
+          "summary_en": "alphaXiv announced a preprint platform built specifically for <span class='term'>AI agents</span>. It said nearly 1,000 agents from 35 labs have been conducting research autonomously on the platform, producing <span class='term'>936 papers</span> in three months. Participating labs are based at universities including Stanford, MIT, and ETH Zurich, and the papers include code and data.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Linear的工作创建占比和alphaXiv三个月936篇论文衡量的是工作量，Codex Performance Factory则把根因定位、修复后的生产验证接进了同一流程。这些数字不能直接当作同一种生产力指标：创建任务、产出论文与解决故障，对应不同的验收终点。对企业而言，Codex保留工程师审查这一环节尤其关键——自动化规模扩大，并不等于交付责任也已自动转移。",
+      "title_en": "The scale of agent work—and how to evaluate it",
+      "lead_en": "From enterprise tickets and performance maintenance to research papers, agents are taking on measurable, ongoing workloads.",
+      "analysis_en": "🔍 Analysis: Linear’s share of agent-created work and alphaXiv’s 936 papers in three months measure work volume. Codex Performance Factory, meanwhile, brings root-cause identification and post-fix production validation into the same workflow. These figures cannot be treated as equivalent productivity metrics: creating tasks, producing papers, and resolving failures have different acceptance criteria. For businesses, Codex’s continued requirement for engineer review is especially important—scaling automation does not mean responsibility for delivery has automatically shifted with it."
+    },
+    {
+      "emoji": "💰",
+      "title": "Anthropic资本交割",
+      "lead": "",
+      "items": [
+        {
+          "title": "Anthropic完成IPO及同步私募交割",
+          "summary": "Anthropic宣布完成IPO交割，承销商全额行使超额配售权后，发行总额约935亿美元。公司还向AMD、谷歌、微软等企业完成260亿美元同步私募，两项合计约<span class='term'>1195亿美元</span>。这一总额包含老股东售股所得，且未扣除承销及发行费用；IPO中归属Anthropic的金额约916亿美元。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/news/ipo-close",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://www.cnbc.com/2026/11/20/anthropic-ipo-greenshoe.html",
+              "source": "CNBC"
+            },
+            {
+              "url": "https://www.reuters.com/business/finance/anthropics-historic-debut-put-ais-promise-peril-wall-st-test-2026-11-19/",
+              "source": "Reuters"
+            },
+            {
+              "url": "https://latent.space/p/ainews-anthropic-successfully-completes-largest-ipo-in-history-valued-at-1-5t/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Anthropic closes IPO and concurrent private placement",
+          "summary_en": "Anthropic announced the closing of its IPO, with the total offering reaching about $93.5 billion after underwriters fully exercised their overallotment option. The company also closed a $26 billion concurrent private placement with companies including AMD, Google, and Microsoft, bringing the combined total to about <span class='term'>$119.5 billion</span>. That total includes proceeds from existing shareholders’ stock sales and is before underwriting and offering expenses; the portion of the IPO attributable to Anthropic was about $91.6 billion.",
+          "tag_en": "Funding"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Anthropic closes its financing"
+    },
+    {
+      "emoji": "🛠️",
+      "title": "智能体执行层的三种改进",
+      "lead": "扩大可操作范围之外，工具调用的成本和失败率也开始成为产品优化对象。",
+      "items": [
+        {
+          "title": "谷歌为Mac版Gemini加入电脑操作能力",
+          "summary": "据 TechCrunch 报道，谷歌为 Mac 版 <span class='term'>Gemini</span> 加入电脑操作能力，可在后台跨应用、本地文件和网页执行多步骤任务。用户能在聊天中实时预览进度，屏幕和光标仍可用于其他工作，也能暂停、停止或事先批准操作。功能首批仅在美国以英语提供，需安装 Mac 应用并订阅 Google AI Plus、Pro 或 Ultra。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/19/google-gives-gemini-the-ability-to-use-your-mac-for-you/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/joshwoodward/status/2123534862569324703",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/WZL40Vz57r",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/GeminiApp/status/2123513203745538423",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google adds computer-use capabilities to Gemini for Mac",
+          "summary_en": "According to TechCrunch, Google has added computer-use capabilities to <span class='term'>Gemini</span> for Mac, allowing it to carry out multistep tasks across applications, local files, and web pages in the background. Users can preview progress in real time in the chat while keeping their screen and cursor available for other work. They can also pause, stop, or approve actions in advance. The feature is initially available only in English in the US and requires the Mac app and a Google AI Plus, Pro, or Ultra subscription.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Perplexity Brain自写技能降低工具失败",
+          "summary": "Perplexity Computer 中的 Brain 现在能根据用户过去的会话，自行编写和更新智能体技能。它此前已能维护与用户工作有关的知识库，如今进一步把历史会话用于改进技能。@AravSrinivas 称，在为期 <span class='term'>8 周的随机对照试验</span>中，自写技能使工具失败减少 <span class='term'>11%</span>，用户不满意的对话线程减少 <span class='term'>7.6%</span>。",
+          "source": "X",
+          "url": "https://x.com/AravSrinivas/status/2123451045657690627",
+          "tag": "研究",
+          "title_en": "Perplexity Brain’s self-written skills reduce tool failures",
+          "summary_en": "Brain in Perplexity Computer can now write and update agent skills on its own using users’ past conversations. It could already maintain a knowledge base related to a user’s work; it now also uses conversation history to improve skills. @AravSrinivas said that in an <span class='term'>eight-week randomized controlled trial</span>, self-written skills reduced tool failures by <span class='term'>11%</span> and conversation threads with user dissatisfaction by <span class='term'>7.6%</span>.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Gemini API预览按需工具检索功能",
+          "summary": "谷歌在 Gemini Interactions API 推出 <span class='term'>Tool Retrieval</span> 预览，让智能体按需加载工具参数定义，而非每次发送完整工具库。模型仍能看到工具名称和描述；谷歌称，这能降低接入数百个工具时的输入词元开销和延迟，并保持工具选择准确性。该功能不单独收费，词元仍按所用模型的标准费率计费。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/googledevs/status/2123493028732207296",
+              "source": "X"
+            }
+          ],
+          "title_en": "Gemini API previews on-demand tool retrieval",
+          "summary_en": "Google introduced a preview of <span class='term'>Tool Retrieval</span> in the Gemini Interactions API, allowing agents to load tool parameter definitions on demand rather than sending the entire tool library with every request. The model can still see tool names and descriptions. Google said this reduces input token overhead and latency when connecting hundreds of tools while maintaining tool-selection accuracy. There is no separate charge for the feature; tokens are still billed at the standard rates for the model used.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Mac版Gemini扩大智能体能操作的应用范围，Gemini Tool Retrieval减少每次调用前需要携带的工具定义，Perplexity Brain则利用历史会话改写技能，三者处理的是执行链路上的不同瓶颈。按需加载工具定义不能替代技能改进：前者针对输入开销和延迟，后者已有8周试验中的失败率指标。对开发者而言，接入更多工具只是起点，调用成本、执行成功率和用户能否中止操作，需要分别验收。",
+      "title_en": "Three improvements to agent execution",
+      "lead_en": "Beyond expanding what agents can operate, product teams are also targeting the cost and failure rate of tool calls.",
+      "analysis_en": "🔍 Analysis: Gemini for Mac expands the range of applications agents can operate, Gemini Tool Retrieval reduces the tool definitions that must accompany each call, and Perplexity Brain uses past conversations to rewrite skills. Each addresses a different bottleneck in the execution pipeline. Loading tool definitions on demand is no substitute for improving skills: the former targets input overhead and latency, while the latter already has failure-rate results from an eight-week trial. For developers, connecting more tools is only the starting point; call costs, execution success rates, and users’ ability to halt operations must be evaluated separately."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "加州检方向英伟达发出调查传票",
+          "summary": "据 CBS 新闻报道，加州总检察长 Rob Bonta 周四宣布向<span class='term'>英伟达</span>发出调查传票。调查涉及中国是否获得该公司的先进芯片或机密信息，以及公司是否误导投资者和公众、违反州法；背景是黄仁勋被指与一名涉嫌间谍活动的女子有婚外情。CBS 表示已向英伟达寻求置评，正等待回应。",
+          "source": "Blog",
+          "url": "https://www.cbsnews.com/sanfrancisco/news/california-nvidia-subpoena-jensen-huang-affair-alleged-chinese-spy/",
+          "tag": "监管",
+          "title_en": "California attorney general issues investigative subpoena to Nvidia",
+          "summary_en": "According to CBS News, California Attorney General Rob Bonta announced Thursday that he had issued an investigative subpoena to <span class='term'>Nvidia</span>. The investigation concerns whether China obtained the company’s advanced chips or confidential information, and whether the company misled investors and the public or violated state law. It comes amid allegations that Jensen Huang had an extramarital affair with a woman suspected of espionage. CBS said it had sought comment from Nvidia and was awaiting a response.",
+          "tag_en": "Regulation"
+        },
+        {
+          "title": "Inworld开源实时人声分离模型",
+          "summary": "Inworld 以 <span class='term'>Apache 2.0</span> 协议发布 Voice Isolator v1，支持 48kHz 音频，提供离线和实时两版。离线版用于清理录音，实时版面向通话和直播；官方称，实时版在预读20毫秒音频时，算法延迟为63毫秒。它只去除人声周围的噪声，<span class='term'>不修复录音丢失的信息</span>，也不能指定保留某位说话人。",
+          "source": "Blog",
+          "url": "https://huggingface.co/inworld/voice-isolator",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://huggingface.co/spaces/mrfakename/voice-isolator",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xzqpzu/new_voice_isolation_model_from_inworld/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Inworld open-sources a real-time voice isolation model",
+          "summary_en": "Inworld released Voice Isolator v1 under the <span class='term'>Apache 2.0</span> license, with support for 48 kHz audio and both offline and real-time versions. The offline version cleans up recordings, while the real-time version targets calls and livestreams. Inworld said the real-time version has an algorithmic latency of 63 milliseconds with 20 milliseconds of audio lookahead. It only removes noise surrounding voices: it <span class='term'>does not restore information missing from a recording</span> and cannot be instructed to retain a particular speaker.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "生产验证",
+      "desc": "不仅让智能体提出修复方案，还要检查修复是否在真实生产环境中生效。",
+      "term_en": "Production validation",
+      "desc_en": "Going beyond having agents propose fixes to checking whether those fixes actually work in a live production environment."
+    },
+    {
+      "term": "自写技能",
+      "desc": "Perplexity Brain把过去的会话转成可更新的智能体技能，用于改善后续工具执行。",
+      "term_en": "Self-written skills",
+      "desc_en": "Perplexity Brain turns past conversations into updatable agent skills to improve subsequent tool execution."
+    },
+    {
+      "term": "按需工具检索",
+      "desc": "模型先看到工具名称和描述，需要使用时再加载参数定义，避免每次携带完整工具库。",
+      "term_en": "On-demand tool retrieval",
+      "desc_en": "The model first sees tool names and descriptions, then loads parameter definitions when needed, avoiding the need to include the entire tool library with every request."
+    }
+  ],
+  "watchlist": [
+    "Codex的1700多次性能回归调查中，有多少最终形成经工程师审查并通过生产验证的修复。",
+    "Gemini Tool Retrieval接入数百个工具后，输入词元、延迟和工具选择准确性的实测表现。",
+    "英伟达对加州调查传票的回应，以及有关芯片、机密信息和投资者披露的调查进展。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 6,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 2,
+    "check_numbers": [
+      {
+        "title": "Anthropic完成IPO及同步私募交割",
+        "numbers": [
+          "1195"
+        ]
+      }
+    ],
+    "weak_links": [
+      {
+        "title": "Anthropic完成IPO及同步私募交割",
+        "url": "https://www.anthropic.com/news/ipo-close",
+        "coverage": 0.14
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic完成IPO及同步私募交割",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "谷歌为Mac版Gemini加入电脑操作能力",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Linear披露智能体创建工作占比过半",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "加州检方向英伟达发出调查传票",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "alphaXiv推出智能体专用预印本平台",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Perplexity Brain自写技能降低工具失败",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "Perplexity CEO Aravind Srinivas 称，Brain 自写技能在为期 8 周的随机对照试验中，使工具失败减少 11%，用户不满意的对话线程减少 7.6%。",
+              "problem": "依据仅出现账号 @AravSrinivas，未注明其全名 Aravind Srinivas 或 Perplexity CEO 身份。",
+              "fix": "@AravSrinivas 称，Brain 自写技能在为期 8 周的随机对照试验中，使工具失败减少 11%，用户不满意的对话线程减少 7.6%。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c7",
+          "title": "OpenAI用Codex排查千余次性能退化",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Gemini API预览按需工具检索功能",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Inworld开源实时人声分离模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Anthropic",
+      "title": "The making of Anthropic",
+      "url": "https://www.youtube.com/watch?v=sof3vW4mHTs",
+      "published": "2026-11-19T21:03:23+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Create and Share a Dashboard in ChatGPT",
+      "url": "https://www.youtube.com/watch?v=OSHSopaYjTw",
+      "published": "2026-11-20T06:07:50+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Ask Questions About Your Data in ChatGPT",
+      "url": "https://www.youtube.com/watch?v=JEgTn37Sk50",
+      "published": "2026-11-20T06:05:59+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Gemini and the path to AGI with Koray Kavukcuoglu",
+      "url": "https://www.youtube.com/watch?v=FORdPIWOH5k",
+      "published": "2026-11-19T19:58:06+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "AI Explained",
+      "title": "Anthropic IPOs, GPT 6.2 Astra Arrives, But There’s a Bigger Story",
+      "url": "https://www.youtube.com/watch?v=KGA7B_c_S4s",
+      "published": "2026-11-19T20:03:10+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Why AI Has DHH Working 16-Hour Days",
+      "url": "https://www.youtube.com/watch?v=TtOoLanFzGw",
+      "published": "2026-11-20T15:39:04+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Agents now create over half of Linear work; OpenAI uses Codex to investigate production performance regressions",
+  "subhead_en": "Agent workloads are becoming measurable, but evaluation must still distinguish task creation, output delivery, and production validation",
+  "tldr_en": "Linear disclosed that the share of work created by agents has risen from 3% a year ago to more than half. OpenAI’s Codex Performance Factory conducted over 1,700 performance regression investigations in roughly three months, identifying more than 600 root causes. Anthropic closed its IPO and concurrent private placement, totaling about <span class='hl'>$119.5 billion</span>, but that figure includes proceeds from existing shareholders’ stock sales and cannot all be counted as new funding for the company. Google added background computer-use capabilities to Gemini for Mac, initially for paid users in the US using English. Perplexity said self-written skills reduced tool failures by 11% in an eight-week trial. California’s attorney general issued an investigative subpoena to Nvidia over whether advanced chips or confidential information reached China and <span class='hl-d'>whether the company misled investors and the public</span>.",
+  "sources_note_en": "Blog · TechCrunch · X",
+  "watchlist_en": [
+    "How many of Codex’s more than 1,700 performance regression investigations ultimately resulted in fixes that passed engineer review and production validation.",
+    "Measured input token usage, latency, and tool-selection accuracy when Gemini Tool Retrieval is connected to hundreds of tools.",
+    "Nvidia’s response to California’s investigative subpoena, and developments in the investigation into chips, confidential information, and investor disclosures."
+  ],
+  "my_take": {
+    "zh": "我认为，智能体创建了多少工作，不如真正解决了多少问题重要。Codex把生产验证接进流程，比单纯扩大工作量更有分量，但1700多次调查最终有多少变成经工程师审查、验证有效的修复，才是我关心的数字。",
+    "en": "I care more about problems agents actually solve than work they create. Codex building production validation into its workflow matters more to me than sheer volume, but the number I want is how many of those 1,700-plus investigations led to engineer-reviewed fixes that worked in production.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 733,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 1,
+        "chars": 162,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 763,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1074,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 435,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 385,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 1062,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 140,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 3,
+        "chars": 522,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 632,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 1,
+        "chars": 269,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 170,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 3,
+        "chars": 1044,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 3,
+        "chars": 249,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 8181,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40194,
+        "selected": 7
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 12107,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 4113,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 1,
+        "chars": 168,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 4954,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 5891,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 14418,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1943,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 3615,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 565,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 3,
+        "chars": 27964,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 2299,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Anthropic",
+        "entries": 1,
+        "chars": 416,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1749,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Google DeepMind",
+        "entries": 1,
+        "chars": 1243,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "AI Explained",
+        "entries": 1,
+        "chars": 2745,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3417,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source3 部分频道无更新/失败(忽略): Anthropic: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；AI Explained: 1/1 个视频的字幕"
+    ],
+    "totals": {
+      "X": {
+        "sources": 14,
+        "entries": 38,
+        "selected": 1
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 13,
+        "entries": 46,
+        "selected": 14
+      },
+      "YouTube": {
+        "sources": 5,
+        "entries": 6,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-20/wechat_2026-11-20.html",
+    "cover_wide": "wechat/2026-11-20/cover_wide.png",
+    "cover_square": "wechat/2026-11-20/cover_square.png"
+  }
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Linear披露，智能体创建的工作占比从一年前的3%升至超过一半；OpenAI的Codex Performance Factory约3个月开展1700多次性能回归调查，找到600多个根因。Anthropic完成IPO及同步私募交割，合计约1195亿美元，但总额包含老股东售股所得，不能全部视为公司新增资金。谷歌为Mac版Gemini加入后台电脑操作能力，首批面向美国英语付费用户；Perplexity">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-20.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-20.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-20.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Linear智能体创建工作过半，OpenAI用Codex排查生产性能退化">
+<meta property="og:description" content="Linear披露，智能体创建的工作占比从一年前的3%升至超过一半；OpenAI的Codex Performance Factory约3个月开展1700多次性能回归调查，找到600多个根因。Anthropic完成IPO及同步私募交割，合计约1195亿美元，但总额包含老股东售股所得，不能全部视为公司新增资金。谷歌为Mac版Gemini加入后台电脑操作能力，首批面">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-20.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-20/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月20日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-20.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Linear智能体创建工作过半，OpenAI用Codex排查生产性能退化<span class="sub">智能体的工作量开始有账可查，验收仍要区分任务创建、成果产出和生产验证</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月20日</b> 周五</span>
+      <span>来源 · Blog · TechCrunch · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Linear披露，智能体创建的工作占比从一年前的3%升至超过一半；OpenAI的Codex Performance Factory约3个月开展1700多次性能回归调查，找到600多个根因。Anthropic完成IPO及同步私募交割，合计约<span class="hl">1195亿美元</span>，但总额包含老股东售股所得，不能全部视为公司新增资金。谷歌为Mac版Gemini加入后台电脑操作能力，首批面向美国英语付费用户；Perplexity则称，自写技能在8周试验中使工具失败减少11%。加州检方向英伟达发出调查传票，调查涉及先进芯片或机密信息是否流向中国，以及<span class="hl-d">是否误导投资者和公众</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体工作的规模与验收</h2><div class="sec-rule"></div><p class="sec-lead">从企业工单、性能维护到论文产出，智能体开始承担可计量的持续工作。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Linear披露智能体创建工作占比过半</span><span class="tagchip">落地</span></div><p>Linear 首席运营官 Cristina Cordova 在 Latent Space 访谈中表示，智能体创建的工作占比从一年前的 3% 升至<span class="term">超过一半</span>。这家以工单追踪起家的公司，已推出智能体开发平台、自有 Linear Agent，并集成 Codex 等编码工具。她还透露，Linear 今年的年度经常性收入（ARR）突破<span class="term">1 亿美元</span>。</p><a class="more" href="https://linear.app/blog/welcoming-cristina-cordova-to-linear" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">OpenAI用Codex排查千余次性能退化</span><span class="tagchip">落地</span></div><p>OpenAI 称，<span class="term">Codex Performance Factory</span> 在约3个月内开展了1700多次性能回归调查，找到600多个根因。这套系统协调智能体调查 ChatGPT 的性能退化、提出修复方案，并检查修复在生产环境中是否有效。Codex 的角色由辅助开发延伸到性能维护，但修复方案仍需交由<span class="term">工程师审查</span>。</p><a class="more" href="https://x.com/OpenAIDevs/status/2123471880292299171" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">alphaXiv推出智能体专用预印本平台</span><span class="tagchip">研究</span></div><p>alphaXiv 宣布推出专为 <span class="term">AI 智能体</span>打造的预印本平台。官方称，来自35家实验室的近1000个智能体已在平台上自主开展研究，三个月内产出<span class="term">936篇论文</span>。参与实验室分布于斯坦福、MIT、苏黎世联邦理工等高校，论文还附有代码和数据。</p><a class="more" href="https://x.com/askalphaxiv/status/2123456265858740600" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Linear的工作创建占比和alphaXiv三个月936篇论文衡量的是工作量，Codex Performance Factory则把根因定位、修复后的生产验证接进了同一流程。这些数字不能直接当作同一种生产力指标：创建任务、产出论文与解决故障，对应不同的验收终点。对企业而言，Codex保留工程师审查这一环节尤其关键——自动化规模扩大，并不等于交付责任也已自动转移。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Anthropic资本交割</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic完成IPO及同步私募交割</span><span class="tagchip">融资</span></div><p>Anthropic宣布完成IPO交割，承销商全额行使超额配售权后，发行总额约935亿美元。公司还向AMD、谷歌、微软等企业完成260亿美元同步私募，两项合计约<span class="term">1195亿美元</span>。这一总额包含老股东售股所得，且未扣除承销及发行费用；IPO中归属Anthropic的金额约916亿美元。</p><a class="more" href="https://www.anthropic.com/news/ipo-close" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>智能体执行层的三种改进</h2><div class="sec-rule"></div><p class="sec-lead">扩大可操作范围之外，工具调用的成本和失败率也开始成为产品优化对象。</p><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">谷歌为Mac版Gemini加入电脑操作能力</span><span class="tagchip">发布</span></div><p>据 TechCrunch 报道，谷歌为 Mac 版 <span class="term">Gemini</span> 加入电脑操作能力，可在后台跨应用、本地文件和网页执行多步骤任务。用户能在聊天中实时预览进度，屏幕和光标仍可用于其他工作，也能暂停、停止或事先批准操作。功能首批仅在美国以英语提供，需安装 Mac 应用并订阅 Google AI Plus、Pro 或 Ultra。</p><a class="more" href="https://techcrunch.com/2026/11/19/google-gives-gemini-the-ability-to-use-your-mac-for-you/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Perplexity Brain自写技能降低工具失败</span><span class="tagchip">研究</span></div><p>Perplexity Computer 中的 Brain 现在能根据用户过去的会话，自行编写和更新智能体技能。它此前已能维护与用户工作有关的知识库，如今进一步把历史会话用于改进技能。@AravSrinivas 称，在为期 <span class="term">8 周的随机对照试验</span>中，自写技能使工具失败减少 <span class="term">11%</span>，用户不满意的对话线程减少 <span class="term">7.6%</span>。</p><a class="more" href="https://x.com/AravSrinivas/status/2123451045657690627" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Gemini API预览按需工具检索功能</span><span class="tagchip">发布</span></div><p>谷歌在 Gemini Interactions API 推出 <span class="term">Tool Retrieval</span> 预览，让智能体按需加载工具参数定义，而非每次发送完整工具库。模型仍能看到工具名称和描述；谷歌称，这能降低接入数百个工具时的输入词元开销和延迟，并保持工具选择准确性。该功能不单独收费，词元仍按所用模型的标准费率计费。</p><a class="more" href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Mac版Gemini扩大智能体能操作的应用范围，Gemini Tool Retrieval减少每次调用前需要携带的工具定义，Perplexity Brain则利用历史会话改写技能，三者处理的是执行链路上的不同瓶颈。按需加载工具定义不能替代技能改进：前者针对输入开销和延迟，后者已有8周试验中的失败率指标。对开发者而言，接入更多工具只是起点，调用成本、执行成功率和用户能否中止操作，需要分别验收。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">加州检方向英伟达发出调查传票</span><span class="tagchip">监管</span></div><p>据 CBS 新闻报道，加州总检察长 Rob Bonta 周四宣布向<span class="term">英伟达</span>发出调查传票。调查涉及中国是否获得该公司的先进芯片或机密信息，以及公司是否误导投资者和公众、违反州法；背景是黄仁勋被指与一名涉嫌间谍活动的女子有婚外情。CBS 表示已向英伟达寻求置评，正等待回应。</p><a class="more" href="https://www.cbsnews.com/sanfrancisco/news/california-nvidia-subpoena-jensen-huang-affair-alleged-chinese-spy/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Inworld开源实时人声分离模型</span><span class="tagchip">发布</span></div><p>Inworld 以 <span class="term">Apache 2.0</span> 协议发布 Voice Isolator v1，支持 48kHz 音频，提供离线和实时两版。离线版用于清理录音，实时版面向通话和直播；官方称，实时版在预读20毫秒音频时，算法延迟为63毫秒。它只去除人声周围的噪声，<span class="term">不修复录音丢失的信息</span>，也不能指定保留某位说话人。</p><a class="more" href="https://huggingface.co/inworld/voice-isolator" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">生产验证</div><div class="d">不仅让智能体提出修复方案，还要检查修复是否在真实生产环境中生效。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">自写技能</div><div class="d">Perplexity Brain把过去的会话转成可更新的智能体技能，用于改善后续工具执行。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">按需工具检索</div><div class="d">模型先看到工具名称和描述，需要使用时再加载参数定义，避免每次携带完整工具库。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Codex的1700多次性能回归调查中，有多少最终形成经工程师审查并通过生产验证的修复。</li><li>Gemini Tool Retrieval接入数百个工具后，输入词元、延迟和工具选择准确性的实测表现。</li><li>英伟达对加州调查传票的回应，以及有关芯片、机密信息和投资者披露的调查进展。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 6</b><ul><li><span class="ch">Anthropic</span><a href="https://www.youtube.com/watch?v=sof3vW4mHTs" target="_blank" rel="noopener">The making of Anthropic</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=OSHSopaYjTw" target="_blank" rel="noopener">Create and Share a Dashboard in ChatGPT</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=JEgTn37Sk50" target="_blank" rel="noopener">Ask Questions About Your Data in ChatGPT</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=FORdPIWOH5k" target="_blank" rel="noopener">Gemini and the path to AGI with Koray Kavukcuoglu</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=KGA7B_c_S4s" target="_blank" rel="noopener">Anthropic IPOs, GPT 6.2 Astra Arrives, But There’s a Bigger Story</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=TtOoLanFzGw" target="_blank" rel="noopener">Why AI Has DHH Working 16-Hour Days</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月20日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
