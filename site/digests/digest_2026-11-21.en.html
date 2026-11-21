@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Alpöge says he used Claude to prove the generalized Riemann hypothesis and has released a formal proof for machine verification, but the result still awaits expert review. METR&#x27;s updated evaluation fi">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-21.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-21.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-21.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Alpöge Says He Used Claude to Prove the Generalized Riemann Hypothesis; Proof Awaits Expert Review">
+<meta property="og:description" content="Alpöge says he used Claude to prove the generalized Riemann hypothesis and has released a formal proof for machine verification, but the result still awaits expert review. METR&#x27;s u">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-21.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-21/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 21, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-21.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Alpöge Says He Used Claude to Prove the Generalized Riemann Hypothesis; Proof Awaits Expert Review<span class="sub">Formal verification becomes more efficient, while gains in agent capabilities remain constrained by judgment</span></h1>
+    <div class="mast-meta">
+      <span><b>November 21, 2026</b> Saturday</span>
+      <span>Sources · X · Blog · CNBC</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Alpöge says he used Claude to prove the generalized Riemann hypothesis and has released a formal proof for machine verification, but <span class="hl-d">the result still awaits expert review</span>. METR&#x27;s updated evaluation finds that models&#x27; task-duration metric <span class="hl">doubles roughly every 3.6 months</span>, while judgment remains a weakness when clear experimental feedback is unavailable. Thinking Machines has released the weights of the 26.4-billion-parameter Inkling 2 Mini, which loops through its middle layers three times to improve reasoning and uses about 20GB of memory. However, additional loops did not improve performance on knowledge-intensive tasks.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>The Capabilities and Limits of Formal Proof</h2><div class="sec-rule"></div><p class="sec-lead">Submitting a result for machine verification does not eliminate the need for expert review or for defining safety rules.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Alpöge Says He Used Claude to Prove the Generalized Riemann Hypothesis</span><span class="tagchip">Research</span></div><p>According to Scientific American, Anthropic mathematician Alpöge says he proved the generalized Riemann hypothesis with Claude&#x27;s help and has released a formal proof for machine verification. Around the same time, Masullo released an independent draft proof developed without AI. The former still awaits expert review; about eight hours after the latter was released, multiple people using different AI models had identified issues that must be resolved before the mathematical community can accept it.</p><a class="more" href="https://x.com/ElliotGlazer/status/2123792743503933774" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic Reports Efficiency Gains in Formal Verification</span><span class="tagchip">Research</span></div><p>Anthropic reports that, across 36 small formal verification tasks conducted with Theorem, Opus 5.5 required <span class="term">roughly 40% fewer tokens</span> than Opus 5 to reach a 50% solve rate. Formal verification uses mathematical proofs to establish that code follows specified safety rules, rather than merely running tests to look for errors; historically, this has often required years of expert effort. But the guarantees depend on the rules defined and do not amount to eliminating every vulnerability.</p><a class="more" href="https://www.anthropic.com/research/formal-verification" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Both the mathematical proof involving Claude and code verification with Opus 5.5 turn correctness requirements into objects that can be checked against rules. But acceptance of a mathematical result and safety assurances for code depend on different review conditions. The roughly 40% token reduction across 36 small verification tasks lowers the resources needed to solve them; it cannot replace expert review of a proof of the generalized Riemann hypothesis. For businesses, the value of formal verification still depends on the scope of the rules it covers, rather than treating “proven” as meaning vulnerability-free.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>The Limits of Agents on Long Tasks</h2><div class="sec-rule"></div><p class="sec-lead">Extending the tasks a model can complete and keeping each call within familiar task territory are two different approaches to expanding capabilities.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">METR Evaluation: Task-Duration Metric Doubles Roughly Every 3.6 Months</span><span class="tagchip">Research</span></div><p>METR has updated its evaluation of AI R&amp;D capabilities: on the combined TH1.1 and TH2 task set, models&#x27; task-duration metric <span class="term">doubles roughly every 3.6 months</span>. The newer tasks are harder, so the task duration a given model can handle at a 50% success rate is lower in the combined evaluation than when tested only on the older set. The research also finds that AI agents still appear to exercise weaker judgment than human experts on tasks that lack clear experimental feedback and require independent judgment.</p><a class="more" href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">MIT Research: How Agent Frameworks Enable Compositional Generalization</span><span class="tagchip">Research</span></div><p>Alex Zhang describes MIT CSAIL research arguing that agent frameworks do more than compensate for model weaknesses: they can also combine existing and new capabilities to generalize beyond training environments. Context offloading, programmatic tool calling, and subagents can keep each call within <span class="term">the model&#x27;s familiar task distribution</span>. This offers another training path: train individual calls on synthetic tasks rather than running complete, long trajectories.</p><a class="more" href="https://x.com/a1zhang/status/2123774098241147225" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The weakness METR identifies is judgment in the absence of clear feedback. The MIT CSAIL research, meanwhile, uses context offloading, tool calls, and subagents to organize complex tasks into individual calls that stay within familiar territory for the model. This decomposition does not automatically close the judgment gap. For developers, the task-duration metric&#x27;s roughly 3.6-month doubling time needs to be understood alongside framework design; it cannot be treated directly as the length of time an agent can run unattended.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧠</span>How Inference Compute Translates into Capability</h2><div class="sec-rule"></div><p class="sec-lead">Extra compute can support the current inference run, or be used to try to write gains back into model weights.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Inkling 2 Mini Releases Weights for Its Looping Model</span><span class="tagchip">Launch</span></div><p>Thinking Machines has released <span class="term">Inkling 2 Mini</span>, an open-weight model with 26.4 billion total parameters. It loops through its middle layers three times for each token; the company says this enables reasoning with fewer tokens and is especially suited to agentic coding. The model uses about <span class="term">20GB</span> of memory and can run locally on a laptop. But looping does not increase the factual knowledge stored in the model, and the company&#x27;s tests found that performance on knowledge-intensive tasks did not improve as the number of loops increased.</p><a class="more" href="https://x.com/thinkymachines/status/2123871643797995872" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">A 27B Language Model Rewrites Its Own Weights Without Training</span><span class="tagchip">Research</span></div><p>Researchers let a 27-billion-parameter open model read its own weights and scored answers, run itself, and then modify its weights through inference. The authors say this <span class="term">self-modification</span> requires no gradients or retraining and improved accuracy on unseen questions by <span class="term">6.6 percentage points</span>, with the gains retained directly in the weights. Experiments in the same series showed a scale threshold: smaller models either made no changes or damaged themselves, while only the largest model achieved improvements and repairs.</p><a class="more" href="https://arxiv.org/abs/2611.21885" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Inkling 2 Mini puts extra compute into loops through its middle layers while processing tokens, whereas the 27-billion-parameter self-modification experiment preserves inference-generated changes in the weights. The distinction is whether the gains become part of the model&#x27;s subsequent operation. Developers cannot apply the same acceptance criteria to both: the former requires distinguishing reasoning gains from factual knowledge, while the latter, even with a 6.6-percentage-point improvement, still requires checking whether weight modifications damage existing capabilities.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📦</span>Deployment Choices for Open-Weight Models</h2><div class="sec-rule"></div><p class="sec-lead">From document extraction to flagship multimodal systems, the range of available models is expanding—but product adoption depends on more than performance.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Tencent Releases Weights for Flagship Multimodal Model Hy4</span><span class="tagchip">Launch</span></div><p>Tencent has announced the release of weights for its flagship multimodal model <span class="term">Hy4</span>, which supports a <span class="term">one-million-token</span> context window. It uses a native multimodal mixture-of-experts architecture with 770 billion total parameters, activating 49 billion for each computation rather than using all of them. The weights are available on Hugging Face, along with a system card.</p><a class="more" href="https://x.com/TencentHunyuan/status/2123625549147070538" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Cloudflare Releases Clairic Model Weights</span><span class="tagchip">Launch</span></div><p>Cloudflare has released the weights for its document extraction models <span class="term">Clairic and Clairic-flash</span>, available to download from Hugging Face. Compared with the preview, the new version adds PDF reading and can extract vendor details, line items, and totals across pages in a single pass, returning structured fields with confidence scores and locations in the source document. A single input can contain up to four images and PDF pages combined.</p><a class="more" href="https://blog.cloudflare.com/open-clairic" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">Cursor Considers Phasing Out Chinese Open Models</span><span class="tagchip">Update</span></div><p>According to CNBC, Cursor told a U.S. House committee that it is considering phasing out Chinese open-weight models because of “geopolitical risks.” Its coding model <span class="term">Composer 2</span> is built on Moonshot AI&#x27;s Kimi K2.5. A House report says cost, customizability, and near-frontier performance have driven adoption of these models. Cursor and its parent company SpaceX did not respond to CNBC&#x27;s requests for comment.</p><a class="more" href="https://www.cnbc.com/2026/11/20/cursor-chinese-ai-models-geopolitical-risk.html" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Hy4 offers general-purpose multimodal capabilities with a one-million-token context window, while Clairic narrows document extraction down to structured fields with confidence scores and source locations. Open-weight models are covering product needs at different levels of granularity. Yet Cursor&#x27;s consideration of phasing out Chinese open models shows that cost, customizability, and near-frontier performance are still not enough to guarantee adoption. For businesses, being able to download and deploy a model and being able to rely on it as a long-term product dependency are two different hurdles.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Formal verification</div><div class="d">Using mathematical proofs to establish that a result meets specified rules, with the scope of the guarantees depending on the rules themselves.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Task-duration metric</div><div class="d">A measure of capability based on the duration of tasks a model can complete at a specified success rate; results vary with the evaluation task set.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Weight self-modification</div><div class="d">Having a model modify its own weights through inference, preserving capability changes in subsequent runs rather than changing only the current response.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether Alpöge&#x27;s published formal proof passes machine verification and expert review, and how the issues identified in Masullo&#x27;s draft are addressed.</li><li>Whether performance on tasks lacking clear experimental feedback improves in step with the task-duration metric in future METR evaluations.</li><li>Whether Cursor follows through on its consideration of phasing out Chinese open models, and how Composer 2, built on Kimi K2.5, is adjusted.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=mX7wHNnsghs" target="_blank" rel="noopener">How to claim your business in ChatGPT with Shopify</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=WGvsk0LIveU" target="_blank" rel="noopener">3 ChatGPT Tips to Save Money</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 21, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

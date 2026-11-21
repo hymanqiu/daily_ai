@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Alpöge称借Claude证明广义黎曼猜想，并发布供机器核验的形式化证明，但这一结果仍待专家审查。METR更新评测，模型任务时长指标约每3.6个月翻倍，缺少明确实验反馈时的判断力仍是短板。Thinking Machines开放264亿参数的Inkling 2 Mini权重，以中间层循环三次换取推理收益，内存占用约20GB，但增加循环没有提升知识密集型任务成绩。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-21.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-21.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-21.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Alpöge称借Claude证明广义黎曼猜想，证明仍待专家审查">
+<meta property="og:description" content="Alpöge称借Claude证明广义黎曼猜想，并发布供机器核验的形式化证明，但这一结果仍待专家审查。METR更新评测，模型任务时长指标约每3.6个月翻倍，缺少明确实验反馈时的判断力仍是短板。Thinking Machines开放264亿参数的Inkling 2 Mini权重，以中间层循环三次换取推理收益，内存占用约20GB，但增加循环没有提升知识密集型任务成">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-21.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-21/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月21日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-21.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Alpöge称借Claude证明广义黎曼猜想，证明仍待专家审查<span class="sub">形式化验证出现降耗进展，智能体能力增长仍受判断力约束</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月21日</b> 周六</span>
+      <span>来源 · X · Blog · CNBC</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Alpöge称借Claude证明广义黎曼猜想，并发布供机器核验的形式化证明，但<span class="hl-d">这一结果仍待专家审查</span>。METR更新评测，模型任务时长指标<span class="hl">约每3.6个月翻倍</span>，缺少明确实验反馈时的判断力仍是短板。Thinking Machines开放264亿参数的Inkling 2 Mini权重，以中间层循环三次换取推理收益，内存占用约20GB，但增加循环没有提升知识密集型任务成绩。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>形式化证明的能力与边界</h2><div class="sec-rule"></div><p class="sec-lead">把结果交给机器核验，不等于省去专家审查或安全规则的定义。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Alpöge称借Claude证明广义黎曼猜想</span><span class="tagchip">研究</span></div><p>据《科学美国人》报道，Anthropic 数学家 Alpöge 称借助 Claude 证明了广义黎曼猜想，并发布供机器核验的形式化证明。同期，Masullo 公布了不使用 AI 的独立证明草稿。前者仍待专家审查；后者发布约八小时后，已有多人借助不同 AI 模型指出问题，须解决这些问题后才能被数学界接受。</p><a class="more" href="https://x.com/ElliotGlazer/status/2123792743503933774" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic披露形式化验证降耗进展</span><span class="tagchip">研究</span></div><p>Anthropic 报告称，在与 Theorem 合作的36项小型形式化验证任务中，Opus 5.5 达到50%解决率所需词元比 Opus 5 <span class="term">减少约40%</span>。形式化验证用数学证明确认代码遵守指定安全规则，而不只是运行测试寻找错误；过去，这往往需要专家投入多年。但保证范围取决于定义的规则，并不等于消除所有漏洞。</p><a class="more" href="https://www.anthropic.com/research/formal-verification" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Claude参与的数学证明与Opus 5.5的代码验证，都把正确性要求转化为可按规则检查的对象，但数学成果获认可和代码获得安全保证，依赖的审查条件不同。36项小型验证任务中约40%的词元降幅，降低的是求解消耗，不能替代广义黎曼猜想证明的专家审查；对企业而言，形式化验证的价值仍应按规则覆盖范围衡量，而不是把“已证明”理解为没有漏洞。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体长任务的能力边界</h2><div class="sec-rule"></div><p class="sec-lead">延长可完成的任务，与让每次调用停留在熟悉的任务范围内，是两种不同的能力扩展思路。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">METR评测：任务时长指标约每3.6个月翻倍</span><span class="tagchip">研究</span></div><p>METR更新AI研发能力评测：在TH1.1与TH2合并任务集上，模型的任务时长指标约每<span class="term">3.6个月翻倍</span>。新版任务更难，同一模型以50%成功率完成的任务时长，在合并评测中低于只测旧版时的结果。研究还发现，在缺少明确实验反馈、需要自行判断的任务上，AI智能体的判断力似乎仍弱于人类专家。</p><a class="more" href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">MIT研究：智能体框架如何实现组合泛化</span><span class="tagchip">研究</span></div><p>Alex Zhang 介绍，MIT CSAIL 的研究认为，智能体框架不只是弥补模型短板，还能组合已有与新能力，泛化到训练环境之外。通过上下文卸载、程序化工具调用和子智能体，每次调用可保持在<span class="term">模型熟悉的任务分布</span>内。这为训练提供了另一条路径：用合成任务训练单次调用，而不必运行完整的长轨迹。</p><a class="more" href="https://x.com/a1zhang/status/2123774098241147225" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：METR指出的短板是缺少明确反馈时的判断力，MIT CSAIL研究则通过上下文卸载、工具调用和子智能体，把复杂任务组织成模型熟悉的单次调用；这种拆解并不自动补齐判断缺口。对开发者而言，约每3.6个月翻倍的任务时长指标需要结合框架设计理解，不能直接当作智能体可无人值守运行的时长。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧠</span>推理计算如何转化为能力</h2><div class="sec-rule"></div><p class="sec-lead">额外计算可以用于当次推理，也可以尝试把收益写回模型权重。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Inkling 2 Mini开放循环模型权重</span><span class="tagchip">发布</span></div><p>Thinking Machines 发布开放权重模型 <span class="term">Inkling 2 Mini</span>，总参数264亿。它让中间层对每个词元循环计算三次，官方称可用更少词元完成推理，尤其适合智能体编程。模型内存占用约<span class="term">20GB</span>，可在本地笔记本运行。但循环不会增加模型储存的事实知识，官方测试中，知识密集型任务的成绩也未随循环次数增加而提升。</p><a class="more" href="https://x.com/thinkymachines/status/2123871643797995872" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">27B语言模型无需训练即可改写自身权重</span><span class="tagchip">研究</span></div><p>研究者让一个270亿参数开放模型读取自身权重、已评分答案并运行自身，再通过推理修改权重。作者称，这种<span class="term">自改写</span>无需梯度或再训练，在未见题目上将准确率提高了<span class="term">6.6个百分点</span>，收益直接保留在权重中。同系列实验存在规模门槛：较小模型要么不作修改，要么损坏自身，只有最大模型实现了提升和修复。</p><a class="more" href="https://arxiv.org/abs/2611.21885" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Inkling 2 Mini把额外计算放在词元处理中间层的循环里，270亿参数自改写实验则把推理得到的修改保留在权重中，区别在于收益是否成为模型后续运行的一部分。对开发者而言，两者不能沿用同一套验收标准：前者要区分推理收益与事实知识，后者即使取得6.6个百分点的提升，也还要检查权重改写是否损坏原有能力。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📦</span>开放权重模型的落地选择</h2><div class="sec-rule"></div><p class="sec-lead">从文档抽取到旗舰多模态，可用模型的范围扩大，但进入产品的条件不止性能。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">腾讯开放旗舰多模态模型Hy4权重</span><span class="tagchip">发布</span></div><p>腾讯宣布开放旗舰多模态模型 <span class="term">Hy4</span> 权重，支持 <span class="term">100万词元</span>上下文。它采用原生多模态混合专家架构：总参数7700亿，每次计算激活其中490亿，而非动用全部参数。权重已在 Hugging Face 发布，同时提供系统卡。</p><a class="more" href="https://x.com/TencentHunyuan/status/2123625549147070538" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Cloudflare开放Clairic模型权重</span><span class="tagchip">发布</span></div><p>Cloudflare 开放文档抽取模型 <span class="term">Clairic 和 Clairic-flash</span> 的权重，可从 Hugging Face 下载。相比预览版，新版增加 PDF 读取，能一次抽取跨页的供应商、明细和总额，返回带置信度和原文位置的结构化字段。单次输入的图片与 PDF 页面合计最多四个。</p><a class="more" href="https://blog.cloudflare.com/open-clairic" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">Cursor考虑逐步停用中国开放模型</span><span class="tagchip">动态</span></div><p>据 CNBC 报道，Cursor 向美国众议院委员会表示，正考虑因“地缘政治风险”逐步停用中国开放权重模型。其编程模型 <span class="term">Composer 2</span> 基于月之暗面的 Kimi K2.5 构建。众议院报告认为，成本、可定制性及接近前沿的性能推动了这类模型的采用。Cursor 及其母公司 SpaceX 未回应 CNBC 的置评请求。</p><a class="more" href="https://www.cnbc.com/2026/11/20/cursor-chinese-ai-models-geopolitical-risk.html" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Hy4以100万词元上下文提供通用多模态能力，Clairic则把文档抽取收敛为带置信度和原文位置的结构化字段，开放权重正在覆盖不同粒度的产品需求。Cursor考虑停用中国开放模型，却说明成本、可定制性和接近前沿的性能仍不足以保证采用；对企业而言，能否下载部署与能否成为长期产品依赖，是两道不同的门槛。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">形式化验证</div><div class="d">用数学证明确认结果符合指定规则，但保证范围取决于规则本身。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">任务时长指标</div><div class="d">以模型在指定成功率下能完成的任务时长衡量能力，结果会随评测任务集变化。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">权重自改写</div><div class="d">让模型通过推理修改自身权重，把能力变化保留到后续运行中，而不是只改变当次回答。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Alpöge公布的形式化证明能否通过机器核验和专家审查，Masullo草稿被指出的问题如何修订。</li><li>METR后续评测中，缺少明确实验反馈的任务表现是否随任务时长指标同步改善。</li><li>Cursor是否落实逐步停用中国开放模型的考虑，以及基于Kimi K2.5构建的Composer 2如何调整。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=mX7wHNnsghs" target="_blank" rel="noopener">How to claim your business in ChatGPT with Shopify</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=WGvsk0LIveU" target="_blank" rel="noopener">3 ChatGPT Tips to Save Money</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月21日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

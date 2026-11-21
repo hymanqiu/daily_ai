@@ -1,0 +1,640 @@
+{
+  "date": "2026-11-21",
+  "edition": "",
+  "headline": "Alpöge称借Claude证明广义黎曼猜想，证明仍待专家审查",
+  "subhead": "形式化验证出现降耗进展，智能体能力增长仍受判断力约束",
+  "tldr": "Alpöge称借Claude证明广义黎曼猜想，并发布供机器核验的形式化证明，但<span class='hl-d'>这一结果仍待专家审查</span>。METR更新评测，模型任务时长指标<span class='hl'>约每3.6个月翻倍</span>，缺少明确实验反馈时的判断力仍是短板。Thinking Machines开放264亿参数的Inkling 2 Mini权重，以中间层循环三次换取推理收益，内存占用约20GB，但增加循环没有提升知识密集型任务成绩。",
+  "sources_note": "X · Blog · CNBC",
+  "themes": [
+    {
+      "emoji": "🔬",
+      "title": "形式化证明的能力与边界",
+      "lead": "把结果交给机器核验，不等于省去专家审查或安全规则的定义。",
+      "items": [
+        {
+          "title": "Alpöge称借Claude证明广义黎曼猜想",
+          "summary": "据《科学美国人》报道，Anthropic 数学家 Alpöge 称借助 Claude 证明了广义黎曼猜想，并发布供机器核验的形式化证明。同期，Masullo 公布了不使用 AI 的独立证明草稿。前者仍待专家审查；后者发布约八小时后，已有多人借助不同 AI 模型指出问题，须解决这些问题后才能被数学界接受。",
+          "source": "X",
+          "url": "https://x.com/ElliotGlazer/status/2123792743503933774",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://alpo.ge/remark.pdf",
+              "source": "Blog"
+            },
+            {
+              "url": "https://math216.wordpress.com/2026/11/20/hurried-announcement-alessandro-masullo-grh/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/eliebakouch/status/2123804091297976653",
+              "source": "X"
+            }
+          ],
+          "title_en": "Alpöge Says He Used Claude to Prove the Generalized Riemann Hypothesis",
+          "summary_en": "According to Scientific American, Anthropic mathematician Alpöge says he proved the generalized Riemann hypothesis with Claude's help and has released a formal proof for machine verification. Around the same time, Masullo released an independent draft proof developed without AI. The former still awaits expert review; about eight hours after the latter was released, multiple people using different AI models had identified issues that must be resolved before the mathematical community can accept it.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Anthropic披露形式化验证降耗进展",
+          "summary": "Anthropic 报告称，在与 Theorem 合作的36项小型形式化验证任务中，Opus 5.5 达到50%解决率所需词元比 Opus 5 <span class='term'>减少约40%</span>。形式化验证用数学证明确认代码遵守指定安全规则，而不只是运行测试寻找错误；过去，这往往需要专家投入多年。但保证范围取决于定义的规则，并不等于消除所有漏洞。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/research/formal-verification",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://theorem.dev/blog/verified-software-stack/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://latent.space/p/formal-verification/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Anthropic Reports Efficiency Gains in Formal Verification",
+          "summary_en": "Anthropic reports that, across 36 small formal verification tasks conducted with Theorem, Opus 5.5 required <span class='term'>roughly 40% fewer tokens</span> than Opus 5 to reach a 50% solve rate. Formal verification uses mathematical proofs to establish that code follows specified safety rules, rather than merely running tests to look for errors; historically, this has often required years of expert effort. But the guarantees depend on the rules defined and do not amount to eliminating every vulnerability.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Claude参与的数学证明与Opus 5.5的代码验证，都把正确性要求转化为可按规则检查的对象，但数学成果获认可和代码获得安全保证，依赖的审查条件不同。36项小型验证任务中约40%的词元降幅，降低的是求解消耗，不能替代广义黎曼猜想证明的专家审查；对企业而言，形式化验证的价值仍应按规则覆盖范围衡量，而不是把“已证明”理解为没有漏洞。",
+      "title_en": "The Capabilities and Limits of Formal Proof",
+      "lead_en": "Submitting a result for machine verification does not eliminate the need for expert review or for defining safety rules.",
+      "analysis_en": "🔍 Analysis: Both the mathematical proof involving Claude and code verification with Opus 5.5 turn correctness requirements into objects that can be checked against rules. But acceptance of a mathematical result and safety assurances for code depend on different review conditions. The roughly 40% token reduction across 36 small verification tasks lowers the resources needed to solve them; it cannot replace expert review of a proof of the generalized Riemann hypothesis. For businesses, the value of formal verification still depends on the scope of the rules it covers, rather than treating “proven” as meaning vulnerability-free."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体长任务的能力边界",
+      "lead": "延长可完成的任务，与让每次调用停留在熟悉的任务范围内，是两种不同的能力扩展思路。",
+      "items": [
+        {
+          "title": "METR评测：任务时长指标约每3.6个月翻倍",
+          "summary": "METR更新AI研发能力评测：在TH1.1与TH2合并任务集上，模型的任务时长指标约每<span class='term'>3.6个月翻倍</span>。新版任务更难，同一模型以50%成功率完成的任务时长，在合并评测中低于只测旧版时的结果。研究还发现，在缺少明确实验反馈、需要自行判断的任务上，AI智能体的判断力似乎仍弱于人类专家。",
+          "source": "Blog",
+          "url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/METR_Evals/status/2123864981506798012",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/METR_Evals/status/2123865043880362304",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/scaling01/status/2123882452938871241",
+              "source": "X"
+            }
+          ],
+          "title_en": "METR Evaluation: Task-Duration Metric Doubles Roughly Every 3.6 Months",
+          "summary_en": "METR has updated its evaluation of AI R&D capabilities: on the combined TH1.1 and TH2 task set, models' task-duration metric <span class='term'>doubles roughly every 3.6 months</span>. The newer tasks are harder, so the task duration a given model can handle at a 50% success rate is lower in the combined evaluation than when tested only on the older set. The research also finds that AI agents still appear to exercise weaker judgment than human experts on tasks that lack clear experimental feedback and require independent judgment.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "MIT研究：智能体框架如何实现组合泛化",
+          "summary": "Alex Zhang 介绍，MIT CSAIL 的研究认为，智能体框架不只是弥补模型短板，还能组合已有与新能力，泛化到训练环境之外。通过上下文卸载、程序化工具调用和子智能体，每次调用可保持在<span class='term'>模型熟悉的任务分布</span>内。这为训练提供了另一条路径：用合成任务训练单次调用，而不必运行完整的长轨迹。",
+          "source": "X",
+          "url": "https://x.com/a1zhang/status/2123774098241147225",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/lateinteraction/status/2123800735653503457",
+              "source": "X"
+            }
+          ],
+          "title_en": "MIT Research: How Agent Frameworks Enable Compositional Generalization",
+          "summary_en": "Alex Zhang describes MIT CSAIL research arguing that agent frameworks do more than compensate for model weaknesses: they can also combine existing and new capabilities to generalize beyond training environments. Context offloading, programmatic tool calling, and subagents can keep each call within <span class='term'>the model's familiar task distribution</span>. This offers another training path: train individual calls on synthetic tasks rather than running complete, long trajectories.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：METR指出的短板是缺少明确反馈时的判断力，MIT CSAIL研究则通过上下文卸载、工具调用和子智能体，把复杂任务组织成模型熟悉的单次调用；这种拆解并不自动补齐判断缺口。对开发者而言，约每3.6个月翻倍的任务时长指标需要结合框架设计理解，不能直接当作智能体可无人值守运行的时长。",
+      "title_en": "The Limits of Agents on Long Tasks",
+      "lead_en": "Extending the tasks a model can complete and keeping each call within familiar task territory are two different approaches to expanding capabilities.",
+      "analysis_en": "🔍 Analysis: The weakness METR identifies is judgment in the absence of clear feedback. The MIT CSAIL research, meanwhile, uses context offloading, tool calls, and subagents to organize complex tasks into individual calls that stay within familiar territory for the model. This decomposition does not automatically close the judgment gap. For developers, the task-duration metric's roughly 3.6-month doubling time needs to be understood alongside framework design; it cannot be treated directly as the length of time an agent can run unattended."
+    },
+    {
+      "emoji": "🧠",
+      "title": "推理计算如何转化为能力",
+      "lead": "额外计算可以用于当次推理，也可以尝试把收益写回模型权重。",
+      "items": [
+        {
+          "title": "Inkling 2 Mini开放循环模型权重",
+          "summary": "Thinking Machines 发布开放权重模型 <span class='term'>Inkling 2 Mini</span>，总参数264亿。它让中间层对每个词元循环计算三次，官方称可用更少词元完成推理，尤其适合智能体编程。模型内存占用约<span class='term'>20GB</span>，可在本地笔记本运行。但循环不会增加模型储存的事实知识，官方测试中，知识密集型任务的成绩也未随循环次数增加而提升。",
+          "source": "X",
+          "url": "https://x.com/thinkymachines/status/2123871643797995872",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://thinkingmachines.ai/news/inkling-2-mini/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/miramurati/status/2123872534970208421",
+              "source": "X"
+            }
+          ],
+          "title_en": "Inkling 2 Mini Releases Weights for Its Looping Model",
+          "summary_en": "Thinking Machines has released <span class='term'>Inkling 2 Mini</span>, an open-weight model with 26.4 billion total parameters. It loops through its middle layers three times for each token; the company says this enables reasoning with fewer tokens and is especially suited to agentic coding. The model uses about <span class='term'>20GB</span> of memory and can run locally on a laptop. But looping does not increase the factual knowledge stored in the model, and the company's tests found that performance on knowledge-intensive tasks did not improve as the number of loops increased.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "27B语言模型无需训练即可改写自身权重",
+          "summary": "研究者让一个270亿参数开放模型读取自身权重、已评分答案并运行自身，再通过推理修改权重。作者称，这种<span class='term'>自改写</span>无需梯度或再训练，在未见题目上将准确率提高了<span class='term'>6.6个百分点</span>，收益直接保留在权重中。同系列实验存在规模门槛：较小模型要么不作修改，要么损坏自身，只有最大模型实现了提升和修复。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2611.21885",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/VarunGangal/status/2123587090332127373",
+              "source": "X"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50577265",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "A 27B Language Model Rewrites Its Own Weights Without Training",
+          "summary_en": "Researchers let a 27-billion-parameter open model read its own weights and scored answers, run itself, and then modify its weights through inference. The authors say this <span class='term'>self-modification</span> requires no gradients or retraining and improved accuracy on unseen questions by <span class='term'>6.6 percentage points</span>, with the gains retained directly in the weights. Experiments in the same series showed a scale threshold: smaller models either made no changes or damaged themselves, while only the largest model achieved improvements and repairs.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Inkling 2 Mini把额外计算放在词元处理中间层的循环里，270亿参数自改写实验则把推理得到的修改保留在权重中，区别在于收益是否成为模型后续运行的一部分。对开发者而言，两者不能沿用同一套验收标准：前者要区分推理收益与事实知识，后者即使取得6.6个百分点的提升，也还要检查权重改写是否损坏原有能力。",
+      "title_en": "How Inference Compute Translates into Capability",
+      "lead_en": "Extra compute can support the current inference run, or be used to try to write gains back into model weights.",
+      "analysis_en": "🔍 Analysis: Inkling 2 Mini puts extra compute into loops through its middle layers while processing tokens, whereas the 27-billion-parameter self-modification experiment preserves inference-generated changes in the weights. The distinction is whether the gains become part of the model's subsequent operation. Developers cannot apply the same acceptance criteria to both: the former requires distinguishing reasoning gains from factual knowledge, while the latter, even with a 6.6-percentage-point improvement, still requires checking whether weight modifications damage existing capabilities."
+    },
+    {
+      "emoji": "📦",
+      "title": "开放权重模型的落地选择",
+      "lead": "从文档抽取到旗舰多模态，可用模型的范围扩大，但进入产品的条件不止性能。",
+      "items": [
+        {
+          "title": "腾讯开放旗舰多模态模型Hy4权重",
+          "summary": "腾讯宣布开放旗舰多模态模型 <span class='term'>Hy4</span> 权重，支持 <span class='term'>100万词元</span>上下文。它采用原生多模态混合专家架构：总参数7700亿，每次计算激活其中490亿，而非动用全部参数。权重已在 Hugging Face 发布，同时提供系统卡。",
+          "source": "X",
+          "url": "https://x.com/TencentHunyuan/status/2123625549147070538",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://hy.tencent.ai/research/hy4",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/Tencent-Hunyuan/Hy4",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/tencent/Hy4",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Tencent Releases Weights for Flagship Multimodal Model Hy4",
+          "summary_en": "Tencent has announced the release of weights for its flagship multimodal model <span class='term'>Hy4</span>, which supports a <span class='term'>one-million-token</span> context window. It uses a native multimodal mixture-of-experts architecture with 770 billion total parameters, activating 49 billion for each computation rather than using all of them. The weights are available on Hugging Face, along with a system card.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Cloudflare开放Clairic模型权重",
+          "summary": "Cloudflare 开放文档抽取模型 <span class='term'>Clairic 和 Clairic-flash</span> 的权重，可从 Hugging Face 下载。相比预览版，新版增加 PDF 读取，能一次抽取跨页的供应商、明细和总额，返回带置信度和原文位置的结构化字段。单次输入的图片与 PDF 页面合计最多四个。",
+          "source": "Blog",
+          "url": "https://blog.cloudflare.com/open-clairic",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y03byh/cloudflare_releases_the_weights_of_clairic_its_ai/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Cloudflare Releases Clairic Model Weights",
+          "summary_en": "Cloudflare has released the weights for its document extraction models <span class='term'>Clairic and Clairic-flash</span>, available to download from Hugging Face. Compared with the preview, the new version adds PDF reading and can extract vendor details, line items, and totals across pages in a single pass, returning structured fields with confidence scores and locations in the source document. A single input can contain up to four images and PDF pages combined.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Cursor考虑逐步停用中国开放模型",
+          "summary": "据 CNBC 报道，Cursor 向美国众议院委员会表示，正考虑因“地缘政治风险”逐步停用中国开放权重模型。其编程模型 <span class='term'>Composer 2</span> 基于月之暗面的 Kimi K2.5 构建。众议院报告认为，成本、可定制性及接近前沿的性能推动了这类模型的采用。Cursor 及其母公司 SpaceX 未回应 CNBC 的置评请求。",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/20/cursor-chinese-ai-models-geopolitical-risk.html",
+          "tag": "动态",
+          "title_en": "Cursor Considers Phasing Out Chinese Open Models",
+          "summary_en": "According to CNBC, Cursor told a U.S. House committee that it is considering phasing out Chinese open-weight models because of “geopolitical risks.” Its coding model <span class='term'>Composer 2</span> is built on Moonshot AI's Kimi K2.5. A House report says cost, customizability, and near-frontier performance have driven adoption of these models. Cursor and its parent company SpaceX did not respond to CNBC's requests for comment.",
+          "tag_en": "Update"
+        }
+      ],
+      "analysis": "🔍 深度解读：Hy4以100万词元上下文提供通用多模态能力，Clairic则把文档抽取收敛为带置信度和原文位置的结构化字段，开放权重正在覆盖不同粒度的产品需求。Cursor考虑停用中国开放模型，却说明成本、可定制性和接近前沿的性能仍不足以保证采用；对企业而言，能否下载部署与能否成为长期产品依赖，是两道不同的门槛。",
+      "title_en": "Deployment Choices for Open-Weight Models",
+      "lead_en": "From document extraction to flagship multimodal systems, the range of available models is expanding—but product adoption depends on more than performance.",
+      "analysis_en": "🔍 Analysis: Hy4 offers general-purpose multimodal capabilities with a one-million-token context window, while Clairic narrows document extraction down to structured fields with confidence scores and source locations. Open-weight models are covering product needs at different levels of granularity. Yet Cursor's consideration of phasing out Chinese open models shows that cost, customizability, and near-frontier performance are still not enough to guarantee adoption. For businesses, being able to download and deploy a model and being able to rely on it as a long-term product dependency are two different hurdles."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "形式化验证",
+      "desc": "用数学证明确认结果符合指定规则，但保证范围取决于规则本身。",
+      "term_en": "Formal verification",
+      "desc_en": "Using mathematical proofs to establish that a result meets specified rules, with the scope of the guarantees depending on the rules themselves."
+    },
+    {
+      "term": "任务时长指标",
+      "desc": "以模型在指定成功率下能完成的任务时长衡量能力，结果会随评测任务集变化。",
+      "term_en": "Task-duration metric",
+      "desc_en": "A measure of capability based on the duration of tasks a model can complete at a specified success rate; results vary with the evaluation task set."
+    },
+    {
+      "term": "权重自改写",
+      "desc": "让模型通过推理修改自身权重，把能力变化保留到后续运行中，而不是只改变当次回答。",
+      "term_en": "Weight self-modification",
+      "desc_en": "Having a model modify its own weights through inference, preserving capability changes in subsequent runs rather than changing only the current response."
+    }
+  ],
+  "watchlist": [
+    "Alpöge公布的形式化证明能否通过机器核验和专家审查，Masullo草稿被指出的问题如何修订。",
+    "METR后续评测中，缺少明确实验反馈的任务表现是否随任务时长指标同步改善。",
+    "Cursor是否落实逐步停用中国开放模型的考虑，以及基于Kimi K2.5构建的Composer 2如何调整。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [
+      {
+        "title": "Anthropic披露形式化验证降耗进展",
+        "url": "https://www.anthropic.com/research/formal-verification",
+        "coverage": 0.14
+      },
+      {
+        "title": "MIT研究：智能体框架如何实现组合泛化",
+        "url": "https://x.com/a1zhang/status/2123774098241147225",
+        "coverage": 0.0
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Alpöge称借Claude证明广义黎曼猜想",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "METR评测：任务时长指标约每3.6个月翻倍",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Inkling 2 Mini开放循环模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Anthropic披露形式化验证降耗进展",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "27B语言模型无需训练即可改写自身权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Cloudflare开放Clairic模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Cursor考虑逐步停用中国开放模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "腾讯开放旗舰多模态模型Hy4权重",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S3",
+              "verdict": "unsupported",
+              "sentence": "权重已在 Hugging Face 发布，同时提供系统卡，介绍模型能力与安全评估。",
+              "problem": "依据确认了 Hugging Face 权重和系统卡的提供，但没有说明系统卡介绍了模型能力与安全评估。",
+              "fix": "权重已在 Hugging Face 发布，同时提供系统卡。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c9",
+          "title": "MIT研究：智能体框架如何实现组合泛化",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "速读",
+          "numbers": [
+            "26.4"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "How to claim your business in ChatGPT with Shopify",
+      "url": "https://www.youtube.com/watch?v=mX7wHNnsghs",
+      "published": "2026-11-20T20:48:27+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "3 ChatGPT Tips to Save Money",
+      "url": "https://www.youtube.com/watch?v=WGvsk0LIveU",
+      "published": "2026-11-20T16:00:17+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Alpöge Says He Used Claude to Prove the Generalized Riemann Hypothesis; Proof Awaits Expert Review",
+  "subhead_en": "Formal verification becomes more efficient, while gains in agent capabilities remain constrained by judgment",
+  "tldr_en": "Alpöge says he used Claude to prove the generalized Riemann hypothesis and has released a formal proof for machine verification, but <span class='hl-d'>the result still awaits expert review</span>. METR's updated evaluation finds that models' task-duration metric <span class='hl'>doubles roughly every 3.6 months</span>, while judgment remains a weakness when clear experimental feedback is unavailable. Thinking Machines has released the weights of the 26.4-billion-parameter Inkling 2 Mini, which loops through its middle layers three times to improve reasoning and uses about 20GB of memory. However, additional loops did not improve performance on knowledge-intensive tasks.",
+  "sources_note_en": "X · Blog · CNBC",
+  "watchlist_en": [
+    "Whether Alpöge's published formal proof passes machine verification and expert review, and how the issues identified in Masullo's draft are addressed.",
+    "Whether performance on tasks lacking clear experimental feedback improves in step with the task-duration metric in future METR evaluations.",
+    "Whether Cursor follows through on its consideration of phasing out Chinese open models, and how Composer 2, built on Kimi K2.5, is adjusted."
+  ],
+  "my_take": {
+    "zh": "我更关心的不是AI能做多长的任务，而是它凭什么确认自己做对了。形式化证明仍待专家审查，METR也发现缺少明确反馈时判断力仍是短板。在我看来，能否可靠判断对错，比任务时长翻倍更重要。",
+    "en": "I care less about how long AI can work than how it knows it got things right. The formal proof still awaits expert review, and METR finds judgment remains a weakness without clear feedback. To me, reliably telling right from wrong matters more than a doubling in task duration.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 7,
+        "chars": 492,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 2,
+        "chars": 503,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 575,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 806,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 157,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 364,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 537,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 438,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 812,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 133,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 355,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 197,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 135,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 3,
+        "chars": 615,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40144,
+        "selected": 7
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 9114,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 4113,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 2021,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6956,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 8787,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2101,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 5,
+        "chars": 2866,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4026,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 2156,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Sho"
+    ],
+    "totals": {
+      "X": {
+        "sources": 15,
+        "entries": 33,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 9,
+        "entries": 38,
+        "selected": 13
+      },
+      "YouTube": {
+        "sources": 1,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-21/wechat_2026-11-21.html",
+    "cover_wide": "wechat/2026-11-21/cover_wide.png",
+    "cover_square": "wechat/2026-11-21/cover_square.png"
+  }
+}
