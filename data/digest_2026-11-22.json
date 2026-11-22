@@ -1,0 +1,526 @@
+{
+  "date": "2026-11-22",
+  "edition": "",
+  "headline": "OpenRouter下架三家推理提供商，125个端点失去零数据保留资格",
+  "subhead": "推理端点的数据承诺接受验证，腾讯Hy4将独立安全评估前置到模型发布前",
+  "tldr": "OpenRouter下架三家推理提供商，并取消125个端点的零数据保留资格；<span class='hl-d'>调查涉及提供商的数据处理，并非平台自身遭入侵</span>。微软披露，Copilot Cowork仅由<span class='hl'>11名工程师</span>构建，整个GitHub Copilot运行时由1人维护。亚马逊据报接近以约75亿美元收购Decart，谈判已进入后期，但交易尚未达成。",
+  "sources_note": "Blog · SCMP · FT · WSJ · NYT · X",
+  "themes": [
+    {
+      "emoji": "🛡️",
+      "title": "AI安全承诺进入外部验证",
+      "lead": "模型能否被滥用、数据能否按约处理，都在要求供应商之外的检查。",
+      "items": [
+        {
+          "title": "OpenRouter下架三家推理提供商",
+          "summary": "OpenRouter 11月22日公告称，部分推理提供商出现数据泄露或未遵守数据政策的迹象，平台已下架三家提供商，并通知所有可能受影响的客户。另有 <span class='term'>125 个端点</span>被取消零数据保留资格，其中既包括研究人员标记的对象，也包括预防性移除的端点。OpenRouter 强调，调查未发现平台自身遭入侵或未经授权的访问；恢复相关端点资格前，将要求提供商提交保证并接受验证。",
+          "source": "Blog",
+          "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/",
+              "source": "Ars Technica"
+            },
+            {
+              "url": "https://x.com/swyx/status/2124147427313861009",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/UesBgBsnGi",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenRouter Removes Three Inference Providers",
+          "summary_en": "In a November 22 announcement, OpenRouter said it had found signs of data leaks or noncompliance with data policies at some inference providers. It has removed three providers and notified all potentially affected customers. A further <span class='term'>125 endpoints</span> lost zero data retention status, including both endpoints flagged by researchers and others removed as a precaution. OpenRouter stressed that the investigation found no evidence of a breach of the platform itself or unauthorized access to it. Providers will be required to submit assurances and undergo verification before the affected endpoints can regain their status.",
+          "tag_en": "Safety"
+        },
+        {
+          "title": "腾讯披露Hy4发布前独立安全评估",
+          "summary": "据《南华早报》报道，腾讯在开放权重模型 <span class='term'>Hy4</span> 发布前，与国际 AI 安全组织合作评估了模型风险。此举的背景是，外界日益担忧 AI 被用于辅助网络攻击和生物滥用。报道指出，这是中国头部科技公司首次披露，在新模型发布前引入<span class='term'>独立第三方评估</span>。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-trends/article/3375374/tencent-touts-latest-ai-model-hy4s-performance-independent-safety-assessment",
+          "tag": "安全",
+          "title_en": "Tencent Discloses Independent Safety Assessment Ahead of Hy4 Release",
+          "summary_en": "According to the South China Morning Post, Tencent worked with international AI safety organizations to assess the risks of its open-weight model <span class='term'>Hy4</span> before release. The move comes amid growing concern about AI being used to assist cyberattacks and biological misuse. The report said this was the first time a leading Chinese technology company had disclosed bringing in an <span class='term'>independent third-party assessment</span> before releasing a new model.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "🔍 深度解读：腾讯Hy4的第三方评估检查模型发布前的滥用风险，OpenRouter对125个端点的资格调整则检查上线后的数据处理承诺，两者覆盖的是不同责任层。对企业而言，模型通过安全评估不能替代推理服务商的数据合规验证；选定模型之后，仍需按实际调用端点核对数据保留资格。",
+      "title_en": "AI Safety Pledges Face External Verification",
+      "lead_en": "Both the potential misuse of models and compliance with data-handling commitments are drawing calls for checks beyond suppliers themselves.",
+      "analysis_en": "🔍 Analysis: Tencent’s third-party assessment of Hy4 examines misuse risks before a model’s release, while OpenRouter’s changes to the status of 125 endpoints examine data-handling commitments after deployment. These cover different layers of responsibility. For businesses, a model passing a safety assessment is no substitute for verifying an inference provider’s data compliance. Even after choosing a model, zero data retention status still needs to be checked for the specific endpoint used."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体开发走向任务编排和运行维护",
+      "lead": "代码生成之外，任务如何分派、变更如何测试、失败如何回滚，开始成为工程组织的核心问题。",
+      "items": [
+        {
+          "title": "微软披露Copilot小团队开发模式",
+          "summary": "Peter Yang 的访谈及圆桌纪要称，微软 <span class='term'>Copilot Cowork</span> 仅由 11 名工程师构建，整个 GitHub Copilot 运行时由 1 人维护。微软高管 Lamanna 表示，工程师正从手写代码转向架构、测试和借助智能体扩大产出。纳德拉认为，最好的内部团队应像创业公司，每个人都有自己的词元预算。",
+          "source": "Blog",
+          "url": "https://creatoreconomy.so/p/what-should-engineers-do-when-ai-writes-all-the-code-charles-lamanna",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/Ka2c-DGJvWc",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=Ka2c-DGJvWc",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Microsoft Details Its Small-Team Approach to Copilot Development",
+          "summary_en": "According to Peter Yang’s interview and roundtable notes, Microsoft’s <span class='term'>Copilot Cowork</span> was built by just 11 engineers, while the entire GitHub Copilot runtime is maintained by one person. Microsoft executive Lamanna said engineers are shifting from writing code by hand to architecture, testing and using agents to scale their output. Nadella said the best internal teams should operate like startups, with everyone having their own token budget.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "Muru用AI辅助开发Python服务器",
+          "summary": "<span class='term'>Muru</span> 是借助 AI 编程智能体开发的 Rust 服务器，可同时运行 WSGI 和 ASGI 两类 Python Web 应用。它让新旧版本并行运行，通过切换流量实现不停机发布和即时回滚。项目还提供 MCP 工具接口，让智能体部署、测试变更并在失败时回滚。目前处于 <span class='term'>alpha</span> 阶段，预发布版已上架 PyPI，命令和配置仍可能变化。",
+          "source": "Blog",
+          "url": "https://github.com/muruhq/muru",
+          "tag": "开源",
+          "extra_urls": [
+            {
+              "url": "https://simonwillison.net/2026/Nov/21/muru/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://grahamdumpleton.me/posts/2026/11/ai-as-a-lifestyle-choice/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://grahamdumpleton.me/posts/2026/11/muru-when-lazy-imports-help/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Muru Uses AI-Assisted Development to Build a Server for Python Apps",
+          "summary_en": "<span class='term'>Muru</span> is a Rust server developed with AI coding agents that can run both WSGI and ASGI Python web applications. It runs old and new versions side by side, switching traffic to enable zero-downtime releases and instant rollbacks. The project also provides an MCP tool interface so agents can deploy and test changes, then roll them back if they fail. It is currently in <span class='term'>alpha</span>, with a prerelease available on PyPI; commands and configuration may still change.",
+          "tag_en": "Open Source"
+        },
+        {
+          "title": "Leonida尝试用智能体协作移植GTA6",
+          "summary": "Leonida 尝试把 Xbox 版《GTA 6》重编译为 PC 原生版本。Replit CEO Amjad Masad 称，项目通过 GitHub issues 分配任务、协调智能体群。项目仍处早期，游戏尚无法启动；仓库不含游戏、密钥或可执行文件，构建须自备可读取的游戏副本。",
+          "source": "X",
+          "url": "https://x.com/amasad/status/2124345037408686228",
+          "tag": "开发",
+          "extra_urls": [
+            {
+              "url": "https://github.com/ItsNotRexed/Leonida",
+              "source": "Blog"
+            },
+            {
+              "url": "https://t.co/16FgzS9kft",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Leonida Tries to Port GTA 6 Through Agent Collaboration",
+          "summary_en": "Leonida is attempting to recompile the Xbox version of GTA 6 into a native PC version. Replit CEO Amjad Masad said the project uses GitHub issues to assign tasks and coordinate groups of agents. The project is still at an early stage, and the game cannot yet launch. The repository contains no game, keys or executables; building it requires users to supply their own readable copy of the game.",
+          "tag_en": "Development"
+        }
+      ],
+      "analysis": "🔍 深度解读：微软11人工程团队的案例把重点指向架构和测试，Muru把部署、测试、回滚做成MCP接口，Leonida则用GitHub issues协调智能体群；共同的工程抓手是让任务与执行结果可管理。Leonida尚不能启动游戏、Muru仍处alpha阶段，也说明协作机制跑起来不等于交付已经完成。对开发团队，衡量智能体产出应落到可运行、可测试和可回退的结果，而非生成了多少代码。",
+      "title_en": "Agent Development Shifts Toward Task Orchestration and Operations",
+      "lead_en": "Beyond code generation, assigning tasks, testing changes and rolling back failures are becoming central concerns for engineering organizations.",
+      "analysis_en": "🔍 Analysis: Microsoft’s 11-engineer team highlights the importance of architecture and testing; Muru exposes deployment, testing and rollback through MCP interfaces; and Leonida uses GitHub issues to coordinate groups of agents. Their shared engineering approach is to make tasks and execution results manageable. Leonida still cannot launch the game, and Muru remains in alpha, underscoring that getting a collaboration workflow running is not the same as completing delivery. For development teams, agent output should be measured by results that can run, be tested and be rolled back—not by how much code is generated."
+    },
+    {
+      "emoji": "💰",
+      "title": "AI大额投入的回报考验",
+      "lead": "收购谈判和资本开支预期继续抬高投入规模，收入能否承接成为商业判断的关键。",
+      "items": [
+        {
+          "title": "亚马逊据报接近以75亿美元收购Decart",
+          "summary": "据《金融时报》援引消息人士报道，亚马逊正接近以约 <span class='term'>75 亿美元</span>收购 AI 初创公司 Decart。双方谈判已进入后期，最快可能于下周达成交易。目前仍处于谈判阶段，并非已完成收购。",
+          "source": "FT",
+          "url": "https://www.ft.com/content/dc7749dc-0f40-44a6-80bc-7f747d383616",
+          "tag": "收购",
+          "title_en": "Amazon Reportedly Nears $7.5 Billion Acquisition of Decart",
+          "summary_en": "Amazon is close to acquiring AI startup Decart for about <span class='term'>$7.5 billion</span>, the Financial Times reported, citing people familiar with the matter. Talks are at an advanced stage, and a deal could be reached as early as next week. Negotiations are still underway; the acquisition has not been completed.",
+          "tag_en": "Acquisition"
+        },
+        {
+          "title": "荣鼎预计中国科技巨头资本开支翻倍",
+          "summary": "据《纽约时报》报道，荣鼎集团预计，中国最大几家科技公司的资本开支将在2026年翻倍，达到<span class='term'>1390亿美元</span>。相比之下，AI 实验室的收入还不到这一金额的<span class='term'>8%</span>。报道指出，投入与收入之间的差距，可能比芯片限制的影响更大。",
+          "source": "NYT",
+          "url": "https://www.nytimes.com/2026/11/20/business/china-ai-investment-spending.html?unlocked_article_code=1.SFE.jZ7m.KdwX3UsrRw18&smid=url-share",
+          "tag": "商业",
+          "title_en": "Rhodium Expects Chinese Tech Giants’ Capital Spending to Double",
+          "summary_en": "According to The New York Times, Rhodium Group expects capital spending by China’s largest technology companies to double in 2026 to <span class='term'>$139 billion</span>. By comparison, AI lab revenue amounts to less than <span class='term'>8%</span> of that sum. The report said the gap between spending and revenue could matter more than chip restrictions.",
+          "tag_en": "Business"
+        }
+      ],
+      "analysis": "🔍 深度解读：亚马逊约75亿美元的Decart收购谈判与荣鼎1390亿美元的资本开支预测，分别对应并购和持续建设，不能用同一种收入指标衡量回报。荣鼎所比较的AI实验室收入不足后者的8%，提示投入与收入存在量级差距，但并不等于这些科技公司的投资回报率；判断商业兑现，需要区分谁在花钱、谁在取得收入。",
+      "title_en": "Big AI Spending Faces a Returns Test",
+      "lead_en": "Acquisition talks and capital spending forecasts continue to raise the scale of investment, making the ability of revenue to keep pace a key business question.",
+      "analysis_en": "🔍 Analysis: Amazon’s roughly $7.5 billion acquisition talks with Decart and Rhodium Group’s $139 billion capital spending forecast concern an acquisition and ongoing infrastructure investment, respectively. Their returns cannot be measured with the same revenue metric. AI lab revenue, which Rhodium compares with the latter figure, amounts to less than 8% of that spending. This points to a large gap between spending and revenue, but it is not a measure of those technology companies’ return on investment. Assessing commercial results requires distinguishing who is spending from who is earning revenue."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "《华尔街日报》称李明涉受限芯片走私",
+          "summary": "据《华尔街日报》援引消息人士报道，李明被指在将<span class='term'>受限 AI 芯片</span>从东南亚走私至中国的活动中发挥核心作用。报道指他与 Alice Huang 有关联。李明曾于 2025 年在新加坡被控欺诈。",
+          "source": "WSJ",
+          "url": "https://www.wsj.com/tech/li-ming-megaspeed-nvidia-chips-china-6260d836?st=HzXMZU",
+          "tag": "调查",
+          "title_en": "WSJ Reports Li Ming’s Alleged Role in Smuggling Restricted Chips",
+          "summary_en": "Li Ming is alleged to have played a central role in smuggling <span class='term'>restricted AI chips</span> from Southeast Asia into China, The Wall Street Journal reported, citing people familiar with the matter. The report linked him to Alice Huang. Li was charged with fraud in Singapore in 2025.",
+          "tag_en": "Investigation"
+        },
+        {
+          "title": "Inkling量化版文本权重压至5.4GB",
+          "summary": "量化项目 LookAtMyQuant 将 Inkling-2-Mini 的文本权重从18.89GB压至<span class='term'>5.38GB</span>，提供苹果芯片版本。它根据各部分压缩对输出的影响分配空间，尽量减少质量损失。项目方测试显示，该版数学题正确率为87%、代码题通过率为71.3%，低于原模型的96.5%和92.7%，体积缩小仍有能力代价。",
+          "source": "Blog",
+          "url": "https://github.com/ShinMegamiBoson/lookatmyquant",
+          "tag": "开源",
+          "title_en": "Quantized Inkling Text Weights Shrink to 5.4GB",
+          "summary_en": "The quantization project LookAtMyQuant reduced Inkling-2-Mini’s text weights from 18.89GB to <span class='term'>5.38GB</span> and offers a version for Apple silicon. It allocates space according to how compressing each component affects output, aiming to minimize quality loss. Project tests showed 87% accuracy on math problems and a 71.3% pass rate on coding problems, below the original model’s 96.5% and 92.7%, respectively. The smaller size still comes at a cost to capability.",
+          "tag_en": "Open Source"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also Worth a Look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "零数据保留",
+      "desc": "推理端点对数据不作留存的承诺，需要落实到具体提供商并接受验证。",
+      "term_en": "Zero Data Retention",
+      "desc_en": "An inference endpoint’s pledge not to retain data must be backed by the specific provider and subject to verification."
+    },
+    {
+      "term": "智能体工程闭环",
+      "desc": "把任务分配、代码变更、测试、部署和失败回滚连起来，才能检验智能体是否真正完成工作。",
+      "term_en": "Closed-Loop Agent Engineering",
+      "desc_en": "Connecting task assignment, code changes, testing, deployment and rollback on failure makes it possible to check whether an agent has actually completed its work."
+    },
+    {
+      "term": "量化代价",
+      "desc": "Inkling文本权重从18.89GB压至5.38GB后，项目测试中的数学和代码成绩均下降，体积更小不代表能力不变。",
+      "term_en": "Quantization Trade-Offs",
+      "desc_en": "After Inkling’s text weights were compressed from 18.89GB to 5.38GB, both math and coding scores fell in the project’s tests. A smaller size does not mean unchanged capability."
+    }
+  ],
+  "watchlist": [
+    "OpenRouter相关提供商提交保证并接受验证后，哪些端点恢复零数据保留资格。",
+    "亚马逊与Decart的谈判是否达成正式交易，以及最终交易金额。",
+    "Muru后续版本的命令和配置如何变化，Leonida能否从任务协作推进到游戏实际启动。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 11,
+    "headline_only": 3,
+    "items": 9,
+    "with_primary_text": 4,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 3,
+    "check_numbers": [],
+    "weak_links": [
+      {
+        "title": "腾讯披露Hy4发布前独立安全评估",
+        "url": "https://www.scmp.com/tech/tech-trends/article/3375374/tencent-touts-latest-ai-model-hy4s-performance-independent-safety-assessment",
+        "coverage": 0.0
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "OpenRouter下架三家推理提供商",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "微软披露Copilot小团队开发模式",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "腾讯披露Hy4发布前独立安全评估",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "亚马逊据报接近以75亿美元收购Decart",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "《华尔街日报》称李明涉受限芯片走私",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "荣鼎预计中国科技巨头资本开支翻倍",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Muru用AI辅助开发Python服务器",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Inkling量化版文本权重压至5.4GB",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Leonida尝试用智能体协作移植GTA6",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 3,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 18,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "Inkling量化版文本权重压至5.4GB",
+          "numbers": [
+            "18"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "OpenRouter Removes Three Inference Providers, Revokes Zero Data Retention Status for 125 Endpoints",
+  "subhead_en": "Data-handling pledges at inference endpoints face scrutiny, while Tencent puts Hy4 through an independent safety assessment before release",
+  "tldr_en": "OpenRouter has removed three inference providers and revoked zero data retention status for 125 endpoints; <span class='hl-d'>the investigation concerns providers’ data handling, not a breach of the platform itself</span>. Microsoft disclosed that Copilot Cowork was built by just <span class='hl'>11 engineers</span>, while the entire GitHub Copilot runtime is maintained by one person. Amazon is reportedly close to acquiring Decart for about $7.5 billion, with talks at an advanced stage but no deal yet reached.",
+  "sources_note_en": "Blog · SCMP · FT · WSJ · NYT · X",
+  "watchlist_en": [
+    "Which OpenRouter endpoints regain zero data retention status after the relevant providers submit assurances and undergo verification.",
+    "Whether Amazon and Decart reach a definitive deal, and the final transaction value.",
+    "How Muru’s commands and configuration change in later versions, and whether Leonida can move from task coordination to actually launching the game."
+  ],
+  "my_take": {
+    "zh": "比起OpenRouter下架了谁，我更关心“零数据保留”的承诺有没有经过验证。125个端点失去资格，其中包含预防性移除，不能一概当作违规实锤，但在我看来，这正说明标签不等于证据。",
+    "en": "I care less about whom OpenRouter removed than whether its providers’ zero-retention promises have been verified. The 125 endpoints that lost eligibility include precautionary removals, so this isn’t proof that every endpoint broke the rules—but to me, it shows why a label isn’t evidence.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 6,
+        "chars": 268,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 2,
+        "chars": 361,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 578,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 92,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 771,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 392,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 1,
+        "chars": 101,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 593,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 3,
+        "chars": 707,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 105,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 2,
+        "chars": 597,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 3236,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 4033,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 15,
+        "chars": 4305,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 3832,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 4,
+        "chars": 1284,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 1,
+        "chars": 724,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 4912,
+        "selected": 0
+      }
+    ],
+    "errors": [],
+    "totals": {
+      "X": {
+        "sources": 12,
+        "entries": 28,
+        "selected": 2
+      },
+      "简报": {
+        "sources": 8,
+        "entries": 26,
+        "selected": 10
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-22/wechat_2026-11-22.html",
+    "cover_wide": "wechat/2026-11-22/cover_wide.png",
+    "cover_square": "wechat/2026-11-22/cover_square.png"
+  }
+}

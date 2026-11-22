@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenRouter下架三家推理提供商，并取消125个端点的零数据保留资格；调查涉及提供商的数据处理，并非平台自身遭入侵。微软披露，Copilot Cowork仅由11名工程师构建，整个GitHub Copilot运行时由1人维护。亚马逊据报接近以约75亿美元收购Decart，谈判已进入后期，但交易尚未达成。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-22.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-22.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-22.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OpenRouter下架三家推理提供商，125个端点失去零数据保留资格">
+<meta property="og:description" content="OpenRouter下架三家推理提供商，并取消125个端点的零数据保留资格；调查涉及提供商的数据处理，并非平台自身遭入侵。微软披露，Copilot Cowork仅由11名工程师构建，整个GitHub Copilot运行时由1人维护。亚马逊据报接近以约75亿美元收购Decart，谈判已进入后期，但交易尚未达成。">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-22.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-22/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月22日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-22.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">OpenRouter下架三家推理提供商，125个端点失去零数据保留资格<span class="sub">推理端点的数据承诺接受验证，腾讯Hy4将独立安全评估前置到模型发布前</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月22日</b> 周日</span>
+      <span>来源 · Blog · SCMP · FT · WSJ · NYT · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>OpenRouter下架三家推理提供商，并取消125个端点的零数据保留资格；<span class="hl-d">调查涉及提供商的数据处理，并非平台自身遭入侵</span>。微软披露，Copilot Cowork仅由<span class="hl">11名工程师</span>构建，整个GitHub Copilot运行时由1人维护。亚马逊据报接近以约75亿美元收购Decart，谈判已进入后期，但交易尚未达成。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🛡️</span>AI安全承诺进入外部验证</h2><div class="sec-rule"></div><p class="sec-lead">模型能否被滥用、数据能否按约处理，都在要求供应商之外的检查。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenRouter下架三家推理提供商</span><span class="tagchip">安全</span></div><p>OpenRouter 11月22日公告称，部分推理提供商出现数据泄露或未遵守数据政策的迹象，平台已下架三家提供商，并通知所有可能受影响的客户。另有 <span class="term">125 个端点</span>被取消零数据保留资格，其中既包括研究人员标记的对象，也包括预防性移除的端点。OpenRouter 强调，调查未发现平台自身遭入侵或未经授权的访问；恢复相关端点资格前，将要求提供商提交保证并接受验证。</p><a class="more" href="https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">腾讯披露Hy4发布前独立安全评估</span><span class="tagchip">安全</span></div><p>据《南华早报》报道，腾讯在开放权重模型 <span class="term">Hy4</span> 发布前，与国际 AI 安全组织合作评估了模型风险。此举的背景是，外界日益担忧 AI 被用于辅助网络攻击和生物滥用。报道指出，这是中国头部科技公司首次披露，在新模型发布前引入<span class="term">独立第三方评估</span>。</p><a class="more" href="https://www.scmp.com/tech/tech-trends/article/3375374/tencent-touts-latest-ai-model-hy4s-performance-independent-safety-assessment" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：腾讯Hy4的第三方评估检查模型发布前的滥用风险，OpenRouter对125个端点的资格调整则检查上线后的数据处理承诺，两者覆盖的是不同责任层。对企业而言，模型通过安全评估不能替代推理服务商的数据合规验证；选定模型之后，仍需按实际调用端点核对数据保留资格。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体开发走向任务编排和运行维护</h2><div class="sec-rule"></div><p class="sec-lead">代码生成之外，任务如何分派、变更如何测试、失败如何回滚，开始成为工程组织的核心问题。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">微软披露Copilot小团队开发模式</span><span class="tagchip">落地</span></div><p>Peter Yang 的访谈及圆桌纪要称，微软 <span class="term">Copilot Cowork</span> 仅由 11 名工程师构建，整个 GitHub Copilot 运行时由 1 人维护。微软高管 Lamanna 表示，工程师正从手写代码转向架构、测试和借助智能体扩大产出。纳德拉认为，最好的内部团队应像创业公司，每个人都有自己的词元预算。</p><a class="more" href="https://creatoreconomy.so/p/what-should-engineers-do-when-ai-writes-all-the-code-charles-lamanna" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Muru用AI辅助开发Python服务器</span><span class="tagchip">开源</span></div><p><span class="term">Muru</span> 是借助 AI 编程智能体开发的 Rust 服务器，可同时运行 WSGI 和 ASGI 两类 Python Web 应用。它让新旧版本并行运行，通过切换流量实现不停机发布和即时回滚。项目还提供 MCP 工具接口，让智能体部署、测试变更并在失败时回滚。目前处于 <span class="term">alpha</span> 阶段，预发布版已上架 PyPI，命令和配置仍可能变化。</p><a class="more" href="https://github.com/muruhq/muru" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Leonida尝试用智能体协作移植GTA6</span><span class="tagchip">开发</span></div><p>Leonida 尝试把 Xbox 版《GTA 6》重编译为 PC 原生版本。Replit CEO Amjad Masad 称，项目通过 GitHub issues 分配任务、协调智能体群。项目仍处早期，游戏尚无法启动；仓库不含游戏、密钥或可执行文件，构建须自备可读取的游戏副本。</p><a class="more" href="https://x.com/amasad/status/2124345037408686228" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：微软11人工程团队的案例把重点指向架构和测试，Muru把部署、测试、回滚做成MCP接口，Leonida则用GitHub issues协调智能体群；共同的工程抓手是让任务与执行结果可管理。Leonida尚不能启动游戏、Muru仍处alpha阶段，也说明协作机制跑起来不等于交付已经完成。对开发团队，衡量智能体产出应落到可运行、可测试和可回退的结果，而非生成了多少代码。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>AI大额投入的回报考验</h2><div class="sec-rule"></div><p class="sec-lead">收购谈判和资本开支预期继续抬高投入规模，收入能否承接成为商业判断的关键。</p><div class="item"><div class="ihead"><span class="src ">FT</span><span class="it">亚马逊据报接近以75亿美元收购Decart</span><span class="tagchip">收购</span></div><p>据《金融时报》援引消息人士报道，亚马逊正接近以约 <span class="term">75 亿美元</span>收购 AI 初创公司 Decart。双方谈判已进入后期，最快可能于下周达成交易。目前仍处于谈判阶段，并非已完成收购。</p><a class="more" href="https://www.ft.com/content/dc7749dc-0f40-44a6-80bc-7f747d383616" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">NYT</span><span class="it">荣鼎预计中国科技巨头资本开支翻倍</span><span class="tagchip">商业</span></div><p>据《纽约时报》报道，荣鼎集团预计，中国最大几家科技公司的资本开支将在2026年翻倍，达到<span class="term">1390亿美元</span>。相比之下，AI 实验室的收入还不到这一金额的<span class="term">8%</span>。报道指出，投入与收入之间的差距，可能比芯片限制的影响更大。</p><a class="more" href="https://www.nytimes.com/2026/11/20/business/china-ai-investment-spending.html?unlocked_article_code=1.SFE.jZ7m.KdwX3UsrRw18&amp;smid=url-share" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：亚马逊约75亿美元的Decart收购谈判与荣鼎1390亿美元的资本开支预测，分别对应并购和持续建设，不能用同一种收入指标衡量回报。荣鼎所比较的AI实验室收入不足后者的8%，提示投入与收入存在量级差距，但并不等于这些科技公司的投资回报率；判断商业兑现，需要区分谁在花钱、谁在取得收入。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">WSJ</span><span class="it">《华尔街日报》称李明涉受限芯片走私</span><span class="tagchip">调查</span></div><p>据《华尔街日报》援引消息人士报道，李明被指在将<span class="term">受限 AI 芯片</span>从东南亚走私至中国的活动中发挥核心作用。报道指他与 Alice Huang 有关联。李明曾于 2025 年在新加坡被控欺诈。</p><a class="more" href="https://www.wsj.com/tech/li-ming-megaspeed-nvidia-chips-china-6260d836?st=HzXMZU" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Inkling量化版文本权重压至5.4GB</span><span class="tagchip">开源</span></div><p>量化项目 LookAtMyQuant 将 Inkling-2-Mini 的文本权重从18.89GB压至<span class="term">5.38GB</span>，提供苹果芯片版本。它根据各部分压缩对输出的影响分配空间，尽量减少质量损失。项目方测试显示，该版数学题正确率为87%、代码题通过率为71.3%，低于原模型的96.5%和92.7%，体积缩小仍有能力代价。</p><a class="more" href="https://github.com/ShinMegamiBoson/lookatmyquant" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">零数据保留</div><div class="d">推理端点对数据不作留存的承诺，需要落实到具体提供商并接受验证。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">智能体工程闭环</div><div class="d">把任务分配、代码变更、测试、部署和失败回滚连起来，才能检验智能体是否真正完成工作。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">量化代价</div><div class="d">Inkling文本权重从18.89GB压至5.38GB后，项目测试中的数学和代码成绩均下降，体积更小不代表能力不变。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>OpenRouter相关提供商提交保证并接受验证后，哪些端点恢复零数据保留资格。</li><li>亚马逊与Decart的谈判是否达成正式交易，以及最终交易金额。</li><li>Muru后续版本的命令和配置如何变化，Leonida能否从任务协作推进到游戏实际启动。</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月22日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
