@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="英伟达董事会一致通过黄仁勋恢复CEO、总裁及董事职务，但相关独立调查和政府问询仍将继续。Claude参与完成的黎曼猜想证明据报包含1700万行Lean代码，有媒体称已获社区认证，《Science》则称Alpöge本人尚未理解完整证明。Sierra完成17.5亿美元融资、估值达300亿美元，公司称年化收入在五个月内翻倍至4亿美元。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-23.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-23.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-23.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="黄仁勋复任英伟达CEO，独立调查继续">
+<meta property="og:description" content="英伟达董事会一致通过黄仁勋恢复CEO、总裁及董事职务，但相关独立调查和政府问询仍将继续。Claude参与完成的黎曼猜想证明据报包含1700万行Lean代码，有媒体称已获社区认证，《Science》则称Alpöge本人尚未理解完整证明。Sierra完成17.5亿美元融资、估值达300亿美元，公司称年化收入在五个月内翻倍至4亿美元。">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-23.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-23/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月23日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-23.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">黄仁勋复任英伟达CEO，独立调查继续<span class="sub">Claude黎曼猜想证明据报获形式化验证，GLM-5.4探索循环架构，Sierra与亚马逊加码AI业务</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月23日</b> 周一</span>
+      <span>来源 · Blog · TechCrunch · Bloomberg</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>英伟达董事会一致通过黄仁勋恢复CEO、总裁及董事职务，但<span class="hl-d">相关独立调查和政府问询仍将继续</span>。Claude参与完成的黎曼猜想证明据报包含<span class="hl">1700万行Lean代码</span>，有媒体称已获社区认证，《Science》则称Alpöge本人尚未理解完整证明。Sierra完成17.5亿美元融资、估值达300亿美元，公司称年化收入在五个月内翻倍至4亿美元。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">💼</span>英伟达领导层复位</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">英伟达董事会一致通过黄仁勋复职</span><span class="tagchip">人事</span></div><p>英伟达宣布，董事会一致通过<span class="term">黄仁勋</span>恢复首席执行官、总裁及董事职务，即刻生效。董事会称，在与黄仁勋多次会谈并听取美国政府高层意见后，认可其坦诚程度和领导能力，并确信此次复职不构成国家安全风险。但围绕其成为外国情报活动目标相关报道的<span class="term">独立调查仍将继续</span>，公司也将继续配合政府调查与问询。</p><a class="more" href="https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>AI能力的验证边界</h2><div class="sec-rule"></div><p class="sec-lead">证明能否核查、实验是否可信、优化是否划算，需要不同的验收尺度。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude黎曼猜想证明据报获验证</span><span class="tagchip">研究</span></div><p>据 Phys.org 报道，Alpöge 称与 Claude 找到了黎曼猜想证明。Techno-Science 称其包含<span class="term">1700万行 Lean 代码</span>，可由计算机逐步核查。The Next Web 称，Lean 与 Mathlib 社区已于周六认证。《Science》则称，连 Alpöge 本人也尚未理解完整证明。</p><a class="more" href="https://phys.org/news/2026-11-anthropic-claude-math-greatest-riddle.html" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI提议用困惑度建立共同安全标准</span><span class="tagchip">安全</span></div><p>11月22日，OpenAI 公布内部预训练指标，首席科学家 Jakub Pachocki 提议用<span class="term">困惑度</span>比较不同开发者的模型进展，为共同安全标准提供依据。它衡量模型预测下一个词元的能力，数值越低，预测越准；相比容易被模型刷满的能力榜单，他认为这一指标更适合长期追踪。但他也强调，无法事先确定模型跨过某个数值后会涌现哪些能力。</p><a class="more" href="https://openai.com/index/perplexity-and-intelligence/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">AscendGYM发布昇腾内核优化基准</span><span class="tagchip">研究</span></div><p>研究团队发布 <span class="term">AscendGYM</span>，用来自真实训练与推理任务的测试用例，评估 AI 优化昇腾芯片计算内核的能力，首批包含48个内核、分为三个难度等级。不同于侧重生成内核的既有基准，它更关注智能体能否改进已有实现。新指标 <span class="term">STS</span> 将性能加速与词元消耗一起计分，衡量优化收益是否划算。</p><a class="more" href="https://arxiv.org/abs/2611.17621" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">SciResearch-Eval检验科研判断</span><span class="tagchip">研究</span></div><p>研究团队发布 <span class="term">SciResearch-Eval</span>，让智能体自行设计材料加热实验，并报告热学性质的估计值及95%区间。它刻意提供可能出错的模拟器，检验智能体能否在工具失真时合理表达不确定性。论文测试显示，当模拟器缺失物理机制时，多数模型声称有95%把握的区间，实际仅在<span class="term">20%—62%</span>的情况下包含真值。</p><a class="more" href="https://arxiv.org/abs/2611.21541" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Claude证明据报采用1700万行Lean代码核查推导，而SciResearch-Eval中标称95%的区间覆盖率仅为20%—62%，两者的关键区别在于：检查推导步骤，并不等于检查实验工具是否忠实于现实。OpenAI提出的困惑度衡量预测能力，AscendGYM的STS衡量加速收益与词元消耗，也各自只回答一个问题。对开发者而言，正确性、工具可靠性和执行成本需要分别验收，不能让一个能力分数替代全部判断。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚀</span>模型能力的两条演进路线</h2><div class="sec-rule"></div><p class="sec-lead">继续挖掘旗舰模型的推理深度，还是让专用模型在组织知识中持续学习，两条路线给出了不同答案。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Z.ai发布循环架构旗舰模型GLM-5.4</span><span class="tagchip">发布</span></div><p>Z.ai 发布 <span class="term">GLM-5.4</span>，这是其首款采用循环 Transformer 架构的旗舰模型，参数量为7500亿。它让同一组网络层反复计算，不增加参数就能加深推理，而非单纯堆大模型。官方称，其智能水平可比2万亿至3万亿参数模型。但模型仍容易陷入过长的“马拉松式思考”，尽管这种反复检查有助于提高准确率。</p><a class="more" href="https://z.ai/blog/glm-5.4" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Noeri提出持续学习的专用AI路线</span><span class="tagchip">观点</span></div><p>Noeri 公布 AI 愿景，主张围绕组织自身的数据与知识，构建能持续演进的<span class="term">小型专用模型</span>，而非依赖单一的超级智能。公司设想让多个专用模型协作，在实验中记住已尝试的方法，并逐步提升解决特定问题的能力。在所有权上，Noeri 主张模型由创建者拥有，自行决定运行位置、学习内容及数据使用权限。</p><a class="more" href="https://www.noeri.ai/vision/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：GLM-5.4让7500亿参数的同一组网络层反复计算，把能力提升押在单次推理的计算深度上；Noeri则设想让小型专用模型记住实验经历，把提升积累在持续学习中。两者都不把单纯增加参数作为唯一方向，但前者已经面临“马拉松式思考”，后者还需要将持续演进的愿景落成产品。对企业选型而言，通用模型当次能解多难的问题，与专用模型能否保留组织经验，是两个不同的采购目标。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>AI业务的融资与收购</h2><div class="sec-rule"></div><p class="sec-lead">资本一端支持客服智能体扩大销售，另一端直接购买优化技术和核心团队。</p><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Sierra融资17.5亿美元，估值翻倍</span><span class="tagchip">融资</span></div><p>客服AI公司Sierra宣布完成17.5亿美元F轮融资，由Greenoaks和Lightspeed领投，估值达300亿美元。距上一轮不足六个月，估值已翻倍。公司称，按业务结果收费的模式帮助其年化收入在五个月内翻倍至4亿美元。新资金将用于完善客服智能体技术栈、扩充销售团队，加快签约和维护企业客户。</p><a class="more" href="https://techcrunch.com/2026/11/23/sierra-doubles-valuation-to-30b-within-six-months-as-demand-for-ai-in-cx-takes-off/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">Bloomberg</span><span class="it">亚马逊据报同意收购Decart大部分业务</span><span class="tagchip">收购</span></div><p>据彭博报道，亚马逊已同意收购 AI 初创公司 Decart 的大部分业务。消息人士称，交易金额约为 <span class="term">75 亿美元</span>。收购范围包括 Decart Optimization Stack，以及创始团队和 AI 研究人员，涉及技术资产与核心人员。</p><a class="more" href="https://www.bloomberg.com/news/articles/2026-11-23/amazon-is-said-to-pay-7-5-billion-for-ai-startup-decart-s-tech" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Sierra用17.5亿美元融资继续扩建客服智能体技术栈和销售体系，亚马逊则据报以约75亿美元收购Decart大部分业务，将优化技术与核心人员一并纳入交易。两笔资金对应不同的商业目标：前者要把按业务结果收费的模式卖给更多企业，后者直接取得技术资产及其开发团队。对AI创业公司而言，收入增长与技术资产是两种不同的商业价值依据，Sierra的300亿美元估值不能直接用来衡量Decart这类交易。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">形式化验证</div><div class="d">把证明写成可由计算机逐步核查的形式，但步骤通过核查与人类理解完整证明不是一回事。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">循环Transformer</div><div class="d">让同一组网络层反复计算，在不增加参数的情况下加深推理，也可能拉长思考过程。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">STS</div><div class="d">AscendGYM把性能加速与词元消耗一起计分，用来判断内核优化的收益是否划算。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>英伟达独立调查及政府问询后续公布的结论，是否影响董事会此次复职决定。</li><li>Claude黎曼猜想证明的Lean核查结果，以及数学界对完整证明的解释与审查进展。</li><li>GLM-5.4在具体任务中的推理时长、词元消耗与准确率，如何体现反复计算的收益和代价。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 3</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=PXKvR8ta22Q" target="_blank" rel="noopener">How Franklin Templeton uses AI for investment research | OpenAI</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=1jPdehG3Hms" target="_blank" rel="noopener">Claude AI Solved The Secret Of Black Holes</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=RwYz8XhZiu0" target="_blank" rel="noopener">Why OpenAI Acquired a Biotech Startup</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月23日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
