@@ -859,5 +859,58 @@
       12
     ],
     "synthesized_at": "2026-11-24T16:14:13+00:00"
+  },
+  "video": {
+    "file": "output/video/2026-11-24/2026-11-24.mp4",
+    "srt": "2026-11-24.srt",
+    "duration_sec": 164.43,
+    "size_mb": 43.4,
+    "width": 2560,
+    "height": 1440,
+    "shots": 21,
+    "segments": 38,
+    "missing_images": 0,
+    "evidence_clips": 2,
+    "card_anims": 10,
+    "chart_clips": 0,
+    "video_clips": 0,
+    "intro_sec": 0.0,
+    "subtitles_burned": true,
+    "rendered_at": "2026-11-24T16:20:40+00:00",
+    "youtube": {
+      "id": "b9BENhFcZok",
+      "url": "https://youtu.be/b9BENhFcZok",
+      "privacy": "public"
+    },
+    "bilibili": {
+      "submitted_at": "2026-11-24T16:21:37+00:00",
+      "publish_at": "",
+      "title": "OpenAI验证948个Linux内核提权漏洞，自动化安全研究延伸至候选补丁",
+      "submit": "web",
+      "bvid": "BV1Mi1FzmEUq",
+      "url": "https://www.bilibili.com/video/BV1Mi1FzmEUq"
+    }
+  },
+  "qc": {
+    "checked_at": "2026-11-24T16:21:19+00:00",
+    "errors": [],
+    "warnings": [
+      "豆包播客大模型失败，回退成了 doubao_podcast 逐句合成（RuntimeError: 豆包 2.0 合成失败：code=45000292 msg=quota exceeded for types: text_words_lifetime | code=45000292 msg=quota exce）——声音和语气会不一样",
+      "第 1, 12 句串了音色（像换了个人），重配也没成功，听一下",
+      "配音里还有 5 处像女声（0s、31s、66s、94s、149s），听一下",
+      "有 5 句串音后重配过（第 7, 16, 19, 22, 23 句），听一下接缝",
+      "配音前核对：内容 s4：日报讲的是企业安全防护系统 EFS 公测，没有 Claude Ship 测试版及其面向 Team 和 Enterprise 用户的信息。——「最后，Anthropic 面向 Team 和 Enterprise 用户推出 Claude Ship 测试版。」",
+      "配音前核对：内容 s4：日报没有在 Claude Code 中输入 ship 命令及创建合并请求、审查代码、处理反馈和失败检查的功能信息。——「用户在 Claude Code 输入 ship 命令，即可创建合并请求、审查代码，并处理审查反馈和失败的检查。」",
+      "配音前核对：内容 s4：日报没有按 GitHub 仓库启用 Claude Ship 或自动批准须符合团队策略的信息。——「管理员可以按 GitHub 仓库启用 Claude Ship，自动批准须符合团队策略。」",
+      "配音前核对：内容 s4：日报没有最终合并环节、分支规则或代码交付自动化受仓库权限约束的信息。——「到了最终合并环节，分支规则和权限约束仍然有效，代码交付自动化继续受仓库规则管理。」",
+      "配音前核对：模型这次报了 4 处内容问题（超过 3 处多半是它看走眼），一句都没删，听一下"
+    ],
+    "fixed": [
+      "第 9 镜删了「Shirudo 提供的是正式补丁部署前的临时防护。」——复述（没有新事实）"
+    ],
+    "visual": {
+      "notes": [],
+      "sheets": 9
+    }
   }
 }
