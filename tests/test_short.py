@@ -477,5 +477,38 @@ except BS.ShortError as e:
 os.environ.pop("SHORT_TAKES_ONLY")
 check("没设时不是只生成观点", not BS.takes_only())
 
+print("\n钩子校验：停用 / 弃用这类动作词（2026-11-21 那期两稿都被打回）")
+check("「Cursor考虑逐步停用中国开放模型」算有具体事实", BS.hook_problem("Cursor考虑逐步停用中国开放模型。", "Cursor拟停用中国模型") == "")
+check("没数字也没动作的空话照样打回，并把那句话带进原因", "你写的是「这家公司最近的情况值得大家关注一下」" in BS.hook_problem("这家公司最近的情况值得大家关注一下", "值得关注的公司"))
+
+print("\n配音备用引擎：首选整条配不下来就整条换")
+_calls = []
+def _synth(text, out, voice=None, provider=None):
+    _calls.append((provider, voice))
+    if provider == "doubao2":
+        raise RuntimeError("豆包 2.0 合成失败：code=45000292 msg=quota exceeded for types: text_words_lifetime")
+    if provider == "doubao":
+        raise RuntimeError("1.0 也挂了")
+    open(out, "wb").write(b"x")
+def _run(cmd, check=True, capture_output=True):
+    open(cmd[-1], "wb").write(b"x")
+_tmp = tempfile.mkdtemp(prefix="short_fb_")
+os.environ["TTS_VOICE"] = "zh_male_liufei_uranus_bigtts"
+_logs = []
+out, used, warn = BS.voice_with_fallback(["第一句。", "第二句。"], _tmp, "doubao2", synth=_synth, runner=_run, log=_logs.append)
+check("2.0 额度用完 → 依次试备用引擎，用上第一个能用的", used == "openai" and len(out) == 2 and [c[0] for c in _calls] == ["doubao2", "doubao", "openai", "openai"], _calls)
+check("备用引擎用自己的默认声音，不带首选引擎的声音编号", _calls[-1][1] == "onyx" and _calls[0][1] == "zh_male_liufei_uranus_bigtts", _calls)
+check("换了引擎要留一条提醒（写进记录的 warnings）", "备用引擎 openai" in warn and "quota exceeded" in warn and any("整条改用备用引擎" in x for x in _logs))
+os.environ["SHORT_TTS_FALLBACK"] = ""
+try:
+    BS.voice_with_fallback(["第三句。"], _tmp, "doubao2", synth=_synth, runner=_run, log=lambda *a: None); _raised = False
+except RuntimeError:
+    _raised = True
+check("SHORT_TTS_FALLBACK 设成空 → 不要备用，照旧失败", _raised)
+del os.environ["SHORT_TTS_FALLBACK"], os.environ["TTS_VOICE"]
+_calls.clear()
+out, used, warn = BS.voice_with_fallback(["第四句。"], _tmp, "openai", synth=_synth, runner=_run, log=lambda *a: None)
+check("首选引擎正常 → 不换、没有提醒", used == "openai" and warn == "" and len(_calls) == 1)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

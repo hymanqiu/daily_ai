@@ -44,6 +44,7 @@
   python scripts/build_short.py data/video_2026-10-29.json --record --take 2           # 用记下的稿子 + 第 2 个观点候选重渲
   python scripts/build_short.py data/video_2026-10-29.json --record --extra --take "我认为……"   # 第 2 条，自己写的观点
 环境变量：OPENAI_API_KEY / OPENAI_MODEL（同分镜表）、SHORT_TTS_PROVIDER（默认 VIDEO 的 TTS_PROVIDER，再默认 doubao2）、
+          SHORT_TTS_FALLBACK（首选引擎整条配不下来时依次试的备用引擎，默认 doubao,openai；空串 = 不要备用）、
          SHORT_SPEED（语速倍数，默认 1.08）、SUB_FONT（同横屏）、SHORT_FETCH_SOURCES=0（不抓各家出处的正文）、
          SHORT_REWRITE=1 / 重写（不复用记下的稿子；新闻视频「竖屏稿要不要重写」选「重写」时传进来）、
          SHORT_NOTE（作者的编辑要求：角度 / 要结合什么，只管写法、不算事实依据）、
@@ -384,7 +385,9 @@ def subject_problem(hook_line, title):
 
 HOOK_OPENER_RE = re.compile(r"^\s*(据报道|据悉|近日|今日|今天|刚刚|最新消息|大家好|各位|你知道吗|你听说|来看看|一起来|让我们|快来)")
 HOOK_FACT_RE = re.compile(r"\d|" + story_score.TENSION_RE.pattern + "|" + story_score.USEFUL_RE.pattern
-                          + r"|发布|上线|开源|推出|宣布|披露|完成|提交|超过|突破|首次|发现|攻破|曝|测试|不能|无法|支持|计划|拟|获|收购|上市|限制|关闭|终止|修复|证明|提速")
+                          + r"|发布|上线|开源|推出|宣布|披露|完成|提交|超过|突破|首次|发现|攻破|曝|测试|不能|无法|支持|计划|拟|获|收购|上市|限制|关闭|终止|修复|证明|提速"
+                          # 2026-11-25 补：11-21「Cursor 考虑逐步停用中国开放模型」没有数字，这些动作词又不在名单里，两稿都被打回、当天没出精修版
+                          r"|停用|弃用|禁用|封禁|暂停|下架|撤回|叫停|考虑|起诉|裁员|辞职|离职|复职|涨价|降价|融资|投资|签约|合作|接入|采用")
 HOOK_LINE_MIN, HOOK_LINE_MAX, HOOK_BIG_MIN = 12, 36, 4
 
 
@@ -401,7 +404,7 @@ def hook_problem(hook_line, hook_big=""):
     if n < HOOK_LINE_MIN or n > HOOK_LINE_MAX:
         return f"第一句 {n} 字，要 {HOOK_LINE_MIN}～{HOOK_LINE_MAX} 字（短到装不下事实、长到前 3 秒念不完都不行）"
     if not HOOK_FACT_RE.search(t):
-        return "第一句没有具体的事实：要带数字，或明确的结果 / 动作（发布、攻破、泄露、开源……）"
+        return f"第一句没有具体的事实：要带数字，或明确的结果 / 动作（发布、攻破、泄露、开源……）。你写的是「{t}」"
     if SL.label_width(hook_big or "") < HOOK_BIG_MIN:
         return f"hook.big 太短（至少 {HOOK_BIG_MIN} 字），要能单独看懂这件事"
     return ""
@@ -658,11 +661,32 @@ def tts_provider(want=None, log=print):
     return p
 
 
-def voice_lines(lines, work, provider, synth=None, runner=subprocess.run, log=print):
-    """逐句合成 → 去首尾静音、提速 → wav；按 (文字, 引擎, 声音, 语速) 缓存。返回每句的 (wav 路径, 秒数)。"""
+def voice_with_fallback(lines, work, provider, synth=None, runner=subprocess.run, log=print):
+    """voice_lines + 备用引擎：首选引擎（豆包 2.0）整条配不下来——额度用完、服务出错——就整条换备用引擎重配，
+    不让当天没有精修版（2026-11-23、24 两天就是 2.0 额度用完，横屏自己退回了播客模型，竖屏没有退路直接没出）。
+    一条片子只用一个声音：换了就全部句子重配，不混着用。备用顺序：SHORT_TTS_FALLBACK（默认 doubao,openai），设成空串不要备用。
+    返回 (每句的 (wav, 秒数), 实际用的引擎, 提醒或 "")。"""
+    try:
+        return voice_lines(lines, work, provider, synth=synth, runner=runner, log=log), provider, ""
+    except Exception as e:
+        first = f"{type(e).__name__}: {str(e)[:160]}"
+        chain = [x.strip().lower() for x in os.environ.get("SHORT_TTS_FALLBACK", "doubao,openai").split(",") if x.strip()]
+        for fb in [x for x in chain if x != provider]:
+            log(f"⚠️ {provider} 配音失败（{first}）→ 整条改用备用引擎 {fb}")
+            try:
+                out = voice_lines(lines, work, fb, synth=synth, runner=runner, log=log, own_voice=True)
+                return out, fb, f"配音引擎 {provider} 失败（{first}），这条用了备用引擎 {fb}，声音和平时不一样"
+            except Exception as e2:
+                log(f"⚠️ 备用引擎 {fb} 也失败（{type(e2).__name__}: {str(e2)[:120]}）")
+        raise
+
+
+def voice_lines(lines, work, provider, synth=None, runner=subprocess.run, log=print, own_voice=False):
+    """逐句合成 → 去首尾静音、提速 → wav；按 (文字, 引擎, 声音, 语速) 缓存。返回每句的 (wav 路径, 秒数)。
+    own_voice：用这个引擎自己的默认声音，不看 TTS_VOICE（那是首选引擎的声音编号，备用引擎不认）。"""
     import tts
     synth = synth or tts.synthesize
-    voice = os.environ.get("TTS_VOICE") or tts._DEFAULT_VOICE.get(provider)
+    voice = (None if own_voice else os.environ.get("TTS_VOICE")) or tts._DEFAULT_VOICE.get(provider)
     os.makedirs(work, exist_ok=True)
     out = []
     for text in lines:
@@ -1227,7 +1251,9 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
     rs = with_take(script, take)                      # 要渲的稿子：有观点就多一句
     provider = tts_provider(provider, log=log)
     texts = [ln["text"] for ln in rs["lines"]]
-    voiced = voice_lines(texts, os.path.join(out_dir, "tts"), provider, synth=synth)
+    voiced, provider, voice_warn = voice_with_fallback(texts, os.path.join(out_dir, "tts"), provider, synth=synth, log=log)
+    if voice_warn:
+        warns = list(warns) + [voice_warn]
     spans, total = timeline(rs, [d for _, d in voiced])
     audio = os.path.join(out_dir, "narration_short.wav")
     mix_audio([w for w, _ in voiced], spans, total, audio)
