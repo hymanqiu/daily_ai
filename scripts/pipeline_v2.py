@@ -183,6 +183,19 @@ def _host_labels(h):
     return set((h or "").lower().split("."))
 
 
+# 带数字的说法（46%、14%、2.5、240）：标题里没有型号可比时，用它认「简报里同一句话后面跟的官方链接」。
+# 2026-11-19「OpenAI 称智能体独立完成 46% 研究任务」：AINews 那句话后面就是 openai.com/index/research-acceleration-jagged-frontier，
+# 但网址里只有 research / acceleration 这类小写普通词，按路径对不上 → 没补，读原文 0 字，排到第 9 条之后没收。
+# 中文的「10亿」「45亿」在英文素材里是 $1B / $4.5B，对不上还会误配（11-17「Perplexity 年收入破 10 亿美元」配到了
+# 「>$10B fundraise」后面的 perplexity.ai 博客）→ 后面跟 亿 / 万 / 千 的数字不算；两位整数太常见，也不算。
+_GUESS_NUM_RE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?%|\d+\.\d+|\d{3,})(?![\d.%])(?!\s*[亿万千])")
+
+
+def _guess_numbers(text):
+    """标题 / 摘要里够具体的数字：百分比、小数、三位以上的整数；年份（19xx / 20xx）、带「亿 / 万 / 千」的不算。"""
+    return [n for n in dict.fromkeys(_GUESS_NUM_RE.findall(text or "")) if not re.fullmatch(r"(19|20)\d\d", n)]
+
+
 def guess_primary(title, what, material):
     """在素材里找这条候选的一手链接。返回链接或 ""。规则：
     - 公司名（素材里某个链接的域名就是它：openai、nvidia、tencent……）不拿来比路径——否则「OpenAI 拟向科学家开放模型」
@@ -190,35 +203,45 @@ def guess_primary(title, what, material):
     - 其余专有名词（型号、产品名：hy4、gpt-6.2、astra、nato）要在链接路径里按整词对上至少一个，
       且链接前后 GUESS_WINDOW 字内也出现候选的名词；
     - 只对上一个名词、又不是官方站的，那个词要带数字，或 5 个字母以上且在素材里少见（≤ GUESS_RARE_MAX 次）；
-    - 分数 = 3×路径对上的名词 + 4×官方站 + 附近出现的名词数，取最高。"""
+    - 路径一个名词都没对上时，只有一种情况算：链接是这家公司自己的站，且紧挨在它前面的那句话（上一个链接之后、
+      GUESS_WINDOW 字内）里出现了候选的具体数字（_guess_numbers）——简报的写法就是「一句话 + 方括号里的出处」；
+    - 分数 = 3×路径对上的名词 + 4×官方站 + 2×前面那句里对上的数字 + 附近出现的名词数，取最高。"""
     toks = _name_tokens(f"{title} {what}")
+    nums = _guess_numbers(f"{title} {what}")
     if not toks:
         return ""
     urls = [(m, m.group(0).rstrip(".,;:!?、。，]")) for m in URL_RE.finditer(material or "")]
     labels = set().union(*(_host_labels(fetch_article.host_of(u)) for _, u in urls)) if urls else set()
     companies = {t for t in toks if t in labels}
     products = [t for t in toks if t not in companies]
-    if not products:
+    if not products and not (companies and nums):
         return ""
     low = (material or "").lower()
     best, best_score = "", 0
+    prev_end = 0
     for m, u in urls:
+        before = low[max(prev_end, m.start() - GUESS_WINDOW): m.start()]       # 这个链接前面那句话（到上一个链接为止）
+        prev_end = m.end()
         h = fetch_article.host_of(u)
         if not h or not is_primary(u) or any(h == x or h.endswith("." + x) for x in GUESS_SKIP_HOSTS) or fetch_article.skip_reason(u):
             continue
         path = _slug(urllib.parse.urlsplit(u).path)
         hits = [t for t in products if len(t) >= 3 and _slug(t) in path]
         official = bool(companies & _host_labels(h))
+        num_hits = [n for n in nums if re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d.])", before)] if official else []
+        # 路径一个词都没对上：只有「官方站 + 前面那句话里有这条的数字」才算
+        if not hits and not num_hits:
+            continue
         # 只对上一个词、又不是官方站：这个词得够具体（带数字，或 5 个字母以上且素材里少见），「code」这种普通词不算
-        if not hits or (len(hits) == 1 and not official
-                        and not (any(ch.isdigit() for ch in hits[0]) or (len(hits[0]) >= 5 and low.count(hits[0]) <= GUESS_RARE_MAX))):
+        if len(hits) == 1 and not official \
+                and not (any(ch.isdigit() for ch in hits[0]) or (len(hits[0]) >= 5 and low.count(hits[0]) <= GUESS_RARE_MAX)):
             continue
         in_path = len(hits)
         win = low[max(0, m.start() - GUESS_WINDOW): m.end() + GUESS_WINDOW]
         near = sum(1 for t in toks if t in win)
         if not near:
             continue
-        score = 3 * in_path + 4 * official + near
+        score = 3 * in_path + 4 * official + 2 * len(num_hits) + near
         if score > best_score:
             best, best_score = u, score
     return best
@@ -561,7 +584,9 @@ def link_facts(text):
 
 
 def coverage(facts, text):
-    if not facts or not text:
+    # 可比的事实太少（< LINK_MIN_FACTS）不算覆盖率：2026-11-19 阿里那条中文摘要里只认出一个「ceo」，
+    # 链接页面又只抓到 247 字导语 → 覆盖率 0，列进了「链接对不上」，其实链接就是那篇报道。
+    if not facts or not text or len(facts) < LINK_MIN_FACTS:
         return None
     t = (text or "").lower().replace(",", "")
     return sum(1 for f in facts if f in t) / len(facts)
@@ -575,14 +600,31 @@ def link_score(facts, text):
 
 def link_texts(cand, material):
     """每个可选链接「读者点开能看到的正文」：真抓到的页面正文；推文还可以用素材里的推文原文（就是推文本身）。
-    简报里顺带提到的文章链接不算——那段是简报的转述，不是页面内容。"""
+    简报里顺带提到的文章链接不算——那段是简报的转述，不是页面内容；订阅源里这篇文章自己那一节（「URL:」行下面）算，
+    那是媒体自己写的标题和导语。"""
     out = dict(cand.get("fetched_texts") or {})
     for u in cand.get("source_urls", []):
         if u not in out and fetch_article.host_of(u) in fetch_article.TWEET_HOSTS:
             snip = snippets_for([u], material)
             if snip:
                 out[u] = snip
+        elif u in out and len(out[u] or "") < FULL_TEXT_CHARS and is_primary(u) and _is_section_url(u, material):
+            # 抓过但只拿到导语（付费墙）的页面：订阅源（RSS）里这篇文章自己的那一节是媒体自己的文字（标题 + 导语），拿来补上。
+            # 只补抓过的——没抓的链接（播客 / 视频那一节、别家媒体）不凭空多出「页面文字」，免得改了条目该链到哪
+            snip = snippets_for([u], material)
+            if snip:
+                out[u] = ((out.get(u) or "") + "\n" + snip).strip()
     return out
+
+
+def _is_section_url(u, material):
+    """链接是不是素材里某一节自己的「URL:」行（订阅源里的一篇文章），而不是简报正文里顺带提到的。"""
+    i = (material or "").find(u)
+    while i >= 0:
+        if material[material.rfind("\n", 0, i) + 1:i].strip() == "URL:":
+            return True
+        i = material.find(u, i + 1)
+    return False
 
 
 def choose_link(cand, material_urls, from_primary=True, facts=None):

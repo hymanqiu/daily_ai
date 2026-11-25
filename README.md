@@ -85,8 +85,8 @@ YouTube 频道订阅       ┘     + 英文翻译(prompts/translate-digest.md)
 | `scripts/build_brand_assets.py` | 生成 `assets/brand/` 下的字标 logo、favicon、X 横幅、默认分享卡（HTML → PNG，需 playwright） |
 | `scripts/fact_check.py` · `prompts/fact-check.md` · `prompts/fact-check-digest.md` | **发布前事实核对**（v2 的一步）：逐句对照原文 / 素材判定，证据要逐字抄、代码校验；`FACT_CHECK=on`（2026-10-30 起默认）重写 / 删句 / 拿掉、拿掉太多停在草稿，`shadow` 只记录；英文版数字换算比对。见部署指南「发布前事实核对」 |
 | `scripts/fact_check_backtest.py` | 事实核对**回测**：对历史期次重新抓原文、跑核对（只读，不改任何期次），出一份报告看误报 |
-| `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
-| `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（纯标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓。结果缓存在 `data/raw/articles/` |
+| `scripts/pipeline_v2.py` | **内容流水线 v2**：选题 → 读原文 → 逐条写作 → 汇编。选题漏填一手链接时从素材里补；读完原文再定稿（同分读全原文的优先）。条目链接只能来自素材或抓取结果；汇编阶段改不了条目正文；流程说明句自动删除；数字找不到出处的列给作者核对。任何一段失败由 `generate_brief.py` 回落 v1 |
+| `scripts/fetch_article.py` | **读原文**：把一手链接抓成正文（静态抓取用标准库）。网页取 `<article>`/`<main>`；推文走 oEmbed；t.co 短链展开；YouTube/PDF 不抓；静态正文不足 400 字或被挡（403 / 5xx）时用 playwright 渲染一次（付费墙站点除外，`FETCH_RENDER=0` 关）。结果缓存在 `data/raw/articles/` |
 | `scripts/issue_status.py` | **草稿闸门**（唯一真源）：`status` 不是 `published` 就按草稿处理——不进归档 / RSS、页面 noindex、不发读者邮件；旧期次没有该字段 = 已发布 |
 | `scripts/publish_issue.py` | 发布某一期：`status` 草稿 → 已发布并记 `published_at`，其余字段不动；幂等（已发布不重复、不重发邮件） |
 | `scripts/notify_review.py` | 给**作者**发审核提醒：预览链接 + 判断草稿 + 表单入口（`AUTHOR_EMAIL`，没设用 `TO_EMAIL` 第一个）。2026-10-25 起只在没自动发布时发（`AUTO_PUBLISH=0`，或 v2 回落 v1，主题写明原因） |

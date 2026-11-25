@@ -10,7 +10,7 @@
   - 推文（x.com / twitter.com）：走 publish.twitter.com 的 oEmbed（免登录、免 key），拿到推文全文；
     推文里的 t.co 短链会展开，调用方可以继续抓它指向的文章；
   - YouTube / PDF / 二进制：不抓（返回空），交给调用方降级为「只用素材里已有的描述」；
-  - 静态 HTML 只是个 JS 壳（正文 < 200 字），或静态请求被挡（403 / 5xx）：有 playwright 时用浏览器渲染一次再抽（见 render_html）。
+  - 静态 HTML 正文太短（< RENDER_BELOW 字，多半是 JS 壳或只出了导语），或静态请求被挡（403 / 5xx）：有 playwright 时用浏览器渲染一次再抽（见 render_html）。
 
 结果按 URL 哈希缓存在 data/raw/articles/（gitignore 之内），同一天重跑不重复抓。
 所有失败都吞成空结果，绝不让一条抓不到的链接毁掉整期。
@@ -49,7 +49,10 @@ TWEET_HOSTS = ("x.com", "twitter.com", "mobile.twitter.com")
 # 2026-11-16 头条 Qwen4-Max 的官方博客 qwen.ai/blog 静态抓只有整站通用的一句描述，渲染后是完整的发布文。
 # 只在「静态抓到的正文太短」或「静态请求被挡（403 / 5xx）」时才渲染；付费墙站点渲染了也读不到，直接跳过；一次运行最多渲染 RENDER_MAX 次、串行（省时间、不并发开浏览器）。
 # 没装 playwright / 浏览器起不来 → 静默退回原来的结果，绝不因此失败。FETCH_RENDER=0 关掉。
-RENDER_MAX = int(os.environ.get("FETCH_RENDER_MAX") or "8")
+RENDER_MAX = int(os.environ.get("FETCH_RENDER_MAX") or "10")
+# 静态正文少于这么多字就渲染一次再看（和 pipeline_v2.FULL_TEXT_CHARS 一致：少于这个数在定稿排序里也算「没读全」）。
+# 原来是 200：2026-11-19 派拓网络收购的投资者关系页静态只出了 294 字，没渲染，那条就按这点内容写了。
+RENDER_BELOW = 400
 RENDER_WAIT_MS = 6000
 PAYWALL_HOSTS = ("wsj.com", "bloomberg.com", "ft.com", "theinformation.com", "nytimes.com", "economist.com",
                  "barrons.com", "businessinsider.com", "washingtonpost.com")
@@ -329,7 +332,7 @@ def fetch_text(url, max_chars=6000, timeout=15, expand_links=True):
                 rec.update(kind="skipped", reason="JSON 接口")
             else:
                 title, text = html_to_text(body, max_chars=max_chars)
-                if len(text) < 200 and should_render(final):
+                if len(text) < RENDER_BELOW and should_render(final):
                     doc = render_html(final, timeout=timeout)
                     if doc:
                         t2, x2 = html_to_text(doc, max_chars=max_chars)
