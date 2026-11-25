@@ -496,6 +496,21 @@ def build(sl, shots_dir, slug=None, run=subprocess.run, llm=None, digest=None, l
     return sb
 
 
+LONG_RE = re.compile(r"这个画面 ([\d.]+) 秒，超过")
+SOFT_MAX = 9.0             # 切不动的长句最多容忍到这么久（再长才拦）
+
+
+def soften_long_scenes(errors, warnings):
+    """「这个画面超过 6.5 秒」在日报积木版里降成警告（不超过 SOFT_MAX 秒的）。
+    旁白和配音是现成的，只能在字幕断句处切；一整句没有断点、或切开后有一段太短时就切不动。为了多停零点几秒让整期不出片不值得
+    （2026-11-25 用 11-24 的素材第一次在线上跑，三个 6.9 秒的场景把整条拦下了）。财经视频自己写稿，标准不变。"""
+    keep, soft = [], []
+    for e in errors:
+        m = LONG_RE.search(e)
+        (soft if m and float(m.group(1)) <= SOFT_MAX else keep).append(e)
+    return keep, list(warnings) + [e + "（旁白切不动，照出）" for e in soft]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="日报新闻视频 · 积木版（试验线）")
     ap.add_argument("shotlist")
@@ -522,6 +537,7 @@ def main(argv=None):
     FV.save(path, sb)
     errors, warnings = FV.lint(sb)
     warnings = [w for w in warnings if "search-excerpt" not in w and "未注明" not in w]      # 日报的来源核对在上游做过，这里不逐条重复
+    errors, warnings = soften_long_scenes(errors, warnings)
     FV.report(errors, warnings)
     kinds = {}
     for s in sb["scenes"]:

@@ -99,6 +99,10 @@ check("这一镜有原文划亮 → 第一段直接用它，不压标题", s3["b
       and s3["props"].get("quiet") is True and any("tpad=stop_mode=clone" in " ".join(c) for c in ran), s3)
 check("……照样过规范校验", not FV.lint(sb1)[0], FV.lint(sb1)[0])
 os.remove(os.path.join(_TMP, "shots", "fx_03.mp4"))
+e2, w2 = DB.soften_long_scenes(["s10a：这个画面 6.9 秒，超过 6.5 秒不切换（把旁白拆成两个场景）", "s11：这个画面 9.4 秒，超过 6.5 秒不切换（把旁白拆成两个场景）",
+                                "s12：bigNumber 缺必填字段 value"], ["旧警告"])
+check("切不动的长句（≤ 9 秒）降成警告，更长的和别的错误照拦", len(e2) == 2 and "9.4" in e2[0] and "缺必填字段" in e2[1]
+      and w2[0] == "旧警告" and "6.9 秒" in w2[1] and "照出" in w2[1], (e2, w2))
 src = open(os.path.join(ROOT, "prompts", "build-blocks.md"), encoding="utf-8").read()
 check("提示词列的画面类型和代码一致", all(f"`{b}`" in src for b in DB.PLAN_BLOCKS) and all(k in src for k in ("{{STORIES}}", "{{PARTS}}", "{{FEEDBACK}}")))
 
