@@ -1268,11 +1268,24 @@ def build(sl, digest, shots_dir, out_dir, sid=None, reuse=False, brands=("xhs", 
         render_cover(script, assets, shots_dir, os.path.join(out_dir, "work"), png, b, date)
         files[b] = {"video": os.path.relpath(mp4, out_dir), "cover": os.path.relpath(png, out_dir)}
         log(f"精修版 ✓ {b}: {os.path.relpath(mp4, ROOT) if mp4.startswith(ROOT) else mp4} · {V.probe(mp4)}s")
+    # 积木版（试验线，对比用）：同一条稿子和配音，画面全部由代码画。出不来只记日志，正式版不受影响。
+    blocks_mp4 = ""
+    try:
+        import short_blocks as SB
+        if SB.ENABLED and FX.fx_available() and brands:
+            out_b = os.path.join(out_dir, f"{slug}_{sid}_short_blocks.mp4")
+            planner = llm or (call_llm if os.environ.get("OPENAI_API_KEY") else None)
+            SB.make(rs, segments(rs, spans, total), spans, total, assets, shots_dir, os.path.join(out_dir, "work"), out_b, audio, title,
+                    BRAND_ZH, date, source=source_text(sl, digest, sid), llm=planner, outro=DOUYIN_OUTRO, log=log)
+            blocks_mp4 = os.path.relpath(out_b, out_dir)
+            log(f"积木版 ✓ {blocks_mp4} · {V.probe(out_b)}s")
+    except Exception as e:  # noqa: BLE001
+        log(f"  ⚠️ 积木版没出成（不影响正式版）：{type(e).__name__}: {str(e)[:300]}")
     first_mp4 = os.path.join(out_dir, files[brands[0]]["video"]) if brands else ""
     visual = visual_qc_short(first_mp4, log=log) if VISUAL_QC and first_mp4 and os.path.exists(first_mp4) and shutil.which("ffmpeg") else None
     meta = {"date": sl.get("date"), "story": sid, "title": title, "source_hash": src_hash, "script": script,
             "warnings": warns, "posts": posts(script, take), "take": take or "", "duration_sec": total, "tts_provider": provider,
-            "spans": spans, "files": files, **({"visual_qc": visual} if visual else {}),
+            "spans": spans, "files": files, **({"visual_qc": visual} if visual else {}), **({"blocks_video": blocks_mp4} if blocks_mp4 else {}),
             "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)

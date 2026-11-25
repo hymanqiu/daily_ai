@@ -5,6 +5,7 @@ import React from 'react';
 import {Composition, registerRoot} from 'remotion';
 import {FinVideo, FinVideoProps, totalFrames} from './FinVideo';
 import {FPS, H, W} from './theme';
+import {FinShort, FinShortProps, VH, VW, vTotal} from './vertical';
 
 // 默认 props 只是 Studio 里的占位（npx remotion studio src/fin/index.tsx），数字是示意、不代表任何真实数据。
 const preview: FinVideoProps = {storyboard: {
@@ -15,7 +16,23 @@ const preview: FinVideoProps = {storyboard: {
   ],
 }};
 
+const shortPreview: FinShortProps = {board: {meta: {title: '竖屏预览', brand: 'PREVIEW'}, scenes: [
+  {id: 'v01', kind: 'hook', dur: 3, props: {big: '竖屏积木预览', number: '12个'}},
+  {id: 'v02', kind: 'points', dur: 4, props: {title: '示意要点', points: ['第一条示意', '第二条示意']}},
+]}};
+
 const Root: React.FC = () => (
+  <>
+  <Composition
+    id="FinShort"
+    component={FinShort}
+    width={VW}
+    height={VH}
+    fps={FPS}
+    durationInFrames={vTotal(shortPreview.board)}
+    defaultProps={shortPreview}
+    calculateMetadata={({props}) => ({durationInFrames: vTotal(props.board)})}
+  />
   <Composition
     id="FinVideo"
     component={FinVideo}
@@ -27,6 +44,7 @@ const Root: React.FC = () => (
     calculateMetadata={({props}) => ({durationInFrames: totalFrames(props.storyboard),
                                       width: props.storyboard.width || W, height: props.storyboard.height || H})}
   />
+  </>
 );
 
 registerRoot(Root);

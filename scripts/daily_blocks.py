@@ -356,7 +356,7 @@ def validate_bg(subject, hay):
     return subject
 
 
-def plan_scenes(open_parts, stories_info, llm, retries=1, log=print):
+def plan_scenes(open_parts, stories_info, llm, retries=1, log=print, note=""):
     """open_parts: [{"id", "story", "text", "prev"}]；stories_info: {sid: {"title", "summary", "hay"}}。
     返回 {id: {"block", "props", "bg"?}}——只含过了校验的；没过的不在里面（调用方用兜底画面）。"""
     if not open_parts or not llm:
@@ -365,7 +365,7 @@ def plan_scenes(open_parts, stories_info, llm, retries=1, log=print):
         tpl = f.read()
     stories = json.dumps([{"id": k, "title": v["title"], "summary": v["summary"], "real_visuals": v.get("visuals", 0)}
                           for k, v in stories_info.items()], ensure_ascii=False, indent=1)
-    out, todo, feedback = {}, list(open_parts), ""
+    out, todo, feedback = {}, list(open_parts), note          # note：调用方的附加要求（竖屏版用它收紧字数、限定画面类型）
     for attempt in range(retries + 1):
         prompt = (tpl.replace("{{STORIES}}", stories).replace("{{PARTS}}", json.dumps(todo, ensure_ascii=False, indent=1))
                   .replace("{{FEEDBACK}}", feedback))
@@ -391,7 +391,7 @@ def plan_scenes(open_parts, stories_info, llm, retries=1, log=print):
         for part, why in bad:
             log(f"  [积木] {part['id']} 打回（第 {attempt + 1} 次）：{why}")
         todo = [p for p, _ in bad]
-        feedback = "## 上一次这几段没过校验，请重写（其它段不用再给）\n\n" + "\n".join(f"- {p['id']}：{why}" for p, why in bad)
+        feedback = (note + "\n\n" if note else "") + "## 上一次这几段没过校验，请重写（其它段不用再给）\n\n" + "\n".join(f"- {p['id']}：{why}" for p, why in bad)
     return out
 
 

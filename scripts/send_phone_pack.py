@@ -413,6 +413,15 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
         # 不回显 token：urllib 的错误里没有 URL，这里也只打原因
         log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}），已发 {len(done)}/{len(steps)} 步，重跑只补剩下的。")
         ok = False
+    if ok:      # 积木版（试验线）：同一条稿子的新画法，只发来给作者对比，不用发布。发不出去不算失败
+        import glob
+        for sub_dir, name in (("short", "第 1 条"), ("short_extra", "第 2 条")):
+            for mp4 in sorted(glob.glob(os.path.join(shots_dir, sub_dir, "*_short_blocks.mp4")))[:1]:
+                try:
+                    if os.path.getsize(mp4) <= TG_MAX_UPLOAD:
+                        send_video(mp4, f"<b>积木版（新画法，对比用，不用发）</b> · {name}", duration=probe(mp4))
+                except Exception as e:  # noqa: BLE001
+                    log(f"提示：积木版没发到手机（{type(e).__name__}: {str(e)[:120]}）。")
     try:
         import usage_log
         usage_log.email("telegram", to=1, ok=ok, label="phone_pack")
