@@ -205,8 +205,15 @@ def guess_primary(title, what, material):
     - 只对上一个名词、又不是官方站的，那个词要带数字，或 5 个字母以上且在素材里少见（≤ GUESS_RARE_MAX 次）；
     - 路径一个名词都没对上时，只有一种情况算：链接是这家公司自己的站，且紧挨在它前面的那句话（上一个链接之后、
       GUESS_WINDOW 字内）里出现了候选的具体数字（_guess_numbers）——简报的写法就是「一句话 + 方括号里的出处」；
+    - 主角要对上：标题里除公司名之外的名词（产品、型号、人名），至少一个要在链接路径里、或在链接紧前面那句话里；标题里只有公司名时，链接得是
+      这家公司自己的站，且路径里对上的词要么带数字、要么在素材里少见（按整词 ≤ GUESS_RARE_MAX 次），要么前面那句里有这条的数字。
+      2026-11-25「Harvey后训练让开放模型领跑法律评测」：摘要里提到它超过了 GPT-6.2 Astra，路径对上 gpt-6-2 / astra，
+      补成了 openai.com 的 GPT-6.2 发布页——那是被比较的对象；
+      2026-11-24「Claude Ship推出测试版」「Claude整合连接器与技能为插件」：摘要里的套餐名「Enterprise」对上了
+      claude.com/…/zero-data-retention-with-enterprise-frontier-safeguards，Claude Ship 那条就这样链错了出刊；
     - 分数 = 3×路径对上的名词 + 4×官方站 + 2×前面那句里对上的数字 + 附近出现的名词数，取最高。"""
     toks = _name_tokens(f"{title} {what}")
+    title_toks = set(_name_tokens(title))
     nums = _guess_numbers(f"{title} {what}")
     if not toks:
         return ""
@@ -217,6 +224,14 @@ def guess_primary(title, what, material):
     if not products and not (companies and nums):
         return ""
     low = (material or "").lower()
+    subject = title_toks - companies                     # 标题里的产品 / 型号 / 人名
+    subject_cos = title_toks & companies                 # 标题里的公司名
+    _rare = {}
+
+    def rare(t):                                         # 带数字，或在素材里按整词出现 ≤ GUESS_RARE_MAX 次（素材十几万字，算一次记下）
+        if t not in _rare:
+            _rare[t] = any(ch.isdigit() for ch in t) or len(re.findall(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low)) <= GUESS_RARE_MAX
+        return _rare[t]
     best, best_score = "", 0
     prev_end = 0
     for m, u in urls:
@@ -226,7 +241,8 @@ def guess_primary(title, what, material):
         if not h or not is_primary(u) or any(h == x or h.endswith("." + x) for x in GUESS_SKIP_HOSTS) or fetch_article.skip_reason(u):
             continue
         path = _slug(urllib.parse.urlsplit(u).path)
-        hits = [t for t in products if len(t) >= 3 and _slug(t) in path]
+        # gpt-6 不算对上 gpt-6-2（11-25「GPT-6蛋白质设计」配到了 GPT-6.2 发布页）
+        hits = [t for t in products if len(t) >= 3 and re.search(re.escape(_slug(t)) + r"(?![0-9])", path)]
         official = bool(companies & _host_labels(h))
         num_hits = [n for n in nums if re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d.])", before)] if official else []
         # 路径一个词都没对上：只有「官方站 + 前面那句话里有这条的数字」才算
@@ -236,6 +252,14 @@ def guess_primary(title, what, material):
         if len(hits) == 1 and not official \
                 and not (any(ch.isdigit() for ch in hits[0]) or (len(hits[0]) >= 5 and low.count(hits[0]) <= GUESS_RARE_MAX)):
             continue
+        if subject and not (subject & set(hits)) \
+                and not any(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9]|[.\-]\d)", before) for t in subject):
+            continue                                     # 标题主角既不在路径里、也不在链接前面那句话里：摘要里顺带提到的别家型号不算
+        if not subject and subject_cos:
+            if not (subject_cos & _host_labels(h)):
+                continue
+            if not num_hits and not any(rare(t) for t in hits):
+                continue                                 # 公司自己的站，但只对上 enterprise 这种满篇都是的词
         in_path = len(hits)
         win = low[max(0, m.start() - GUESS_WINDOW): m.end() + GUESS_WINDOW]
         near = sum(1 for t in toks if t in win)

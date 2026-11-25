@@ -598,6 +598,27 @@ check("数字在别的链接那句话里 → 不挂到下一个官方链接上",
       and P.guess_primary("OpenAI称智能体独立完成23%研究任务", "", NMAT.replace("up from 23%", "")) == "")
 check("「10亿」不当数字比（11-17 Perplexity 配到 >$10B 后面的博客）",
       P.guess_primary("Perplexity称年化收入突破10亿美元", "Perplexity 年化收入 10 亿美元", NMAT) == "")
+HMAT = GMAT + ("- Harvey post-trained an open model with Baseten that beats GPT-6.2 Astra and Claude Fable on legal evals "
+               "[https://x.com/gabepereyra/status/1]\n")
+check("摘要里被比较的型号不决定链接（11-25 Harvey 补成了 GPT-6.2 发布页）",
+      P.guess_primary("Harvey后训练让开放模型领跑法律评测", "Harvey 与 Baseten 后训练的开放模型超过 GPT-6.2 Astra 和 Claude Fable", HMAT) == "")
+check("主角对上路径时照补（合作方博客里写的 Harvey）",
+      P.guess_primary("Harvey后训练让开放模型领跑法律评测", "Harvey 的开放模型超过 GPT-6.2 Astra",
+                      HMAT + "Baseten writeup on Harvey [https://www.baseten.co/blog/harvey-open-model-legal-evals]\n") == "https://www.baseten.co/blog/harvey-open-model-legal-evals")
+CMAT = ("### [AINews] claude day\nURL: https://www.latent.space/p/ainews-claude\n"
+        + "Enterprise customers on Team and Enterprise plans. " * 5
+        + "Learn more about Enterprise Frontier Safeguards [https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards]\n"
+        "- Claude Ship is in beta for Team and Enterprise [https://t.co/abc]\n")
+check("套餐名 Enterprise 对上路径不算（11-24 Claude Ship 链到了零留存文章）",
+      P.guess_primary("Claude Ship推出测试版，自动审查修复代码", "面向 Team 和 Enterprise 用户推出 Claude Ship", CMAT) == ""
+      and P.guess_primary("Claude将连接器与技能统一为插件", "Team 和 Enterprise 支持即将推出", CMAT) == "")
+check("标题只有公司名、路径对上少见的词 → 照补",
+      P.guess_primary("Claude企业安全防护公测", "Frontier Safeguards 公测", CMAT).endswith("enterprise-frontier-safeguards"))
+PMAT = GMAT + ("### GPT-6 models demonstrate intrinsic protein-design capabilities\n"
+               "URL: https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities\n")
+check("GPT-6 不配到 GPT-6.2 的发布页（11-25 蛋白质设计）",
+      P.guess_primary("GPT-6蛋白质设计获实验验证", "OpenAI 称 GPT-6 可设计蛋白质；基于 GPT-6.2 设计的蛋白质出现结合", PMAT)
+      == "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities")
 check("_guess_numbers：百分比、小数、三位以上整数；年份、两位整数、带亿万的不算",
       P._guess_numbers("46% 提速 60 倍 6.2 版 2026 年 45亿 100 亿 2400 美元 3 月") == ["46%", "6.2", "2400"], P._guess_numbers("46% 提速 60 倍 6.2 版 2026 年 45亿 2400 美元 3 月"))
 gc = {"title": "腾讯Hy4 Flash激活参数120亿", "what": "Tencent 的 Hy4 Flash 每词元激活 120 亿参数", "importance": 4,
