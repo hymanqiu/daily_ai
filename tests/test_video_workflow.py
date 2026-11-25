@@ -313,5 +313,10 @@ _dr = io.open(".github/workflows/daily-report.yml", encoding="utf-8").read()
 check("daily-report 认补发带来的工作流路径 / 结果 / 链接（兜底在 shell 里）", "IN_EVENT_PATH: ${{ inputs.event_path }}" in _dr
       and 'EVENT_PATH="${EVENT_PATH:-$IN_EVENT_PATH}"' in _dr and 'EVENT_CONCLUSION="${EVENT_CONCLUSION:-$IN_CONCLUSION}"' in _dr
       and "IN_RUN_URL: ${{ inputs.run_url }}" in _dr)
+import glob as _glob, re as _re
+_bare = [(os.path.basename(f), m) for f in _glob.glob(os.path.join(".github", "workflows", "*.yml"))
+         for m in _re.findall(r"(?<![(\w])vars\.\w+ [!=]= '[^']*'", io.open(f, encoding="utf-8").read())]
+check("工作流里不直接拿没设默认值的仓库变量去比（null 会被转成数字，!= '0' 永远为假）", _bare == [], _bare)
+check("积木版 job 默认开：变量没设也跑", "if: (vars.VIDEO_BLOCKS || '1') != '0' && needs.video.outputs.date != ''" in WF)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

@@ -421,7 +421,9 @@ jobs:
   # 想关：仓库变量 VIDEO_BLOCKS=0。AI 生成的背景图要花一点图像接口的钱（每期最多十来张）；想只关背景图：仓库变量 FIN_GEN_VISUALS=0。
   blocks:
     needs: video
-    if: vars.VIDEO_BLOCKS != '0' && needs.video.outputs.date != ''
+    # 注意写法：变量没设时 vars.X 是 null，GitHub 表达式里 null != '0' 会把两边都转成数字 0 来比 → 假 → 整个 job 被跳过
+    # （2026-11-19～24 六期都是这样被跳过的）。先用 || 给默认值再比。
+    if: (vars.VIDEO_BLOCKS || '1') != '0' && needs.video.outputs.date != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     continue-on-error: true
