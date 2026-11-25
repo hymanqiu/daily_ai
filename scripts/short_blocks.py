@@ -32,6 +32,8 @@ import fx_clips as FX  # noqa: E402
 FPS = 30
 ENABLED = os.environ.get("SHORT_BLOCKS", "1") != "0"
 AI_TAG = "AI 合成配音"
+PLAN_TIMEOUT = 120         # 模型配画面最多等这么多秒：到点没回来就不等了，全用真实画面兜底
+RENDER_TIMEOUT = 360       # Remotion 渲染最多这么多秒：超了算没出成（工作流里出竖屏那一步限时 20 分钟，正式版平时 4 分钟）
 V_BLOCKS = ("bigNumber", "points", "keyword", "page")
 POINT_MAX, KEY_MAX, LABEL_MAX, TITLE_MAX, HEAD_MAX = 14, 8, 14, 9, 13     # 竖屏一行放得下的全宽字数
 NOTE = ("## 这一条是竖屏（1080×1920），版面窄\n\n"
@@ -137,8 +139,15 @@ def build_board(script, segs, spans, assets, shots_dir, pub, title, brand, date,
                                **({"prev": {"number": "bigNumber", "quote": "quote", "hook": "bigNumber"}.get(prev, "page")} if prev else {})})
     chosen = {}
     if llm and open_parts:
-        chosen = DB.plan_scenes(open_parts, {"s": {"title": title or "", "summary": (source or "")[:1800], "hay": hay,
-                                                   "visuals": len(assets)}}, llm, log=log, note=NOTE)
+        import concurrent.futures as cf
+        ex = cf.ThreadPoolExecutor(max_workers=1)
+        fut = ex.submit(DB.plan_scenes, open_parts, {"s": {"title": title or "", "summary": (source or "")[:1800], "hay": hay,
+                                                          "visuals": len(assets)}}, llm, 1, log, NOTE)
+        try:
+            chosen = fut.result(timeout=PLAN_TIMEOUT)
+        except cf.TimeoutError:
+            log(f"  [积木] 模型 {PLAN_TIMEOUT} 秒没回来 → 不等了，用真实画面")
+        ex.shutdown(wait=False)
     scenes = []
     for i, sg in enumerate(segs):
         v, ln = sg["visual"], sg["line"]
@@ -190,7 +199,7 @@ def render(board, pub, audio, out_mp4, total, remotion=None, ffmpeg=None):
         json.dump({"board": board}, f, ensure_ascii=False)
     silent = os.path.join(work, "blocks_silent.mp4")
     remotion(["render", "src/fin/index.tsx", "FinShort", silent, f"--props={props}", f"--public-dir={pub}",
-              "--codec=h264", "--pixel-format=yuv420p", "--crf=18"], timeout=1500)
+              "--codec=h264", "--pixel-format=yuv420p", "--crf=18"], timeout=RENDER_TIMEOUT)
     ffmpeg(["-i", silent, "-i", audio, "-map", "0:v", "-map", "1:a", "-vf", f"fade=t=out:st={max(total - 0.4, 0):.3f}:d=0.4,format=yuv420p",
             "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-r", str(FPS), "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
             "-t", f"{total:.3f}", "-movflags", "+faststart", out_mp4], work)

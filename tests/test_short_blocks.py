@@ -69,6 +69,16 @@ check("划亮句 → 放划亮片段，最后一帧多停", s2["kind"] == "foota
 b1 = SB.build_board(rs, segs, spans, [], shots, pub, "标题", "NeuronX", "11.24", llm=None, log=lambda *a: None, run=run)
 check("连画面都没有 → 关键词卡，每行不超 8 字", b1["scenes"][1]["kind"] == "keyword" and all(DB.flen(x) <= SB.KEY_MAX for x in b1["scenes"][1]["props"]["lines"]), b1["scenes"][1])
 
+import time as _time
+SB.PLAN_TIMEOUT = 0.3
+def slow(prompt, label=""):
+    _time.sleep(1.5); return "{}"
+t0 = _time.time()
+bs = SB.build_board(rs, segs, spans, ASSETS, shots, pub, "标题", "NeuronX", "11.24", llm=slow, log=lambda *a: None, run=run)
+check("模型迟迟不回 → 到点不等，用真实画面，不拖住正式版", _time.time() - t0 < 1.2 and bs["scenes"][1]["kind"] == "footage", _time.time() - t0)
+src0 = io.open("scripts/build_short.py", encoding="utf-8").read()
+check("积木版排在 short.json 落盘之后", src0.index("json.dump(meta, f, ensure_ascii=False, indent=2)") < src0.index("import short_blocks as SB"))
+
 print("\n渲染命令")
 cmds = []
 SB.render(b, pub, "a.wav", os.path.join(TMP, "out.mp4"), total, remotion=lambda a, timeout=0: cmds.append(("r", a)), ffmpeg=lambda a, cwd: cmds.append(("f", a)))
