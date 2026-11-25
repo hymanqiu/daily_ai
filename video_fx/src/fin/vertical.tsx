@@ -11,7 +11,7 @@ export const VW = 1080, VH = 1920;
 const SIDE = 72;                 // 左右边距
 const TOP = 240, BOTTOM = 1300;  // 内容区
 const SUB_Y = 1370, SAFE_R = 150;
-const PRE_ROLL = 6;              // 内容提前起跑的帧数：切进来第一帧就有内容
+const PRE_ROLL = 10;             // 内容提前起跑的帧数：切进来第一帧就有内容
 
 export type VCue = {t: number; d: number; text: string};
 export type VFootage = {src: string; credit?: string; ai?: boolean};
@@ -159,7 +159,7 @@ const Points: React.FC<{title: string; points: string[]; durFrames: number}> = (
         <Rise at={0}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: 84, lineHeight: 1.2, color: C.text, letterSpacing: 2}}>{rich(title)}</div></Rise>
       </div>
       {points.map((p, i) => {
-        const o = ease(frame, 6 + i * step, 24 + i * step);
+        const o = ease(frame, i * step, 18 + i * step);
         return (
           <div key={i} style={{display: 'flex', alignItems: 'flex-start', gap: 32, padding: '34px 0', borderTop: `2px solid ${C.line}`, opacity: o, transform: `translateX(${(1 - o) * -40}px)`}}>
             <div style={{fontFamily: F.num, fontWeight: 600, fontSize: 92, lineHeight: 1, color: C.gold, width: 112, fontVariantNumeric: 'tabular-nums'}}>{String(i + 1).padStart(2, '0')}</div>
@@ -181,7 +181,7 @@ const Keyword: React.FC<{lines: string[]; eyebrow?: string; durFrames: number}> 
       <div style={{transform: `scale(${1 + 0.03 * (frame / Math.max(1, durFrames))})`, transformOrigin: '0% 50%'}}>
         <Eyebrow text={eyebrow} />
         {lines.map((l, i) => (
-          <Rise key={i} at={1 + i * 7}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: size, lineHeight: 1.2, color: C.text, letterSpacing: 2}}>{rich(l)}</div></Rise>
+          <Rise key={i} at={1 + i * 4}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: size, lineHeight: 1.2, color: C.text, letterSpacing: 2}}>{rich(l)}</div></Rise>
         ))}
       </div>
     </Area>

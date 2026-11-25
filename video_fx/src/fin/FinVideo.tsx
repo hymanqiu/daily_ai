@@ -28,7 +28,7 @@ export const BLOCKS: Record<BlockName, {component: React.FC<any>; header: boolea
 };
 
 /** 场景内容相对切点提前起跑的帧数（见 SceneView） */
-export const PRE_ROLL = 6;
+export const PRE_ROLL = 10;     // 6 → 10（2026-11-25）：两行标题、柱状图在第 6 帧时内容还太少，线上质检报了 3 处切镜空帧
 
 export const sceneFrames = (s: Scene) => Math.max(1, Math.round(s.dur * FPS));
 export const totalFrames = (sb: Storyboard) => sb.scenes.reduce((n, s) => n + sceneFrames(s), 0);

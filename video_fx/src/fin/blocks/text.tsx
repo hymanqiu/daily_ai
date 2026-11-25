@@ -30,7 +30,7 @@ export const TitleCard: React.FC<BlockProps<{eyebrow?: string; lines: string[]; 
         {eyebrow ? <div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 28, letterSpacing: 8, color: C.gold, opacity: ease(frame, 6, 24)}}>{eyebrow}</div> : null}
       </div>
       {lines.map((l, i) => (
-        <Reveal key={i} at={1 + i * 7}>
+        <Reveal key={i} at={1 + i * 4}>
           <div style={{fontFamily: F.serif, fontWeight: 900, fontSize: size, lineHeight: 1.16, color: C.text, letterSpacing: 2}}>{rich(l)}</div>
         </Reveal>
       ))}
@@ -148,7 +148,7 @@ export const PointsCard: React.FC<BlockProps<{title: string; points: string[]}>>
         <Reveal at={0}><div style={{fontFamily: F.serif, fontWeight: 900, fontSize: 76, color: C.text, letterSpacing: 2}}>{rich(title)}</div></Reveal>
       </div>
       {points.map((p, i) => {
-        const at = 6 + i * step;
+        const at = i * step;                 // 第一条和标题一起出：切进来的第一帧不能只有一个标题
         const o = ease(frame, at, at + 18);
         return (
           <div key={i} style={{display: 'flex', alignItems: 'center', gap: 40, padding: '26px 0', borderTop: `2px solid ${C.line}`,

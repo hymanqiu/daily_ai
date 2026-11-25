@@ -212,6 +212,21 @@ check("分镜里的 gen 解析成文件 + 署名 + ai 标记", f1["src"] == os.p
 check("生成不出来 → 这个场景不垫画面", sbg["scenes"][1]["footage"] is None)
 shutil.rmtree(_gen_dir, ignore_errors=True)
 
+_cmds = []
+class _R:
+    returncode = 0
+_sbr = {"meta": {"slug": "t_render"}, "audio": {}, "scenes": [{"id": "s1", "block": "title", "dur": 3, "props": {"lines": ["x"]}}]}
+V.render(_sbr, os.path.join(V.OUT_BASE, "t_render", "storyboard.json"), run=lambda cmd, cwd=None: (_cmds.append(cmd), _R())[1])
+check("渲染用满全部核、码率可调", "--concurrency=100%" in _cmds[0] and any(c.startswith("--crf=") for c in _cmds[0]), _cmds[0])
+import threading as _th
+_seen = []
+def _gen(subj, d, kind, log=None):
+    _seen.append(_th.current_thread().name); return {"file": os.path.join(V.OUT_BASE, "t_gen2", "footage", "gen", subj + ".png")}
+_sbp = {"meta": {"slug": "t_gen2"}, "scenes": [{"id": f"s{i}", "block": "bigNumber", "footage": {"gen": {"subject": f"画面{i}"}}} for i in range(6)]}
+V.resolve_footage(_sbp, gen=_gen, log=lambda *a: None)
+check("AI 画面并行生成，每个场景拿到自己的那张", len(set(_seen)) > 1 and all(s["footage"]["src"].endswith(f"画面{i}.png") for i, s in enumerate(_sbp["scenes"])), _seen)
+shutil.rmtree(os.path.join(V.OUT_BASE, "t_render"), ignore_errors=True); shutil.rmtree(os.path.join(V.OUT_BASE, "t_gen2"), ignore_errors=True)
+
 def m(s): s["scenes"][0]["block"] = "sparkle"
 check("未知积木 → 拦", has(lint_with(m)[0], "未知积木"))
 def m(s): s["scenes"][0]["props"]["lines"] = ["这是一行明显超过十二个字的开场标题啊"]
@@ -315,7 +330,10 @@ check(f"积木里没有小于 {min_font}px 的字", min_font == 24 and small == 
 globe = io.open(fx + "blocks/globe.tsx", encoding="utf-8").read()
 check("地球积木默认不画国界（国内平台的地图合规）", "borders = false" in globe and "{borders ? <path d={path(BORDERS)" in globe)
 check("样片没有打开国界 / 地区高亮", all("borders" not in s_["props"] and "country" not in s_["props"] for s_ in sample["scenes"]))
-check("场景内容提前起跑（硬切不落在空画面上）", re.search(r"PRE_ROLL = (\d+)", reg) and int(re.search(r"PRE_ROLL = (\d+)", reg).group(1)) >= 4 and "from={-PRE_ROLL}" in reg)
+check("场景内容提前起跑（硬切不落在空画面上；2026-11-25 起至少 10 帧）", re.search(r"PRE_ROLL = (\d+)", reg) and int(re.search(r"PRE_ROLL = (\d+)", reg).group(1)) >= 10 and "from={-PRE_ROLL}" in reg)
+_charts = io.open(fx + "blocks/charts.tsx", encoding="utf-8").read()
+_text = io.open(fx + "blocks/text.tsx", encoding="utf-8").read()
+check("柱状图、要点列表的第一项从第 0 帧起，标题两行间隔不超过 4 帧", "at = i * STAGGER * 1.5" in _charts and "const at = i * step;" in _text and "at={1 + i * 4}" in _text)
 check("手册里的禁用特效都在校验名单里", {"shake", "flash", "glitch"} <= V.FORBIDDEN_KEYS)
 check("节奏常量和手册一致（6.5 / 9 / 2 秒）", (V.MAX_SCENE, V.MAX_SCENE_BEAT, V.MIN_SCENE) == (6.5, 9.0, 2.0)
       and all(x in io.open(".claude/skills/finance-video/reference/aesthetic.md", encoding="utf-8").read() for x in ("6.5 秒", "9 秒", "2 秒")))

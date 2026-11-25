@@ -272,7 +272,7 @@ export const BarCompare: React.FC<BlockProps<{
       ) : null}
       <line x1={0} x2={w * ease(frame, 0, 24)} y1={top + ph} y2={top + ph} stroke={C.greyHi} strokeWidth={2} />
       {items.map((it, i) => {
-        const cx = slot * (i + 0.5), at = 8 + i * STAGGER * 1.5;
+        const cx = slot * (i + 0.5), at = i * STAGGER * 1.5;      // 从第 0 帧起长（原来第 8 帧才开始，切进来的头几帧只有一条基线）
         return (
           <g key={i}>
             {dual ? <>{col(it.value, cx - bw - 6, at, 'grey')}{col(it.value2, cx + 6, at + 6, it.tone || 'gold')}</>

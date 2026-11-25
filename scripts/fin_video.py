@@ -51,6 +51,10 @@ FPS = 30
 CPS = float(os.environ.get("FIN_CPS") or 4.7)          # 豆包解说男声实测约 4.7 字 / 秒
 GAP = 0.35                                              # 每个场景配音后的气口（秒）
 MIN_SCENE, MAX_SCENE, MAX_SCENE_BEAT = 2.0, 6.5, 9.0
+# 渲染并发：Remotion 默认只用一半的核。Actions 的运行机上 218 秒的片子渲了 26 分钟（2026-11-25），所以默认用满全部核。
+RENDER_CONCURRENCY = os.environ.get("FIN_RENDER_CONCURRENCY", "100%")
+RENDER_CRF = os.environ.get("FIN_RENDER_CRF", "18")
+GEN_WORKERS = 4                                         # AI 画面同时生成几张
 GEN_CREDIT = "AI 生成示意"                               # 和 gen_visual.CREDIT 一致（测试会比对）
 GEN_SUBJECT_MAX = 120
 GEN_DIM = 0.72                                          # AI 画面垫底时的亮度（实拍默认 0.34）
@@ -266,12 +270,29 @@ def resolve_footage(sb, gen=None, log=print):
     wd = work_dir(sb)
     lib_path = os.path.join(wd, "footage", "library.json")
     shots = {s["id"]: s for s in (load(lib_path).get("shots") or [])} if os.path.exists(lib_path) else {}
+    # AI 画面先并行生成好（一张二十来秒，一期十来张；一张张来要三四分钟），下面再逐个场景填
+    todo = [s for s in sb["scenes"] if (s.get("footage") or {}).get("gen") and not s["footage"].get("src") and not s["footage"].get("shotId")]
+    made = {}
+    if todo:
+        import gen_visual as GV
+        from concurrent.futures import ThreadPoolExecutor
+
+        def one(s):
+            g = s["footage"]["gen"]
+            try:
+                return s["id"], (gen or GV.generate)(g.get("subject"), os.path.join(wd, "footage", "gen"), g.get("kind") or "image", log=log)
+            except ValueError:
+                raise
+            except Exception as e:  # noqa: BLE001  一张出问题不拖累别的
+                log(f"  [AI 画面] 场景 {s['id']} 生成出错（{str(e)[:120]}）")
+                return s["id"], None
+        with ThreadPoolExecutor(max_workers=GEN_WORKERS) as pool:
+            made = dict(pool.map(one, todo))
     for s in sb["scenes"]:
         f = s.get("footage")
         if f and f.get("gen") and not f.get("src") and not f.get("shotId"):
             import gen_visual as GV
-            g = f["gen"]
-            r = (gen or GV.generate)(g.get("subject"), os.path.join(wd, "footage", "gen"), g.get("kind") or "image", log=log)
+            r = made.get(s["id"])
             if not r:
                 log(f"  [AI 画面] 场景 {s['id']} 没有生成出画面 → 用暗纹底")
                 if BLOCKS.get(s.get("block"), {}).get("footage"):
@@ -463,7 +484,9 @@ def render(sb, sb_path, scale=1.0, only=None, out=None, run=subprocess.run):
     save(props, {"storyboard": full})
     out = out or os.path.join(wd, (sb["meta"]["slug"] + ("_part" if only else "")) + ".mp4")
     cmd = ["npx", "--no-install", "remotion", "render", "src/fin/index.tsx", "FinVideo", out, f"--props={props}",
-           f"--public-dir={pub}", "--codec=h264", "--pixel-format=yuv420p", "--crf=18", f"--scale={scale:g}", "--log=error"]
+           f"--public-dir={pub}", "--codec=h264", "--pixel-format=yuv420p", f"--crf={RENDER_CRF}", f"--scale={scale:g}", "--log=error"]
+    if RENDER_CONCURRENCY:
+        cmd.append(f"--concurrency={RENDER_CONCURRENCY}")
     browser = find_browser()
     if browser:
         cmd.append(f"--browser-executable={browser}")

@@ -471,20 +471,21 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.1-sol
           FIN_GEN_VISUALS: ${{ vars.FIN_GEN_VISUALS || '1' }}
+          # 渲染提速（2026-11-25 那期 218 秒渲了 36 分钟、限时 45）：Remotion 用满全部核（fin_video.py 的默认）；
+          # 直接按产物要的码率渲（CRF 23，约几十兆），不再渲完又用 ffmpeg 压一遍（那一遍要 3 分钟）；AI 背景图并行生成。
+          FIN_RENDER_CRF: "23"
           VIDEO_DATE: ${{ needs.video.outputs.date }}
         run: |
           python scripts/daily_blocks.py "data/video_${VIDEO_DATE}.json" --shots-dir "output/video/${VIDEO_DATE}" --render
           out="output/finvideo/daily-${VIDEO_DATE}"
           python scripts/fin_qc.py "$out/storyboard.json" || true
-          # 产物只留一份压过的成片（原片一百多兆，免费存储只有 500 MB）
-          ffmpeg -hide_banner -loglevel error -y -i "$out/daily-${VIDEO_DATE}.mp4" -c:v libx264 -crf 25 -preset fast -c:a aac -b:a 96k "$out/blocks-${VIDEO_DATE}.mp4"
 
       - name: 积木版留作 Actions 产物（1 天；成片 + 分镜表 + 画面检查表）
         uses: actions/upload-artifact@v4
         with:
           name: news-blocks-${{ needs.video.outputs.date }}
           path: |
-            output/finvideo/daily-${{ needs.video.outputs.date }}/blocks-*.mp4
+            output/finvideo/daily-${{ needs.video.outputs.date }}/daily-*.mp4
             output/finvideo/daily-${{ needs.video.outputs.date }}/storyboard.json
             output/finvideo/daily-${{ needs.video.outputs.date }}/qc/*.jpg
             output/finvideo/daily-${{ needs.video.outputs.date }}/qc/report.json
