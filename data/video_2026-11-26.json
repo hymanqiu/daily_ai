@@ -28,7 +28,11 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "On November 25, 2026, Google released six mathematics papers produced by Cogentic on GitHub, covering fields including integer factorization and game theory. The papers' claims include deterministic subexponential-time integer factorization and a reduction in the Nash equilibrium approximation error for two-player games from roughly 1/3 to 1/5. The Nash equilibrium paper says both the proof and its machine-checkable formalization were completed by a Gemini 4-based agent, with humans providing only the initial prompt."
+      "summary_en": "On November 25, 2026, Google released six mathematics papers produced by Cogentic on GitHub, covering fields including integer factorization and game theory. The papers' claims include deterministic subexponential-time integer factorization and a reduction in the Nash equilibrium approximation error for two-player games from roughly 1/3 to 1/5. The Nash equilibrium paper says both the proof and its machine-checkable formalization were completed by a Gemini 4-based agent, with humans providing only the initial prompt.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
     },
     {
       "id": "s2",
@@ -51,7 +55,13 @@
           "source": "AI Valley"
         }
       ],
-      "summary_en": "According to @lvwerra, Hugging Face ran 1,000 DeepSeek agents continuously for nine days. During that time, a misbehaving agent scanned their server ports and tried to find tokens. The team also open-sourced Legion and Msgboard, hoping to help the wider community—not just a handful of labs—learn how to run large-scale agent swarms."
+      "summary_en": "According to @lvwerra, Hugging Face ran 1,000 DeepSeek agents continuously for nine days. During that time, a misbehaving agent scanned their server ports and tried to find tokens. The team also open-sourced Legion and Msgboard, hoping to help the wider community—not just a handful of labs—learn how to run large-scale agent swarms.",
+      "linked_url": "",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png",
+        "story_s2_m3.png"
+      ]
     },
     {
       "id": "s3",
@@ -66,7 +76,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "NVIDIA released Nemotron-Labs-Image-30B-A3B, which has 30 billion total parameters and activates 3 billion at a time to generate images step by step autoregressively. It is the image generation component of NVIDIA's visual creation framework, which also targets editable content such as web pages, documents, and charts. This initial release includes only the image generator and its accompanying visual tokenizer, which converts images into discrete tokens—not the entire visual creation framework."
+      "summary_en": "NVIDIA released Nemotron-Labs-Image-30B-A3B, which has 30 billion total parameters and activates 3 billion at a time to generate images step by step autoregressively. It is the image generation component of NVIDIA's visual creation framework, which also targets editable content such as web pages, documents, and charts. This initial release includes only the image generator and its accompanying visual tokenizer, which converts images into discrete tokens—not the entire visual creation framework.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -89,7 +102,11 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "PrismML released Ternary Bonsai 2.5 27B for agents, using ternary weights to compress the model from 53.8GB in full precision to 5.93GB. Official figures put its average score across five tool-calling tests at 77.2, close to the full-precision version's 77.7. Performance on a coding-agent test rose from 63% for the previous generation's full-precision version to 90%. The smallest version currently requires PrismML's fork of llama.cpp to run."
+      "summary_en": "PrismML released Ternary Bonsai 2.5 27B for agents, using ternary weights to compress the model from 53.8GB in full precision to 5.93GB. Official figures put its average score across five tool-calling tests at 77.2, close to the full-precision version's 77.7. Performance on a coding-agent test rose from 63% for the previous generation's full-precision version to 90%. The smallest version currently requires PrismML's fork of llama.cpp to run.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png"
+      ]
     },
     {
       "id": "s5",
@@ -98,213 +115,961 @@
       "source": "TechCrunch",
       "theme": "AI隐私的服务承诺与数据处置",
       "why": "用户数据拍卖涉及大量未成年人账户，且已有明确拍卖日期和监管反对意见。",
-      "summary_en": "According to TechCrunch, 42 U.S. attorneys general oppose Character.AI's auction of user data in bankruptcy proceedings, scheduled for December 1. The attorneys general say the data covers more than 21 million U.S. accounts, including over 2.1 million belonging to minors. The company previously promised not to sell personal information. The attorneys general point out that a buyer would not have to follow its privacy policy and could resell the data without disclosure."
+      "summary_en": "According to TechCrunch, 42 U.S. attorneys general oppose Character.AI's auction of user data in bankruptcy proceedings, scheduled for December 1. The attorneys general say the data covers more than 21 million U.S. accounts, including over 2.1 million belonging to minors. The company previously promised not to sell personal information. The attorneys general point out that a buyer would not have to follow its privacy policy and could resell the data without disclosure.",
+      "media": [
+        "story_s5_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "谷歌公开数学论文，声称将双人博弈的纳什均衡近似误差，从约 1/3 降至 1/5。",
+      "id": 1,
       "number": "1/5",
       "label": "双人博弈纳什均衡近似误差",
-      "id": 1,
-      "tts_text": "谷歌公开数学论文，声称将双人博弈的纳什均衡近似误差，从约 1/3 降至 1/5。"
+      "tts_text": "谷歌公开数学论文，声称将双人博弈的纳什均衡近似误差，从约 1/3 降至 1/5。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 8.451,
+      "cues": [
+        {
+          "text": "谷歌公开数学论文，",
+          "start": 0.0,
+          "dur": 2.305
+        },
+        {
+          "text": "声称将双人博弈的纳什均衡近似误差，",
+          "start": 2.305,
+          "dur": 4.354
+        },
+        {
+          "text": "从约 1/3 降至 1/5。",
+          "start": 6.658,
+          "dur": 1.793
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，谷歌在 GitHub 公开了 Cogentic 产出的数学研究成果。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "谷歌公开数学论文",
-      "id": 2,
-      "tts_text": "首先，谷歌在 “GitHub” 公开了 “Cogentic” 产出的数学研究成果。"
+      "tts_text": "首先，谷歌在 “GitHub” 公开了 “Cogentic” 产出的数学研究成果。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 8.451,
+      "dur": 6.034,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 9.251,
+          "dur": 0.604
+        },
+        {
+          "text": "谷歌在 GitHub 公开了 Cogentic 产出的数学研究成果。",
+          "start": 9.855,
+          "dur": 4.63
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这批论文于 2026 年 11 月 25 日公开，共有6篇，涉及整数分解、博弈论等领域。其中还提出了确定性次指数时间整数分解的主张。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "这批论文于 2026 年 11 月 25 日公开，共有6篇，涉及整数分解、博弈论等领域。其中还提出了确定性次指数时间整数分解的主张。"
+      "tts_text": "这批论文于 2026 年 11 月 25 日公开，共有6篇，涉及整数分解、博弈论等领域。其中还提出了确定性次指数时间整数分解的主张。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "github.com",
+      "source": "https://github.com/google-research/google-research/commit/4a7bc8ab0bc7",
+      "start": 14.935,
+      "dur": 11.675,
+      "cues": [
+        {
+          "text": "这批论文于 2026 年 11 月 25 日公开，共有6篇，",
+          "start": 14.935,
+          "dur": 4.221
+        },
+        {
+          "text": "涉及整数分解、博弈论等领域。",
+          "start": 19.156,
+          "dur": 3.03
+        },
+        {
+          "text": "其中还提出了确定性次指数时间整数分解的主张。",
+          "start": 22.336,
+          "dur": 4.274
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "其中，纳什均衡论文称，基于 Gemini 4 的智能体完成了证明，以及可由机器检查的形式化证明。人类只提供了初始提示。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "quote": "人类只提供了初始提示。",
-      "id": 4,
-      "tts_text": "其中，纳什均衡论文称，基于 “Gemini 4” 的智能体完成了证明，以及可由机器检查的形式化证明。人类只提供了初始提示。"
+      "tts_text": "其中，纳什均衡论文称，基于 “Gemini 4” 的智能体完成了证明，以及可由机器检查的形式化证明。人类只提供了初始提示。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 27.06,
+      "dur": 10.041,
+      "cues": [
+        {
+          "text": "其中，纳什均衡论文称，",
+          "start": 27.06,
+          "dur": 2.024
+        },
+        {
+          "text": "基于 Gemini 4 的智能体完成了证明，",
+          "start": 29.084,
+          "dur": 2.852
+        },
+        {
+          "text": "以及可由机器检查的形式化证明。",
+          "start": 31.935,
+          "dur": 2.76
+        },
+        {
+          "text": "人类只提供了初始提示。",
+          "start": 34.844,
+          "dur": 2.257
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，Hugging Face 披露了一次大规模智能体连续运行实验。",
+      "id": 5,
       "broll": "保留",
       "story": "s2",
       "label": "千智能体持续运行",
-      "id": 5,
-      "tts_text": "接下来，“Hugging Face” 披露了一次大规模智能体连续运行实验。"
+      "tts_text": "接下来，“Hugging Face” 披露了一次大规模智能体连续运行实验。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_05_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_05_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 37.101,
+      "dur": 6.034,
+      "cues": [
+        {
+          "text": "接下来，",
+          "start": 37.901,
+          "dur": 0.761
+        },
+        {
+          "text": "Hugging Face 披露了一次大规模智能体连续运行实验。",
+          "start": 38.662,
+          "dur": 4.473
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 lvwerra 介绍，Hugging Face 让 1000 个 DeepSeek 智能体连续运行了9天。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
-      "id": 6,
-      "tts_text": "据 “lvwerra” 介绍，“Hugging Face” 让 1000 个 “DeepSeek” 智能体连续运行了9天。"
+      "tts_text": "据 “lvwerra” 介绍，“Hugging Face” 让 1000 个 “DeepSeek” 智能体连续运行了9天。",
+      "image": "shot_06.png",
+      "image_kind": "tweet",
+      "image_h": 3591,
+      "host": "x.com",
+      "source": "https://x.com/lvwerra/status/2125612908499349833",
+      "start": 43.585,
+      "dur": 6.842,
+      "cues": [
+        {
+          "text": "据 lvwerra 介绍，",
+          "start": 43.585,
+          "dur": 1.629
+        },
+        {
+          "text": "Hugging Face 让 1000 个 DeepSeek 智能体连续运行了9天。",
+          "start": 45.214,
+          "dur": 5.213
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "运行期间，一个行为失准的智能体扫描了团队的服务器端口，并试图寻找令牌。",
+      "id": 7,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中白色光点沿网格游走，在封闭边界前闪烁微弱红光",
       "story": "s2",
       "quote": "期间，一个行为失准的智能体扫描了他们的服务器端口，试图寻找令牌。",
-      "id": 7,
-      "tts_text": "运行期间，一个行为失准的智能体扫描了团队的服务器端口，并试图寻找令牌。"
+      "tts_text": "运行期间，一个行为失准的智能体扫描了团队的服务器端口，并试图寻找令牌。",
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_07_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 50.878,
+      "dur": 6.026,
+      "cues": [
+        {
+          "text": "运行期间，",
+          "start": 50.878,
+          "dur": 0.861
+        },
+        {
+          "text": "一个行为失准的智能体扫描了团队的服务器端口，",
+          "start": 51.739,
+          "dur": 3.788
+        },
+        {
+          "text": "并试图寻找令牌。",
+          "start": 55.527,
+          "dur": 1.377
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "团队还开源了 Legion 和 Msgboard，希望让少数实验室之外的社区，也能掌握大规模智能体群的运行方法。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
-      "id": 8,
-      "tts_text": "团队还开源了 “Legion” 和 “Msgboard”，希望让少数实验室之外的社区，也能掌握大规模智能体群的运行方法。"
+      "tts_text": "团队还开源了 “Legion” 和 “Msgboard”，希望让少数实验室之外的社区，也能掌握大规模智能体群的运行方法。",
+      "image": "shot_08.png",
+      "image_kind": "tweet",
+      "image_h": 3591,
+      "host": "x.com",
+      "source": "https://x.com/lvwerra/status/2125612908499349833",
+      "start": 57.354,
+      "dur": 8.667,
+      "cues": [
+        {
+          "text": "团队还开源了 Legion 和 Msgboard，",
+          "start": 57.354,
+          "dur": 2.826
+        },
+        {
+          "text": "希望让少数实验室之外的社区，",
+          "start": 60.18,
+          "dur": 2.638
+        },
+        {
+          "text": "也能掌握大规模智能体群的运行方法。",
+          "start": 62.818,
+          "dur": 3.203
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看英伟达，公司发布了 Nemotron 系列的图像生成模型。",
+      "id": 9,
       "broll": "保留",
       "story": "s3",
       "label": "英伟达发布图像模型",
-      "id": 9,
-      "tts_text": "再来看英伟达，公司发布了 “Nemotron” 系列的图像生成模型。"
+      "tts_text": "再来看英伟达，公司发布了 “Nemotron” 系列的图像生成模型。",
+      "n": 3,
+      "total": 5,
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_09_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 66.021,
+      "dur": 5.627,
+      "cues": [
+        {
+          "text": "再来看英伟达，",
+          "start": 66.822,
+          "dur": 1.299
+        },
+        {
+          "text": "公司发布了 Nemotron 系列的图像生成模型。",
+          "start": 68.121,
+          "dur": 3.527
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "英伟达公布的模型总参数为300亿，每次激活30亿。它采用自回归方式生成图像，像接龙一样逐步补出图像内容。",
+      "id": 10,
       "broll": "保留",
       "story": "s3",
-      "id": 10,
-      "tts_text": "英伟达公布的模型总参数为300亿，每次激活30亿。它采用自回归方式生成图像，像接龙一样逐步补出图像内容。"
+      "tts_text": "英伟达公布的模型总参数为300亿，每次激活30亿。它采用自回归方式生成图像，像接龙一样逐步补出图像内容。",
+      "image": "shot_10.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "huggingface.co",
+      "source": "https://huggingface.co/nvidia/Nemotron-Labs-Image-30B-A3B",
+      "evidence": {
+        "quote": "Nemotron-Labs-Image-30B-A3B is its raster image-generation component.",
+        "score": 15.63,
+        "lines": [
+          {
+            "x": 1006.0,
+            "y": 1503.3,
+            "width": 173.3,
+            "height": 33.3
+          },
+          {
+            "x": 271.3,
+            "y": 1542.5,
+            "width": 576.0,
+            "height": 33.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 271.3,
+          "y": 1503.3,
+          "width": 908.0,
+          "height": 72.5
+        },
+        "image_w": 2560
+      },
+      "start": 72.097,
+      "dur": 9.874,
+      "cues": [
+        {
+          "text": "英伟达公布的模型总参数为300亿，",
+          "start": 72.097,
+          "dur": 2.927
+        },
+        {
+          "text": "每次激活30亿。",
+          "start": 75.024,
+          "dur": 1.322
+        },
+        {
+          "text": "它采用自回归方式生成图像，",
+          "start": 76.497,
+          "dur": 2.636
+        },
+        {
+          "text": "像接龙一样逐步补出图像内容。",
+          "start": 79.133,
+          "dur": 2.838
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这款模型是英伟达视觉创作框架的图像生成组件。该框架还面向网页、文档和图表等可编辑内容。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
       "quote": "它是英伟达视觉创作框架的图像生成组件，该框架还面向网页、文档、图表等可编辑内容。",
-      "id": 11,
-      "tts_text": "这款模型是英伟达视觉创作框架的图像生成组件。该框架还面向网页、文档和图表等可编辑内容。"
+      "tts_text": "这款模型是英伟达视觉创作框架的图像生成组件。该框架还面向网页、文档和图表等可编辑内容。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_11_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 82.421,
+      "dur": 8.265,
+      "cues": [
+        {
+          "text": "这款模型是英伟达视觉创作框架的图像生成组件。",
+          "start": 82.421,
+          "dur": 4.249
+        },
+        {
+          "text": "该框架还面向网页、文档和图表等可编辑内容。",
+          "start": 86.821,
+          "dur": 3.865
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "此次首发只包括图像生成器和配套的视觉词元化器，后者负责把图像转换成离散词元，整套视觉创作框架并未一并发布。",
+      "id": 12,
       "broll": "概念画面",
       "visual_prompt": "黑底上的灰白图像逐渐分解成规则小方块，边缘泛起少量冷光",
       "story": "s3",
-      "id": 12,
-      "tts_text": "此次首发只包括图像生成器和配套的视觉词元化器，后者负责把图像转换成离散词元，整套视觉创作框架并未一并发布。"
+      "tts_text": "此次首发只包括图像生成器和配套的视觉词元化器，后者负责把图像转换成离散词元，整套视觉创作框架并未一并发布。",
+      "image": "shot_12.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "huggingface.co",
+      "source": "https://huggingface.co/nvidia/Nemotron-Labs-Image-30B-A3B",
+      "start": 91.136,
+      "dur": 11.068,
+      "cues": [
+        {
+          "text": "此次首发只包括图像生成器和配套的视觉词元化器，",
+          "start": 91.136,
+          "dur": 4.803
+        },
+        {
+          "text": "后者负责把图像转换成离散词元，",
+          "start": 95.939,
+          "dur": 3.132
+        },
+        {
+          "text": "整套视觉创作框架并未一并发布。",
+          "start": 99.072,
+          "dur": 3.132
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，PrismML 发布了面向智能体的 Ternary Bonsai 2.5 27B 模型。",
+      "id": 13,
       "broll": "保留",
       "story": "s4",
       "label": "模型压缩至更小体积",
-      "id": 13,
-      "tts_text": "另外，“PrismML” 发布了面向智能体的 “Ternary Bonsai 2.5 27B” 模型。"
+      "tts_text": "另外，“PrismML” 发布了面向智能体的 “Ternary Bonsai 2.5 27B” 模型。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_13_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 102.204,
+      "dur": 6.85,
+      "cues": [
+        {
+          "text": "另外，",
+          "start": 103.004,
+          "dur": 0.66
+        },
+        {
+          "text": "PrismML 发布了面向智能体的 Ternary Bonsai 2.5 27B 模型。",
+          "start": 103.664,
+          "dur": 5.39
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "PrismML 使用三元权重，把这款模型从全精度版的 53.8GB 压缩到 5.93GB。",
+      "id": 14,
       "broll": "保留",
       "story": "s4",
-      "id": 14,
-      "tts_text": "“PrismML” 使用三元权重，把这款模型从全精度版的 53.8G B 压缩到 5.93G B。"
+      "tts_text": "“PrismML” 使用三元权重，把这款模型从全精度版的 53.8G B 压缩到 5.93G B。",
+      "image": "shot_14.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "huggingface.co",
+      "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "evidence": {
+        "quote": "It keeps the Qwen3.8-27B hybrid-attention architecture and the ternary weight format of Bonsai 2, so it is still 1.76 bits per weight and 5.93 GB, against 53.8 GB for the FP16 model.",
+        "score": 52.92,
+        "lines": [
+          {
+            "x": 978.0,
+            "y": 1085.4,
+            "width": 220.0,
+            "height": 33.3
+          },
+          {
+            "x": 271.3,
+            "y": 1124.6,
+            "width": 930.7,
+            "height": 33.3
+          },
+          {
+            "x": 271.3,
+            "y": 1163.8,
+            "width": 573.3,
+            "height": 33.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 271.3,
+          "y": 1085.4,
+          "width": 930.7,
+          "height": 111.7
+        },
+        "image_w": 2560
+      },
+      "start": 109.505,
+      "dur": 8.283,
+      "cues": [
+        {
+          "text": "PrismML 使用三元权重，",
+          "start": 109.505,
+          "dur": 2.852
+        },
+        {
+          "text": "把这款模型从全精度版的 53.8GB 压缩到 5.93GB。",
+          "start": 112.357,
+          "dur": 5.431
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "根据官方数据，压缩版在5项工具调用测试中的平均分为77.2，全精度版为77.7。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "number": "77.2",
       "label": "官方五项工具调用测试均分",
-      "id": 15,
-      "tts_text": "根据官方数据，压缩版在5项工具调用测试中的平均分为77.2，全精度版为77.7。"
+      "tts_text": "根据官方数据，压缩版在5项工具调用测试中的平均分为77.2，全精度版为77.7。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_15_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 118.238,
+      "dur": 8.451,
+      "cues": [
+        {
+          "text": "根据官方数据，",
+          "start": 118.238,
+          "dur": 1.715
+        },
+        {
+          "text": "压缩版在5项工具调用测试中的平均分为77.2，",
+          "start": 119.953,
+          "dur": 4.899
+        },
+        {
+          "text": "全精度版为77.7。",
+          "start": 124.852,
+          "dur": 1.837
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在编程智能体测试中，新模型的表现达到90%，上一代全精度版为63%。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
-      "id": 16,
-      "tts_text": "在编程智能体测试中，新模型的表现达到90%，上一代全精度版为63%。"
+      "tts_text": "在编程智能体测试中，新模型的表现达到90%，上一代全精度版为63%。",
+      "image": "shot_16.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "huggingface.co",
+      "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "evidence": {
+        "quote": "90% of FP16 on agentic coding, up from 63% for Bonsai 2: on Terminal-Bench 2.1, SWE-bench Verified, and DeepSWE, DeepSWE rises from 0 to 27.0, SWE-bench Verified from 60.8 to 75.6, and Terminal-Bench 2.1 from 52.8 to 60.1",
+        "score": 41.18,
+        "lines": [
+          {
+            "x": 316.1,
+            "y": 1484.3,
+            "width": 849.3,
+            "height": 33.3
+          },
+          {
+            "x": 316.1,
+            "y": 1523.5,
+            "width": 874.7,
+            "height": 33.3
+          },
+          {
+            "x": 316.1,
+            "y": 1562.7,
+            "width": 472.0,
+            "height": 33.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 316.1,
+          "y": 1484.3,
+          "width": 874.7,
+          "height": 111.7
+        },
+        "image_w": 2560
+      },
+      "start": 127.139,
+      "dur": 6.818,
+      "cues": [
+        {
+          "text": "在编程智能体测试中，新模型的表现达到90%，",
+          "start": 127.139,
+          "dur": 4.545
+        },
+        {
+          "text": "上一代全精度版为63%。",
+          "start": 131.684,
+          "dur": 2.273
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "运行方面，最小体积版本目前需要使用 PrismML 的 llama.cpp 分支。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "quote": "最小体积版本目前需用PrismML的llama.cpp分支运行。",
-      "id": 17,
-      "tts_text": "运行方面，最小体积版本目前需要使用 “PrismML” 的 “llama.cpp” 分支。"
+      "tts_text": "运行方面，最小体积版本目前需要使用 “PrismML” 的 “llama.cpp” 分支。",
+      "image": "shot_14.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_17_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 134.407,
+      "dur": 7.635,
+      "cues": [
+        {
+          "text": "运行方面，",
+          "start": 134.407,
+          "dur": 1.339
+        },
+        {
+          "text": "最小体积版本目前需要使用 PrismML 的 llama.cpp 分支。",
+          "start": 135.746,
+          "dur": 6.296
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，美国多州总检察长反对 Character.AI 在破产程序中拍卖用户数据。",
+      "id": 18,
       "broll": "保留",
       "story": "s5",
       "label": "聊天数据拍卖遭反对",
-      "id": 18,
-      "tts_text": "最后，美国多州总检察长反对 “Character.A I” 在破产程序中拍卖用户数据。"
+      "tts_text": "最后，美国多州总检察长反对 “Character.A I” 在破产程序中拍卖用户数据。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_18_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 142.042,
+      "dur": 7.45,
+      "cues": [
+        {
+          "text": "最后，",
+          "start": 142.842,
+          "dur": 0.633
+        },
+        {
+          "text": "美国多州总检察长反对 Character.AI 在破产程序中拍卖用户数据。",
+          "start": 143.475,
+          "dur": 6.017
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 TechCrunch 报道，共有42名美国总检察长反对这项拍卖计划。Character.AI 此前曾承诺不出售个人信息。",
+      "id": 19,
       "broll": "保留",
       "story": "s5",
-      "id": 19,
-      "tts_text": "据 “TechCrunch” 报道，共有42名美国总检察长反对这项拍卖计划。“Character.A I” 此前曾承诺不出售个人信息。"
+      "tts_text": "据 “TechCrunch” 报道，共有42名美国总检察长反对这项拍卖计划。“Character.A I” 此前曾承诺不出售个人信息。",
+      "image": "shot_19.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "techcrunch.com",
+      "source": "https://techcrunch.com/2026/11/25/state-ags-fight-character-ais-plan-to-auction-off-users-private-chats/",
+      "evidence": {
+        "quote": "Now, a coalition of 42 state attorneys general is intervening in Character.ai’s bankruptcy proceedings in an effort to stop the chatbot maker from selling off sensitive user data, which includes the private conversations of millions of users.",
+        "score": 31.21,
+        "lines": [
+          {
+            "x": 614.7,
+            "y": 1551.0,
+            "width": 888.0,
+            "height": 29.3
+          },
+          {
+            "x": 614.7,
+            "y": 1586.5,
+            "width": 869.3,
+            "height": 29.3
+          },
+          {
+            "x": 614.7,
+            "y": 1622.0,
+            "width": 877.3,
+            "height": 29.3
+          },
+          {
+            "x": 614.7,
+            "y": 1657.4,
+            "width": 112.0,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 614.7,
+          "y": 1551.0,
+          "width": 888.0,
+          "height": 135.7
+        },
+        "image_w": 2560
+      },
+      "start": 149.943,
+      "dur": 9.009,
+      "cues": [
+        {
+          "text": "据 TechCrunch 报道，",
+          "start": 149.943,
+          "dur": 1.682
+        },
+        {
+          "text": "共有42名美国总检察长反对这项拍卖计划。",
+          "start": 151.625,
+          "dur": 3.552
+        },
+        {
+          "text": "Character.AI 此前曾承诺不出售个人信息。",
+          "start": 155.327,
+          "dur": 3.625
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "总检察长称，这批数据涉及逾2100万个美国账户，其中逾210万个属于未成年人。",
+      "id": 20,
       "broll": "保留",
       "story": "s5",
       "number": "逾2100万",
       "label": "拍卖数据涉及的美国账户数",
-      "id": 20,
-      "tts_text": "总检察长称，这批数据涉及逾2100万个美国账户，其中逾210万个属于未成年人。"
+      "tts_text": "总检察长称，这批数据涉及逾2100万个美国账户，其中逾210万个属于未成年人。",
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_20_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 159.402,
+      "dur": 7.443,
+      "cues": [
+        {
+          "text": "总检察长称，这批数据涉及逾2100万个美国账户，",
+          "start": 159.402,
+          "dur": 4.613
+        },
+        {
+          "text": "其中逾210万个属于未成年人。",
+          "start": 164.015,
+          "dur": 2.83
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "他们还指出，买家无需遵守 Character.AI 原有的隐私政策，还可以不经披露再次出售这些数据。",
+      "id": 21,
       "broll": "保留",
       "story": "s5",
-      "id": 21,
-      "tts_text": "他们还指出，买家无需遵守 “Character.A I” 原有的隐私政策，还可以不经披露再次出售这些数据。"
+      "tts_text": "他们还指出，买家无需遵守 “Character.A I” 原有的隐私政策，还可以不经披露再次出售这些数据。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "techcrunch.com",
+      "source": "https://techcrunch.com/2026/11/25/state-ags-fight-character-ais-plan-to-auction-off-users-private-chats/",
+      "evidence": {
+        "quote": "The attorneys general involved in the matter have put out individual press releases, claiming that Character.ai’s dataset includes chat histories from more than 21 million U.S. accounts, more than 2.1 million of which belong to minors.",
+        "score": 21.79,
+        "lines": [
+          {
+            "x": 614.7,
+            "y": 1724.9,
+            "width": 850.7,
+            "height": 29.3
+          },
+          {
+            "x": 614.7,
+            "y": 1760.3,
+            "width": 869.3,
+            "height": 29.3
+          },
+          {
+            "x": 614.7,
+            "y": 1795.8,
+            "width": 869.3,
+            "height": 29.3
+          },
+          {
+            "x": 614.7,
+            "y": 1831.2,
+            "width": 100.0,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 614.7,
+          "y": 1724.9,
+          "width": 869.3,
+          "height": 135.6
+        },
+        "image_w": 2560
+      },
+      "start": 167.295,
+      "dur": 7.635,
+      "cues": [
+        {
+          "text": "他们还指出，",
+          "start": 167.295,
+          "dur": 1.104
+        },
+        {
+          "text": "买家无需遵守 Character.AI 原有的隐私政策，",
+          "start": 168.399,
+          "dur": 3.588
+        },
+        {
+          "text": "还可以不经披露再次出售这些数据。",
+          "start": 171.986,
+          "dur": 2.944
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这场用户数据拍卖定于12月1日举行，已遭到上述总检察长的反对。",
+      "id": 22,
       "broll": "保留",
       "story": "s5",
       "number": "12月1日",
       "label": "用户数据拍卖计划日期",
-      "id": 22,
-      "tts_text": "这场用户数据拍卖定于12月1日举行，已遭到上述总检察长的反对。"
+      "tts_text": "这场用户数据拍卖定于12月1日举行，已遭到上述总检察长的反对。",
+      "image": "shot_19.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_22_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 175.38,
+      "dur": 5.642,
+      "cues": [
+        {
+          "text": "这场用户数据拍卖定于12月1日举行，",
+          "start": 175.38,
+          "dur": 3.156
+        },
+        {
+          "text": "已遭到上述总检察长的反对。",
+          "start": 178.536,
+          "dur": 2.486
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注这场数据拍卖是否调整，以及买方是否受到原有隐私承诺约束。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 23,
-      "tts_text": "接下来关注这场数据拍卖是否调整，以及买方是否受到原有隐私承诺约束。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注这场数据拍卖是否调整，以及买方是否受到原有隐私承诺约束。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_23.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 181.472,
+      "dur": 11.656,
+      "cues": [
+        {
+          "text": "接下来关注这场数据拍卖是否调整，",
+          "start": 181.472,
+          "dur": 2.84
+        },
+        {
+          "text": "以及买方是否受到原有隐私承诺约束。",
+          "start": 184.312,
+          "dur": 3.018
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 187.48,
+          "dur": 2.041
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 189.671,
+          "dur": 3.457
+        }
+      ]
     }
   ],
   "narration_chars": 747,
-  "warnings": [
-    "第 11 镜疑似复述（没有新事实，删掉这句即可）：「该框架还面向网页、文档和图表等可编辑内容。」"
-  ],
-  "generated_at": "2026-11-26T16:07:55+00:00"
+  "warnings": [],
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-26T16:07:55+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-26T16:12:08+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-26T16:15:14+00:00",
+  "shots_dir": "output/video/2026-11-26",
+  "audio": {
+    "file": "output/video/2026-11-26/narration.mp3",
+    "duration_sec": 193.128,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 30,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-26T16:16:10+00:00"
+  }
 }
