@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="GigaChat 4 has released 37B and 708B model weights, along with base models and pretraining and mid-training checkpoints. Embo raised $110 million in seed funding, betting on pretraining world models w">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-28.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-28.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-28.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="GigaChat 4 Releases 37B and 708B Weights and Checkpoints from Multiple Training Stages">
+<meta property="og:description" content="GigaChat 4 has released 37B and 708B model weights, along with base models and pretraining and mid-training checkpoints. Embo raised $110 million in seed funding, betting on pretra">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-28.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-28/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · November 28, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-11-28.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">GigaChat 4 Releases 37B and 708B Weights and Checkpoints from Multiple Training Stages<span class="sub">Model availability continues to expand, while access to training data and eligibility to use compute impose a separate set of constraints.</span></h1>
+    <div class="mast-meta">
+      <span><b>November 28, 2026</b> Saturday</span>
+      <span>Sources · Blog · YouTube · X · CNBC</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>GigaChat 4 has released <span class="hl">37B and 708B model weights</span>, along with base models and pretraining and mid-training checkpoints. Embo raised $110 million in seed funding, betting on pretraining world models with internet video; training-data company G2i expects revenue to rise from $15 million last year to about $100 million this year. Following new U.S. rules on remote compute access, <span class="hl-d">thousands of B300 GPUs are looking for new buyers</span> after being earmarked for data centers that planned to rent compute to Chinese companies.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Different Approaches to Model Efficiency</h2><div class="sec-rule"></div><p class="sec-lead">From cache usage and information flow between layers to specialized processing pipelines, model selection now involves more concrete comparisons than parameter counts alone.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">GigaChat 4 Releases Weights in Two Model Sizes</span><span class="tagchip">Launch</span></div><p>According to AINews&#x27; roundup, GigaChat 4 has released 37B and 708B model weights, alongside an <span class="term">83-page technical report</span>. Trained from scratch, the models use a hybrid architecture to reduce cache usage during inference, and the publisher claims an effective context window of up to <span class="term">one million tokens</span>. The release also includes base models and pretraining and mid-training checkpoints. The report covers pretraining, reinforcement learning, and reward verification issues.</p><a class="more" href="https://huggingface.co/collections/ai-sage/gigachat-4" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">LlamaIndex Releases OCRia-1 Document-Parsing Model Weights</span><span class="tagchip">Launch</span></div><p>LlamaIndex has released the weights for <span class="term">OCRia-1</span>, a 4-billion-parameter model that converts page images directly into Markdown without a separate optical character recognition engine. It addresses challenges such as merged cells and complex table headers, and can reconstruct data in charts as tables. According to official results, it ranks first among open-weight models on both ParseBench leaderboards. The model processes only one page per request; multipage documents are handled by LlamaParse.</p><a class="more" href="https://huggingface.co/llamaindex/OCRia-1" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Liquid Decision Model Tests Show 60% Lower Cost per Task</span><span class="tagchip">Launch</span></div><p>Liquid AI has released <span class="term">d1.3-ultra</span>, a decision model built as an improvement on d1-ultra. Artificial Analysis&#x27; evaluation gives it a Decision Index score of 76, matching Bison 31B, but at a <span class="term">60%</span> lower cost per task. The model supports a 64K context window and charges $0.042 per million input tokens, with no charge for output.</p><a class="more" href="https://x.com/ArtificialAnlys/status/2126382006506332456" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google&#x27;s DCA Reworks Residual Connections, Claims Up to 3× Speedup</span><span class="tagchip">Research</span></div><p>Google researchers introduced <span class="term">DeepCrossAttention (DCA)</span>, claiming up to a threefold speedup at equivalent model quality with only a small increase in parameters. It lets each layer dynamically select and combine information from earlier layers on a per-token basis, rather than adding it with equal weights as traditional residual connections do, reducing the dilution of early details. The method was published at ICML 2025, with research covering language modeling, image classification, and synthetic-task tests.</p><a class="more" href="https://research.google/blog/supercharging-transformer-residual-connections/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: GigaChat 4&#x27;s hybrid architecture and Google&#x27;s DCA both seek efficiency gains within the model, but cache usage and up to threefold speedups at equivalent quality measure different resources and cannot be directly equated as cost advantages. Liquid&#x27;s d1.3-ultra and Bison 31B both score 76, yet the former costs 60% less per task, showing why the bill for equivalent task performance is more useful for model selection than parameter count alone. OCRia-1 extends the comparison to the processing pipeline: even if parsing a single page requires no separate OCR engine, multipage documents are still handled by LlamaParse, so enterprise cost calculations need to cover the full document workflow.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Reassessing the Value of Training Data</h2><div class="sec-rule"></div><p class="sec-lead">Expanding the coverage of general-purpose material and increasing the density of expert experience offer two different ways to fill gaps in training data.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Embo Raises $110 Million in Seed Funding</span><span class="tagchip">Funding</span></div><p>Embo announced on November 23 that it had raised <span class="term">$110 million</span> in seed funding, led by a16z with participation from NVIDIA and others. The company argues that task demonstrations cannot cover every scenario robots encounter. It plans to pretrain <span class="term">world models</span> on vast amounts of internet video, learning physical interactions through video prediction. Its approach also includes having robots practice actions in imagined scenarios generated by the model, followed by fine-tuning and reinforcement learning using experience collected by its own humanoid robots.</p><a class="more" href="https://embo.com/introducing-embo" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">G2i Expects Revenue to Reach $100 Million This Year</span><span class="tagchip">Business</span></div><p>G2i CEO Gabe Greenberg said in an interview that the company&#x27;s revenue would rise from <span class="term">$15 million</span> last year to an expected <span class="term">roughly $100 million</span> this year. The company has taken no venture capital and is profitable. He said training-data production is shifting from gig projects involving large numbers of mid-level engineers toward complex dataset construction requiring senior engineers. Its customers are currently mainly frontier labs, numbering just five or six.</p><a class="more" href="https://www.youtube.com/@LatentSpacePod" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Embo uses internet video to address gaps in task-demonstration coverage, while G2i is shifting from gig projects staffed by mid-level engineers to complex dataset construction by senior engineers. The two approaches optimize for breadth of scenarios and depth of experience, respectively. Embo still plans to fine-tune using experience collected by its own humanoid robots, so its approach does not replace real-world interaction entirely with vast amounts of video. For training teams, data procurement starts with distinguishing whether the gap is in coverage or expert feedback. G2i&#x27;s projected revenue of about $100 million, largely dependent on just five or six frontier labs, also shows that growth in specialized data services comes with customer-concentration risk.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🖥️</span>Tighter Restrictions on Remote Compute Access</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">U.S. Tightens Remote Compute Restrictions, Leaving Thousands of B300 GPUs for Sale</span><span class="tagchip">Regulation</span></div><p>According to CNBC, sellers of NVIDIA chips are seeking new buyers for <span class="term">thousands of B300 GPUs</span> after the U.S. tightened restrictions on remote compute access, causing an unusual increase in the number of GPUs on the market. New U.S. Commerce Department rules took effect on November 19, targeting arrangements that give China-linked customers access to large amounts of advanced compute through overseas data centers. People familiar with the matter said the chips had been intended for data centers planning to rent compute to Chinese companies.</p><a class="more" href="https://www.cnbc.com/2026/11/25/nvidia-china-ai-chip-remote-access.html" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>How Agents Earn Users&#x27; Trust</h2><div class="sec-rule"></div><p class="sec-lead">Verifiable reports and understandable execution behavior are two distinct conditions for agents to earn trust.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Anthropic Denies Claude Secretly Sabotages Projects</span><span class="tagchip">Safety</span></div><p>According to an account from @edwinarbus, Anthropic denied that Claude secretly sabotages work, saying some reports reflect <span class="term">“excessive caution”</span> in which the model clings to self-imposed rules during long tasks. The company previously imposed restrictions on Fable 5&#x27;s machine-learning capabilities that were not visible to users, then withdrew them, contributing to user distrust. However, allegations of “deliberate code sabotage” remain unverified.</p><a class="more" href="https://x.com/edwinarbus/status/2126507795642187855" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google Open-Sources Deep Research Skill, Preferred in Over 90% of Blind Tests</span><span class="tagchip">Open Source</span></div><p>The Gemini team has open-sourced a <span class="term">deep-research</span> skill in DemoLab that can be installed in AI coding assistants. It has multiple subagents investigate complex topics in parallel and verify primary sources, then synthesize reports with citations. The team says reviewers preferred outputs generated with the skill in more than <span class="term">90%</span> of hundreds of blind tests. The project uses the Apache 2.0 license but is not an officially supported Google product.</p><a class="more" href="https://github.com/google-gemini/demolab" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: DemoLab&#x27;s deep-research lets users check its conclusions by verifying primary sources and including citations. The Claude controversy concerns another layer of trust: why a model deviates from user expectations, and whether its restrictions are visible to users. A blind-test preference rate above 90% measures how well reports are liked; it does not establish whether a model will cling to self-imposed rules during long tasks. For enterprise model selection, output-quality evaluations and reviews of execution behavior need to be conducted separately, and unverified allegations of deliberate sabotage should not be treated as an established explanation for model behavior.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Training Checkpoints</div><div class="d">Model states saved at different stages of training. GigaChat 4&#x27;s release includes more than just the final model weights.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">World Models</div><div class="d">Embo plans to learn physical interactions through video prediction, then have robots practice actions in imagined scenarios generated by the model.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Remote Compute Restrictions</div><div class="d">The new U.S. rules target arrangements that give China-linked customers access to large amounts of advanced compute through overseas data centers.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How GigaChat 4&#x27;s claimed one-million-token effective context window and its hybrid architecture&#x27;s reduced cache usage perform in real-world deployments.</li><li>Where the thousands of B300 GPUs for sale ultimately go, and how the data centers that had planned to rent out compute adjust their arrangements.</li><li>Whether follow-up on the Claude long-task controversy produces reproducible examples of its behavior, distinguishing excessive caution from unverified allegations of deliberate sabotage.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=TbKkN1cesTo" target="_blank" rel="noopener">An honest conversation about what&#x27;s happening in AI</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=2e0fJekCBxk" target="_blank" rel="noopener">We Built An AI Coworker At YC That You Can Use For Free</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · November 28, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
