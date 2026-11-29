@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Snowflake称，2500人工程团队借助AI让代码产出增长超过100%，但审查和测试成为上线瓶颈。据报道，谷歌将从2月起要求智能体通过MCP访问Workspace，不再允许通过REST API访问，已引发开发者反对。中国电信称，开放权重模型Xing4.1-Preview完全使用昇腾芯片训练，预训练集群包含8192块昇腾910C处理器。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-29.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-29.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-29.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Snowflake代码产出翻倍，AI编程瓶颈移向审查和测试">
+<meta property="og:description" content="Snowflake称，2500人工程团队借助AI让代码产出增长超过100%，但审查和测试成为上线瓶颈。据报道，谷歌将从2月起要求智能体通过MCP访问Workspace，不再允许通过REST API访问，已引发开发者反对。中国电信称，开放权重模型Xing4.1-Preview完全使用昇腾芯片训练，预训练集群包含8192块昇腾910C处理器。">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-29.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-29/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月29日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-29.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Snowflake代码产出翻倍，AI编程瓶颈移向审查和测试<span class="sub">生成速度提升之后，测试成本、视觉反馈和平台接口开始决定成果能否交付。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月29日</b> 周日</span>
+      <span>来源 · Blog · TechCrunch · SCMP · The Information · Reuters</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Snowflake称，2500人工程团队借助AI让代码产出增长超过100%，但<span class="hl">审查和测试成为上线瓶颈</span>。据报道，谷歌将从2月起要求智能体通过MCP访问Workspace，<span class="hl-d">不再允许通过REST API访问</span>，已引发开发者反对。中国电信称，开放权重模型Xing4.1-Preview完全使用昇腾芯片训练，预训练集群包含8192块昇腾910C处理器。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>AI生成之后的工程工作</h2><div class="sec-rule"></div><p class="sec-lead">产出可以加速，验证环节却不会自动跟上，工程师的工作重心随之改变。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Snowflake代码翻倍，测试成瓶颈</span><span class="tagchip">落地</span></div><p>Snowflake 工程负责人 Vivek Raghunathan 在访谈中称，其领导的 2500 人工程团队借助 AI，代码产出增长了 <span class="term">100% 以上</span>。但审查和测试随之成为瓶颈：智能体工作时无法运行耗时的端到端测试。公司因此投入改进自动化测试，降低每次代码变更的测试成本，以支撑更多代码上线。</p><a class="more" href="https://creatoreconomy.so/p/inside-snowflakes-2500-engineer-ai-software-factory-vivek" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Gemini代码绘图实测：海报可直接编辑</span><span class="tagchip">观点</span></div><p>Simon Willison 用 Gemini 4 Neon 制作了鸮鹦鹉保护项目的 <span class="term">SVG 矢量海报</span>，并公开迭代记录。他认为，代码绘图的优势是文字和图形可直接编辑，更适合图解、海报和游戏素材；专用图像模型仍适合写实图片。实测中，AI Studio 无法渲染 SVG，需要人协助指出视觉错误。</p><a class="more" href="https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Simon Willison谈工程师角色转变</span><span class="tagchip">观点</span></div><p>拥有27年开发经验的 Simon Willison 再访 Lenny’s Podcast，称过去一年工作的变化超过此前职业生涯的总和。访谈涉及工程师角色、AI 游戏开发，以及他对2027年的预测。他也改变了对<span class="term">提示注入</span>的判断：过去认为不可能解决，如今认为可能得到解决。</p><a class="more" href="https://podcasts.apple.com/us/podcast/coding-is-solved-now-what-do-we-do-simon-willison/id1627920305?i=1000804677225" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Snowflake的端到端测试瓶颈，与Simon Willison制作SVG时需要人工指出视觉错误，本质上都是生成工具缺少及时的验证反馈：前者卡在运行成本，后者卡在渲染能力。对2500人的团队而言，代码产出增长超过100%后，继续加快生成未必能同比增加上线量；Willison所谈的工程师角色变化，在这些案例中具体体现为搭建验证链路、判断输出是否可用。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🚪</span>平台入口控制</h2><div class="sec-rule"></div><p class="sec-lead">AI产品能否进入既有生态，不只取决于产品能力，也取决于平台设定的合作条件。</p><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">OpenAI反诉苹果非法施压供应商</span><span class="tagchip">诉讼</span></div><p>据彭博报道，OpenAI提起反诉，指控苹果在其筹备进入硬件市场时，非法施压供应商停止合作，并以雇佣限制阻碍其招募工程师。双方曾于2024年合作，将ChatGPT接入Siri，如今相互指控窃取商业机密。苹果向《金融时报》回应称，反诉是在转移焦点，并称OpenAI已被勒令停止使用苹果机密信息。</p><a class="more" href="https://techcrunch.com/2026/11/28/openais-new-countersuit-accuses-apple-of-unlawfully-pressuring-vendors/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">The Information</span><span class="it">谷歌将要求办公智能体改用MCP</span><span class="tagchip">接口</span></div><p>据 The Information 报道，谷歌将从2月起，要求 AI 智能体通过 <span class="term">MCP 服务器</span>访问 Workspace 应用。按这一要求，智能体将不能再通过 REST API 访问这些应用。这项接口调整已引发开发者反对。</p><a class="more" href="https://www.theinformation.com/articles/google-triggers-backlash-changes-agent-access-gmail-apps" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：OpenAI对苹果的供应商施压指控，和谷歌要求Workspace智能体改用MCP，涉及两种不同的入口控制：前者争议在硬件合作资源，后者直接规定软件接入路径。MCP在这里并非新增一个可选接口，而是替代REST API的强制通道；对开发者而言，采用通用协议也不等于摆脱平台对接入规则的控制。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>模型研发</h2><div class="sec-rule"></div><p class="sec-lead">中国电信披露训练基础设施，DeepSeek则引入外部机构检验特定风险能力。</p><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">中国电信用8192块昇腾训练开放权重模型</span><span class="tagchip">落地</span></div><p>据《南华早报》报道，中国电信称，其开放权重模型 <span class="term">Xing4.1-Preview</span> 完全使用华为昇腾芯片训练。中国电信星辰AGI实验室发布的技术论文披露，预训练集群包含 <span class="term">8192块昇腾910C</span> 处理器。报道将这一案例置于美国收紧先进芯片获取渠道、中国加快采用本土技术的背景下。</p><a class="more" href="https://www.scmp.com/tech/tech-war/article/3376194/china-telecom-trains-ai-model-huawei-chips-us-tightens-export-curbs" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">DeepSeek委托评估V4 Pro自我复制风险</span><span class="tagchip">安全</span></div><p>据《南华早报》报道，DeepSeek 委托中国 AI 安全咨询机构 Concordia AI，对 <span class="term">V4 Pro</span> 开展评估。测试关注模型自我复制，以及欺骗开发者的能力。Concordia AI 的评估结论是，该模型在这两方面表现出的能力<span class="term">“有限”</span>。</p><a class="more" href="https://www.scmp.com/tech/article/3376058/deepseek-chinas-latest-developer-worry-about-losing-control-ai" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🗂️</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">AI编程平台Rocket融资取消后将关闭</span><span class="tagchip">停运</span></div><p>据 TechCrunch 报道，印度 AI 编程平台 <span class="term">Rocket</span> 将于12月31日关闭，已停止接受新购，并通知用户此前导出代码和数据。它曾获 Salesforce Ventures 领投的1500万美元种子融资。公司称，CEO 9月重病后，投资者取消了新一轮融资，当时资金仅够维持数月，缺少他也无法继续开发产品。</p><a class="more" href="https://techcrunch.com/2026/11/29/rocket-an-indian-rival-to-lovable-and-replit-is-shutting-down/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">Reuters</span><span class="it">三星据报向董事会展示人形机器人原型</span><span class="tagchip">机器人</span></div><p>据路透社援引消息人士报道，三星上周向董事会展示了<span class="term">人形机器人原型</span>。此次内部展示的重点是机器人的全身控制。报道还称，三星计划于明年1月在<span class="term">CES</span>上展示这款原型。</p><a class="more" href="https://www.reuters.com/world/asia-pacific/samsung-electronics-gears-up-debut-its-first-humanoid-robot-2026-11-29/" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">验证反馈</div><div class="d">让生成结果接受测试或视觉检查，是把AI产出变成可交付成果的关键环节。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">MCP强制接入</div><div class="d">谷歌据报将要求智能体通过MCP服务器访问Workspace，而不是继续使用REST API。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">昇腾训练集群</div><div class="d">中国电信披露Xing4.1-Preview的预训练集群使用8192块昇腾910C处理器。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Snowflake改进自动化测试后，每次代码变更的测试成本和实际可上线代码量如何变化。</li><li>谷歌从2月起实施Workspace接口调整时，现有智能体的迁移范围和开发者反馈。</li><li>Rocket在12月31日关闭前的代码、数据导出安排，以及三星明年1月CES原型展示的实际进展。</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月29日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,478 @@
+{
+  "date": "2026-11-29",
+  "edition": "",
+  "headline": "Snowflake代码产出翻倍，AI编程瓶颈移向审查和测试",
+  "subhead": "生成速度提升之后，测试成本、视觉反馈和平台接口开始决定成果能否交付。",
+  "tldr": "Snowflake称，2500人工程团队借助AI让代码产出增长超过100%，但<span class='hl'>审查和测试成为上线瓶颈</span>。据报道，谷歌将从2月起要求智能体通过MCP访问Workspace，<span class='hl-d'>不再允许通过REST API访问</span>，已引发开发者反对。中国电信称，开放权重模型Xing4.1-Preview完全使用昇腾芯片训练，预训练集群包含8192块昇腾910C处理器。",
+  "sources_note": "Blog · TechCrunch · SCMP · The Information · Reuters",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "AI生成之后的工程工作",
+      "lead": "产出可以加速，验证环节却不会自动跟上，工程师的工作重心随之改变。",
+      "items": [
+        {
+          "title": "Snowflake代码翻倍，测试成瓶颈",
+          "summary": "Snowflake 工程负责人 Vivek Raghunathan 在访谈中称，其领导的 2500 人工程团队借助 AI，代码产出增长了 <span class='term'>100% 以上</span>。但审查和测试随之成为瓶颈：智能体工作时无法运行耗时的端到端测试。公司因此投入改进自动化测试，降低每次代码变更的测试成本，以支撑更多代码上线。",
+          "source": "Blog",
+          "url": "https://creatoreconomy.so/p/inside-snowflakes-2500-engineer-ai-software-factory-vivek",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://www.youtube.com/watch?v=dx9WXeDSg7I",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Snowflake More Than Doubles Code Output, but Testing Becomes a Bottleneck",
+          "summary_en": "Snowflake engineering leader Vivek Raghunathan said in an interview that AI has helped the 2,500-person engineering team he leads increase code output by <span class='term'>more than 100%</span>. Review and testing have become bottlenecks, however: agents cannot run time-consuming end-to-end tests as they work. The company is therefore investing in better automated testing to lower the testing cost of each code change and allow more code to ship.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "Gemini代码绘图实测：海报可直接编辑",
+          "summary": "Simon Willison 用 Gemini 4 Neon 制作了鸮鹦鹉保护项目的 <span class='term'>SVG 矢量海报</span>，并公开迭代记录。他认为，代码绘图的优势是文字和图形可直接编辑，更适合图解、海报和游戏素材；专用图像模型仍适合写实图片。实测中，AI Studio 无法渲染 SVG，需要人协助指出视觉错误。",
+          "source": "Blog",
+          "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://tools.simonwillison.net/markdown-svg-renderer?url=https%3A%2F%2Fgist.github.com%2Fsimonw%2F0ee45eec7763782019cd20f571e4a7be",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/swyx/status/2126892227586863557",
+              "source": "X"
+            }
+          ],
+          "title_en": "Testing Gemini’s Code-Based Graphics: A Directly Editable Poster",
+          "summary_en": "Simon Willison used Gemini 4 Neon to create an <span class='term'>SVG vector poster</span> for a kākāpō conservation project and published the iteration history. He argues that the advantage of drawing with code is that text and graphics can be edited directly, making it better suited to diagrams, posters and game assets; dedicated image models remain suitable for photorealistic images. During the test, AI Studio could not render SVGs, so a human had to help identify visual errors.",
+          "tag_en": "Opinion"
+        },
+        {
+          "title": "Simon Willison谈工程师角色转变",
+          "summary": "拥有27年开发经验的 Simon Willison 再访 Lenny’s Podcast，称过去一年工作的变化超过此前职业生涯的总和。访谈涉及工程师角色、AI 游戏开发，以及他对2027年的预测。他也改变了对<span class='term'>提示注入</span>的判断：过去认为不可能解决，如今认为可能得到解决。",
+          "source": "Blog",
+          "url": "https://podcasts.apple.com/us/podcast/coding-is-solved-now-what-do-we-do-simon-willison/id1627920305?i=1000804677225",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://www.lennysnewsletter.com/p/coding-is-solvednow-what-do-we-do",
+              "source": "Blog"
+            },
+            {
+              "url": "https://youtu.be/izuAcwXLDso",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Simon Willison on the Changing Role of Engineers",
+          "summary_en": "Simon Willison, who has 27 years of development experience, returned to Lenny’s Podcast and said his work had changed more in the past year than in the rest of his career combined. The interview covered the role of engineers, AI game development and his predictions for 2027. He has also changed his view on <span class='term'>prompt injection</span>: once convinced it was impossible to solve, he now believes a solution may be possible.",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "🔍 深度解读：Snowflake的端到端测试瓶颈，与Simon Willison制作SVG时需要人工指出视觉错误，本质上都是生成工具缺少及时的验证反馈：前者卡在运行成本，后者卡在渲染能力。对2500人的团队而言，代码产出增长超过100%后，继续加快生成未必能同比增加上线量；Willison所谈的工程师角色变化，在这些案例中具体体现为搭建验证链路、判断输出是否可用。",
+      "title_en": "Engineering After AI Generation",
+      "lead_en": "Output can accelerate without verification keeping pace, shifting the focus of engineers’ work.",
+      "analysis_en": "🔍 Analysis: Snowflake’s end-to-end testing bottleneck and Simon Willison’s need for a human to flag visual errors when creating SVGs reflect the same underlying problem: generation tools lack timely validation feedback. For Snowflake, the constraint is the cost of running tests; for Willison, it is rendering capability. Once a 2,500-person team has increased code output by more than 100%, generating code even faster may not produce a proportional increase in what ships. These cases give concrete form to the changing engineering role Willison describes: building validation workflows and judging whether outputs are usable."
+    },
+    {
+      "emoji": "🚪",
+      "title": "平台入口控制",
+      "lead": "AI产品能否进入既有生态，不只取决于产品能力，也取决于平台设定的合作条件。",
+      "items": [
+        {
+          "title": "OpenAI反诉苹果非法施压供应商",
+          "summary": "据彭博报道，OpenAI提起反诉，指控苹果在其筹备进入硬件市场时，非法施压供应商停止合作，并以雇佣限制阻碍其招募工程师。双方曾于2024年合作，将ChatGPT接入Siri，如今相互指控窃取商业机密。苹果向《金融时报》回应称，反诉是在转移焦点，并称OpenAI已被勒令停止使用苹果机密信息。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/28/openais-new-countersuit-accuses-apple-of-unlawfully-pressuring-vendors/",
+          "tag": "诉讼",
+          "title_en": "OpenAI Countersues Apple, Alleging Unlawful Pressure on Suppliers",
+          "summary_en": "According to Bloomberg, OpenAI has filed a countersuit alleging that Apple unlawfully pressured suppliers to stop working with it as it prepared to enter the hardware market, and used hiring restrictions to hinder its recruitment of engineers. The two companies partnered in 2024 to integrate ChatGPT into Siri, but now accuse each other of stealing trade secrets. Apple told the Financial Times that the countersuit was a distraction and said OpenAI had been ordered to stop using Apple’s confidential information.",
+          "tag_en": "Litigation"
+        },
+        {
+          "title": "谷歌将要求办公智能体改用MCP",
+          "summary": "据 The Information 报道，谷歌将从2月起，要求 AI 智能体通过 <span class='term'>MCP 服务器</span>访问 Workspace 应用。按这一要求，智能体将不能再通过 REST API 访问这些应用。这项接口调整已引发开发者反对。",
+          "source": "The Information",
+          "url": "https://www.theinformation.com/articles/google-triggers-backlash-changes-agent-access-gmail-apps",
+          "tag": "接口",
+          "title_en": "Google to Require Workspace Agents to Switch to MCP",
+          "summary_en": "According to The Information, Google will require AI agents to access Workspace apps through <span class='term'>MCP servers</span> starting in February. Under the requirement, agents will no longer be able to access these apps through REST APIs. The interface change has already drawn opposition from developers.",
+          "tag_en": "Interfaces"
+        }
+      ],
+      "analysis": "🔍 深度解读：OpenAI对苹果的供应商施压指控，和谷歌要求Workspace智能体改用MCP，涉及两种不同的入口控制：前者争议在硬件合作资源，后者直接规定软件接入路径。MCP在这里并非新增一个可选接口，而是替代REST API的强制通道；对开发者而言，采用通用协议也不等于摆脱平台对接入规则的控制。",
+      "title_en": "Controlling Access to Platforms",
+      "lead_en": "Whether AI products can enter established ecosystems depends not only on their capabilities, but also on the partnership terms set by platforms.",
+      "analysis_en": "🔍 Analysis: OpenAI’s allegations that Apple pressured suppliers and Google’s requirement that Workspace agents switch to MCP involve two different forms of access control. The former dispute concerns access to hardware partners, while the latter directly dictates how software connects. Here, MCP is not an additional, optional interface but a mandatory channel replacing REST APIs. For developers, adopting a common protocol does not mean escaping a platform’s control over access rules."
+    },
+    {
+      "emoji": "🔬",
+      "title": "模型研发",
+      "lead": "中国电信披露训练基础设施，DeepSeek则引入外部机构检验特定风险能力。",
+      "items": [
+        {
+          "title": "中国电信用8192块昇腾训练开放权重模型",
+          "summary": "据《南华早报》报道，中国电信称，其开放权重模型 <span class='term'>Xing4.1-Preview</span> 完全使用华为昇腾芯片训练。中国电信星辰AGI实验室发布的技术论文披露，预训练集群包含 <span class='term'>8192块昇腾910C</span> 处理器。报道将这一案例置于美国收紧先进芯片获取渠道、中国加快采用本土技术的背景下。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-war/article/3376194/china-telecom-trains-ai-model-huawei-chips-us-tightens-export-curbs",
+          "tag": "落地",
+          "title_en": "China Telecom Trains Open-Weight Model on 8,192 Ascend Processors",
+          "summary_en": "According to the South China Morning Post, China Telecom says its open-weight model <span class='term'>Xing4.1-Preview</span> was trained entirely on Huawei Ascend chips. A technical paper released by China Telecom’s Xingchen AGI Lab disclosed that the pretraining cluster comprised <span class='term'>8,192 Ascend 910C</span> processors. The report places the case against the backdrop of tighter US restrictions on access to advanced chips and China’s accelerating adoption of domestic technology.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "DeepSeek委托评估V4 Pro自我复制风险",
+          "summary": "据《南华早报》报道，DeepSeek 委托中国 AI 安全咨询机构 Concordia AI，对 <span class='term'>V4 Pro</span> 开展评估。测试关注模型自我复制，以及欺骗开发者的能力。Concordia AI 的评估结论是，该模型在这两方面表现出的能力<span class='term'>“有限”</span>。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/article/3376058/deepseek-chinas-latest-developer-worry-about-losing-control-ai",
+          "tag": "安全",
+          "title_en": "DeepSeek Commissions Assessment of V4 Pro’s Self-Replication Risks",
+          "summary_en": "According to the South China Morning Post, DeepSeek commissioned Chinese AI safety consultancy Concordia AI to evaluate <span class='term'>V4 Pro</span>. The tests focused on the model’s ability to replicate itself and deceive developers. Concordia AI concluded that the model demonstrated <span class='term'>“limited”</span> capabilities in both areas.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Model Research and Development",
+      "lead_en": "China Telecom disclosed its training infrastructure, while DeepSeek brought in an outside organization to assess specific risk-related capabilities."
+    },
+    {
+      "emoji": "🗂️",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "AI编程平台Rocket融资取消后将关闭",
+          "summary": "据 TechCrunch 报道，印度 AI 编程平台 <span class='term'>Rocket</span> 将于12月31日关闭，已停止接受新购，并通知用户此前导出代码和数据。它曾获 Salesforce Ventures 领投的1500万美元种子融资。公司称，CEO 9月重病后，投资者取消了新一轮融资，当时资金仅够维持数月，缺少他也无法继续开发产品。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/29/rocket-an-indian-rival-to-lovable-and-replit-is-shutting-down/",
+          "tag": "停运",
+          "title_en": "AI Coding Platform Rocket to Shut Down After Funding Falls Through",
+          "summary_en": "According to TechCrunch, Indian AI coding platform <span class='term'>Rocket</span> will shut down on December 31. It has stopped accepting new purchases and told users to export their code and data before then. The company previously raised a $15 million seed round led by Salesforce Ventures. It said investors canceled a new funding round after its CEO became seriously ill in September, when it had only a few months of cash left, and that product development could not continue without him.",
+          "tag_en": "Shutdown"
+        },
+        {
+          "title": "三星据报向董事会展示人形机器人原型",
+          "summary": "据路透社援引消息人士报道，三星上周向董事会展示了<span class='term'>人形机器人原型</span>。此次内部展示的重点是机器人的全身控制。报道还称，三星计划于明年1月在<span class='term'>CES</span>上展示这款原型。",
+          "source": "Reuters",
+          "url": "https://www.reuters.com/world/asia-pacific/samsung-electronics-gears-up-debut-its-first-humanoid-robot-2026-11-29/",
+          "tag": "机器人",
+          "title_en": "Samsung Reportedly Shows Humanoid Robot Prototype to Its Board",
+          "summary_en": "Samsung showed a <span class='term'>humanoid robot prototype</span> to its board last week, Reuters reported, citing sources. The internal demonstration focused on the robot’s whole-body control. The report also said Samsung plans to show the prototype at <span class='term'>CES</span> next January.",
+          "tag_en": "Robotics"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also Worth a Look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "验证反馈",
+      "desc": "让生成结果接受测试或视觉检查，是把AI产出变成可交付成果的关键环节。",
+      "term_en": "Validation Feedback",
+      "desc_en": "Testing or visually inspecting generated outputs is a crucial step in turning AI output into deliverable work."
+    },
+    {
+      "term": "MCP强制接入",
+      "desc": "谷歌据报将要求智能体通过MCP服务器访问Workspace，而不是继续使用REST API。",
+      "term_en": "Mandatory MCP Access",
+      "desc_en": "Google will reportedly require agents to access Workspace through MCP servers rather than continue using REST APIs."
+    },
+    {
+      "term": "昇腾训练集群",
+      "desc": "中国电信披露Xing4.1-Preview的预训练集群使用8192块昇腾910C处理器。",
+      "term_en": "Ascend Training Cluster",
+      "desc_en": "China Telecom disclosed that Xing4.1-Preview’s pretraining cluster used 8,192 Ascend 910C processors."
+    }
+  ],
+  "watchlist": [
+    "Snowflake改进自动化测试后，每次代码变更的测试成本和实际可上线代码量如何变化。",
+    "谷歌从2月起实施Workspace接口调整时，现有智能体的迁移范围和开发者反馈。",
+    "Rocket在12月31日关闭前的代码、数据导出安排，以及三星明年1月CES原型展示的实际进展。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 9,
+    "headline_only": 2,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [
+      {
+        "title": "DeepSeek委托评估V4 Pro自我复制风险",
+        "url": "https://www.scmp.com/tech/article/3376058/deepseek-chinas-latest-developer-worry-about-losing-control-ai",
+        "coverage": 0.33
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Snowflake代码翻倍，测试成瓶颈",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "OpenAI反诉苹果非法施压供应商",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "中国电信用8192块昇腾训练开放权重模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "谷歌将要求办公智能体改用MCP",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Gemini代码绘图实测：海报可直接编辑",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Simon Willison谈工程师角色转变",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "AI编程平台Rocket融资取消后将关闭",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "DeepSeek委托评估V4 Pro自我复制风险",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "三星据报向董事会展示人形机器人原型",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 2,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 15,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "Snowflake More Than Doubles Code Output as AI Coding Bottlenecks Shift to Review and Testing",
+  "subhead_en": "As generation speeds rise, testing costs, visual feedback and platform interfaces are starting to determine whether work can actually ship.",
+  "tldr_en": "Snowflake says AI has helped its 2,500-person engineering team increase code output by more than 100%, but <span class='hl'>review and testing have become bottlenecks to shipping</span>. Google will reportedly require agents to access Workspace through MCP starting in February, <span class='hl-d'>ending REST API access</span>, a move that has already drawn developer opposition. China Telecom says its open-weight model Xing4.1-Preview was trained entirely on Ascend chips, with a pretraining cluster comprising 8,192 Ascend 910C processors.",
+  "sources_note_en": "Blog · TechCrunch · SCMP · The Information · Reuters",
+  "watchlist_en": [
+    "How the testing cost per code change and the amount of code that can actually ship change after Snowflake improves its automated testing.",
+    "The scope of migration for existing agents and developer feedback as Google implements its Workspace interface changes starting in February.",
+    "Code and data export arrangements before Rocket shuts down on December 31, and actual progress toward Samsung’s prototype demonstration at CES next January."
+  ],
+  "my_take": {
+    "zh": "比起代码产出翻倍，我更关心Snowflake有多少代码能真正上线。测试卡住、AI画的SVG还得靠人指出视觉错误，在我看来都说明：生成得更多，不等于交付得更多，验证能力才是被低估的那一环。",
+    "en": "I care more about how much code Snowflake can actually ship than how much it generates. Testing bottlenecks and AI-generated SVGs that need humans to spot visual errors point to the same thing, in my view: more output isn’t the same as more delivered work, and validation is the underrated part.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 899,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1318,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 3,
+        "chars": 522,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 874,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 453,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 104,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 192,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 297,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 115,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 3475,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 6810,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 3848,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 4,
+        "chars": 1179,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 2,
+        "chars": 1433,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 4027,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 5175,
+        "selected": 1
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway；DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 10,
+        "entries": 25,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 7,
+        "entries": 12,
+        "selected": 10
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-29/wechat_2026-11-29.html",
+    "cover_wide": "wechat/2026-11-29/cover_wide.png",
+    "cover_square": "wechat/2026-11-29/cover_square.png"
+  }
+}
