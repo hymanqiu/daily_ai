@@ -221,6 +221,8 @@ check("渲染用满全部核、码率可调", "--concurrency=100%" in _cmds[0] a
 import threading as _th
 _seen = []
 def _gen(subj, d, kind, log=None):
+    # 稍等一下再返回：瞬间返回的话第一个线程可能把六张全做完，「并行」这一项就时好时坏（11-29 CI 上红过）
+    import time as _t; _t.sleep(0.05)
     _seen.append(_th.current_thread().name); return {"file": os.path.join(V.OUT_BASE, "t_gen2", "footage", "gen", subj + ".png")}
 _sbp = {"meta": {"slug": "t_gen2"}, "scenes": [{"id": f"s{i}", "block": "bigNumber", "footage": {"gen": {"subject": f"画面{i}"}}} for i in range(6)]}
 V.resolve_footage(_sbp, gen=_gen, log=lambda *a: None)
