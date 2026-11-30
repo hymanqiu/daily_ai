@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Anthropic 将下一模型的预训练推迟至少六周至1月，但仍反对全面暂停 AI 开发。Mistral 开放约12.4亿参数的多模态检索模型 Clipstral，支持图像、视频和多语言文本，权重与推理代码采用 Apache 2.0 许可。WorldLeague 的480次机器人测试仅41次完成物理目标，且249次答对全部问题却没有获得交互得分。英伟达将要求美国境外的新型云算力提供商部署芯片身份与位">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-11-30.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-11-30.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-11-30.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Anthropic将下一模型预训练推迟至少六周，优先加强权重安全与对齐">
+<meta property="og:description" content="Anthropic 将下一模型的预训练推迟至少六周至1月，但仍反对全面暂停 AI 开发。Mistral 开放约12.4亿参数的多模态检索模型 Clipstral，支持图像、视频和多语言文本，权重与推理代码采用 Apache 2.0 许可。WorldLeague 的480次机器人测试仅41次完成物理目标，且249次答对全部问题却没有获得交互得分。英伟达将要求美">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-11-30.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-11-30/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年11月30日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-11-30.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Anthropic将下一模型预训练推迟至少六周，优先加强权重安全与对齐<span class="sub">前沿研发主动放慢，现有模型与算力的使用则增加资格审核和位置核验。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年11月30日</b> 周一</span>
+      <span>来源 · Blog · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Anthropic 将下一模型的预训练推迟<span class="hl">至少六周至1月</span>，但仍反对全面暂停 AI 开发。Mistral 开放约12.4亿参数的多模态检索模型 Clipstral，支持图像、视频和多语言文本，权重与推理代码采用 Apache 2.0 许可。WorldLeague 的480次机器人测试仅41次完成物理目标，且<span class="hl-d">249次答对全部问题却没有获得交互得分</span>。英伟达将要求美国境外的新型云算力提供商部署芯片身份与位置核验工具，该工具已覆盖超过10万块数据中心 GPU。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🛡️</span>前沿AI的安全管控</h2><div class="sec-rule"></div><p class="sec-lead">安全要求不只影响模型何时训练，也开始决定谁能使用、算力必须留在哪里。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic下一模型预训练推迟至少六周</span><span class="tagchip">安全</span></div><p>据路透社报道，Dario Amodei 称，Anthropic 将下一模型的预训练推迟<span class="term">至少六周</span>至1月。此举旨在加强模型权重安全，并改善对齐，让模型行为更符合人类意图。他在文章中仍反对全面暂停 AI 开发，主张在前沿研发的高风险阶段放慢速度，而非停止研发。</p><a class="more" href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Mythos首次进入美国政府云</span><span class="tagchip">安全</span></div><p>Claude Mythos 5.2 已通过 Amazon Bedrock 登陆 AWS GovCloud，供经验证的美国公共部门安全团队使用。这也是首个允许获批客户用 Mythos 处理受 ITAR 约束工作负载的区域。访问须通过网络安全验证计划及额外资格审核；模型能发现漏洞、起草修复方案，但核实漏洞和批准修复仍需人工完成。</p><a class="more" href="https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">英伟达要求美国境外云商部署芯片核验工具</span><span class="tagchip">合规</span></div><p>英伟达宣布扩大出口管制合规计划，将要求美国境外的新型云算力提供商部署 <span class="term">Fleet Intelligence</span>，核验芯片身份与所在地，供出口管制审计使用。英伟达称，这项旨在打击走私和违规转运的工具于2025年推出，已覆盖超过<span class="term">10万块</span>数据中心GPU。公司还将继续在客户现场开展交付后核验，确保产品留在获准地点。</p><a class="more" href="https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Anthropic 对下一模型放慢训练，却让现有 Claude Mythos 5.2 在资格审核下进入 AWS GovCloud，表明研发节奏与部署开放程度可以分别控制。英伟达则把控制对象从模型使用者延伸到芯片所在地，超过10万块 GPU 的核验覆盖为扩大审计提供了基础。对企业而言，获得模型或算力不再只是采购问题，使用资格、工作负载限制和部署地点都可能成为持续运营的约束。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>从答对问题到完成任务的落差</h2><div class="sec-rule"></div><p class="sec-lead">解释得通不等于实验判断可靠，回答正确也不等于机器人能完成目标。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">MatScope评测揭示AI材料科研推理短板</span><span class="tagchip">研究</span></div><p>研究者提出 <span class="term">MatScope</span> 材料科研评测，其中基础测试含200项任务，另设知识迁移和随实验观测更新预测的测试。对11种模型部署的评测发现，模型较擅长既定计算和物理解释，却难以准确区分相近材料状态、作出有定量依据的选择。相关文献能改善部分估计，但实验条件不匹配会限制迁移；新增观测也可能让原本准确的预测变得不稳定。</p><a class="more" href="https://arxiv.org/abs/2611.12014" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">WorldLeague机器人评测揭示知行落差</span><span class="tagchip">研究</span></div><p><span class="term">WorldLeague</span> 用60项机器人任务，测试模型的导航、物体操作及记忆与约束处理能力。官方数据显示，模型在480次测试中仅41次完成物理目标，成功率约<span class="term">8.5%</span>。其中249次测试里，模型答对了所有问题，却没有获得任何交互得分。评测要求完整目标和全部约束同时满足，而不只是把物体送到目的地。</p><a class="more" href="https://xyangzhou.github.io/WorldLeague/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：MatScope 与 WorldLeague 指向同一个评测缺口：知识问答成绩不能替代任务验收。前者要求模型在实验条件变化后仍能作出定量判断，后者出现249次全答对却无交互得分的测试，说明理解题目与执行约束之间存在断层。对科研和机器人开发者，验收应落到观测更新后的预测稳定性、完整目标和全部约束，而不能只看解释质量。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛠️</span>日常应用中的AI协作入口</h2><div class="sec-rule"></div><p class="sec-lead">办公文件和新闻问答开始把AI输出的核查线索直接放进使用界面。</p><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">AWS Quick推出三款AI办公应用</span><span class="tagchip">发布</span></div><p>AWS 在 Quick 工作空间推出 <span class="term">Quick Docs、Quick Sheets 和 Quick Slides</span>，分别用于文档、表格和演示。AWS 称，AI 可直接修改文件、评论和响应反馈，并用独立光标显示操作位置，让员工看到它正在改哪里。Docs 将于12月开放预览，另两款于2027年1月跟进；Quick 每用户每月起价20美元。</p><a class="more" href="https://techcrunch.com/2026/11/30/amazon-launches-ai-native-docs-sheets-and-slides-to-challenge-microsoft-and-google/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">苹果与BBC等媒体合作，为Siri引入新闻</span><span class="tagchip">合作</span></div><p>苹果于2026年11月30日宣布与美联社、BBC、CNN、《卫报》等出版商建立商业合作，将其报道接入 <span class="term">Siri AI</span> 回答。合作涵盖历史报道和实时新闻，回答附带<span class="term">来源链接</span>，用户可跳转至出版商网站阅读。Siri AI 目前仍为测试版，需要支持 Apple Intelligence 的设备及受支持语言；部分依赖云端模型的功能设有每日用量限制。</p><a class="more" href="https://www.apple.com/newsroom/2026/11/apple-partnerships-expand-access-to-news-content-in-siri-ai-responses/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：AWS Quick 的独立光标让用户追踪文件修改，Siri 的来源链接让用户回到新闻原文，两者都在缩短核查 AI 输出的路径，但核查对象分别是操作过程与内容出处。对产品开发者，这意味着可见的操作记录和可跳转的依据应成为交互设计的一部分；它们帮助用户检查结果，却不能替代对修改是否正确、回答是否忠实于原文的判断。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral开放多模态模型Clipstral</span><span class="tagchip">发布</span></div><p>Mistral 发布约 12.4 亿参数的 <span class="term">Clipstral</span>，将图像、视频和多语言文本转成可相互检索的向量。不同于多数将文本截断至 32—77 词元的检索模型，它没有固定文本长度上限，也支持原始分辨率和宽高比的图像、视频输入。权重与推理代码已在 Hugging Face 按 <span class="term">Apache 2.0</span> 许可开放，可用于搜索、分类和数据去重。</p><a class="more" href="https://mistral.ai/news/mistral-multimodal-embed/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌HardwareDx用AI减少硬件停机</span><span class="tagchip">落地</span></div><p>谷歌已在生产环境部署硬件诊断系统 <span class="term">HardwareDx</span>，用于数据中心自动化维护。它用图模型学习硬件结构，让同一个模型诊断多种平台，并加快新硬件接入。谷歌论文称，实际运行评估中，GPU 和 TPU 平台的生产停机时间分别减少 <span class="term">18.3% 和 16.1%</span>，硬件部署前的质量验证耗时也有所缩短。</p><a class="more" href="https://arxiv.org/abs/2611.23398" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">权重安全</div><div class="d">Anthropic此次延后预训练的重点之一，是加强对模型权重的安全保护，而不只是调整模型回答方式。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">多模态检索</div><div class="d">把图像、视频和文本转成可相互检索的向量，让不同类型的内容能够彼此查找。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">知行落差</div><div class="d">模型能正确回答任务相关问题，却未必能在实际交互中完成目标并满足全部约束。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Anthropic下一模型是否按推迟后的1月时间启动预训练，以及权重安全和对齐措施如何落实。</li><li>英伟达对美国境外新型云算力提供商的核验要求如何落地，交付后核验的覆盖范围如何变化。</li><li>Quick Docs的12月预览中，文件修改、评论和反馈响应能否形成用户可核查的完整协作过程。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 2</b><ul><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=F-mPAkW9QoE" target="_blank" rel="noopener">OpenAI, Anthropic, and the Race to Build a Lasting Advantage</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=B73FE9Pypt0" target="_blank" rel="noopener">How To Build The Future: Supabase</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年11月30日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

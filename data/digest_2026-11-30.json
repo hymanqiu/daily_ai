@@ -1,0 +1,618 @@
+{
+  "date": "2026-11-30",
+  "edition": "",
+  "headline": "Anthropic将下一模型预训练推迟至少六周，优先加强权重安全与对齐",
+  "subhead": "前沿研发主动放慢，现有模型与算力的使用则增加资格审核和位置核验。",
+  "tldr": "Anthropic 将下一模型的预训练推迟<span class='hl'>至少六周至1月</span>，但仍反对全面暂停 AI 开发。Mistral 开放约12.4亿参数的多模态检索模型 Clipstral，支持图像、视频和多语言文本，权重与推理代码采用 Apache 2.0 许可。WorldLeague 的480次机器人测试仅41次完成物理目标，且<span class='hl-d'>249次答对全部问题却没有获得交互得分</span>。英伟达将要求美国境外的新型云算力提供商部署芯片身份与位置核验工具，该工具已覆盖超过10万块数据中心 GPU。",
+  "sources_note": "Blog · TechCrunch",
+  "themes": [
+    {
+      "emoji": "🛡️",
+      "title": "前沿AI的安全管控",
+      "lead": "安全要求不只影响模型何时训练，也开始决定谁能使用、算力必须留在哪里。",
+      "items": [
+        {
+          "title": "Anthropic下一模型预训练推迟至少六周",
+          "summary": "据路透社报道，Dario Amodei 称，Anthropic 将下一模型的预训练推迟<span class='term'>至少六周</span>至1月。此举旨在加强模型权重安全，并改善对齐，让模型行为更符合人类意图。他在文章中仍反对全面暂停 AI 开发，主张在前沿研发的高风险阶段放慢速度，而非停止研发。",
+          "source": "Blog",
+          "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/business/anthropic-adopt-waiting-period-before-using-frontier-ai-improve-future-ai-models-2026-11-30/",
+              "source": "Reuters"
+            },
+            {
+              "url": "https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/",
+              "source": "TechCrunch"
+            },
+            {
+              "url": "https://www.theaivalley.com/p/anthropic-delays-its-next-ai-on-purpose",
+              "source": "AI Valley"
+            }
+          ],
+          "title_en": "Anthropic delays next model’s pretraining by at least six weeks",
+          "summary_en": "According to Reuters, Dario Amodei said Anthropic is delaying pretraining of its next model by <span class='term'>at least six weeks</span>, to January. The move aims to strengthen model weight security and improve alignment so that model behavior better reflects human intent. In his article, he continued to oppose a blanket pause on AI development, arguing instead for slowing down during high-risk stages of frontier research and development rather than stopping it altogether.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "Claude Mythos首次进入美国政府云",
+          "summary": "Claude Mythos 5.2 已通过 Amazon Bedrock 登陆 AWS GovCloud，供经验证的美国公共部门安全团队使用。这也是首个允许获批客户用 Mythos 处理受 ITAR 约束工作负载的区域。访问须通过网络安全验证计划及额外资格审核；模型能发现漏洞、起草修复方案，但核实漏洞和批准修复仍需人工完成。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-claude-mythos-5-2-govcloud/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.anthropic.com/news/cyber-verification-program",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude Mythos enters U.S. government cloud for the first time",
+          "summary_en": "Claude Mythos 5.2 is now available through Amazon Bedrock in AWS GovCloud for verified U.S. public-sector security teams. This is also the first region where approved customers can use Mythos for workloads subject to ITAR. Access requires approval through a cybersecurity verification program and additional eligibility checks. The model can identify vulnerabilities and draft fixes, but humans must still verify the vulnerabilities and approve the fixes.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "英伟达要求美国境外云商部署芯片核验工具",
+          "summary": "英伟达宣布扩大出口管制合规计划，将要求美国境外的新型云算力提供商部署 <span class='term'>Fleet Intelligence</span>，核验芯片身份与所在地，供出口管制审计使用。英伟达称，这项旨在打击走私和违规转运的工具于2025年推出，已覆盖超过<span class='term'>10万块</span>数据中心GPU。公司还将继续在客户现场开展交付后核验，确保产品留在获准地点。",
+          "source": "Blog",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs",
+          "tag": "合规",
+          "title_en": "NVIDIA requires cloud providers outside the U.S. to deploy chip verification tools",
+          "summary_en": "NVIDIA announced an expansion of its export-control compliance program that will require new cloud computing providers outside the United States to deploy <span class='term'>Fleet Intelligence</span> to verify chip identity and location for export-control audits. NVIDIA says the tool, launched in 2025 to combat smuggling and unauthorized transshipment, already covers more than <span class='term'>100,000</span> data center GPUs. The company will also continue post-delivery checks at customer sites to ensure products remain at approved locations.",
+          "tag_en": "Compliance"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic 对下一模型放慢训练，却让现有 Claude Mythos 5.2 在资格审核下进入 AWS GovCloud，表明研发节奏与部署开放程度可以分别控制。英伟达则把控制对象从模型使用者延伸到芯片所在地，超过10万块 GPU 的核验覆盖为扩大审计提供了基础。对企业而言，获得模型或算力不再只是采购问题，使用资格、工作负载限制和部署地点都可能成为持续运营的约束。",
+      "title_en": "Security controls for frontier AI",
+      "lead_en": "Security requirements are shaping not just when models are trained, but also who can use them and where computing resources must remain.",
+      "analysis_en": "🔍 Analysis: Anthropic is slowing training of its next model while bringing the existing Claude Mythos 5.2 to AWS GovCloud under eligibility checks, showing that development pace and deployment access can be controlled separately. NVIDIA is extending controls from model users to chip locations, with verification coverage of more than 100,000 GPUs providing a foundation for broader audits. For businesses, obtaining models or computing resources is no longer just a procurement matter: eligibility, workload restrictions and deployment locations may all become ongoing operational constraints."
+    },
+    {
+      "emoji": "🔬",
+      "title": "从答对问题到完成任务的落差",
+      "lead": "解释得通不等于实验判断可靠，回答正确也不等于机器人能完成目标。",
+      "items": [
+        {
+          "title": "MatScope评测揭示AI材料科研推理短板",
+          "summary": "研究者提出 <span class='term'>MatScope</span> 材料科研评测，其中基础测试含200项任务，另设知识迁移和随实验观测更新预测的测试。对11种模型部署的评测发现，模型较擅长既定计算和物理解释，却难以准确区分相近材料状态、作出有定量依据的选择。相关文献能改善部分估计，但实验条件不匹配会限制迁移；新增观测也可能让原本准确的预测变得不稳定。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2611.12014",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://jack-clark.net/2026/11/30/import-ai-483-googles-self-healing-datacenter-autonomous-electrical-engineering-ai-and-the-scientific-method/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "MatScope benchmark exposes weaknesses in AI reasoning for materials research",
+          "summary_en": "Researchers introduced <span class='term'>MatScope</span>, a materials-research benchmark with 200 tasks in its core test, plus tests of knowledge transfer and prediction updates based on experimental observations. An evaluation of 11 model deployments found that models were relatively strong at prescribed calculations and physical explanations, but struggled to distinguish closely related material states accurately and make quantitatively grounded choices. Relevant literature improved some estimates, but mismatched experimental conditions limited transfer; new observations could also destabilize previously accurate predictions.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "WorldLeague机器人评测揭示知行落差",
+          "summary": "<span class='term'>WorldLeague</span> 用60项机器人任务，测试模型的导航、物体操作及记忆与约束处理能力。官方数据显示，模型在480次测试中仅41次完成物理目标，成功率约<span class='term'>8.5%</span>。其中249次测试里，模型答对了所有问题，却没有获得任何交互得分。评测要求完整目标和全部约束同时满足，而不只是把物体送到目的地。",
+          "source": "Blog",
+          "url": "https://xyangzhou.github.io/WorldLeague/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://github.com/xyangzhou/WorldLeague",
+              "source": "Blog"
+            },
+            {
+              "url": "https://jack-clark.net/2026/11/30/import-ai-483-googles-self-healing-datacenter-autonomous-electrical-engineering-ai-and-the-scientific-method/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "WorldLeague robotics benchmark exposes a gap between knowing and doing",
+          "summary_en": "<span class='term'>WorldLeague</span> uses 60 robotics tasks to test models’ navigation, object manipulation, memory and constraint-handling abilities. Official figures show that models completed the physical objective in just 41 of 480 trials, a success rate of about <span class='term'>8.5%</span>. In 249 trials, models answered every question correctly but earned no interaction points. The benchmark requires the complete objective and all constraints to be satisfied at once, rather than simply delivering an object to its destination.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：MatScope 与 WorldLeague 指向同一个评测缺口：知识问答成绩不能替代任务验收。前者要求模型在实验条件变化后仍能作出定量判断，后者出现249次全答对却无交互得分的测试，说明理解题目与执行约束之间存在断层。对科研和机器人开发者，验收应落到观测更新后的预测稳定性、完整目标和全部约束，而不能只看解释质量。",
+      "title_en": "The gap between answering correctly and completing a task",
+      "lead_en": "A plausible explanation does not guarantee reliable experimental judgment, and correct answers do not mean a robot can achieve its objective.",
+      "analysis_en": "🔍 Analysis: MatScope and WorldLeague point to the same evaluation gap: knowledge-question scores cannot substitute for task acceptance tests. The former requires models to make quantitative judgments even after experimental conditions change; the latter recorded 249 trials with all questions answered correctly but no interaction points, revealing a disconnect between understanding a task and acting within its constraints. For researchers and robotics developers, acceptance testing should focus on prediction stability after observational updates, complete objectives and all constraints—not just the quality of explanations."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "日常应用中的AI协作入口",
+      "lead": "办公文件和新闻问答开始把AI输出的核查线索直接放进使用界面。",
+      "items": [
+        {
+          "title": "AWS Quick推出三款AI办公应用",
+          "summary": "AWS 在 Quick 工作空间推出 <span class='term'>Quick Docs、Quick Sheets 和 Quick Slides</span>，分别用于文档、表格和演示。AWS 称，AI 可直接修改文件、评论和响应反馈，并用独立光标显示操作位置，让员工看到它正在改哪里。Docs 将于12月开放预览，另两款于2027年1月跟进；Quick 每用户每月起价20美元。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/amazon-launches-ai-native-docs-sheets-and-slides-to-challenge-microsoft-and-google/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.geekwire.com/2026/amazon-takes-on-microsoft-365-and-google-docs-with-its-own-ai-native-docs-spreadsheets-and-slides/",
+              "source": "GeekWire"
+            }
+          ],
+          "title_en": "AWS Quick introduces three AI office apps",
+          "summary_en": "AWS introduced <span class='term'>Quick Docs, Quick Sheets and Quick Slides</span> in the Quick workspace for documents, spreadsheets and presentations, respectively. AWS says the AI can directly edit files, comment and respond to feedback, with a separate cursor showing employees where it is making changes. Docs will enter preview in December, with the other two following in January 2027. Quick starts at $20 per user per month.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "苹果与BBC等媒体合作，为Siri引入新闻",
+          "summary": "苹果于2026年11月30日宣布与美联社、BBC、CNN、《卫报》等出版商建立商业合作，将其报道接入 <span class='term'>Siri AI</span> 回答。合作涵盖历史报道和实时新闻，回答附带<span class='term'>来源链接</span>，用户可跳转至出版商网站阅读。Siri AI 目前仍为测试版，需要支持 Apple Intelligence 的设备及受支持语言；部分依赖云端模型的功能设有每日用量限制。",
+          "source": "Blog",
+          "url": "https://www.apple.com/newsroom/2026/11/apple-partnerships-expand-access-to-news-content-in-siri-ai-responses/",
+          "tag": "合作",
+          "extra_urls": [
+            {
+              "url": "https://techcrunch.com/2026/11/30/apple-strikes-deals-with-news-publishers-to-make-siri-ai-more-useful/",
+              "source": "TechCrunch"
+            }
+          ],
+          "title_en": "Apple partners with the BBC and other publishers to bring news to Siri",
+          "summary_en": "On November 30, 2026, Apple announced commercial partnerships with publishers including the Associated Press, BBC, CNN and The Guardian to incorporate their reporting into <span class='term'>Siri AI</span> answers. The partnerships cover both archived reporting and real-time news, with answers including <span class='term'>source links</span> that take users to publishers’ websites to read more. Siri AI remains in beta and requires an Apple Intelligence-compatible device and a supported language. Some features that rely on cloud models have daily usage limits.",
+          "tag_en": "Partnership"
+        }
+      ],
+      "analysis": "🔍 深度解读：AWS Quick 的独立光标让用户追踪文件修改，Siri 的来源链接让用户回到新闻原文，两者都在缩短核查 AI 输出的路径，但核查对象分别是操作过程与内容出处。对产品开发者，这意味着可见的操作记录和可跳转的依据应成为交互设计的一部分；它们帮助用户检查结果，却不能替代对修改是否正确、回答是否忠实于原文的判断。",
+      "title_en": "AI collaboration comes to everyday apps",
+      "lead_en": "Office files and news Q&A are beginning to put ways to verify AI output directly into the interface.",
+      "analysis_en": "🔍 Analysis: AWS Quick’s separate cursor lets users track file edits, while Siri’s source links take users back to original news reports. Both shorten the path to checking AI output, but one exposes the actions taken and the other the source of the content. For product developers, this means visible action records and clickable supporting sources should be part of interaction design. They help users check results, but cannot replace judgment about whether edits are correct or answers faithfully reflect the original reporting."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "Mistral开放多模态模型Clipstral",
+          "summary": "Mistral 发布约 12.4 亿参数的 <span class='term'>Clipstral</span>，将图像、视频和多语言文本转成可相互检索的向量。不同于多数将文本截断至 32—77 词元的检索模型，它没有固定文本长度上限，也支持原始分辨率和宽高比的图像、视频输入。权重与推理代码已在 Hugging Face 按 <span class='term'>Apache 2.0</span> 许可开放，可用于搜索、分类和数据去重。",
+          "source": "Blog",
+          "url": "https://mistral.ai/news/mistral-multimodal-embed/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://mistral.ai/news/mistral-multimodal-embed",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/mistralai/Mistral-Multimodal-Embed",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.alphaxiv.org/abs/2611.clipstral-mistral-multimodal-embed-1b",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Mistral releases open multimodal model Clipstral",
+          "summary_en": "Mistral released <span class='term'>Clipstral</span>, a model with roughly 1.24 billion parameters that converts images, video and multilingual text into vectors that can be used to retrieve content across modalities. Unlike most retrieval models, which truncate text to 32–77 tokens, it has no fixed text-length limit and also supports image and video inputs at their original resolution and aspect ratio. Its weights and inference code are available on Hugging Face under the <span class='term'>Apache 2.0</span> license for uses including search, classification and data deduplication.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "谷歌HardwareDx用AI减少硬件停机",
+          "summary": "谷歌已在生产环境部署硬件诊断系统 <span class='term'>HardwareDx</span>，用于数据中心自动化维护。它用图模型学习硬件结构，让同一个模型诊断多种平台，并加快新硬件接入。谷歌论文称，实际运行评估中，GPU 和 TPU 平台的生产停机时间分别减少 <span class='term'>18.3% 和 16.1%</span>，硬件部署前的质量验证耗时也有所缩短。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2611.23398",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://jack-clark.net/2026/11/30/import-ai-483-googles-self-healing-datacenter-autonomous-electrical-engineering-ai-and-the-scientific-method/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Google’s HardwareDx uses AI to reduce hardware downtime",
+          "summary_en": "Google has deployed its <span class='term'>HardwareDx</span> hardware diagnostics system in production to automate data center maintenance. It uses a graph model to learn hardware structure, allowing the same model to diagnose multiple platforms and accelerate the onboarding of new hardware. According to Google’s paper, operational evaluations showed reductions in production downtime of <span class='term'>18.3% and 16.1%</span> for GPU and TPU platforms, respectively. The time required for quality validation before hardware deployment also decreased.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "权重安全",
+      "desc": "Anthropic此次延后预训练的重点之一，是加强对模型权重的安全保护，而不只是调整模型回答方式。",
+      "term_en": "Weight security",
+      "desc_en": "One focus of Anthropic’s pretraining delay is strengthening protection of model weights, rather than merely adjusting how models answer questions."
+    },
+    {
+      "term": "多模态检索",
+      "desc": "把图像、视频和文本转成可相互检索的向量，让不同类型的内容能够彼此查找。",
+      "term_en": "Multimodal retrieval",
+      "desc_en": "Converting images, video and text into vectors that support cross-modal retrieval, allowing different types of content to be used to find one another."
+    },
+    {
+      "term": "知行落差",
+      "desc": "模型能正确回答任务相关问题，却未必能在实际交互中完成目标并满足全部约束。",
+      "term_en": "Knowing–doing gap",
+      "desc_en": "A model may correctly answer questions about a task yet still fail to achieve the objective and satisfy all constraints during actual interaction."
+    }
+  ],
+  "watchlist": [
+    "Anthropic下一模型是否按推迟后的1月时间启动预训练，以及权重安全和对齐措施如何落实。",
+    "英伟达对美国境外新型云算力提供商的核验要求如何落地，交付后核验的覆盖范围如何变化。",
+    "Quick Docs的12月预览中，文件修改、评论和反馈响应能否形成用户可核查的完整协作过程。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [
+      {
+        "title": "Anthropic下一模型预训练推迟至少六周",
+        "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+        "coverage": 0.33
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic下一模型预训练推迟至少六周",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Mistral开放多模态模型Clipstral",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "谷歌HardwareDx用AI减少硬件停机",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Claude Mythos首次进入美国政府云",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S2",
+              "verdict": "unsupported",
+              "sentence": "该区域也首次允许获批客户用 Mythos 处理受 ITAR（美国国际武器贸易条例）约束的工作负载。",
+              "problem": "依据仅使用 ITAR 缩写，未提供其中文全称“美国国际武器贸易条例”。",
+              "fix": "该区域也首次允许获批客户用 Mythos 处理受 ITAR 约束的工作负载。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c5",
+          "title": "英伟达要求美国境外云商部署芯片核验工具",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "AWS Quick推出三款AI办公应用",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "苹果与BBC等媒体合作，为Siri引入新闻",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "MatScope评测揭示AI材料科研推理短板",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "WorldLeague机器人评测揭示知行落差",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "a16z",
+      "title": "OpenAI, Anthropic, and the Race to Build a Lasting Advantage",
+      "url": "https://www.youtube.com/watch?v=F-mPAkW9QoE",
+      "published": "2026-11-30T15:30:00+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "How To Build The Future: Supabase",
+      "url": "https://www.youtube.com/watch?v=B73FE9Pypt0",
+      "published": "2026-11-30T15:00:16+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Anthropic delays next model’s pretraining by at least six weeks to strengthen weight security and alignment",
+  "subhead_en": "Frontier development is slowing voluntarily, while access to existing models and computing resources faces additional eligibility checks and location verification.",
+  "tldr_en": "Anthropic is delaying pretraining of its next model by <span class='hl'>at least six weeks, to January</span>, but still opposes a blanket pause on AI development. Mistral has released Clipstral, a multimodal retrieval model with roughly 1.24 billion parameters that supports images, video and multilingual text, with weights and inference code available under the Apache 2.0 license. In WorldLeague’s 480 robotics trials, models completed the physical objective just 41 times, while <span class='hl-d'>249 trials produced correct answers to every question but earned no interaction points</span>. NVIDIA will require new cloud computing providers outside the United States to deploy tools that verify chip identity and location; the tools already cover more than 100,000 data center GPUs.",
+  "sources_note_en": "Blog · TechCrunch",
+  "watchlist_en": [
+    "Whether Anthropic begins pretraining its next model on the revised January schedule, and how its weight-security and alignment measures are implemented.",
+    "How NVIDIA implements verification requirements for new cloud computing providers outside the United States, and how the scope of post-delivery checks changes.",
+    "Whether the December preview of Quick Docs makes file edits, comments and responses to feedback part of a complete collaboration process that users can verify."
+  ],
+  "my_take": {
+    "zh": "我更关心的不是模型能答对多少题，而是答对之后能不能把事做成。WorldLeague里249次全答对却没有交互得分，加上MatScope中新增观测反而可能让预测不稳，让我觉得：会解释离可靠完成任务，还隔着一道坎。",
+    "en": "I care less about how many questions a model gets right than whether it can actually finish the job. WorldLeague’s 249 runs with perfect answers but no interaction credit, alongside MatScope’s finding that new observations can destabilize predictions, make me think there’s still a real gap between explaining a task and reliably completing it.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 657,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 775,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 135,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 1,
+        "chars": 134,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 655,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 676,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 484,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 4,
+        "chars": 352,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 689,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 336,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 9104,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 1,
+        "chars": 5831,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 278,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Import AI",
+        "entries": 1,
+        "chars": 12267,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 3475,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 8163,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 4953,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 8324,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2033,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4244,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12109,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 327,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 8412,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 2740,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 2504,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway；DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 2 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 11,
+        "entries": 28,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 13,
+        "entries": 26,
+        "selected": 13
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-11-30/wechat_2026-11-30.html",
+    "cover_wide": "wechat/2026-11-30/cover_wide.png",
+    "cover_square": "wechat/2026-11-30/cover_square.png"
+  }
+}
