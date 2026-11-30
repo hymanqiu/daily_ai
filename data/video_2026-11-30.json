@@ -28,7 +28,12 @@
           "source": "AI Valley"
         }
       ],
-      "summary_en": "According to Reuters, Dario Amodei said Anthropic is delaying pretraining of its next model by at least six weeks, to January. The move aims to strengthen model weight security and improve alignment so that model behavior better reflects human intent. In his article, he continued to oppose a blanket pause on AI development, arguing instead for slowing down during high-risk stages of frontier research and development rather than stopping it altogether."
+      "summary_en": "According to Reuters, Dario Amodei said Anthropic is delaying pretraining of its next model by at least six weeks, to January. The move aims to strengthen model weight security and improve alignment so that model behavior better reflects human intent. In his article, he continued to oppose a blanket pause on AI development, arguing instead for slowing down during high-risk stages of frontier research and development rather than stopping it altogether.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png",
+        "story_s1_m3.png"
+      ]
     },
     {
       "id": "s2",
@@ -37,7 +42,8 @@
       "source": "Blog",
       "theme": "前沿AI的安全管控",
       "why": "英伟达扩大境外云商的芯片核验要求，已有超过10万块数据中心GPU纳入覆盖。",
-      "summary_en": "NVIDIA announced an expansion of its export-control compliance program that will require new cloud computing providers outside the United States to deploy Fleet Intelligence to verify chip identity and location for export-control audits. NVIDIA says the tool, launched in 2025 to combat smuggling and unauthorized transshipment, already covers more than 100,000 data center GPUs. The company will also continue post-delivery checks at customer sites to ensure products remain at approved locations."
+      "summary_en": "NVIDIA announced an expansion of its export-control compliance program that will require new cloud computing providers outside the United States to deploy Fleet Intelligence to verify chip identity and location for export-control audits. NVIDIA says the tool, launched in 2025 to combat smuggling and unauthorized transshipment, already covers more than 100,000 data center GPUs. The company will also continue post-delivery checks at customer sites to ensure products remain at approved locations.",
+      "media": []
     },
     {
       "id": "s3",
@@ -56,7 +62,8 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "WorldLeague uses 60 robotics tasks to test models’ navigation, object manipulation, memory and constraint-handling abilities. Official figures show that models completed the physical objective in just 41 of 480 trials, a success rate of about 8.5%. In 249 trials, models answered every question correctly but earned no interaction points. The benchmark requires the complete objective and all constraints to be satisfied at once, rather than simply delivering an object to its destination."
+      "summary_en": "WorldLeague uses 60 robotics tasks to test models’ navigation, object manipulation, memory and constraint-handling abilities. Official figures show that models completed the physical objective in just 41 of 480 trials, a success rate of about 8.5%. In 249 trials, models answered every question correctly but earned no interaction points. The benchmark requires the complete objective and all constraints to be satisfied at once, rather than simply delivering an object to its destination.",
+      "media": []
     },
     {
       "id": "s4",
@@ -79,179 +86,818 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Mistral released Clipstral, a model with roughly 1.24 billion parameters that converts images, video and multilingual text into vectors that can be used to retrieve content across modalities. Unlike most retrieval models, which truncate text to 32–77 tokens, it has no fixed text-length limit and also supports image and video inputs at their original resolution and aspect ratio. Its weights and inference code are available on Hugging Face under the Apache 2.0 license for uses including search, classification and data deduplication."
+      "summary_en": "Mistral released Clipstral, a model with roughly 1.24 billion parameters that converts images, video and multilingual text into vectors that can be used to retrieve content across modalities. Unlike most retrieval models, which truncate text to 32–77 tokens, it has no fixed text-length limit and also supports image and video inputs at their original resolution and aspect ratio. Its weights and inference code are available on Hugging Face under the Apache 2.0 license for uses including search, classification and data deduplication.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png",
+        "story_s4_m3.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Anthropic 将下一模型的预训练推迟至少6周，新的启动时间延至1月。",
+      "id": 1,
       "number": "1月",
       "label": "下一模型预训练推迟后时间",
-      "id": 1,
-      "tts_text": "“Anthropic” 将下一模型的预训练推迟至少6周，新的启动时间延至1月。"
+      "tts_text": "“Anthropic” 将下一模型的预训练推迟至少6周，新的启动时间延至1月。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 6.242,
+      "cues": [
+        {
+          "text": "Anthropic 将下一模型的预训练推迟至少6周，",
+          "start": 0.0,
+          "dur": 4.093
+        },
+        {
+          "text": "新的启动时间延至1月。",
+          "start": 4.093,
+          "dur": 2.149
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Anthropic 调整下一模型的训练安排，优先加强权重安全和对齐。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "模型训练因安全推迟",
-      "id": 2,
-      "tts_text": "首先，“Anthropic” 调整下一模型的训练安排，优先加强权重安全和对齐。"
+      "tts_text": "首先，“Anthropic” 调整下一模型的训练安排，优先加强权重安全和对齐。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 6.242,
+      "dur": 6.658,
+      "cues": [
+        {
+          "text": "首先，Anthropic 调整下一模型的训练安排，",
+          "start": 7.042,
+          "dur": 3.626
+        },
+        {
+          "text": "优先加强权重安全和对齐。",
+          "start": 10.668,
+          "dur": 2.232
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Dario Amodei 在文章中说明，这次调整要加强模型权重安全，并让模型行为更符合人类意图。权重像模型学习后形成的内部设置。",
+      "id": 3,
       "broll": "概念画面",
       "visual_prompt": "黑色空间内层层白色网格缓慢收拢，少量蓝色光点被保护在中央",
       "story": "s1",
-      "id": 3,
-      "tts_text": "“Dario Amodei” 在文章中说明，这次调整要加强模型权重安全，并让模型行为更符合人类意图。权重像模型学习后形成的内部设置。"
+      "tts_text": "“Dario Amodei” 在文章中说明，这次调整要加强模型权重安全，并让模型行为更符合人类意图。权重像模型学习后形成的内部设置。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "darioamodei.com",
+      "source": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+      "start": 13.35,
+      "dur": 11.073,
+      "cues": [
+        {
+          "text": "Dario Amodei 在文章中说明，",
+          "start": 13.35,
+          "dur": 2.423
+        },
+        {
+          "text": "这次调整要加强模型权重安全，",
+          "start": 15.773,
+          "dur": 2.714
+        },
+        {
+          "text": "并让模型行为更符合人类意图。",
+          "start": 18.486,
+          "dur": 2.714
+        },
+        {
+          "text": "权重像模型学习后形成的内部设置。",
+          "start": 21.35,
+          "dur": 3.073
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "与此同时，Amodei 仍反对全面暂停 AI 开发。他主张在前沿研发的高风险阶段放慢速度，而非停止研发。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "quote": "主张在前沿研发的高风险阶段放慢速度，而非停止研发。",
-      "id": 4,
-      "tts_text": "与此同时，“Amodei” 仍反对全面暂停 A I 开发。他主张在前沿研发的高风险阶段放慢速度，而非停止研发。"
+      "tts_text": "与此同时，“Amodei” 仍反对全面暂停 A I 开发。他主张在前沿研发的高风险阶段放慢速度，而非停止研发。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 24.873,
+      "dur": 9.417,
+      "cues": [
+        {
+          "text": "与此同时，Amodei 仍反对全面暂停 AI 开发。",
+          "start": 24.873,
+          "dur": 4.033
+        },
+        {
+          "text": "他主张在前沿研发的高风险阶段放慢速度，",
+          "start": 29.056,
+          "dur": 3.825
+        },
+        {
+          "text": "而非停止研发。",
+          "start": 32.881,
+          "dur": 1.409
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，英伟达扩大出口管制合规计划，要求美国境外的新型云算力提供商部署芯片核验工具。",
+      "id": 5,
       "broll": "保留",
       "story": "s2",
       "label": "英伟达扩大芯片核验",
-      "id": 5,
-      "tts_text": "接下来，英伟达扩大出口管制合规计划，要求美国境外的新型云算力提供商部署芯片核验工具。"
+      "tts_text": "接下来，英伟达扩大出口管制合规计划，要求美国境外的新型云算力提供商部署芯片核验工具。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_05_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_05_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 34.29,
+      "dur": 9.034,
+      "cues": [
+        {
+          "text": "接下来，英伟达扩大出口管制合规计划，",
+          "start": 35.09,
+          "dur": 3.529
+        },
+        {
+          "text": "要求美国境外的新型云算力提供商部署芯片核验工具。",
+          "start": 38.619,
+          "dur": 4.705
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "英伟达表示，这些云商需要部署 Fleet Intelligence，核验芯片身份与所在地，供出口管制审计使用。这项工具旨在打击走私和违规转运。",
+      "id": 6,
       "broll": "概念画面",
       "visual_prompt": "黑底白色芯片节点依次亮起，细线连接到固定光点，少量蓝光沿线流动",
       "story": "s2",
-      "id": 6,
-      "tts_text": "英伟达表示，这些云商需要部署 “Fleet Intelligence”，核验芯片身份与所在地，供出口管制审计使用。这项工具旨在打击走私和违规转运。"
+      "tts_text": "英伟达表示，这些云商需要部署 “Fleet Intelligence”，核验芯片身份与所在地，供出口管制审计使用。这项工具旨在打击走私和违规转运。",
+      "image": "shot_06.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "nvidianews.nvidia.com",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs",
+      "evidence": {
+        "quote": "Introduced in 2025, Fleet Intelligence today covers over 100,000 datacenter GPUs in the field and the number is growing.",
+        "score": 19.12,
+        "lines": [
+          {
+            "x": 634.0,
+            "y": 1103.9,
+            "width": 884.0,
+            "height": 29.3
+          },
+          {
+            "x": 440.7,
+            "y": 1137.1,
+            "width": 269.3,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 440.7,
+          "y": 1103.9,
+          "width": 1077.3,
+          "height": 62.5
+        },
+        "image_w": 2560
+      },
+      "start": 43.775,
+      "dur": 12.201,
+      "cues": [
+        {
+          "text": "英伟达表示，",
+          "start": 43.775,
+          "dur": 1.136
+        },
+        {
+          "text": "这些云商需要部署 Fleet Intelligence，",
+          "start": 44.911,
+          "dur": 3.314
+        },
+        {
+          "text": "核验芯片身份与所在地，供出口管制审计使用。",
+          "start": 48.225,
+          "dur": 3.976
+        },
+        {
+          "text": "这项工具旨在打击走私和违规转运。",
+          "start": 52.351,
+          "dur": 3.625
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "按英伟达公布的数据，这项工具已经覆盖超过10万块数据中心 GPU，也就是用于数据中心计算的图形处理器。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
       "number": "超过10万",
       "label": "已覆盖的数据中心GPU数量",
-      "id": 7,
-      "tts_text": "按英伟达公布的数据，这项工具已经覆盖超过10万块数据中心 “GPU”，也就是用于数据中心计算的图形处理器。"
+      "tts_text": "按英伟达公布的数据，这项工具已经覆盖超过10万块数据中心 “GPU”，也就是用于数据中心计算的图形处理器。",
+      "image": "shot_06.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_07_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 56.426,
+      "dur": 8.258,
+      "cues": [
+        {
+          "text": "按英伟达公布的数据，",
+          "start": 56.426,
+          "dur": 1.739
+        },
+        {
+          "text": "这项工具已经覆盖超过10万块数据中心 GPU，",
+          "start": 58.165,
+          "dur": 3.39
+        },
+        {
+          "text": "也就是用于数据中心计算的图形处理器。",
+          "start": 61.555,
+          "dur": 3.129
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这项工具于2025年推出。英伟达还将继续到客户现场开展交付后核验，确认产品留在获准地点。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
-      "id": 8,
-      "tts_text": "这项工具于2025年推出。英伟达还将继续到客户现场开展交付后核验，确认产品留在获准地点。"
+      "tts_text": "这项工具于2025年推出。英伟达还将继续到客户现场开展交付后核验，确认产品留在获准地点。",
+      "image": "shot_08.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "nvidianews.nvidia.com",
+      "source": "https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs",
+      "start": 65.135,
+      "dur": 8.457,
+      "cues": [
+        {
+          "text": "这项工具于2025年推出。",
+          "start": 65.135,
+          "dur": 2.257
+        },
+        {
+          "text": "英伟达还将继续到客户现场开展交付后核验，",
+          "start": 67.542,
+          "dur": 3.903
+        },
+        {
+          "text": "确认产品留在获准地点。",
+          "start": 71.445,
+          "dur": 2.147
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看机器人评测。WorldLeague 的测试发现，模型答对问题，仍可能无法完成实际任务。",
+      "id": 9,
       "broll": "保留",
       "story": "s3",
       "label": "机器人评测揭示知行差距",
-      "id": 9,
-      "tts_text": "再来看机器人评测。“WorldLeague” 的测试发现，模型答对问题，仍可能无法完成实际任务。"
+      "tts_text": "再来看机器人评测。“WorldLeague” 的测试发现，模型答对问题，仍可能无法完成实际任务。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_09_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 73.592,
+      "dur": 8.032,
+      "cues": [
+        {
+          "text": "再来看机器人评测。",
+          "start": 74.392,
+          "dur": 1.849
+        },
+        {
+          "text": "WorldLeague 的测试发现，模型答对问题，",
+          "start": 76.39,
+          "dur": 3.175
+        },
+        {
+          "text": "仍可能无法完成实际任务。",
+          "start": 79.565,
+          "dur": 2.059
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "WorldLeague 设置了60项机器人任务，测试内容包括导航、物体操作，以及记忆和约束处理能力。",
+      "id": 10,
       "broll": "保留",
       "story": "s3",
-      "id": 10,
-      "tts_text": "“WorldLeague” 设置了60项机器人任务，测试内容包括导航、物体操作，以及记忆和约束处理能力。"
+      "tts_text": "“WorldLeague” 设置了60项机器人任务，测试内容包括导航、物体操作，以及记忆和约束处理能力。",
+      "image": "shot_10.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "xyangzhou.github.io",
+      "source": "https://xyangzhou.github.io/WorldLeague/",
+      "evidence": {
+        "quote": "WorldLeague compares them on 60 simulated robot tasks by measuring progress toward each task’s physical goal from the robot’s trajectory.",
+        "score": 28.59,
+        "lines": [
+          {
+            "x": 378.0,
+            "y": 589.7,
+            "width": 946.7,
+            "height": 30.7
+          },
+          {
+            "x": 378.0,
+            "y": 625.2,
+            "width": 557.3,
+            "height": 30.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 378.0,
+          "y": 589.7,
+          "width": 946.7,
+          "height": 66.2
+        },
+        "image_w": 2560
+      },
+      "start": 82.074,
+      "dur": 7.634,
+      "cues": [
+        {
+          "text": "WorldLeague 设置了60项机器人任务，",
+          "start": 82.074,
+          "dur": 2.964
+        },
+        {
+          "text": "测试内容包括导航、物体操作，",
+          "start": 85.038,
+          "dur": 2.515
+        },
+        {
+          "text": "以及记忆和约束处理能力。",
+          "start": 87.553,
+          "dur": 2.155
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "官方数据显示，在480次测试中，模型仅有41次完成物理目标，成功率约8.5%。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
       "number": "41",
       "label": "完成物理目标的测试次数",
-      "id": 11,
-      "tts_text": "官方数据显示，在480次测试中，模型仅有41次完成物理目标，成功率约8.5%。"
+      "tts_text": "官方数据显示，在480次测试中，模型仅有41次完成物理目标，成功率约8.5%。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_11_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 90.158,
+      "dur": 7.85,
+      "cues": [
+        {
+          "text": "官方数据显示，在480次测试中，",
+          "start": 90.158,
+          "dur": 3.398
+        },
+        {
+          "text": "模型仅有41次完成物理目标，成功率约8.5%。",
+          "start": 93.556,
+          "dur": 4.452
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "其中249次测试里，模型答对了所有问题，却没有获得任何交互得分。问答结果与实际执行结果出现明显差距。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
-      "id": 12,
-      "tts_text": "其中249次测试里，模型答对了所有问题，却没有获得任何交互得分。问答结果与实际执行结果出现明显差距。"
+      "tts_text": "其中249次测试里，模型答对了所有问题，却没有获得任何交互得分。问答结果与实际执行结果出现明显差距。",
+      "image": "shot_12.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "xyangzhou.github.io",
+      "source": "https://xyangzhou.github.io/WorldLeague/",
+      "start": 98.459,
+      "dur": 9.249,
+      "cues": [
+        {
+          "text": "其中249次测试里，模型答对了所有问题，",
+          "start": 98.459,
+          "dur": 3.655
+        },
+        {
+          "text": "却没有获得任何交互得分。",
+          "start": 102.114,
+          "dur": 2.371
+        },
+        {
+          "text": "问答结果与实际执行结果出现明显差距。",
+          "start": 104.635,
+          "dur": 3.073
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这项评测要求完整目标和全部约束同时满足。机器人即使把物体送到目的地，也不一定能通过任务验收。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
       "quote": "评测要求完整目标和全部约束同时满足，而不只是把物体送到目的地。",
-      "id": 13,
-      "tts_text": "这项评测要求完整目标和全部约束同时满足。机器人即使把物体送到目的地，也不一定能通过任务验收。"
+      "tts_text": "这项评测要求完整目标和全部约束同时满足。机器人即使把物体送到目的地，也不一定能通过任务验收。",
+      "image": "shot_10.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_13_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 108.158,
+      "dur": 8.864,
+      "cues": [
+        {
+          "text": "这项评测要求完整目标和全部约束同时满足。",
+          "start": 108.158,
+          "dur": 4.441
+        },
+        {
+          "text": "机器人即使把物体送到目的地，",
+          "start": 112.749,
+          "dur": 2.301
+        },
+        {
+          "text": "也不一定能通过任务验收。",
+          "start": 115.05,
+          "dur": 1.972
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，Mistral 发布并开放多模态检索模型 Clipstral，让图像、视频和文本能够相互检索。",
+      "id": 14,
       "broll": "保留",
       "story": "s4",
       "label": "米斯特拉尔开放检索模型",
-      "id": 14,
-      "tts_text": "最后，“Mistral” 发布并开放多模态检索模型 “Clipstral”，让图像、视频和文本能够相互检索。"
+      "tts_text": "最后，“Mistral” 发布并开放多模态检索模型 “Clipstral”，让图像、视频和文本能够相互检索。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_14_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 117.022,
+      "dur": 8.674,
+      "cues": [
+        {
+          "text": "最后，",
+          "start": 117.822,
+          "dur": 0.591
+        },
+        {
+          "text": "Mistral 发布并开放多模态检索模型 Clipstral，",
+          "start": 118.413,
+          "dur": 4.134
+        },
+        {
+          "text": "让图像、视频和文本能够相互检索。",
+          "start": 122.546,
+          "dur": 3.15
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Mistral 介绍，Clipstral 支持多语言文本，并把这些文本与图像、视频转成向量。向量像内容的数字坐标，可用于寻找彼此相关的内容。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
-      "id": 15,
-      "tts_text": "“Mistral” 介绍，“Clipstral” 支持多语言文本，并把这些文本与图像、视频转成向量。向量像内容的数字坐标，可用于寻找彼此相关的内容。"
+      "tts_text": "“Mistral” 介绍，“Clipstral” 支持多语言文本，并把这些文本与图像、视频转成向量。向量像内容的数字坐标，可用于寻找彼此相关的内容。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "source": "https://mistral.ai/news/mistral-multimodal-embed/",
+      "evidence": {
+        "quote": "Mistral Multimodal Embed, aka Clipstral, is a powerful 1.2B-parameter open-weight multimodal model that unifies images, videos, and multilingual text into a shared embedding space, outperforming larger models in zero-shot image and video retrieval and classification.",
+        "score": 13.1,
+        "lines": [
+          {
+            "x": 523.3,
+            "y": 1143.3,
+            "width": 929.7,
+            "height": 30.7
+          },
+          {
+            "x": 523.3,
+            "y": 1175.3,
+            "width": 856.1,
+            "height": 30.7
+          },
+          {
+            "x": 523.3,
+            "y": 1207.3,
+            "width": 847.0,
+            "height": 30.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 523.3,
+          "y": 1143.3,
+          "width": 929.7,
+          "height": 94.7
+        },
+        "image_w": 2560
+      },
+      "start": 126.147,
+      "dur": 10.665,
+      "cues": [
+        {
+          "text": "Mistral 介绍，Clipstral 支持多语言文本，",
+          "start": 126.147,
+          "dur": 3.092
+        },
+        {
+          "text": "并把这些文本与图像、视频转成向量。",
+          "start": 129.239,
+          "dur": 2.766
+        },
+        {
+          "text": "向量像内容的数字坐标，",
+          "start": 132.155,
+          "dur": 2.134
+        },
+        {
+          "text": "可用于寻找彼此相关的内容。",
+          "start": 134.289,
+          "dur": 2.523
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Clipstral 的参数量约为12.4亿。参数是模型在学习中调整的内部数值。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
       "number": "12.4 亿",
       "label": "模型参数量",
-      "id": 16,
-      "tts_text": "“Clipstral” 的参数量约为12.4亿。参数是模型在学习中调整的内部数值。"
+      "tts_text": "“Clipstral” 的参数量约为12.4亿。参数是模型在学习中调整的内部数值。",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_16_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 137.262,
+      "dur": 5.48,
+      "cues": [
+        {
+          "text": "Clipstral 的参数量约为12.4亿。",
+          "start": 137.262,
+          "dur": 2.665
+        },
+        {
+          "text": "参数是模型在学习中调整的内部数值。",
+          "start": 140.077,
+          "dur": 2.665
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "多数检索模型会把文本截断至32到77词元，Clipstral 没有固定文本长度上限。它也支持保留原始分辨率和宽高比的图像、视频输入。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
-      "id": 17,
-      "tts_text": "多数检索模型会把文本截断至32到77词元，“Clipstral” 没有固定文本长度上限。它也支持保留原始分辨率和宽高比的图像、视频输入。"
+      "tts_text": "多数检索模型会把文本截断至32到77词元，“Clipstral” 没有固定文本长度上限。它也支持保留原始分辨率和宽高比的图像、视频输入。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "mistral.ai",
+      "source": "https://mistral.ai/news/mistral-multimodal-embed/",
+      "evidence": {
+        "quote": "Existing open encoders have partial support for this: some lose accuracy at high resolution, most cap text at 32–77 tokens and support only English, and many do not handle video at all.",
+        "score": 45.59,
+        "lines": [
+          {
+            "x": 781.7,
+            "y": 3107.3,
+            "width": 746.4,
+            "height": 36.0
+          },
+          {
+            "x": 447.3,
+            "y": 3144.6,
+            "width": 1047.8,
+            "height": 36.0
+          },
+          {
+            "x": 447.3,
+            "y": 3182.0,
+            "width": 384.3,
+            "height": 36.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 447.3,
+          "y": 3107.3,
+          "width": 1080.8,
+          "height": 110.7
+        },
+        "image_w": 2560
+      },
+      "start": 143.192,
+      "dur": 11.649,
+      "cues": [
+        {
+          "text": "多数检索模型会把文本截断至32到77词元，",
+          "start": 143.192,
+          "dur": 4.112
+        },
+        {
+          "text": "Clipstral 没有固定文本长度上限。",
+          "start": 147.304,
+          "dur": 3.354
+        },
+        {
+          "text": "它也支持保留原始分辨率和宽高比的图像、",
+          "start": 150.808,
+          "dur": 3.193
+        },
+        {
+          "text": "视频输入。",
+          "start": 154.001,
+          "dur": 0.84
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "目前，权重与推理代码已在 Hugging Face 按 Apache 2.0 许可开放，可用于搜索、分类和数据去重。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
       "quote": "可用于搜索、分类和数据去重。",
-      "id": 18,
-      "tts_text": "目前，权重与推理代码已在 “Hugging Face” 按 “Apache 2.0” 许可开放，可用于搜索、分类和数据去重。"
+      "tts_text": "目前，权重与推理代码已在 “Hugging Face” 按 “Apache 2.0” 许可开放，可用于搜索、分类和数据去重。",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_18_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 155.291,
+      "dur": 8.667,
+      "cues": [
+        {
+          "text": "目前，",
+          "start": 155.291,
+          "dur": 0.627
+        },
+        {
+          "text": "权重与推理代码已在 Hugging Face 按 Apache 2.0 许可开放，",
+          "start": 155.918,
+          "dur": 5.117
+        },
+        {
+          "text": "可用于搜索、分类和数据去重。",
+          "start": 161.034,
+          "dur": 2.924
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注 Anthropic 能否按推迟后的1月时间启动预训练，以及权重安全和对齐措施如何落实。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 19,
-      "tts_text": "接下来关注 “Anthropic” 能否按推迟后的1月时间启动预训练，以及权重安全和对齐措施如何落实。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注 “Anthropic” 能否按推迟后的1月时间启动预训练，以及权重安全和对齐措施如何落实。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_19.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 164.408,
+      "dur": 13.648,
+      "cues": [
+        {
+          "text": "接下来关注 Anthropic 能否按推迟后的1月时间启动预训练，",
+          "start": 164.408,
+          "dur": 5.112
+        },
+        {
+          "text": "以及权重安全和对齐措施如何落实。",
+          "start": 169.52,
+          "dur": 3.146
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 172.816,
+          "dur": 2.257
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 175.223,
+          "dur": 2.833
+        }
+      ]
     }
   ],
   "narration_chars": 741,
-  "warnings": [
-    "第 17 镜疑似复述（没有新事实，删掉这句即可）：「它也支持保留原始分辨率和宽高比的图像、视频输入。」"
-  ],
-  "generated_at": "2026-11-30T16:06:51+00:00"
+  "warnings": [],
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-11-30T16:06:51+00:00",
+  "narration_fix": {
+    "checked_at": "2026-11-30T16:09:32+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-11-30T16:11:36+00:00",
+  "shots_dir": "output/video/2026-11-30",
+  "audio": {
+    "file": "output/video/2026-11-30/narration.mp3",
+    "duration_sec": 178.056,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 31,
+    "voice_fixed": [],
+    "synthesized_at": "2026-11-30T16:12:38+00:00"
+  }
 }
