@@ -603,7 +603,7 @@ def quality_gate(d):
 # 主流程
 # ─────────────────────────────────────────────────────────
 def save_material(date_iso, hours, src1, src2, src3, video_updates):
-    """把当天喂给选题的三路素材原样存一份（data/raw/，gitignore 之内；CI 另传成 artifact 留 7 天）。
+    """把当天喂给选题的三路素材原样存一份（data/raw/，gitignore 之内；CI 另传成 artifact 留 3 天）。
     抓取窗口是从「此刻」往前算的，过后再抓拿不到同一份素材——不存的话，哪期选题出了问题都没法回放。
     用 DAILY_AI_REPLAY=<这个文件> 重跑。写不进去只提示，不影响出刊。"""
     path = os.path.join(DATA, "raw", f"material_{date_iso}.json")

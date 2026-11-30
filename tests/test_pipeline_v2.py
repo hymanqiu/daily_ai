@@ -709,7 +709,7 @@ check("存不进去不抛错（不影响出刊）", True)
 G.DATA = _old_data
 shutil.rmtree(os.path.join(_TMP, "mat_test"), ignore_errors=True)
 check("DAILY_AI_REPLAY 回放时不重新抓取", "DAILY_AI_REPLAY" in gb and gb.index("DAILY_AI_REPLAY") < gb.index("src1 = fetch_source1_text(cutoff)"))
-check("CI 把素材传成 artifact、留 7 天、失败不挡出刊", re.search(r"素材存档[\s\S]{0,400}material_\*\.json[\s\S]{0,80}retention-days: 7", daily) is not None and "continue-on-error: true\n        uses: actions/upload-artifact@v4" in daily)
+check("CI 把素材传成 artifact、留 3 天、失败不挡出刊", re.search(r"素材存档[\s\S]{0,400}material_\*\.json[\s\S]{0,80}retention-days: 3", daily) is not None and "continue-on-error: true\n        uses: actions/upload-artifact@v4" in daily)
 
 shutil.rmtree(DD, ignore_errors=True); shutil.rmtree(OUT, ignore_errors=True); shutil.rmtree(F.CACHE_DIR, ignore_errors=True)
 print(f"\n{ok} passed, {fail} failed")
