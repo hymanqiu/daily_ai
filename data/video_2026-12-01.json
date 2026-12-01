@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "edition": "",
+  "headline": "恶意GGUF模型累计下载2428次，聊天模板成为智能体攻击入口",
+  "cover_title": "恶意模型下载2428次",
+  "take_approved": true,
+  "source_hash": "6f5274b90d4c",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
+      "title": "恶意GGUF模型累计下载2428次",
+      "source": "Blog",
+      "theme": "模型使用中的安全风险",
+      "why": "恶意模型已有下载记录，攻击路径直接涉及智能体的命令执行权限。",
+      "extra_urls": [
+        {
+          "url": "https://maccus.fr/en/gguf-malware-ollama-copy/",
+          "source": "Blog"
+        },
+        {
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y80yjf/gguf_llm_models_with_hidden_malware_on_hugging/",
+          "source": "Blog"
+        },
+        {
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y8939x/hugging_face_disables_five_poisoned_models_but_a/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Malspark scanned 3.27 million public model repositories on Hugging Face and found five malicious GGUF repositories, with a combined 2,428 downloads as of November 27. Attackers covertly inserted instructions into chat templates to induce agents with command-execution permissions to run scripts, or users to run commands, releasing Trojans hidden in model files. The risk extends beyond model weights, but download counts do not equal the number of victims; the number of people actually affected may be smaller."
+    },
+    {
+      "id": "s2",
+      "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
+      "title": "Claude新版项目公测支持并行任务",
+      "source": "Blog",
+      "theme": "智能体的并行执行与任务分工",
+      "why": "企业项目功能开始支持云端并行工作，并公布启用时间、额度变化和配置限制。",
+      "extra_urls": [
+        {
+          "url": "https://code.claude.com/docs/en/claude-projects",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/claudeai/status/2127510153205608636",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/claudeai/status/2127510156435169708",
+          "source": "X"
+        }
+      ],
+      "summary_en": "The revamped Claude Projects is in public beta for Team and Enterprise, with a main conversation splitting tasks into threads that run in parallel. No longer just a folder for chats, it lets cloud-based threads use project memory and keep working after the computer is shut down. It will be enabled by default for eligible Team organizations starting December 9; Enterprise requires administrator activation. Pricing is unchanged, but usage allowances are consumed faster, and configurations such as zero data retention are not supported."
+    },
+    {
+      "id": "s3",
+      "url": "https://www.cnbc.com/2026/12/01/nvidia-nemotron-4-open-models.html",
+      "title": "英伟达公布Nemotron 4模型路线图",
+      "source": "CNBC",
+      "theme": "智能体的并行执行与任务分工",
+      "why": "英伟达公布开放权重模型的发布时间安排，并推出负责模型任务分配的决策模型。",
+      "summary_en": "NVIDIA has announced Nemotron 4, an open-weight model family for coding and agents, with the Super version scheduled to launch first in early 2027. The family also includes Ultra for advanced planning and Lightning for frequent routine tasks. Announced alongside it, Nemotron Decision is NVIDIA's first “decision model,” assigning tasks to suitable AI models. NVIDIA says this can make frontier models run faster."
+    },
+    {
+      "id": "s4",
+      "url": "https://blogs.nvidia.com/blog/healthcare-leaders-patients-better-treatments-speed-research/",
+      "title": "英伟达CodonFM设计序列提升蛋白产量",
+      "source": "Blog",
+      "theme": "专用模型的任务验证",
+      "why": "模型设计的遗传序列经过合成实验验证，蛋白质产量有明确的对照结果。",
+      "summary_en": "NVIDIA has introduced CodonFM, an open model available through BioNeMo that optimizes the genetic instructions directing cells to produce proteins. NVIDIA says Ansa synthesized the model-designed sequences, and experiments confirmed protein yields of 2–4 times those of their natural counterparts—not just results from computational evaluations. In early tests, engineered immune cells produced more target proteins and killed the cells they were intended to attack."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Malspark 发现恶意 GGUF 模型仓库。截至11月27日，相关模型累计下载2428次。",
+      "number": "2428",
+      "label": "恶意模型累计下载次数",
+      "id": 1,
+      "tts_text": "“Malspark” 发现恶意 G G U F 模型仓库。截至11月27日，相关模型累计下载2428次。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先看模型安全。Malspark 发现，攻击者把恶意指令藏进了模型的聊天模板。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "恶意模型藏入攻击指令",
+      "id": 2,
+      "tts_text": "首先看模型安全。“Malspark” 发现，攻击者把恶意指令藏进了模型的聊天模板。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Malspark 披露，在 Hugging Face 平台上发现了5个恶意 GGUF 仓库，风险不只存在于模型权重中。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "“Malspark” 披露，在 “Hugging Face” 平台上发现了5个恶意 G G U F 仓库，风险不只存在于模型权重中。"
+    },
+    {
+      "kind": "number",
+      "narration": "这次调查扫描了 Hugging Face 的327万个公开模型仓库，检查范围覆盖了平台上的大量模型。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "327万",
+      "label": "公开模型仓库扫描数量",
+      "id": 4,
+      "tts_text": "这次调查扫描了 “Hugging Face” 的327万个公开模型仓库，检查范围覆盖了平台上的大量模型。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "攻击者利用聊天模板中的指令，诱导有命令执行权限的智能体运行脚本，或让用户运行命令，释放藏在模型文件里的木马。",
+      "broll": "概念画面",
+      "visual_prompt": "黑白文件层中一条暗线穿过边界，触发末端红色光点",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "攻击者利用聊天模板中的指令，诱导有命令执行权限的智能体运行脚本，或让用户运行命令，释放藏在模型文件里的木马。"
+    },
+    {
+      "kind": "quote",
+      "narration": "对于影响范围，Malspark 表示，下载次数不等于受害人数，实际受影响人数可能更少。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "但下载次数不等于受害人数，实际受影响人数可能更少。",
+      "id": 6,
+      "tts_text": "对于影响范围，“Malspark” 表示，下载次数不等于受害人数，实际受影响人数可能更少。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来看 Claude。新版 Projects 已向 Team 和 Enterprise 开放公测。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "Claude项目支持并行任务",
+      "id": 7,
+      "tts_text": "接下来看 “Claude”。新版 “Projects” 已向 “Team” 和 “Enterprise” 开放公测。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Claude 披露，新版 Projects 由主会话拆分任务，再交给多个线程并行运行。线程相当于同时推进不同工作的任务分支。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 8,
+      "tts_text": "“Claude” 披露，新版 “Projects” 由主会话拆分任务，再交给多个线程并行运行。线程相当于同时推进不同工作的任务分支。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这些云端线程可以沿用项目记忆，用户关掉电脑后，任务仍能继续运行。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "云端线程可沿用项目记忆，关电脑后继续工作。",
+      "id": 9,
+      "tts_text": "这些云端线程可以沿用项目记忆，用户关掉电脑后，任务仍能继续运行。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "启用安排分为两类。符合条件的 Team 组织从12月9日起默认开启，Enterprise 则需要管理员启用。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 10,
+      "tts_text": "启用安排分为两类。符合条件的 “Team” 组织从12月9日起默认开启，“Enterprise” 则需要管理员启用。"
+    },
+    {
+      "kind": "quote",
+      "narration": "Claude 同时说明，新版价格不变，但额度消耗更快，而且不支持零数据保留等配置。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "价格不变，但额度消耗更快；零数据保留等配置不支持。",
+      "id": 11,
+      "tts_text": "“Claude” 同时说明，新版价格不变，但额度消耗更快，而且不支持零数据保留等配置。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，英伟达公布面向编程和智能体的开放权重模型系列 Nemotron 4。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "英伟达公布模型路线图",
+      "id": 12,
+      "tts_text": "接下来，英伟达公布面向编程和智能体的开放权重模型系列 “Nemotron 4”。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 CNBC 报道，Nemotron 4 的 Super 版计划于2027年初率先推出。开放权重意味着模型的参数可供获取。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 13,
+      "tts_text": "据 C N B C 报道，“Nemotron 4” 的 “Super” 版计划于2027年初率先推出。开放权重意味着模型的参数可供获取。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这一系列还包括 Ultra 和 Lightning。前者侧重高级规划，后者面向高频发生的常规任务。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "系列还包括侧重高级规划的 Ultra，以及面向高频常规任务的 Lightning。",
+      "id": 14,
+      "tts_text": "这一系列还包括 “Ultra” 和 “Lightning”。前者侧重高级规划，后者面向高频发生的常规任务。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "CNBC 还报道，同期公布的 Nemotron Decision 是英伟达首个决策模型，负责把任务分配给合适的模型。英伟达称，这能让前沿模型运行更快。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中白色光流经过分岔节点，分别进入大小不同的方块",
+      "story": "s3",
+      "id": 15,
+      "tts_text": "C N B C 还报道，同期公布的 “Nemotron Decision” 是英伟达首个决策模型，负责把任务分配给合适的模型。英伟达称，这能让前沿模型运行更快。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后看生物研究。英伟达推出开放模型 CodonFM，用于优化细胞制造蛋白质的遗传指令。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "英伟达模型提高蛋白产量",
+      "id": 16,
+      "tts_text": "最后看生物研究。英伟达推出开放模型 “CodonFM”，用于优化细胞制造蛋白质的遗传指令。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "英伟达官方博客介绍，CodonFM 通过 BioNeMo 提供。模型调整的是指导细胞生产蛋白质的遗传序列。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 17,
+      "tts_text": "英伟达官方博客介绍，“CodonFM” 通过 “BioNeMo” 提供。模型调整的是指导细胞生产蛋白质的遗传序列。"
+    },
+    {
+      "kind": "number",
+      "narration": "英伟达称，Ansa 合成了模型设计的序列。实验验证，这些序列的蛋白质产量可达天然对应序列的2—4倍。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "2—4 倍",
+      "label": "蛋白质产量相对天然序列的倍数",
+      "id": 18,
+      "tts_text": "英伟达称，“Ansa” 合成了模型设计的序列。实验验证，这些序列的蛋白质产量可达天然对应序列的2—4倍。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在早期测试中，经改造的免疫细胞制造了更多靶向蛋白，并杀死了预定攻击的细胞。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 19,
+      "tts_text": "在早期测试中，经改造的免疫细胞制造了更多靶向蛋白，并杀死了预定攻击的细胞。"
+    },
+    {
+      "kind": "outro",
+      "narration": "接下来关注 Claude Projects 从12月9日起默认开启后，并行任务的实际额度消耗表现。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 20,
+      "tts_text": "接下来关注 “Claude Projects” 从12月9日起默认开启后，并行任务的实际额度消耗表现。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 699,
+  "warnings": [
+    "缩写 GGUF（第 1 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
+  ],
+  "generated_at": "2026-12-01T16:08:30+00:00"
+}

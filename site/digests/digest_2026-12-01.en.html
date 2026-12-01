@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Malspark found five malicious GGUF repositories with a combined 2,428 downloads. The attacks use chat templates to trick agents or users into executing commands; download counts do not equal the numbe">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-01.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-01.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-01.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Malicious GGUF Models Downloaded 2,428 Times as Chat Templates Become an Attack Vector for Agents">
+<meta property="og:description" content="Malspark found five malicious GGUF repositories with a combined 2,428 downloads. The attacks use chat templates to trick agents or users into executing commands; download counts do">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-01.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-01/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 1, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-01.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Malicious GGUF Models Downloaded 2,428 Times as Chat Templates Become an Attack Vector for Agents<span class="sub">Claude Projects adds parallel cloud tasks; NVIDIA reports experimental protein-yield results for CodonFM</span></h1>
+    <div class="mast-meta">
+      <span><b>December 1, 2026</b> Tuesday</span>
+      <span>Sources · Blog · CNBC</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Malspark found five malicious GGUF repositories with a combined 2,428 downloads. The attacks use chat templates to trick agents or users into executing commands; <span class="hl-d">download counts do not equal the number of actual victims</span>. The revamped Claude Projects is in public beta for Team and Enterprise, supporting parallel threads that keep running after a computer is shut down. Pricing is unchanged, but usage allowances are consumed faster, and configurations such as zero data retention are not supported. NVIDIA says synthesis experiments validated sequences designed by CodonFM, with <span class="hl">protein yields reaching 2–4 times those of their natural counterparts</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🛡️</span>Security Risks in Model Use</h2><div class="sec-rule"></div><p class="sec-lead">A theoretical breakthrough in attack complexity and malicious files already in circulation call for different assessments of urgency.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Malicious GGUF Models Downloaded 2,428 Times</span><span class="tagchip">Security</span></div><p>Malspark scanned 3.27 million public model repositories on Hugging Face and found <span class="term">five malicious GGUF repositories</span>, with a combined 2,428 downloads as of November 27. Attackers covertly inserted instructions into chat templates to induce agents with command-execution permissions to run scripts, or users to run commands, releasing Trojans hidden in model files. The risk extends beyond model weights, but <span class="term">download counts do not equal the number of victims</span>; the number of people actually affected may be smaller.</p><a class="more" href="https://malspark.com/blog/malicious-gguf-models-hugging-face/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic&#x27;s Lattice-Cryptography Research Receives Initial Assessment</span><span class="tagchip">Research</span></div><p>According to an assessment by the Cryptographic Incident Review Group (CIRG), Anthropic has proposed a quantum attack algorithm for certain <span class="term">module-lattice problems</span>, which underpin several NIST post-quantum cryptography standards. The new algorithm&#x27;s advantage lies in its theoretical complexity at larger scales; it does not mean current standards have been broken. CIRG says attacking current standards would require far more computation than existing methods and would depend on large-scale quantum computing, so it continues to recommend moving ahead with post-quantum cryptography migration.</p><a class="more" href="https://cirg.org/statements/1/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Anthropic&#x27;s lattice-cryptography algorithm offers an advantage in theoretical complexity at larger scales, yet attacking current standards would require far more computation than existing methods. Malicious GGUF files, by contrast, use chat templates to connect the threat directly to an agent&#x27;s command-execution permissions. The distinction is whether the conditions for an attack are already in place, not how consequential the research sounds. For enterprises, migration to post-quantum cryptography should continue, while model onboarding reviews must cover not just weights but also template contents and the execution permissions they can trigger.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Parallel Execution and Task Allocation for Agents</h2><div class="sec-rule"></div><p class="sec-lead">Products are beginning to bring task decomposition, persistent execution, and model assignment into a single workflow.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Revamped Claude Projects Enters Public Beta with Parallel Tasks</span><span class="tagchip">Launch</span></div><p>The revamped Claude <span class="term">Projects</span> is in public beta for Team and Enterprise, with a main conversation splitting tasks into threads that run in parallel. No longer just a folder for chats, it lets cloud-based threads use project memory and keep working after the computer is shut down. It will be enabled by default for eligible Team organizations starting December 9; Enterprise requires administrator activation. Pricing is unchanged, but usage allowances are consumed faster, and configurations such as zero data retention are not supported.</p><a class="more" href="https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Cursor Renamed Grok Build</span><span class="tagchip">Launch</span></div><p>SpaceXSI has renamed the Cursor desktop app <span class="term">Grok Build</span>, while retaining the existing IDE, agent sessions, and third-party models. The company says the rewritten agent pane is three times as responsive as before. Using its own multi-agent collaboration tools, the team cut the rewrite from a planned several months to several weeks. The new pane is now in public beta, with a wider rollout planned over the coming weeks.</p><a class="more" href="https://grok.com/news/cursor-is-now-grok-build" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">NVIDIA Unveils Nemotron 4 Model Roadmap</span><span class="tagchip">Launch</span></div><p>NVIDIA has announced <span class="term">Nemotron 4</span>, an open-weight model family for coding and agents, with the Super version scheduled to launch first in early 2027. The family also includes Ultra for advanced planning and Lightning for frequent routine tasks. Announced alongside it, <span class="term">Nemotron Decision</span> is NVIDIA&#x27;s first “decision model,” assigning tasks to suitable AI models. NVIDIA says this can make frontier models run faster.</p><a class="more" href="https://www.cnbc.com/2026/12/01/nvidia-nemotron-4-open-models.html" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Grok Build used multi-agent collaboration to shorten its own rewrite, Claude Projects brings parallel threads to enterprise users, and Nemotron Decision addresses which model should handle each task. Once execution becomes parallel, task allocation and scheduling become the next layer of product capability. Claude&#x27;s unchanged pricing but faster consumption of usage allowances shows that more parallelism does not necessarily lower the cost per task. Enterprises evaluating these tools need to weigh completion time, usage consumption, and data-configuration restrictions together, rather than focusing only on interface responsiveness or thread counts.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Task-Specific Validation for Specialized Models</h2><div class="sec-rule"></div><p class="sec-lead">Transcription, design, and protein production bring model evaluation back to each field&#x27;s own acceptance criteria.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA&#x27;s CodonFM Designs Sequences That Boost Protein Yields</span><span class="tagchip">Research</span></div><p>NVIDIA has introduced <span class="term">CodonFM</span>, an open model available through BioNeMo that optimizes the genetic instructions directing cells to produce proteins. NVIDIA says Ansa synthesized the model-designed sequences, and experiments confirmed protein yields of <span class="term">2–4 times</span> those of their natural counterparts—not just results from computational evaluations. In early tests, engineered immune cells produced more target proteins and killed the cells they were intended to attack.</p><a class="more" href="https://blogs.nvidia.com/blog/healthcare-leaders-patients-better-treatments-speed-research/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral Details Its 53-Language Transcription Model</span><span class="tagchip">Research</span></div><p>Mistral has detailed the architecture and training methods behind Voxtral Transcribe 3, expanding language support from 13 in the previous generation to <span class="term">53</span>. The model can distinguish speakers and accepts keywords or background text to help recognize domain-specific terminology. The Mini version supports audio up to 60 minutes long and costs <span class="term">$0.003 per minute</span>.</p><a class="more" href="https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Canva Details Craft and Its MCP Access Strategy</span><span class="tagchip">Technology</span></div><p>In a Latent Space interview, Canva&#x27;s head of AI research, Corazza, said <span class="term">Craft</span> plans the layout first, then generates images through diffusion. The model is evaluated on <span class="term">nine design metrics</span>, including readability and contrast, with results continually fed back into training. He believes AI can capture only 70–80% of user intent, so images must be easy to edit afterward. He also confirmed that features offered through MCP or APIs are the same as those in Canva&#x27;s user-facing product.</p><a class="more" href="https://www.canva.com/newsroom/news/canva-brush/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Voxtral Transcribe 3 uses keywords and background text to adapt to domain terminology, Canva Craft feeds nine design metrics back into training, and CodonFM sends its designs into synthesis experiments. All three test outputs against the constraints of the task itself, rather than pursuing generation capabilities alone. Canva believes AI can capture only 70–80% of user intent, making editability a condition of delivery; CodonFM&#x27;s 2–4-fold yield increase is judged by experimental results. For developers, deploying these models depends on integrating terminology, editing, or experimental validation into the workflow. A single generated output is not a complete product.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>OpenAI&#x27;s Proposal to Cap Superintelligence Capabilities</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI Proposes a Dynamic Cap on Superintelligence Capabilities</span><span class="tagchip">Security</span></div><p>On November 30, OpenAI proposed limiting <span class="term">how intelligent superintelligence can be relative to humans</span>, with the cap adjustable as confidence in safeguards and human capabilities improve. The company argues that even AI fully aligned with human intent could escape human control if it far exceeds human understanding. It also calls for models to demonstrate adequate safeguards before crossing each capability threshold, and for shared standards to prevent cautious labs from being competitively disadvantaged.</p><a class="more" href="https://openai.com/index/people-must-remain-in-control-of-the-future/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Chat Template Attacks</div><div class="d">Malicious instructions can be hidden in a model&#x27;s chat template, inducing agents with execution permissions to run commands. The risk is not limited to model weights.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Parallel Cloud Threads</div><div class="d">Claude Projects can split tasks from a main conversation into parallel threads that use project memory and keep working after the user shuts down their computer.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Dynamic Capability Cap</div><div class="d">OpenAI proposes adjusting the cap on superintelligence capabilities as confidence in safeguards and human capabilities change, rather than allowing unlimited increases.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether subsequent disclosures about actual execution and impact in the malicious GGUF incident can distinguish these from the 2,428 recorded downloads.</li><li>How parallel tasks consume usage allowances after Claude Projects is enabled by default for eligible Team organizations starting December 9.</li><li>Whether the task-allocation mechanism delivers NVIDIA&#x27;s claimed speed gains when Nemotron 4 Super launches as planned in early 2027.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=S01Brt-Svdw" target="_blank" rel="noopener">4 years of ChatGPT</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=5SLCzk56hb8" target="_blank" rel="noopener">Why AI Could Help Players Build the Next Minecraft?</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 1, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

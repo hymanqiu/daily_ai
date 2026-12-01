@@ -1,0 +1,658 @@
+{
+  "date": "2026-12-01",
+  "edition": "",
+  "headline": "恶意GGUF模型累计下载2428次，聊天模板成为智能体攻击入口",
+  "subhead": "Claude Projects引入云端并行任务，英伟达CodonFM给出蛋白质产量实验结果",
+  "tldr": "Malspark发现5个恶意GGUF仓库，累计下载2428次；攻击通过聊天模板诱导执行命令，<span class='hl-d'>下载次数不等于实际受害人数</span>。Claude新版Projects向Team和Enterprise公测，支持并行线程和关机后继续运行，价格不变但额度消耗更快，且不支持零数据保留等配置。英伟达称，CodonFM设计的序列经合成实验验证，<span class='hl'>蛋白质产量可达天然对应序列的2—4倍</span>。",
+  "sources_note": "Blog · CNBC",
+  "themes": [
+    {
+      "emoji": "🛡️",
+      "title": "模型使用中的安全风险",
+      "lead": "理论攻击的复杂度突破与已经传播的恶意文件，需要用不同尺度判断紧迫性。",
+      "items": [
+        {
+          "title": "恶意GGUF模型累计下载2428次",
+          "summary": "Malspark 扫描 Hugging Face 的327万个公开模型仓库，发现<span class='term'>5个恶意 GGUF 仓库</span>，截至11月27日累计下载2428次。攻击者利用聊天模板偷偷插入指令，诱导有命令执行权限的智能体运行脚本，或让用户运行命令，释放藏在模型文件里的木马。风险不只在模型权重；但<span class='term'>下载次数不等于受害人数</span>，实际受影响人数可能更少。",
+          "source": "Blog",
+          "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://maccus.fr/en/gguf-malware-ollama-copy/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y80yjf/gguf_llm_models_with_hidden_malware_on_hugging/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y8939x/hugging_face_disables_five_poisoned_models_but_a/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Malicious GGUF Models Downloaded 2,428 Times",
+          "summary_en": "Malspark scanned 3.27 million public model repositories on Hugging Face and found <span class='term'>five malicious GGUF repositories</span>, with a combined 2,428 downloads as of November 27. Attackers covertly inserted instructions into chat templates to induce agents with command-execution permissions to run scripts, or users to run commands, releasing Trojans hidden in model files. The risk extends beyond model weights, but <span class='term'>download counts do not equal the number of victims</span>; the number of people actually affected may be smaller.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "Anthropic格密码研究获初步评估",
+          "summary": "据密码学事件评审组（CIRG）评估，Anthropic提出了针对部分<span class='term'>模格问题</span>的量子攻击算法，模格是多项NIST后量子密码标准的数学基础。新算法的优势体现在规模扩大后的理论复杂度，并不意味着现行标准已被攻破。CIRG称，攻击现行标准所需计算量远超既有方法，且依赖大规模量子计算，因此仍建议继续推进后量子密码迁移。",
+          "source": "Blog",
+          "url": "https://cirg.org/statements/1/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/anthropicai/status/2127538548119339339",
+              "source": "X"
+            },
+            {
+              "url": "https://www.scientificamerican.com/article/anthropic-ai-challenges-the-math-behind-quantum-safe-encryption/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.theguardian.com/technology/2026/nov/30/anthropic-to-announce-it-has-cracked-encryption-designed-to-protect-against-quantum-computers",
+              "source": "The Guardian"
+            }
+          ],
+          "title_en": "Anthropic's Lattice-Cryptography Research Receives Initial Assessment",
+          "summary_en": "According to an assessment by the Cryptographic Incident Review Group (CIRG), Anthropic has proposed a quantum attack algorithm for certain <span class='term'>module-lattice problems</span>, which underpin several NIST post-quantum cryptography standards. The new algorithm's advantage lies in its theoretical complexity at larger scales; it does not mean current standards have been broken. CIRG says attacking current standards would require far more computation than existing methods and would depend on large-scale quantum computing, so it continues to recommend moving ahead with post-quantum cryptography migration.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic格密码算法的优势出现在规模扩大后的理论复杂度上，攻击现行标准的计算量反而远超既有方法；恶意GGUF则通过聊天模板，把风险直接接到智能体的命令执行权限上。两者的差别在于攻击条件是否已经具备，而不是研究结论听起来有多重大。对企业而言，后量子密码迁移仍应继续，模型接入审查也不能只检查权重，还必须覆盖模板内容及其能够触发的执行权限。",
+      "title_en": "Security Risks in Model Use",
+      "lead_en": "A theoretical breakthrough in attack complexity and malicious files already in circulation call for different assessments of urgency.",
+      "analysis_en": "🔍 Analysis: Anthropic's lattice-cryptography algorithm offers an advantage in theoretical complexity at larger scales, yet attacking current standards would require far more computation than existing methods. Malicious GGUF files, by contrast, use chat templates to connect the threat directly to an agent's command-execution permissions. The distinction is whether the conditions for an attack are already in place, not how consequential the research sounds. For enterprises, migration to post-quantum cryptography should continue, while model onboarding reviews must cover not just weights but also template contents and the execution permissions they can trigger."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体的并行执行与任务分工",
+      "lead": "产品开始把任务拆分、持续运行和模型分配纳入同一套工作流。",
+      "items": [
+        {
+          "title": "Claude新版项目公测支持并行任务",
+          "summary": "Claude 新版 <span class='term'>Projects</span> 向 Team 和 Enterprise 公测，由主会话拆分任务、并行运行线程。它不再只是聊天文件夹，云端线程可沿用项目记忆，关电脑后继续工作。符合条件的 Team 组织从12月9日起默认开启，Enterprise 须管理员启用。价格不变，但额度消耗更快；零数据保留等配置不支持。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://code.claude.com/docs/en/claude-projects",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2127510153205608636",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2127510156435169708",
+              "source": "X"
+            }
+          ],
+          "title_en": "Revamped Claude Projects Enters Public Beta with Parallel Tasks",
+          "summary_en": "The revamped Claude <span class='term'>Projects</span> is in public beta for Team and Enterprise, with a main conversation splitting tasks into threads that run in parallel. No longer just a folder for chats, it lets cloud-based threads use project memory and keep working after the computer is shut down. It will be enabled by default for eligible Team organizations starting December 9; Enterprise requires administrator activation. Pricing is unchanged, but usage allowances are consumed faster, and configurations such as zero data retention are not supported.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Cursor更名为Grok Build",
+          "summary": "SpaceXSI 将 Cursor 桌面应用更名为 <span class='term'>Grok Build</span>，原有 IDE、智能体会话和第三方模型继续可用。官方称，重写后的智能体窗口响应速度达到原来的 3 倍；团队借助自家多智能体协作工具，将重写工期从原计划数月缩至数周。新窗口目前开放公测，未来几周将扩大推送范围。",
+          "source": "Blog",
+          "url": "https://grok.com/news/cursor-is-now-grok-build",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/build/status/2127470300136964424",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/poteto/status/2127474814063645003",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/steipete/status/2127518604203864384",
+              "source": "X"
+            }
+          ],
+          "title_en": "Cursor Renamed Grok Build",
+          "summary_en": "SpaceXSI has renamed the Cursor desktop app <span class='term'>Grok Build</span>, while retaining the existing IDE, agent sessions, and third-party models. The company says the rewritten agent pane is three times as responsive as before. Using its own multi-agent collaboration tools, the team cut the rewrite from a planned several months to several weeks. The new pane is now in public beta, with a wider rollout planned over the coming weeks.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "英伟达公布Nemotron 4模型路线图",
+          "summary": "英伟达公布开放权重模型 <span class='term'>Nemotron 4</span>，面向编程和智能体，Super 版计划于2027年初率先推出。系列还包括侧重高级规划的 Ultra，以及面向高频常规任务的 Lightning。同期公布的 <span class='term'>Nemotron Decision</span> 是其首个“决策模型”，负责将任务分配给合适的 AI 模型；英伟达称，这能让前沿模型运行更快。",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/01/nvidia-nemotron-4-open-models.html",
+          "tag": "发布",
+          "title_en": "NVIDIA Unveils Nemotron 4 Model Roadmap",
+          "summary_en": "NVIDIA has announced <span class='term'>Nemotron 4</span>, an open-weight model family for coding and agents, with the Super version scheduled to launch first in early 2027. The family also includes Ultra for advanced planning and Lightning for frequent routine tasks. Announced alongside it, <span class='term'>Nemotron Decision</span> is NVIDIA's first “decision model,” assigning tasks to suitable AI models. NVIDIA says this can make frontier models run faster.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Grok Build用多智能体协作压缩自身重写工期，Claude Projects把并行线程交给企业用户，Nemotron Decision则瞄准任务该交给哪个模型的问题：并行执行之后，分工和调度成为下一层产品能力。Claude价格不变却消耗额度更快，说明并行度提升不等于单位任务成本下降。企业评估这类工具时，需要同时衡量任务完成时间、额度消耗和数据配置限制，而不能只看窗口响应速度或线程数量。",
+      "title_en": "Parallel Execution and Task Allocation for Agents",
+      "lead_en": "Products are beginning to bring task decomposition, persistent execution, and model assignment into a single workflow.",
+      "analysis_en": "🔍 Analysis: Grok Build used multi-agent collaboration to shorten its own rewrite, Claude Projects brings parallel threads to enterprise users, and Nemotron Decision addresses which model should handle each task. Once execution becomes parallel, task allocation and scheduling become the next layer of product capability. Claude's unchanged pricing but faster consumption of usage allowances shows that more parallelism does not necessarily lower the cost per task. Enterprises evaluating these tools need to weigh completion time, usage consumption, and data-configuration restrictions together, rather than focusing only on interface responsiveness or thread counts."
+    },
+    {
+      "emoji": "🔬",
+      "title": "专用模型的任务验证",
+      "lead": "转写、设计和蛋白质生产，把模型评价拉回各自业务的验收标准。",
+      "items": [
+        {
+          "title": "英伟达CodonFM设计序列提升蛋白产量",
+          "summary": "英伟达推出开放模型 <span class='term'>CodonFM</span>，通过 BioNeMo 提供，用于优化指导细胞制造蛋白质的遗传指令。英伟达称，Ansa 合成了模型设计的序列，实验验证其蛋白质产量可达天然对应序列的 <span class='term'>2—4 倍</span>，而非仅有计算评测结果。在早期测试中，经改造的免疫细胞制造了更多靶向蛋白，并杀死了预定攻击的细胞。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/healthcare-leaders-patients-better-treatments-speed-research/",
+          "tag": "研究",
+          "title_en": "NVIDIA's CodonFM Designs Sequences That Boost Protein Yields",
+          "summary_en": "NVIDIA has introduced <span class='term'>CodonFM</span>, an open model available through BioNeMo that optimizes the genetic instructions directing cells to produce proteins. NVIDIA says Ansa synthesized the model-designed sequences, and experiments confirmed protein yields of <span class='term'>2–4 times</span> those of their natural counterparts—not just results from computational evaluations. In early tests, engineered immune cells produced more target proteins and killed the cells they were intended to attack.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Mistral详解53语种转写模型",
+          "summary": "Mistral 详解 Voxtral Transcribe 3 的架构与训练方法，支持语言从前代的13种扩至<span class='term'>53种</span>。模型可区分说话人，并允许提供关键词或背景文本，帮助识别领域术语。Mini 版支持最长60分钟音频，价格为<span class='term'>每分钟0.003美元</span>。",
+          "source": "Blog",
+          "url": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive",
+              "source": "Blog"
+            },
+            {
+              "url": "https://docs.mistral.ai/studio/audio/speech-to-text/bias-context-and-vocabulary",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Mistral Details Its 53-Language Transcription Model",
+          "summary_en": "Mistral has detailed the architecture and training methods behind Voxtral Transcribe 3, expanding language support from 13 in the previous generation to <span class='term'>53</span>. The model can distinguish speakers and accepts keywords or background text to help recognize domain-specific terminology. The Mini version supports audio up to 60 minutes long and costs <span class='term'>$0.003 per minute</span>.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Canva详解Craft模型与MCP开放策略",
+          "summary": "Canva AI 研究负责人 Corazza 在 Latent Space 采访中表示，<span class='term'>Craft</span> 先规划布局，再通过扩散生成图像。模型以可读性、对比度等<span class='term'>九项设计指标</span>评测，结果持续反馈到训练中。他认为 AI 只能实现用户意图的七八成，因此图像必须便于后续编辑。他还确认，通过 MCP 或 API 提供的功能与 Canva 用户端产品相同。",
+          "source": "Blog",
+          "url": "https://www.canva.com/newsroom/news/canva-brush/",
+          "tag": "技术",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/canva/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://www.canva.com/newsroom/news/canva-mcp-update/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.canva.dev/blog/developers/image-gen-with-craft/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Canva Details Craft and Its MCP Access Strategy",
+          "summary_en": "In a Latent Space interview, Canva's head of AI research, Corazza, said <span class='term'>Craft</span> plans the layout first, then generates images through diffusion. The model is evaluated on <span class='term'>nine design metrics</span>, including readability and contrast, with results continually fed back into training. He believes AI can capture only 70–80% of user intent, so images must be easy to edit afterward. He also confirmed that features offered through MCP or APIs are the same as those in Canva's user-facing product.",
+          "tag_en": "Technology"
+        }
+      ],
+      "analysis": "🔍 深度解读：Voxtral Transcribe 3用关键词和背景文本适配领域术语，Canva Craft把九项设计指标反馈到训练中，CodonFM则把设计结果送入合成实验；它们都在用任务本身的约束检验输出，而非只追求生成能力。Canva认为AI只能实现用户意图的七八成，因此可编辑性是交付条件；CodonFM的2—4倍产量则以实验结果作为验收依据。对开发者而言，这些模型能否落地，取决于能否接入术语、编辑或实验验证环节，单次生成结果并不是完整产品。",
+      "title_en": "Task-Specific Validation for Specialized Models",
+      "lead_en": "Transcription, design, and protein production bring model evaluation back to each field's own acceptance criteria.",
+      "analysis_en": "🔍 Analysis: Voxtral Transcribe 3 uses keywords and background text to adapt to domain terminology, Canva Craft feeds nine design metrics back into training, and CodonFM sends its designs into synthesis experiments. All three test outputs against the constraints of the task itself, rather than pursuing generation capabilities alone. Canva believes AI can capture only 70–80% of user intent, making editability a condition of delivery; CodonFM's 2–4-fold yield increase is judged by experimental results. For developers, deploying these models depends on integrating terminology, editing, or experimental validation into the workflow. A single generated output is not a complete product."
+    },
+    {
+      "emoji": "⚖️",
+      "title": "OpenAI的超智能能力上限提案",
+      "lead": "",
+      "items": [
+        {
+          "title": "OpenAI提议动态限制超智能能力上限",
+          "summary": "11月30日，OpenAI 提议限制<span class='term'>超智能相对人类的智能水平</span>，上限可随安全保障的可信度和人类能力提升而调整。公司认为，即使 AI 完全符合人类意图，远超人类理解的系统仍可能超出人类控制。它还主张，模型跨越每一道能力门槛前，都应证明已有充分的安全保障，并通过共同标准避免谨慎的实验室在竞争中吃亏。",
+          "source": "Blog",
+          "url": "https://openai.com/index/people-must-remain-in-control-of-the-future/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/OpenAI/status/2127474840118702200",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/sama/status/2127475421830852976",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/gdb/status/2127474022829216009",
+              "source": "X"
+            }
+          ],
+          "title_en": "OpenAI Proposes a Dynamic Cap on Superintelligence Capabilities",
+          "summary_en": "On November 30, OpenAI proposed limiting <span class='term'>how intelligent superintelligence can be relative to humans</span>, with the cap adjustable as confidence in safeguards and human capabilities improve. The company argues that even AI fully aligned with human intent could escape human control if it far exceeds human understanding. It also calls for models to demonstrate adequate safeguards before crossing each capability threshold, and for shared standards to prevent cautious labs from being competitively disadvantaged.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "",
+      "title_en": "OpenAI's Proposal to Cap Superintelligence Capabilities"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "聊天模板攻击",
+      "desc": "恶意指令可以藏在模型的聊天模板中，诱导有执行权限的智能体运行命令，风险不只来自权重。",
+      "term_en": "Chat Template Attacks",
+      "desc_en": "Malicious instructions can be hidden in a model's chat template, inducing agents with execution permissions to run commands. The risk is not limited to model weights."
+    },
+    {
+      "term": "云端并行线程",
+      "desc": "Claude Projects可由主会话拆分任务，让沿用项目记忆的线程并行运行，并在用户关机后继续工作。",
+      "term_en": "Parallel Cloud Threads",
+      "desc_en": "Claude Projects can split tasks from a main conversation into parallel threads that use project memory and keep working after the user shuts down their computer."
+    },
+    {
+      "term": "动态能力上限",
+      "desc": "OpenAI提议让超智能的能力上限随安全保障可信度和人类能力变化而调整，而非无限制提升。",
+      "term_en": "Dynamic Capability Cap",
+      "desc_en": "OpenAI proposes adjusting the cap on superintelligence capabilities as confidence in safeguards and human capabilities change, rather than allowing unlimited increases."
+    }
+  ],
+  "watchlist": [
+    "恶意GGUF事件后续披露的实际执行与受影响情况，能否与2428次下载记录区分开来。",
+    "Claude Projects从12月9日起在符合条件的Team组织默认开启后，并行任务的额度消耗表现。",
+    "Nemotron 4 Super计划于2027年初推出时，任务分配机制能否兑现英伟达所称的运行提速。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "恶意GGUF模型累计下载2428次",
+        "numbers": [
+          "327"
+        ]
+      }
+    ],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic格密码研究获初步评估",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Cursor更名为Grok Build",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Claude新版项目公测支持并行任务",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Mistral详解53语种转写模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "OpenAI提议动态限制超智能能力上限",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "英伟达CodonFM设计序列提升蛋白产量",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "恶意GGUF模型累计下载2428次",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Canva详解Craft模型与MCP开放策略",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "英伟达公布Nemotron 4模型路线图",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "Canva详解Craft模型与MCP开放策略",
+          "numbers": [
+            "70",
+            "80"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "4 years of ChatGPT",
+      "url": "https://www.youtube.com/watch?v=S01Brt-Svdw",
+      "published": "2026-11-30T18:46:13+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Why AI Could Help Players Build the Next Minecraft?",
+      "url": "https://www.youtube.com/watch?v=5SLCzk56hb8",
+      "published": "2026-12-01T15:30:03+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Malicious GGUF Models Downloaded 2,428 Times as Chat Templates Become an Attack Vector for Agents",
+  "subhead_en": "Claude Projects adds parallel cloud tasks; NVIDIA reports experimental protein-yield results for CodonFM",
+  "tldr_en": "Malspark found five malicious GGUF repositories with a combined 2,428 downloads. The attacks use chat templates to trick agents or users into executing commands; <span class='hl-d'>download counts do not equal the number of actual victims</span>. The revamped Claude Projects is in public beta for Team and Enterprise, supporting parallel threads that keep running after a computer is shut down. Pricing is unchanged, but usage allowances are consumed faster, and configurations such as zero data retention are not supported. NVIDIA says synthesis experiments validated sequences designed by CodonFM, with <span class='hl'>protein yields reaching 2–4 times those of their natural counterparts</span>.",
+  "sources_note_en": "Blog · CNBC",
+  "watchlist_en": [
+    "Whether subsequent disclosures about actual execution and impact in the malicious GGUF incident can distinguish these from the 2,428 recorded downloads.",
+    "How parallel tasks consume usage allowances after Claude Projects is enabled by default for eligible Team organizations starting December 9.",
+    "Whether the task-allocation mechanism delivers NVIDIA's claimed speed gains when Nemotron 4 Super launches as planned in early 2027."
+  ],
+  "my_take": {
+    "zh": "我更关心恶意GGUF背后的执行权限，而不是2428次下载这个数字。下载不等于受害；在我看来，这件事的分量在于，藏在聊天模板里的指令能诱导有执行权限的智能体运行命令，风险不只在模型权重里。",
+    "en": "I care more about execution permissions in the malicious GGUF case than the 2,428 downloads. Downloads aren’t victims; to me, the real issue is that instructions hidden in chat templates can coax agents with execution permissions into running commands—the risk isn’t confined to model weights.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 6,
+        "chars": 277,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 440,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1029,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 336,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 201,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 252,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 156,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 3,
+        "chars": 632,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 797,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 3,
+        "chars": 983,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 2,
+        "chars": 419,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8188,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40159,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 11049,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 11318,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 289,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Import AI",
+        "entries": 1,
+        "chars": 12267,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 8163,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 613,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 13956,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2171,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4288,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 2,
+        "chars": 24227,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 603,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 4,
+        "chars": 23805,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 3,
+        "chars": 24871,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 198,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3054,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway；DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限"
+    ],
+    "totals": {
+      "X": {
+        "sources": 11,
+        "entries": 27,
+        "selected": 3
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 14,
+        "entries": 34,
+        "selected": 11
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-01/wechat_2026-12-01.html",
+    "cover_wide": "wechat/2026-12-01/cover_wide.png",
+    "cover_square": "wechat/2026-12-01/cover_square.png"
+  }
+}
