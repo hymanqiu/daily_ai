@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Amazon has released Ergo, an open model with 1.1 trillion total parameters and 55 billion active parameters per token, supporting fine-tuning, commercial use, and deployment on users’ own hardware. Cl">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-02.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-02.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-02.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Amazon launches 1.1-trillion-parameter open model Ergo, with support for deployment on users’ own hardware">
+<meta property="og:description" content="Amazon has released Ergo, an open model with 1.1 trillion total parameters and 55 billion active parameters per token, supporting fine-tuning, commercial use, and deployment on use">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-02.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-02/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 2, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-02.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Amazon launches 1.1-trillion-parameter open model Ergo, with support for deployment on users’ own hardware<span class="sub">Claude comes to enterprise data centers for the first time, as agent services compete over both deployment control and task execution.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 2, 2026</b> Wednesday</span>
+      <span>Sources · X · Blog · CNBC · SCMP</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Amazon has released Ergo, an open model with <span class="hl">1.1 trillion total parameters and 55 billion active parameters per token</span>, supporting fine-tuning, commercial use, and deployment on users’ own hardware. Claude now supports enterprise on-premises deployment for the first time through AWS AI Factories, with inference running in customers’ data centers and prompts and outputs staying on-site by default. According to the South China Morning Post, Tencent, Alibaba, and ByteDance are redirecting some of their 2027 budgets for NVIDIA purchases and compute services toward domestic suppliers, against a backdrop of <span class="hl-d">U.S. restrictions on Chinese companies’ remote access to advanced NVIDIA compute overseas</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>What it takes to put open models to work</h2><div class="sec-rule"></div><p class="sec-lead">From general-purpose language to cell-response prediction and robot operation, open models face different hurdles in practice.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Amazon releases Ergo, a 1.1-trillion-parameter model</span><span class="tagchip">Launch</span></div><p>Amazon has introduced <span class="term">Ergo</span>, an open model with 1.1 trillion total parameters. It uses a mixture-of-experts architecture, activating only 55 billion parameters per token rather than the entire model. Developers can fine-tune and modify the model and use it in commercial products, deploying it either on their own hardware or through Amazon’s Bedrock service.</p><a class="more" href="https://x.com/JeffBezos/status/2127828099622695164" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">CellGemma released as an open model for predicting cell responses</span><span class="tagchip">Research</span></div><p>On December 1, Google DeepMind released <span class="term">CellGemma</span>, an open model for predicting how cells respond to drug candidates. It moves drug and gene-target screening into a virtual environment and can run on a single workstation GPU. The team says drug candidates selected by the model have been validated in experiments involving thyroid cancer cells, making previously resistant tumor cells more sensitive to CAR T therapy, which modifies immune cells to recognize and attack cancer cells.</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA launches GR00T 2, claiming 95% success after five demonstrations</span><span class="tagchip">Launch</span></div><p>NVIDIA unveiled its open robotics model <span class="term">GR00T 2</span> at GTC in Washington. The company says the model can achieve a 95% success rate on a task after just <span class="term">five demonstrations</span>. The announcements also covered navigation and hardware: Alpamayo 2 Edge targets navigation for robots and vehicles, while the IGX Thor robotics chip has received safety certification from TÜV Rheinland.</p><a class="more" href="https://blogs.nvidia.com/blog/gtc-washington-dc-rev-lebaredian/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Ergo’s 1.1 trillion total parameters and 55 billion active parameters show why a model’s overall size should not be confused with the number of parameters used in each computation. CellGemma specifies a concrete hardware requirement—a single workstation GPU—while GR00T 2 emphasizes its success rate on a task after five demonstrations. For developers, parameter counts alone are not enough to compare these open models: general-purpose models require deployment resource estimates, while cell-prediction and robotics models also require assessment of experimental results and the cost of adapting them to particular tasks, respectively.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents move into sustained operation</h2><div class="sec-rule"></div><p class="sec-lead">As tasks stretch over hours, where agents run, how compute is divided, and which actions require authorization all become part of the product.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude supports enterprise on-premises deployment for the first time</span><span class="tagchip">Launch</span></div><p>Claude now supports enterprise on-premises deployment for the first time through AWS AI Factories, with infrastructure deployed and operated by AWS. All inference takes place in the customer’s data center, and prompts and outputs remain on-site by default, serving enterprises with sensitive data-residency requirements. Claude Managed Agents on Bedrock has also entered public beta, supporting tasks that run for hours, with AWS hosting the service and processing the data.</p><a class="more" href="https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NVIDIA and Cerebras team up to split agent inference across their hardware</span><span class="tagchip">Partnership</span></div><p>NVIDIA and Cerebras announced a multiyear collaboration in which the open-source inference framework <span class="term">NVIDIA Dynamo</span> coordinates two types of hardware: NVIDIA systems process prompts, while Cerebras systems generate tokens. Separating the two stages lets operators reassign NVIDIA GPUs to prompt processing or other tasks as demand changes. The offering is expected to become available through <span class="term">Cerebras Cloud</span> this year, and deployments in customers’ own data centers have also begun.</p><a class="more" href="https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">ChatGPT opens Dots to Plus users worldwide</span><span class="tagchip">Launch</span></div><p>On December 2, OpenAI made its proactive assistant Dots available to ChatGPT Plus users worldwide. OpenAI says it can handle ongoing tasks such as monitoring bills for price increases, searching for housing across websites, and initiating price-adjustment refund requests after user approval. A mobile update released at the same time makes Dots easier to access and lets users pin frequently used features to the tab bar. Important actions still require confirmation; Wallet, which handles payments for purchases made on users’ behalf, is available only to U.S. Plus and Pro users, and every purchase requires approval.</p><a class="more" href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Claude Managed Agents puts hours-long tasks under AWS management, while the NVIDIA Dynamo–Cerebras collaboration separates prompt processing from token generation at the infrastructure level. The two address service management for sustained operation and hardware scheduling, respectively. Dots brings this kind of ongoing task execution to Plus users worldwide, but important actions and every purchase still require approval. For enterprises, adopting agents means checking more than whether a model can complete a task: they also need to distinguish where data is processed, who operates the service, and which steps require human authorization.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Cross-border compliance pressure on NVIDIA compute</h2><div class="sec-rule"></div><p class="sec-lead">Congress is questioning where chips end up, while restrictions on access to overseas compute are beginning to reshape procurement budgets.</p><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">U.S. lawmaker says Jensen Huang acknowledged NVIDIA chips were smuggled into China</span><span class="tagchip">Regulation</span></div><p>According to CNBC, U.S. Representative Meeks said Jensen Huang acknowledged for the first time during congressional questioning on December 1, 2026, that <span class="term">NVIDIA chips had been smuggled into China</span>. Meeks said Huang had previously denied diversion or smuggling and had called it a hoax just months earlier. House Foreign Affairs Committee Chair Mast accused Huang of being “willfully blind” to the associated national security issues, saying he repeatedly answered “I don’t remember” or “I don’t know” when asked about his ties to Megaspeed executives.</p><a class="more" href="https://www.cnbc.com/2026/12/01/jensen-huang-had-willful-blindness-on-chips-and-national-security-gop-rep-says-after-nvidia-ceo-testimony.html" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">Tencent, Alibaba, and ByteDance plan to redirect NVIDIA procurement budgets</span><span class="tagchip">Update</span></div><p>The South China Morning Post, citing four people familiar with the matter, reports that Tencent, Alibaba, and ByteDance are redirecting <span class="term">some of their 2027 budgets for NVIDIA chips and compute services</span> toward domestic alternatives. In November, the U.S. Commerce Department tightened restrictions targeting Chinese companies’ remote use of advanced NVIDIA compute in overseas data centers, mainly in Southeast Asia. Renting overseas compute had previously become an important way for Chinese AI developers to work around advanced-chip export restrictions and train frontier models.</p><a class="more" href="https://www.scmp.com/tech/big-tech/article/3376564/tencent-alibaba-bytedance-shift-nvidia-budgets-domestic-chips-after-us-curbs-sources" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Meeks’s allegations about Jensen Huang focus on how chips reach China, while the reported budget shifts by Tencent, Alibaba, and ByteDance reflect restrictions on remote access to overseas compute. These involve two distinct cross-border channels: physical chip deliveries and compute services. For Chinese AI companies, procurement feasibility can no longer be assessed solely by whether chips are located inside China; restrictions on access to overseas services also affect supplier choices.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Text watermarking</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral releases text watermarking system and detector</span><span class="tagchip">Research</span></div><p>Mistral has released the Keyrings text watermarking system and the TextOrca detector, using secret keys to embed identifiable statistical signals in generated text. Unlike traditional watermarking methods that increase the probability of particular tokens, Keyrings preserves the original probability distribution and uses multiple hidden keys to maintain response diversity. The company says that in tests on 256-token ML4 outputs, with diversity loss held equal, it achieved a <span class="term">91%–95%</span> detection rate at a 0.1% false-positive rate.</p><a class="more" href="https://mistral.ai/news/keyrings-textorca-watermark/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Mixture-of-experts architecture</div><div class="d">Ergo activates only 55 billion parameters per token, rather than using all 1.1 trillion parameters.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Enterprise on-premises deployment</div><div class="d">Claude can run inference in customers’ data centers, but AWS still deploys and operates the infrastructure.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Text watermarking</div><div class="d">Mistral Keyrings uses secret keys to embed statistical signals in generated text, which a detector then identifies.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Ergo’s real-world deployment performance on users’ own hardware and on Bedrock, and the resource requirements associated with its 55 billion active parameters.</li><li>Progress toward making NVIDIA and Cerebras’s split-inference offering available through Cerebras Cloud, and the status of deployments in customers’ data centers.</li><li>The actual scale of Tencent, Alibaba, and ByteDance’s 2027 budget shifts, and how domestic alternative suppliers accommodate the redirected spending.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=p-44TsNnK6A" target="_blank" rel="noopener">Dots are now available to Plus users worldwide.</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=LmvFi7__9fc" target="_blank" rel="noopener">Codex Cloud Updates</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=OMJP67YRNXc" target="_blank" rel="noopener">CellGemma: Simulating how cells respond to drugs</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=qDpU-JsDfz4" target="_blank" rel="noopener">DeepMind Just Showed Us What AI Was Made For</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 2, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
