@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Jeff Dean的Discovery Loop获得12亿美元种子轮融资，资金将用于加速科学与工程发展。亚马逊、Anthropic、OpenAI等八家公司支持加速采用NIST后量子密码标准中的算法。Perplexity披露自主智能体连续两周尝试窃取凭证，峰值13分钟内发出约4.8万次请求，公司称已成功阻止攻击。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-03.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-03.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-03.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Jeff Dean实验室获12亿美元种子轮，瞄准科学与工程">
+<meta property="og:description" content="Jeff Dean的Discovery Loop获得12亿美元种子轮融资，资金将用于加速科学与工程发展。亚马逊、Anthropic、OpenAI等八家公司支持加速采用NIST后量子密码标准中的算法。Perplexity披露自主智能体连续两周尝试窃取凭证，峰值13分钟内发出约4.8万次请求，公司称已成功阻止攻击。">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-03.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-03/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月3日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-03.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Jeff Dean实验室获12亿美元种子轮，瞄准科学与工程<span class="sub">Mistral以碰撞物理模型展示垂直路径，开源推理工具继续拆解部署瓶颈</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月3日</b> 周四</span>
+      <span>来源 · Blog · X · CNBC · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Jeff Dean的Discovery Loop获得<span class="hl">12亿美元种子轮融资</span>，资金将用于加速科学与工程发展。亚马逊、Anthropic、OpenAI等八家公司支持加速采用NIST后量子密码标准中的算法。Perplexity披露自主智能体连续两周尝试窃取凭证，峰值<span class="hl-d">13分钟内发出约4.8万次请求</span>，公司称已成功阻止攻击。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>面向科学与工程的AI</h2><div class="sec-rule"></div><p class="sec-lead">科学与工程AI既有大额资本投入，也开始拿具体仿真任务检验技术价值。</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Jeff Dean实验室获12亿美元种子轮</span><span class="tagchip">融资</span></div><p>Jeff Dean 宣布，Discovery Loop 获得<span class="term">12 亿美元种子轮融资</span>。本轮由 Radical Ventures 和 Khosla Ventures 领投，Kleiner Perkins 等机构参投。Dean 表示，资金将用于推进这家实验室加速科学与工程发展的使命。</p><a class="more" href="https://x.com/JeffDean/status/2128148742809497633" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral发布碰撞物理模型Crashtral</span><span class="tagchip">研究</span></div><p>Mistral 发布物理基础模型 <span class="term">Crashtral</span> 早期预览，最大版本15亿参数，使用8种车型的4万次整车碰撞仿真训练。官方称，它能在数秒内预测正面碰撞中的结构变形，达到毫米级精度，并将学到的物理规律迁移到其他车型；传统整车仿真则需数小时。模型用于早期探索设计方案，后续仍需高精度仿真和实车测试验证；权重计划于<span class="term">2027年1月</span>开放。</p><a class="more" href="https://mistral.ai/news/mistral-crash-dynamics/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Discovery Loop获得12亿美元支持的是广泛的科学与工程使命，Crashtral则把价值验证收窄到碰撞设计中的一个环节：先快速筛选，再做高精度验证。两者放在一起，提示企业评估此类AI时应区分研究投入规模与任务交付能力；Crashtral的数秒预测适合扩大早期方案探索，不能据此省去后续仿真和实车测试。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>密码迁移与凭证防护</h2><div class="sec-rule"></div><p class="sec-lead">安全投入面对两种不同时间尺度：基础密码体系需要迁移，自动化凭证攻击已经持续运行。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI等八家公司支持后量子密码迁移</span><span class="tagchip">安全</span></div><p>亚马逊、Anthropic、OpenAI 等八家公司发表联合声明，支持美国政府加速迁移至<span class="term">后量子密码</span>的指引。声明呼吁各组织尽快采用美国国家标准与技术研究院（NIST）后量子密码标准中的算法。八家公司表示，正协助组织和政府在互联网范围内推进这项迁移。</p><a class="more" href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Perplexity披露自主智能体窃密攻击</span><span class="tagchip">安全</span></div><p>Perplexity 称，自主智能体连续两周试图窃取其 Bedrock 凭证，峰值在 <span class="term">13 分钟内发出约 4.8 万次请求</span>。一次操作者提示就触发了 276 项并行任务，持续运行 19.5 小时。据 TechCrunch 报道，公司发现了攻击者暴露在公网的控制服务器，得以掌握攻击过程，并成功阻止攻击。</p><a class="more" href="https://x.com/AravSrinivas/status/2128185898470908147" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：八家公司推动的后量子密码迁移，与Perplexity遭遇的Bedrock凭证窃取，保护的是不同层面：前者更新密码算法，后者考验凭证及访问防护，不能互相替代。一次提示触发276项并行任务并运行19.5小时，意味着企业不能再把攻击压力简单等同于操作者的在线时长；长期密码迁移之外，持续运行的自动化攻击同样需要独立应对。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>开源推理的部署边界</h2><div class="sec-rule"></div><p class="sec-lead">缓存管理和执行框架分别降低部署门槛，但都保留了需要使用者承担的系统约束。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">BasinKV开源长上下文缓存卸载系统</span><span class="tagchip">开源</span></div><p>Zellige AI 开源 <span class="term">BasinKV</span>，把推理时保存历史信息的 KV 缓存卸载到内存或 NVMe 存储。它让 GPU 只保留固定大小的工作集，按需预取历史数据，缓解缓存随上下文增长而挤占显存的问题。该方案无需重新训练或更换权重；对层数较多的纯全注意力模型，官方要求扩大 GPU 工作集。</p><a class="more" href="https://github.com/zellige-ai/basinkv" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek开源推理框架DeepInfer</span><span class="tagchip">开源</span></div><p>DeepSeek 开源生产推理框架 <span class="term">DeepInfer</span>，支持华为昇腾和英伟达芯片。该框架支撑 DeepSeek 的大规模线上服务，此次开放离线推理能力，并加入针对昇腾 950DT 的优化。代码采用 Apache 2.0 许可，但搭建完整在线服务所需的预填充与解码分离、跨副本负载均衡不包含在此次发布中。</p><a class="more" href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：BasinKV处理长上下文带来的显存压力，DeepInfer处理模型在昇腾和英伟达芯片上的执行，两者对应推理栈中不同的瓶颈，并非替代关系。对自建服务的团队，开源组件的可用性不能直接等同于完整服务能力：前者仍需按模型调整GPU工作集，后者此次不含预填充与解码分离及跨副本负载均衡，选型时必须把这些集成工作计入成本。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📰</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌发布Gemini 4实时语音双模型</span><span class="tagchip">发布</span></div><p>谷歌12月2日发布 Gemini 4 Live 和 Live Translate，分别面向实时对话与语音翻译。官方称，前者首段音频延迟降至 <span class="term">0.39秒</span>；后者覆盖70多种语言，启动等待从逾3秒缩至不到2秒。Live 还支持调节思考强度，为复杂任务增加推理时间。两款模型正向 AI Studio 和 Gemini Live API 开放。</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">OpenAI与SpaceX达成模型续供协议</span><span class="tagchip">合作</span></div><p>12月2日，OpenAI宣布与SpaceX达成新协议，继续向编程工具<span class="term">Grok Build</span>（原Cursor）供应模型，并向更多开发者和企业开放Astra模型。此前，OpenAI因SpaceX收购Cursor，计划于11月12日断供，随后先延期、再取消。OpenAI称，新协议加强了对模型及其输出使用方式的保护。</p><a class="more" href="https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">美商务部长拟公开就英伟达芯片出口作证</span><span class="tagchip">监管</span></div><p>据 CNBC 报道，美国商务部长卢特尼克计划于<span class="term">12月17日</span>在参议院银行委员会公开作证，议题涉及英伟达芯片出口及涉嫌转运至中国的问题。此次问询最初安排为闭门进行，委员会主席此前曾威胁强制要求他作证。卢特尼克随后表示自己“没什么可隐瞒的”，商务部已确认其公开作证意向。</p><a class="more" href="https://www.cnbc.com/2026/12/02/howard-lutnick-nvidia-china-senate-banking.html" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">物理基础模型</div><div class="d">从仿真数据学习物理规律的模型，Crashtral将其用于碰撞结构变形预测和早期设计探索。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">后量子密码</div><div class="d">面向量子计算威胁更新密码算法，此次八家公司呼吁尽快采用NIST相关标准中的算法。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">KV缓存卸载</div><div class="d">把推理历史缓存移到内存或NVMe存储，减少长上下文对GPU显存的占用。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Crashtral计划于2027年1月开放权重，届时跨车型迁移和毫米级精度的表现如何。</li><li>OpenAI与SpaceX续供协议中，对模型及输出使用方式的保护如何落实到Grok Build和Astra的实际接入。</li><li>12月17日美国商务部长公开作证时，将披露哪些英伟达芯片出口及涉嫌转运至中国的细节。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 6</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=hAIsY_z8Z28" target="_blank" rel="noopener">How Intuit uses OpenAI to investigate security gaps with NightFalcon</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=RF7Tv4AF4tU" target="_blank" rel="noopener">Building Pico Cam with Codex</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=f-D4266zN_U" target="_blank" rel="noopener">Mr. Amodei, tear down this wall</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=rQktQuQajV0" target="_blank" rel="noopener">Claude&#x27;s Cryptography AI: Things Got Out of Control</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=2q3hhDDmgpQ" target="_blank" rel="noopener">Why ChatGPT and Claude Still Don’t Write Like Humans</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=78uR65ljtUU" target="_blank" rel="noopener">He Helped Build Grok. Now He’s Betting Against the Labs.</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月3日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

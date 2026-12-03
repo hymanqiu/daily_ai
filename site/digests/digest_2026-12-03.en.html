@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Jeff Dean’s Discovery Loop has raised $1.2 billion in seed funding to accelerate progress in science and engineering. Eight companies, including Amazon, Anthropic and OpenAI, are backing faster adopti">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-03.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-03.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-03.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Jeff Dean’s Lab Raises $1.2 Billion Seed Round to Advance Science and Engineering">
+<meta property="og:description" content="Jeff Dean’s Discovery Loop has raised $1.2 billion in seed funding to accelerate progress in science and engineering. Eight companies, including Amazon, Anthropic and OpenAI, are b">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-03.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-03/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 3, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-03.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Jeff Dean’s Lab Raises $1.2 Billion Seed Round to Advance Science and Engineering<span class="sub">Mistral showcases a domain-specific approach with a crash physics model, while open-source inference tools continue to tackle deployment bottlenecks</span></h1>
+    <div class="mast-meta">
+      <span><b>December 3, 2026</b> Thursday</span>
+      <span>Sources · Blog · X · CNBC · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Jeff Dean’s Discovery Loop has raised <span class="hl">$1.2 billion in seed funding</span> to accelerate progress in science and engineering. Eight companies, including Amazon, Anthropic and OpenAI, are backing faster adoption of algorithms in NIST’s post-quantum cryptography standards. Perplexity disclosed that autonomous agents spent two weeks trying to steal credentials, peaking at <span class="hl-d">roughly 48,000 requests in 13 minutes</span>. The company says it successfully blocked the attacks.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>AI for Science and Engineering</h2><div class="sec-rule"></div><p class="sec-lead">AI for science and engineering is attracting major capital while increasingly being tested on specific simulation tasks to establish its technical value.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Jeff Dean’s Lab Raises $1.2 Billion Seed Round</span><span class="tagchip">Funding</span></div><p>Jeff Dean announced that Discovery Loop has raised <span class="term">$1.2 billion in seed funding</span>. Radical Ventures and Khosla Ventures led the round, with participation from Kleiner Perkins and other investors. Dean said the funding will advance the lab’s mission to accelerate progress in science and engineering.</p><a class="more" href="https://x.com/JeffDean/status/2128148742809497633" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral Unveils Crash Physics Model Crashtral</span><span class="tagchip">Research</span></div><p>Mistral released an early preview of its physics foundation model <span class="term">Crashtral</span>. The largest version has 1.5 billion parameters and was trained on 40,000 full-vehicle crash simulations spanning eight vehicle models. Mistral says it can predict structural deformation in frontal crashes within seconds, with millimeter-level accuracy, and transfer learned physics to other vehicle models; traditional full-vehicle simulations take hours. The model is intended for early design exploration, with high-fidelity simulations and physical vehicle tests still required for validation. The weights are scheduled for release in <span class="term">January 2027</span>.</p><a class="more" href="https://mistral.ai/news/mistral-crash-dynamics/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Discovery Loop’s $1.2 billion backs a broad science and engineering mission, while Crashtral narrows its value proposition to one stage of crash design: rapid screening followed by high-fidelity validation. Together, they highlight the distinction between the scale of research investment and the ability to deliver on specific tasks when businesses assess this kind of AI. Crashtral’s predictions in seconds can broaden early design exploration, but they do not eliminate the need for subsequent simulations and physical vehicle tests.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>Cryptographic Migration and Credential Protection</h2><div class="sec-rule"></div><p class="sec-lead">Security efforts face two different timelines: core cryptographic systems need to migrate, while automated credential attacks are already running persistently.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI and Seven Other Companies Back Post-Quantum Cryptography Migration</span><span class="tagchip">Security</span></div><p>Eight companies, including Amazon, Anthropic and OpenAI, issued a joint statement supporting U.S. government guidance to accelerate migration to <span class="term">post-quantum cryptography</span>. The statement urges organizations to adopt algorithms in the National Institute of Standards and Technology’s (NIST) post-quantum cryptography standards as soon as possible. The eight companies say they are helping organizations and governments advance this migration across the internet.</p><a class="more" href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Perplexity Discloses Autonomous-Agent Credential Theft Attempts</span><span class="tagchip">Security</span></div><p>Perplexity says autonomous agents spent two weeks trying to steal its Bedrock credentials, peaking at <span class="term">roughly 48,000 requests in 13 minutes</span>. A single operator prompt triggered 276 parallel tasks that ran for 19.5 hours. According to TechCrunch, the company discovered the attackers’ publicly exposed control server, allowing it to monitor the attacks and successfully block them.</p><a class="more" href="https://x.com/AravSrinivas/status/2128185898470908147" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The post-quantum cryptography migration backed by eight companies and the attempted theft of Perplexity’s Bedrock credentials address different layers of protection. The former updates cryptographic algorithms; the latter tests credential and access safeguards. Neither can replace the other. A single prompt triggered 276 parallel tasks that ran for 19.5 hours, showing that businesses can no longer equate attack pressure simply with the time an operator spends online. Alongside long-term cryptographic migration, persistent automated attacks require a separate response.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>The Limits of Open-Source Inference Deployment</h2><div class="sec-rule"></div><p class="sec-lead">Cache management and execution frameworks each lower deployment barriers, but both leave users with system constraints to manage.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">BasinKV Open-Sources a Long-Context Cache Offloading System</span><span class="tagchip">Open Source</span></div><p>Zellige AI open-sourced <span class="term">BasinKV</span>, which offloads the KV cache that stores past context during inference to system memory or NVMe storage. It keeps only a fixed-size working set on the GPU and prefetches historical data as needed, easing the GPU memory pressure caused by cache growth as context expands. The approach requires neither retraining nor changes to model weights. For deeper models using only full attention, the developers require a larger GPU working set.</p><a class="more" href="https://github.com/zellige-ai/basinkv" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek Open-Sources Inference Framework DeepInfer</span><span class="tagchip">Open Source</span></div><p>DeepSeek open-sourced its production inference framework <span class="term">DeepInfer</span>, supporting Huawei Ascend and NVIDIA chips. The framework powers DeepSeek’s large-scale online services; this release makes offline inference capabilities available and adds optimizations for the Ascend 950DT. The code is licensed under Apache 2.0, but the prefill–decode disaggregation and cross-replica load balancing needed to build a complete online service are not included in this release.</p><a class="more" href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: BasinKV addresses GPU memory pressure from long contexts, while DeepInfer handles model execution on Ascend and NVIDIA chips. They target different bottlenecks in the inference stack rather than replacing one another. For teams building their own services, the availability of open-source components does not automatically translate into a complete serving system: BasinKV still requires model-specific adjustments to the GPU working set, while this DeepInfer release excludes prefill–decode disaggregation and cross-replica load balancing. Those integration costs remain part of evaluating these tools.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📰</span>Also Worth a Look</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google Releases Two Gemini 4 Real-Time Voice Models</span><span class="tagchip">Launch</span></div><p>Google released Gemini 4 Live and Live Translate on December 2 for real-time conversation and speech translation, respectively. Google says the former reduces latency to the first audio output to <span class="term">0.39 seconds</span>, while the latter supports more than 70 languages and cuts startup wait times from over three seconds to under two. Live also offers adjustable thinking intensity, allowing more reasoning time for complex tasks. Both models are rolling out through AI Studio and the Gemini Live API.</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">OpenAI and SpaceX Reach New Model Supply Agreement</span><span class="tagchip">Partnership</span></div><p>On December 2, OpenAI announced a new agreement with SpaceX to continue supplying models to the coding tool <span class="term">Grok Build</span> (formerly Cursor) and expand access to Astra models for more developers and businesses. Following SpaceX’s acquisition of Cursor, OpenAI had planned to cut off supply on November 12, before postponing and then canceling the cutoff. OpenAI says the new agreement strengthens safeguards governing how its models and their outputs are used.</p><a class="more" href="https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">U.S. Commerce Secretary Plans Public Testimony on NVIDIA Chip Exports</span><span class="tagchip">Regulation</span></div><p>According to CNBC, U.S. Commerce Secretary Lutnick plans to testify publicly before the Senate Banking Committee on <span class="term">December 17</span> about NVIDIA chip exports and suspected transshipment to China. The hearing was initially scheduled to be held behind closed doors, and the committee chair had previously threatened to compel his testimony. Lutnick subsequently said he had “nothing to hide,” and the Commerce Department has confirmed his intention to testify publicly.</p><a class="more" href="https://www.cnbc.com/2026/12/02/howard-lutnick-nvidia-china-senate-banking.html" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Physics Foundation Model</div><div class="d">A model that learns physical laws from simulation data. Crashtral uses this approach to predict structural deformation in crashes and explore early-stage designs.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Post-Quantum Cryptography</div><div class="d">Updating cryptographic algorithms to address threats from quantum computing. The eight companies are calling for rapid adoption of algorithms in the relevant NIST standards.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">KV Cache Offloading</div><div class="d">Moving cached inference history to system memory or NVMe storage to reduce the GPU memory used by long contexts.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>When Crashtral’s weights are released as planned in January 2027, how well will its cross-vehicle transfer and millimeter-level accuracy perform?</li><li>How will the safeguards governing model and output use in OpenAI and SpaceX’s renewed supply agreement be implemented in actual access to Grok Build and Astra?</li><li>What details about NVIDIA chip exports and suspected transshipment to China will the U.S. commerce secretary disclose in his public testimony on December 17?</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 6</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=hAIsY_z8Z28" target="_blank" rel="noopener">How Intuit uses OpenAI to investigate security gaps with NightFalcon</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=RF7Tv4AF4tU" target="_blank" rel="noopener">Building Pico Cam with Codex</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Dwarkesh Patel</span><a href="https://www.youtube.com/watch?v=f-D4266zN_U" target="_blank" rel="noopener">Mr. Amodei, tear down this wall</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=rQktQuQajV0" target="_blank" rel="noopener">Claude&#x27;s Cryptography AI: Things Got Out of Control</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=2q3hhDDmgpQ" target="_blank" rel="noopener">Why ChatGPT and Claude Still Don’t Write Like Humans</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=78uR65ljtUU" target="_blank" rel="noopener">He Helped Build Grok. Now He’s Betting Against the Labs.</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 3, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
