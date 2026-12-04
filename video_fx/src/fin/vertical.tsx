@@ -2,7 +2,7 @@
 // 分镜由 scripts/short_blocks.py 出（旁白、配音、时间一个字不动）；这里只管渲染。
 // 版面：上方品牌条 → 中间内容区（y 240～1300）→ 字幕（y 1370 起，右侧给平台按钮留 150px）→ 底部进度线。
 import React from 'react';
-import {AbsoluteFill, Img, OffthreadVideo, Series, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, OffthreadVideo, Series, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {C, F, FPS, SHADOW, ease, fmt, lin, rgba} from './theme';
 import {ensureFonts} from './fonts';
 import {rich} from './primitives';
@@ -13,17 +13,20 @@ const TOP = 240, BOTTOM = 1300;  // 内容区
 const SUB_Y = 1370, SAFE_R = 150;
 const PRE_ROLL = 10;             // 内容提前起跑的帧数：切进来第一帧就有内容
 
-export type VCue = {t: number; d: number; text: string};
+export type VCue = {t: number; d: number; text: string; en?: string; who?: string};
 export type VFootage = {src: string; credit?: string; ai?: boolean};
 export type VScene = {
   id: string;
-  kind: 'hook' | 'number' | 'points' | 'keyword' | 'quote' | 'footage' | 'end';
+  kind: 'hook' | 'number' | 'points' | 'keyword' | 'quote' | 'footage' | 'end' | 'clip';
   dur: number;
   props: Record<string, any>;
   footage?: VFootage | null;
   cues?: VCue[];
+  clip?: VClip | null;     // kind=clip：一段真实视频，sound=true 时放原声
+  audio?: string | null;   // 这个场景的旁白音频（public 目录里的相对路径）
 };
-export type ShortBoard = {meta: {title: string; brand: string; date?: string; tag?: string}; scenes: VScene[]};
+export type VClip = {src: string; sound?: boolean; credit?: string};
+export type ShortBoard = {meta: {title: string; brand: string; date?: string; tag?: string; headline?: string; footer?: string}; scenes: VScene[]};
 export type FinShortProps = {board: ShortBoard};
 
 export const vFrames = (s: VScene) => Math.max(1, Math.round(s.dur * FPS));
@@ -232,6 +235,60 @@ const FootageCard: React.FC<{footage: VFootage; headline?: string; durFrames: nu
   );
 };
 
+// ── clip：实拍解说版式。视频放中间 4:3 画框（720p 源只放大 1.125 倍），同一段视频虚化后铺满上下；
+//    sound=true 放原声（中文大字幕 + 英文原话小字），否则静音、配旁白。说话人用画框左下角的名牌标出来。
+const CLIP_Y = 300, CLIP_H = 810, CLIP_SUB_Y = CLIP_Y + CLIP_H + 44;
+const ClipScene: React.FC<{scene: VScene; durFrames: number}> = ({scene, durFrames}) => {
+  const frame = useCurrentFrame();
+  const clip = scene.clip!;
+  const t = frame / FPS;
+  const cue = (scene.cues || []).find((c) => t >= c.t && t < c.t + c.d);
+  const who = cue?.who || scene.props?.speaker;
+  const fadeIn = 4, fadeOut = 6;
+  const vol = (f: number) => (clip.sound ? Math.min(1, f / fadeIn, (durFrames - f) / fadeOut) : 0);
+  const drift = 1.0 + 0.035 * Math.min(1, frame / Math.max(1, durFrames));
+  const label = scene.props?.label as string | undefined;
+  return (
+    <AbsoluteFill style={{background: C.bg, overflow: 'hidden'}}>
+      <OffthreadVideo src={staticFile(clip.src)} muted style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover',
+        transform: 'scale(1.25)', filter: 'blur(36px) saturate(0.7) brightness(0.32)'}} />
+      <AbsoluteFill style={{background: `linear-gradient(180deg, ${rgba(C.bg, 0.55)} 0%, ${rgba(C.bg, 0.1)} 30%, ${rgba(C.bg, 0.25)} 62%, ${rgba(C.bg, 0.85)} 100%)`}} />
+      <div style={{position: 'absolute', left: 0, width: VW, top: CLIP_Y, height: CLIP_H, overflow: 'hidden',
+        borderTop: `3px solid ${clip.sound ? C.gold : C.line}`, borderBottom: `3px solid ${clip.sound ? C.gold : C.line}`, boxShadow: `0 30px 80px ${rgba(SHADOW, 0.6)}`}}>
+        <OffthreadVideo src={staticFile(clip.src)} volume={vol} muted={!clip.sound}
+          style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${drift})`, transformOrigin: '50% 40%'}} />
+        {clip.sound ? (
+          <div style={{position: 'absolute', right: 24, top: 22, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 16px',
+            background: rgba(C.bg, 0.7), fontFamily: F.sans, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: C.gold}}>
+            <div style={{width: 12, height: 12, borderRadius: 6, background: C.red, opacity: 0.6 + 0.4 * Math.sin(frame / 5)}} />现场原声
+          </div>
+        ) : null}
+      </div>
+      {label ? (
+        <div style={{position: 'absolute', left: SIDE, top: CLIP_Y - 62, display: 'flex', alignItems: 'center', gap: 14,
+          fontFamily: F.sans, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: C.gold}}>
+          <div style={{width: 40, height: 4, background: C.gold}} />{label}
+        </div>
+      ) : null}
+      {cue ? (
+        <div style={{position: 'absolute', left: SIDE, right: SIDE, top: CLIP_SUB_Y - (who ? 16 : 0), textAlign: 'center'}}>
+          {/* 说话人标在字幕上面而不是画面上：镜头常切到听的人，名牌压在画面上会张冠李戴 */}
+          {who ? (
+            <div style={{display: 'inline-flex', alignItems: 'center', gap: 12, marginBottom: 14, fontFamily: F.sans, fontWeight: 700, fontSize: 30, color: C.gold, letterSpacing: 1}}>
+              <div style={{width: 6, height: 26, background: C.gold}} />{who.split('｜')[0]}
+              {who.includes('｜') ? <span style={{fontWeight: 500, fontSize: 26, color: C.mute}}>{who.split('｜')[1]}</span> : null}
+            </div>
+          ) : null}
+          <div style={{fontFamily: F.sans, fontWeight: 700, fontSize: 56, lineHeight: 1.38, color: C.text, letterSpacing: 1, textWrap: 'balance' as any,
+            textShadow: `0 2px 12px ${rgba(SHADOW, 0.95)}`}}>{rich(cue.text)}</div>
+          {cue.en ? <div style={{fontFamily: F.sans, fontWeight: 500, fontSize: 30, lineHeight: 1.35, color: C.mute, marginTop: 14, textWrap: 'balance' as any}}>{cue.en}</div> : null}
+        </div>
+      ) : null}
+      {scene.audio ? <Audio src={staticFile(scene.audio)} /> : null}
+    </AbsoluteFill>
+  );
+};
+
 // ── end：结尾关注引导 ──
 const End: React.FC<{brand: string; line?: string}> = ({brand, line}) => {
   const frame = useCurrentFrame();
@@ -259,14 +316,18 @@ const VCaptions: React.FC<{cues?: VCue[]}> = ({cues}) => {
   );
 };
 
-const VChrome: React.FC<{progress: number; brand: string; date?: string; tag?: string; title?: string}> = ({progress, brand, date, tag, title}) => (
+const VChrome: React.FC<{progress: number; brand: string; date?: string; tag?: string; title?: string; headline?: string; footer?: string}> = ({progress, brand, date, tag, title, headline, footer}) => (
   <>
     <div style={{position: 'absolute', left: SIDE, right: SIDE, top: 96, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       fontFamily: F.sans, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: C.mute}}>
       <div><span style={{color: C.gold, marginRight: 12}}>■</span>{brand}{date ? ` · ${date}` : ''}</div>
       {tag ? <div style={{fontWeight: 500, fontSize: 26, letterSpacing: 2, color: C.dim}}>{tag}</div> : null}
     </div>
-    {title ? <div style={{position: 'absolute', left: SIDE, right: SIDE, top: 150, fontFamily: F.sans, fontWeight: 500, fontSize: 32, color: C.mute,
+    {headline ? <div style={{position: 'absolute', left: SIDE, right: SIDE, top: 146, fontFamily: F.serif, fontWeight: 900, fontSize: 62, lineHeight: 1.2,
+      color: C.text, letterSpacing: 2, whiteSpace: 'nowrap', overflow: 'hidden'}}>{rich(headline)}</div> : null}
+    {footer ? <div style={{position: 'absolute', left: SIDE, right: SAFE_R, top: 1500, fontFamily: F.sans, fontWeight: 500, fontSize: 26, lineHeight: 1.5,
+      color: C.dim, letterSpacing: 1}}>{footer}</div> : null}
+    {title && !headline ? <div style={{position: 'absolute', left: SIDE, right: SIDE, top: 150, fontFamily: F.sans, fontWeight: 500, fontSize: 32, color: C.mute,
       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{title}</div> : null}
     <div style={{position: 'absolute', left: 0, bottom: 0, height: 6, width: VW * progress, background: C.gold}} />
   </>
@@ -274,6 +335,7 @@ const VChrome: React.FC<{progress: number; brand: string; date?: string; tag?: s
 
 const SceneView: React.FC<{scene: VScene; brand: string}> = ({scene, brand}) => {
   const durFrames = vFrames(scene);
+  if (scene.kind === 'clip' && scene.clip) return <ClipScene scene={scene} durFrames={durFrames} />;
   const p = scene.props || {};
   const full = scene.kind === 'footage';
   let body: React.ReactNode = null;
@@ -310,7 +372,8 @@ export const FinShort: React.FC<FinShortProps> = ({board}) => {
           </Series.Sequence>
         ))}
       </Series>
-      <VChrome progress={frame / Math.max(1, durationInFrames - 1)} brand={board.meta.brand} date={board.meta.date} tag={board.meta.tag} title={board.meta.title} />
+      <VChrome progress={frame / Math.max(1, durationInFrames - 1)} brand={board.meta.brand} date={board.meta.date} tag={board.meta.tag} title={board.meta.title}
+        headline={board.meta.headline} footer={board.meta.footer} />
     </AbsoluteFill>
   );
 };
