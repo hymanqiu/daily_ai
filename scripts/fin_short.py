@@ -14,7 +14,7 @@
   python scripts/fin_short.py build  data/finvideo/<slug>/storyboard.json           # 切片段 + 配音 + 时间轴（有缓存）
   python scripts/fin_short.py render data/finvideo/<slug>/storyboard.json --scale 0.5
   python scripts/fin_short.py sheets data/finvideo/<slug>/storyboard.json           # 逐秒截图 + 每个场景中间一帧，给人看
-环境变量：SHORT_TTS_PROVIDER（默认 doubao2，本机没有火山密钥时自动退到 openai）、TTS_VOICE、FIN_SHORT_BRAND（默认 NeuronX）。
+环境变量：SHORT_SPEED（旁白语速，默认 1.08，同日报竖屏）、SHORT_TTS_PROVIDER（默认 doubao2，本机没有火山密钥时自动退到 openai）、TTS_VOICE、FIN_SHORT_BRAND（默认 NeuronX）。
 工程目录 output/finvideo/<slug>/：raw/（整条录像）、asr/（逐词转写）、pub/（渲染用的片段和配音）、<slug>_vertical.mp4、qc/。
 """
 
@@ -33,6 +33,7 @@ FPS = 30
 VO_PAD = 0.35          # 旁白后留的气口（秒）
 SOT_HEAD, SOT_TAIL = 0.25, 0.45
 SUB_MAX = 17           # 旁白字幕一屏最多字数（56px，版心 936px）
+SPEED = float(os.environ.get("SHORT_SPEED") or 1.08)   # 和日报竖屏（build_short.py）同一个语速
 
 
 def load_env():
@@ -104,12 +105,13 @@ def tts_provider():
 def voice(text, out, provider):
     import tts
     key = out + ".txt"
-    stamp = f"{provider}|{os.environ.get('TTS_VOICE', '')}|{text}"
+    stamp = f"{provider}|{os.environ.get('TTS_VOICE', '')}|{SPEED}|{text}"
     if os.path.exists(out) and os.path.exists(key) and open(key, encoding="utf-8").read() == stamp:
         return probe(out)
     tmp = out + ".raw.mp3"
     tts.synthesize(text.replace("*", ""), tmp, voice=os.environ.get("TTS_VOICE") or tts._DEFAULT_VOICE.get(provider), provider=provider)
-    ffmpeg(["-i", tmp, "-af", tts._TRIM_AF + ",areverse," + tts._TRIM_AF + ",areverse", "-ar", "48000", out])
+    tempo = f",atempo={SPEED:.3f}" if abs(SPEED - 1) > 1e-3 else ""
+    ffmpeg(["-i", tmp, "-af", tts._TRIM_AF + ",areverse," + tts._TRIM_AF + ",areverse" + tempo, "-ar", "48000", out])
     os.remove(tmp)
     open(key, "w", encoding="utf-8").write(stamp)
     return probe(out)
@@ -151,6 +153,7 @@ def build(sb_path):
                 nxt = spans[k + 1][0] - t0 if k + 1 < len(spans) else dur
                 cues.append({"t": round(a - t0 - 0.08, 3), "d": round(max(b - a, nxt - (a - t0)) , 3),
                              "text": c["zh"], "en": c["en"], "who": speakers.get(c.get("who"), c.get("who"))})
+            cues[0]["d"] = round(cues[0]["d"] + cues[0]["t"], 3)   # 第一条拉到场景开头，结束点不变，免得和下一条之间空一下
             cues[0]["t"] = 0.0
             scenes.append({"id": sc["id"], "kind": "clip", "dur": dur, "props": {"label": label},
                            "clip": {"src": rel, "sound": True}, "cues": cues, "_src": [t0, t1]})
