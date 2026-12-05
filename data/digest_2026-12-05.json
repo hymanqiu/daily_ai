@@ -1,0 +1,658 @@
+{
+  "date": "2026-12-05",
+  "edition": "",
+  "headline": "台积电追加1000亿美元投资亚利桑那，芯片本地交付仍受制于封装环节",
+  "subhead": "OpenAI声称构造光滑四维庞加莱猜想反例；Qwen4开放权重，百万上下文不等于小模型部署",
+  "tldr": "台积电将亚利桑那园区总投资增至<span class='hl'>2650亿美元</span>，但当地制造的芯片目前仍需送往台湾封装。OpenAI发布数学预印本，声称利用Khovanov同调构造出光滑四维庞加莱猜想的反例。Qwen4-35B-A3B开放权重，原生支持约100万词元上下文，但主模型与额外模块合计570亿参数，不能按30亿激活参数估算部署规模。英伟达因财报内控“重大缺陷”延期提交季报，<span class='hl-d'>过去关于内控有效的结论已不再可靠</span>。",
+  "sources_note": "Blog · CNBC · TechCrunch · YouTube · X",
+  "themes": [
+    {
+      "emoji": "🏭",
+      "title": "AI芯片供应链的交付约束",
+      "lead": "晶圆厂落在哪里，并不能单独决定芯片能否在当地完成生产并合规交付。",
+      "items": [
+        {
+          "title": "台积电再投千亿美元扩建亚利桑那园区",
+          "summary": "据 CNBC 报道，台积电于12月4日在凤凰城园区第五座晶圆厂奠基仪式上宣布追加<span class='term'>1000亿美元</span>投资，总额增至2650亿美元。该园区自2024年开始生产AI芯片，还规划至少两座先进封装厂，负责将制成的芯片连接起来。目前台积电的先进封装仍全部在亚洲完成，即使芯片在亚利桑那制造，也需送往台湾封装。",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html",
+          "tag": "扩产",
+          "extra_urls": [
+            {
+              "url": "https://techcrunch.com/2026/12/04/tsmc-adds-100b-to-arizona-factory-because-everyone-is-thirsty-for-chips/",
+              "source": "TechCrunch"
+            }
+          ],
+          "title_en": "TSMC commits another $100 billion to expand its Arizona campus",
+          "summary_en": "According to CNBC, TSMC announced an additional <span class='term'>$100 billion</span> investment at the December 4 groundbreaking for the fifth wafer fab at its Phoenix campus, bringing the total to $265 billion. The campus began producing AI chips in 2024 and also has plans for at least two advanced packaging plants, which connect fabricated chips together. All of TSMC’s advanced packaging currently takes place in Asia, so even chips manufactured in Arizona must be sent to Taiwan for packaging.",
+          "tag_en": "Capacity expansion"
+        },
+        {
+          "title": "英伟达披露内控重大缺陷，季报延期",
+          "summary": "据 TechCrunch 报道，英伟达披露财报内控存在<span class='term'>“重大缺陷”</span>，申请延迟提交10-Q季报，预计12月9日前补交。董事会调查涉及黄仁勋的私人关系及潜在出口管制违规，公司也在重新审查部分台湾受控产品出货的合规性。英伟达称，此前财报未因此出现错误，但过去关于内控有效的结论已不再可靠，整改前仍可能漏过重大错报。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/",
+          "tag": "合规",
+          "extra_urls": [
+            {
+              "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+              "source": "CNBC"
+            },
+            {
+              "url": "https://www.scmp.com/tech/big-tech/article/3376975/nvidia-crisis-deepens-material-weaknesses-financial-controls-emerge-delays-filing",
+              "source": "SCMP"
+            },
+            {
+              "url": "https://www.semafor.com/article/12/04/2026/nvidia-likely-to-delay-quarterly-filing-in-midst-of-ceo-jensen-huangs-dc-testimony",
+              "source": "Semafor"
+            }
+          ],
+          "title_en": "NVIDIA discloses material weakness in internal controls, delays quarterly filing",
+          "summary_en": "According to TechCrunch, NVIDIA disclosed a <span class='term'>“material weakness”</span> in internal control over financial reporting and requested an extension for its Form 10-Q quarterly filing, which it expects to submit by December 9. A board investigation involves Jensen Huang’s personal relationships and potential export-control violations, and the company is also reassessing the compliance of some controlled-product shipments from Taiwan. NVIDIA said the issue had not caused errors in prior financial statements, but its previous conclusions that internal controls were effective can no longer be relied upon, and material misstatements could still go undetected until remediation is complete.",
+          "tag_en": "Compliance"
+        }
+      ],
+      "analysis": "🔍 深度解读：台积电追加1000亿美元解决的是产能布局问题，英伟达重新审查台湾受控产品出货，触及的则是交付资格；两者都说明，晶圆产地不是供应链风险的完整坐标。亚利桑那芯片仍需赴台封装，使美国新增产能继续依赖跨境流转。对企业采购而言，本地产能承诺不能替代对封装地点、出货合规和实际交付路径的核验。",
+      "title_en": "Delivery constraints in the AI chip supply chain",
+      "lead_en": "The location of a wafer fab alone does not determine whether chips can be finished locally and delivered in compliance with regulations.",
+      "analysis_en": "🔍 Analysis: TSMC’s additional $100 billion addresses where production capacity is located, while NVIDIA’s renewed compliance review of controlled-product shipments from Taiwan concerns whether those shipments are permitted. Both show that wafer origin alone does not capture the full picture of supply chain risk. Arizona-made chips still need to go to Taiwan for packaging, leaving new U.S. capacity dependent on cross-border flows. For corporate procurement, promises of local capacity are no substitute for verifying packaging locations, shipping compliance, and actual delivery routes."
+    },
+    {
+      "emoji": "🔬",
+      "title": "OpenAI的四维拓扑反例主张",
+      "lead": "",
+      "items": [
+        {
+          "title": "OpenAI声称推翻光滑四维庞加莱猜想",
+          "summary": "OpenAI 发布标注为 2026 年 12 月 4 日版的数学预印本，声称构造出反例，推翻<span class='term'>光滑四维庞加莱猜想</span>。论文利用 Khovanov 同调这一代数工具，区分其构造的特殊四维球面与标准球面。作者还称，从这些例子中移去一个开球后，得到的特殊四维闭球无法光滑嵌入标准四维球面。",
+          "source": "Blog",
+          "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+              "source": "Blog"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50769342",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI claims to disprove the smooth four-dimensional Poincaré conjecture",
+          "summary_en": "OpenAI has released a mathematics preprint marked as the December 4, 2026 version, claiming to construct a counterexample that disproves the <span class='term'>smooth four-dimensional Poincaré conjecture</span>. The paper uses the algebraic tool Khovanov homology to distinguish the exotic four-dimensional spheres it constructs from the standard sphere. The authors also claim that removing an open ball from these examples yields exotic closed four-dimensional balls that cannot be smoothly embedded in the standard four-dimensional sphere.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "OpenAI’s claimed counterexample in four-dimensional topology"
+    },
+    {
+      "emoji": "📏",
+      "title": "模型评估的证据边界",
+      "lead": "训练投入、任务成绩和安全判断，需要不同的证据，不能用一条曲线或一次评估相互替代。",
+      "items": [
+        {
+          "title": "Anthropic公开预训练损失曲线",
+          "summary": "继OpenAI后，Anthropic公开<span class='term'>预训练损失曲线</span>，并称今年发布的多数Claude模型训练计算量低于10²⁶ FLOPs。损失衡量模型压缩文本的能力，但强化学习带来的能力提升可能几乎不改变损失。首席科学家Kaplan认为，只限制预训练会激励实验室增加强化学习，可能更危险。两家的测量数据和单位不同，曲线高低不能直接比较。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AnthropicAI/status/2128932614069444731",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/Sam_McCandlish/status/2128885908955160845",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Anthropic releases pretraining loss curves",
+          "summary_en": "Following OpenAI, Anthropic has released <span class='term'>pretraining loss curves</span> and said that most Claude models released this year used less than 10²⁶ FLOPs of training compute. Loss measures a model’s ability to compress text, but capability gains from reinforcement learning may barely change it. Chief scientist Kaplan argues that restricting only pretraining would encourage labs to increase reinforcement learning, which could be more dangerous. The two companies use different measurements and units, so the levels of their curves cannot be compared directly.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "AA第五版智能指数：私有评测占六成",
+          "summary": "Artificial Analysis 于10月27日发布 Intelligence Index v5，私有测试集或保留答案的评测权重首次达到<span class='term'>60%</span>。编码、科学、知识工作和通用能力各占四分之一。新增的编码评测以仓库维护者是否愿意合并代码改动为评分标准，任务保持私有，以避免测试污染。",
+          "source": "Blog",
+          "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/inside_artificial_analysis_v5_how_the_ai_leaderboard_got_rebuilt/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=fJ9ikum0zaA",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "AA Intelligence Index v5 gives private evaluations a 60% weight",
+          "summary_en": "Artificial Analysis released Intelligence Index v5 on October 27. For the first time, evaluations using private test sets or withheld answers account for <span class='term'>60%</span> of the weighting. Coding, science, knowledge work, and general capabilities each account for one quarter. A newly added coding evaluation scores code changes based on whether repository maintainers would be willing to merge them, with tasks kept private to avoid test contamination.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "OpenAI与Apollo就安全评估权限起争议",
+          "summary": "Apollo研究主管Meinke称，OpenAI把独立安全评估范围限定为“一个模型训练的一部分”。OpenAI研究主管Mark Chen回应称，开放的是最新前沿模型的完整强化学习训练过程，包括阶段性模型、训练记录和监控系统，Apollo还可申请更多权限。安全组织Nightingale认为，仅评估一个模型不足以判断其他模型是否会违背开发者意图。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/markchen90/status/2128970794877526406",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "OpenAI and Apollo dispute access for safety evaluations",
+          "summary_en": "Apollo’s head of research, Meinke, said OpenAI limited the scope of independent safety evaluations to “part of the training of one model.” OpenAI’s head of research, Mark Chen, responded that access covered the complete reinforcement-learning training process for its latest frontier model, including intermediate models, training records, and monitoring systems, and that Apollo could request additional access. The safety organization Nightingale argues that evaluating just one model is insufficient to determine whether other models might act against their developers’ intentions.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic指出强化学习可能提升能力却几乎不改变预训练损失，这使OpenAI与Apollo争论的强化学习访问范围尤为关键：只看预训练指标，会漏掉后续能力变化。Artificial Analysis将私有或保留答案评测的权重提高到60%，针对的是测试污染，而非训练过程是否充分开放。对企业选型而言，训练披露、抗污染的能力测试和独立安全评估是互补证据，任何一项都不能替另外两项作保证。",
+      "title_en": "What model evaluations can—and cannot—establish",
+      "lead_en": "Training investment, task performance, and safety judgments require different kinds of evidence; a single curve or evaluation cannot stand in for all three.",
+      "analysis_en": "🔍 Analysis: Anthropic notes that reinforcement learning can improve capabilities while barely changing pretraining loss, making the scope of reinforcement-learning access disputed by OpenAI and Apollo particularly important: looking only at pretraining metrics can miss later capability changes. Artificial Analysis’s decision to raise the weight of evaluations with private test sets or withheld answers to 60% addresses test contamination, not whether the training process is sufficiently open. For companies selecting models, training disclosures, contamination-resistant capability tests, and independent safety evaluations provide complementary evidence. None can vouch for the other two."
+    },
+    {
+      "emoji": "🧩",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "Qwen4开放权重，原生支持百万上下文",
+          "summary": "阿里开放多模态模型 <span class='term'>Qwen4-35B-A3B</span> 的权重，激活参数为30亿，原生支持约<span class='term'>100万词元</span>上下文。官方称，混合线性注意力与稀疏注意力的架构能加快长文本推理，并减少缓存占用。不过，30亿只是激活参数；按模型卡列出的主模型与额外模块相加，总参数为<span class='term'>570亿</span>，不能将其视为一个30亿参数的小模型。",
+          "source": "Blog",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/Alibaba_Qwen/status/2128672205282435077",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2128682939198374000",
+              "source": "X"
+            },
+            {
+              "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Qwen4 releases open weights with native million-token context support",
+          "summary_en": "Alibaba has released the weights for its multimodal model <span class='term'>Qwen4-35B-A3B</span>, which has 3 billion active parameters and natively supports a context window of roughly <span class='term'>1 million tokens</span>. According to its official description, the architecture combines linear and sparse attention to speed up long-context inference and reduce cache usage. However, 3 billion refers only to active parameters. Adding the main model and additional modules listed in the model card gives a total of <span class='term'>57 billion</span> parameters, so it should not be treated as a small, 3-billion-parameter model.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Ode谈企业AI服务的小团队打法",
+          "summary": "Ode 联合创始人兼 CTO Eddie Siegel 在首次播客访谈中表示，公司选择做企业 AI 服务，而非自建通用平台或垂直产品。他认为，传统企业掌握数据、流程和客户，却难以组建顶尖 AI 工程团队，这是外部团队的机会。他还称，在技术、初始条件和客户支持到位时，<span class='term'>四人团队</span>有望在数月内为企业创造十亿美元级影响。",
+          "source": "YouTube",
+          "url": "https://www.youtube.com/watch?v=KpqDOP3YoTo",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/inside-ode-with-anthropic-s-1-5b-ai-services-bet-eddie-siegel-hugh-wimberly/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://x.com/swyx/status/2128964891298144590",
+              "source": "X"
+            },
+            {
+              "url": "https://youtu.be/KpqDOP3YoTo?t=2977",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Ode on a small-team approach to enterprise AI services",
+          "summary_en": "In his first podcast interview, Ode co-founder and CTO Eddie Siegel said the company chose to provide enterprise AI services rather than build its own general-purpose platform or vertical product. He argues that traditional businesses have data, workflows, and customers but struggle to assemble top-tier AI engineering teams, creating an opportunity for outside teams. He also said that, with the right technology, starting conditions, and customer support, a <span class='term'>four-person team</span> could potentially generate billion-dollar-scale impact for a business within months.",
+          "tag_en": "Opinion"
+        },
+        {
+          "title": "TensorLean验证内核，报告72处缺陷",
+          "summary": "JellyMush 称，TensorLean 对 FlashAttention、DeepGEMM 等项目的 <span class='term'>2078 个计算内核实例</span>进行了形式化验证，即用数学方法检查正确性。其中 1180 个实例被证明正确，项目报告了 <span class='term'>72 处缺陷</span>。验证规模从一周前的 149 个实例扩大，论文和 Lean 4 证明也已公开。",
+          "source": "X",
+          "url": "https://x.com/_JellyMush_/status/2128696459893612611",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "TensorLean verifies compute kernels, reports 72 bugs",
+          "summary_en": "JellyMush says TensorLean has formally verified <span class='term'>2,078 compute kernel instances</span> from projects including FlashAttention and DeepGEMM, using mathematical methods to check correctness. Of these, 1,180 instances were proved correct, and the project reported <span class='term'>72 bugs</span>. The verification effort has expanded from 149 instances a week earlier, and the paper and Lean 4 proofs have also been made public.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "先进封装",
+      "desc": "把制成的芯片连接起来的制造环节，也是台积电亚利桑那园区尚未实现本地化的交付环节。",
+      "term_en": "Advanced packaging",
+      "desc_en": "The manufacturing step that connects fabricated chips together. It is also a stage in the delivery process that TSMC’s Arizona campus has yet to localize."
+    },
+    {
+      "term": "光滑四维庞加莱猜想",
+      "desc": "OpenAI此次声称推翻的数学猜想，论文用Khovanov同调区分其构造的特殊四维球面与标准球面。",
+      "term_en": "Smooth four-dimensional Poincaré conjecture",
+      "desc_en": "The mathematical conjecture OpenAI now claims to have disproved. Its paper uses Khovanov homology to distinguish the exotic four-dimensional spheres it constructs from the standard sphere."
+    },
+    {
+      "term": "激活参数",
+      "desc": "模型运行时参与计算的参数规模，不等于需要部署的总参数量；Qwen4的30亿与570亿就不能混用。",
+      "term_en": "Active parameters",
+      "desc_en": "The number of parameters involved in computation when a model runs, which is not the same as the total parameter count that must be deployed. Qwen4’s 3 billion and 57 billion figures are not interchangeable."
+    }
+  ],
+  "watchlist": [
+    "台积电亚利桑那先进封装厂的建设和投产进度，以及当地芯片何时不再需要赴台封装。",
+    "英伟达是否在12月9日前补交季报，以及内控整改和受控产品出货审查的披露内容。",
+    "OpenAI与Apollo是否进一步明确评估覆盖的模型、强化学习阶段及额外权限范围。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "台积电再投千亿美元扩建亚利桑那园区",
+        "numbers": [
+          "1000",
+          "2650"
+        ]
+      },
+      {
+        "title": "Qwen4开放权重，原生支持百万上下文",
+        "numbers": [
+          "570"
+        ]
+      },
+      {
+        "title": "Anthropic公开预训练损失曲线",
+        "numbers": [
+          "10"
+        ]
+      }
+    ],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "OpenAI声称推翻光滑四维庞加莱猜想",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "台积电再投千亿美元扩建亚利桑那园区",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Qwen4开放权重，原生支持百万上下文",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "英伟达披露内控重大缺陷，季报延期",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Anthropic公开预训练损失曲线",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "AA第五版智能指数：私有评测占六成",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "OpenAI与Apollo就安全评估权限起争议",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Ode谈企业AI服务的小团队打法",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "TensorLean验证内核，报告72处缺陷",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Getting started with dots",
+      "url": "https://www.youtube.com/watch?v=HyOg_PdrvGg",
+      "published": "2026-12-04T18:00:05+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "How GoDaddy scales security with OpenAI Daybreak",
+      "url": "https://www.youtube.com/watch?v=82q_tzFR-BI",
+      "published": "2026-12-04T16:00:37+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "TSMC adds $100 billion to Arizona investment, but local chip delivery still hinges on packaging",
+  "subhead_en": "OpenAI claims a counterexample to the smooth four-dimensional Poincaré conjecture; Qwen4 releases open weights, but a million-token context does not make it a small model to deploy",
+  "tldr_en": "TSMC is raising its total investment in its Arizona campus to <span class='hl'>$265 billion</span>, but chips made there still have to be sent to Taiwan for packaging. OpenAI has released a mathematics preprint claiming to use Khovanov homology to construct a counterexample to the smooth four-dimensional Poincaré conjecture. Qwen4-35B-A3B has released open weights and natively supports a context window of roughly 1 million tokens, but the main model and additional modules total 57 billion parameters, so deployment requirements cannot be estimated from its 3 billion active parameters. NVIDIA has delayed its quarterly filing after disclosing a “material weakness” in internal control over financial reporting, and <span class='hl-d'>its previous conclusions that those controls were effective can no longer be relied upon</span>.",
+  "sources_note_en": "Blog · CNBC · TechCrunch · YouTube · X",
+  "watchlist_en": [
+    "Construction and production timelines for TSMC’s advanced packaging plants in Arizona, and when locally made chips will no longer need to be sent to Taiwan for packaging.",
+    "Whether NVIDIA submits its quarterly filing by December 9, and what it discloses about internal-control remediation and its review of controlled-product shipments.",
+    "Whether OpenAI and Apollo further clarify which models and reinforcement-learning stages the evaluations cover, and the scope of additional access."
+  ],
+  "my_take": {
+    "zh": "比起台积电追加多少投资，我更关心芯片造完后还得去哪儿。亚利桑那制造的芯片仍需赴台封装，在我看来，「本地制造」离「本地交付」还有一段不能被投资额掩盖的距离。",
+    "en": "I care more about where TSMC’s chips have to go after fabrication than how much more it’s investing. Arizona-made chips still need packaging in Taiwan; to me, that’s a gap between local manufacturing and local delivery that a bigger investment headline doesn’t erase.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 742,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 906,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 134,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 2,
+        "chars": 412,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Google Labs",
+        "entries": 2,
+        "chars": 587,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 383,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 1,
+        "chars": 211,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 114,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 683,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 655,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 2,
+        "chars": 780,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 93,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8183,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40175,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 15340,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 288,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 1,
+        "chars": 139,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 8083,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 4495,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6256,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 12215,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1758,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4368,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI & I (Every)",
+        "entries": 1,
+        "chars": 2537,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 2223,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简"
+    ],
+    "totals": {
+      "X": {
+        "sources": 13,
+        "entries": 30,
+        "selected": 1
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 12,
+        "entries": 45,
+        "selected": 15
+      },
+      "YouTube": {
+        "sources": 1,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-05/wechat_2026-12-05.html",
+    "cover_wide": "wechat/2026-12-05/cover_wide.png",
+    "cover_square": "wechat/2026-12-05/cover_square.png"
+  }
+}

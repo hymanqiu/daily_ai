@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="TSMC is raising its total investment in its Arizona campus to $265 billion, but chips made there still have to be sent to Taiwan for packaging. OpenAI has released a mathematics preprint claiming to u">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-05.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-05.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-05.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TSMC adds $100 billion to Arizona investment, but local chip delivery still hinges on packaging">
+<meta property="og:description" content="TSMC is raising its total investment in its Arizona campus to $265 billion, but chips made there still have to be sent to Taiwan for packaging. OpenAI has released a mathematics pr">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-05.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-05/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 5, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-05.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">TSMC adds $100 billion to Arizona investment, but local chip delivery still hinges on packaging<span class="sub">OpenAI claims a counterexample to the smooth four-dimensional Poincaré conjecture; Qwen4 releases open weights, but a million-token context does not make it a small model to deploy</span></h1>
+    <div class="mast-meta">
+      <span><b>December 5, 2026</b> Saturday</span>
+      <span>Sources · Blog · CNBC · TechCrunch · YouTube · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>TSMC is raising its total investment in its Arizona campus to <span class="hl">$265 billion</span>, but chips made there still have to be sent to Taiwan for packaging. OpenAI has released a mathematics preprint claiming to use Khovanov homology to construct a counterexample to the smooth four-dimensional Poincaré conjecture. Qwen4-35B-A3B has released open weights and natively supports a context window of roughly 1 million tokens, but the main model and additional modules total 57 billion parameters, so deployment requirements cannot be estimated from its 3 billion active parameters. NVIDIA has delayed its quarterly filing after disclosing a “material weakness” in internal control over financial reporting, and <span class="hl-d">its previous conclusions that those controls were effective can no longer be relied upon</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🏭</span>Delivery constraints in the AI chip supply chain</h2><div class="sec-rule"></div><p class="sec-lead">The location of a wafer fab alone does not determine whether chips can be finished locally and delivered in compliance with regulations.</p><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">TSMC commits another $100 billion to expand its Arizona campus</span><span class="tagchip">Capacity expansion</span></div><p>According to CNBC, TSMC announced an additional <span class="term">$100 billion</span> investment at the December 4 groundbreaking for the fifth wafer fab at its Phoenix campus, bringing the total to $265 billion. The campus began producing AI chips in 2024 and also has plans for at least two advanced packaging plants, which connect fabricated chips together. All of TSMC’s advanced packaging currently takes place in Asia, so even chips manufactured in Arizona must be sent to Taiwan for packaging.</p><a class="more" href="https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">NVIDIA discloses material weakness in internal controls, delays quarterly filing</span><span class="tagchip">Compliance</span></div><p>According to TechCrunch, NVIDIA disclosed a <span class="term">“material weakness”</span> in internal control over financial reporting and requested an extension for its Form 10-Q quarterly filing, which it expects to submit by December 9. A board investigation involves Jensen Huang’s personal relationships and potential export-control violations, and the company is also reassessing the compliance of some controlled-product shipments from Taiwan. NVIDIA said the issue had not caused errors in prior financial statements, but its previous conclusions that internal controls were effective can no longer be relied upon, and material misstatements could still go undetected until remediation is complete.</p><a class="more" href="https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: TSMC’s additional $100 billion addresses where production capacity is located, while NVIDIA’s renewed compliance review of controlled-product shipments from Taiwan concerns whether those shipments are permitted. Both show that wafer origin alone does not capture the full picture of supply chain risk. Arizona-made chips still need to go to Taiwan for packaging, leaving new U.S. capacity dependent on cross-border flows. For corporate procurement, promises of local capacity are no substitute for verifying packaging locations, shipping compliance, and actual delivery routes.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>OpenAI’s claimed counterexample in four-dimensional topology</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI claims to disprove the smooth four-dimensional Poincaré conjecture</span><span class="tagchip">Research</span></div><p>OpenAI has released a mathematics preprint marked as the December 4, 2026 version, claiming to construct a counterexample that disproves the <span class="term">smooth four-dimensional Poincaré conjecture</span>. The paper uses the algebraic tool Khovanov homology to distinguish the exotic four-dimensional spheres it constructs from the standard sphere. The authors also claim that removing an open ball from these examples yields exotic closed four-dimensional balls that cannot be smoothly embedded in the standard four-dimensional sphere.</p><a class="more" href="https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">📏</span>What model evaluations can—and cannot—establish</h2><div class="sec-rule"></div><p class="sec-lead">Training investment, task performance, and safety judgments require different kinds of evidence; a single curve or evaluation cannot stand in for all three.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic releases pretraining loss curves</span><span class="tagchip">Research</span></div><p>Following OpenAI, Anthropic has released <span class="term">pretraining loss curves</span> and said that most Claude models released this year used less than 10²⁶ FLOPs of training compute. Loss measures a model’s ability to compress text, but capability gains from reinforcement learning may barely change it. Chief scientist Kaplan argues that restricting only pretraining would encourage labs to increase reinforcement learning, which could be more dangerous. The two companies use different measurements and units, so the levels of their curves cannot be compared directly.</p><a class="more" href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">AA Intelligence Index v5 gives private evaluations a 60% weight</span><span class="tagchip">Research</span></div><p>Artificial Analysis released Intelligence Index v5 on October 27. For the first time, evaluations using private test sets or withheld answers account for <span class="term">60%</span> of the weighting. Coding, science, knowledge work, and general capabilities each account for one quarter. A newly added coding evaluation scores code changes based on whether repository maintainers would be willing to merge them, with tasks kept private to avoid test contamination.</p><a class="more" href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">OpenAI and Apollo dispute access for safety evaluations</span><span class="tagchip">Safety</span></div><p>Apollo’s head of research, Meinke, said OpenAI limited the scope of independent safety evaluations to “part of the training of one model.” OpenAI’s head of research, Mark Chen, responded that access covered the complete reinforcement-learning training process for its latest frontier model, including intermediate models, training records, and monitoring systems, and that Apollo could request additional access. The safety organization Nightingale argues that evaluating just one model is insufficient to determine whether other models might act against their developers’ intentions.</p><a class="more" href="https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Anthropic notes that reinforcement learning can improve capabilities while barely changing pretraining loss, making the scope of reinforcement-learning access disputed by OpenAI and Apollo particularly important: looking only at pretraining metrics can miss later capability changes. Artificial Analysis’s decision to raise the weight of evaluations with private test sets or withheld answers to 60% addresses test contamination, not whether the training process is sufficiently open. For companies selecting models, training disclosures, contamination-resistant capability tests, and independent safety evaluations provide complementary evidence. None can vouch for the other two.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧩</span>Also worth a look</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Qwen4 releases open weights with native million-token context support</span><span class="tagchip">Launch</span></div><p>Alibaba has released the weights for its multimodal model <span class="term">Qwen4-35B-A3B</span>, which has 3 billion active parameters and natively supports a context window of roughly <span class="term">1 million tokens</span>. According to its official description, the architecture combines linear and sparse attention to speed up long-context inference and reduce cache usage. However, 3 billion refers only to active parameters. Adding the main model and additional modules listed in the model card gives a total of <span class="term">57 billion</span> parameters, so it should not be treated as a small, 3-billion-parameter model.</p><a class="more" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Ode on a small-team approach to enterprise AI services</span><span class="tagchip">Opinion</span></div><p>In his first podcast interview, Ode co-founder and CTO Eddie Siegel said the company chose to provide enterprise AI services rather than build its own general-purpose platform or vertical product. He argues that traditional businesses have data, workflows, and customers but struggle to assemble top-tier AI engineering teams, creating an opportunity for outside teams. He also said that, with the right technology, starting conditions, and customer support, a <span class="term">four-person team</span> could potentially generate billion-dollar-scale impact for a business within months.</p><a class="more" href="https://www.youtube.com/watch?v=KpqDOP3YoTo" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">TensorLean verifies compute kernels, reports 72 bugs</span><span class="tagchip">Research</span></div><p>JellyMush says TensorLean has formally verified <span class="term">2,078 compute kernel instances</span> from projects including FlashAttention and DeepGEMM, using mathematical methods to check correctness. Of these, 1,180 instances were proved correct, and the project reported <span class="term">72 bugs</span>. The verification effort has expanded from 149 instances a week earlier, and the paper and Lean 4 proofs have also been made public.</p><a class="more" href="https://x.com/_JellyMush_/status/2128696459893612611" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Advanced packaging</div><div class="d">The manufacturing step that connects fabricated chips together. It is also a stage in the delivery process that TSMC’s Arizona campus has yet to localize.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Smooth four-dimensional Poincaré conjecture</div><div class="d">The mathematical conjecture OpenAI now claims to have disproved. Its paper uses Khovanov homology to distinguish the exotic four-dimensional spheres it constructs from the standard sphere.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Active parameters</div><div class="d">The number of parameters involved in computation when a model runs, which is not the same as the total parameter count that must be deployed. Qwen4’s 3 billion and 57 billion figures are not interchangeable.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Construction and production timelines for TSMC’s advanced packaging plants in Arizona, and when locally made chips will no longer need to be sent to Taiwan for packaging.</li><li>Whether NVIDIA submits its quarterly filing by December 9, and what it discloses about internal-control remediation and its review of controlled-product shipments.</li><li>Whether OpenAI and Apollo further clarify which models and reinforcement-learning stages the evaluations cover, and the scope of additional access.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=HyOg_PdrvGg" target="_blank" rel="noopener">Getting started with dots</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=82q_tzFR-BI" target="_blank" rel="noopener">How GoDaddy scales security with OpenAI Daybreak</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 5, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

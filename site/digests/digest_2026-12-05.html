@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="台积电将亚利桑那园区总投资增至2650亿美元，但当地制造的芯片目前仍需送往台湾封装。OpenAI发布数学预印本，声称利用Khovanov同调构造出光滑四维庞加莱猜想的反例。Qwen4-35B-A3B开放权重，原生支持约100万词元上下文，但主模型与额外模块合计570亿参数，不能按30亿激活参数估算部署规模。英伟达因财报内控“重大缺陷”延期提交季报，过去关于内控有效的结论已不再可靠。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-05.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-05.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-05.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="台积电追加1000亿美元投资亚利桑那，芯片本地交付仍受制于封装环节">
+<meta property="og:description" content="台积电将亚利桑那园区总投资增至2650亿美元，但当地制造的芯片目前仍需送往台湾封装。OpenAI发布数学预印本，声称利用Khovanov同调构造出光滑四维庞加莱猜想的反例。Qwen4-35B-A3B开放权重，原生支持约100万词元上下文，但主模型与额外模块合计570亿参数，不能按30亿激活参数估算部署规模。英伟达因财报内控“重大缺陷”延期提交季报，过去关于内">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-05.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-05/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月5日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-05.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">台积电追加1000亿美元投资亚利桑那，芯片本地交付仍受制于封装环节<span class="sub">OpenAI声称构造光滑四维庞加莱猜想反例；Qwen4开放权重，百万上下文不等于小模型部署</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月5日</b> 周六</span>
+      <span>来源 · Blog · CNBC · TechCrunch · YouTube · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>台积电将亚利桑那园区总投资增至<span class="hl">2650亿美元</span>，但当地制造的芯片目前仍需送往台湾封装。OpenAI发布数学预印本，声称利用Khovanov同调构造出光滑四维庞加莱猜想的反例。Qwen4-35B-A3B开放权重，原生支持约100万词元上下文，但主模型与额外模块合计570亿参数，不能按30亿激活参数估算部署规模。英伟达因财报内控“重大缺陷”延期提交季报，<span class="hl-d">过去关于内控有效的结论已不再可靠</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🏭</span>AI芯片供应链的交付约束</h2><div class="sec-rule"></div><p class="sec-lead">晶圆厂落在哪里，并不能单独决定芯片能否在当地完成生产并合规交付。</p><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">台积电再投千亿美元扩建亚利桑那园区</span><span class="tagchip">扩产</span></div><p>据 CNBC 报道，台积电于12月4日在凤凰城园区第五座晶圆厂奠基仪式上宣布追加<span class="term">1000亿美元</span>投资，总额增至2650亿美元。该园区自2024年开始生产AI芯片，还规划至少两座先进封装厂，负责将制成的芯片连接起来。目前台积电的先进封装仍全部在亚洲完成，即使芯片在亚利桑那制造，也需送往台湾封装。</p><a class="more" href="https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">英伟达披露内控重大缺陷，季报延期</span><span class="tagchip">合规</span></div><p>据 TechCrunch 报道，英伟达披露财报内控存在<span class="term">“重大缺陷”</span>，申请延迟提交10-Q季报，预计12月9日前补交。董事会调查涉及黄仁勋的私人关系及潜在出口管制违规，公司也在重新审查部分台湾受控产品出货的合规性。英伟达称，此前财报未因此出现错误，但过去关于内控有效的结论已不再可靠，整改前仍可能漏过重大错报。</p><a class="more" href="https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：台积电追加1000亿美元解决的是产能布局问题，英伟达重新审查台湾受控产品出货，触及的则是交付资格；两者都说明，晶圆产地不是供应链风险的完整坐标。亚利桑那芯片仍需赴台封装，使美国新增产能继续依赖跨境流转。对企业采购而言，本地产能承诺不能替代对封装地点、出货合规和实际交付路径的核验。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>OpenAI的四维拓扑反例主张</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI声称推翻光滑四维庞加莱猜想</span><span class="tagchip">研究</span></div><p>OpenAI 发布标注为 2026 年 12 月 4 日版的数学预印本，声称构造出反例，推翻<span class="term">光滑四维庞加莱猜想</span>。论文利用 Khovanov 同调这一代数工具，区分其构造的特殊四维球面与标准球面。作者还称，从这些例子中移去一个开球后，得到的特殊四维闭球无法光滑嵌入标准四维球面。</p><a class="more" href="https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">📏</span>模型评估的证据边界</h2><div class="sec-rule"></div><p class="sec-lead">训练投入、任务成绩和安全判断，需要不同的证据，不能用一条曲线或一次评估相互替代。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic公开预训练损失曲线</span><span class="tagchip">研究</span></div><p>继OpenAI后，Anthropic公开<span class="term">预训练损失曲线</span>，并称今年发布的多数Claude模型训练计算量低于10²⁶ FLOPs。损失衡量模型压缩文本的能力，但强化学习带来的能力提升可能几乎不改变损失。首席科学家Kaplan认为，只限制预训练会激励实验室增加强化学习，可能更危险。两家的测量数据和单位不同，曲线高低不能直接比较。</p><a class="more" href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">AA第五版智能指数：私有评测占六成</span><span class="tagchip">研究</span></div><p>Artificial Analysis 于10月27日发布 Intelligence Index v5，私有测试集或保留答案的评测权重首次达到<span class="term">60%</span>。编码、科学、知识工作和通用能力各占四分之一。新增的编码评测以仓库维护者是否愿意合并代码改动为评分标准，任务保持私有，以避免测试污染。</p><a class="more" href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">OpenAI与Apollo就安全评估权限起争议</span><span class="tagchip">安全</span></div><p>Apollo研究主管Meinke称，OpenAI把独立安全评估范围限定为“一个模型训练的一部分”。OpenAI研究主管Mark Chen回应称，开放的是最新前沿模型的完整强化学习训练过程，包括阶段性模型、训练记录和监控系统，Apollo还可申请更多权限。安全组织Nightingale认为，仅评估一个模型不足以判断其他模型是否会违背开发者意图。</p><a class="more" href="https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Anthropic指出强化学习可能提升能力却几乎不改变预训练损失，这使OpenAI与Apollo争论的强化学习访问范围尤为关键：只看预训练指标，会漏掉后续能力变化。Artificial Analysis将私有或保留答案评测的权重提高到60%，针对的是测试污染，而非训练过程是否充分开放。对企业选型而言，训练披露、抗污染的能力测试和独立安全评估是互补证据，任何一项都不能替另外两项作保证。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🧩</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Qwen4开放权重，原生支持百万上下文</span><span class="tagchip">发布</span></div><p>阿里开放多模态模型 <span class="term">Qwen4-35B-A3B</span> 的权重，激活参数为30亿，原生支持约<span class="term">100万词元</span>上下文。官方称，混合线性注意力与稀疏注意力的架构能加快长文本推理，并减少缓存占用。不过，30亿只是激活参数；按模型卡列出的主模型与额外模块相加，总参数为<span class="term">570亿</span>，不能将其视为一个30亿参数的小模型。</p><a class="more" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src youtube">YouTube</span><span class="it">Ode谈企业AI服务的小团队打法</span><span class="tagchip">观点</span></div><p>Ode 联合创始人兼 CTO Eddie Siegel 在首次播客访谈中表示，公司选择做企业 AI 服务，而非自建通用平台或垂直产品。他认为，传统企业掌握数据、流程和客户，却难以组建顶尖 AI 工程团队，这是外部团队的机会。他还称，在技术、初始条件和客户支持到位时，<span class="term">四人团队</span>有望在数月内为企业创造十亿美元级影响。</p><a class="more" href="https://www.youtube.com/watch?v=KpqDOP3YoTo" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">TensorLean验证内核，报告72处缺陷</span><span class="tagchip">研究</span></div><p>JellyMush 称，TensorLean 对 FlashAttention、DeepGEMM 等项目的 <span class="term">2078 个计算内核实例</span>进行了形式化验证，即用数学方法检查正确性。其中 1180 个实例被证明正确，项目报告了 <span class="term">72 处缺陷</span>。验证规模从一周前的 149 个实例扩大，论文和 Lean 4 证明也已公开。</p><a class="more" href="https://x.com/_JellyMush_/status/2128696459893612611" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">先进封装</div><div class="d">把制成的芯片连接起来的制造环节，也是台积电亚利桑那园区尚未实现本地化的交付环节。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">光滑四维庞加莱猜想</div><div class="d">OpenAI此次声称推翻的数学猜想，论文用Khovanov同调区分其构造的特殊四维球面与标准球面。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">激活参数</div><div class="d">模型运行时参与计算的参数规模，不等于需要部署的总参数量；Qwen4的30亿与570亿就不能混用。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>台积电亚利桑那先进封装厂的建设和投产进度，以及当地芯片何时不再需要赴台封装。</li><li>英伟达是否在12月9日前补交季报，以及内控整改和受控产品出货审查的披露内容。</li><li>OpenAI与Apollo是否进一步明确评估覆盖的模型、强化学习阶段及额外权限范围。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=HyOg_PdrvGg" target="_blank" rel="noopener">Getting started with dots</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=82q_tzFR-BI" target="_blank" rel="noopener">How GoDaddy scales security with OpenAI Daybreak</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月5日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
