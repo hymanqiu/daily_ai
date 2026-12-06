@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI and Anthropic found mathematical weaknesses in some cryptographic techniques used on the internet while testing unreleased models, prompting them to move their own systems&#x27; migration to post-qu">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-06.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-06.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-06.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="OpenAI and Anthropic Find Cryptographic Weaknesses, Move Post-Quantum Migration Up to First Half of 2027">
+<meta property="og:description" content="OpenAI and Anthropic found mathematical weaknesses in some cryptographic techniques used on the internet while testing unreleased models, prompting them to move their own systems&#x27; ">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-06.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-06/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 6, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-06.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">OpenAI and Anthropic Find Cryptographic Weaknesses, Move Post-Quantum Migration Up to First Half of 2027<span class="sub">Both companies say the findings pose no immediate threat to the public and do not affect NIST&#x27;s post-quantum standards. Critical systems will migrate sooner.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 6, 2026</b> Sunday</span>
+      <span>Sources · Blog · TechCrunch · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>OpenAI and Anthropic found mathematical weaknesses in some cryptographic techniques used on the internet while testing unreleased models, prompting them to move their own systems&#x27; migration to post-quantum cryptography up to <span class="hl">the first half of 2027</span>. Spawn&#x27;s founder says a 10-person team delivered more than 70,000 PRs in a month using Claude agents, while also incurring <span class="hl-d">$3.1 million in token costs and allowing agents to deploy directly to production without human approval</span>. OpenAI&#x27;s advertising revenue on Cyber Monday reached a $3 billion annualized run rate, but that extrapolation from a peak shopping day does not yet represent a sustainable revenue level.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔐</span>Models Uncover Cryptographic Weaknesses</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI and Anthropic Confirm Cryptographic Weaknesses</span><span class="tagchip">Security</span></div><p>In a joint statement, Anthropic and OpenAI said they had independently discovered longstanding mathematical weaknesses in some cryptographic techniques used on the internet while testing unreleased models. Both companies have moved their own systems&#x27; migration to post-quantum cryptography up from several years away to the first half of 2027, with critical systems set to migrate sooner. They stressed that the findings do not affect NIST&#x27;s post-quantum standards and pose no immediate threat to the public. Access to the findings has been restricted, and neither the research methods nor the exact timing of the discoveries is being disclosed.</p><a class="more" href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Engineering Delivery: Scale and Results</h2><div class="sec-rule"></div><p class="sec-lead">From code changes to customer deployments, delivery counts are only part of the picture. Maintenance costs and users&#x27; ability to complete tasks matter too.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Spawn Says a 10-Person Team Delivered 70,000 PRs in a Month</span><span class="tagchip">Deployment</span></div><p>Spawn founder Jacob Sansbury said in an interview that a 10-person team delivered more than <span class="term">70,000 PRs</span> (pull requests for code changes) in a month using Claude agents in Slack. The agents run continuously, each with its own memory, can launch hundreds of helper agents, and are authorized to deploy directly to production without human approval. The operation incurred <span class="term">$3.1 million</span> in token costs in a single month.</p><a class="more" href="https://creatoreconomy.so/p/how-i-built-the-most-ai-pilled-company-jacob-sansbury" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Gemini iOS Chat Controller Rewrite Cuts Code by 90%</span><span class="tagchip">Engineering</span></div><p>Google Vice President Josh Woodward revealed that one engineer rewrote the Gemini iOS app&#x27;s chat view controller, reducing it from <span class="term">64,000 lines to 6,000</span>—a reduction of roughly 90%. He said this part of the codebase had kept growing, accumulating architectural debt and minor user-experience issues. After the rewrite, messages load faster, animations are smoother, and layouts are more precise.</p><a class="more" href="https://x.com/joshwoodward/status/2129386299610267982" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Serval Deployment Lead Discusses the FDE Hiring Boom</span><span class="tagchip">Interview</span></div><p>Jack Gaul, who leads deployment software engineering at Serval, joined Lenny&#x27;s Podcast to discuss the responsibilities and core skills of a <span class="term">forward-deployed engineer (FDE)</span>. According to the episode description, job postings for the role grew <span class="term">400%</span> over the past year. Gaul was Serval&#x27;s eighth employee and helped build its FDE team. The company has never hired a product manager.</p><a class="more" href="https://www.lennysnewsletter.com/p/inside-techs-fastest-growing-role" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Datasette Agent Demo Shows Database Queries and Chart Annotations</span><span class="tagchip">Demo</span></div><p>Simon Willison demonstrated <span class="term">Datasette Agent</span>, which can explore and analyze data in SQLite databases. It also works with Datasette Charts to add annotations to charts on request and explain gaps in visualized data. A preview instance is available to try by signing in with GitHub; authentication is used solely to prevent abuse.</p><a class="more" href="https://simonwillison.net/2026/Dec/5/datasette-agent/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Spawn&#x27;s more than 70,000 PRs contrast with the Gemini iOS rewrite from 64,000 lines to 6,000: more changes do not necessarily mean greater engineering gains, and reducing code can also improve the experience. PR counts alone therefore cannot measure the value of agents&#x27; work. Spawn&#x27;s $3.1 million monthly token bill also makes cost an inseparable metric for this autonomous delivery model. Serval&#x27;s FDE practices and Datasette Agent shift the test of success toward real-world use: the former organizes teams around deployment, while the latter lets users query databases, analyze data, and annotate charts directly. Ultimately, effective delivery still has to be demonstrated through concrete tasks.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>The Revenue Boundaries of AI Commercialization</h2><div class="sec-rule"></div><p class="sec-lead">Revenue growth depends both on how much traffic can earn and on which content platforms allow to share in the proceeds.</p><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">OpenAI&#x27;s Single-Day Ad Revenue Reaches a $3 Billion Annualized Run Rate</span><span class="tagchip">Business</span></div><p>OpenAI CFO Sarah Friar said on December 3 that the advertising business&#x27;s Cyber Monday revenue reached an annualized run rate of <span class="term">$3 billion</span>. That came less than a month after it reached a $2 billion annualized run rate. Advertising generates revenue from its free and lowest-tier subscription plans. She stressed that the $3 billion figure is only an extrapolation from revenue on a peak shopping day, and that reaching a sustainable revenue level will take more time.</p><a class="more" href="https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">YouTube Excludes Fully AI-Generated Music from Subscription Revenue Sharing</span><span class="tagchip">Business</span></div><p>According to TechCrunch, YouTube announced that it will exclude <span class="term">fully AI-generated music</span> from subscription revenue sharing. The move distinguishes fully AI-generated works from songs that merely contain AI elements. YouTube says music subscription revenue should benefit the people who create music. This does not mean removing AI music or stripping it of all monetization eligibility. The platform will also introduce tools that let artists find songs suspected of using AI to imitate their voices and request their removal.</p><a class="more" href="https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: OpenAI&#x27;s $3 billion advertising figure is an annualized extrapolation from a single peak shopping day, while YouTube&#x27;s restrictions on fully AI-generated music apply only to subscription revenue sharing. Neither should be equated directly with an increase in sustainable revenue or the loss of all monetization eligibility. The former tests whether peak revenue can be sustained; the latter changes which revenue pool certain content can participate in. When assessing AI commercialization, revenue durability and eligibility to share in it matter more than a single headline figure.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>Also Worth a Look</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Lawyers Suing Nvidia See Jensen Huang&#x27;s Congressional Testimony as Helpful</span><span class="tagchip">Litigation</span></div><p>According to Bloomberg, lawyers suing Nvidia believe Jensen Huang&#x27;s congressional testimony helps their investor litigation. Pending cases include investor lawsuits as well as suits brought by shareholders on the company&#x27;s behalf against executives and directors. TechCrunch reported that closed-door testimony released by a House committee shows Huang said he could not recall <span class="term">138 times</span> and did not know <span class="term">122 times</span>, in questioning that covered customer vetting, security clearances, and other issues.</p><a class="more" href="https://techcrunch.com/2026/12/05/jensen-huang-does-not-recall/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">2026 Index of 100 AI Papers Goes Live</span><span class="tagchip">Research</span></div><p>The <span class="term">2026 Paper Index</span> lists 100 AI papers across 10 categories, including agents, reasoning systems, and robotics. Readers can filter by topic, institution, PDF length, and NeurIPS acceptance status rather than sift through papers one by one. The index also provides entry points to highly cited papers and papers generating discussion on X, making it easier to compare academic citations with social attention and build a personal reading list.</p><a class="more" href="https://lspapers.netlify.app/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Post-quantum cryptography</div><div class="d">The cryptographic schemes OpenAI and Anthropic are accelerating their migration to. Both companies say the findings do not affect NIST&#x27;s post-quantum standards.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">PR</div><div class="d">Pull requests for code changes can measure the volume of submitted work, but cannot on their own indicate software quality, maintenance costs, or user experience.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Annualized single-day revenue</div><div class="d">Extrapolating one day&#x27;s revenue to a full year shows the revenue pace for that day, but does not mean that amount has already been earned over a year or can be sustained.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Progress on OpenAI&#x27;s and Anthropic&#x27;s accelerated migrations of critical systems, and their overall migration milestone in the first half of 2027.</li><li>The relationship between PR counts, token spending, and production quality in Spawn&#x27;s autonomous delivery model.</li><li>Whether OpenAI&#x27;s advertising revenue holds up after the shopping peak, and the actual scope of enforcement of YouTube&#x27;s subscription revenue-sharing rules for fully AI-generated music.</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 6, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

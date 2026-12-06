@@ -1,0 +1,550 @@
+{
+  "date": "2026-12-06",
+  "edition": "",
+  "headline": "OpenAI与Anthropic发现密码学弱点，将后量子迁移提前至2027年上半年",
+  "subhead": "双方称不构成公众即时威胁，NIST后量子标准不受影响，关键系统将更早完成迁移。",
+  "tldr": "OpenAI与Anthropic在未发布模型测试中发现部分互联网密码技术的数学弱点，将自身系统的后量子密码迁移提前至<span class='hl'>2027年上半年</span>。Spawn创始人称，10人团队借助Claude智能体一个月交付逾7万条PR，但同时付出<span class='hl-d'>310万美元词元支出，并允许智能体无需人工审批直接上线</span>。OpenAI广告业务在网络星期一的单日收入折算年化达到30亿美元，但这一购物高峰外推值尚不是稳定收入水平。",
+  "sources_note": "Blog · TechCrunch · X",
+  "themes": [
+    {
+      "emoji": "🔐",
+      "title": "模型发现密码学弱点",
+      "lead": "",
+      "items": [
+        {
+          "title": "OpenAI与Anthropic确认密码学弱点",
+          "summary": "Anthropic 与 OpenAI 联合声明称，双方在测试未发布模型时，分别发现了部分互联网密码技术中一直存在的数学弱点。两家公司将自身系统迁移至后量子密码的时间，从数年后提前到2027年上半年，关键系统会更早完成。双方强调，这些发现不影响 NIST 后量子标准，也不构成对公众的即时威胁；目前已限制发现的访问权限，不公开研究方法及确切发现时间。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat/",
+              "source": "TechCrunch"
+            }
+          ],
+          "title_en": "OpenAI and Anthropic Confirm Cryptographic Weaknesses",
+          "summary_en": "In a joint statement, Anthropic and OpenAI said they had independently discovered longstanding mathematical weaknesses in some cryptographic techniques used on the internet while testing unreleased models. Both companies have moved their own systems' migration to post-quantum cryptography up from several years away to the first half of 2027, with critical systems set to migrate sooner. They stressed that the findings do not affect NIST's post-quantum standards and pose no immediate threat to the public. Access to the findings has been restricted, and neither the research methods nor the exact timing of the discoveries is being disclosed.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Models Uncover Cryptographic Weaknesses"
+    },
+    {
+      "emoji": "🤖",
+      "title": "工程交付的规模与成效",
+      "lead": "从代码变更到客户部署，交付数量之外，还要看维护成本和用户能否完成任务。",
+      "items": [
+        {
+          "title": "Spawn称十人团队月交付七万PR",
+          "summary": "Spawn 创始人 Jacob Sansbury 在访谈中称，10 人团队通过 Slack 中的 Claude 智能体，一个月交付逾 <span class='term'>7 万条 PR</span>（代码变更请求）。这些智能体长期运行，各有记忆，还能启动数百个辅助智能体，并获准无需人工审批直接上线。这套运作方式的单月词元支出达 <span class='term'>310 万美元</span>。",
+          "source": "Blog",
+          "url": "https://creatoreconomy.so/p/how-i-built-the-most-ai-pilled-company-jacob-sansbury",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/LD0UjRTQSEk",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Spawn Says a 10-Person Team Delivered 70,000 PRs in a Month",
+          "summary_en": "Spawn founder Jacob Sansbury said in an interview that a 10-person team delivered more than <span class='term'>70,000 PRs</span> (pull requests for code changes) in a month using Claude agents in Slack. The agents run continuously, each with its own memory, can launch hundreds of helper agents, and are authorized to deploy directly to production without human approval. The operation incurred <span class='term'>$3.1 million</span> in token costs in a single month.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "Gemini iOS聊天控制器重写，代码减少九成",
+          "summary": "Google 副总裁 Josh Woodward 披露，一名工程师将 Gemini iOS 应用的聊天视图控制器从 <span class='term'>6.4 万行重写为 6000 行</span>，代码量减少约九成。他称，这部分代码此前不断膨胀，积累了架构债务和体验小问题。重写后，消息加载更快、动画更流畅，布局也更精确。",
+          "source": "X",
+          "url": "https://x.com/joshwoodward/status/2129386299610267982",
+          "tag": "工程",
+          "title_en": "Gemini iOS Chat Controller Rewrite Cuts Code by 90%",
+          "summary_en": "Google Vice President Josh Woodward revealed that one engineer rewrote the Gemini iOS app's chat view controller, reducing it from <span class='term'>64,000 lines to 6,000</span>—a reduction of roughly 90%. He said this part of the codebase had kept growing, accumulating architectural debt and minor user-experience issues. After the rewrite, messages load faster, animations are smoother, and layouts are more precise.",
+          "tag_en": "Engineering"
+        },
+        {
+          "title": "Serval部署负责人谈FDE岗位热潮",
+          "summary": "Serval 部署软件工程负责人 Jack Gaul 做客 Lenny's Podcast，讨论<span class='term'>前线部署工程师（FDE）</span>的职责与核心技能。节目介绍称，该岗位过去一年的招聘信息数量增长了<span class='term'>400%</span>。Gaul 是 Serval 第八位员工，参与搭建了 FDE 团队，而这家公司从未招聘过产品经理。",
+          "source": "Blog",
+          "url": "https://www.lennysnewsletter.com/p/inside-techs-fastest-growing-role",
+          "tag": "访谈",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/Xa6rrKzNTIg",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://podcasts.apple.com/us/podcast/inside-techs-fastest-growing-role-why-everyone-is-hiring/id1627920305?i=1000806006978",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Serval Deployment Lead Discusses the FDE Hiring Boom",
+          "summary_en": "Jack Gaul, who leads deployment software engineering at Serval, joined Lenny's Podcast to discuss the responsibilities and core skills of a <span class='term'>forward-deployed engineer (FDE)</span>. According to the episode description, job postings for the role grew <span class='term'>400%</span> over the past year. Gaul was Serval's eighth employee and helped build its FDE team. The company has never hired a product manager.",
+          "tag_en": "Interview"
+        },
+        {
+          "title": "Datasette智能体演示查库与图表标注",
+          "summary": "Simon Willison 演示了 <span class='term'>Datasette Agent</span>，可探索和分析 SQLite 数据库中的数据。它还联动 Datasette Charts，能按要求给图表添加标注，解释可视化数据中的缺口。预览实例已可通过 GitHub 登录试用，登录验证仅用于防止滥用。",
+          "source": "Blog",
+          "url": "https://simonwillison.net/2026/Dec/5/datasette-agent/",
+          "tag": "演示",
+          "extra_urls": [
+            {
+              "url": "https://www.youtube.com/watch?v=K3cf-0cBg9A",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://agent.datasette.io/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Datasette Agent Demo Shows Database Queries and Chart Annotations",
+          "summary_en": "Simon Willison demonstrated <span class='term'>Datasette Agent</span>, which can explore and analyze data in SQLite databases. It also works with Datasette Charts to add annotations to charts on request and explain gaps in visualized data. A preview instance is available to try by signing in with GitHub; authentication is used solely to prevent abuse.",
+          "tag_en": "Demo"
+        }
+      ],
+      "analysis": "🔍 深度解读：Spawn的逾7万条PR与Gemini iOS从6.4万行缩至6000行形成对照：变更多不等于工程收益大，减少代码也可以改善体验，因此PR数量不能单独衡量智能体的交付价值。Spawn的310万美元月度词元支出，还让成本成为这套自主交付模式不可分割的指标。Serval的FDE实践与Datasette Agent则把验收点推向实际使用：前者围绕部署组织团队，后者让用户直接查库、分析和标注图表，交付是否有效最终仍要落到具体任务上。",
+      "title_en": "Engineering Delivery: Scale and Results",
+      "lead_en": "From code changes to customer deployments, delivery counts are only part of the picture. Maintenance costs and users' ability to complete tasks matter too.",
+      "analysis_en": "🔍 Analysis: Spawn's more than 70,000 PRs contrast with the Gemini iOS rewrite from 64,000 lines to 6,000: more changes do not necessarily mean greater engineering gains, and reducing code can also improve the experience. PR counts alone therefore cannot measure the value of agents' work. Spawn's $3.1 million monthly token bill also makes cost an inseparable metric for this autonomous delivery model. Serval's FDE practices and Datasette Agent shift the test of success toward real-world use: the former organizes teams around deployment, while the latter lets users query databases, analyze data, and annotate charts directly. Ultimately, effective delivery still has to be demonstrated through concrete tasks."
+    },
+    {
+      "emoji": "💰",
+      "title": "AI商业化的收入边界",
+      "lead": "收入增长既取决于流量能卖多少钱，也取决于平台允许哪些内容参与分配。",
+      "items": [
+        {
+          "title": "OpenAI广告单日折算年收入达30亿美元",
+          "summary": "OpenAI 首席财务官 Sarah Friar 12月3日表示，广告业务在网络星期一的单日收入折算成年化收入达到 <span class='term'>30亿美元</span>。距离此前达到20亿美元年化水平还不到一个月，广告为其免费及最低档订阅方案带来收入。她强调，30亿美元只是购物高峰当天收入的外推值，要成为稳定的收入水平还需要时间。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
+          "tag": "商业",
+          "title_en": "OpenAI's Single-Day Ad Revenue Reaches a $3 Billion Annualized Run Rate",
+          "summary_en": "OpenAI CFO Sarah Friar said on December 3 that the advertising business's Cyber Monday revenue reached an annualized run rate of <span class='term'>$3 billion</span>. That came less than a month after it reached a $2 billion annualized run rate. Advertising generates revenue from its free and lowest-tier subscription plans. She stressed that the $3 billion figure is only an extrapolation from revenue on a peak shopping day, and that reaching a sustainable revenue level will take more time.",
+          "tag_en": "Business"
+        },
+        {
+          "title": "YouTube将全AI音乐排除订阅分成",
+          "summary": "据 TechCrunch 报道，YouTube 宣布将<span class='term'>完全由 AI 生成的音乐</span>排除在订阅收入分成之外。此举区分了全 AI 作品与仅含 AI 元素的歌曲；YouTube 称，音乐订阅收入应惠及创作音乐的人。这并不意味着下架 AI 音乐或全面取消其变现资格。平台还将推出工具，让艺人查找疑似用 AI 模仿自己声音的歌曲并申请移除。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/",
+          "tag": "商业",
+          "title_en": "YouTube Excludes Fully AI-Generated Music from Subscription Revenue Sharing",
+          "summary_en": "According to TechCrunch, YouTube announced that it will exclude <span class='term'>fully AI-generated music</span> from subscription revenue sharing. The move distinguishes fully AI-generated works from songs that merely contain AI elements. YouTube says music subscription revenue should benefit the people who create music. This does not mean removing AI music or stripping it of all monetization eligibility. The platform will also introduce tools that let artists find songs suspected of using AI to imitate their voices and request their removal.",
+          "tag_en": "Business"
+        }
+      ],
+      "analysis": "🔍 深度解读：OpenAI广告的30亿美元是购物高峰单日收入的年化外推，YouTube对全AI音乐的限制则只针对订阅分成，两者都不能直接等同于稳定收入的增加或全部变现资格的消失。前者考验峰值收入能否持续，后者改变特定内容可参与的收入池；评估AI商业化时，收入的持续性和分配资格比一个总量数字更关键。",
+      "title_en": "The Revenue Boundaries of AI Commercialization",
+      "lead_en": "Revenue growth depends both on how much traffic can earn and on which content platforms allow to share in the proceeds.",
+      "analysis_en": "🔍 Analysis: OpenAI's $3 billion advertising figure is an annualized extrapolation from a single peak shopping day, while YouTube's restrictions on fully AI-generated music apply only to subscription revenue sharing. Neither should be equated directly with an increase in sustainable revenue or the loss of all monetization eligibility. The former tests whether peak revenue can be sustained; the latter changes which revenue pool certain content can participate in. When assessing AI commercialization, revenue durability and eligibility to share in it matter more than a single headline figure."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "黄仁勋国会证词被诉讼律师视为利好",
+          "summary": "据彭博报道，起诉英伟达的律师认为，黄仁勋的国会证词有利于投资者诉讼。目前已有投资者诉讼，以及股东代表公司起诉高管、董事的案件待审。TechCrunch 报道，众议院委员会公布的闭门证词显示，黄仁勋 <span class='term'>138 次</span>称“不记得”、<span class='term'>122 次</span>称“不知道”，问询涉及客户审查、安全许可等问题。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/05/jensen-huang-does-not-recall/",
+          "tag": "诉讼",
+          "extra_urls": [
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-05/lawyers-suing-nvidia-seize-gold-mine-in-huang-senate-testimony",
+              "source": "Bloomberg"
+            }
+          ],
+          "title_en": "Lawyers Suing Nvidia See Jensen Huang's Congressional Testimony as Helpful",
+          "summary_en": "According to Bloomberg, lawyers suing Nvidia believe Jensen Huang's congressional testimony helps their investor litigation. Pending cases include investor lawsuits as well as suits brought by shareholders on the company's behalf against executives and directors. TechCrunch reported that closed-door testimony released by a House committee shows Huang said he could not recall <span class='term'>138 times</span> and did not know <span class='term'>122 times</span>, in questioning that covered customer vetting, security clearances, and other issues.",
+          "tag_en": "Litigation"
+        },
+        {
+          "title": "2026年AI百篇论文索引上线",
+          "summary": "<span class='term'>2026 Paper Index</span> 收录了 100 篇 AI 论文，分为智能体、推理系统、机器人等十类。读者可按主题、机构、PDF 篇幅和 NeurIPS 入选状态筛选，不必逐篇翻找。索引还提供高引用论文与 X 上热议论文的入口，方便对照学术引用和社交关注，组织自己的阅读清单。",
+          "source": "Blog",
+          "url": "https://lspapers.netlify.app/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/top_100_papers_of_2026_neurips_2026_preview_with_alphaxiv/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=01ZyPyO97u8",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://www.alphaxiv.org/conferences/neurips/2026",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "2026 Index of 100 AI Papers Goes Live",
+          "summary_en": "The <span class='term'>2026 Paper Index</span> lists 100 AI papers across 10 categories, including agents, reasoning systems, and robotics. Readers can filter by topic, institution, PDF length, and NeurIPS acceptance status rather than sift through papers one by one. The index also provides entry points to highly cited papers and papers generating discussion on X, making it easier to compare academic citations with social attention and build a personal reading list.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also Worth a Look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "后量子密码",
+      "desc": "OpenAI与Anthropic正在提前迁移采用的密码方案，双方称此次发现不影响NIST后量子标准。",
+      "term_en": "Post-quantum cryptography",
+      "desc_en": "The cryptographic schemes OpenAI and Anthropic are accelerating their migration to. Both companies say the findings do not affect NIST's post-quantum standards."
+    },
+    {
+      "term": "PR",
+      "desc": "代码变更请求可以计量提交规模，但不能单独说明软件质量、维护成本或用户体验。",
+      "term_en": "PR",
+      "desc_en": "Pull requests for code changes can measure the volume of submitted work, but cannot on their own indicate software quality, maintenance costs, or user experience."
+    },
+    {
+      "term": "单日收入年化",
+      "desc": "把某一天的收入外推为全年水平，能呈现当天的收入强度，但不代表全年已经实现或能够稳定维持。",
+      "term_en": "Annualized single-day revenue",
+      "desc_en": "Extrapolating one day's revenue to a full year shows the revenue pace for that day, but does not mean that amount has already been earned over a year or can be sustained."
+    }
+  ],
+  "watchlist": [
+    "OpenAI与Anthropic关键系统提前迁移的完成进度，以及2027年上半年的整体迁移节点。",
+    "Spawn自主交付模式下，PR数量、词元支出与上线质量之间的对应关系。",
+    "OpenAI广告收入在购物高峰后能否维持，以及YouTube全AI音乐订阅分成规则的实际执行范围。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 10,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 2,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "OpenAI与Anthropic确认密码学弱点",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Spawn称十人团队月交付七万PR",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "黄仁勋国会证词被诉讼律师视为利好",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "OpenAI广告单日折算年收入达30亿美元",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Gemini iOS聊天控制器重写，代码减少九成",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Serval部署负责人谈FDE岗位热潮",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Datasette智能体演示查库与图表标注",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "2026年AI百篇论文索引上线",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "YouTube将全AI音乐排除订阅分成",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "据 TechCrunch 报道，YouTube 12月5日宣布，将完全由 AI 生成的音乐排除在订阅收入分成之外。",
+              "problem": "12月5日是报道发布日期，依据仅称 YouTube 于周五宣布，未明确宣布日期为12月5日。",
+              "fix": "据 TechCrunch 报道，YouTube 宣布，将完全由 AI 生成的音乐排除在订阅收入分成之外。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 15,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "Gemini iOS聊天控制器重写，代码减少九成",
+          "numbers": [
+            "90",
+            "90"
+          ]
+        },
+        {
+          "where": "2026年AI百篇论文索引上线",
+          "numbers": [
+            "10"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "OpenAI and Anthropic Find Cryptographic Weaknesses, Move Post-Quantum Migration Up to First Half of 2027",
+  "subhead_en": "Both companies say the findings pose no immediate threat to the public and do not affect NIST's post-quantum standards. Critical systems will migrate sooner.",
+  "tldr_en": "OpenAI and Anthropic found mathematical weaknesses in some cryptographic techniques used on the internet while testing unreleased models, prompting them to move their own systems' migration to post-quantum cryptography up to <span class='hl'>the first half of 2027</span>. Spawn's founder says a 10-person team delivered more than 70,000 PRs in a month using Claude agents, while also incurring <span class='hl-d'>$3.1 million in token costs and allowing agents to deploy directly to production without human approval</span>. OpenAI's advertising revenue on Cyber Monday reached a $3 billion annualized run rate, but that extrapolation from a peak shopping day does not yet represent a sustainable revenue level.",
+  "sources_note_en": "Blog · TechCrunch · X",
+  "watchlist_en": [
+    "Progress on OpenAI's and Anthropic's accelerated migrations of critical systems, and their overall migration milestone in the first half of 2027.",
+    "The relationship between PR counts, token spending, and production quality in Spawn's autonomous delivery model.",
+    "Whether OpenAI's advertising revenue holds up after the shopping peak, and the actual scope of enforcement of YouTube's subscription revenue-sharing rules for fully AI-generated music."
+  ],
+  "my_take": {
+    "zh": "我认为，Spawn每月七万多条PR还不足以证明工程收益，尤其月度词元支出达310万美元。相比之下，Gemini iOS聊天控制器重写后代码少了九成、体验却改善了，更能说明我在意的不是改了多少，而是实际效果。",
+    "en": "I don’t see Spawn’s 70,000-plus monthly PRs as proof of engineering value, especially with a $3.1 million token bill. The Gemini iOS chat controller rewrite—roughly 90% less code and a better experience—gets closer to what matters to me: results, not the volume of changes.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 1,
+        "chars": 463,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 2,
+        "chars": 717,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amanda Askell",
+        "entries": 1,
+        "chars": 171,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 1,
+        "chars": 210,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 586,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 2,
+        "chars": 366,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 2,
+        "chars": 325,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 321,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 3,
+        "chars": 540,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 262,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 3,
+        "chars": 340,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 6337,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 2986,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 2823,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 3877,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 3695,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 3,
+        "chars": 863,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 2,
+        "chars": 1448,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 4679,
+        "selected": 1
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway；DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 2 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）"
+    ],
+    "totals": {
+      "X": {
+        "sources": 11,
+        "entries": 21,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 9,
+        "entries": 15,
+        "selected": 12
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-06/wechat_2026-12-06.html",
+    "cover_wide": "wechat/2026-12-06/cover_wide.png",
+    "cover_square": "wechat/2026-12-06/cover_square.png"
+  }
+}
