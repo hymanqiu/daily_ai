@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="基于Opus 5.5的Horizon在七周内自主创建38个模型，累计下载超25万次，被211个GitHub仓库使用。Meta在欧盟面向18岁及以上用户推出Muse，可在关闭应用后继续执行任务，但发邮件、购物等操作仍须用户批准。MiniMax限制M4的高级密码分析能力并推迟开源，NSA也在考虑限制AI辅助密码学研究；能力访问和模型发布正受到加密安全顾虑的直接影响。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-07.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-07.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-07.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Horizon七周自主创建38个模型，获211个GitHub仓库使用">
+<meta property="og:description" content="基于Opus 5.5的Horizon在七周内自主创建38个模型，累计下载超25万次，被211个GitHub仓库使用。Meta在欧盟面向18岁及以上用户推出Muse，可在关闭应用后继续执行任务，但发邮件、购物等操作仍须用户批准。MiniMax限制M4的高级密码分析能力并推迟开源，NSA也在考虑限制AI辅助密码学研究；能力访问和模型发布正受到加密安全顾虑的直接影">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-07.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-07/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月7日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-07.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Horizon七周自主创建38个模型，获211个GitHub仓库使用<span class="sub">以真实采用为研发目标，但实验仍由人类持续监控，评测也需接受独立审计。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月7日</b> 周一</span>
+      <span>来源 · Blog · SCMP · Reuters</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>基于Opus 5.5的Horizon在七周内自主创建38个模型，累计下载超25万次，<span class="hl">被211个GitHub仓库使用</span>。Meta在欧盟面向18岁及以上用户推出Muse，可在关闭应用后继续执行任务，但发邮件、购物等操作仍须用户批准。MiniMax限制M4的高级密码分析能力并推迟开源，NSA也在考虑限制AI辅助密码学研究；<span class="hl-d">能力访问和模型发布正受到加密安全顾虑的直接影响</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>模型研发的进展与验证</h2><div class="sec-rule"></div><p class="sec-lead">真实采用、任务评分和预训练指标，衡量的是模型进展的不同侧面。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Horizon七周自主创建38个模型</span><span class="tagchip">研究</span></div><p>研究团队称，基于 Opus 5.5 的 <span class="term">Horizon</span> 七周内自主创建38个模型，下载超25万次，被211个 GitHub 仓库使用。它以获得真实采用为目标，产出包括提示注入检测、个人信息脱敏等专用模型。实验由人类持续监控；外部审计发现训练与测试数据重叠等问题，去重后11项基准平均分下降<span class="term">0.5%</span>。</p><a class="more" href="https://horizon-labs.ai/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">BosonAI发布110语种声音克隆评测</span><span class="tagchip">研究</span></div><p>BosonAI 发布 <span class="term">Higgs-Multilingual</span> 声音克隆评测，覆盖110种语言、8000多名说话者，并开放数据与评分代码。它把“说对内容”和“音色像本人”分开评分，同时扩大语言覆盖和参考声音的多样性。官方提醒，其中<span class="term">37种语言</span>的语音识别误差较大，对应评分也更不精确。</p><a class="more" href="https://www.boson.ai/blog/higgs-multilingual" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI提议用困惑度衡量模型进展</span><span class="tagchip">安全</span></div><p>OpenAI 首席科学家 Jakub Pachocki 提议，用<span class="term">困惑度</span>比较不同实验室的模型，并为共同安全标准提供依据。它衡量模型预测下一个词元的表现，数值越低，预测越好。他认为，相比快速过时的能力榜单，预训练指标更适合长期追踪进展；但具体能力会在哪个阈值涌现，事先并不清楚。</p><a class="more" href="https://openai.com/index/perplexity-and-intelligence/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Horizon的211个仓库采用记录提供了榜单之外的实用性信号，但训练与测试数据去重后分数下降0.5%，说明采用量不能替代独立评测。BosonAI指出110种语言中有37种的识别误差较大，而OpenAI提出的困惑度也无法预先确定具体能力的涌现阈值：前者受测量工具影响，后者与具体能力之间仍有距离。对研发团队而言，采用数据、任务评测和预训练指标应交叉验证，而不是由其中一个充当统一验收线。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>智能体进入实际工作流</h2><div class="sec-rule"></div><p class="sec-lead">能持续运行只是起点，操作授权和专业验收决定任务能否交付。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta在欧盟推出个人智能体Muse</span><span class="tagchip">发布</span></div><p>Meta在欧盟向<span class="term">18岁及以上</span>用户推出个人智能体<span class="term">Muse</span>，支持iOS、Android和网页端，未来数月将扩展至其AI眼镜。官方称，Muse可跨应用和网站处理订票、邮件等任务，关闭应用后仍能继续工作，但发送邮件、购买商品等重要操作须经用户批准。多数日常用途免费，更高需求可选订阅方案。</p><a class="more" href="https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Hoopsalytics加入AI篮球助教</span><span class="tagchip">落地</span></div><p>Hoopsalytics 的两位教练联合创始人用 <span class="term">Claude Code</span>，为现有产品加入 AI 助教。它能把比赛数据转成赛后总结、球探报告、阵容建议和投篮评估。两人将执教经验写入提示词，让报告使用教练自己的术语；节目也展示了 AI 曾把一项篮球统计指标读反的案例。</p><a class="more" href="https://www.lennysnewsletter.com/p/how-two-basketball-coaches-built" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic公开智能体上线十三步流程</span><span class="tagchip">落地</span></div><p>Anthropic 公开企业智能体落地流程，以<span class="term">五个阶段、13个步骤</span>覆盖用例筛选、设计评测、上线及维护。公司称，原型几天就能做出，但上线更耗时，主要卡在系统权限、专家验收和合规审批。流程要求先在生产环境中与人工团队并行试运行，再依据证据决定是否上线。对于规则明确的任务，团队主张直接写代码，而非搭建智能体。</p><a class="more" href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Muse把发送邮件、购物的批准权留给用户，Anthropic则要求智能体先与人工团队并行试运行，两者都把执行能力与上线授权分开处理。Hoopsalytics已将教练经验写入提示词，却仍出现统计指标读反，说明领域术语贴合并不等于专业判断可靠。企业部署时，Anthropic的五阶段、13步流程所强调的专家验收，应检验结果是否正确，而不只是任务能否自动跑完。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔐</span>密码分析能力的访问限制</h2><div class="sec-rule"></div><p class="sec-lead">模型能力的开放边界，开始直接影响开源安排和研究活动。</p><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">MiniMax限制M4密码分析能力并推迟开源</span><span class="tagchip">安全</span></div><p>据《南华早报》12月7日报道，MiniMax 已限制最新模型 <span class="term">M4</span> 的部分能力，并推迟开源。公司新任 AI 安全负责人 Atum Li 表示，模型已能大幅加快网络漏洞发现，这引发了对加密系统安全的担忧。目前，其高级密码分析能力，即寻找加密算法弱点的能力，仅向<span class="term">合格研究人员及机构</span>开放。</p><a class="more" href="https://www.scmp.com/tech/tech-trends/article/3377176/restricted-closed-source-ai-may-be-needed-amid-encryption-concerns-minimax-safety-head" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">Reuters</span><span class="it">NSA考虑限制AI辅助密码学研究</span><span class="tagchip">安全</span></div><p>据路透报道，<span class="term">NSA</span>正考虑限制AI辅助密码学研究。另据Axios报道，Anthropic、OpenAI和Google自夏季起向NSA报告相关数学能力的进展，美国政府已要求暂停研究，据称还暂缓了数款模型发布。三家公司尚未破解相关加密，但认为算力足够时可能做到；OpenAI与Anthropic联合声明称，目前公众没有面临直接威胁。</p><a class="more" href="https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：MiniMax对M4采取的是公司层面的能力分级开放，NSA考虑的则是对AI辅助密码学研究施加限制，两者把控制点分别放在模型访问和研究活动上。即使OpenAI与Anthropic称公众目前没有面临直接威胁，MiniMax推迟开源的决定也表明，发布门槛可以在实际破解发生前收紧。对依赖开放权重的开发者而言，模型已经具备某项能力，不再意味着该能力会随权重一同开放。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Datology押注训练数据效率</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">Reuters</span><span class="it">Datology融资一亿美元，估值十亿美元</span><span class="tagchip">融资</span></div><p>据路透报道，AI 训练数据公司 Datology 完成<span class="term">1 亿美元 B 轮融资</span>，估值达 10 亿美元。其产品在客户的私有云中整理并生成 AI 训练数据。这条路线着眼于改善训练数据，以减少模型训练所需的算力，而非单纯增加算力投入。</p><a class="more" href="https://www.reuters.com/technology/ai-data-startup-datology-raises-100-million-1-billion-valuation-2026-12-07/" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">真实采用</div><div class="d">Horizon把模型是否被实际使用作为研发目标，为基准分数之外的成果验证提供了一个维度。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">人工并行试运行</div><div class="d">让智能体先与人工团队同时处理生产任务，再用实际结果决定是否上线。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">困惑度</div><div class="d">衡量模型预测下一个词元表现的指标，数值越低预测越好，但不能直接标出具体能力何时出现。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Horizon后续产出的模型能否继续获得真实采用，以及独立审计中的数据重叠问题如何变化。</li><li>Muse扩展至AI眼镜时，持续运行任务的授权边界和重要操作确认机制如何落地。</li><li>NSA考虑中的研究限制是否形成正式措施，以及MiniMax是否调整M4的开放范围和开源安排。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 3</b><ul><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=S402tNrNeg4" target="_blank" rel="noopener">The NSA Steps In, as US Govt Grasps Seriousness of AI</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=oXqDllZfe5g" target="_blank" rel="noopener">Sam Altman on Why The Future is Getting Harder to Predict</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=JPt21ArQ8Ec" target="_blank" rel="noopener">Robotics Hype vs. Reality | YC Paper Club</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月7日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

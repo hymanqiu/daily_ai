@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Horizon, built on Opus 5.5, autonomously created 38 models in seven weeks, recording more than 250,000 downloads and adoption by 211 GitHub repositories. Meta launched Muse in the EU for users aged 18">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-07.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-07.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-07.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Horizon autonomously creates 38 models in seven weeks, adopted by 211 GitHub repositories">
+<meta property="og:description" content="Horizon, built on Opus 5.5, autonomously created 38 models in seven weeks, recording more than 250,000 downloads and adoption by 211 GitHub repositories. Meta launched Muse in the ">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-07.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-07/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 7, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-07.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Horizon autonomously creates 38 models in seven weeks, adopted by 211 GitHub repositories<span class="sub">Real-world adoption guides its R&amp;D, but the experiment remains under continuous human monitoring, and its evaluations still require independent auditing.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 7, 2026</b> Monday</span>
+      <span>Sources · Blog · SCMP · Reuters</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Horizon, built on Opus 5.5, autonomously created 38 models in seven weeks, recording more than 250,000 downloads and <span class="hl">adoption by 211 GitHub repositories</span>. Meta launched Muse in the EU for users aged 18 and over. It can keep working after the app is closed, but actions such as sending emails and making purchases still require user approval. MiniMax restricted M4&#x27;s advanced cryptanalysis capabilities and delayed its open-source release, while the NSA is also considering restrictions on AI-assisted cryptography research; <span class="hl-d">encryption security concerns are directly affecting access to capabilities and model releases</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔬</span>Progress and validation in model development</h2><div class="sec-rule"></div><p class="sec-lead">Real-world adoption, task scores, and pretraining metrics measure different aspects of model progress.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Horizon autonomously creates 38 models in seven weeks</span><span class="tagchip">Research</span></div><p>The research team says <span class="term">Horizon</span>, built on Opus 5.5, autonomously created 38 models in seven weeks, attracting more than 250,000 downloads and adoption by 211 GitHub repositories. With real-world adoption as its goal, it produced specialized models for tasks including prompt injection detection and personal information redaction. Humans continuously monitored the experiment. An external audit identified issues including overlap between training and test data; after deduplication, the average score across 11 benchmarks fell by <span class="term">0.5%</span>.</p><a class="more" href="https://horizon-labs.ai/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">BosonAI releases a voice cloning evaluation covering 110 languages</span><span class="tagchip">Research</span></div><p>BosonAI released <span class="term">Higgs-Multilingual</span>, a voice cloning evaluation covering 110 languages and more than 8,000 speakers, along with open data and scoring code. It scores content accuracy and voice similarity separately, while broadening language coverage and the diversity of reference voices. BosonAI cautions that speech recognition error rates are high for <span class="term">37 languages</span>, making the corresponding scores less precise.</p><a class="more" href="https://www.boson.ai/blog/higgs-multilingual" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI proposes perplexity as a measure of model progress</span><span class="tagchip">Safety</span></div><p>OpenAI Chief Scientist Jakub Pachocki proposed using <span class="term">perplexity</span> to compare models across labs and inform shared safety standards. It measures how well a model predicts the next token: lower values mean better predictions. He argues that pretraining metrics are better suited to tracking long-term progress than capability leaderboards that quickly become outdated. However, the thresholds at which specific capabilities will emerge are not known in advance.</p><a class="more" href="https://openai.com/index/perplexity-and-intelligence/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Horizon&#x27;s adoption by 211 repositories offers a signal of practical usefulness beyond leaderboards. But the 0.5% score decline after deduplicating training and test data shows that adoption cannot replace independent evaluation. BosonAI notes high speech recognition error rates in 37 of its 110 languages, while the perplexity metric proposed by OpenAI cannot establish in advance the thresholds at which specific capabilities will emerge: the former is affected by the measurement tools, while the latter remains removed from specific capabilities. For R&amp;D teams, adoption data, task evaluations, and pretraining metrics should be cross-checked rather than treating any one of them as a universal acceptance criterion.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents enter real-world workflows</h2><div class="sec-rule"></div><p class="sec-lead">The ability to keep running is only a starting point; action permissions and expert validation determine whether tasks can be delivered.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta launches personal agent Muse in the EU</span><span class="tagchip">Launch</span></div><p>Meta launched its personal agent <span class="term">Muse</span> in the EU for users <span class="term">aged 18 and over</span>, on iOS, Android, and the web, with expansion to its AI glasses planned in the coming months. Meta says Muse can handle tasks such as ticket bookings and email across apps and websites, and continue working after the app is closed. Important actions, including sending emails and purchasing goods, require user approval. Most everyday uses are free, with optional subscription plans for heavier use.</p><a class="more" href="https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Hoopsalytics adds an AI basketball coaching assistant</span><span class="tagchip">Deployment</span></div><p>Hoopsalytics&#x27; two coach co-founders used <span class="term">Claude Code</span> to add an AI coaching assistant to their existing product. It turns game data into postgame summaries, scouting reports, lineup suggestions, and shooting assessments. The pair incorporated their coaching experience into prompts so the reports would use coaches&#x27; own terminology. The program also showed a case in which the AI interpreted a basketball statistic backward.</p><a class="more" href="https://www.lennysnewsletter.com/p/how-two-basketball-coaches-built" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic publishes a 13-step process for deploying agents</span><span class="tagchip">Deployment</span></div><p>Anthropic published an enterprise agent deployment process spanning <span class="term">five stages and 13 steps</span>, covering use-case selection, evaluation design, deployment, and maintenance. The company says prototypes can be built in days, but deployment takes longer, with system permissions, expert validation, and compliance approvals posing the main bottlenecks. The process requires parallel trial runs alongside human teams in production before an evidence-based decision on deployment. For tasks with clearly defined rules, the team advocates writing code directly rather than building an agent.</p><a class="more" href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Muse leaves approval for sending emails and making purchases with the user, while Anthropic requires agents to undergo parallel trial runs alongside human teams. Both separate execution capability from authorization to deploy. Hoopsalytics incorporated coaching expertise into its prompts, yet the AI still interpreted a statistic backward, showing that familiarity with domain terminology does not guarantee reliable professional judgment. In enterprise deployment, the expert validation emphasized in Anthropic&#x27;s five-stage, 13-step process should assess whether results are correct, not merely whether tasks can run to completion automatically.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔐</span>Restrictions on access to cryptanalysis capabilities</h2><div class="sec-rule"></div><p class="sec-lead">The boundaries of access to model capabilities are beginning to directly affect open-source release plans and research activity.</p><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">MiniMax restricts M4&#x27;s cryptanalysis capabilities and delays open-source release</span><span class="tagchip">Safety</span></div><p>According to a December 7 report by the South China Morning Post, MiniMax has restricted some capabilities of its latest model, <span class="term">M4</span>, and delayed its open-source release. The company&#x27;s newly appointed head of AI safety, Atum Li, said the model can substantially accelerate the discovery of network vulnerabilities, raising concerns about the security of encryption systems. Its advanced cryptanalysis capabilities—the ability to find weaknesses in encryption algorithms—are currently available only to <span class="term">qualified researchers and institutions</span>.</p><a class="more" href="https://www.scmp.com/tech/tech-trends/article/3377176/restricted-closed-source-ai-may-be-needed-amid-encryption-concerns-minimax-safety-head" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">Reuters</span><span class="it">NSA considers restrictions on AI-assisted cryptography research</span><span class="tagchip">Safety</span></div><p>Reuters reports that the <span class="term">NSA</span> is considering restrictions on AI-assisted cryptography research. Separately, Axios reports that Anthropic, OpenAI, and Google have been briefing the NSA on advances in relevant mathematical capabilities since the summer. The US government has requested a research pause and reportedly also put several model releases on hold. The three companies have not yet broken the encryption in question, but believe they may be able to do so with enough computing power. OpenAI and Anthropic said in a joint statement that the public currently faces no immediate threat.</p><a class="more" href="https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: MiniMax is applying company-level, tiered access to M4&#x27;s capabilities, while the NSA is considering restrictions on AI-assisted cryptography research. The two approaches place controls at different points: model access and research activity. Even though OpenAI and Anthropic say the public faces no immediate threat, MiniMax&#x27;s decision to delay its open-source release shows that release criteria can tighten before any actual encryption is broken. For developers who depend on open weights, a model possessing a capability no longer means that capability will be made available with its weights.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Datology bets on training data efficiency</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">Reuters</span><span class="it">Datology raises $100 million at a $1 billion valuation</span><span class="tagchip">Funding</span></div><p>AI training data company Datology has raised <span class="term">$100 million in Series B funding</span> at a $1 billion valuation, Reuters reports. Its product organizes and generates AI training data within customers&#x27; private clouds. The approach focuses on improving training data to reduce the computing power needed to train models, rather than simply adding more compute.</p><a class="more" href="https://www.reuters.com/technology/ai-data-startup-datology-raises-100-million-1-billion-valuation-2026-12-07/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Real-world adoption</div><div class="d">Horizon uses actual model usage as an R&amp;D goal, providing a way to validate results beyond benchmark scores.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Parallel trial runs with human teams</div><div class="d">Having agents handle production tasks alongside human teams first, then using actual results to decide whether to deploy them.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Perplexity</div><div class="d">A metric of how well a model predicts the next token. Lower values indicate better predictions, but it cannot directly identify when specific capabilities will emerge.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether Horizon&#x27;s subsequent models continue to gain real-world adoption, and how the data overlap issues identified in independent audits evolve.</li><li>How authorization boundaries for continuously running tasks and confirmation mechanisms for important actions are implemented as Muse expands to AI glasses.</li><li>Whether the research restrictions under consideration by the NSA become formal measures, and whether MiniMax changes the scope of access to M4 or its open-source release plans.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 3</b><ul><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=S402tNrNeg4" target="_blank" rel="noopener">The NSA Steps In, as US Govt Grasps Seriousness of AI</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=oXqDllZfe5g" target="_blank" rel="noopener">Sam Altman on Why The Future is Getting Harder to Predict</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=JPt21ArQ8Ec" target="_blank" rel="noopener">Robotics Hype vs. Reality | YC Paper Club</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 7, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

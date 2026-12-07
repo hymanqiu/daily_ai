@@ -1,0 +1,586 @@
+{
+  "date": "2026-12-07",
+  "edition": "",
+  "headline": "Horizon七周自主创建38个模型，获211个GitHub仓库使用",
+  "subhead": "以真实采用为研发目标，但实验仍由人类持续监控，评测也需接受独立审计。",
+  "tldr": "基于Opus 5.5的Horizon在七周内自主创建38个模型，累计下载超25万次，<span class='hl'>被211个GitHub仓库使用</span>。Meta在欧盟面向18岁及以上用户推出Muse，可在关闭应用后继续执行任务，但发邮件、购物等操作仍须用户批准。MiniMax限制M4的高级密码分析能力并推迟开源，NSA也在考虑限制AI辅助密码学研究；<span class='hl-d'>能力访问和模型发布正受到加密安全顾虑的直接影响</span>。",
+  "sources_note": "Blog · SCMP · Reuters",
+  "themes": [
+    {
+      "emoji": "🔬",
+      "title": "模型研发的进展与验证",
+      "lead": "真实采用、任务评分和预训练指标，衡量的是模型进展的不同侧面。",
+      "items": [
+        {
+          "title": "Horizon七周自主创建38个模型",
+          "summary": "研究团队称，基于 Opus 5.5 的 <span class='term'>Horizon</span> 七周内自主创建38个模型，下载超25万次，被211个 GitHub 仓库使用。它以获得真实采用为目标，产出包括提示注入检测、个人信息脱敏等专用模型。实验由人类持续监控；外部审计发现训练与测试数据重叠等问题，去重后11项基准平均分下降<span class='term'>0.5%</span>。",
+          "source": "Blog",
+          "url": "https://horizon-labs.ai/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://jack-clark.net/2026/12/07/import-ai-484-semi-autonomous-ai-research-googles-cell-llm-and-a-love-letter-for-an-ai/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Horizon autonomously creates 38 models in seven weeks",
+          "summary_en": "The research team says <span class='term'>Horizon</span>, built on Opus 5.5, autonomously created 38 models in seven weeks, attracting more than 250,000 downloads and adoption by 211 GitHub repositories. With real-world adoption as its goal, it produced specialized models for tasks including prompt injection detection and personal information redaction. Humans continuously monitored the experiment. An external audit identified issues including overlap between training and test data; after deduplication, the average score across 11 benchmarks fell by <span class='term'>0.5%</span>.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "BosonAI发布110语种声音克隆评测",
+          "summary": "BosonAI 发布 <span class='term'>Higgs-Multilingual</span> 声音克隆评测，覆盖110种语言、8000多名说话者，并开放数据与评分代码。它把“说对内容”和“音色像本人”分开评分，同时扩大语言覆盖和参考声音的多样性。官方提醒，其中<span class='term'>37种语言</span>的语音识别误差较大，对应评分也更不精确。",
+          "source": "Blog",
+          "url": "https://www.boson.ai/blog/higgs-multilingual",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://jack-clark.net/2026/12/07/import-ai-484-semi-autonomous-ai-research-googles-cell-llm-and-a-love-letter-for-an-ai/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "BosonAI releases a voice cloning evaluation covering 110 languages",
+          "summary_en": "BosonAI released <span class='term'>Higgs-Multilingual</span>, a voice cloning evaluation covering 110 languages and more than 8,000 speakers, along with open data and scoring code. It scores content accuracy and voice similarity separately, while broadening language coverage and the diversity of reference voices. BosonAI cautions that speech recognition error rates are high for <span class='term'>37 languages</span>, making the corresponding scores less precise.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "OpenAI提议用困惑度衡量模型进展",
+          "summary": "OpenAI 首席科学家 Jakub Pachocki 提议，用<span class='term'>困惑度</span>比较不同实验室的模型，并为共同安全标准提供依据。它衡量模型预测下一个词元的表现，数值越低，预测越好。他认为，相比快速过时的能力榜单，预训练指标更适合长期追踪进展；但具体能力会在哪个阈值涌现，事先并不清楚。",
+          "source": "Blog",
+          "url": "https://openai.com/index/perplexity-and-intelligence/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.technologyreview.com/2026/12/07/1151253/openais-chief-scientist-we-must-establish-a-stopping-point/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI proposes perplexity as a measure of model progress",
+          "summary_en": "OpenAI Chief Scientist Jakub Pachocki proposed using <span class='term'>perplexity</span> to compare models across labs and inform shared safety standards. It measures how well a model predicts the next token: lower values mean better predictions. He argues that pretraining metrics are better suited to tracking long-term progress than capability leaderboards that quickly become outdated. However, the thresholds at which specific capabilities will emerge are not known in advance.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "🔍 深度解读：Horizon的211个仓库采用记录提供了榜单之外的实用性信号，但训练与测试数据去重后分数下降0.5%，说明采用量不能替代独立评测。BosonAI指出110种语言中有37种的识别误差较大，而OpenAI提出的困惑度也无法预先确定具体能力的涌现阈值：前者受测量工具影响，后者与具体能力之间仍有距离。对研发团队而言，采用数据、任务评测和预训练指标应交叉验证，而不是由其中一个充当统一验收线。",
+      "title_en": "Progress and validation in model development",
+      "lead_en": "Real-world adoption, task scores, and pretraining metrics measure different aspects of model progress.",
+      "analysis_en": "🔍 Analysis: Horizon's adoption by 211 repositories offers a signal of practical usefulness beyond leaderboards. But the 0.5% score decline after deduplicating training and test data shows that adoption cannot replace independent evaluation. BosonAI notes high speech recognition error rates in 37 of its 110 languages, while the perplexity metric proposed by OpenAI cannot establish in advance the thresholds at which specific capabilities will emerge: the former is affected by the measurement tools, while the latter remains removed from specific capabilities. For R&D teams, adoption data, task evaluations, and pretraining metrics should be cross-checked rather than treating any one of them as a universal acceptance criterion."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体进入实际工作流",
+      "lead": "能持续运行只是起点，操作授权和专业验收决定任务能否交付。",
+      "items": [
+        {
+          "title": "Meta在欧盟推出个人智能体Muse",
+          "summary": "Meta在欧盟向<span class='term'>18岁及以上</span>用户推出个人智能体<span class='term'>Muse</span>，支持iOS、Android和网页端，未来数月将扩展至其AI眼镜。官方称，Muse可跨应用和网站处理订票、邮件等任务，关闭应用后仍能继续工作，但发送邮件、购买商品等重要操作须经用户批准。多数日常用途免费，更高需求可选订阅方案。",
+          "source": "Blog",
+          "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+          "tag": "发布",
+          "title_en": "Meta launches personal agent Muse in the EU",
+          "summary_en": "Meta launched its personal agent <span class='term'>Muse</span> in the EU for users <span class='term'>aged 18 and over</span>, on iOS, Android, and the web, with expansion to its AI glasses planned in the coming months. Meta says Muse can handle tasks such as ticket bookings and email across apps and websites, and continue working after the app is closed. Important actions, including sending emails and purchasing goods, require user approval. Most everyday uses are free, with optional subscription plans for heavier use.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Hoopsalytics加入AI篮球助教",
+          "summary": "Hoopsalytics 的两位教练联合创始人用 <span class='term'>Claude Code</span>，为现有产品加入 AI 助教。它能把比赛数据转成赛后总结、球探报告、阵容建议和投篮评估。两人将执教经验写入提示词，让报告使用教练自己的术语；节目也展示了 AI 曾把一项篮球统计指标读反的案例。",
+          "source": "Blog",
+          "url": "https://www.lennysnewsletter.com/p/how-two-basketball-coaches-built",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/Bg-lonhuqQ8",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://hoopsalytics.com/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Hoopsalytics adds an AI basketball coaching assistant",
+          "summary_en": "Hoopsalytics' two coach co-founders used <span class='term'>Claude Code</span> to add an AI coaching assistant to their existing product. It turns game data into postgame summaries, scouting reports, lineup suggestions, and shooting assessments. The pair incorporated their coaching experience into prompts so the reports would use coaches' own terminology. The program also showed a case in which the AI interpreted a basketball statistic backward.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "Anthropic公开智能体上线十三步流程",
+          "summary": "Anthropic 公开企业智能体落地流程，以<span class='term'>五个阶段、13个步骤</span>覆盖用例筛选、设计评测、上线及维护。公司称，原型几天就能做出，但上线更耗时，主要卡在系统权限、专家验收和合规审批。流程要求先在生产环境中与人工团队并行试运行，再依据证据决定是否上线。对于规则明确的任务，团队主张直接写代码，而非搭建智能体。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents",
+          "tag": "落地",
+          "title_en": "Anthropic publishes a 13-step process for deploying agents",
+          "summary_en": "Anthropic published an enterprise agent deployment process spanning <span class='term'>five stages and 13 steps</span>, covering use-case selection, evaluation design, deployment, and maintenance. The company says prototypes can be built in days, but deployment takes longer, with system permissions, expert validation, and compliance approvals posing the main bottlenecks. The process requires parallel trial runs alongside human teams in production before an evidence-based decision on deployment. For tasks with clearly defined rules, the team advocates writing code directly rather than building an agent.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：Muse把发送邮件、购物的批准权留给用户，Anthropic则要求智能体先与人工团队并行试运行，两者都把执行能力与上线授权分开处理。Hoopsalytics已将教练经验写入提示词，却仍出现统计指标读反，说明领域术语贴合并不等于专业判断可靠。企业部署时，Anthropic的五阶段、13步流程所强调的专家验收，应检验结果是否正确，而不只是任务能否自动跑完。",
+      "title_en": "Agents enter real-world workflows",
+      "lead_en": "The ability to keep running is only a starting point; action permissions and expert validation determine whether tasks can be delivered.",
+      "analysis_en": "🔍 Analysis: Muse leaves approval for sending emails and making purchases with the user, while Anthropic requires agents to undergo parallel trial runs alongside human teams. Both separate execution capability from authorization to deploy. Hoopsalytics incorporated coaching expertise into its prompts, yet the AI still interpreted a statistic backward, showing that familiarity with domain terminology does not guarantee reliable professional judgment. In enterprise deployment, the expert validation emphasized in Anthropic's five-stage, 13-step process should assess whether results are correct, not merely whether tasks can run to completion automatically."
+    },
+    {
+      "emoji": "🔐",
+      "title": "密码分析能力的访问限制",
+      "lead": "模型能力的开放边界，开始直接影响开源安排和研究活动。",
+      "items": [
+        {
+          "title": "MiniMax限制M4密码分析能力并推迟开源",
+          "summary": "据《南华早报》12月7日报道，MiniMax 已限制最新模型 <span class='term'>M4</span> 的部分能力，并推迟开源。公司新任 AI 安全负责人 Atum Li 表示，模型已能大幅加快网络漏洞发现，这引发了对加密系统安全的担忧。目前，其高级密码分析能力，即寻找加密算法弱点的能力，仅向<span class='term'>合格研究人员及机构</span>开放。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-trends/article/3377176/restricted-closed-source-ai-may-be-needed-amid-encryption-concerns-minimax-safety-head",
+          "tag": "安全",
+          "title_en": "MiniMax restricts M4's cryptanalysis capabilities and delays open-source release",
+          "summary_en": "According to a December 7 report by the South China Morning Post, MiniMax has restricted some capabilities of its latest model, <span class='term'>M4</span>, and delayed its open-source release. The company's newly appointed head of AI safety, Atum Li, said the model can substantially accelerate the discovery of network vulnerabilities, raising concerns about the security of encryption systems. Its advanced cryptanalysis capabilities—the ability to find weaknesses in encryption algorithms—are currently available only to <span class='term'>qualified researchers and institutions</span>.",
+          "tag_en": "Safety"
+        },
+        {
+          "title": "NSA考虑限制AI辅助密码学研究",
+          "summary": "据路透报道，<span class='term'>NSA</span>正考虑限制AI辅助密码学研究。另据Axios报道，Anthropic、OpenAI和Google自夏季起向NSA报告相关数学能力的进展，美国政府已要求暂停研究，据称还暂缓了数款模型发布。三家公司尚未破解相关加密，但认为算力足够时可能做到；OpenAI与Anthropic联合声明称，目前公众没有面临直接威胁。",
+          "source": "Reuters",
+          "url": "https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.axios.com/2026/12/06/ai-encryption-nsa-slow-down-models",
+              "source": "Axios"
+            },
+            {
+              "url": "https://www.theaivalley.com/p/ai-is-where-pcs-were-in-1993",
+              "source": "AI Valley"
+            },
+            {
+              "url": "https://www.youtube.com/watch?v=S402tNrNeg4",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "NSA considers restrictions on AI-assisted cryptography research",
+          "summary_en": "Reuters reports that the <span class='term'>NSA</span> is considering restrictions on AI-assisted cryptography research. Separately, Axios reports that Anthropic, OpenAI, and Google have been briefing the NSA on advances in relevant mathematical capabilities since the summer. The US government has requested a research pause and reportedly also put several model releases on hold. The three companies have not yet broken the encryption in question, but believe they may be able to do so with enough computing power. OpenAI and Anthropic said in a joint statement that the public currently faces no immediate threat.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "🔍 深度解读：MiniMax对M4采取的是公司层面的能力分级开放，NSA考虑的则是对AI辅助密码学研究施加限制，两者把控制点分别放在模型访问和研究活动上。即使OpenAI与Anthropic称公众目前没有面临直接威胁，MiniMax推迟开源的决定也表明，发布门槛可以在实际破解发生前收紧。对依赖开放权重的开发者而言，模型已经具备某项能力，不再意味着该能力会随权重一同开放。",
+      "title_en": "Restrictions on access to cryptanalysis capabilities",
+      "lead_en": "The boundaries of access to model capabilities are beginning to directly affect open-source release plans and research activity.",
+      "analysis_en": "🔍 Analysis: MiniMax is applying company-level, tiered access to M4's capabilities, while the NSA is considering restrictions on AI-assisted cryptography research. The two approaches place controls at different points: model access and research activity. Even though OpenAI and Anthropic say the public faces no immediate threat, MiniMax's decision to delay its open-source release shows that release criteria can tighten before any actual encryption is broken. For developers who depend on open weights, a model possessing a capability no longer means that capability will be made available with its weights."
+    },
+    {
+      "emoji": "💰",
+      "title": "Datology押注训练数据效率",
+      "lead": "",
+      "items": [
+        {
+          "title": "Datology融资一亿美元，估值十亿美元",
+          "summary": "据路透报道，AI 训练数据公司 Datology 完成<span class='term'>1 亿美元 B 轮融资</span>，估值达 10 亿美元。其产品在客户的私有云中整理并生成 AI 训练数据。这条路线着眼于改善训练数据，以减少模型训练所需的算力，而非单纯增加算力投入。",
+          "source": "Reuters",
+          "url": "https://www.reuters.com/technology/ai-data-startup-datology-raises-100-million-1-billion-valuation-2026-12-07/",
+          "tag": "融资",
+          "title_en": "Datology raises $100 million at a $1 billion valuation",
+          "summary_en": "AI training data company Datology has raised <span class='term'>$100 million in Series B funding</span> at a $1 billion valuation, Reuters reports. Its product organizes and generates AI training data within customers' private clouds. The approach focuses on improving training data to reduce the computing power needed to train models, rather than simply adding more compute.",
+          "tag_en": "Funding"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Datology bets on training data efficiency"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "真实采用",
+      "desc": "Horizon把模型是否被实际使用作为研发目标，为基准分数之外的成果验证提供了一个维度。",
+      "term_en": "Real-world adoption",
+      "desc_en": "Horizon uses actual model usage as an R&D goal, providing a way to validate results beyond benchmark scores."
+    },
+    {
+      "term": "人工并行试运行",
+      "desc": "让智能体先与人工团队同时处理生产任务，再用实际结果决定是否上线。",
+      "term_en": "Parallel trial runs with human teams",
+      "desc_en": "Having agents handle production tasks alongside human teams first, then using actual results to decide whether to deploy them."
+    },
+    {
+      "term": "困惑度",
+      "desc": "衡量模型预测下一个词元表现的指标，数值越低预测越好，但不能直接标出具体能力何时出现。",
+      "term_en": "Perplexity",
+      "desc_en": "A metric of how well a model predicts the next token. Lower values indicate better predictions, but it cannot directly identify when specific capabilities will emerge."
+    }
+  ],
+  "watchlist": [
+    "Horizon后续产出的模型能否继续获得真实采用，以及独立审计中的数据重叠问题如何变化。",
+    "Muse扩展至AI眼镜时，持续运行任务的授权边界和重要操作确认机制如何落地。",
+    "NSA考虑中的研究限制是否形成正式措施，以及MiniMax是否调整M4的开放范围和开源安排。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 1,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 3,
+    "check_numbers": [
+      {
+        "title": "Horizon七周自主创建38个模型",
+        "numbers": [
+          "25"
+        ]
+      }
+    ],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Horizon七周自主创建38个模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Meta在欧盟推出个人智能体Muse",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "BosonAI发布110语种声音克隆评测",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "OpenAI提议用困惑度衡量模型进展",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "MiniMax限制M4密码分析能力并推迟开源",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Hoopsalytics加入AI篮球助教",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "NSA考虑限制AI辅助密码学研究",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Datology融资一亿美元，估值十亿美元",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Anthropic公开智能体上线十三步流程",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "AI Explained",
+      "title": "The NSA Steps In, as US Govt Grasps Seriousness of AI",
+      "url": "https://www.youtube.com/watch?v=S402tNrNeg4",
+      "published": "2026-12-07T15:40:40+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Sam Altman on Why The Future is Getting Harder to Predict",
+      "url": "https://www.youtube.com/watch?v=oXqDllZfe5g",
+      "published": "2026-12-06T16:13:59+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "Robotics Hype vs. Reality | YC Paper Club",
+      "url": "https://www.youtube.com/watch?v=JPt21ArQ8Ec",
+      "published": "2026-12-07T15:00:29+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Horizon autonomously creates 38 models in seven weeks, adopted by 211 GitHub repositories",
+  "subhead_en": "Real-world adoption guides its R&D, but the experiment remains under continuous human monitoring, and its evaluations still require independent auditing.",
+  "tldr_en": "Horizon, built on Opus 5.5, autonomously created 38 models in seven weeks, recording more than 250,000 downloads and <span class='hl'>adoption by 211 GitHub repositories</span>. Meta launched Muse in the EU for users aged 18 and over. It can keep working after the app is closed, but actions such as sending emails and making purchases still require user approval. MiniMax restricted M4's advanced cryptanalysis capabilities and delayed its open-source release, while the NSA is also considering restrictions on AI-assisted cryptography research; <span class='hl-d'>encryption security concerns are directly affecting access to capabilities and model releases</span>.",
+  "sources_note_en": "Blog · SCMP · Reuters",
+  "watchlist_en": [
+    "Whether Horizon's subsequent models continue to gain real-world adoption, and how the data overlap issues identified in independent audits evolve.",
+    "How authorization boundaries for continuously running tasks and confirmation mechanisms for important actions are implemented as Muse expands to AI glasses.",
+    "Whether the research restrictions under consideration by the NSA become formal measures, and whether MiniMax changes the scope of access to M4 or its open-source release plans."
+  ],
+  "my_take": {
+    "zh": "我更看重Horizon被211个仓库使用，而不是七周造出38个模型。但采用量不是质量认证，审计发现的数据重叠，让我更关心这些模型能否经得起独立评测。",
+    "en": "To me, Horizon being used in 211 repositories matters more than producing 38 models in seven weeks. But adoption isn’t a quality seal: the data overlap found in the audit makes me more interested in how those models hold up under independent evaluation.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 755,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1137,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 568,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 649,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 2,
+        "chars": 296,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 113,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 1,
+        "chars": 378,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 915,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 1,
+        "chars": 298,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 12076,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 1,
+        "chars": 12151,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 1,
+        "chars": 94,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Import AI",
+        "entries": 1,
+        "chars": 12223,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 2823,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 8964,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 2564,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6926,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 14108,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1861,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4276,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 8422,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "AI Explained",
+        "entries": 1,
+        "chars": 2733,
+        "selected": 2
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 2407,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 2015,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；AI Explained: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 "
+    ],
+    "totals": {
+      "X": {
+        "sources": 10,
+        "entries": 24,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 13,
+        "entries": 44,
+        "selected": 11
+      },
+      "YouTube": {
+        "sources": 3,
+        "entries": 3,
+        "selected": 2
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-07/wechat_2026-12-07.html",
+    "cover_wide": "wechat/2026-12-07/cover_wide.png",
+    "cover_square": "wechat/2026-12-07/cover_square.png"
+  }
+}
