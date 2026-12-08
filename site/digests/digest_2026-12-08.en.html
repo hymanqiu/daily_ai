@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Meta has released Muse Ember 1.1, claiming a 50% reduction in cost per task, with pricing after the free period set at $0.07 per million input tokens and $0.35 per million output tokens. MiniMax has o">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-08.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-08.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-08.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Meta launches Muse Ember 1.1, claiming half the cost per task of its predecessor">
+<meta property="og:description" content="Meta has released Muse Ember 1.1, claiming a 50% reduction in cost per task, with pricing after the free period set at $0.07 per million input tokens and $0.35 per million output t">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-08.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-08/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 8, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-08.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Meta launches Muse Ember 1.1, claiming half the cost per task of its predecessor<span class="sub">MiniMax also moves KV cache to SSDs, as model price cuts and inference architecture improvements lower the cost of use</span></h1>
+    <div class="mast-meta">
+      <span><b>December 8, 2026</b> Tuesday</span>
+      <span>Sources · Blog · CNBC · SCMP · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Meta has released Muse Ember 1.1, claiming a 50% reduction in cost per task, with pricing after the free period set at $0.07 per million input tokens and $0.35 per million output tokens. MiniMax has open-sourced MFlashKV, saying that moving the KV cache to SSDs <span class="hl">keeps median latency per output token at 14.2 milliseconds while increasing throughput by 39%</span>. Claude can now read and write to the general ledger through a QuickBooks plugin, which the companies say is already used by more than 85,000 businesses; changes require user approval before being saved. Levent Alpöge claims to have used Claude to prove the abc conjecture and other mathematical statements, but <span class="hl-d">these are a researcher&#x27;s proof claims, not confirmation that the conjectures have accepted proofs</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">⚡</span>Inference costs fall</h2><div class="sec-rule"></div><p class="sec-lead">API bills and cache hardware costs are being squeezed on two fronts.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta launches Ember 1.1, claiming half the cost per task</span><span class="tagchip">Launch</span></div><p>Meta has released Muse Ember 1.1, saying it costs about half as much per task as its predecessor while improving agentic, coding and multimodal capabilities. It emphasizes a division of labor in which a large model handles planning and subagents execute work in batches. Input and output prices have been cut by 30%, cache reads by 50%, and the long-context surcharge has been removed. The model is available through an API and is free until December 15; after that, pricing will be $0.07 per million input tokens and $0.35 per million output tokens.</p><a class="more" href="https://research.meta.ai/blog/muse-ember-1-1" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">MiniMax open-sources an SSD-based inference cache engine</span><span class="tagchip">Open Source</span></div><p>MiniMax has open-sourced <span class="term">MFlashKV</span>, which stores the KV cache reused during inference on SSDs. It prefetches data two layers ahead. The announcement lists costs of approximately $1.25 per GB for SSDs and $220 per GB for HBM, or high-bandwidth memory. MiniMax says that in testing, median latency per output token matched an all-HBM setup at <span class="term">14.2 milliseconds</span>, while throughput increased by 39%.</p><a class="more" href="https://x.com/RyanLeeMiniMax/status/2129608621751505135" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Muse Ember 1.1 changes the price paid by API users, while MFlashKV changes the cost of hosting the KV cache for deployment operators. They address different parts of the inference bill. MiniMax lists SSD and HBM costs at approximately $1.25 and $220 per GB, respectively, but that difference cannot be directly translated into savings for an entire service. Likewise, Meta&#x27;s 30% reduction in input and output prices does not mean every task will cost half as much. For developers, distinguishing between token prices, per-task usage and deployment costs is necessary to determine which improvements actually reduce operating expenses.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🎬</span>Multimedia model launches</h2><div class="sec-rule"></div><p class="sec-lead">Speech transcription emphasizes deployment options, while video generation aims to reduce the need to stitch clips together.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Cohere releases two open-weight speech transcription models</span><span class="tagchip">Launch</span></div><p>Cohere has released two speech transcription models, Transcribe 2 and Nano, with open weights under the <span class="term">Apache 2.0</span> license. The company says Transcribe 2 tops the Open ASR leaderboard for open-weight models, while Nano matches the previous generation&#x27;s accuracy with just one-quarter of the parameters. Both add word-level timestamps and automatic language identification, support verbatim transcription or cleaned-up text output, and can be deployed on-device or in a customer&#x27;s own cloud.</p><a class="more" href="https://cohere.com/blog/transcribe-2" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">Alibaba&#x27;s HappyWan generates 45 seconds of continuous video</span><span class="tagchip">Launch</span></div><p>Alibaba has introduced the video generation model <span class="term">HappyWan</span>, developed by a lab combining the Wan and HappyHorse teams. Alibaba says its continuous output in a single generation has increased from the previous model Wan 3.0&#x27;s 30 seconds to <span class="term">45 seconds</span>, a 50% improvement. The company says this removes the need for creators to stitch short clips together, avoiding inconsistencies in characters&#x27; appearances and abrupt scene transitions caused by stitching.</p><a class="more" href="https://www.scmp.com/tech/big-tech/article/3377248/alibabas-happywan-model-stretches-ai-video-clips-45-seconds-topping-rivals" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>Access compliance across the AI supply chain</h2><div class="sec-rule"></div><p class="sec-lead">From model customers&#x27; identities to facilities using chips, access eligibility requires verifiable evidence.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Microsoft urges Congress to pass an AI safety law in the first half of 2027</span><span class="tagchip">Safety</span></div><p>Microsoft released an AI safety white paper on December 8, urging the U.S. Congress to pass comprehensive, bipartisan AI safety legislation in the <span class="term">first half of 2027</span>. Its proposals include government evaluations of frontier models, requirements for cloud providers to verify the identities of customers accessing models, and legal restrictions on the development and use of the most dangerous AI capabilities. Microsoft argues that advances in AI capabilities have outpaced safeguards, and that technological leadership depends not only on winning the race but also on rules that sustain public trust.</p><a class="more" href="https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">Nvidia legal chief&#x27;s testimony conflicts with Huang&#x27;s account of sales ban</span><span class="tagchip">Compliance</span></div><p>According to CNBC, testimony released by a U.S. House committee shows conflicting accounts from Nvidia General Counsel <span class="term">Tim Teter</span> and Jensen Huang about when Huang learned of a sales ban. Teter said he immediately informed Huang after ordering a halt to chip sales to Megaspeed in October 2025; Huang, however, said he learned about it much later. The ban followed Megaspeed&#x27;s refusal to allow compliance inspections at its facilities in Malaysia.</p><a class="more" href="https://www.cnbc.com/2026/12/07/nvidia-tim-teter-congress-jensen-huang.html" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Microsoft proposes having cloud providers verify model customers&#x27; identities, while the Megaspeed case shows that chip compliance checks can extend to physical facilities, beyond simply establishing who the buyer is. Conflicting accounts from Nvidia General Counsel Tim Teter and Jensen Huang about when Huang learned of the sales ban also raise questions about internal communication and accountability. For suppliers, access control involves not only setting eligibility requirements but also maintaining verifiable records of inspections, supply suspensions and notifications.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>Also worth a look</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude gains read-and-write access to the QuickBooks general ledger</span><span class="tagchip">Deployment</span></div><p>Anthropic and Intuit have launched a QuickBooks plugin that expands Claude&#x27;s capabilities from querying reports to reading and writing the general ledger. The companies say more than 85,000 businesses are already using it and have completed <span class="term">more than 120,000 reconciliations</span>. Changes require user approval before being saved and can be traced back to the corresponding conversation. It is currently available only in the United States across all Claude plans, with some features dependent on the QuickBooks plan.</p><a class="more" href="https://claude.com/resources/articles/intuit-quickbooks-in-claude" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NeDO accelerates cloth simulation with 110,000 parameters</span><span class="tagchip">Research</span></div><p>A research team has introduced <span class="term">NeDO</span>, a cloth simulation solver with approximately 110,000 parameters that can be trained without supervision, requiring neither a teacher solver nor simulation data. Unlike simulators that make one-shot predictions, it solves iteratively, allowing more computation to be traded for higher accuracy. The team says it can simulate a two-layer garment containing <span class="term">45,000 triangles</span> faster than real time on a single ordinary GPU, with no cloth interpenetration across the test sequences.</p><a class="more" href="https://zhoujingyu.com/nedo/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Alpöge claims to have proved the abc conjecture with Claude</span><span class="tagchip">Research</span></div><p>Levent Alpöge claims in a post that he and a colleague used <span class="term">Claude</span> to obtain proofs of the <span class="term">abc conjecture</span> and other mathematical statements. His list of results also includes effective Roth, effective Mordell and the Vojta conjecture, rather than just a single statement. He emphasizes that Claude was used extensively throughout the research; his collaborator remains unnamed for now.</p><a class="more" href="https://x.com/__alpoge__/status/2130080183470411888" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Cost per task</div><div class="d">The total expense of completing a task. It is not the same as the price per token: it also depends on the number of calls, context and execution method.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">KV cache tiering</div><div class="d">Placing cache data reused during inference on different storage media. MFlashKV stores the cache on SSDs and uses prefetching to try to maintain response speed.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Traceable writes</div><div class="d">Ensuring that AI changes to business systems are both approved and traceable to their basis. Claude&#x27;s QuickBooks plugin can link changes back to the corresponding conversation.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether actual bills for different tasks after Muse Ember 1.1&#x27;s free period ends on December 15 match the claim of halving cost per task.</li><li>Which of Microsoft&#x27;s proposals for government model evaluations, customer identity verification and restrictions on dangerous capabilities make it into specific legislative text in the U.S. Congress.</li><li>Any proof texts subsequently made public for Alpöge&#x27;s claims concerning the abc conjecture and other statements, and the results of scrutiny by the mathematics community.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 3</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=rS0mS78XcGY" target="_blank" rel="noopener">How FurtherAI builds AI agents for insurance with GPT-6</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=9cAkSBXcPUk" target="_blank" rel="noopener">This Free AI Just Made AI Subscriptions Look Ridiculous</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=ly7cXmnB1-Y" target="_blank" rel="noopener">Jeffrey Katzenberg on the Fight to Make Toy Story</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 8, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

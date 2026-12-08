@@ -1,0 +1,703 @@
+{
+  "date": "2026-12-08",
+  "edition": "",
+  "headline": "Meta发布Muse Ember 1.1，称单任务成本降至前代一半",
+  "subhead": "MiniMax同期将KV缓存移向SSD，模型降价与推理架构优化共同压低使用门槛",
+  "tldr": "Meta发布Muse Ember 1.1，称单任务成本减半，正式收费后每百万输入、输出词元分别为0.07、0.35美元。MiniMax开源MFlashKV，称将KV缓存放入SSD后，<span class='hl'>输出词元中位延迟保持14.2毫秒，吞吐量提高39%</span>。Claude通过QuickBooks插件进入总账读写，官方称已有逾8.5万家企业使用，变更须经用户批准后保存。Levent Alpöge声称借助Claude证明abc猜想等命题，<span class='hl-d'>这是研究者的证明主张，不能直接当作猜想已获公认证明</span>。",
+  "sources_note": "Blog · CNBC · SCMP · X",
+  "themes": [
+    {
+      "emoji": "⚡",
+      "title": "推理成本下探",
+      "lead": "API账单与缓存硬件开销，正在从两个层面被压缩。",
+      "items": [
+        {
+          "title": "Meta推Ember 1.1，称任务成本减半",
+          "summary": "Meta 发布 Muse Ember 1.1，称单任务成本约为前代一半，智能体、编程和多模态能力均有提升。它主打由大模型规划、子智能体批量执行的分工，新输入和输出价格降30%，缓存读取降50%，并取消长上下文附加费。模型已通过 API 开放，免费至12月15日；此后每百万输入、输出词元分别收费0.07、0.35美元。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/muse-ember-1-1",
+          "tag": "发布",
+          "title_en": "Meta launches Ember 1.1, claiming half the cost per task",
+          "summary_en": "Meta has released Muse Ember 1.1, saying it costs about half as much per task as its predecessor while improving agentic, coding and multimodal capabilities. It emphasizes a division of labor in which a large model handles planning and subagents execute work in batches. Input and output prices have been cut by 30%, cache reads by 50%, and the long-context surcharge has been removed. The model is available through an API and is free until December 15; after that, pricing will be $0.07 per million input tokens and $0.35 per million output tokens.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "MiniMax开源SSD推理缓存引擎",
+          "summary": "MiniMax 开源 <span class='term'>MFlashKV</span>，用 SSD 存放推理时复用的 KV 缓存。它提前两层预取数据；公告列出的每 GB 成本为 SSD 约 1.25 美元、HBM 高带宽显存约 220 美元。MiniMax 称，测试中每个输出词元的中位延迟与全 HBM 相同，均为 <span class='term'>14.2 毫秒</span>，吞吐量提高 39%。",
+          "source": "X",
+          "url": "https://x.com/RyanLeeMiniMax/status/2129608621751505135",
+          "tag": "开源",
+          "extra_urls": [
+            {
+              "url": "https://x.com/MiniMax_AI/status/2129781908368441380",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/SemiAnalysis_/status/2129759466828779893",
+              "source": "X"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yf4as0/minimax_casually_drops_a_way_to_replace_expensive/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "MiniMax open-sources an SSD-based inference cache engine",
+          "summary_en": "MiniMax has open-sourced <span class='term'>MFlashKV</span>, which stores the KV cache reused during inference on SSDs. It prefetches data two layers ahead. The announcement lists costs of approximately $1.25 per GB for SSDs and $220 per GB for HBM, or high-bandwidth memory. MiniMax says that in testing, median latency per output token matched an all-HBM setup at <span class='term'>14.2 milliseconds</span>, while throughput increased by 39%.",
+          "tag_en": "Open Source"
+        }
+      ],
+      "analysis": "🔍 深度解读：Muse Ember 1.1改变的是调用方支付的价格，MFlashKV改变的是部署方承载KV缓存的成本，两者作用于推理账单的不同环节。MiniMax列出的SSD与HBM每GB成本分别约为1.25美元和220美元，但这不能直接换算成整套服务的降本幅度；同样，Meta输入输出降价30%也不等于所有任务都能省下一半。对开发者而言，应区分词元单价、任务用量和部署成本，才能判断哪种优化真正降低业务开销。",
+      "title_en": "Inference costs fall",
+      "lead_en": "API bills and cache hardware costs are being squeezed on two fronts.",
+      "analysis_en": "🔍 Analysis: Muse Ember 1.1 changes the price paid by API users, while MFlashKV changes the cost of hosting the KV cache for deployment operators. They address different parts of the inference bill. MiniMax lists SSD and HBM costs at approximately $1.25 and $220 per GB, respectively, but that difference cannot be directly translated into savings for an entire service. Likewise, Meta's 30% reduction in input and output prices does not mean every task will cost half as much. For developers, distinguishing between token prices, per-task usage and deployment costs is necessary to determine which improvements actually reduce operating expenses."
+    },
+    {
+      "emoji": "🎬",
+      "title": "多媒体模型发布",
+      "lead": "语音转写强调部署选择，视频生成着力减少创作中的片段拼接。",
+      "items": [
+        {
+          "title": "Cohere开放两款语音转写模型",
+          "summary": "Cohere 发布 Transcribe 2 和 Nano 两款语音转写模型，以 <span class='term'>Apache 2.0</span> 许可开放权重。官方称，Transcribe 2 位居 Open ASR 开放权重模型榜首；Nano 仅用上一代四分之一的参数量，就能达到相当的准确率。两款均新增逐词时间戳和自动语言识别，支持逐字转写或整理后的文本输出，可在设备端或自有云部署。",
+          "source": "Blog",
+          "url": "https://cohere.com/blog/transcribe-2",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0/tree/main",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano/tree/main",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/cohere/status/2129946885452615697",
+              "source": "X"
+            }
+          ],
+          "title_en": "Cohere releases two open-weight speech transcription models",
+          "summary_en": "Cohere has released two speech transcription models, Transcribe 2 and Nano, with open weights under the <span class='term'>Apache 2.0</span> license. The company says Transcribe 2 tops the Open ASR leaderboard for open-weight models, while Nano matches the previous generation's accuracy with just one-quarter of the parameters. Both add word-level timestamps and automatic language identification, support verbatim transcription or cleaned-up text output, and can be deployed on-device or in a customer's own cloud.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "阿里HappyWan可连续生成45秒视频",
+          "summary": "阿里推出视频生成模型 <span class='term'>HappyWan</span>，由整合 Wan 与 HappyHorse 团队的实验室开发。阿里称，其单次连续生成时长从前代 Wan 3.0 的30秒增至<span class='term'>45秒</span>，提升50%。官方表示，这让创作者不必拼接短片段，从而避免拼接带来的人物外观不一致和场景转场突兀问题。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/big-tech/article/3377248/alibabas-happywan-model-stretches-ai-video-clips-45-seconds-topping-rivals",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/TheRundownAI/status/2129978934552936524",
+              "source": "X"
+            }
+          ],
+          "title_en": "Alibaba's HappyWan generates 45 seconds of continuous video",
+          "summary_en": "Alibaba has introduced the video generation model <span class='term'>HappyWan</span>, developed by a lab combining the Wan and HappyHorse teams. Alibaba says its continuous output in a single generation has increased from the previous model Wan 3.0's 30 seconds to <span class='term'>45 seconds</span>, a 50% improvement. The company says this removes the need for creators to stitch short clips together, avoiding inconsistencies in characters' appearances and abrupt scene transitions caused by stitching.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Multimedia model launches",
+      "lead_en": "Speech transcription emphasizes deployment options, while video generation aims to reduce the need to stitch clips together."
+    },
+    {
+      "emoji": "⚖️",
+      "title": "AI供应链的访问合规",
+      "lead": "从模型客户身份到芯片使用设施，访问资格都需要可核查的依据。",
+      "items": [
+        {
+          "title": "微软呼吁美国国会2027年上半年通过AI安全法",
+          "summary": "微软12月8日发布AI安全白皮书，呼吁美国国会在<span class='term'>2027年上半年</span>以两党合作方式通过综合性AI安全立法。主张包括由政府评估前沿模型、要求云服务商核验访问模型的客户身份，并以法律限制最危险AI能力的开发与使用。微软认为，AI能力进步已快于安全保障，技术领导地位不仅取决于竞赛胜负，也需要规则维持公众信任。",
+          "source": "Blog",
+          "url": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://aka.ms/AISafetyPolicyPaper",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Microsoft urges Congress to pass an AI safety law in the first half of 2027",
+          "summary_en": "Microsoft released an AI safety white paper on December 8, urging the U.S. Congress to pass comprehensive, bipartisan AI safety legislation in the <span class='term'>first half of 2027</span>. Its proposals include government evaluations of frontier models, requirements for cloud providers to verify the identities of customers accessing models, and legal restrictions on the development and use of the most dangerous AI capabilities. Microsoft argues that advances in AI capabilities have outpaced safeguards, and that technological leadership depends not only on winning the race but also on rules that sustain public trust.",
+          "tag_en": "Safety"
+        },
+        {
+          "title": "英伟达法务证词与黄仁勋禁售说法冲突",
+          "summary": "据 CNBC 报道，美国众议院委员会公开证词，英伟达总法律顾问 <span class='term'>Tim Teter</span> 与黄仁勋对禁售知情时间说法不一。Teter 称，2025年10月下令停止向 Megaspeed 销售芯片后，他立即告知黄仁勋；黄仁勋却称很久以后才知情。禁售源于 Megaspeed 拒绝开放马来西亚设施接受合规检查。",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/07/nvidia-tim-teter-congress-jensen-huang.html",
+          "tag": "合规",
+          "extra_urls": [
+            {
+              "url": "https://www.cbsnews.com/news/tim-teter-nvidia-general-counsel-testimony-house-committees/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://techcrunch.com/2026/12/08/nvidia-keeps-finding-out-about-chip-diversion-from-journalists/",
+              "source": "TechCrunch"
+            },
+            {
+              "url": "https://www.ft.com/content/6be18d8a-aa05-40f9-9189-b0620d50e2af",
+              "source": "FT"
+            }
+          ],
+          "title_en": "Nvidia legal chief's testimony conflicts with Huang's account of sales ban",
+          "summary_en": "According to CNBC, testimony released by a U.S. House committee shows conflicting accounts from Nvidia General Counsel <span class='term'>Tim Teter</span> and Jensen Huang about when Huang learned of a sales ban. Teter said he immediately informed Huang after ordering a halt to chip sales to Megaspeed in October 2025; Huang, however, said he learned about it much later. The ban followed Megaspeed's refusal to allow compliance inspections at its facilities in Malaysia.",
+          "tag_en": "Compliance"
+        }
+      ],
+      "analysis": "🔍 深度解读：微软提出由云服务商核验模型客户身份，Megaspeed事件则显示，芯片合规检查还会深入实际设施，而不止于确认购买方是谁。英伟达总法律顾问Tim Teter与黄仁勋对禁售知情时间的说法冲突，又把问题推进到企业内部的信息传递与责任追溯。对供应商而言，访问控制不仅是设置准入条件，还包括留下能够核查的检查、停供与通知记录。",
+      "title_en": "Access compliance across the AI supply chain",
+      "lead_en": "From model customers' identities to facilities using chips, access eligibility requires verifiable evidence.",
+      "analysis_en": "🔍 Analysis: Microsoft proposes having cloud providers verify model customers' identities, while the Megaspeed case shows that chip compliance checks can extend to physical facilities, beyond simply establishing who the buyer is. Conflicting accounts from Nvidia General Counsel Tim Teter and Jensen Huang about when Huang learned of the sales ban also raise questions about internal communication and accountability. For suppliers, access control involves not only setting eligibility requirements but also maintaining verifiable records of inspections, supply suspensions and notifications."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "Claude接入QuickBooks总账读写",
+          "summary": "Anthropic 与 Intuit 推出 QuickBooks 插件，让 Claude 从查询报表扩展到读写总账。官方称，已有逾8.5万家企业使用，完成<span class='term'>逾12万次对账</span>。变更须经用户批准后保存，并能追溯对应对话。目前仅在美国开放，覆盖 Claude 所有套餐，部分功能取决于 QuickBooks 套餐。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/intuit-quickbooks-in-claude",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://claude.ai/plugins/id/0be2c5a5-bebd-4f0d-b854-4637f5d25f16%40anthropic-plugin-directory",
+              "source": "Blog"
+            },
+            {
+              "url": "https://claude.ai/plugins/id/6e25549e-5a3e-491e-88c5-2ea0e502a4b1%40anthropic-plugin-directory",
+              "source": "Blog"
+            },
+            {
+              "url": "https://support.claude.com/en/articles/18795823",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude gains read-and-write access to the QuickBooks general ledger",
+          "summary_en": "Anthropic and Intuit have launched a QuickBooks plugin that expands Claude's capabilities from querying reports to reading and writing the general ledger. The companies say more than 85,000 businesses are already using it and have completed <span class='term'>more than 120,000 reconciliations</span>. Changes require user approval before being saved and can be traced back to the corresponding conversation. It is currently available only in the United States across all Claude plans, with some features dependent on the QuickBooks plan.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "NeDO以11万参数加速布料仿真",
+          "summary": "研究团队推出布料仿真求解器 <span class='term'>NeDO</span>，仅约11万参数，无需教师求解器或仿真数据即可无监督训练。不同于一次性预测的模拟器，它通过反复迭代求解，允许用更多计算换取更高精度。团队称，它能在单张普通GPU上以超过实时的速度模拟含<span class='term'>4.5万个三角形</span>的双层服装，并在测试序列中保持布料零穿透。",
+          "source": "Blog",
+          "url": "https://zhoujingyu.com/nedo/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AnkaHeChen/status/2129458926328639587",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/TheTuringPost/status/2129991184982364191",
+              "source": "X"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50803387",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NeDO accelerates cloth simulation with 110,000 parameters",
+          "summary_en": "A research team has introduced <span class='term'>NeDO</span>, a cloth simulation solver with approximately 110,000 parameters that can be trained without supervision, requiring neither a teacher solver nor simulation data. Unlike simulators that make one-shot predictions, it solves iteratively, allowing more computation to be traded for higher accuracy. The team says it can simulate a two-layer garment containing <span class='term'>45,000 triangles</span> faster than real time on a single ordinary GPU, with no cloth interpenetration across the test sequences.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Alpöge称借Claude证明abc猜想",
+          "summary": "Levent Alpöge 发文声称，他与一名同事借助 <span class='term'>Claude</span> 得到了 <span class='term'>abc 猜想</span>等数学命题的证明。他列出的结果还包括有效 Roth、有效 Mordell 以及 Vojta 猜想，而非单一命题。他强调研究过程大量使用了 Claude，合作同事目前暂不具名。",
+          "source": "X",
+          "url": "https://x.com/__alpoge__/status/2130080183470411888",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://twitter.com/__alpoge__/status/2130080183470411888",
+              "source": "X"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50802204",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Alpöge claims to have proved the abc conjecture with Claude",
+          "summary_en": "Levent Alpöge claims in a post that he and a colleague used <span class='term'>Claude</span> to obtain proofs of the <span class='term'>abc conjecture</span> and other mathematical statements. His list of results also includes effective Roth, effective Mordell and the Vojta conjecture, rather than just a single statement. He emphasizes that Claude was used extensively throughout the research; his collaborator remains unnamed for now.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "单任务成本",
+      "desc": "完成一项任务的总开销，不等同于每个词元的价格，还取决于调用次数、上下文和执行方式。",
+      "term_en": "Cost per task",
+      "desc_en": "The total expense of completing a task. It is not the same as the price per token: it also depends on the number of calls, context and execution method."
+    },
+    {
+      "term": "KV缓存分层",
+      "desc": "把推理时复用的缓存放到不同存储介质上，MFlashKV用SSD承载缓存，并通过预取争取维持响应速度。",
+      "term_en": "KV cache tiering",
+      "desc_en": "Placing cache data reused during inference on different storage media. MFlashKV stores the cache on SSDs and uses prefetching to try to maintain response speed."
+    },
+    {
+      "term": "可追溯写入",
+      "desc": "让AI对业务系统的修改既经过批准，又能回查操作依据，Claude的QuickBooks插件可将变更追溯至对应对话。",
+      "term_en": "Traceable writes",
+      "desc_en": "Ensuring that AI changes to business systems are both approved and traceable to their basis. Claude's QuickBooks plugin can link changes back to the corresponding conversation."
+    }
+  ],
+  "watchlist": [
+    "Muse Ember 1.1于12月15日免费期结束后，不同任务的实际账单与“单任务成本减半”口径是否一致。",
+    "微软提出的政府模型评估、客户身份核验和危险能力限制，哪些会进入美国国会的具体立法文本。",
+    "Alpöge关于abc猜想等命题的证明主张，后续公开的证明文本及数学界审查结果。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "Claude接入QuickBooks总账读写",
+        "numbers": [
+          "12"
+        ]
+      }
+    ],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Meta推Ember 1.1，称任务成本减半",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 4,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Cohere开放两款语音转写模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Claude接入QuickBooks总账读写",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "微软呼吁美国国会2027年上半年通过AI安全法",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "英伟达法务证词与黄仁勋禁售说法冲突",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "NeDO以11万参数加速布料仿真",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "阿里HappyWan可连续生成45秒视频",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "MiniMax开源SSD推理缓存引擎",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Alpöge称借Claude证明abc猜想",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 18,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "速读",
+          "numbers": [
+            "50"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "How FurtherAI builds AI agents for insurance with GPT-6",
+      "url": "https://www.youtube.com/watch?v=rS0mS78XcGY",
+      "published": "2026-12-07T20:26:37+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Two Minute Papers",
+      "title": "This Free AI Just Made AI Subscriptions Look Ridiculous",
+      "url": "https://www.youtube.com/watch?v=9cAkSBXcPUk",
+      "published": "2026-12-08T14:23:44+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Jeffrey Katzenberg on the Fight to Make Toy Story",
+      "url": "https://www.youtube.com/watch?v=ly7cXmnB1-Y",
+      "published": "2026-12-08T15:30:06+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Meta launches Muse Ember 1.1, claiming half the cost per task of its predecessor",
+  "subhead_en": "MiniMax also moves KV cache to SSDs, as model price cuts and inference architecture improvements lower the cost of use",
+  "tldr_en": "Meta has released Muse Ember 1.1, claiming a 50% reduction in cost per task, with pricing after the free period set at $0.07 per million input tokens and $0.35 per million output tokens. MiniMax has open-sourced MFlashKV, saying that moving the KV cache to SSDs <span class='hl'>keeps median latency per output token at 14.2 milliseconds while increasing throughput by 39%</span>. Claude can now read and write to the general ledger through a QuickBooks plugin, which the companies say is already used by more than 85,000 businesses; changes require user approval before being saved. Levent Alpöge claims to have used Claude to prove the abc conjecture and other mathematical statements, but <span class='hl-d'>these are a researcher's proof claims, not confirmation that the conjectures have accepted proofs</span>.",
+  "sources_note_en": "Blog · CNBC · SCMP · X",
+  "watchlist_en": [
+    "Whether actual bills for different tasks after Muse Ember 1.1's free period ends on December 15 match the claim of halving cost per task.",
+    "Which of Microsoft's proposals for government model evaluations, customer identity verification and restrictions on dangerous capabilities make it into specific legislative text in the U.S. Congress.",
+    "Any proof texts subsequently made public for Alpöge's claims concerning the abc conjecture and other statements, and the results of scrutiny by the mathematics community."
+  ],
+  "my_take": {
+    "zh": "我认为，今天最容易被过度解读的是“单任务成本减半”：词元降价，不等于每项任务都能省一半。比起单价和存储成本的降幅，我更关心免费期结束后的实际任务账单，那才是降本有没有落地的尺度。",
+    "en": "I think the easiest claim to overread today is “half the cost per task”: cheaper tokens don’t mean every task costs half as much. I care more about actual task bills after the free period ends than token prices or storage savings—that’s where cost-cutting claims meet reality.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 721,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 3,
+        "chars": 798,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 814,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 131,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Google Labs",
+        "entries": 1,
+        "chars": 317,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 691,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 538,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Ryo Lu",
+        "entries": 3,
+        "chars": 614,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 2,
+        "chars": 326,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 737,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 121,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8170,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40156,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 11033,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 278,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 20972,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 1,
+        "chars": 83,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Import AI",
+        "entries": 1,
+        "chars": 12223,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 8964,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 4786,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 11890,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 15172,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1920,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4310,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Meta AI",
+        "entries": 1,
+        "chars": 9910,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Microsoft Blog",
+        "entries": 1,
+        "chars": 12142,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 1,
+        "chars": 286,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 2,
+        "chars": 14282,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 3,
+        "chars": 20884,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 845,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 1201,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3091,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；AI Explained: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Two Minute Papers: 1/1 个视频的字幕被 YouTube"
+    ],
+    "totals": {
+      "X": {
+        "sources": 12,
+        "entries": 31,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 18,
+        "entries": 53,
+        "selected": 16
+      },
+      "YouTube": {
+        "sources": 3,
+        "entries": 3,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-08/wechat_2026-12-08.html",
+    "cover_wide": "wechat/2026-12-08/cover_wide.png",
+    "cover_square": "wechat/2026-12-08/cover_square.png"
+  }
+}
