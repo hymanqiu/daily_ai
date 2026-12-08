@@ -14,7 +14,10 @@
       "source": "Blog",
       "theme": "推理成本下探",
       "why": "模型已开放调用，公布了明确的输入输出价格、缓存折扣和免费期截止时间。",
-      "summary_en": "Meta has released Muse Ember 1.1, saying it costs about half as much per task as its predecessor while improving agentic, coding and multimodal capabilities. It emphasizes a division of labor in which a large model handles planning and subagents execute work in batches. Input and output prices have been cut by 30%, cache reads by 50%, and the long-context surcharge has been removed. The model is available through an API and is free until December 15; after that, pricing will be $0.07 per million input tokens and $0.35 per million output tokens."
+      "summary_en": "Meta has released Muse Ember 1.1, saying it costs about half as much per task as its predecessor while improving agentic, coding and multimodal capabilities. It emphasizes a division of labor in which a large model handles planning and subagents execute work in batches. Input and output prices have been cut by 30%, cache reads by 50%, and the long-context surcharge has been removed. The model is available through an API and is free until December 15; after that, pricing will be $0.07 per million input tokens and $0.35 per million output tokens.",
+      "media": [
+        "story_s1_m1.png"
+      ]
     },
     {
       "id": "s2",
@@ -37,7 +40,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "MiniMax has open-sourced MFlashKV, which stores the KV cache reused during inference on SSDs. It prefetches data two layers ahead. The announcement lists costs of approximately $1.25 per GB for SSDs and $220 per GB for HBM, or high-bandwidth memory. MiniMax says that in testing, median latency per output token matched an all-HBM setup at 14.2 milliseconds, while throughput increased by 39%."
+      "summary_en": "MiniMax has open-sourced MFlashKV, which stores the KV cache reused during inference on SSDs. It prefetches data two layers ahead. The announcement lists costs of approximately $1.25 per GB for SSDs and $220 per GB for HBM, or high-bandwidth memory. MiniMax says that in testing, median latency per output token matched an all-HBM setup at 14.2 milliseconds, while throughput increased by 39%.",
+      "linked_url": "",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png"
+      ]
     },
     {
       "id": "s3",
@@ -60,7 +68,17 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "Anthropic and Intuit have launched a QuickBooks plugin that expands Claude's capabilities from querying reports to reading and writing the general ledger. The companies say more than 85,000 businesses are already using it and have completed more than 120,000 reconciliations. Changes require user approval before being saved and can be traced back to the corresponding conversation. It is currently available only in the United States across all Claude plans, with some features dependent on the QuickBooks plan."
+      "summary_en": "Anthropic and Intuit have launched a QuickBooks plugin that expands Claude's capabilities from querying reports to reading and writing the general ledger. The companies say more than 85,000 businesses are already using it and have completed more than 120,000 reconciliations. Changes require user approval before being saved and can be traced back to the corresponding conversation. It is currently available only in the United States across all Claude plans, with some features dependent on the QuickBooks plan.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png",
+        {
+          "file": "story_s3_v1.mp4",
+          "kind": "video",
+          "dur_sec": 15.0,
+          "src": "https://assets.claude.com/99a69b609dc987640fc7c658ccada3bad7549f0a.mp4"
+        }
+      ]
     },
     {
       "id": "s4",
@@ -83,227 +101,963 @@
           "source": "FT"
         }
       ],
-      "summary_en": "According to CNBC, testimony released by a U.S. House committee shows conflicting accounts from Nvidia General Counsel Tim Teter and Jensen Huang about when Huang learned of a sales ban. Teter said he immediately informed Huang after ordering a halt to chip sales to Megaspeed in October 2025; Huang, however, said he learned about it much later. The ban followed Megaspeed's refusal to allow compliance inspections at its facilities in Malaysia."
+      "summary_en": "According to CNBC, testimony released by a U.S. House committee shows conflicting accounts from Nvidia General Counsel Tim Teter and Jensen Huang about when Huang learned of a sales ban. Teter said he immediately informed Huang after ordering a halt to chip sales to Megaspeed in October 2025; Huang, however, said he learned about it much later. The ban followed Megaspeed's refusal to allow compliance inspections at its facilities in Malaysia.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png",
+        "story_s4_m3.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Meta发布Muse Ember 1.1，称单任务成本约为前代一半，输入和输出价格降30%。",
+      "id": 1,
       "number": "30%",
       "label": "输入与输出价格降幅",
-      "id": 1,
-      "tts_text": "“Meta”发布“Muse Ember 1.1”，称单任务成本约为前代一半，输入和输出价格降30%。"
+      "tts_text": "“Meta”发布“Muse Ember 1.1”，称单任务成本约为前代一半，输入和输出价格降30%。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.874,
+      "cues": [
+        {
+          "text": "Meta发布Muse Ember 1.1，",
+          "start": 0.0,
+          "dur": 2.468
+        },
+        {
+          "text": "称单任务成本约为前代一半，",
+          "start": 2.468,
+          "dur": 3.056
+        },
+        {
+          "text": "输入和输出价格降30%。",
+          "start": 5.524,
+          "dur": 2.35
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Meta的新模型已通过应用程序接口开放调用，支持智能体、编程和多模态任务。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "Meta发布低价模型",
-      "id": 2,
-      "tts_text": "首先，“Meta”的新模型已通过应用程序接口开放调用，支持智能体、编程和多模态任务。"
+      "tts_text": "首先，“Meta”的新模型已通过应用程序接口开放调用，支持智能体、编程和多模态任务。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 7.874,
+      "dur": 7.882,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 8.674,
+          "dur": 0.559
+        },
+        {
+          "text": "Meta的新模型已通过应用程序接口开放调用，",
+          "start": 9.233,
+          "dur": 3.727
+        },
+        {
+          "text": "支持智能体、编程和多模态任务。",
+          "start": 12.96,
+          "dur": 2.796
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Meta介绍，模型主打大模型负责规划、子智能体批量执行的分工，让多个执行单元承担具体任务。",
+      "id": 3,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中一个明亮节点向多组白色小节点分发光束",
       "story": "s1",
-      "id": 3,
-      "tts_text": "“Meta”介绍，模型主打大模型负责规划、子智能体批量执行的分工，让多个执行单元承担具体任务。"
+      "tts_text": "“Meta”介绍，模型主打大模型负责规划、子智能体批量执行的分工，让多个执行单元承担具体任务。",
+      "image": "shot_03.png",
+      "image_kind": "og",
+      "image_h": 630,
+      "host": "research.meta.ai",
+      "source": "https://research.meta.ai/blog/muse-ember-1-1",
+      "start": 16.206,
+      "dur": 7.25,
+      "cues": [
+        {
+          "text": "Meta介绍，模型主打大模型负责规划、",
+          "start": 16.206,
+          "dur": 2.866
+        },
+        {
+          "text": "子智能体批量执行的分工，",
+          "start": 19.072,
+          "dur": 2.023
+        },
+        {
+          "text": "让多个执行单元承担具体任务。",
+          "start": 21.096,
+          "dur": 2.36
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "除了输入和输出降价，Meta还将缓存读取价格下调50%，并取消长上下文附加费。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "50%",
       "label": "缓存读取价格降幅",
-      "id": 4,
-      "tts_text": "除了输入和输出降价，“Meta”还将缓存读取价格下调50%，并取消长上下文附加费。"
+      "tts_text": "除了输入和输出降价，“Meta”还将缓存读取价格下调50%，并取消长上下文附加费。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 23.907,
+      "dur": 7.25,
+      "cues": [
+        {
+          "text": "除了输入和输出降价，",
+          "start": 23.907,
+          "dur": 2.071
+        },
+        {
+          "text": "Meta还将缓存读取价格下调50%，",
+          "start": 25.978,
+          "dur": 2.9
+        },
+        {
+          "text": "并取消长上下文附加费。",
+          "start": 28.878,
+          "dur": 2.279
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Meta同时表示，新版本的智能体、编程和多模态能力均有提升。单任务成本减半，是公司对任务整体开销的描述。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "“Meta”同时表示，新版本的智能体、编程和多模态能力均有提升。单任务成本减半，是公司对任务整体开销的描述。"
+      "tts_text": "“Meta”同时表示，新版本的智能体、编程和多模态能力均有提升。单任务成本减半，是公司对任务整体开销的描述。",
+      "image": "shot_05.png",
+      "image_kind": "og",
+      "image_h": 630,
+      "host": "research.meta.ai",
+      "source": "https://research.meta.ai/blog/muse-ember-1-1",
+      "start": 31.607,
+      "dur": 9.248,
+      "cues": [
+        {
+          "text": "Meta同时表示，新版本的智能体、",
+          "start": 31.607,
+          "dur": 2.803
+        },
+        {
+          "text": "编程和多模态能力均有提升。",
+          "start": 34.41,
+          "dur": 2.43
+        },
+        {
+          "text": "单任务成本减半，是公司对任务整体开销的描述。",
+          "start": 36.99,
+          "dur": 3.865
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "正式收费后，每百万输入词元收费0.07美元，每百万输出词元收费0.35美元。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "number": "0.35",
       "label": "每百万输出词元价格（美元）",
-      "id": 6,
-      "tts_text": "正式收费后，每百万输入词元收费0.07美元，每百万输出词元收费0.35美元。"
+      "tts_text": "正式收费后，每百万输入词元收费0.07美元，每百万输出词元收费0.35美元。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_06_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 41.305,
+      "dur": 7.85,
+      "cues": [
+        {
+          "text": "正式收费后，每百万输入词元收费0.07美元，",
+          "start": 41.305,
+          "dur": 4.639
+        },
+        {
+          "text": "每百万输出词元收费0.35美元。",
+          "start": 45.944,
+          "dur": 3.211
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这套价格将在免费期结束后启用。Meta公布，Muse Ember 1.1免费开放至12月15日。",
+      "id": 7,
       "broll": "保留",
       "story": "s1",
-      "id": 7,
-      "tts_text": "这套价格将在免费期结束后启用。“Meta”公布，“Muse Ember 1.1”免费开放至12月15日。"
+      "tts_text": "这套价格将在免费期结束后启用。“Meta”公布，“Muse Ember 1.1”免费开放至12月15日。",
+      "image": "shot_07.png",
+      "image_kind": "og",
+      "image_h": 630,
+      "host": "research.meta.ai",
+      "source": "https://research.meta.ai/blog/muse-ember-1-1",
+      "start": 49.606,
+      "dur": 8.023,
+      "cues": [
+        {
+          "text": "这套价格将在免费期结束后启用。",
+          "start": 49.606,
+          "dur": 3.049
+        },
+        {
+          "text": "Meta公布，Muse Ember 1.1免费开放至12月15日。",
+          "start": 52.804,
+          "dur": 4.825
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，MiniMax开源MFlashKV，将推理过程中复用的缓存放到固态硬盘上。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "label": "MiniMax开源缓存引擎",
-      "id": 8,
-      "tts_text": "接下来，“MiniMax”开源“MFlashKV”，将推理过程中复用的缓存放到固态硬盘上。"
+      "tts_text": "接下来，“MiniMax”开源“MFlashKV”，将推理过程中复用的缓存放到固态硬盘上。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_08_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 57.629,
+      "dur": 8.051,
+      "cues": [
+        {
+          "text": "接下来，MiniMax开源MFlashKV，",
+          "start": 58.43,
+          "dur": 3.138
+        },
+        {
+          "text": "将推理过程中复用的缓存放到固态硬盘上。",
+          "start": 61.568,
+          "dur": 4.112
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "MiniMax介绍，这套引擎存放的是键值缓存，简称KV缓存。它像推理时的备忘录，保存可以重复使用的中间计算结果。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "“MiniMax”介绍，这套引擎存放的是键值缓存，简称K V缓存。它像推理时的备忘录，保存可以重复使用的中间计算结果。"
+      "tts_text": "“MiniMax”介绍，这套引擎存放的是键值缓存，简称K V缓存。它像推理时的备忘录，保存可以重复使用的中间计算结果。",
+      "image": "shot_09.png",
+      "image_kind": "tweet",
+      "image_h": 5826,
+      "host": "x.com",
+      "source": "https://x.com/RyanLeeMiniMax/status/2129608621751505135",
+      "start": 66.13,
+      "dur": 10.257,
+      "cues": [
+        {
+          "text": "MiniMax介绍，这套引擎存放的是键值缓存，",
+          "start": 66.13,
+          "dur": 4.48
+        },
+        {
+          "text": "简称KV缓存。",
+          "start": 70.61,
+          "dur": 1.378
+        },
+        {
+          "text": "它像推理时的备忘录，",
+          "start": 72.138,
+          "dur": 1.634
+        },
+        {
+          "text": "保存可以重复使用的中间计算结果。",
+          "start": 73.772,
+          "dur": 2.615
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "公告列出的固态硬盘每GB成本约为1.25美元，高带宽显存则约为220美元。这是存储硬件的单位容量成本。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "number": "1.25",
       "label": "固态硬盘每GB成本（美元）",
-      "id": 10,
-      "tts_text": "公告列出的固态硬盘每G B成本约为1.25美元，高带宽显存则约为220美元。这是存储硬件的单位容量成本。"
+      "tts_text": "公告列出的固态硬盘每G B成本约为1.25美元，高带宽显存则约为220美元。这是存储硬件的单位容量成本。",
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_10_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 76.837,
+      "dur": 10.041,
+      "cues": [
+        {
+          "text": "公告列出的固态硬盘每GB成本约为1.25美元，",
+          "start": 76.837,
+          "dur": 4.55
+        },
+        {
+          "text": "高带宽显存则约为220美元。",
+          "start": 81.387,
+          "dur": 2.916
+        },
+        {
+          "text": "这是存储硬件的单位容量成本。",
+          "start": 84.453,
+          "dur": 2.425
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "为了让缓存数据及时到位，MFlashKV会提前两层预取数据，在后续计算开始前准备需要读取的内容。",
+      "id": 11,
       "broll": "概念画面",
       "visual_prompt": "黑白分层网格中光点提前跃过两层，点亮前方等待的方格",
       "story": "s2",
-      "id": 11,
-      "tts_text": "为了让缓存数据及时到位，“MFlashKV”会提前两层预取数据，在后续计算开始前准备需要读取的内容。"
+      "tts_text": "为了让缓存数据及时到位，“MFlashKV”会提前两层预取数据，在后续计算开始前准备需要读取的内容。",
+      "image": "shot_11.png",
+      "image_kind": "tweet",
+      "image_h": 5826,
+      "host": "x.com",
+      "source": "https://x.com/RyanLeeMiniMax/status/2129608621751505135",
+      "start": 87.328,
+      "dur": 8.426,
+      "cues": [
+        {
+          "text": "为了让缓存数据及时到位，",
+          "start": 87.328,
+          "dur": 2.298
+        },
+        {
+          "text": "MFlashKV会提前两层预取数据，",
+          "start": 89.626,
+          "dur": 2.681
+        },
+        {
+          "text": "在后续计算开始前准备需要读取的内容。",
+          "start": 92.307,
+          "dur": 3.447
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "MiniMax称，测试中每个输出词元的中位延迟为14.2毫秒，与全部使用高带宽显存时相同。",
+      "id": 12,
       "broll": "保留",
       "story": "s2",
       "number": "14.2",
       "label": "输出词元中位延迟（毫秒）",
-      "id": 12,
-      "tts_text": "“MiniMax”称，测试中每个输出词元的中位延迟为14.2毫秒，与全部使用高带宽显存时相同。"
+      "tts_text": "“MiniMax”称，测试中每个输出词元的中位延迟为14.2毫秒，与全部使用高带宽显存时相同。",
+      "image": "shot_09.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_12_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 96.204,
+      "dur": 8.666,
+      "cues": [
+        {
+          "text": "MiniMax称，",
+          "start": 96.204,
+          "dur": 1.222
+        },
+        {
+          "text": "测试中每个输出词元的中位延迟为14.2毫秒，",
+          "start": 97.426,
+          "dur": 4.333
+        },
+        {
+          "text": "与全部使用高带宽显存时相同。",
+          "start": 101.759,
+          "dur": 3.111
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "MiniMax还公布，测试吞吐量提高39%。这项结果来自其公布的测试，硬件单位成本差异不等于整套服务的降本幅度。",
+      "id": 13,
       "broll": "保留",
       "story": "s2",
-      "id": 13,
-      "tts_text": "“MiniMax”还公布，测试吞吐量提高39%。这项结果来自其公布的测试，硬件单位成本差异不等于整套服务的降本幅度。"
+      "tts_text": "“MiniMax”还公布，测试吞吐量提高39%。这项结果来自其公布的测试，硬件单位成本差异不等于整套服务的降本幅度。",
+      "image": "shot_13.png",
+      "image_kind": "tweet",
+      "image_h": 5826,
+      "host": "x.com",
+      "source": "https://x.com/RyanLeeMiniMax/status/2129608621751505135",
+      "start": 105.321,
+      "dur": 10.425,
+      "cues": [
+        {
+          "text": "MiniMax还公布，测试吞吐量提高39%。",
+          "start": 105.321,
+          "dur": 4.033
+        },
+        {
+          "text": "这项结果来自其公布的测试，",
+          "start": 109.504,
+          "dur": 2.387
+        },
+        {
+          "text": "硬件单位成本差异不等于整套服务的降本幅度。",
+          "start": 111.891,
+          "dur": 3.855
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看财务软件，Anthropic与Intuit推出QuickBooks插件，让Claude参与总账操作。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "label": "Claude接入财务总账",
-      "id": 14,
-      "tts_text": "再来看财务软件，“Anthropic”与“Intuit”推出“QuickBooks”插件，让“Claude”参与总账操作。"
+      "tts_text": "再来看财务软件，“Anthropic”与“Intuit”推出“QuickBooks”插件，让“Claude”参与总账操作。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_14_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 115.746,
+      "dur": 7.882,
+      "cues": [
+        {
+          "text": "再来看财务软件，",
+          "start": 116.546,
+          "dur": 1.511
+        },
+        {
+          "text": "Anthropic与Intuit推出QuickBooks插件，",
+          "start": 118.057,
+          "dur": 3.494
+        },
+        {
+          "text": "让Claude参与总账操作。",
+          "start": 121.551,
+          "dur": 2.077
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic介绍，通过这款插件，Claude从查询报表扩展到读写总账，能够对账务记录发起变更。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "“Anthropic”介绍，通过这款插件，“Claude”从查询报表扩展到读写总账，能够对账务记录发起变更。"
+      "tts_text": "“Anthropic”介绍，通过这款插件，“Claude”从查询报表扩展到读写总账，能够对账务记录发起变更。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "source": "https://claude.com/resources/articles/intuit-quickbooks-in-claude",
+      "evidence": {
+        "quote": "With the QuickBooks plugin, business owners can ask Claude to categorize transactions, reconcile accounts, manage bills, and draft reminders for overdue invoices, then review and approve changes before they're saved.",
+        "score": 6.13,
+        "lines": [
+          {
+            "x": 1386.0,
+            "y": 1466.9,
+            "width": 369.3,
+            "height": 37.3
+          },
+          {
+            "x": 804.6,
+            "y": 1509.6,
+            "width": 889.3,
+            "height": 37.3
+          },
+          {
+            "x": 804.6,
+            "y": 1552.2,
+            "width": 902.7,
+            "height": 37.3
+          },
+          {
+            "x": 804.6,
+            "y": 1594.9,
+            "width": 654.7,
+            "height": 37.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 804.6,
+          "y": 1466.9,
+          "width": 950.7,
+          "height": 165.3
+        },
+        "image_w": 2560
+      },
+      "start": 124.078,
+      "dur": 8.426,
+      "cues": [
+        {
+          "text": "Anthropic介绍，通过这款插件，",
+          "start": 124.078,
+          "dur": 2.875
+        },
+        {
+          "text": "Claude从查询报表扩展到读写总账，",
+          "start": 126.953,
+          "dur": 3.172
+        },
+        {
+          "text": "能够对账务记录发起变更。",
+          "start": 130.125,
+          "dur": 2.379
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "官方称，已有逾8.5万家企业使用这项功能。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
       "number": "8.5万",
       "label": "使用企业数量下限",
-      "id": 16,
-      "tts_text": "官方称，已有逾8.5万家企业使用这项功能。"
+      "tts_text": "官方称，已有逾8.5万家企业使用这项功能。",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_16_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 132.954,
+      "dur": 4.033,
+      "cues": [
+        {
+          "text": "官方称，已有逾8.5万家企业使用这项功能。",
+          "start": 132.954,
+          "dur": 4.033
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在使用量方面，官方公布，这些企业已完成逾12万次对账。",
+      "id": 17,
       "broll": "保留",
       "story": "s3",
-      "id": 17,
-      "tts_text": "在使用量方面，官方公布，这些企业已完成逾12万次对账。"
+      "tts_text": "在使用量方面，官方公布，这些企业已完成逾12万次对账。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "source": "https://claude.com/resources/articles/intuit-quickbooks-in-claude",
+      "start": 137.438,
+      "dur": 4.681,
+      "cues": [
+        {
+          "text": "在使用量方面，官方公布，",
+          "start": 137.438,
+          "dur": 2.16
+        },
+        {
+          "text": "这些企业已完成逾12万次对账。",
+          "start": 139.598,
+          "dur": 2.521
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "账务变更须经用户批准后才能保存，保存后的变更还能追溯到对应对话。",
+      "id": 18,
       "broll": "保留",
       "story": "s3",
       "quote": "变更须经用户批准后保存，并能追溯对应对话。",
-      "id": 18,
-      "tts_text": "账务变更须经用户批准后才能保存，保存后的变更还能追溯到对应对话。"
+      "tts_text": "账务变更须经用户批准后才能保存，保存后的变更还能追溯到对应对话。",
+      "image": "shot_15.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_18_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 142.569,
+      "dur": 5.858,
+      "cues": [
+        {
+          "text": "账务变更须经用户批准后才能保存，",
+          "start": 142.569,
+          "dur": 2.929
+        },
+        {
+          "text": "保存后的变更还能追溯到对应对话。",
+          "start": 145.498,
+          "dur": 2.929
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "目前，这款插件仅在美国开放，覆盖Claude所有套餐；其中部分功能取决于企业使用的QuickBooks套餐。",
+      "id": 19,
       "broll": "保留",
       "story": "s3",
-      "id": 19,
-      "tts_text": "目前，这款插件仅在美国开放，覆盖“Claude”所有套餐；其中部分功能取决于企业使用的“QuickBooks”套餐。"
+      "tts_text": "目前，这款插件仅在美国开放，覆盖“Claude”所有套餐；其中部分功能取决于企业使用的“QuickBooks”套餐。",
+      "image": "shot_19.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "claude.com",
+      "source": "https://claude.com/resources/articles/intuit-quickbooks-in-claude",
+      "start": 148.877,
+      "dur": 8.696,
+      "cues": [
+        {
+          "text": "目前，这款插件仅在美国开放，",
+          "start": 148.877,
+          "dur": 2.731
+        },
+        {
+          "text": "覆盖Claude所有套餐；",
+          "start": 151.608,
+          "dur": 1.95
+        },
+        {
+          "text": "其中部分功能取决于企业使用的QuickBooks套餐。",
+          "start": 153.708,
+          "dur": 3.865
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，英伟达总法律顾问与黄仁勋，对一项芯片禁售决定的知情时间说法不一。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
       "label": "英伟达禁售证词冲突",
-      "id": 20,
-      "tts_text": "最后，英伟达总法律顾问与黄仁勋，对一项芯片禁售决定的知情时间说法不一。"
+      "tts_text": "最后，英伟达总法律顾问与黄仁勋，对一项芯片禁售决定的知情时间说法不一。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_20_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 157.573,
+      "dur": 7.45,
+      "cues": [
+        {
+          "text": "最后，英伟达总法律顾问与黄仁勋，",
+          "start": 158.373,
+          "dur": 3.04
+        },
+        {
+          "text": "对一项芯片禁售决定的知情时间说法不一。",
+          "start": 161.413,
+          "dur": 3.61
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据CNBC报道，美国众议院委员会公开了英伟达总法律顾问Tim Teter的证词，涉及向Megaspeed停止销售芯片的决定。",
+      "id": 21,
       "broll": "保留",
       "story": "s4",
-      "id": 21,
-      "tts_text": "据C N B C报道，美国众议院委员会公开了英伟达总法律顾问“Tim Teter”的证词，涉及向“Megaspeed”停止销售芯片的决定。"
+      "tts_text": "据C N B C报道，美国众议院委员会公开了英伟达总法律顾问“Tim Teter”的证词，涉及向“Megaspeed”停止销售芯片的决定。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cnbc.com",
+      "source": "https://www.cnbc.com/2026/12/07/nvidia-tim-teter-congress-jensen-huang.html",
+      "evidence": {
+        "quote": "Nvidia general counsel Tim Teter, in congressional testimony last week, contradicted CEO Jensen Huang’s account of when Huang first learned the company blocked sales of its semiconductor chips to Megaspeed in October 2025.",
+        "score": 17.88,
+        "lines": [
+          {
+            "x": 707.3,
+            "y": 2707.6,
+            "width": 784.0,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 2747.4,
+            "width": 782.7,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 2787.3,
+            "width": 797.3,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 2827.1,
+            "width": 77.3,
+            "height": 34.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 707.3,
+          "y": 2707.6,
+          "width": 797.3,
+          "height": 154.2
+        },
+        "image_w": 2560
+      },
+      "start": 165.473,
+      "dur": 10.035,
+      "cues": [
+        {
+          "text": "据CNBC报道，",
+          "start": 165.473,
+          "dur": 1.192
+        },
+        {
+          "text": "美国众议院委员会公开了英伟达总法律顾问Tim Teter的证词，",
+          "start": 166.665,
+          "dur": 5.365
+        },
+        {
+          "text": "涉及向Megaspeed停止销售芯片的决定。",
+          "start": 172.031,
+          "dur": 3.477
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Teter称，停止向Megaspeed销售芯片的命令是在2025年10月下达的。",
+      "id": 22,
       "broll": "保留",
       "story": "s4",
       "number": "2025年10月",
       "label": "下令停止销售芯片的时间",
-      "id": 22,
-      "tts_text": "“Teter”称，停止向“Megaspeed”销售芯片的命令是在2025年10月下达的。"
+      "tts_text": "“Teter”称，停止向“Megaspeed”销售芯片的命令是在2025年10月下达的。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_22_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 175.958,
+      "dur": 6.842,
+      "cues": [
+        {
+          "text": "Teter称，",
+          "start": 175.958,
+          "dur": 1.026
+        },
+        {
+          "text": "停止向Megaspeed销售芯片的命令是在2025年10月下达的。",
+          "start": 176.984,
+          "dur": 5.816
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据CNBC报道，这次禁售源于Megaspeed拒绝开放其马来西亚设施，接受合规检查。",
+      "id": 23,
       "broll": "保留",
       "story": "s4",
-      "id": 23,
-      "tts_text": "据C N B C报道，这次禁售源于“Megaspeed”拒绝开放其马来西亚设施，接受合规检查。"
+      "tts_text": "据C N B C报道，这次禁售源于“Megaspeed”拒绝开放其马来西亚设施，接受合规检查。",
+      "image": "shot_23.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cnbc.com",
+      "source": "https://www.cnbc.com/2026/12/07/nvidia-tim-teter-congress-jensen-huang.html",
+      "evidence": {
+        "quote": "But Teter, in his own testimony a day later, said he informed Huang “right away” after personally ordering the block on Megaspeed sales in October 2025 after the company denied Nvidia access to facilities in Malaysia for a compliance check.",
+        "score": 14.72,
+        "lines": [
+          {
+            "x": 707.3,
+            "y": 3074.3,
+            "width": 781.3,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 3114.1,
+            "width": 772.0,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 3153.9,
+            "width": 785.3,
+            "height": 34.7
+          },
+          {
+            "x": 707.3,
+            "y": 3193.8,
+            "width": 202.7,
+            "height": 34.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 707.3,
+          "y": 3074.3,
+          "width": 785.3,
+          "height": 154.2
+        },
+        "image_w": 2560
+      },
+      "start": 183.25,
+      "dur": 7.466,
+      "cues": [
+        {
+          "text": "据CNBC报道，",
+          "start": 183.25,
+          "dur": 1.262
+        },
+        {
+          "text": "这次禁售源于Megaspeed拒绝开放其马来西亚设施，",
+          "start": 184.512,
+          "dur": 4.732
+        },
+        {
+          "text": "接受合规检查。",
+          "start": 189.244,
+          "dur": 1.472
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "关于内部通知，Teter称下令后立即告知了黄仁勋；黄仁勋则称，自己很久以后才知情。",
+      "id": 24,
       "broll": "保留",
       "story": "s4",
       "quote": "黄仁勋却称很久以后才知情。",
-      "id": 24,
-      "tts_text": "关于内部通知，“Teter”称下令后立即告知了黄仁勋；黄仁勋则称，自己很久以后才知情。"
+      "tts_text": "关于内部通知，“Teter”称下令后立即告知了黄仁勋；黄仁勋则称，自己很久以后才知情。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_24_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_24_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 191.166,
+      "dur": 7.881,
+      "cues": [
+        {
+          "text": "关于内部通知，",
+          "start": 191.166,
+          "dur": 1.449
+        },
+        {
+          "text": "Teter称下令后立即告知了黄仁勋；",
+          "start": 192.615,
+          "dur": 3.208
+        },
+        {
+          "text": "黄仁勋则称，自己很久以后才知情。",
+          "start": 195.974,
+          "dur": 3.073
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注Muse Ember 1.1在12月15日免费期结束后，不同任务的实际账单变化。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 25,
-      "tts_text": "接下来关注“Muse Ember 1.1”在12月15日免费期结束后，不同任务的实际账单变化。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注“Muse Ember 1.1”在12月15日免费期结束后，不同任务的实际账单变化。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_25.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 199.497,
+      "dur": 12.447,
+      "cues": [
+        {
+          "text": "接下来关注Muse Ember 1.1在12月15日免费期结束后，",
+          "start": 199.497,
+          "dur": 4.603
+        },
+        {
+          "text": "不同任务的实际账单变化。",
+          "start": 204.1,
+          "dur": 2.455
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 206.705,
+          "dur": 2.041
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 208.895,
+          "dur": 3.049
+        }
+      ]
     }
   ],
   "narration_chars": 833,
@@ -311,5 +1065,27 @@
     "缩写 KV（第 9 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
     "缩写 GB（第 10 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
   ],
-  "generated_at": "2026-12-08T16:07:27+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-12-08T16:07:27+00:00",
+  "narration_fix": {
+    "checked_at": "2026-12-08T16:11:13+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": [
+      "内容 开场 / 收尾：日报原文未提供全文和订阅入口位于简介里的信息。——「全文和订阅入口在简介里。」（结束语不动）"
+    ]
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-12-08T16:13:59+00:00",
+  "shots_dir": "output/video/2026-12-08",
+  "audio": {
+    "file": "output/video/2026-12-08/narration.mp3",
+    "duration_sec": 211.944,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 34,
+    "voice_fixed": [],
+    "synthesized_at": "2026-12-08T16:15:01+00:00"
+  }
 }
