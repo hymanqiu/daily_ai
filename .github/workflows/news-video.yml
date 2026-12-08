@@ -496,7 +496,9 @@ jobs:
   # 只在横屏日播已传上 YouTube、或按周限额这期不传（held，2026-11-05 起）时跑——两种都意味着质检没拦；已传过的件重跑时跳过，不重复占配额。
   shorts:
     needs: video
-    if: needs.video.outputs.yt_ok == '1' || needs.video.outputs.yt_ok == 'held'
+    # 2026-12-08：video job 末尾「B站投稿失败 → 让运行失败」会把 job 标成 failure，没有 !cancelled() 时下游 job 一律被跳过
+    # （12-07 B站 603 风控 → 当天竖屏没出）。yt_ok 在 job 失败时照样会写出，所以只看它就够，用 !cancelled() 放行。
+    if: ${{ !cancelled() && (needs.video.outputs.yt_ok == '1' || needs.video.outputs.yt_ok == 'held') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
