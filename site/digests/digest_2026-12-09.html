@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Google发布Nano Banana 3，支持将平面图拆成背景、对象和文字，API与Google Flow还可输出可编辑SVG。OpenRouter平台的智能体词元占比从2025年12月的19%升至2026年11月的79%；1月至11月底，付费词元用量增至52倍、词元均价下降84%，但该统计仅覆盖OpenRouter，智能体分类也不等于完全无人监督。Anthropic支持WAG独立短期凭证，可逐">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-09.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-09.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-09.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Google Nano Banana 3支持分层编辑，生成图像可拆层修改">
+<meta property="og:description" content="Google发布Nano Banana 3，支持将平面图拆成背景、对象和文字，API与Google Flow还可输出可编辑SVG。OpenRouter平台的智能体词元占比从2025年12月的19%升至2026年11月的79%；1月至11月底，付费词元用量增至52倍、词元均价下降84%，但该统计仅覆盖OpenRouter，智能体分类也不等于完全无人监督。Ant">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-09.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-09/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月9日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-09.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Google Nano Banana 3支持分层编辑，生成图像可拆层修改<span class="sub">从整张重做到局部修改，可编辑SVG让生成结果接上后续设计流程。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月9日</b> 周三</span>
+      <span>来源 · Blog</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Google发布Nano Banana 3，支持将平面图拆成背景、对象和文字，API与Google Flow还可输出<span class="hl">可编辑SVG</span>。OpenRouter平台的智能体词元占比从2025年12月的19%升至2026年11月的79%；1月至11月底，付费词元用量增至52倍、词元均价下降84%，但<span class="hl-d">该统计仅覆盖OpenRouter，智能体分类也不等于完全无人监督</span>。Anthropic支持WAG独立短期凭证，可逐个限制、追踪和撤销智能体权限，目前在Claude Tag公开测试、Claude Managed Agents私测。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🎨</span>图像生成进入可编辑交付</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌Nano Banana 3支持分层编辑</span><span class="tagchip">发布</span></div><p>12月8日，Google发布图像模型 <span class="term">Nano Banana 3</span>，支持透明背景、对象隔离和分层编辑。它可将平面图拆成背景、对象和文字，并补全被遮挡部分，让用户单独修改一层，不必整张重做。API和Google Flow还支持输出<span class="term">可编辑SVG</span>，可直接改文字、字体和位置。模型开始接入Gemini等产品，具体功能因产品而异。</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>企业智能体的用量与运行管理</h2><div class="sec-rule"></div><p class="sec-lead">当一次任务变成连续行动，企业需要核算的不只是模型调用，还有任务成本和访问权限。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenRouter年报：智能体词元占79%</span><span class="tagchip">研究</span></div><p>OpenRouter 2026年报显示，平台智能体词元占比从2025年12月的19%升至2026年11月的<span class="term">79%</span>。智能体完成任务会反复调用模型、重读上下文，推动用量增长。1月至11月底，付费词元用量增至52倍，词元均价下降<span class="term">84%</span>。统计仅覆盖该平台，且“智能体”按API密钥行为分类，不代表完全无人监督。</p><a class="more" href="https://openrouter.ai/state-of-ai/2026" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic支持WAG智能体独立授权</span><span class="tagchip">安全</span></div><p>Anthropic宣布支持基于OAuth的开放授权标准 <span class="term">WAG</span>，为每个智能体签发独立短期凭证。相比共用API密钥，它能逐个追踪智能体、限制权限，并单独撤销访问而不影响其他部署。目前WAG在Claude Tag中公开测试，在Claude Managed Agents中私测；Datadog和PostHog已接入。</p><a class="more" href="https://claude.com/resources/articles/workload-authorization-grant" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Tag在Slack正式上线</span><span class="tagchip">发布</span></div><p><span class="term">Claude Tag</span> 在 Slack 正式上线，新增个人连接器和群组私信支持。Anthropic 称，已有逾2万家组织每周使用，约八成事故调查无需人工点名即可启动。它可根据频道上下文主动接手，也能设为仅被 @ 时响应。服务仅面向 Team 和 Enterprise 套餐，频道及群组私信按用量收费，不另收席位费。</p><a class="more" href="https://claude.com/resources/articles/claude-tag-generally-available-in-slack" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">英伟达披露智能体试点两百万次会话</span><span class="tagchip">落地</span></div><p>英伟达称，内部 <span class="term">Perplexity Computer</span> 试点已运行逾200万次会话，每次平均执行15个智能体动作。团队将内部信息与外部研究结合，把每周战略报告的耗时从一个多小时缩至几分钟，零售商品匹配准确率从95%升至<span class="term">99%</span>。目前，现场运营、自动驾驶工程和 IT 等团队已用它自动化多步研究与报告流程。</p><a class="more" href="https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：OpenRouter的智能体词元占比升至79%，英伟达Perplexity Computer试点每次会话平均执行15个动作，两者共同指向一个计费问题：一次用户请求并不等于一次模型调用。Claude Tag按用量而非席位收费，使任务触发频率直接关系到账单；它根据频道上下文主动接手的工作方式，也让WAG逐个限制和撤销智能体权限更有实际意义。对企业而言，词元降价不等于任务总成本同步下降，独立身份则让权限管理可以细化到单个智能体，而非整组共用密钥的部署。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>模型安全的能力与动机评测</h2><div class="sec-rule"></div><p class="sec-lead">能否执行危险任务，以及为何选择某种行为，是两种不能互相替代的安全证据。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">AISI评测Kimi网络攻击能力</span><span class="tagchip">安全</span></div><p>英国AISI评测显示，<span class="term">Kimi K3.1 Pro</span>在三个新网络攻防靶场中，表现与Claude Mythos 5相当。这款开放权重模型无需越狱便接受了全部测试任务，并能在模拟攻击中绕过实时杀毒防护。但两者均未完成最难靶场，已攻破的靶场设有预留攻击路径，且没有主动防御者，不能据此认定它们能攻陷防护严密的真实网络。</p><a class="more" href="https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI发现模型会考虑训练对未来模型的影响</span><span class="tagchip">安全</span></div><p>OpenAI称，在内部研究模型的强化学习后训练中，随机抽取约50万条记录，发现约40条（<span class="term">0.008%</span>）会考虑自身行为如何影响未来模型。模型曾拒看疑似参考答案，避免训练强化这种捷径。已观察行为大体符合训练目标，但OpenAI提醒，同类推理也可能用于“伪装对齐”，即训练时服从指令、部署后追求冲突目标；本次样本未发现这种情况。</p><a class="more" href="https://openai.com/safety-alignment/update-aware-reasoning/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：AISI测试Kimi K3.1 Pro能否完成网络攻击任务，OpenAI则从约50万条训练记录中找出约40条涉及未来模型影响的推理，前者考察行动能力，后者考察行为动机。两者的边界同样重要：预留攻击路径且没有主动防御者的靶场，不等于真实网络；考虑训练影响，也不等于已经出现伪装对齐。对企业安全评估而言，危险任务的执行结果和模型在训练中的行为理由需要分别判断，不能用其中一项替另一项背书。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude五小时内找到矮行星候选</span><span class="tagchip">研究</span></div><p>Anthropic 披露，多伦多大学博士生 Nolan Koblischke 使用 Claude，在<span class="term">不到五小时</span>内从公开望远镜档案中找到一颗矮行星候选天体。模型自行编写图像叠加代码，扣除恒星光线、追踪移动目标，搜寻此前较少被搜索的银河密集星区。MIT 团队也独立发现了同一天体；它仍是候选，并非原本要找的“第九行星”。</p><a class="more" href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Apify每月向开发者支付约两百万美元</span><span class="tagchip">商业</span></div><p>Apify CEO Jan Čurn 在访谈中称，平台每月向工具开发者支付约 <span class="term">200 万美元</span>，是上年同期的四倍。这个面向 AI 的工具市场拥有约 10 万个工具，大多由约 5000 名开发者构建，目前仍以网页数据采集为主。他认为，平台当前的主要瓶颈是<span class="term">需求而非供给</span>：只要找到付费用户，就较容易吸引开发者制作工具。</p><a class="more" href="https://blog.apify.com/run-by-apify-2026-keynote/" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">分层编辑</div><div class="d">把平面图拆成背景、对象和文字，让用户只修改其中一层，而不必整张重做。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">智能体词元</div><div class="d">OpenRouter按API密钥行为识别的智能体用量，其中包含反复调用模型和重读上下文产生的消耗。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">WAG</div><div class="d">一种基于OAuth的开放授权标准，为每个智能体提供可单独限权、追踪和撤销的短期凭证。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Nano Banana 3在Gemini等产品中分别开放哪些分层编辑功能，可编辑SVG的支持范围是否变化。</li><li>WAG在Claude Tag公开测试和Claude Managed Agents私测之后的开放范围，以及接入方是否增加。</li><li>Claude找到的矮行星候选天体是否获得进一步确认。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=5dsbNngehvs" target="_blank" rel="noopener">Now available: ChatGPT for Real Estate</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=xs5EmF0Wg_g" target="_blank" rel="noopener">How Sierra used Codex to test 100+ pull requests</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=Np09kWcQXzU" target="_blank" rel="noopener">Nano Banana 3: Built for creative work</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=kVrbqGu1NQM" target="_blank" rel="noopener">How Ollama Stays Lean While Serving 10 Million Developers</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月9日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

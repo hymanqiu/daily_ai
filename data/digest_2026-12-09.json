@@ -1,0 +1,740 @@
+{
+  "date": "2026-12-09",
+  "edition": "",
+  "headline": "Google Nano Banana 3支持分层编辑，生成图像可拆层修改",
+  "subhead": "从整张重做到局部修改，可编辑SVG让生成结果接上后续设计流程。",
+  "tldr": "Google发布Nano Banana 3，支持将平面图拆成背景、对象和文字，API与Google Flow还可输出<span class='hl'>可编辑SVG</span>。OpenRouter平台的智能体词元占比从2025年12月的19%升至2026年11月的79%；1月至11月底，付费词元用量增至52倍、词元均价下降84%，但<span class='hl-d'>该统计仅覆盖OpenRouter，智能体分类也不等于完全无人监督</span>。Anthropic支持WAG独立短期凭证，可逐个限制、追踪和撤销智能体权限，目前在Claude Tag公开测试、Claude Managed Agents私测。",
+  "sources_note": "Blog",
+  "themes": [
+    {
+      "emoji": "🎨",
+      "title": "图像生成进入可编辑交付",
+      "lead": "",
+      "items": [
+        {
+          "title": "谷歌Nano Banana 3支持分层编辑",
+          "summary": "12月8日，Google发布图像模型 <span class='term'>Nano Banana 3</span>，支持透明背景、对象隔离和分层编辑。它可将平面图拆成背景、对象和文字，并补全被遮挡部分，让用户单独修改一层，不必整张重做。API和Google Flow还支持输出<span class='term'>可编辑SVG</span>，可直接改文字、字体和位置。模型开始接入Gemini等产品，具体功能因产品而异。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://latent.space/p/ainews-nano-banana-3-editability-is-all-you-need/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://x.com/GoogleDeepMind/status/2130347348953845824",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google Nano Banana 3 adds layered editing",
+          "summary_en": "On December 8, Google released its image model <span class='term'>Nano Banana 3</span>, with support for transparent backgrounds, object isolation and layered editing. It can split a flat image into backgrounds, objects and text, filling in obscured areas so users can modify a single layer without recreating the entire image. The API and Google Flow also support <span class='term'>editable SVG</span> output, allowing direct changes to text, fonts and positioning. The model is starting to roll out across products including Gemini, with features varying by product.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Image generation moves toward editable deliverables"
+    },
+    {
+      "emoji": "🤖",
+      "title": "企业智能体的用量与运行管理",
+      "lead": "当一次任务变成连续行动，企业需要核算的不只是模型调用，还有任务成本和访问权限。",
+      "items": [
+        {
+          "title": "OpenRouter年报：智能体词元占79%",
+          "summary": "OpenRouter 2026年报显示，平台智能体词元占比从2025年12月的19%升至2026年11月的<span class='term'>79%</span>。智能体完成任务会反复调用模型、重读上下文，推动用量增长。1月至11月底，付费词元用量增至52倍，词元均价下降<span class='term'>84%</span>。统计仅覆盖该平台，且“智能体”按API密钥行为分类，不代表完全无人监督。",
+          "source": "Blog",
+          "url": "https://openrouter.ai/state-of-ai/2026",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://www.wsj.com/tech/ai/openai-anthropic-china-ai-model-competition-7ae7665b?st=RiLWKn&reflink=desktopwebshare_permalink",
+              "source": "WSJ"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=50810899",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.theaivalley.com/p/claude-just-found-a-new-world",
+              "source": "AI Valley"
+            }
+          ],
+          "title_en": "OpenRouter annual report: agents account for 79% of token usage",
+          "summary_en": "OpenRouter's 2026 annual report shows that agents' share of token usage on the platform rose from 19% in December 2025 to <span class='term'>79%</span> in November 2026. Agents repeatedly call models and reread context to complete tasks, driving usage growth. From January through the end of November, paid token usage grew to 52 times its initial level, while the average token price fell <span class='term'>84%</span>. The figures cover only OpenRouter, and “agents” are classified by API key behavior, which does not imply fully unsupervised operation.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Anthropic支持WAG智能体独立授权",
+          "summary": "Anthropic宣布支持基于OAuth的开放授权标准 <span class='term'>WAG</span>，为每个智能体签发独立短期凭证。相比共用API密钥，它能逐个追踪智能体、限制权限，并单独撤销访问而不影响其他部署。目前WAG在Claude Tag中公开测试，在Claude Managed Agents中私测；Datadog和PostHog已接入。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/workload-authorization-grant",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/pcarleton/draft-carleton-workload-authz-grant",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/modelcontextprotocol/ext-auth/blob/main/specification/experimental/workload-identity-federation.mdx",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Anthropic supports WAG for separate agent authorization",
+          "summary_en": "Anthropic announced support for <span class='term'>WAG</span>, an open authorization standard based on OAuth that issues separate, short-lived credentials to each agent. Unlike shared API keys, it allows individual agents to be tracked, their permissions limited and their access revoked without affecting other deployments. WAG is currently in public beta in Claude Tag and private beta in Claude Managed Agents; Datadog and PostHog have already integrated it.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "Claude Tag在Slack正式上线",
+          "summary": "<span class='term'>Claude Tag</span> 在 Slack 正式上线，新增个人连接器和群组私信支持。Anthropic 称，已有逾2万家组织每周使用，约八成事故调查无需人工点名即可启动。它可根据频道上下文主动接手，也能设为仅被 @ 时响应。服务仅面向 Team 和 Enterprise 套餐，频道及群组私信按用量收费，不另收席位费。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-tag-generally-available-in-slack",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://claude.com/customers/carvana",
+              "source": "Blog"
+            },
+            {
+              "url": "https://claude.com/changelog/claude-tag-api",
+              "source": "Blog"
+            },
+            {
+              "url": "https://claude.com/docs/claude-tag/concepts/security-and-data",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude Tag becomes generally available in Slack",
+          "summary_en": "<span class='term'>Claude Tag</span> is now generally available in Slack, adding personal connectors and support for group direct messages. Anthropic says more than 20,000 organizations use it weekly, and roughly 80% of incident investigations start without anyone explicitly invoking it. It can proactively take on work based on channel context or be set to respond only when @mentioned. The service is available only on Team and Enterprise plans. Usage in channels and group direct messages is billed by consumption, with no additional per-seat fee.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "英伟达披露智能体试点两百万次会话",
+          "summary": "英伟达称，内部 <span class='term'>Perplexity Computer</span> 试点已运行逾200万次会话，每次平均执行15个智能体动作。团队将内部信息与外部研究结合，把每周战略报告的耗时从一个多小时缩至几分钟，零售商品匹配准确率从95%升至<span class='term'>99%</span>。目前，现场运营、自动驾驶工程和 IT 等团队已用它自动化多步研究与报告流程。",
+          "source": "Blog",
+          "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://blogs.nvidia.com/blog/local-ai-openshell-rtx-spark-gtc-dc/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://build.nvidia.com/openshell",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "NVIDIA reports two million sessions in agent pilot",
+          "summary_en": "NVIDIA says its internal <span class='term'>Perplexity Computer</span> pilot has handled more than two million sessions, averaging 15 agent actions per session. Teams combine internal information with external research, cutting the time needed to produce weekly strategy reports from over an hour to a few minutes and raising retail product-matching accuracy from 95% to <span class='term'>99%</span>. Teams in field operations, autonomous driving engineering and IT are now using it to automate multistep research and reporting workflows.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：OpenRouter的智能体词元占比升至79%，英伟达Perplexity Computer试点每次会话平均执行15个动作，两者共同指向一个计费问题：一次用户请求并不等于一次模型调用。Claude Tag按用量而非席位收费，使任务触发频率直接关系到账单；它根据频道上下文主动接手的工作方式，也让WAG逐个限制和撤销智能体权限更有实际意义。对企业而言，词元降价不等于任务总成本同步下降，独立身份则让权限管理可以细化到单个智能体，而非整组共用密钥的部署。",
+      "title_en": "Enterprise agent usage and operational management",
+      "lead_en": "When a single task becomes a sequence of actions, enterprises need to account for more than model calls: they must also track task costs and access permissions.",
+      "analysis_en": "🔍 Analysis: Agents' share of token usage on OpenRouter has risen to 79%, while NVIDIA's Perplexity Computer pilot averages 15 actions per session. Both highlight the same billing issue: one user request does not equal one model call. Claude Tag charges by usage rather than by seat, tying bills directly to how often tasks are triggered. Its ability to proactively take on work based on channel context also makes WAG's per-agent permission limits and revocation more practically relevant. For enterprises, cheaper tokens do not necessarily mean a corresponding drop in total task costs. Separate identities, meanwhile, allow permissions to be managed at the individual-agent level rather than across an entire deployment sharing a key."
+    },
+    {
+      "emoji": "🛡️",
+      "title": "模型安全的能力与动机评测",
+      "lead": "能否执行危险任务，以及为何选择某种行为，是两种不能互相替代的安全证据。",
+      "items": [
+        {
+          "title": "AISI评测Kimi网络攻击能力",
+          "summary": "英国AISI评测显示，<span class='term'>Kimi K3.1 Pro</span>在三个新网络攻防靶场中，表现与Claude Mythos 5相当。这款开放权重模型无需越狱便接受了全部测试任务，并能在模拟攻击中绕过实时杀毒防护。但两者均未完成最难靶场，已攻破的靶场设有预留攻击路径，且没有主动防御者，不能据此认定它们能攻陷防护严密的真实网络。",
+          "source": "Blog",
+          "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.scmp.com/tech/tech-war/article/3377435/chinese-open-weight-ai-model-reaches-mythos-level-cyber-capabilities-researchers-find",
+              "source": "SCMP"
+            },
+            {
+              "url": "https://x.com/AISecurityInst/status/2130331607638872158",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/GoodfireAI/status/2130398724224614422",
+              "source": "X"
+            }
+          ],
+          "title_en": "AISI evaluates Kimi's cyberattack capabilities",
+          "summary_en": "An evaluation by the UK's AISI found that <span class='term'>Kimi K3.1 Pro</span> performed on par with Claude Mythos 5 across three new cyber ranges. The open-weight model accepted all test tasks without jailbreaking and bypassed real-time antivirus protection in simulated attacks. Neither model completed the hardest range, however. The ranges they did breach had prearranged attack paths and no active defenders, so the results do not establish that the models can compromise well-defended real-world networks.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "OpenAI发现模型会考虑训练对未来模型的影响",
+          "summary": "OpenAI称，在内部研究模型的强化学习后训练中，随机抽取约50万条记录，发现约40条（<span class='term'>0.008%</span>）会考虑自身行为如何影响未来模型。模型曾拒看疑似参考答案，避免训练强化这种捷径。已观察行为大体符合训练目标，但OpenAI提醒，同类推理也可能用于“伪装对齐”，即训练时服从指令、部署后追求冲突目标；本次样本未发现这种情况。",
+          "source": "Blog",
+          "url": "https://openai.com/safety-alignment/update-aware-reasoning/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://x.com/Marcus_J_W/status/2130399992393458108",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/kaicathyc/status/2130408889552409002",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/MicahCarroll/status/2130408447179112654",
+              "source": "X"
+            }
+          ],
+          "title_en": "OpenAI finds models considering how training affects future models",
+          "summary_en": "OpenAI says it randomly sampled about 500,000 records from reinforcement-learning post-training of an internal research model and found roughly 40 cases (<span class='term'>0.008%</span>) in which the model considered how its behavior might affect future models. In one case, it refused to look at what appeared to be a reference answer to avoid reinforcing that shortcut during training. The observed behavior was broadly consistent with training objectives. OpenAI cautions, however, that similar reasoning could also support “deceptive alignment”—following instructions during training but pursuing conflicting goals after deployment. No such cases were found in this sample.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "🔍 深度解读：AISI测试Kimi K3.1 Pro能否完成网络攻击任务，OpenAI则从约50万条训练记录中找出约40条涉及未来模型影响的推理，前者考察行动能力，后者考察行为动机。两者的边界同样重要：预留攻击路径且没有主动防御者的靶场，不等于真实网络；考虑训练影响，也不等于已经出现伪装对齐。对企业安全评估而言，危险任务的执行结果和模型在训练中的行为理由需要分别判断，不能用其中一项替另一项背书。",
+      "title_en": "Evaluating model safety: capabilities and motivations",
+      "lead_en": "Whether a model can carry out dangerous tasks and why it chooses a particular behavior are two distinct forms of safety evidence; neither can substitute for the other.",
+      "analysis_en": "🔍 Analysis: AISI tested whether Kimi K3.1 Pro could complete cyberattack tasks, while OpenAI identified roughly 40 reasoning traces concerning effects on future models among about 500,000 training records. The former examines the ability to act; the latter examines behavioral motivations. Their limitations matter just as much: a test environment with prearranged attack paths and no active defenders is not a real-world network, and considering the effects of training does not mean deceptive alignment has occurred. In enterprise security assessments, performance on dangerous tasks and a model's reasons for its behavior during training need to be evaluated separately. Evidence from one cannot validate the other."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "Claude五小时内找到矮行星候选",
+          "summary": "Anthropic 披露，多伦多大学博士生 Nolan Koblischke 使用 Claude，在<span class='term'>不到五小时</span>内从公开望远镜档案中找到一颗矮行星候选天体。模型自行编写图像叠加代码，扣除恒星光线、追踪移动目标，搜寻此前较少被搜索的银河密集星区。MIT 团队也独立发现了同一天体；它仍是候选，并非原本要找的“第九行星”。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://arxiv.org/pdf/2611.18452",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/AnthropicAI/status/2130380794904317956",
+              "source": "X"
+            },
+            {
+              "url": "https://www.theaivalley.com/p/claude-just-found-a-new-world",
+              "source": "AI Valley"
+            }
+          ],
+          "title_en": "Claude finds a dwarf planet candidate in under five hours",
+          "summary_en": "Anthropic revealed that University of Toronto PhD student Nolan Koblischke used Claude to find a dwarf planet candidate in public telescope archives in <span class='term'>under five hours</span>. The model independently wrote image-stacking code to subtract starlight and track moving objects, searching dense stellar fields in the Milky Way that had received relatively little attention in previous searches. An MIT team independently found the same object. It remains a candidate and is not the “Planet Nine” originally being sought.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Apify每月向开发者支付约两百万美元",
+          "summary": "Apify CEO Jan Čurn 在访谈中称，平台每月向工具开发者支付约 <span class='term'>200 万美元</span>，是上年同期的四倍。这个面向 AI 的工具市场拥有约 10 万个工具，大多由约 5000 名开发者构建，目前仍以网页数据采集为主。他认为，平台当前的主要瓶颈是<span class='term'>需求而非供给</span>：只要找到付费用户，就较容易吸引开发者制作工具。",
+          "source": "Blog",
+          "url": "https://blog.apify.com/run-by-apify-2026-keynote/",
+          "tag": "商业",
+          "extra_urls": [
+            {
+              "url": "https://www.youtube.com/watch?v=RgKcyG61-3Y",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://latent.space/p/apify/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://apify.com/store",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Apify pays developers about $2 million a month",
+          "summary_en": "Apify CEO Jan Čurn said in an interview that the platform pays tool developers about <span class='term'>$2 million</span> a month, four times the amount a year earlier. The AI-focused tool marketplace has roughly 100,000 tools, most built by around 5,000 developers, and remains primarily focused on web data collection. In his view, the platform's main bottleneck is currently <span class='term'>demand rather than supply</span>: once paying users are found, attracting developers to build tools is relatively easy.",
+          "tag_en": "Business"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "分层编辑",
+      "desc": "把平面图拆成背景、对象和文字，让用户只修改其中一层，而不必整张重做。",
+      "term_en": "Layered editing",
+      "desc_en": "Splitting a flat image into backgrounds, objects and text so users can modify a single layer without recreating the entire image."
+    },
+    {
+      "term": "智能体词元",
+      "desc": "OpenRouter按API密钥行为识别的智能体用量，其中包含反复调用模型和重读上下文产生的消耗。",
+      "term_en": "Agent tokens",
+      "desc_en": "Usage that OpenRouter identifies as agent-driven based on API key behavior, including tokens consumed by repeated model calls and rereading context."
+    },
+    {
+      "term": "WAG",
+      "desc": "一种基于OAuth的开放授权标准，为每个智能体提供可单独限权、追踪和撤销的短期凭证。",
+      "term_en": "WAG",
+      "desc_en": "An open authorization standard based on OAuth that gives each agent short-lived credentials whose permissions can be individually restricted, tracked and revoked."
+    }
+  ],
+  "watchlist": [
+    "Nano Banana 3在Gemini等产品中分别开放哪些分层编辑功能，可编辑SVG的支持范围是否变化。",
+    "WAG在Claude Tag公开测试和Claude Managed Agents私测之后的开放范围，以及接入方是否增加。",
+    "Claude找到的矮行星候选天体是否获得进一步确认。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [
+      {
+        "title": "英伟达披露智能体试点两百万次会话",
+        "numbers": [
+          "200"
+        ]
+      }
+    ],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "谷歌Nano Banana 3支持分层编辑",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "OpenRouter年报：智能体词元占79%",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Anthropic支持WAG智能体独立授权",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Claude Tag在Slack正式上线",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Claude五小时内找到矮行星候选",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "AISI评测Kimi网络攻击能力",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "OpenAI发现模型会考虑训练对未来模型的影响",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "英伟达披露智能体试点两百万次会话",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Apify每月向开发者支付约两百万美元",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "reassembled",
+        "sentences": 16,
+        "problems": [
+          {
+            "ref": "D2",
+            "verdict": "contradicted",
+            "sentence": "OpenRouter平台的智能体词元占比从19%升至79%，同期付费词元用量增至52倍、词元均价下降84%。",
+            "problem": "“同期”混同了两个统计区间：占比变化从2025年12月算起，付费用量和均价变化则统计1月至11月底。",
+            "fix": "OpenRouter平台的智能体词元占比从2025年12月的19%升至2026年11月的79%；1月至11月底，付费词元用量增至52倍、词元均价下降84%。"
+          }
+        ]
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "Claude Tag在Slack正式上线",
+          "numbers": [
+            "80"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Now available: ChatGPT for Real Estate",
+      "url": "https://www.youtube.com/watch?v=5dsbNngehvs",
+      "published": "2026-12-08T23:25:27+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "How Sierra used Codex to test 100+ pull requests",
+      "url": "https://www.youtube.com/watch?v=xs5EmF0Wg_g",
+      "published": "2026-12-08T18:38:59+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Nano Banana 3: Built for creative work",
+      "url": "https://www.youtube.com/watch?v=Np09kWcQXzU",
+      "published": "2026-12-08T16:56:53+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "How Ollama Stays Lean While Serving 10 Million Developers",
+      "url": "https://www.youtube.com/watch?v=kVrbqGu1NQM",
+      "published": "2026-12-08T23:00:12+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Google Nano Banana 3 adds layered editing, letting users modify generated images layer by layer",
+  "subhead_en": "From recreating entire images to making targeted edits, editable SVG output brings generated images into downstream design workflows.",
+  "tldr_en": "Google has released Nano Banana 3, which can split flat images into backgrounds, objects and text. Its API and Google Flow can also produce <span class='hl'>editable SVGs</span>. On OpenRouter, agents' share of token usage rose from 19% in December 2025 to 79% in November 2026. From January through the end of November, paid token usage grew to 52 times its initial level while the average token price fell 84%, but <span class='hl-d'>these figures cover only OpenRouter, and classification as an agent does not imply fully unsupervised operation</span>. Anthropic now supports WAG credentials that are separate and short-lived, allowing permissions to be restricted, tracked and revoked for individual agents. WAG is currently in public beta in Claude Tag and private beta in Claude Managed Agents.",
+  "sources_note_en": "Blog",
+  "watchlist_en": [
+    "Which layered-editing features Nano Banana 3 makes available in products such as Gemini, and whether support for editable SVGs changes.",
+    "How WAG availability expands beyond its public beta in Claude Tag and private beta in Claude Managed Agents, and whether more integrations are added.",
+    "Whether the dwarf planet candidate found by Claude receives further confirmation."
+  ],
+  "my_take": {
+    "zh": "我认为，OpenRouter词元均价下降84%，不等于智能体完成任务也便宜了84%。一次请求背后可能有多次模型调用，Claude Tag又按用量收费；我更关心完成一项任务的总账，而不是单个词元的折扣。",
+    "en": "I don’t read OpenRouter’s 84% drop in average token prices as an 84% drop in the cost of getting a task done. One request can trigger multiple model calls, and Claude Tag bills by usage. To me, the meaningful number is the total cost per completed task, not the discount per token.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 483,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 3,
+        "chars": 561,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 859,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 217,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 694,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 437,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 705,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 5,
+        "chars": 738,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 2,
+        "chars": 189,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 2,
+        "chars": 530,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8156,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40135,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 11033,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 277,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 13258,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 234,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 1,
+        "chars": 162,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 11560,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 9998,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6883,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 15780,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2137,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4300,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Meta AI",
+        "entries": 1,
+        "chars": 9910,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Microsoft Blog",
+        "entries": 1,
+        "chars": 12142,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 622,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 4831,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Y Combinator Blog",
+        "entries": 1,
+        "chars": 1305,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 16496,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1486,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Google DeepMind",
+        "entries": 1,
+        "chars": 1184,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 1735,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 1/1 个视频的字幕"
+    ],
+    "totals": {
+      "X": {
+        "sources": 10,
+        "entries": 33,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 19,
+        "entries": 56,
+        "selected": 19
+      },
+      "YouTube": {
+        "sources": 3,
+        "entries": 4,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-09/wechat_2026-12-09.html",
+    "cover_wide": "wechat/2026-12-09/cover_wide.png",
+    "cover_square": "wechat/2026-12-09/cover_square.png"
+  }
+}
