@@ -16,6 +16,7 @@ for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "PHONE_PACK_RESEND"):
 GHO = os.path.join(TMP, "gh_output"); open(GHO, "w").close()
 os.environ["GITHUB_OUTPUT"] = GHO
 os.environ["DAILY_AI_USAGE"] = "0"
+os.environ["PHONE_PACK_XHS"] = "1"          # 旧用例按「小红书也发」写；默认只发 NeuronX 见末尾用例
 import send_phone_pack as PP
 
 ok = fail = 0
@@ -340,6 +341,14 @@ check("这一条没出过竖屏 → 0", PP.run_no_take(VJ, "short_extra", send_t
 reset(); clear_short(); put_short(); put_takes()
 go()
 check("选观点那条提示：不适合加观点就直接发", "不加观点" in texts[-1] and "直接发上面那版" in texts[-1])
+
+print("10. 默认只发 NeuronX 版（2026-12-09）：没有小红书视频和小红书文案")
+os.environ.pop("PHONE_PACK_XHS")
+reset(); clear_short(); put_short()
+go()
+check("只发 NeuronX 视频", [v[0] for v in videos] == [f"{D}_s1_short_neuronx.mp4"], videos)
+check("文案只有抖音 / 视频号", len(texts) == 1 and "<b>抖音</b>" in texts[0] and "<b>视频号</b>" in texts[0] and "<b>小红书</b>" not in texts[0], [t[:60] for t in texts])
+os.environ["PHONE_PACK_XHS"] = "1"
 
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

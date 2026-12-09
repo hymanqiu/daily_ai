@@ -186,9 +186,15 @@ STEPS = ("xhs", "neuronx", "copy")                     # 两条视频 + 一条�
 EXTRA_STEPS = ("extra_xhs", "extra")                   # 第 2 条的小红书版（2026-11-11 起）、NeuronX 版（2026-11-04 起），插在文案之前
 
 
+def xhs_on():
+    """小红书 AI晨读 版要不要发到手机。2026-12-09 起默认只发 NeuronX 版（抖音 / 视频号）；想恢复：PHONE_PACK_XHS=1。"""
+    return os.environ.get("PHONE_PACK_XHS") == "1"
+
+
 def steps_for(pack):
     ex = pack.get("extra") or {}
-    return STEPS[:2] + tuple(k for k in EXTRA_STEPS if (ex.get("videos") or {}).get(k)) + STEPS[2:]
+    steps = STEPS[:2] + tuple(k for k in EXTRA_STEPS if (ex.get("videos") or {}).get(k)) + STEPS[2:]
+    return steps if xhs_on() else tuple(k for k in steps if k not in ("xhs", "extra_xhs"))
 
 
 def status_line(sl, pack):
@@ -197,7 +203,7 @@ def status_line(sl, pack):
     lines = [f"📱 <b>{_e(sl.get('date', ''))} · {kind}</b>「{_e(pack['title'])}」"]
     ex = pack.get("extra")
     if ex:
-        where = "小红书 / 抖音 / 视频号" if ex["videos"].get("extra_xhs") else "抖音 / 视频号（这条没有小红书版）"
+        where = ("小红书 / 抖音 / 视频号" if ex["videos"].get("extra_xhs") else "抖音 / 视频号（这条没有小红书版）") if xhs_on() else "抖音 / 视频号"
         lines.append(f"＋ 第 2 条「{_e(ex['title'])}」：{where}")
         for w in ex.get("warnings") or []:
             lines.append(f"⚠ 第 2 条：{_e(w)}")
@@ -239,7 +245,8 @@ def takes_message(sl, pack):
 def copy_messages(sl, pack):
     """一条文案：状态行 + 小红书 / 抖音 / 视频号三段；超过上限就按平台拆，状态行跟着第一段。有观点候选再加一条「选一个观点」。"""
     ex = (pack.get("extra") or {}).get("blocks") or {}
-    blocks = pack["parts"]["xhs"]["blocks"] + pack["parts"]["neuronx"]["blocks"] + [b for k in EXTRA_STEPS for b in ex.get(k) or []]
+    blocks = (pack["parts"]["xhs"]["blocks"] if xhs_on() else []) + pack["parts"]["neuronx"]["blocks"] \
+        + [b for k in EXTRA_STEPS if xhs_on() or k != "extra_xhs" for b in ex.get(k) or []]
     msgs = part_messages(blocks, sl.get("date", ""))
     if msgs:
         msgs[0] = status_line(sl, pack) + "\n\n" + msgs[0]
@@ -413,7 +420,7 @@ def run(path, shots_dir=None, dry_run=False, build=None, send_text=None, send_vi
         # 不回显 token：urllib 的错误里没有 URL，这里也只打原因
         log(f"警告：发到 Telegram 失败（{type(e).__name__}: {str(e)[:200]}），已发 {len(done)}/{len(steps)} 步，重跑只补剩下的。")
         ok = False
-    if ok:      # 积木版（试验线）：同一条稿子的新画法，只发来给作者对比，不用发布。发不出去不算失败
+    if ok and xhs_on():      # 积木版（试验线）：同一条稿子的新画法，只发来给作者对比，不用发布。发不出去不算失败
         import glob
         for sub_dir, name in (("short", "第 1 条"), ("short_extra", "第 2 条")):
             for mp4 in sorted(glob.glob(os.path.join(shots_dir, sub_dir, "*_short_blocks.mp4")))[:1]:
@@ -485,8 +492,9 @@ def run_final(path, key, shots_dir=None, send_text=None, send_video=None, probe=
         YT._gh_output(phone_ok="0")
         return "0"
     files, ps = meta.get("files") or {}, meta.get("posts") or {}
-    blocks = [("小红书", _post(ps.get("xhs") or {}), "xiaohongshu"), ("抖音", _post(ps.get("douyin") or {}), "douyin"),
-              ("视频号", _post(ps.get("channels") or {}, True), "channels")]
+    blocks = [("抖音", _post(ps.get("douyin") or {}), "douyin"), ("视频号", _post(ps.get("channels") or {}, True), "channels")]
+    if xhs_on():
+        blocks.insert(0, ("小红书", _post(ps.get("xhs") or {}), "xiaohongshu"))
     if meta.get("take"):
         head = (f"✅ <b>{_e(date)} · {label}最终版（带观点）</b>「{_e(meta.get('title'))}」\n"
                 f"我的看法：{_e(meta.get('take'))}\n用下面的视频和文案发；之前那版没有观点，不用了。")
@@ -497,6 +505,8 @@ def run_final(path, key, shots_dir=None, send_text=None, send_video=None, probe=
     ok = True
     try:
         for b, name in (("neuronx", "抖音 / 视频号 · NeuronX 版"), ("xhs", "小红书 · AI晨读 版")):
+            if b == "xhs" and not xhs_on():
+                continue
             mp4 = os.path.join(d, (files.get(b) or {}).get("video") or "-")
             if not os.path.isfile(mp4):
                 continue
