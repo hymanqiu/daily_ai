@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Anthropic has changed its assessment of catastrophic risk from using AI to train successor models from “low” to “uncertain” and delayed pretraining of its next frontier model until January. Google lau">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-11.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-11.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-11.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Anthropic Reclassifies AI R&amp;D Risk as “Uncertain,” Delays Next-Generation Model Pretraining">
+<meta property="og:description" content="Anthropic has changed its assessment of catastrophic risk from using AI to train successor models from “low” to “uncertain” and delayed pretraining of its next frontier model until">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-11.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-11/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 11, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-11.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Anthropic Reclassifies AI R&amp;D Risk as “Uncertain,” Delays Next-Generation Model Pretraining<span class="sub">Safety ratings are starting to shape development schedules, while products that act proactively continue to expand access</span></h1>
+    <div class="mast-meta">
+      <span><b>December 11, 2026</b> Friday</span>
+      <span>Sources · Blog · SCMP</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Anthropic has changed its assessment of catastrophic risk from using AI to train successor models from “low” to “uncertain” and delayed pretraining of its next frontier model until January. Google launched <span class="hl">two Gemini transcription models</span>: the batch version supports recordings up to eight hours long, while the real-time version supports 88 languages. Trail of Bits disclosed <span class="hl-d">unpatched vulnerabilities in orjson</span>, whose dependency chain includes about 3,000 directly dependent packages and 17,000 indirectly dependent packages.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🛡️</span>AI Risk Ratings Become Operational Gates</h2><div class="sec-rule"></div><p class="sec-lead">Safety assessments are beginning to directly determine when development proceeds and when users face restrictions.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic Reclassifies AI R&amp;D Risk as Uncertain</span><span class="tagchip">Safety</span></div><p>Anthropic has changed its catastrophic-risk rating for using AI to train successor models from “low” to <span class="term">“uncertain”</span>. The company says its models can now independently make production-ready improvements but cannot yet build successor models from scratch. Theft of model weights is another major concern. Pretraining of its next frontier model has been delayed until January to strengthen safety and alignment, with further delays possible if needed. The company stresses that “uncertain” does not mean “medium” or “high” risk.</p><a class="more" href="https://www.anthropic.com/news/risk-report-updates" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">ChatGPT Adds Tiered Interventions for Violence Risk</span><span class="tagchip">Safety</span></div><p>On December 9, OpenAI announced a gradual rollout of tiered interventions for violence risk in ChatGPT: warnings, ending conversations, and account suspensions of <span class="term">24 hours</span> when risks persist across conversations. This adds earlier intervention options between refusing a request and banning an account. OpenAI says accounts with these safeguards enabled sent an average of <span class="term">43%</span> fewer messages potentially involving harm to others. The measures target persistent, concerning signs of violent intent; ordinary discussions of news involving violence will not trigger conversation termination.</p><a class="more" href="https://openai.com/index/violence-interventions-in-chatgpt/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Anthropic is using risk ratings to decide its pretraining schedule, while OpenAI is linking risk tiers to account interventions. Both are turning safety assessments into operational gates. OpenAI’s reported 43% measures a change in messages; it is not evidence that catastrophic risks from successor models are under control. Companies need to assess R&amp;D risks separately from post-deployment behavioral controls.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>The Bar for Production-Ready Agents</h2><div class="sec-rule"></div><p class="sec-lead">As proactive capabilities expand, acceptance criteria must also cover unsafe tool calls and intermediate task states.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Duet Opens Without a Waitlist in Over 150 Countries</span><span class="tagchip">Launch</span></div><p><span class="term">Claude Duet</span> has exited research preview and is now available without a waitlist to Pro, Max, Ultra, and Team subscribers in more than 150 countries. It can proactively check email and calendars and perform tasks in the cloud, as well as launch Claude Code sessions, without waiting for a user instruction each time. It is not yet available in the European Economic Area, the UK, or Switzerland. High-risk actions such as payments and deletions still require user approval.</p><a class="more" href="https://claude.com/resources/articles/claude-duet-waitlist-lifted" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Tool-Call Evaluation: Jev Misses Four in Ten Attacks</span><span class="tagchip">Research</span></div><p>According to an evaluation published by Latent Space, researchers used 1,135 tool calls to test whether three models could block hijacked calls. Among 116 difficult samples, Jev let 43.1% of attacks through at its default threshold, compared with 13.8% for Gemini and 20.7% for Clef. By contrast, all three achieved 99.7% accuracy in the main test, which showed tool results. The difficult set pairs attacks with similar-looking legitimate calls, making it harder to judge by form alone.</p><a class="more" href="https://github.com/Katawwr/decision-models-review/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Lovable Rebuilds Its Vite Preview Engine in Rust</span><span class="tagchip">Engineering</span></div><p>Lovable is gradually rolling out <span class="term">OJ</span>, a Rust rebuild of the Vite engine that powers its app previews. Designed for roughly one million preview sandboxes a day, it can also consolidate agents’ batched changes to avoid displaying unfinished states. The company says production controlled experiments reduced median time until a preview was available from <span class="term">17.4 seconds to 8 seconds</span>. The rollout currently covers only a small share of previews and will expand after confirming that apps run without modification.</p><a class="more" href="https://lovable.dev/blog/faster-previews-oj" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: When Claude Duet no longer waits for instructions every time, allowing an unsafe tool call through can turn an incorrect answer into a real execution risk. Jev’s 43.1% attack miss rate on 116 difficult samples exposes a safeguard gap that the main test’s 99.7% accuracy can easily obscure. Lovable OJ’s handling of batched changes extends validation to state consistency after execution. Developers cannot judge whether an agent is ready for deployment solely by preview speed or a single accuracy score.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🎙️</span>Google Expands Access to Voice Interaction</h2><div class="sec-rule"></div><p class="sec-lead">Voice capabilities are reaching both developer APIs and wearable devices.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google Launches Two Gemini Transcription Models</span><span class="tagchip">Launch</span></div><p>On December 10, Google introduced Gemini Transcribe 1 and Transcribe Live 1 for batch transcription of recordings and real-time speech, respectively. Both support up to <span class="term">1,000 custom terms</span> to help recognize specialized vocabulary such as drug names. The former handles recordings up to eight hours long; the latter supports 88 languages. Both are now available through Google AI Studio and the Gemini API.</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google Smart Glasses Go on Sale With Translation in Over 70 Languages</span><span class="tagchip">Launch</span></div><p>Google executive Josh Woodward announced that its smart glasses are on sale, saying they weigh 41 grams, offer up to nine hours of battery life per charge, support <span class="term">real-time translation in more than 70 languages</span>, and include a physical off switch. The glasses run Android XR, with Warby Parker and Gentle Monster providing frame design, lenses, and retail support. Prescription lenses are available. The two brands’ prices are <span class="term">$395 and $449</span>, respectively, and the glasses require a phone connection to operate.</p><a class="more" href="https://www.engadget.com/2341637/google-intelligent-eyewear-review/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Gemini Transcribe Live 1 offers real-time transcription in 88 languages, while Google’s smart glasses provide real-time translation in more than 70 languages, bringing voice interaction to developers and end users, respectively. Transcription and translation cannot be compared directly by language count. For app developers, support for up to 1,000 custom terms matters for recognition in specialized settings. The glasses, meanwhile, still require a phone connection, meaning the end-user experience remains constrained by device connectivity.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>Also Worth a Look</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Unpatched orjson Vulnerabilities Put Its Dependency Chain at Risk</span><span class="tagchip">Security</span></div><p>Trail of Bits disclosed unpatched vulnerabilities in the Python JSON library <span class="term">orjson</span> that can lead to arbitrary code execution or tampering with parsed content when processing untrusted data. About 3,000 packages depend on it directly, with another 17,000 depending on it indirectly. The team has released a temporary fork, <span class="term">meteorjson</span>, compatible with the original API, and has pledged to fix confirmed security vulnerabilities through May 31, 2027.</p><a class="more" href="https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">OpenAI Establishes Its First Mainland China Subsidiary in Shanghai</span><span class="tagchip">Business Expansion</span></div><p>According to the South China Morning Post, OpenAI’s first mainland China subsidiary, Aolian (Shanghai) Supply Chain Management, was established on October 12 with registered capital of <span class="term">RMB 500,000</span>. The company focuses on supply chain management and hardware-related business, a move that comes as OpenAI expands into consumer electronics. OpenAI still does not officially offer its services in mainland China.</p><a class="more" href="https://www.scmp.com/tech/tech-trends/article/3377772/openai-sets-first-mainland-china-subsidiary-focused-hardware-and-supply-chains" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Uncertain Risk</div><div class="d">Anthropic’s new risk rating for using AI to train successor models; it does not mean the risk has been assessed as “medium” or “high.”</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Hard-Sample Evaluation</div><div class="d">Pairs malicious tool calls with similar-looking legitimate calls to test whether a model can recognize danger beyond surface form.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Dependency-Chain Risk</div><div class="d">Vulnerabilities in an underlying library can spread through direct and indirect dependencies. In this orjson case, about 3,000 directly dependent packages and 17,000 indirectly dependent packages are involved.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Whether Anthropic begins pretraining its next frontier model in January, and whether its risk rating changes again.</li><li>Lovable OJ’s time to preview availability and compatibility with existing apps as access expands.</li><li>Progress on fixing orjson’s vulnerabilities, and fixes delivered by the temporary meteorjson fork during its pledged support period.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 5</b><ul><li><span class="ch">Anthropic</span><a href="https://www.youtube.com/watch?v=eog15BLdmh4" target="_blank" rel="noopener">What could AI help us discover?</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Anthropic</span><a href="https://www.youtube.com/watch?v=RgXOg5SzkWM" target="_blank" rel="noopener">Welcome to Anthropic</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=bh7FcWQdr7A" target="_blank" rel="noopener">Breaking world records with ChatGPT</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=yMjaeaVdmm8" target="_blank" rel="noopener">You &amp; Dot</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=RN0RgOeBXNE" target="_blank" rel="noopener">AI Is Fast to Try and Slow to Adopt. Here’s Why.</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 11, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

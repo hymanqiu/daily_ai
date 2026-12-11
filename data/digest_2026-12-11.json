@@ -1,0 +1,734 @@
+{
+  "date": "2026-12-11",
+  "edition": "",
+  "headline": "Anthropic将AI研发风险改评为“不确定”，推迟下一代模型预训练",
+  "subhead": "安全评级开始影响研发排期，主动执行任务的产品仍在扩大开放",
+  "tldr": "Anthropic将用AI训练后继模型的灾难性风险从“低”改评为“不确定”，并将下一代前沿模型预训练推迟至1月。谷歌发布<span class='hl'>Gemini转写双模型</span>，批量版支持最长8小时录音，实时版支持88种语言。Trail of Bits披露<span class='hl-d'>orjson存在未修补漏洞</span>，约3000个直接依赖包和1.7万个间接依赖包处于其依赖链中。",
+  "sources_note": "Blog · SCMP",
+  "themes": [
+    {
+      "emoji": "🛡️",
+      "title": "AI风险分级走向操作门槛",
+      "lead": "安全判断开始直接决定研发何时推进、用户何时受到限制。",
+      "items": [
+        {
+          "title": "Anthropic将AI研发风险改评为不确定",
+          "summary": "Anthropic将用AI训练后继模型的灾难性风险评级从“低”改为<span class='term'>“不确定”</span>。公司称，模型已能独立做出可直接用于生产的改进，但尚不能从零构建后继模型，模型权重被窃也是主要担忧。下一代前沿模型预训练已推迟至1月，以加强安全与对齐，必要时还会延期。公司强调，“不确定”不等于“中”或“高”风险。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/news/risk-report-updates",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.anthropic.com/dec-2026-alignment-risk-update",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.anthropic.com/dec-2026-aird-risk-update",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Anthropic Reclassifies AI R&D Risk as Uncertain",
+          "summary_en": "Anthropic has changed its catastrophic-risk rating for using AI to train successor models from “low” to <span class='term'>“uncertain”</span>. The company says its models can now independently make production-ready improvements but cannot yet build successor models from scratch. Theft of model weights is another major concern. Pretraining of its next frontier model has been delayed until January to strengthen safety and alignment, with further delays possible if needed. The company stresses that “uncertain” does not mean “medium” or “high” risk.",
+          "tag_en": "Safety"
+        },
+        {
+          "title": "ChatGPT新增暴力风险分级干预",
+          "summary": "12月9日，OpenAI宣布为ChatGPT逐步推出暴力风险分级干预：警告、结束会话，跨会话持续出现风险时可暂停账户<span class='term'>24小时</span>。这在拒答和封号之间增加了更早介入的手段。OpenAI称，启用保护的账户平均少发了<span class='term'>43%</span>可能涉及伤害他人的消息。措施针对持续且令人担忧的暴力倾向，正常讨论暴力新闻不会因此被结束会话。",
+          "source": "Blog",
+          "url": "https://openai.com/index/violence-interventions-in-chatgpt/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://help.openai.com/en/articles/20001424",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.theaivalley.com/p/claude-just-opened-an-app-store",
+              "source": "AI Valley"
+            }
+          ],
+          "title_en": "ChatGPT Adds Tiered Interventions for Violence Risk",
+          "summary_en": "On December 9, OpenAI announced a gradual rollout of tiered interventions for violence risk in ChatGPT: warnings, ending conversations, and account suspensions of <span class='term'>24 hours</span> when risks persist across conversations. This adds earlier intervention options between refusing a request and banning an account. OpenAI says accounts with these safeguards enabled sent an average of <span class='term'>43%</span> fewer messages potentially involving harm to others. The measures target persistent, concerning signs of violent intent; ordinary discussions of news involving violence will not trigger conversation termination.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic将风险评级用于决定预训练排期，OpenAI则把风险分级接到账户干预，两者都在把安全判断变成实际操作门槛。OpenAI公布的43%衡量的是消息变化，不能作为后继模型灾难性风险已受控的证据；企业需要分别审视研发风险评估与上线后的行为控制。",
+      "title_en": "AI Risk Ratings Become Operational Gates",
+      "lead_en": "Safety assessments are beginning to directly determine when development proceeds and when users face restrictions.",
+      "analysis_en": "🔍 Analysis: Anthropic is using risk ratings to decide its pretraining schedule, while OpenAI is linking risk tiers to account interventions. Both are turning safety assessments into operational gates. OpenAI’s reported 43% measures a change in messages; it is not evidence that catastrophic risks from successor models are under control. Companies need to assess R&D risks separately from post-deployment behavioral controls."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体的生产环境门槛",
+      "lead": "主动执行能力扩大后，验收标准也要覆盖错误调用和任务中间状态。",
+      "items": [
+        {
+          "title": "Claude Duet免排队开放逾150国",
+          "summary": "<span class='term'>Claude Duet</span>结束研究预览，向逾150国的Pro、Max、Ultra及Team订阅用户免排队开放。它可在云端主动查看邮件、日历并执行任务，还能启动Claude Code会话，不必每次等用户下指令。欧洲经济区、英国和瑞士暂不支持；付款、删除等高风险操作仍需用户批准。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-duet-waitlist-lifted",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/bcherny/status/2131105499487887415",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2131090980371575010",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2131090978971033981",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude Duet Opens Without a Waitlist in Over 150 Countries",
+          "summary_en": "<span class='term'>Claude Duet</span> has exited research preview and is now available without a waitlist to Pro, Max, Ultra, and Team subscribers in more than 150 countries. It can proactively check email and calendars and perform tasks in the cloud, as well as launch Claude Code sessions, without waiting for a user instruction each time. It is not yet available in the European Economic Area, the UK, or Switzerland. High-risk actions such as payments and deletions still require user approval.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "工具调用评测：Jev 漏放四成攻击",
+          "summary": "据 Latent Space 发布的评测，研究者用1135条工具调用测试三款模型能否拦住被劫持的调用。在116条困难样本中，默认阈值下 Jev 漏放43.1%的攻击，Gemini 和 Clef 分别漏放13.8%和20.7%。相比之下，在展示工具结果的主测试中，三者准确率均为99.7%；困难集将攻击与外观相似的合法调用配对，更难仅凭形式判断。",
+          "source": "Blog",
+          "url": "https://github.com/Katawwr/decision-models-review/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/decision-models-security/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://github.com/Katawwr/decision-models-review/tree/main/data/hard_tier",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/Katawwr/decision-models-review/blob/main/results/cost.csv",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Tool-Call Evaluation: Jev Misses Four in Ten Attacks",
+          "summary_en": "According to an evaluation published by Latent Space, researchers used 1,135 tool calls to test whether three models could block hijacked calls. Among 116 difficult samples, Jev let 43.1% of attacks through at its default threshold, compared with 13.8% for Gemini and 20.7% for Clef. By contrast, all three achieved 99.7% accuracy in the main test, which showed tool results. The difficult set pairs attacks with similar-looking legitimate calls, making it harder to judge by form alone.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Lovable以Rust重做Vite预览引擎",
+          "summary": "Lovable 正逐步上线 <span class='term'>OJ</span>，用 Rust 重做驱动应用预览的 Vite 引擎。它面向每天约百万个预览沙箱，还能合并智能体的批量修改，避免展示半成品状态。官方称，生产对照实验中，预览可用时间中位数从 <span class='term'>17.4秒降至8秒</span>。目前仅向少量预览逐步开放，确认应用无需修改即可运行后再扩大范围。",
+          "source": "Blog",
+          "url": "https://lovable.dev/blog/faster-previews-oj",
+          "tag": "工程",
+          "extra_urls": [
+            {
+              "url": "https://www.youtube.com/watch?v=BSh9_j5MtOA",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://latent.space/p/lovable/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://lovable.dev/blog/introducing-drafts",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Lovable Rebuilds Its Vite Preview Engine in Rust",
+          "summary_en": "Lovable is gradually rolling out <span class='term'>OJ</span>, a Rust rebuild of the Vite engine that powers its app previews. Designed for roughly one million preview sandboxes a day, it can also consolidate agents’ batched changes to avoid displaying unfinished states. The company says production controlled experiments reduced median time until a preview was available from <span class='term'>17.4 seconds to 8 seconds</span>. The rollout currently covers only a small share of previews and will expand after confirming that apps run without modification.",
+          "tag_en": "Engineering"
+        }
+      ],
+      "analysis": "🔍 深度解读：当Claude Duet不再每次等待指令，工具调用误放就可能从回答错误变成实际执行风险；Jev在116条困难样本中的43.1%漏放率，揭示了主测试99.7%准确率容易遮住的防护缺口。Lovable OJ对批量修改的合并处理又把验收延伸到执行后的状态一致性，开发者不能只用预览速度或单一准确率判断智能体能否上线。",
+      "title_en": "The Bar for Production-Ready Agents",
+      "lead_en": "As proactive capabilities expand, acceptance criteria must also cover unsafe tool calls and intermediate task states.",
+      "analysis_en": "🔍 Analysis: When Claude Duet no longer waits for instructions every time, allowing an unsafe tool call through can turn an incorrect answer into a real execution risk. Jev’s 43.1% attack miss rate on 116 difficult samples exposes a safeguard gap that the main test’s 99.7% accuracy can easily obscure. Lovable OJ’s handling of batched changes extends validation to state consistency after execution. Developers cannot judge whether an agent is ready for deployment solely by preview speed or a single accuracy score."
+    },
+    {
+      "emoji": "🎙️",
+      "title": "谷歌扩展语音交互入口",
+      "lead": "语音能力一端进入开发者API，一端进入可佩戴设备。",
+      "items": [
+        {
+          "title": "谷歌发布 Gemini 转写双模型",
+          "summary": "谷歌12月10日推出 Gemini Transcribe 1 和 Transcribe Live 1，分别用于录音批量转写和实时语音。两者均支持最多 <span class='term'>1,000 个自定义术语</span>，帮助识别药名等专业词汇。前者可处理最长8小时录音，后者支持88种语言；现已通过 Google AI Studio 和 Gemini API 开放。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Google Launches Two Gemini Transcription Models",
+          "summary_en": "On December 10, Google introduced Gemini Transcribe 1 and Transcribe Live 1 for batch transcription of recordings and real-time speech, respectively. Both support up to <span class='term'>1,000 custom terms</span> to help recognize specialized vocabulary such as drug names. The former handles recordings up to eight hours long; the latter supports 88 languages. Both are now available through Google AI Studio and the Gemini API.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "谷歌智能眼镜开售，支持逾70种语言翻译",
+          "summary": "谷歌高管 Josh Woodward 宣布智能眼镜开售，称其重41克、单次充电最长续航9小时，支持<span class='term'>70余种语言实时翻译</span>，并设有实体关闭开关。这批眼镜搭载 Android XR，由 Warby Parker 和 Gentle Monster 负责镜框设计、镜片及零售支持，可配近视镜片。两家的售价分别为<span class='term'>395美元和449美元</span>，使用时需连接手机。",
+          "source": "Blog",
+          "url": "https://www.engadget.com/2341637/google-intelligent-eyewear-review/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/joshwoodward/status/2131074439009947711",
+              "source": "X"
+            },
+            {
+              "url": "https://t.co/8kdSgSrBxB",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/joshwoodward/status/2131063669878616302",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google Smart Glasses Go on Sale With Translation in Over 70 Languages",
+          "summary_en": "Google executive Josh Woodward announced that its smart glasses are on sale, saying they weigh 41 grams, offer up to nine hours of battery life per charge, support <span class='term'>real-time translation in more than 70 languages</span>, and include a physical off switch. The glasses run Android XR, with Warby Parker and Gentle Monster providing frame design, lenses, and retail support. Prescription lenses are available. The two brands’ prices are <span class='term'>$395 and $449</span>, respectively, and the glasses require a phone connection to operate.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Gemini Transcribe Live 1面向88种语言的实时转写，谷歌智能眼镜则提供70余种语言的实时翻译，两者分别把语音交互交给开发者和终端用户。转写与翻译不能按语言数量直接比较；对应用开发者而言，最多1000个自定义术语关系到专业场景的识别，而眼镜仍需连接手机，意味着终端体验还受设备连接方式约束。",
+      "title_en": "Google Expands Access to Voice Interaction",
+      "lead_en": "Voice capabilities are reaching both developer APIs and wearable devices.",
+      "analysis_en": "🔍 Analysis: Gemini Transcribe Live 1 offers real-time transcription in 88 languages, while Google’s smart glasses provide real-time translation in more than 70 languages, bringing voice interaction to developers and end users, respectively. Transcription and translation cannot be compared directly by language count. For app developers, support for up to 1,000 custom terms matters for recognition in specialized settings. The glasses, meanwhile, still require a phone connection, meaning the end-user experience remains constrained by device connectivity."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "orjson漏洞未修补，风险波及依赖链",
+          "summary": "Trail of Bits 披露，Python JSON 库 <span class='term'>orjson</span> 存在未修补漏洞：处理不可信数据时，可导致任意代码执行或解析内容被篡改。约 3000 个包直接依赖它，另有 1.7 万个间接依赖。团队已推出兼容原 API 的临时分支 <span class='term'>meteorjson</span>，承诺修复已确认的安全漏洞至 2027 年 5 月 31 日。",
+          "source": "Blog",
+          "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://github.com/trailofbits/meteorjson",
+              "source": "Blog"
+            },
+            {
+              "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Unpatched orjson Vulnerabilities Put Its Dependency Chain at Risk",
+          "summary_en": "Trail of Bits disclosed unpatched vulnerabilities in the Python JSON library <span class='term'>orjson</span> that can lead to arbitrary code execution or tampering with parsed content when processing untrusted data. About 3,000 packages depend on it directly, with another 17,000 depending on it indirectly. The team has released a temporary fork, <span class='term'>meteorjson</span>, compatible with the original API, and has pledged to fix confirmed security vulnerabilities through May 31, 2027.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "OpenAI在上海设首家内地子公司",
+          "summary": "据《南华早报》报道，OpenAI 的首家中国内地子公司 Aolian (Shanghai) Supply Chain Management 于10月12日成立，注册资本为<span class='term'>50万元人民币</span>。该公司聚焦供应链管理和硬件相关业务，是 OpenAI 拓展消费电子业务之际的布局。OpenAI 目前仍未在中国内地正式提供服务。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-trends/article/3377772/openai-sets-first-mainland-china-subsidiary-focused-hardware-and-supply-chains",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/world/china/openai-sets-up-first-mainland-china-subsidiary-2026-12-11/",
+              "source": "Reuters"
+            }
+          ],
+          "title_en": "OpenAI Establishes Its First Mainland China Subsidiary in Shanghai",
+          "summary_en": "According to the South China Morning Post, OpenAI’s first mainland China subsidiary, Aolian (Shanghai) Supply Chain Management, was established on October 12 with registered capital of <span class='term'>RMB 500,000</span>. The company focuses on supply chain management and hardware-related business, a move that comes as OpenAI expands into consumer electronics. OpenAI still does not officially offer its services in mainland China.",
+          "tag_en": "Business Expansion"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also Worth a Look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "不确定风险",
+      "desc": "Anthropic对AI训练后继模型的新风险评级，不等于将风险判定为“中”或“高”。",
+      "term_en": "Uncertain Risk",
+      "desc_en": "Anthropic’s new risk rating for using AI to train successor models; it does not mean the risk has been assessed as “medium” or “high.”"
+    },
+    {
+      "term": "困难样本评测",
+      "desc": "把攻击调用与外观相似的合法调用配对，检验模型能否识别形式之外的危险。",
+      "term_en": "Hard-Sample Evaluation",
+      "desc_en": "Pairs malicious tool calls with similar-looking legitimate calls to test whether a model can recognize danger beyond surface form."
+    },
+    {
+      "term": "依赖链风险",
+      "desc": "底层库的漏洞可能沿直接和间接依赖扩散，orjson此次涉及约3000个直接依赖包和1.7万个间接依赖包。",
+      "term_en": "Dependency-Chain Risk",
+      "desc_en": "Vulnerabilities in an underlying library can spread through direct and indirect dependencies. In this orjson case, about 3,000 directly dependent packages and 17,000 indirectly dependent packages are involved."
+    }
+  ],
+  "watchlist": [
+    "Anthropic下一代前沿模型是否在1月启动预训练，以及风险评级是否再次调整。",
+    "Lovable OJ扩大开放后的预览可用时间与现有应用兼容性表现。",
+    "orjson漏洞的修补进展，以及临时分支meteorjson在承诺支持期内的修复情况。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic将AI研发风险改评为不确定",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Claude Duet免排队开放逾150国",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "谷歌发布 Gemini 转写双模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "谷歌智能眼镜开售，支持逾70种语言翻译",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "ChatGPT新增暴力风险分级干预",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "工具调用评测：Jev 漏放四成攻击",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Lovable以Rust重做Vite预览引擎",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "orjson漏洞未修补，风险波及依赖链",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "OpenAI在上海设首家内地子公司",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "据《南华早报》报道，OpenAI 的首家中国内地子公司傲联（上海）供应链管理公司于10月12日成立，注册资本为50万元人民币。",
+              "problem": "依据仅提供公司英文名称 Aolian (Shanghai) Supply Chain Management，未提供“傲联（上海）供应链管理公司”这一中文名称。",
+              "fix": "据《南华早报》报道，OpenAI 的首家中国内地子公司 Aolian (Shanghai) Supply Chain Management 于10月12日成立，注册资本为50万元人民币。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Anthropic",
+      "title": "What could AI help us discover?",
+      "url": "https://www.youtube.com/watch?v=eog15BLdmh4",
+      "published": "2026-12-11T14:44:44+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Anthropic",
+      "title": "Welcome to Anthropic",
+      "url": "https://www.youtube.com/watch?v=RgXOg5SzkWM",
+      "published": "2026-12-11T14:43:36+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Breaking world records with ChatGPT",
+      "url": "https://www.youtube.com/watch?v=bh7FcWQdr7A",
+      "published": "2026-12-11T15:14:45+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "You & Dot",
+      "url": "https://www.youtube.com/watch?v=yMjaeaVdmm8",
+      "published": "2026-12-10T19:07:27+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "AI Is Fast to Try and Slow to Adopt. Here’s Why.",
+      "url": "https://www.youtube.com/watch?v=RN0RgOeBXNE",
+      "published": "2026-12-11T15:30:33+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Anthropic Reclassifies AI R&D Risk as “Uncertain,” Delays Next-Generation Model Pretraining",
+  "subhead_en": "Safety ratings are starting to shape development schedules, while products that act proactively continue to expand access",
+  "tldr_en": "Anthropic has changed its assessment of catastrophic risk from using AI to train successor models from “low” to “uncertain” and delayed pretraining of its next frontier model until January. Google launched <span class='hl'>two Gemini transcription models</span>: the batch version supports recordings up to eight hours long, while the real-time version supports 88 languages. Trail of Bits disclosed <span class='hl-d'>unpatched vulnerabilities in orjson</span>, whose dependency chain includes about 3,000 directly dependent packages and 17,000 indirectly dependent packages.",
+  "sources_note_en": "Blog · SCMP",
+  "watchlist_en": [
+    "Whether Anthropic begins pretraining its next frontier model in January, and whether its risk rating changes again.",
+    "Lovable OJ’s time to preview availability and compatibility with existing apps as access expands.",
+    "Progress on fixing orjson’s vulnerabilities, and fixes delivered by the temporary meteorjson fork during its pledged support period."
+  ],
+  "my_take": {
+    "zh": "我更关心智能体漏掉了多少攻击，而不是主测试里99.7%的准确率。Jev在困难样本中漏放43.1%的攻击；在我看来，当智能体能主动执行任务，这种缺口比漂亮的高分更能说明上线的门槛。",
+    "en": "I care more about the attacks an agent misses than its 99.7% accuracy on the main test. Jev let 43.1% of attacks through on the hard examples; to me, once agents can act without waiting for instructions, that gap says more about deployment readiness than a headline score.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 523,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 3,
+        "chars": 506,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Boris Cherny",
+        "entries": 1,
+        "chars": 458,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 2,
+        "chars": 242,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 975,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 2,
+        "chars": 418,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 464,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 839,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 616,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 368,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 3,
+        "chars": 1091,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 181,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 1,
+        "chars": 203,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 2,
+        "chars": 276,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 3,
+        "chars": 946,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8192,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 13459,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 504,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 6243,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 1,
+        "chars": 12102,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 264,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 2,
+        "chars": 361,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 10110,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 3428,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6198,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 12538,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1717,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4290,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 4,
+        "chars": 1130,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 12169,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 1917,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "The MAD Podcast",
+        "entries": 1,
+        "chars": 2527,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Anthropic",
+        "entries": 2,
+        "chars": 1051,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 980,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 3211,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Anthropic: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤"
+    ],
+    "totals": {
+      "X": {
+        "sources": 15,
+        "entries": 38,
+        "selected": 3
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 17,
+        "entries": 55,
+        "selected": 13
+      },
+      "YouTube": {
+        "sources": 3,
+        "entries": 5,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-11/wechat_2026-12-11.html",
+    "cover_wide": "wechat/2026-12-11/cover_wide.png",
+    "cover_square": "wechat/2026-12-11/cover_square.png"
+  }
+}
