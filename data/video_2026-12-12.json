@@ -28,7 +28,12 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "OpenAI has released its flagship model, GPT-6.3 Astra, which can directly perceive sound and moving images for the first time. Previous models relied on speech transcription or sampled video frames; the new model can recognize tone of voice, background sounds, and relationships between audio and visuals. OpenAI says usage limits for ChatGPT Plus, Pro, and Business users have risen to three times those of the previous generation, while API serving speed in standard and fast modes has increased by 25%."
+      "summary_en": "OpenAI has released its flagship model, GPT-6.3 Astra, which can directly perceive sound and moving images for the first time. Previous models relied on speech transcription or sampled video frames; the new model can recognize tone of voice, background sounds, and relationships between audio and visuals. OpenAI says usage limits for ChatGPT Plus, Pro, and Business users have risen to three times those of the previous generation, while API serving speed in standard and fast modes has increased by 25%.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png",
+        "story_s1_m3.png"
+      ]
     },
     {
       "id": "s2",
@@ -43,7 +48,8 @@
           "source": "X"
         }
       ],
-      "summary_en": "Meta has released PSIVal, which uses 37 scenarios to simulate weeks or months of life and test whether personal agents can consistently achieve goals. Unlike single-task evaluations, it requires agents to handle collaboration among multiple people, adapt to changing circumstances, and remember details from weeks earlier. Meta reports that Muse Wonder Full achieved a 27.6% pass rate, at an average cost of $23 per run based on list prices."
+      "summary_en": "Meta has released PSIVal, which uses 37 scenarios to simulate weeks or months of life and test whether personal agents can consistently achieve goals. Unlike single-task evaluations, it requires agents to handle collaboration among multiple people, adapt to changing circumstances, and remember details from weeks earlier. Meta reports that Muse Wonder Full achieved a 27.6% pass rate, at an average cost of $23 per run based on list prices.",
+      "media": []
     },
     {
       "id": "s3",
@@ -66,7 +72,10 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "According to Semafor, bipartisan U.S. lawmakers have introduced the TRACE Act, which would require platforms such as Hugging Face and GitHub to verify the identities of users uploading or downloading covered models or hacking tools. The proposal targets highly capable models linked to \"countries of concern,\" including China, with specific thresholds and data-privacy rules to be set by the Commerce Department. Noncompliant platforms could face fines of up to $50,000, and users up to $10,000. The bill remains a proposal."
+      "summary_en": "According to Semafor, bipartisan U.S. lawmakers have introduced the TRACE Act, which would require platforms such as Hugging Face and GitHub to verify the identities of users uploading or downloading covered models or hacking tools. The proposal targets highly capable models linked to \"countries of concern,\" including China, with specific thresholds and data-privacy rules to be set by the Commerce Department. Noncompliant platforms could face fines of up to $50,000, and users up to $10,000. The bill remains a proposal.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -75,198 +84,746 @@
       "source": "Blog",
       "theme": "跨境AI获取的监管关口",
       "why": "出口管制调查是否受阻引发争议，官员说法与商务部回应需要一并交代。",
-      "summary_en": "According to CBS News, several U.S. Commerce Department officials say Jensen Huang's relationship with Trump has slowed export-control investigations involving Nvidia and suspected Chinese smugglers. People familiar with the matter say some requests for subpoenas, site inspections, and other investigative steps were denied or went unanswered in 2025, though the department did not explicitly order investigators to stop investigating Nvidia. The Commerce Department denies rejecting requests or providing special treatment, and says it helped the Justice Department charge 18 people in six Nvidia chip-smuggling investigations."
+      "summary_en": "According to CBS News, several U.S. Commerce Department officials say Jensen Huang's relationship with Trump has slowed export-control investigations involving Nvidia and suspected Chinese smugglers. People familiar with the matter say some requests for subpoenas, site inspections, and other investigative steps were denied or went unanswered in 2025, though the department did not explicitly order investigators to stop investigating Nvidia. The Commerce Department denies rejecting requests or providing special treatment, and says it helped the Justice Department charge 18 people in six Nvidia chip-smuggling investigations.",
+      "media": [
+        "story_s4_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "OpenAI 发布 GPT-6.3，支持原生音视频理解。部分用户额度增至前代的3倍。",
+      "id": 1,
       "number": "3倍",
       "label": "部分用户额度相对前代的倍数",
-      "id": 1,
-      "tts_text": "“OpenAI” 发布 G P T-6.3，支持原生音视频理解。部分用户额度增至前代的3倍。"
+      "tts_text": "“OpenAI” 发布 G P T-6.3，支持原生音视频理解。部分用户额度增至前代的3倍。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.256,
+      "cues": [
+        {
+          "text": "OpenAI 发布 GPT-6.3，支持原生音视频理解。",
+          "start": 0.0,
+          "dur": 4.441
+        },
+        {
+          "text": "部分用户额度增至前代的3倍。",
+          "start": 4.591,
+          "dur": 2.665
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，OpenAI 发布旗舰模型 GPT-6.3 Astra，改变了处理声音和动态画面的方式。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "OpenAI升级音视频模型",
-      "id": 2,
-      "tts_text": "首先，“OpenAI” 发布旗舰模型 “G P T-6.3 Astra”，改变了处理声音和动态画面的方式。"
+      "tts_text": "首先，“OpenAI” 发布旗舰模型 “G P T-6.3 Astra”，改变了处理声音和动态画面的方式。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 7.256,
+      "dur": 7.858,
+      "cues": [
+        {
+          "text": "首先，OpenAI 发布旗舰模型 GPT-6.3 Astra，",
+          "start": 8.056,
+          "dur": 3.737
+        },
+        {
+          "text": "改变了处理声音和动态画面的方式。",
+          "start": 11.793,
+          "dur": 3.321
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "此前模型依赖语音转写或抽取视频帧。OpenAI 表示，新模型可以直接感知声音与动态画面，识别语气、背景音以及声画对应关系。",
+      "id": 3,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中白色声波与连续光影交织，少量蓝色高光连接对应节点",
       "story": "s1",
-      "id": 3,
-      "tts_text": "此前模型依赖语音转写或抽取视频帧。“OpenAI” 表示，新模型可以直接感知声音与动态画面，识别语气、背景音以及声画对应关系。"
+      "tts_text": "此前模型依赖语音转写或抽取视频帧。“OpenAI” 表示，新模型可以直接感知声音与动态画面，识别语气、背景音以及声画对应关系。",
+      "image": "shot_03.png",
+      "image_kind": "og",
+      "image_h": 1080,
+      "host": "openai.com",
+      "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "start": 15.564,
+      "dur": 11.073,
+      "cues": [
+        {
+          "text": "此前模型依赖语音转写或抽取视频帧。",
+          "start": 15.564,
+          "dur": 3.049
+        },
+        {
+          "text": "OpenAI 表示，",
+          "start": 18.763,
+          "dur": 1.181
+        },
+        {
+          "text": "新模型可以直接感知声音与动态画面，识别语气、",
+          "start": 19.944,
+          "dur": 4.331
+        },
+        {
+          "text": "背景音以及声画对应关系。",
+          "start": 24.275,
+          "dur": 2.362
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "在应用程序接口（API）服务上，官方称标准模式和快速模式的服务速度均提升25%。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "25%",
       "label": "API标准与快速模式服务提速幅度",
-      "id": 4,
-      "tts_text": "在应用程序接口（A P I）服务上，官方称标准模式和快速模式的服务速度均提升25%。"
+      "tts_text": "在应用程序接口（A P I）服务上，官方称标准模式和快速模式的服务速度均提升25%。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 27.088,
+      "dur": 7.874,
+      "cues": [
+        {
+          "text": "在应用程序接口（API）服务上，",
+          "start": 27.088,
+          "dur": 3.128
+        },
+        {
+          "text": "官方称标准模式和快速模式的服务速度均提升25%。",
+          "start": 30.216,
+          "dur": 4.746
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这次用量额度调整覆盖 ChatGPT Plus、Pro 和 Business 用户。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "这次用量额度调整覆盖 “ChatGPT Plus”、“Pro” 和 “Business” 用户。"
+      "tts_text": "这次用量额度调整覆盖 “ChatGPT Plus”、“Pro” 和 “Business” 用户。",
+      "image": "shot_05.png",
+      "image_kind": "og",
+      "image_h": 1080,
+      "host": "openai.com",
+      "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "start": 35.412,
+      "dur": 4.849,
+      "cues": [
+        {
+          "text": "这次用量额度调整覆盖 ChatGPT Plus、",
+          "start": 35.412,
+          "dur": 3.077
+        },
+        {
+          "text": "Pro 和 Business 用户。",
+          "start": 38.489,
+          "dur": 1.772
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，Meta 发布 PSIVal，测试个人智能体能否在较长时间里持续完成目标。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "Meta测试智能体长期表现",
-      "id": 6,
-      "tts_text": "接下来，“Meta” 发布 “P S IVal”，测试个人智能体能否在较长时间里持续完成目标。"
+      "tts_text": "接下来，“Meta” 发布 “P S IVal”，测试个人智能体能否在较长时间里持续完成目标。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_06_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 40.261,
+      "dur": 8.051,
+      "cues": [
+        {
+          "text": "接下来，Meta 发布 PSIVal，",
+          "start": 41.062,
+          "dur": 2.559
+        },
+        {
+          "text": "测试个人智能体能否在较长时间里持续完成目标。",
+          "start": 43.621,
+          "dur": 4.691
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这套评测设置了37个场景，模拟数周至数月的生活。测试跨度从单次任务延伸到了长期目标。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "这套评测设置了37个场景，模拟数周至数月的生活。测试跨度从单次任务延伸到了长期目标。"
+      "tts_text": "这套评测设置了37个场景，模拟数周至数月的生活。测试跨度从单次任务延伸到了长期目标。",
+      "image": "shot_07.png",
+      "image_kind": "og",
+      "image_h": 1440,
+      "host": "research.meta.ai",
+      "source": "https://research.meta.ai/blog/psival",
+      "start": 48.762,
+      "dur": 8.673,
+      "cues": [
+        {
+          "text": "这套评测设置了37个场景，",
+          "start": 48.762,
+          "dur": 2.643
+        },
+        {
+          "text": "模拟数周至数月的生活。",
+          "start": 51.405,
+          "dur": 2.422
+        },
+        {
+          "text": "测试跨度从单次任务延伸到了长期目标。",
+          "start": 53.978,
+          "dur": 3.457
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Meta 公布的结果显示，Muse Wonder Full 在这套长期任务评测中的通过率为27.6%。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "27.6%",
       "label": "Muse Wonder Full通过率",
-      "id": 8,
-      "tts_text": "“Meta” 公布的结果显示，“Muse Wonder Full” 在这套长期任务评测中的通过率为27.6%。"
+      "tts_text": "“Meta” 公布的结果显示，“Muse Wonder Full” 在这套长期任务评测中的通过率为27.6%。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_08_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 57.885,
+      "dur": 7.082,
+      "cues": [
+        {
+          "text": "Meta 公布的结果显示，",
+          "start": 57.885,
+          "dur": 2.053
+        },
+        {
+          "text": "Muse Wonder Full 在这套长期任务评测中的通过率为27.6%。",
+          "start": 59.938,
+          "dur": 5.029
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "评测要求智能体应对多人协作和环境变化，还要记住数周前的细节。",
+      "id": 9,
       "broll": "概念画面",
       "visual_prompt": "黑底上多个白色光点沿长轴移动，旧节点持续发光并连接新节点",
       "story": "s2",
-      "id": 9,
-      "tts_text": "评测要求智能体应对多人协作和环境变化，还要记住数周前的细节。"
+      "tts_text": "评测要求智能体应对多人协作和环境变化，还要记住数周前的细节。",
+      "image": "shot_09.png",
+      "image_kind": "og",
+      "image_h": 1440,
+      "host": "research.meta.ai",
+      "source": "https://research.meta.ai/blog/psival",
+      "start": 65.417,
+      "dur": 5.858,
+      "cues": [
+        {
+          "text": "评测要求智能体应对多人协作和环境变化，",
+          "start": 65.417,
+          "dur": 3.71
+        },
+        {
+          "text": "还要记住数周前的细节。",
+          "start": 69.127,
+          "dur": 2.148
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "Meta 同时披露，按标价计算，Muse Wonder Full 每次运行的平均费用为23美元。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "number": "23美元",
       "label": "Muse Wonder Full每次运行平均费用",
-      "id": 10,
-      "tts_text": "“Meta” 同时披露，按标价计算，“Muse Wonder Full” 每次运行的平均费用为23美元。"
+      "tts_text": "“Meta” 同时披露，按标价计算，“Muse Wonder Full” 每次运行的平均费用为23美元。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_10_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 71.725,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "Meta 同时披露，按标价计算，",
+          "start": 71.725,
+          "dur": 2.396
+        },
+        {
+          "text": "Muse Wonder Full 每次运行的平均费用为23美元。",
+          "start": 74.121,
+          "dur": 3.87
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看监管消息，美国两党议员提出 TRACE 法案，拟要求平台核验受覆盖模型用户的身份。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
       "label": "美国议员提模型核验法案",
-      "id": 11,
-      "tts_text": "再来看监管消息，美国两党议员提出 T R A C E 法案，拟要求平台核验受覆盖模型用户的身份。"
+      "tts_text": "再来看监管消息，美国两党议员提出 T R A C E 法案，拟要求平台核验受覆盖模型用户的身份。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_12.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_11_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 77.991,
+      "dur": 9.25,
+      "cues": [
+        {
+          "text": "再来看监管消息，美国两党议员提出 TRACE 法案，",
+          "start": 78.791,
+          "dur": 4.599
+        },
+        {
+          "text": "拟要求平台核验受覆盖模型用户的身份。",
+          "start": 83.39,
+          "dur": 3.851
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "提案涉及 Hugging Face、GitHub 等平台，身份核验要求同时覆盖上传和下载受覆盖模型或黑客工具的用户。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
-      "id": 12,
-      "tts_text": "提案涉及 “Hugging Face”、“GitHub” 等平台，身份核验要求同时覆盖上传和下载受覆盖模型或黑客工具的用户。"
+      "tts_text": "提案涉及 “Hugging Face”、“GitHub” 等平台，身份核验要求同时覆盖上传和下载受覆盖模型或黑客工具的用户。",
+      "image": "shot_12.png",
+      "image_kind": "page",
+      "image_h": 3809,
+      "host": "gottheimer.house.gov",
+      "source": "https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools",
+      "start": 87.691,
+      "dur": 8.666,
+      "cues": [
+        {
+          "text": "提案涉及 Hugging Face、GitHub 等平台，",
+          "start": 87.691,
+          "dur": 3.261
+        },
+        {
+          "text": "身份核验要求同时覆盖上传和下载受覆盖模型或黑",
+          "start": 90.952,
+          "dur": 4.1
+        },
+        {
+          "text": "客工具的用户。",
+          "start": 95.052,
+          "dur": 1.305
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "按提案，不合规平台最高可被罚款5万美元，用户最高可被罚款1万美元。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
       "number": "5 万美元",
       "label": "不合规平台拟议最高罚款",
-      "id": 13,
-      "tts_text": "按提案，不合规平台最高可被罚款5万美元，用户最高可被罚款1万美元。"
+      "tts_text": "按提案，不合规平台最高可被罚款5万美元，用户最高可被罚款1万美元。",
+      "image": "shot_12.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_13_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 96.808,
+      "dur": 6.674,
+      "cues": [
+        {
+          "text": "按提案，不合规平台最高可被罚款5万美元，",
+          "start": 96.808,
+          "dur": 4.067
+        },
+        {
+          "text": "用户最高可被罚款1万美元。",
+          "start": 100.875,
+          "dur": 2.607
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "提案针对与中国等受关注国家有关的高能力模型。具体覆盖门槛，以及用户数据隐私规则，将由美国商务部制定。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
-      "id": 14,
-      "tts_text": "提案针对与中国等受关注国家有关的高能力模型。具体覆盖门槛，以及用户数据隐私规则，将由美国商务部制定。"
+      "tts_text": "提案针对与中国等受关注国家有关的高能力模型。具体覆盖门槛，以及用户数据隐私规则，将由美国商务部制定。",
+      "image": "shot_14.png",
+      "image_kind": "page",
+      "image_h": 3809,
+      "host": "gottheimer.house.gov",
+      "source": "https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools",
+      "start": 103.932,
+      "dur": 8.84,
+      "cues": [
+        {
+          "text": "提案针对与中国等受关注国家有关的高能力模型。",
+          "start": 103.932,
+          "dur": 4.249
+        },
+        {
+          "text": "具体覆盖门槛，以及用户数据隐私规则，",
+          "start": 108.331,
+          "dur": 2.855
+        },
+        {
+          "text": "将由美国商务部制定。",
+          "start": 111.186,
+          "dur": 1.586
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "TRACE 目前仍是提案，身份核验要求和罚款条款尚未成为已经生效的限制。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
       "quote": "目前仍是提案。",
-      "id": 15,
-      "tts_text": "T R A C E 目前仍是提案，身份核验要求和罚款条款尚未成为已经生效的限制。"
+      "tts_text": "T R A C E 目前仍是提案，身份核验要求和罚款条款尚未成为已经生效的限制。",
+      "image": "shot_12.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_15_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 113.223,
+      "dur": 6.458,
+      "cues": [
+        {
+          "text": "TRACE 目前仍是提案，",
+          "start": 113.223,
+          "dur": 1.888
+        },
+        {
+          "text": "身份核验要求和罚款条款尚未成为已经生效的限制。",
+          "start": 115.111,
+          "dur": 4.57
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，美国哥伦比亚广播公司新闻部（CBS News）报道，涉及英伟达的出口管制调查被指放缓。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
       "label": "英伟达出口调查引争议",
-      "id": 16,
-      "tts_text": "最后，美国哥伦比亚广播公司新闻部（“C B S News”）报道，涉及英伟达的出口管制调查被指放缓。"
+      "tts_text": "最后，美国哥伦比亚广播公司新闻部（“C B S News”）报道，涉及英伟达的出口管制调查被指放缓。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_16_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 119.681,
+      "dur": 8.842,
+      "cues": [
+        {
+          "text": "最后，",
+          "start": 120.481,
+          "dur": 0.581
+        },
+        {
+          "text": "美国哥伦比亚广播公司新闻部（CBS News）报道，",
+          "start": 121.062,
+          "dur": 4.166
+        },
+        {
+          "text": "涉及英伟达的出口管制调查被指放缓。",
+          "start": 125.229,
+          "dur": 3.294
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 CBS News 报道，美国商务部多名官员称，黄仁勋与特朗普的关系，使涉及英伟达及疑似中国走私者的出口管制调查放缓。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
-      "id": 17,
-      "tts_text": "据 “C B S News” 报道，美国商务部多名官员称，黄仁勋与特朗普的关系，使涉及英伟达及疑似中国走私者的出口管制调查放缓。"
+      "tts_text": "据 “C B S News” 报道，美国商务部多名官员称，黄仁勋与特朗普的关系，使涉及英伟达及疑似中国走私者的出口管制调查放缓。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cbsnews.com",
+      "source": "https://www.cbsnews.com/news/commerce-officials-nvidia-jensen-huang-trump-china/",
+      "evidence": {
+        "quote": "Commerce officials never explicitly directed enforcement agents to lay off of Nvidia, agency insiders told CBS News.",
+        "score": 11.21,
+        "lines": [
+          {
+            "x": 545.1,
+            "y": 1143.1,
+            "width": 838.7,
+            "height": 38.7
+          },
+          {
+            "x": 545.1,
+            "y": 1183.1,
+            "width": 602.7,
+            "height": 38.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 545.1,
+          "y": 1143.1,
+          "width": 838.7,
+          "height": 78.7
+        },
+        "image_w": 2560
+      },
+      "start": 128.973,
+      "dur": 11.619,
+      "cues": [
+        {
+          "text": "据 CBS News 报道，美国商务部多名官员称，",
+          "start": 128.973,
+          "dur": 4.018
+        },
+        {
+          "text": "黄仁勋与特朗普的关系，",
+          "start": 132.991,
+          "dur": 2.389
+        },
+        {
+          "text": "使涉及英伟达及疑似中国走私者的出口管制调查放缓。",
+          "start": 135.38,
+          "dur": 5.212
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "报道援引知情人士称，2025年，部分调查所需的传票、现场检查等申请遭到拒绝，或没有得到回应。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
       "number": "2025",
       "label": "相关调查申请被指受阻年份",
-      "id": 18,
-      "tts_text": "报道援引知情人士称，2025年，部分调查所需的传票、现场检查等申请遭到拒绝，或没有得到回应。"
+      "tts_text": "报道援引知情人士称，2025年，部分调查所需的传票、现场检查等申请遭到拒绝，或没有得到回应。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_18_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 141.043,
+      "dur": 8.45,
+      "cues": [
+        {
+          "text": "报道援引知情人士称，2025年，",
+          "start": 141.043,
+          "dur": 2.689
+        },
+        {
+          "text": "部分调查所需的传票、现场检查等申请遭到拒绝，",
+          "start": 143.732,
+          "dur": 4.225
+        },
+        {
+          "text": "或没有得到回应。",
+          "start": 147.957,
+          "dur": 1.536
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "不过，同一报道中的知情人士也表示，商务部没有明确下令停止调查英伟达。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
-      "id": 19,
-      "tts_text": "不过，同一报道中的知情人士也表示，商务部没有明确下令停止调查英伟达。"
+      "tts_text": "不过，同一报道中的知情人士也表示，商务部没有明确下令停止调查英伟达。",
+      "image": "shot_19.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "cbsnews.com",
+      "source": "https://www.cbsnews.com/news/commerce-officials-nvidia-jensen-huang-trump-china/",
+      "start": 149.943,
+      "dur": 6.65,
+      "cues": [
+        {
+          "text": "不过，同一报道中的知情人士也表示，",
+          "start": 149.943,
+          "dur": 3.325
+        },
+        {
+          "text": "商务部没有明确下令停止调查英伟达。",
+          "start": 153.268,
+          "dur": 3.325
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "对此，商务部否认拒绝申请或给予特殊待遇，并称已协助司法部在6项英伟达芯片走私调查中起诉18人。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
       "quote": "商务部否认拒绝申请或给予特殊待遇，并称已协助司法部在6项英伟达芯片走私调查中起诉18人。",
-      "id": 20,
-      "tts_text": "对此，商务部否认拒绝申请或给予特殊待遇，并称已协助司法部在6项英伟达芯片走私调查中起诉18人。"
+      "tts_text": "对此，商务部否认拒绝申请或给予特殊待遇，并称已协助司法部在6项英伟达芯片走私调查中起诉18人。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_20_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 157.043,
+      "dur": 9.435,
+      "cues": [
+        {
+          "text": "对此，商务部否认拒绝申请或给予特殊待遇，",
+          "start": 157.043,
+          "dur": 4.147
+        },
+        {
+          "text": "并称已协助司法部在6项英伟达芯片走私调查中起诉18人。",
+          "start": 161.19,
+          "dur": 5.288
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来关注 TRACE 法案的立法进展，以及受覆盖模型门槛和用户数据隐私规则如何界定。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 21,
-      "tts_text": "接下来关注 T R A C E 法案的立法进展，以及受覆盖模型门槛和用户数据隐私规则如何界定。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来关注 T R A C E 法案的立法进展，以及受覆盖模型门槛和用户数据隐私规则如何界定。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_21.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 166.928,
+      "dur": 13.84,
+      "cues": [
+        {
+          "text": "接下来关注 TRACE 法案的立法进展，",
+          "start": 166.928,
+          "dur": 3.16
+        },
+        {
+          "text": "以及受覆盖模型门槛和用户数据隐私规则如何界定。",
+          "start": 170.088,
+          "dur": 4.69
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 174.928,
+          "dur": 2.449
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 177.527,
+          "dur": 3.241
+        }
+      ]
     }
   ],
   "narration_chars": 734,
   "warnings": [
     "缩写 TRACE（第 11 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
   ],
-  "generated_at": "2026-12-12T16:06:21+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-12-12T16:06:21+00:00",
+  "narration_fix": {
+    "checked_at": "2026-12-12T16:10:00+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": [
+      "内容 开场 / 收尾：日报原文未提供全文和订阅入口位于简介中的信息。——「全文和订阅入口在简介里。」（结束语不动）"
+    ]
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-12-12T16:12:19+00:00",
+  "shots_dir": "output/video/2026-12-12",
+  "audio": {
+    "file": "output/video/2026-12-12/narration.mp3",
+    "duration_sec": 180.768,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 27,
+    "voice_fixed": [],
+    "synthesized_at": "2026-12-12T16:13:20+00:00"
+  }
 }
