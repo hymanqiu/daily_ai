@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI has launched GPT-6.3 Astra with native audio and video understanding, tripling usage limits for some ChatGPT users and increasing API serving speed by 25% in standard and fast modes. Meta has i">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-12.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-12.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-12.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="OpenAI launches GPT-6.3 Astra, moving from transcription and frame sampling to native audio and video understanding">
+<meta property="og:description" content="OpenAI has launched GPT-6.3 Astra with native audio and video understanding, tripling usage limits for some ChatGPT users and increasing API serving speed by 25% in standard and fa">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-12.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-12/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 12, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-12.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">OpenAI launches GPT-6.3 Astra, moving from transcription and frame sampling to native audio and video understanding<span class="sub">Models continue to become more efficient, while Meta tests whether agents can keep pursuing goals over weeks or months.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 12, 2026</b> Saturday</span>
+      <span>Sources · Blog · SCMP · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>OpenAI has launched <span class="hl">GPT-6.3 Astra with native audio and video understanding</span>, tripling usage limits for some ChatGPT users and increasing API serving speed by 25% in standard and fast modes. Meta has introduced PSIVal, a benchmark for long-term agents; Muse Wonder Full achieved a 27.6% pass rate at an average cost of $23 per run. Bipartisan U.S. lawmakers have introduced the TRACE Act, which would require platforms to verify the identities of users uploading or downloading covered models; <span class="hl-d">platforms could face fines of up to $50,000, but the bill remains a proposal</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Model updates: Broader perception, less computation</h2><div class="sec-rule"></div><p class="sec-lead">Native audio and video expand input capabilities, sparse computation and reasoning training reduce overhead, and open base-model weights provide a starting point for studying behavior.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI launches GPT-6.3 with native audio and video understanding</span><span class="tagchip">Launch</span></div><p>OpenAI has released its flagship model, <span class="term">GPT-6.3 Astra</span>, which can directly perceive sound and moving images for the first time. Previous models relied on speech transcription or sampled video frames; the new model can recognize tone of voice, background sounds, and relationships between audio and visuals. OpenAI says usage limits for ChatGPT Plus, Pro, and Business users have risen to <span class="term">three times</span> those of the previous generation, while API serving speed in standard and fast modes has increased by 25%.</p><a class="more" href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Ai2 previews its next-generation Olmo mixture-of-experts model</span><span class="tagchip">Research</span></div><p>Ai2 and Google Cloud have unveiled the next-generation <span class="term">Olmo</span>: it has 72.6 billion total parameters but activates just 4.1 billion per token, with only some experts participating in computation. The model completed pretraining on 14 trillion tokens in 17.8 days. Ai2 says preliminary evaluations match or exceed Olmo 3 32B while using roughly <span class="term">70%</span> less training compute. Post-training is still underway.</p><a class="more" href="https://allenai.org/blog/google-cloud-neurips" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Inkling 2 Mini Base weights released</span><span class="tagchip">Launch</span></div><p>Thinking Machines has released the weights for <span class="term">Inkling 2 Mini Base</span>, a 26.4-billion-parameter model under the Apache 2.0 license. This base model has not undergone post-training and continues text much like autocomplete, making it useful for studying how training shapes a model&#x27;s personality and behavior. It is available to download on Hugging Face and can be fine-tuned through Tinker. It is intended for research experiments rather than out-of-the-box chat.</p><a class="more" href="https://thinkingmachines.ai/news/inkling-2-mini-base/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Swift-Qwen4 released, cutting thinking tokens in half</span><span class="tagchip">Launch</span></div><p>UkisAI has released Swift-Qwen4-35B-A3B under Apache 2.0, focusing on reducing overthinking during reasoning. The company says that on Terminal-Bench 2.1, its median thinking-token count is <span class="term">54.2%</span> lower than the base model&#x27;s, while its score is about 7 percentage points higher. Rather than directly rewarding shorter reasoning, training penalizes tokens associated with overthinking. The company says scores on coding, math, and other tests have also improved.</p><a class="more" href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: GPT-6.3&#x27;s 25% increase in serving speed, Olmo&#x27;s roughly 70% reduction in training compute, and Swift-Qwen4&#x27;s 54.2% reduction in thinking tokens apply to three different stages—serving, pretraining, and reasoning—and cannot be compared directly as equivalent cost reductions. Inkling 2 Mini Base gives researchers weights that have not undergone post-training, complementing Swift-Qwen4&#x27;s approach of changing reasoning behavior through training: model behavior itself can be studied and adjusted. For developers, model selection involves distinguishing new perceptual capabilities, computational efficiency, and scope for experimentation, rather than simply comparing parameter counts.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Testing the reliability of long-running agents</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta launches PSIVal to test agents&#x27; long-term reliability</span><span class="tagchip">Research</span></div><p>Meta has released <span class="term">PSIVal</span>, which uses 37 scenarios to simulate weeks or months of life and test whether personal agents can consistently achieve goals. Unlike single-task evaluations, it requires agents to handle collaboration among multiple people, adapt to changing circumstances, and remember details from weeks earlier. Meta reports that Muse Wonder Full achieved a <span class="term">27.6%</span> pass rate, at an average cost of $23 per run based on list prices.</p><a class="more" href="https://research.meta.ai/blog/psival" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>Regulatory checkpoints for cross-border AI access</h2><div class="sec-rule"></div><p class="sec-lead">A proposal to verify open-model users&#x27; identities and a dispute over chip-export investigations address access controls in software distribution and hardware trade, respectively.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">TRACE Act would require identity checks for open-model users</span><span class="tagchip">Regulation</span></div><p>According to Semafor, bipartisan U.S. lawmakers have introduced the <span class="term">TRACE Act</span>, which would require platforms such as Hugging Face and GitHub to verify the identities of users uploading or downloading covered models or hacking tools. The proposal targets highly capable models linked to &quot;countries of concern,&quot; including China, with specific thresholds and data-privacy rules to be set by the Commerce Department. Noncompliant platforms could face fines of up to <span class="term">$50,000</span>, and users up to $10,000. The bill remains a proposal.</p><a class="more" href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">U.S. officials say export-control investigations involving Nvidia have slowed</span><span class="tagchip">Regulation</span></div><p>According to CBS News, several U.S. Commerce Department officials say Jensen Huang&#x27;s relationship with Trump has slowed export-control investigations involving Nvidia and suspected Chinese smugglers. People familiar with the matter say some requests for subpoenas, site inspections, and other investigative steps were denied or went unanswered in 2025, though the department did not explicitly order investigators to stop investigating Nvidia. The Commerce Department denies rejecting requests or providing special treatment, and says it helped the Justice Department charge 18 people in six Nvidia chip-smuggling investigations.</p><a class="more" href="https://www.cbsnews.com/news/commerce-officials-nvidia-jensen-huang-trump-china/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: TRACE would turn platforms such as Hugging Face and GitHub into identity-verification checkpoints for model access. The dispute in reports involving Nvidia concerns whether existing chip-export controls are being enforced; the Commerce Department denies providing special treatment. One concerns new compliance obligations, the other enforcement of existing rules. Neither a proposal nor a disputed investigation should be treated as a restriction already in effect. For cross-border businesses, eligibility to download models and compliance in chip procurement are separate issues; satisfying one does not satisfy the other.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏭</span>Expanding AI infrastructure capacity</h2><div class="sec-rule"></div><p class="sec-lead">Rising chip shipments expand equipment supply, while funding for cooling equipment supports the infrastructure needed to bring computing capacity online.</p><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">Huawei&#x27;s annual Ascend shipments top 1 million, with tenfold growth expected in five years</span><span class="tagchip">Business</span></div><p>According to the South China Morning Post, Huawei says its 2026 shipments of Ascend AI chips have exceeded <span class="term">1 million</span> and are expected to grow tenfold over the next five years. Rotating chairman Eric Xu said in a recent speech that Huawei&#x27;s full-year revenue could exceed <span class="term">RMB 1 trillion</span>, above earlier expectations. If achieved, that would surpass Huawei&#x27;s record revenue of RMB 891 billion set in 2020; its 2025 revenue exceeded RMB 880 billion.</p><a class="more" href="https://www.scmp.com/tech/big-tech/article/3377825/huawei-projects-tenfold-surge-ascend-ai-chip-shipments-despite-us-export-controls" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Karman raises $320 million for data-center cooling</span><span class="tagchip">Funding</span></div><p>Karman Industries has announced a <span class="term">$320 million</span> Series B round at a $1.6 billion post-money valuation, with Google, Microsoft, and others participating. The company has shifted from industrial heating to data-center cooling. It says its thermal-processing unit can transfer <span class="term">10 megawatts of heat</span>, replacing five conventional chillers while using 10% less electricity and transferring heat with carbon dioxide instead of water. The funding will support a factory near Los Angeles, with the first commercial units scheduled for production in summer 2027.</p><a class="more" href="https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Annual Ascend shipments exceeding 1 million chips measure chip supply, while a Karman unit&#x27;s ability to transfer 10 megawatts of heat measures data-center cooling capacity. These sit at different stages of computing expansion, so chip counts cannot be translated directly into computing capacity ready to go online. Huawei&#x27;s expectation of tenfold shipment growth over the next five years and Karman&#x27;s plan to begin producing its first commercial units only in summer 2027 also show that supply expansion follows different timelines. For compute buyers, chip deliveries and the start of cooling-equipment production are separate milestones to verify.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Native audio and video</div><div class="d">A model directly perceives sound and moving images, rather than relying solely on speech transcription or sampled video frames.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Long-term reliability</div><div class="d">An agent must do more than complete a single task: it must keep achieving goals over weeks or months amid changing circumstances and collaboration among multiple people.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Model-user identity verification</div><div class="d">The TRACE proposal would require platforms to verify the identities of people uploading and downloading covered models, with eligibility thresholds and privacy rules to be set by the Commerce Department.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How long-term task pass rates and per-run costs change in subsequent PSIVal tests.</li><li>The TRACE Act&#x27;s legislative progress, and how thresholds for covered models and rules on user-data privacy are defined.</li><li>Whether evaluations of the next-generation Olmo after post-training show continued computational efficiency following its pretraining results.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=jgPRijtENYI" target="_blank" rel="noopener">GPT-6.3 Astra at work</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=w8gtRpm40QA" target="_blank" rel="noopener">GPT-6.3 Astra: First Impressions with Anton Biryukov at Ramp</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 12, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

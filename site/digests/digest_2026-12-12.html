@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI发布原生理解音视频的GPT-6.3 Astra，部分ChatGPT用户额度增至前代3倍，API标准与快速模式服务速度提升25%。Meta推出长期智能体评测PSIVal，Muse Wonder Full通过率为27.6%，每次运行平均花费23美元。美国两党议员提出TRACE法案，拟要求平台核验受覆盖模型的上传、下载用户身份；平台最高罚款5万美元，但法案目前仍是提案。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-12.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-12.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-12.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="OpenAI发布GPT-6.3 Astra，从转写和抽帧转向原生理解音视频">
+<meta property="og:description" content="OpenAI发布原生理解音视频的GPT-6.3 Astra，部分ChatGPT用户额度增至前代3倍，API标准与快速模式服务速度提升25%。Meta推出长期智能体评测PSIVal，Muse Wonder Full通过率为27.6%，每次运行平均花费23美元。美国两党议员提出TRACE法案，拟要求平台核验受覆盖模型的上传、下载用户身份；平台最高罚款5万美元，但">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-12.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-12/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月12日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-12.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">OpenAI发布GPT-6.3 Astra，从转写和抽帧转向原生理解音视频<span class="sub">模型效率继续优化，Meta则用跨越数周至数月的测试检验智能体能否持续完成目标。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月12日</b> 周六</span>
+      <span>来源 · Blog · SCMP · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>OpenAI发布<span class="hl">原生理解音视频的GPT-6.3 Astra</span>，部分ChatGPT用户额度增至前代3倍，API标准与快速模式服务速度提升25%。Meta推出长期智能体评测PSIVal，Muse Wonder Full通过率为27.6%，每次运行平均花费23美元。美国两党议员提出TRACE法案，拟要求平台核验受覆盖模型的上传、下载用户身份；<span class="hl-d">平台最高罚款5万美元，但法案目前仍是提案</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>模型迭代：扩展感知、压缩计算</h2><div class="sec-rule"></div><p class="sec-lead">原生音视频扩展输入能力，稀疏计算和推理训练降低开销，基础权重开放则提供行为研究的起点。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI发布GPT-6.3，原生理解音视频</span><span class="tagchip">发布</span></div><p>OpenAI 发布旗舰模型 <span class="term">GPT-6.3 Astra</span>，首次可直接感知声音与动态画面。此前模型依赖语音转写或抽取视频帧，新模型可识别语气、背景音及声画对应关系。官方称，ChatGPT Plus、Pro 和 Business 用户的用量额度增至前代的<span class="term">3倍</span>，API 标准与快速模式的服务速度提升25%。</p><a class="more" href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Ai2披露下一代Olmo混合专家模型</span><span class="tagchip">研究</span></div><p>Ai2 与 Google Cloud 披露下一代 <span class="term">Olmo</span>：总参数726亿，但每个词元仅调用41亿参数，由部分专家参与计算。模型用17.8天完成了14万亿词元的预训练。Ai2 称，初步评测表现持平或超过 Olmo 3 32B，训练计算量却减少约<span class="term">70%</span>。目前后训练仍在进行中。</p><a class="more" href="https://allenai.org/blog/google-cloud-neurips" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Inkling 2 Mini Base开放权重</span><span class="tagchip">发布</span></div><p>Thinking Machines 开放 <span class="term">Inkling 2 Mini Base</span> 权重，总参数264亿，采用 Apache 2.0 许可。它是尚未经过后训练的基础模型，像自动补全一样续写文本，便于研究训练如何塑造模型的性格与行为。模型可在 Hugging Face 下载，也可通过 Tinker 微调，面向研究实验，而非开箱即用的聊天。</p><a class="more" href="https://thinkingmachines.ai/news/inkling-2-mini-base/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Swift-Qwen4开放，思考词元减半</span><span class="tagchip">发布</span></div><p>UkisAI以Apache 2.0协议发布Swift-Qwen4-35B-A3B，主打减少推理中的过度思考。官方称，在Terminal-Bench 2.1上，其思考词元中位数较基础模型减少<span class="term">54.2%</span>，得分提高约7个百分点。训练并非直接奖励更短的推理，而是惩罚与过度思考相关的词元；官方称其编程、数学等测试成绩也有提升。</p><a class="more" href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：GPT-6.3的服务提速25%、Olmo的训练计算量减少约70%、Swift-Qwen4的思考词元减少54.2%，对应服务、预训练和推理三个不同环节，不能直接当作同一种成本降幅比较。Inkling 2 Mini Base则把未经后训练的权重交给研究者，与Swift-Qwen4通过训练改变推理行为形成方法上的呼应：模型行为本身也是可研究、可调整的对象。对开发者而言，选型需要区分新增感知能力、计算效率和可实验性，而不是只比较参数规模。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>长期智能体的可靠性测试</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta发布PSIVal，测智能体长期可靠性</span><span class="tagchip">研究</span></div><p>Meta 发布 <span class="term">PSIVal</span>，用37个场景模拟数周至数月的生活，测试个人智能体能否持续完成目标。不同于单次任务评测，它要求智能体应对多人协作、环境变化，并记住数周前的细节。官方数据显示，Muse Wonder Full 的通过率为 <span class="term">27.6%</span>，按标价计算，每次运行平均花费23美元。</p><a class="more" href="https://research.meta.ai/blog/psival" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>跨境AI获取的监管关口</h2><div class="sec-rule"></div><p class="sec-lead">开放模型的身份核验提案与芯片出口调查争议，分别触及软件分发和硬件流通的准入执行。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">TRACE法案拟核验开放模型用户身份</span><span class="tagchip">监管</span></div><p>据 Semafor 报道，美国两党议员提出 <span class="term">TRACE 法案</span>，拟要求 Hugging Face、GitHub 等平台核验上传、下载受覆盖模型或黑客工具的用户身份。提案针对与中国等“受关注国家”有关的高能力模型，具体门槛和数据隐私规则将由商务部制定。不合规平台最高可被罚款 <span class="term">5 万美元</span>，用户最高可被罚款 1 万美元；目前仍是提案。</p><a class="more" href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">美官员称涉英伟达出口管制调查放缓</span><span class="tagchip">监管</span></div><p>据 CBS News 报道，美国商务部多名官员称，黄仁勋与特朗普的关系使涉及英伟达及疑似中国走私者的出口管制调查放缓。知情人士称，2025年，部分调查所需的传票、现场检查等申请遭拒或无人回应，但部门未明确下令停止调查英伟达。商务部否认拒绝申请或给予特殊待遇，并称已协助司法部在6项英伟达芯片走私调查中起诉18人。</p><a class="more" href="https://www.cbsnews.com/news/commerce-officials-nvidia-jensen-huang-trump-china/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：TRACE拟把Hugging Face、GitHub等平台变成模型获取的身份核验关口，英伟达相关报道争议则在于既有芯片出口管制是否得到执行，商务部对此否认给予特殊待遇。两者的区别是新增合规义务与既有规则执行，不能把提案或调查争议当作已经落地的限制。对跨境业务而言，需要分别跟踪模型下载资格和芯片采购合规，满足其中一项并不覆盖另一项。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏭</span>AI基础设施扩产</h2><div class="sec-rule"></div><p class="sec-lead">芯片出货增长扩大设备供给，散热设备融资则指向算力投入运行所需的配套产能。</p><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">华为昇腾年出货超百万，预计五年增十倍</span><span class="tagchip">商业</span></div><p>据《南华早报》报道，华为称2026年昇腾AI芯片出货量已突破<span class="term">100万枚</span>，预计未来五年增长十倍。轮值董事长徐直军在近期讲话中表示，华为今年全年营收有望超过<span class="term">1万亿元人民币</span>，高于此前预期。若实现，这将刷新华为2020年创下的8910亿元营收纪录；其2025年营收超过8800亿元。</p><a class="more" href="https://www.scmp.com/tech/big-tech/article/3377825/huawei-projects-tenfold-surge-ascend-ai-chip-shipments-despite-us-export-controls" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Karman融资3.2亿美元做机房散热</span><span class="tagchip">融资</span></div><p>Karman Industries宣布完成<span class="term">3.2亿美元</span>B轮融资，投后估值16亿美元，谷歌、微软等参投。公司从工业供热转向数据中心冷却，称其热处理单元可转移<span class="term">10兆瓦热量</span>，替代五台传统冷水机，耗电减少10%，且以二氧化碳代替水传热。资金将用于建设洛杉矶附近的工厂，计划2027年夏季生产首批商用设备。</p><a class="more" href="https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：昇腾年出货突破100万枚是芯片供给规模，Karman单元转移10兆瓦热量则是机房承载能力，两者处于算力扩张的不同环节，不能用芯片数量直接推算可上线算力。华为提出未来五年出货增长十倍的预期，Karman计划2027年夏季才生产首批商用设备，也说明供给扩张有不同的兑现节奏。对算力采购方而言，芯片交付与冷却设备投产需要分开核对。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">原生音视频</div><div class="d">模型直接感知声音和动态画面，而不只依赖语音转写或抽取的视频帧。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">长期可靠性</div><div class="d">智能体不仅要完成一次任务，还要在数周至数月的环境变化和多人协作中持续完成目标。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">模型用户身份核验</div><div class="d">TRACE提案拟要求平台核验受覆盖模型上传者和下载者的身份，适用门槛及隐私规则将由商务部制定。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>PSIVal后续测试中，长期任务通过率与单次运行成本如何变化。</li><li>TRACE法案的立法进展，以及受覆盖模型门槛和用户数据隐私规则如何界定。</li><li>下一代Olmo完成后训练后的评测结果，能否延续预训练阶段的计算效率表现。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=jgPRijtENYI" target="_blank" rel="noopener">GPT-6.3 Astra at work</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=w8gtRpm40QA" target="_blank" rel="noopener">GPT-6.3 Astra: First Impressions with Anton Biryukov at Ramp</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月12日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>

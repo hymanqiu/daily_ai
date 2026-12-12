@@ -1,0 +1,668 @@
+{
+  "date": "2026-12-12",
+  "edition": "",
+  "headline": "OpenAI发布GPT-6.3 Astra，从转写和抽帧转向原生理解音视频",
+  "subhead": "模型效率继续优化，Meta则用跨越数周至数月的测试检验智能体能否持续完成目标。",
+  "tldr": "OpenAI发布<span class='hl'>原生理解音视频的GPT-6.3 Astra</span>，部分ChatGPT用户额度增至前代3倍，API标准与快速模式服务速度提升25%。Meta推出长期智能体评测PSIVal，Muse Wonder Full通过率为27.6%，每次运行平均花费23美元。美国两党议员提出TRACE法案，拟要求平台核验受覆盖模型的上传、下载用户身份；<span class='hl-d'>平台最高罚款5万美元，但法案目前仍是提案</span>。",
+  "sources_note": "Blog · SCMP · TechCrunch",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "模型迭代：扩展感知、压缩计算",
+      "lead": "原生音视频扩展输入能力，稀疏计算和推理训练降低开销，基础权重开放则提供行为研究的起点。",
+      "items": [
+        {
+          "title": "OpenAI发布GPT-6.3，原生理解音视频",
+          "summary": "OpenAI 发布旗舰模型 <span class='term'>GPT-6.3 Astra</span>，首次可直接感知声音与动态画面。此前模型依赖语音转写或抽取视频帧，新模型可识别语气、背景音及声画对应关系。官方称，ChatGPT Plus、Pro 和 Business 用户的用量额度增至前代的<span class='term'>3倍</span>，API 标准与快速模式的服务速度提升25%。",
+          "source": "Blog",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deploymentsafety.openai.com/gpt-6-3-astra",
+              "source": "Blog"
+            },
+            {
+              "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+              "source": "Blog"
+            },
+            {
+              "url": "https://developers.openai.com/api/docs/guides/persistent-reasoning",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI launches GPT-6.3 with native audio and video understanding",
+          "summary_en": "OpenAI has released its flagship model, <span class='term'>GPT-6.3 Astra</span>, which can directly perceive sound and moving images for the first time. Previous models relied on speech transcription or sampled video frames; the new model can recognize tone of voice, background sounds, and relationships between audio and visuals. OpenAI says usage limits for ChatGPT Plus, Pro, and Business users have risen to <span class='term'>three times</span> those of the previous generation, while API serving speed in standard and fast modes has increased by 25%.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Ai2披露下一代Olmo混合专家模型",
+          "summary": "Ai2 与 Google Cloud 披露下一代 <span class='term'>Olmo</span>：总参数726亿，但每个词元仅调用41亿参数，由部分专家参与计算。模型用17.8天完成了14万亿词元的预训练。Ai2 称，初步评测表现持平或超过 Olmo 3 32B，训练计算量却减少约<span class='term'>70%</span>。目前后训练仍在进行中。",
+          "source": "Blog",
+          "url": "https://allenai.org/blog/google-cloud-neurips",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/GoogleResearch/status/2131011063789621529",
+              "source": "X"
+            },
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhmm1n/next_olmo_is_726b_hybrid_moe/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Ai2 previews its next-generation Olmo mixture-of-experts model",
+          "summary_en": "Ai2 and Google Cloud have unveiled the next-generation <span class='term'>Olmo</span>: it has 72.6 billion total parameters but activates just 4.1 billion per token, with only some experts participating in computation. The model completed pretraining on 14 trillion tokens in 17.8 days. Ai2 says preliminary evaluations match or exceed Olmo 3 32B while using roughly <span class='term'>70%</span> less training compute. Post-training is still underway.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Inkling 2 Mini Base开放权重",
+          "summary": "Thinking Machines 开放 <span class='term'>Inkling 2 Mini Base</span> 权重，总参数264亿，采用 Apache 2.0 许可。它是尚未经过后训练的基础模型，像自动补全一样续写文本，便于研究训练如何塑造模型的性格与行为。模型可在 Hugging Face 下载，也可通过 Tinker 微调，面向研究实验，而非开箱即用的聊天。",
+          "source": "Blog",
+          "url": "https://thinkingmachines.ai/news/inkling-2-mini-base/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thinkymachines/status/2131512385060155713",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/rasbt/status/2131546655342362767",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/eliebakouch/status/2131546983273820586",
+              "source": "X"
+            }
+          ],
+          "title_en": "Inkling 2 Mini Base weights released",
+          "summary_en": "Thinking Machines has released the weights for <span class='term'>Inkling 2 Mini Base</span>, a 26.4-billion-parameter model under the Apache 2.0 license. This base model has not undergone post-training and continues text much like autocomplete, making it useful for studying how training shapes a model's personality and behavior. It is available to download on Hugging Face and can be fine-tuned through Tinker. It is intended for research experiments rather than out-of-the-box chat.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Swift-Qwen4开放，思考词元减半",
+          "summary": "UkisAI以Apache 2.0协议发布Swift-Qwen4-35B-A3B，主打减少推理中的过度思考。官方称，在Terminal-Bench 2.1上，其思考词元中位数较基础模型减少<span class='term'>54.2%</span>，得分提高约7个百分点。训练并非直接奖励更短的推理，而是惩罚与过度思考相关的词元；官方称其编程、数学等测试成绩也有提升。",
+          "source": "Blog",
+          "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://github.com/UkisAI/Swift-Qwen4-35B-A3B-evals",
+              "source": "Blog"
+            },
+            {
+              "url": "https://github.com/UkisAI/Benchmark_configs",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Swift-Qwen4 released, cutting thinking tokens in half",
+          "summary_en": "UkisAI has released Swift-Qwen4-35B-A3B under Apache 2.0, focusing on reducing overthinking during reasoning. The company says that on Terminal-Bench 2.1, its median thinking-token count is <span class='term'>54.2%</span> lower than the base model's, while its score is about 7 percentage points higher. Rather than directly rewarding shorter reasoning, training penalizes tokens associated with overthinking. The company says scores on coding, math, and other tests have also improved.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：GPT-6.3的服务提速25%、Olmo的训练计算量减少约70%、Swift-Qwen4的思考词元减少54.2%，对应服务、预训练和推理三个不同环节，不能直接当作同一种成本降幅比较。Inkling 2 Mini Base则把未经后训练的权重交给研究者，与Swift-Qwen4通过训练改变推理行为形成方法上的呼应：模型行为本身也是可研究、可调整的对象。对开发者而言，选型需要区分新增感知能力、计算效率和可实验性，而不是只比较参数规模。",
+      "title_en": "Model updates: Broader perception, less computation",
+      "lead_en": "Native audio and video expand input capabilities, sparse computation and reasoning training reduce overhead, and open base-model weights provide a starting point for studying behavior.",
+      "analysis_en": "🔍 Analysis: GPT-6.3's 25% increase in serving speed, Olmo's roughly 70% reduction in training compute, and Swift-Qwen4's 54.2% reduction in thinking tokens apply to three different stages—serving, pretraining, and reasoning—and cannot be compared directly as equivalent cost reductions. Inkling 2 Mini Base gives researchers weights that have not undergone post-training, complementing Swift-Qwen4's approach of changing reasoning behavior through training: model behavior itself can be studied and adjusted. For developers, model selection involves distinguishing new perceptual capabilities, computational efficiency, and scope for experimentation, rather than simply comparing parameter counts."
+    },
+    {
+      "emoji": "🤖",
+      "title": "长期智能体的可靠性测试",
+      "lead": "",
+      "items": [
+        {
+          "title": "Meta发布PSIVal，测智能体长期可靠性",
+          "summary": "Meta 发布 <span class='term'>PSIVal</span>，用37个场景模拟数周至数月的生活，测试个人智能体能否持续完成目标。不同于单次任务评测，它要求智能体应对多人协作、环境变化，并记住数周前的细节。官方数据显示，Muse Wonder Full 的通过率为 <span class='term'>27.6%</span>，按标价计算，每次运行平均花费23美元。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/psival",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AIatMeta/status/2131450635992412449",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta launches PSIVal to test agents' long-term reliability",
+          "summary_en": "Meta has released <span class='term'>PSIVal</span>, which uses 37 scenarios to simulate weeks or months of life and test whether personal agents can consistently achieve goals. Unlike single-task evaluations, it requires agents to handle collaboration among multiple people, adapt to changing circumstances, and remember details from weeks earlier. Meta reports that Muse Wonder Full achieved a <span class='term'>27.6%</span> pass rate, at an average cost of $23 per run based on list prices.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Testing the reliability of long-running agents"
+    },
+    {
+      "emoji": "⚖️",
+      "title": "跨境AI获取的监管关口",
+      "lead": "开放模型的身份核验提案与芯片出口调查争议，分别触及软件分发和硬件流通的准入执行。",
+      "items": [
+        {
+          "title": "TRACE法案拟核验开放模型用户身份",
+          "summary": "据 Semafor 报道，美国两党议员提出 <span class='term'>TRACE 法案</span>，拟要求 Hugging Face、GitHub 等平台核验上传、下载受覆盖模型或黑客工具的用户身份。提案针对与中国等“受关注国家”有关的高能力模型，具体门槛和数据隐私规则将由商务部制定。不合规平台最高可被罚款 <span class='term'>5 万美元</span>，用户最高可被罚款 1 万美元；目前仍是提案。",
+          "source": "Blog",
+          "url": "https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools",
+          "tag": "监管",
+          "extra_urls": [
+            {
+              "url": "https://d12t4t5x3vyizu.cloudfront.net/gottheimer.house.gov/uploads/2026/12/TRACE_Act_xml.pdf#page=2",
+              "source": "Blog"
+            },
+            {
+              "url": "https://d12t4t5x3vyizu.cloudfront.net/gottheimer.house.gov/uploads/2026/12/TRACE_Act_xml.pdf#page=8",
+              "source": "Blog"
+            },
+            {
+              "url": "https://d12t4t5x3vyizu.cloudfront.net/gottheimer.house.gov/uploads/2026/12/TRACE_Act_xml.pdf#page=9",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "TRACE Act would require identity checks for open-model users",
+          "summary_en": "According to Semafor, bipartisan U.S. lawmakers have introduced the <span class='term'>TRACE Act</span>, which would require platforms such as Hugging Face and GitHub to verify the identities of users uploading or downloading covered models or hacking tools. The proposal targets highly capable models linked to \"countries of concern,\" including China, with specific thresholds and data-privacy rules to be set by the Commerce Department. Noncompliant platforms could face fines of up to <span class='term'>$50,000</span>, and users up to $10,000. The bill remains a proposal.",
+          "tag_en": "Regulation"
+        },
+        {
+          "title": "美官员称涉英伟达出口管制调查放缓",
+          "summary": "据 CBS News 报道，美国商务部多名官员称，黄仁勋与特朗普的关系使涉及英伟达及疑似中国走私者的出口管制调查放缓。知情人士称，2025年，部分调查所需的传票、现场检查等申请遭拒或无人回应，但部门未明确下令停止调查英伟达。商务部否认拒绝申请或给予特殊待遇，并称已协助司法部在6项英伟达芯片走私调查中起诉18人。",
+          "source": "Blog",
+          "url": "https://www.cbsnews.com/news/commerce-officials-nvidia-jensen-huang-trump-china/",
+          "tag": "监管",
+          "title_en": "U.S. officials say export-control investigations involving Nvidia have slowed",
+          "summary_en": "According to CBS News, several U.S. Commerce Department officials say Jensen Huang's relationship with Trump has slowed export-control investigations involving Nvidia and suspected Chinese smugglers. People familiar with the matter say some requests for subpoenas, site inspections, and other investigative steps were denied or went unanswered in 2025, though the department did not explicitly order investigators to stop investigating Nvidia. The Commerce Department denies rejecting requests or providing special treatment, and says it helped the Justice Department charge 18 people in six Nvidia chip-smuggling investigations.",
+          "tag_en": "Regulation"
+        }
+      ],
+      "analysis": "🔍 深度解读：TRACE拟把Hugging Face、GitHub等平台变成模型获取的身份核验关口，英伟达相关报道争议则在于既有芯片出口管制是否得到执行，商务部对此否认给予特殊待遇。两者的区别是新增合规义务与既有规则执行，不能把提案或调查争议当作已经落地的限制。对跨境业务而言，需要分别跟踪模型下载资格和芯片采购合规，满足其中一项并不覆盖另一项。",
+      "title_en": "Regulatory checkpoints for cross-border AI access",
+      "lead_en": "A proposal to verify open-model users' identities and a dispute over chip-export investigations address access controls in software distribution and hardware trade, respectively.",
+      "analysis_en": "🔍 Analysis: TRACE would turn platforms such as Hugging Face and GitHub into identity-verification checkpoints for model access. The dispute in reports involving Nvidia concerns whether existing chip-export controls are being enforced; the Commerce Department denies providing special treatment. One concerns new compliance obligations, the other enforcement of existing rules. Neither a proposal nor a disputed investigation should be treated as a restriction already in effect. For cross-border businesses, eligibility to download models and compliance in chip procurement are separate issues; satisfying one does not satisfy the other."
+    },
+    {
+      "emoji": "🏭",
+      "title": "AI基础设施扩产",
+      "lead": "芯片出货增长扩大设备供给，散热设备融资则指向算力投入运行所需的配套产能。",
+      "items": [
+        {
+          "title": "华为昇腾年出货超百万，预计五年增十倍",
+          "summary": "据《南华早报》报道，华为称2026年昇腾AI芯片出货量已突破<span class='term'>100万枚</span>，预计未来五年增长十倍。轮值董事长徐直军在近期讲话中表示，华为今年全年营收有望超过<span class='term'>1万亿元人民币</span>，高于此前预期。若实现，这将刷新华为2020年创下的8910亿元营收纪录；其2025年营收超过8800亿元。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/big-tech/article/3377825/huawei-projects-tenfold-surge-ascend-ai-chip-shipments-despite-us-export-controls",
+          "tag": "商业",
+          "extra_urls": [
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-12/huawei-says-ascend-shipments-topped-1-million-beat-expectations",
+              "source": "Bloomberg"
+            }
+          ],
+          "title_en": "Huawei's annual Ascend shipments top 1 million, with tenfold growth expected in five years",
+          "summary_en": "According to the South China Morning Post, Huawei says its 2026 shipments of Ascend AI chips have exceeded <span class='term'>1 million</span> and are expected to grow tenfold over the next five years. Rotating chairman Eric Xu said in a recent speech that Huawei's full-year revenue could exceed <span class='term'>RMB 1 trillion</span>, above earlier expectations. If achieved, that would surpass Huawei's record revenue of RMB 891 billion set in 2020; its 2025 revenue exceeded RMB 880 billion.",
+          "tag_en": "Business"
+        },
+        {
+          "title": "Karman融资3.2亿美元做机房散热",
+          "summary": "Karman Industries宣布完成<span class='term'>3.2亿美元</span>B轮融资，投后估值16亿美元，谷歌、微软等参投。公司从工业供热转向数据中心冷却，称其热处理单元可转移<span class='term'>10兆瓦热量</span>，替代五台传统冷水机，耗电减少10%，且以二氧化碳代替水传热。资金将用于建设洛杉矶附近的工厂，计划2027年夏季生产首批商用设备。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers/",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-11/jane-street-backs-data-center-cooling-firm-karman-industries-in-new-round",
+              "source": "Bloomberg"
+            }
+          ],
+          "title_en": "Karman raises $320 million for data-center cooling",
+          "summary_en": "Karman Industries has announced a <span class='term'>$320 million</span> Series B round at a $1.6 billion post-money valuation, with Google, Microsoft, and others participating. The company has shifted from industrial heating to data-center cooling. It says its thermal-processing unit can transfer <span class='term'>10 megawatts of heat</span>, replacing five conventional chillers while using 10% less electricity and transferring heat with carbon dioxide instead of water. The funding will support a factory near Los Angeles, with the first commercial units scheduled for production in summer 2027.",
+          "tag_en": "Funding"
+        }
+      ],
+      "analysis": "🔍 深度解读：昇腾年出货突破100万枚是芯片供给规模，Karman单元转移10兆瓦热量则是机房承载能力，两者处于算力扩张的不同环节，不能用芯片数量直接推算可上线算力。华为提出未来五年出货增长十倍的预期，Karman计划2027年夏季才生产首批商用设备，也说明供给扩张有不同的兑现节奏。对算力采购方而言，芯片交付与冷却设备投产需要分开核对。",
+      "title_en": "Expanding AI infrastructure capacity",
+      "lead_en": "Rising chip shipments expand equipment supply, while funding for cooling equipment supports the infrastructure needed to bring computing capacity online.",
+      "analysis_en": "🔍 Analysis: Annual Ascend shipments exceeding 1 million chips measure chip supply, while a Karman unit's ability to transfer 10 megawatts of heat measures data-center cooling capacity. These sit at different stages of computing expansion, so chip counts cannot be translated directly into computing capacity ready to go online. Huawei's expectation of tenfold shipment growth over the next five years and Karman's plan to begin producing its first commercial units only in summer 2027 also show that supply expansion follows different timelines. For compute buyers, chip deliveries and the start of cooling-equipment production are separate milestones to verify."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "原生音视频",
+      "desc": "模型直接感知声音和动态画面，而不只依赖语音转写或抽取的视频帧。",
+      "term_en": "Native audio and video",
+      "desc_en": "A model directly perceives sound and moving images, rather than relying solely on speech transcription or sampled video frames."
+    },
+    {
+      "term": "长期可靠性",
+      "desc": "智能体不仅要完成一次任务，还要在数周至数月的环境变化和多人协作中持续完成目标。",
+      "term_en": "Long-term reliability",
+      "desc_en": "An agent must do more than complete a single task: it must keep achieving goals over weeks or months amid changing circumstances and collaboration among multiple people."
+    },
+    {
+      "term": "模型用户身份核验",
+      "desc": "TRACE提案拟要求平台核验受覆盖模型上传者和下载者的身份，适用门槛及隐私规则将由商务部制定。",
+      "term_en": "Model-user identity verification",
+      "desc_en": "The TRACE proposal would require platforms to verify the identities of people uploading and downloading covered models, with eligibility thresholds and privacy rules to be set by the Commerce Department."
+    }
+  ],
+  "watchlist": [
+    "PSIVal后续测试中，长期任务通过率与单次运行成本如何变化。",
+    "TRACE法案的立法进展，以及受覆盖模型门槛和用户数据隐私规则如何界定。",
+    "下一代Olmo完成后训练后的评测结果，能否延续预训练阶段的计算效率表现。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [
+      {
+        "title": "Inkling 2 Mini Base开放权重",
+        "numbers": [
+          "264"
+        ]
+      },
+      {
+        "title": "华为昇腾年出货超百万，预计五年增十倍",
+        "numbers": [
+          "8800"
+        ]
+      }
+    ],
+    "weak_links": [
+      {
+        "title": "TRACE法案拟核验开放模型用户身份",
+        "url": "https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools",
+        "coverage": 0.0
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "OpenAI发布GPT-6.3，原生理解音视频",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 3,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Meta发布PSIVal，测智能体长期可靠性",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "TRACE法案拟核验开放模型用户身份",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Ai2披露下一代Olmo混合专家模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Inkling 2 Mini Base开放权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Swift-Qwen4开放，思考词元减半",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "华为昇腾年出货超百万，预计五年增十倍",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "美官员称涉英伟达出口管制调查放缓",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Karman融资3.2亿美元做机房散热",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "Inkling 2 Mini Base开放权重",
+          "numbers": [
+            "26.4"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "GPT-6.3 Astra at work",
+      "url": "https://www.youtube.com/watch?v=jgPRijtENYI",
+      "published": "2026-12-11T22:21:53+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "GPT-6.3 Astra: First Impressions with Anton Biryukov at Ramp",
+      "url": "https://www.youtube.com/watch?v=w8gtRpm40QA",
+      "published": "2026-12-11T21:26:27+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "OpenAI launches GPT-6.3 Astra, moving from transcription and frame sampling to native audio and video understanding",
+  "subhead_en": "Models continue to become more efficient, while Meta tests whether agents can keep pursuing goals over weeks or months.",
+  "tldr_en": "OpenAI has launched <span class='hl'>GPT-6.3 Astra with native audio and video understanding</span>, tripling usage limits for some ChatGPT users and increasing API serving speed by 25% in standard and fast modes. Meta has introduced PSIVal, a benchmark for long-term agents; Muse Wonder Full achieved a 27.6% pass rate at an average cost of $23 per run. Bipartisan U.S. lawmakers have introduced the TRACE Act, which would require platforms to verify the identities of users uploading or downloading covered models; <span class='hl-d'>platforms could face fines of up to $50,000, but the bill remains a proposal</span>.",
+  "sources_note_en": "Blog · SCMP · TechCrunch",
+  "watchlist_en": [
+    "How long-term task pass rates and per-run costs change in subsequent PSIVal tests.",
+    "The TRACE Act's legislative progress, and how thresholds for covered models and rules on user-data privacy are defined.",
+    "Whether evaluations of the next-generation Olmo after post-training show continued computational efficiency following its pretraining results."
+  ],
+  "my_take": {
+    "zh": "比起模型又能听懂、看懂什么，我更关心它能不能长期把事情办稳。PSIVal公布的Muse Wonder Full通过率只有27.6%，在我看来，这比新增感知能力更能提醒我们：能力变多，不等于可以放心托付。",
+    "en": "I care less about what else a model can hear or see than whether it can keep getting things done reliably. Muse Wonder Full’s reported 27.6% pass rate on PSIVal is, to me, a sharper reminder than another new capability: being more capable isn’t the same as being dependable.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 11,
+        "chars": 510,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 723,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1096,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 2,
+        "chars": 572,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 455,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 743,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Google Labs",
+        "entries": 1,
+        "chars": 394,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 381,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 646,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Alex Albert",
+        "entries": 2,
+        "chars": 442,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 2,
+        "chars": 913,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 517,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 144,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 2,
+        "chars": 317,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 312,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 1,
+        "chars": 150,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 838,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 3,
+        "chars": 303,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 2,
+        "chars": 80367,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 165,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 1,
+        "chars": 12152,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 1,
+        "chars": 218,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 5605,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 11633,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 5,
+        "chars": 1646,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4278,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Meta AI",
+        "entries": 1,
+        "chars": 12111,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 1,
+        "chars": 5045,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1938,
+        "selected": 1
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway；DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Anthropic: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤"
+    ],
+    "totals": {
+      "X": {
+        "sources": 18,
+        "entries": 46,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 11,
+        "entries": 23,
+        "selected": 14
+      },
+      "YouTube": {
+        "sources": 1,
+        "entries": 2,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-12/wechat_2026-12-12.html",
+    "cover_wide": "wechat/2026-12-12/cover_wide.png",
+    "cover_square": "wechat/2026-12-12/cover_square.png"
+  }
+}
