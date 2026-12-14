@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "date": "2026-12-14",
+  "edition": "",
+  "headline": "Mistral发布Crashtral预览，将整车碰撞形变预测压缩至数秒",
+  "cover_title": "4万次仿真训练碰撞模型",
+  "take_approved": true,
+  "source_hash": "5dd078b22031",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://mistral.ai/news/mistral-crash-dynamics/",
+      "title": "Crashtral碰撞预测模型发布预览",
+      "source": "Blog",
+      "theme": "碰撞预测专用模型",
+      "why": "碰撞预测从数小时缩短至数秒，且给出了训练规模、精度和权重开放计划。",
+      "extra_urls": [
+        {
+          "url": "https://mistral.ai/news/mistral-crash-dynamics",
+          "source": "Blog"
+        },
+        {
+          "url": "https://arxiv.org/abs/2612.04257",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Mistral has released a preview of Crashtral, a crash prediction model trained on 40,000 full-vehicle crash simulations covering eight vehicle models. The company says it can predict frontal crash deformation in seconds with millimeter-level accuracy and transfer what it has learned to new vehicle models; traditional full-vehicle simulations take hours. The model is currently an early preview, with open weights planned for January 2027."
+    },
+    {
+      "id": "s2",
+      "url": "https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek",
+      "title": "DeepSeek新模型采用华为与英伟达芯片训练",
+      "source": "Blog",
+      "theme": "中国模型的算力供应链",
+      "why": "DeepSeek发布新模型，并披露同时使用英伟达与华为芯片训练。",
+      "extra_urls": [
+        {
+          "url": "https://www.scmp.com/tech/big-tech/article/3378051/deepseek-reveals-new-ai-model-trained-both-huawei-and-nvidia-chips",
+          "source": "SCMP"
+        },
+        {
+          "url": "https://www.bloomberg.com/news/articles/2026-12-14/deepseek-releases-ai-upgrade-trained-on-nvidia-huawei-chips",
+          "source": "Bloomberg"
+        }
+      ],
+      "summary_en": "According to Interconnects AI, DeepSeek released V4.1-Flash-1214 on December 14, a 550-billion-parameter mixture-of-experts model under the MIT license. The article says its coding benchmarks are improving rapidly, but it still trails leading closed-source models on scientific tasks. Separately, Bloomberg reported that DeepSeek said training used both Nvidia chips and Huawei Ascend 950DT chips."
+    },
+    {
+      "id": "s3",
+      "url": "https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build",
+      "title": "Anthropic披露企业智能体基建瓶颈",
+      "source": "Blog",
+      "theme": "企业AI的落地条件",
+      "why": "Anthropic用工程师调查和具体等待时间，披露企业智能体上线的基础设施瓶颈。",
+      "summary_en": "Anthropic asked 15 forward-deployed engineers about their work, and 14 said the infrastructure needed for recent projects was not ready at kickoff. One project took about five months to obtain data access. The company argues that deployment is often slowed not by the agents themselves but by dependencies such as data and permissions that require cross-team coordination, with delays accumulating at each stage. It identifies unified, controlled access to systems, complete records of every run, and quality evaluations on real business data as basic requirements for deploying agents."
+    },
+    {
+      "id": "s4",
+      "url": "https://www.businessinsider.com/openai-math-solutions-list-2026-12",
+      "title": "OpenAI公布多项数学难题解法，待学界核实",
+      "source": "Business Insider",
+      "theme": "AI生成知识的验证边界",
+      "why": "OpenAI公布长期数学难题的解法，但程序验证之后仍有数学家核实环节。",
+      "summary_en": "According to Business Insider, OpenAI on Saturday announced solutions to about a dozen long-standing mathematical problems, including Schanuel's conjecture, saying they were produced by an unreleased internal model. The company says the results passed Lean verification, which uses software to automatically check the correctness of proofs. But mathematicians have not yet verified the results, and OpenAI has previously withdrawn published results."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "Mistral 发布 Crashtral 碰撞预测模型预览版，使用了 4万次整车碰撞仿真训练。",
+      "number": "4万",
+      "label": "训练所用整车碰撞仿真次数",
+      "id": 1,
+      "tts_text": "“Mistral” 发布 “Crashtral” 碰撞预测模型预览版，使用了 4万次整车碰撞仿真训练。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，Mistral 将模型用于预测整车正面碰撞后的形变。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Mistral发布碰撞预测模型",
+      "id": 2,
+      "tts_text": "首先，“Mistral” 将模型用于预测整车正面碰撞后的形变。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Mistral 介绍，这批训练仿真来自 8 款车，模型从这些车辆的碰撞数据中学习形变。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "据 “Mistral” 介绍，这批训练仿真来自 8 款车，模型从这些车辆的碰撞数据中学习形变。"
+    },
+    {
+      "kind": "quote",
+      "narration": "Mistral 称，传统整车碰撞仿真需要数小时，Crashtral 则能在数秒内完成正面碰撞形变预测，精度达到毫米级。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "官方称，它能在数秒内以毫米级精度预测正面碰撞形变，并将所学迁移至新车型；传统整车仿真则需数小时。",
+      "id": 4,
+      "tts_text": "“Mistral” 称，传统整车碰撞仿真需要数小时，“Crashtral” 则能在数秒内完成正面碰撞形变预测，精度达到毫米级。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "公司还表示，Crashtral 能把已经学到的碰撞形变规律迁移到新车型上。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上两组银白网格轮廓依次形变，少量蓝光沿网格传递",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "公司还表示，“Crashtral” 能把已经学到的碰撞形变规律迁移到新车型上。"
+    },
+    {
+      "kind": "number",
+      "narration": "Mistral 计划在 2027年1月开放模型权重，目前发布的仍是早期预览版。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "2027年1月",
+      "label": "模型权重计划开放时间",
+      "id": 6,
+      "tts_text": "“Mistral” 计划在 2027年1月开放模型权重，目前发布的仍是早期预览版。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，DeepSeek 发布新模型，并披露训练同时使用英伟达和华为芯片。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "DeepSeek披露混合芯片训练",
+      "id": 7,
+      "tts_text": "接下来，“DeepSeek” 发布新模型，并披露训练同时使用英伟达和华为芯片。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Interconnects AI 报道，DeepSeek 于 12月14日发布 V4.1-Flash-1214，采用 MIT 许可证。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 8,
+      "tts_text": "据 “Interconnects A I” 报道，“DeepSeek” 于 12月14日发布 “V4.1-Flash-1214”，采用 M I T 许可证。"
+    },
+    {
+      "kind": "number",
+      "narration": "这款模型的参数规模为 5500亿，采用混合专家架构。这类架构会让模型中的不同部分分工处理任务。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "5500亿",
+      "label": "新模型参数规模",
+      "id": 9,
+      "tts_text": "这款模型的参数规模为 5500亿，采用混合专家架构。这类架构会让模型中的不同部分分工处理任务。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Interconnects AI 称，新模型在编码基准上的进步较快，不过，科学任务表现仍落后于顶尖闭源模型。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 10,
+      "tts_text": "“Interconnects A I” 称，新模型在编码基准上的进步较快，不过，科学任务表现仍落后于顶尖闭源模型。"
+    },
+    {
+      "kind": "quote",
+      "narration": "关于训练硬件，Interconnects AI 转述彭博报道说，DeepSeek 称，训练使用的华为芯片为昇腾 950DT。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "另据彭博报道，DeepSeek 称训练同时使用了英伟达芯片和华为昇腾950DT。",
+      "id": 11,
+      "tts_text": "关于训练硬件，“Interconnects A I” 转述彭博报道说，“DeepSeek” 称，训练使用的华为芯片为昇腾 950D T。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看 Anthropic，公司披露，企业智能体项目启动时，所需基础设施往往尚未就绪。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "企业智能体受阻于基建",
+      "id": 12,
+      "tts_text": "再来看 “Anthropic”，公司披露，企业智能体项目启动时，所需基础设施往往尚未就绪。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic 询问了 15 名前沿部署工程师，其中 14 人表示，近期项目启动时，所需基础设施还没有准备好。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 13,
+      "tts_text": "“Anthropic” 询问了 15 名前沿部署工程师，其中 14 人表示，近期项目启动时，所需基础设施还没有准备好。"
+    },
+    {
+      "kind": "number",
+      "narration": "其中一个项目，仅获取数据访问权限就耗时约 5 个月。",
+      "broll": "保留",
+      "story": "s3",
+      "number": "约5个月",
+      "label": "一个项目获取数据权限耗时",
+      "id": 14,
+      "tts_text": "其中一个项目，仅获取数据访问权限就耗时约 5 个月。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic 认为，拖慢上线的往往是数据、权限等依赖需要跨团队协调，延误会在这些环节逐层累积。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 15,
+      "tts_text": "“Anthropic” 认为，拖慢上线的往往是数据、权限等依赖需要跨团队协调，延误会在这些环节逐层累积。"
+    },
+    {
+      "kind": "quote",
+      "narration": "为此，公司将统一受控的系统入口、每次运行的完整记录，以及真实业务数据上的质量评测，列为智能体上线的基本条件。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "它将统一受控的系统入口、每次运行的完整记录，以及真实业务数据上的质量评测，列为智能体上线的基本条件。",
+      "id": 16,
+      "tts_text": "为此，公司将统一受控的系统入口、每次运行的完整记录，以及真实业务数据上的质量评测，列为智能体上线的基本条件。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，OpenAI 公布多项长期数学难题的解法，称由尚未公开的内部模型完成。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "OpenAI数学解法待核实",
+      "id": 17,
+      "tts_text": "最后，“OpenAI” 公布多项长期数学难题的解法，称由尚未公开的内部模型完成。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Business Insider 报道，OpenAI 在周六公布了约 12 项解法，涉及的难题包括 Schanuel 猜想。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 18,
+      "tts_text": "据 “Business Insider” 报道，“OpenAI” 在周六公布了约 12 项解法，涉及的难题包括 “Schanuel” 猜想。"
+    },
+    {
+      "kind": "quote",
+      "narration": "报道援引 OpenAI 的说法称，这些结果已通过 Lean 验证。Lean 像一台证明检查器，用程序自动检查证明是否正确。",
+      "broll": "概念画面",
+      "visual_prompt": "黑底上银白节点逐级连接，光点沿路径前行并点亮闭合结构",
+      "story": "s4",
+      "quote": "官方称结果已通过Lean验证，即用程序自动检查证明的正确性。",
+      "id": 19,
+      "tts_text": "报道援引 “OpenAI” 的说法称，这些结果已通过 “Lean” 验证。“Lean” 像一台证明检查器，用程序自动检查证明是否正确。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "不过，报道指出，这些结果尚未经数学家核实，OpenAI 此前也曾撤回已经发布的结果。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 20,
+      "tts_text": "不过，报道指出，这些结果尚未经数学家核实，“OpenAI” 此前也曾撤回已经发布的结果。"
+    },
+    {
+      "kind": "outro",
+      "narration": "接下来将跟进数学家对这些解法的核实结果，尤其是 Schanuel 猜想相关结果。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 21,
+      "tts_text": "接下来将跟进数学家对这些解法的核实结果，尤其是 “Schanuel” 猜想相关结果。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 683,
+  "warnings": [],
+  "generated_at": "2026-12-14T16:07:55+00:00"
+}

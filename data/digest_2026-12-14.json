@@ -1,0 +1,578 @@
+{
+  "date": "2026-12-14",
+  "edition": "",
+  "headline": "Mistral发布Crashtral预览，将整车碰撞形变预测压缩至数秒",
+  "subhead": "模型以4万次碰撞仿真训练，官方称可迁移至新车型，计划2027年1月开放权重。",
+  "tldr": "Mistral发布Crashtral预览版，称可将传统需数小时的整车碰撞仿真压缩为<span class='hl'>数秒内的毫米级形变预测</span>。DeepSeek发布5500亿参数的V4.1-Flash-1214，并称训练同时使用英伟达和华为昇腾950DT芯片。Anthropic询问的15名前沿部署工程师中，14人表示近期项目启动时基建尚未就绪，一个项目仅获取数据权限就耗时约5个月。OpenAI称内部模型完成约十二项长期数学难题的解法，但<span class='hl-d'>通过Lean验证的结果仍待数学家核实</span>。",
+  "sources_note": "Blog · SCMP · Business Insider",
+  "themes": [
+    {
+      "emoji": "🚗",
+      "title": "碰撞预测专用模型",
+      "lead": "",
+      "items": [
+        {
+          "title": "Crashtral碰撞预测模型发布预览",
+          "summary": "Mistral 发布碰撞预测模型 <span class='term'>Crashtral</span> 预览版，用八款车的4万次整车碰撞仿真训练。官方称，它能在数秒内以毫米级精度预测正面碰撞形变，并将所学迁移至新车型；传统整车仿真则需数小时。目前为早期预览，计划于<span class='term'>2027年1月</span>开放权重。",
+          "source": "Blog",
+          "url": "https://mistral.ai/news/mistral-crash-dynamics/",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://mistral.ai/news/mistral-crash-dynamics",
+              "source": "Blog"
+            },
+            {
+              "url": "https://arxiv.org/abs/2612.04257",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Crashtral crash prediction model debuts in preview",
+          "summary_en": "Mistral has released a preview of <span class='term'>Crashtral</span>, a crash prediction model trained on 40,000 full-vehicle crash simulations covering eight vehicle models. The company says it can predict frontal crash deformation in seconds with millimeter-level accuracy and transfer what it has learned to new vehicle models; traditional full-vehicle simulations take hours. The model is currently an early preview, with open weights planned for <span class='term'>January 2027</span>.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "A purpose-built model for crash prediction"
+    },
+    {
+      "emoji": "💻",
+      "title": "中国模型的算力供应链",
+      "lead": "训练端出现混合芯片和代际升级的信号，设备管制则可能深入既有产线的维护环节。",
+      "items": [
+        {
+          "title": "DeepSeek新模型采用华为与英伟达芯片训练",
+          "summary": "据 Interconnects AI 报道，DeepSeek 12月14日发布 V4.1-Flash-1214，为采用MIT许可证的5500亿参数混合专家模型。该文称，其编码基准进步较快，但科学任务仍落后于顶尖闭源模型。另据彭博报道，DeepSeek 称训练同时使用了英伟达芯片和华为昇腾950DT。",
+          "source": "Blog",
+          "url": "https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.scmp.com/tech/big-tech/article/3378051/deepseek-reveals-new-ai-model-trained-both-huawei-and-nvidia-chips",
+              "source": "SCMP"
+            },
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-14/deepseek-releases-ai-upgrade-trained-on-nvidia-huawei-chips",
+              "source": "Bloomberg"
+            }
+          ],
+          "title_en": "DeepSeek trains new model on Huawei and Nvidia chips",
+          "summary_en": "According to Interconnects AI, DeepSeek released V4.1-Flash-1214 on December 14, a 550-billion-parameter mixture-of-experts model under the MIT license. The article says its coding benchmarks are improving rapidly, but it still trails leading closed-source models on scientific tasks. Separately, Bloomberg reported that DeepSeek said training used both Nvidia chips and Huawei Ascend 950DT chips.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "荷兰首相拟交涉ASML对华限制",
+          "summary": "据《南华早报》报道，荷兰首相Rob Jetten拟在本周迈阿密G20峰会上，要求特朗普阻止或收窄<span class='term'>ASML对华销售及维护限制</span>。拟议限制不仅涉及浸没式光刻机，也涵盖维持中国芯片厂设备运行的维护服务。美制零部件可成为美国管制荷兰设备的法律依据；已纳入众议院版年度国防法案的MATCH条款，还要求美国在特定条件下将管制扩至盟国设备。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-war/article/3377992/why-us-built-parts-put-dutch-chip-gear-giant-asml-washingtons-crosshairs-over-china",
+          "tag": "政策",
+          "extra_urls": [
+            {
+              "url": "https://www.scmp.com/tech/tech-war/article/3377981/us-chip-bill-set-pass-dutch-leader-expected-shift-damage-control-g20",
+              "source": "SCMP"
+            },
+            {
+              "url": "https://www.wsj.com/tech/the-dutch-are-mad-at-the-u-s-for-policing-their-china-chip-interests-b420e4e3?st=uBCa8V&reflink=desktopwebshare_permalink",
+              "source": "WSJ"
+            }
+          ],
+          "title_en": "Dutch prime minister plans talks on ASML restrictions targeting China",
+          "summary_en": "According to the South China Morning Post, Dutch Prime Minister Rob Jetten plans to ask Trump at this week's G20 summit in Miami to block or narrow <span class='term'>restrictions on ASML sales and maintenance services in China</span>. The proposed restrictions cover not only immersion lithography machines but also the maintenance services that keep equipment running at Chinese chip fabs. US-made components can provide a legal basis for US controls on Dutch equipment. The MATCH provisions, already included in the House version of the annual defense bill, would also require the US to extend controls to allied countries' equipment under certain conditions.",
+          "tag_en": "Policy"
+        },
+        {
+          "title": "分析称腾讯阿里模型带有Blackwell指纹",
+          "summary": "Unemployment Labs 分析称，腾讯和阿里新模型的权重带有英伟达 <span class='term'>Blackwell GPU</span> 数值指纹，识别出的中国实验室增至6家。两家此前的模型则指向上一代 Hopper GPU。阿里公开日志中，<span class='term'>48张显卡</span>关联的机器名指向乌兰察布和上海。但报告强调，这些证据不能确定芯片的实际位置或获取途径。",
+          "source": "Blog",
+          "url": "https://unemploymentlabs.com/checkpoint-forensics-2",
+          "tag": "研究",
+          "title_en": "Analysis finds Blackwell fingerprints in Tencent and Alibaba models",
+          "summary_en": "Unemployment Labs says its analysis found numerical fingerprints of Nvidia <span class='term'>Blackwell GPUs</span> in the weights of new Tencent and Alibaba models, bringing the number of Chinese labs it has identified to six. Earlier models from both companies pointed to previous-generation Hopper GPUs. In Alibaba's public logs, machine names associated with <span class='term'>48 GPUs</span> point to Ulanqab and Shanghai. The report stresses, however, that this evidence cannot establish the chips' actual locations or how they were acquired.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：DeepSeek披露同时使用英伟达与华为昇腾950DT，腾讯、阿里模型则被分析出Blackwell数值指纹，中国模型训练并非沿单一硬件路线推进；但权重指纹不能用于认定芯片所在地或获取途径。ASML拟议限制把维护服务也纳入范围，意味着供应链约束不仅作用于新增设备，也可能作用于既有设备的持续运行。对模型企业而言，训练时能获得哪些芯片，与支撑这些芯片生产的设备能否持续运转，是两层不同的供应风险。",
+      "title_en": "The compute supply chain behind Chinese models",
+      "lead_en": "Training is showing signs of mixed-chip use and hardware upgrades, while equipment controls could extend deeper into the maintenance of existing production lines.",
+      "analysis_en": "🔍 Analysis: DeepSeek disclosed using both Nvidia and Huawei Ascend 950DT chips, while analyses found Blackwell numerical fingerprints in models from Tencent and Alibaba. Chinese model training is not following a single hardware path. But weight fingerprints cannot establish where chips are located or how they were acquired. Proposed ASML restrictions would also cover maintenance services, meaning supply-chain constraints could affect not only new equipment but also the continued operation of existing machines. For model developers, access to training chips and the continued operation of the equipment used to manufacture those chips are two distinct layers of supply risk."
+    },
+    {
+      "emoji": "🔬",
+      "title": "AI生成知识的验证边界",
+      "lead": "研发提速、学生超越教师和数学发现，需要不同的证据，不能互相替代。",
+      "items": [
+        {
+          "title": "Dario称没有危险到不能发布的模型",
+          "summary": "据彭博报道，Anthropic 首席执行官 Dario Amodei 称，公司没有被认为危险到不能发布的模型。他在 CBS 采访中称，用 AI 开发下一代 AI 的“<span class='term'>递归自我改进</span>”，半年前已将模型研发提速约 <span class='term'>20%～30%</span>。但他也警告，这可能导致一代代人类不理解的模型继续设计新模型。",
+          "source": "Blog",
+          "url": "https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-on-promises-and-perils-of-ai-60-minutes-transcript/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.cbsnews.com/news/9-takeaways-anthropic-ceo-dario-amodeis-60-minutes-interview/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-14/anthropic-ceo-says-none-of-its-models-too-dangerous-to-release",
+              "source": "Bloomberg"
+            }
+          ],
+          "title_en": "Dario says Anthropic has no model too dangerous to release",
+          "summary_en": "According to Bloomberg, Anthropic CEO Dario Amodei said the company has no model it considers too dangerous to release. In a CBS interview, he said that six months ago, using AI to develop the next generation of AI—“<span class='term'>recursive self-improvement</span>”—had already accelerated model R&D by about <span class='term'>20%–30%</span>. But he also warned that this could lead to successive generations of models that humans do not understand continuing to design new models.",
+          "tag_en": "Safety"
+        },
+        {
+          "title": "DatologyAI掌门谈合成数据的边界",
+          "summary": "DatologyAI 联合创始人兼 CEO Ari Morcos 在播客中称，从零生成合成数据是“变相蒸馏”。相比之下，改写<span class='term'>精挑细选的真实数据</span>，可能让学生模型超过教师模型。他认为，算力紧缺让数据筛选更重要，但这一环节投入不足；多数数据对模型无益，有些甚至会教错东西。",
+          "source": "Blog",
+          "url": "https://unsupervised-learning.simplecast.com/episodes/ep-99-whats-next-for-ai-training-data-synthetic-data-rl-owning-your-model-Fj2Lb8Ok",
+          "tag": "观点",
+          "title_en": "DatologyAI chief discusses the limits of synthetic data",
+          "summary_en": "DatologyAI co-founder and CEO Ari Morcos said on a podcast that generating synthetic data from scratch is “distillation in disguise.” By contrast, rewriting <span class='term'>carefully selected real-world data</span> could allow a student model to outperform its teacher. He argues that scarce compute makes data selection more important, yet the process remains underfunded: most data does not help models, and some can even teach them the wrong things.",
+          "tag_en": "Opinion"
+        },
+        {
+          "title": "OpenAI公布多项数学难题解法，待学界核实",
+          "summary": "据Business Insider报道，OpenAI周六公布约十二项长期数学难题的解法，称由尚未公开的内部模型完成，包括Schanuel猜想。官方称结果已通过<span class='term'>Lean验证</span>，即用程序自动检查证明的正确性。但这些结果尚未经数学家核实，OpenAI此前也曾撤回已发布的结果。",
+          "source": "Business Insider",
+          "url": "https://www.businessinsider.com/openai-math-solutions-list-2026-12",
+          "tag": "研究",
+          "title_en": "OpenAI announces solutions to long-standing math problems, pending academic scrutiny",
+          "summary_en": "According to Business Insider, OpenAI on Saturday announced solutions to about a dozen long-standing mathematical problems, including Schanuel's conjecture, saying they were produced by an unreleased internal model. The company says the results passed <span class='term'>Lean verification</span>, which uses software to automatically check the correctness of proofs. But mathematicians have not yet verified the results, and OpenAI has previously withdrawn published results.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Dario所说的研发提速20%～30%，衡量的是过程效率，不能直接证明下一代模型获得了多少新能力；Ari Morcos对合成数据的区分，则指出模型自产内容并不天然带来超越教师的增益。OpenAI约十二项数学解法把问题进一步推向成果验证：Lean程序检查与数学家核实是不同的验证环节，不能以前者替代后者。对研发团队而言，AI加速了工作、生成了训练材料和产出了可靠新知识，应当作为三类成果分别评估。",
+      "title_en": "The limits of verifying AI-generated knowledge",
+      "lead_en": "Faster R&D, students outperforming teachers, and mathematical discoveries require different kinds of evidence; none can stand in for another.",
+      "analysis_en": "🔍 Analysis: Dario's claim of a 20%–30% R&D speedup measures process efficiency; it does not directly establish how much new capability the next generation of models has gained. Ari Morcos's distinction between types of synthetic data highlights that model-generated content does not automatically help a student surpass its teacher. OpenAI's roughly dozen mathematical solutions take the issue further, into validating results: Lean's programmatic checks and scrutiny by mathematicians are different stages of verification, and the former cannot replace the latter. R&D teams should separately assess three kinds of achievement: AI accelerating work, generating training material, and producing reliable new knowledge."
+    },
+    {
+      "emoji": "🏗️",
+      "title": "企业AI的落地条件",
+      "lead": "更快地产出功能，并不等于更快地交付业务结果。",
+      "items": [
+        {
+          "title": "Anthropic披露企业智能体基建瓶颈",
+          "summary": "Anthropic 询问了15名前沿部署工程师，其中<span class='term'>14人</span>表示近期项目启动时所需基建尚未就绪；一个项目获取数据访问权限耗时约<span class='term'>5个月</span>。公司认为，拖慢上线的往往不是智能体本身，而是数据、权限等依赖跨团队协调，延误会逐层累积。它将统一受控的系统入口、每次运行的完整记录，以及真实业务数据上的质量评测，列为智能体上线的基本条件。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build",
+          "tag": "落地",
+          "title_en": "Anthropic details infrastructure bottlenecks for enterprise agents",
+          "summary_en": "Anthropic asked 15 forward-deployed engineers about their work, and <span class='term'>14</span> said the infrastructure needed for recent projects was not ready at kickoff. One project took about <span class='term'>five months</span> to obtain data access. The company argues that deployment is often slowed not by the agents themselves but by dependencies such as data and permissions that require cross-team coordination, with delays accumulating at each stage. It identifies unified, controlled access to systems, complete records of every run, and quality evaluations on real business data as basic requirements for deploying agents.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "Jeff Patton：AI未改变产品基本功",
+          "summary": "《用户故事地图》作者 Jeff Patton 做客 Lenny’s Podcast，讨论 AI 时代哪些产品开发基本功没有改变。他认为，打造好产品的根本原则依然适用，AI 往往只是让团队更快地做错事。访谈还讨论了<span class='term'>产出、结果与影响</span>的区别，以及为什么应该停止套用“作为用户，我想要……”的用户故事模板。",
+          "source": "Blog",
+          "url": "https://www.lennysnewsletter.com/p/a-grounding-conversation-on-what",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/asPA1ke_c8c",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Jeff Patton: AI has not changed product fundamentals",
+          "summary_en": "Jeff Patton, author of User Story Mapping, joined Lenny’s Podcast to discuss which product development fundamentals remain unchanged in the AI era. He argues that the core principles of building good products still apply, and that AI often just lets teams do the wrong things faster. The interview also covers the distinction between <span class='term'>outputs, outcomes, and impact</span>, and why teams should stop relying on the “As a user, I want…” user story template.",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic项目中约5个月的数据权限等待，给Jeff Patton所说的“更快地做错事”提供了另一种效率错位：即使实现速度提高，业务目标不清或依赖未打通，仍然无法缩短交付周期。两者共同指向一个选型之外的问题——企业需要同时验证任务是否值得做、系统是否允许做，而不是只验证智能体能不能做。上线评估因此不能止于功能产出，还要覆盖数据访问、运行记录和真实业务结果。",
+      "title_en": "What enterprise AI needs to work in practice",
+      "lead_en": "Delivering features faster does not necessarily mean delivering business outcomes faster.",
+      "analysis_en": "🔍 Analysis: The roughly five-month wait for data access in an Anthropic project illustrates another kind of efficiency mismatch alongside Jeff Patton's warning about “doing the wrong things faster”: even faster implementation cannot shorten delivery timelines when business goals are unclear or dependencies remain unresolved. Both point to an issue beyond technology selection: enterprises need to establish both whether a task is worth doing and whether their systems allow it, rather than merely whether an agent can do it. Deployment evaluations therefore need to go beyond feature output to cover data access, execution records, and actual business outcomes."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "碰撞预测模型",
+      "desc": "Crashtral尝试用仿真数据训练模型，把耗时数小时的整车碰撞形变计算转为数秒内的预测。",
+      "term_en": "Crash prediction model",
+      "desc_en": "Crashtral uses simulation data to train a model that aims to turn full-vehicle crash deformation calculations that take hours into predictions delivered in seconds."
+    },
+    {
+      "term": "混合芯片训练",
+      "desc": "DeepSeek称同一模型训练使用了英伟达和华为芯片，展示了不依赖单一芯片供应商的训练路径。",
+      "term_en": "Mixed-chip training",
+      "desc_en": "DeepSeek says it used Nvidia and Huawei chips to train the same model, demonstrating a training path that does not rely on a single chip supplier."
+    },
+    {
+      "term": "形式化验证",
+      "desc": "Lean用程序检查数学证明的正确性，但OpenAI公布的解法仍需数学家核实。",
+      "term_en": "Formal verification",
+      "desc_en": "Lean uses software to check the correctness of mathematical proofs, but the solutions announced by OpenAI still require scrutiny by mathematicians."
+    }
+  ],
+  "watchlist": [
+    "Crashtral是否按计划于2027年1月开放权重，以及新车型迁移和毫米级精度的表现。",
+    "荷兰首相在迈阿密G20峰会的交涉结果，以及ASML销售、维护限制和MATCH条款的后续范围。",
+    "数学家对OpenAI公布解法的核实结果，尤其是Schanuel猜想相关结果。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 11,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 2,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Crashtral碰撞预测模型发布预览",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "DeepSeek新模型采用华为与英伟达芯片训练",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Anthropic披露企业智能体基建瓶颈",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "荷兰首相拟交涉ASML对华限制",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Dario称没有危险到不能发布的模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "DatologyAI掌门谈合成数据的边界",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "DatologyAI 联合创始人兼 CEO Ari Morcos 在播客中称，从零生成合成数据是“变相蒸馏”，即让学生模型学习教师模型的输出。",
+              "problem": "依据称从零生成合成数据是“变相蒸馏”，但没有解释其含义是让学生模型学习教师模型的输出。",
+              "fix": "DatologyAI 联合创始人兼 CEO Ari Morcos 在播客中称，从零生成合成数据是“变相蒸馏”。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c7",
+          "title": "Jeff Patton：AI未改变产品基本功",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "分析称腾讯阿里模型带有Blackwell指纹",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "OpenAI公布多项数学难题解法，待学界核实",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 21,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "速读",
+          "numbers": [
+            "550"
+          ]
+        },
+        {
+          "where": "DeepSeek新模型采用华为与英伟达芯片训练",
+          "numbers": [
+            "550"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Two Minute Papers",
+      "title": "DeepMind's AI Is Doing What I Always Hoped AI Would Do",
+      "url": "https://www.youtube.com/watch?v=pcAHBLaR3jY",
+      "published": "2026-12-14T08:23:10+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Reid Hoffman on How AI Will Reach the Rest of the Economy",
+      "url": "https://www.youtube.com/watch?v=-UcrbIE1Mu0",
+      "published": "2026-12-14T15:30:09+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Mistral previews Crashtral, cutting vehicle crash deformation predictions to seconds",
+  "subhead_en": "Trained on 40,000 crash simulations, the model can transfer to new vehicle models, Mistral says. Open weights are planned for January 2027.",
+  "tldr_en": "Mistral has previewed Crashtral, saying it can replace full-vehicle crash simulations that traditionally take hours with <span class='hl'>millimeter-accurate deformation predictions in seconds</span>. DeepSeek released the 550-billion-parameter V4.1-Flash-1214 and said it used both Nvidia and Huawei Ascend 950DT chips for training. Of 15 forward-deployed engineers Anthropic asked, 14 said the infrastructure needed for recent projects was not ready at kickoff; one project spent about five months just securing data access. OpenAI says an internal model produced solutions to about a dozen long-standing mathematical problems, but <span class='hl-d'>the Lean-verified results still await scrutiny by mathematicians</span>.",
+  "sources_note_en": "Blog · SCMP · Business Insider",
+  "watchlist_en": [
+    "Whether Crashtral's weights are released in January 2027 as planned, and how well it transfers to new vehicle models and delivers millimeter-level accuracy.",
+    "The outcome of the Dutch prime minister's talks at the G20 summit in Miami, and the eventual scope of ASML sales and maintenance restrictions and the MATCH provisions.",
+    "Mathematicians' findings when checking OpenAI's announced solutions, especially those related to Schanuel's conjecture."
+  ],
+  "my_take": {
+    "zh": "我更关心的不是模型又快了多少，而是省下的时间能否真正缩短交付周期。Crashtral号称把数小时压到数秒，另有企业项目光等数据权限就花了约五个月；在我看来，模型提速和落地提速仍是两回事。",
+    "en": "I care less about how much faster a model gets than whether that actually shortens delivery. Crashtral claims to cut hours to seconds, while one enterprise project spent about five months just waiting for data access. To me, faster models and faster deployment are still two different things.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 842,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 424,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1114,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 132,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 340,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 444,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 717,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 670,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 2,
+        "chars": 373,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 574,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 338,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 1,
+        "chars": 12151,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 3300,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 12709,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 11736,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 4,
+        "chars": 1082,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 3649,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 1,
+        "chars": 5792,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 3430,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 1198,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 2966,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): Hacker News: HTTPError: HTTP Error 502: Bad Gateway；DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；a16z: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 12,
+        "entries": 33,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 9,
+        "entries": 18,
+        "selected": 11
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-14/wechat_2026-12-14.html",
+    "cover_wide": "wechat/2026-12-14/cover_wide.png",
+    "cover_square": "wechat/2026-12-14/cover_square.png"
+  }
+}

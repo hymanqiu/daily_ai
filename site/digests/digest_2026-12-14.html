@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Mistral发布Crashtral预览版，称可将传统需数小时的整车碰撞仿真压缩为数秒内的毫米级形变预测。DeepSeek发布5500亿参数的V4.1-Flash-1214，并称训练同时使用英伟达和华为昇腾950DT芯片。Anthropic询问的15名前沿部署工程师中，14人表示近期项目启动时基建尚未就绪，一个项目仅获取数据权限就耗时约5个月。OpenAI称内部模型完成约十二项长期数学难题的解法，">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-14.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-14.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-14.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Mistral发布Crashtral预览，将整车碰撞形变预测压缩至数秒">
+<meta property="og:description" content="Mistral发布Crashtral预览版，称可将传统需数小时的整车碰撞仿真压缩为数秒内的毫米级形变预测。DeepSeek发布5500亿参数的V4.1-Flash-1214，并称训练同时使用英伟达和华为昇腾950DT芯片。Anthropic询问的15名前沿部署工程师中，14人表示近期项目启动时基建尚未就绪，一个项目仅获取数据权限就耗时约5个月。OpenAI称">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-14.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-14/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月14日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-14.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Mistral发布Crashtral预览，将整车碰撞形变预测压缩至数秒<span class="sub">模型以4万次碰撞仿真训练，官方称可迁移至新车型，计划2027年1月开放权重。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月14日</b> 周一</span>
+      <span>来源 · Blog · SCMP · Business Insider</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Mistral发布Crashtral预览版，称可将传统需数小时的整车碰撞仿真压缩为<span class="hl">数秒内的毫米级形变预测</span>。DeepSeek发布5500亿参数的V4.1-Flash-1214，并称训练同时使用英伟达和华为昇腾950DT芯片。Anthropic询问的15名前沿部署工程师中，14人表示近期项目启动时基建尚未就绪，一个项目仅获取数据权限就耗时约5个月。OpenAI称内部模型完成约十二项长期数学难题的解法，但<span class="hl-d">通过Lean验证的结果仍待数学家核实</span>。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚗</span>碰撞预测专用模型</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Crashtral碰撞预测模型发布预览</span><span class="tagchip">研究</span></div><p>Mistral 发布碰撞预测模型 <span class="term">Crashtral</span> 预览版，用八款车的4万次整车碰撞仿真训练。官方称，它能在数秒内以毫米级精度预测正面碰撞形变，并将所学迁移至新车型；传统整车仿真则需数小时。目前为早期预览，计划于<span class="term">2027年1月</span>开放权重。</p><a class="more" href="https://mistral.ai/news/mistral-crash-dynamics/" target="_blank" rel="noopener">读原文 →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">💻</span>中国模型的算力供应链</h2><div class="sec-rule"></div><p class="sec-lead">训练端出现混合芯片和代际升级的信号，设备管制则可能深入既有产线的维护环节。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DeepSeek新模型采用华为与英伟达芯片训练</span><span class="tagchip">发布</span></div><p>据 Interconnects AI 报道，DeepSeek 12月14日发布 V4.1-Flash-1214，为采用MIT许可证的5500亿参数混合专家模型。该文称，其编码基准进步较快，但科学任务仍落后于顶尖闭源模型。另据彭博报道，DeepSeek 称训练同时使用了英伟达芯片和华为昇腾950DT。</p><a class="more" href="https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">SCMP</span><span class="it">荷兰首相拟交涉ASML对华限制</span><span class="tagchip">政策</span></div><p>据《南华早报》报道，荷兰首相Rob Jetten拟在本周迈阿密G20峰会上，要求特朗普阻止或收窄<span class="term">ASML对华销售及维护限制</span>。拟议限制不仅涉及浸没式光刻机，也涵盖维持中国芯片厂设备运行的维护服务。美制零部件可成为美国管制荷兰设备的法律依据；已纳入众议院版年度国防法案的MATCH条款，还要求美国在特定条件下将管制扩至盟国设备。</p><a class="more" href="https://www.scmp.com/tech/tech-war/article/3377992/why-us-built-parts-put-dutch-chip-gear-giant-asml-washingtons-crosshairs-over-china" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">分析称腾讯阿里模型带有Blackwell指纹</span><span class="tagchip">研究</span></div><p>Unemployment Labs 分析称，腾讯和阿里新模型的权重带有英伟达 <span class="term">Blackwell GPU</span> 数值指纹，识别出的中国实验室增至6家。两家此前的模型则指向上一代 Hopper GPU。阿里公开日志中，<span class="term">48张显卡</span>关联的机器名指向乌兰察布和上海。但报告强调，这些证据不能确定芯片的实际位置或获取途径。</p><a class="more" href="https://unemploymentlabs.com/checkpoint-forensics-2" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：DeepSeek披露同时使用英伟达与华为昇腾950DT，腾讯、阿里模型则被分析出Blackwell数值指纹，中国模型训练并非沿单一硬件路线推进；但权重指纹不能用于认定芯片所在地或获取途径。ASML拟议限制把维护服务也纳入范围，意味着供应链约束不仅作用于新增设备，也可能作用于既有设备的持续运行。对模型企业而言，训练时能获得哪些芯片，与支撑这些芯片生产的设备能否持续运转，是两层不同的供应风险。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>AI生成知识的验证边界</h2><div class="sec-rule"></div><p class="sec-lead">研发提速、学生超越教师和数学发现，需要不同的证据，不能互相替代。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Dario称没有危险到不能发布的模型</span><span class="tagchip">安全</span></div><p>据彭博报道，Anthropic 首席执行官 Dario Amodei 称，公司没有被认为危险到不能发布的模型。他在 CBS 采访中称，用 AI 开发下一代 AI 的“<span class="term">递归自我改进</span>”，半年前已将模型研发提速约 <span class="term">20%～30%</span>。但他也警告，这可能导致一代代人类不理解的模型继续设计新模型。</p><a class="more" href="https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-on-promises-and-perils-of-ai-60-minutes-transcript/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">DatologyAI掌门谈合成数据的边界</span><span class="tagchip">观点</span></div><p>DatologyAI 联合创始人兼 CEO Ari Morcos 在播客中称，从零生成合成数据是“变相蒸馏”。相比之下，改写<span class="term">精挑细选的真实数据</span>，可能让学生模型超过教师模型。他认为，算力紧缺让数据筛选更重要，但这一环节投入不足；多数数据对模型无益，有些甚至会教错东西。</p><a class="more" href="https://unsupervised-learning.simplecast.com/episodes/ep-99-whats-next-for-ai-training-data-synthetic-data-rl-owning-your-model-Fj2Lb8Ok" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">Business Insider</span><span class="it">OpenAI公布多项数学难题解法，待学界核实</span><span class="tagchip">研究</span></div><p>据Business Insider报道，OpenAI周六公布约十二项长期数学难题的解法，称由尚未公开的内部模型完成，包括Schanuel猜想。官方称结果已通过<span class="term">Lean验证</span>，即用程序自动检查证明的正确性。但这些结果尚未经数学家核实，OpenAI此前也曾撤回已发布的结果。</p><a class="more" href="https://www.businessinsider.com/openai-math-solutions-list-2026-12" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Dario所说的研发提速20%～30%，衡量的是过程效率，不能直接证明下一代模型获得了多少新能力；Ari Morcos对合成数据的区分，则指出模型自产内容并不天然带来超越教师的增益。OpenAI约十二项数学解法把问题进一步推向成果验证：Lean程序检查与数学家核实是不同的验证环节，不能以前者替代后者。对研发团队而言，AI加速了工作、生成了训练材料和产出了可靠新知识，应当作为三类成果分别评估。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏗️</span>企业AI的落地条件</h2><div class="sec-rule"></div><p class="sec-lead">更快地产出功能，并不等于更快地交付业务结果。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic披露企业智能体基建瓶颈</span><span class="tagchip">落地</span></div><p>Anthropic 询问了15名前沿部署工程师，其中<span class="term">14人</span>表示近期项目启动时所需基建尚未就绪；一个项目获取数据访问权限耗时约<span class="term">5个月</span>。公司认为，拖慢上线的往往不是智能体本身，而是数据、权限等依赖跨团队协调，延误会逐层累积。它将统一受控的系统入口、每次运行的完整记录，以及真实业务数据上的质量评测，列为智能体上线的基本条件。</p><a class="more" href="https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Jeff Patton：AI未改变产品基本功</span><span class="tagchip">观点</span></div><p>《用户故事地图》作者 Jeff Patton 做客 Lenny’s Podcast，讨论 AI 时代哪些产品开发基本功没有改变。他认为，打造好产品的根本原则依然适用，AI 往往只是让团队更快地做错事。访谈还讨论了<span class="term">产出、结果与影响</span>的区别，以及为什么应该停止套用“作为用户，我想要……”的用户故事模板。</p><a class="more" href="https://www.lennysnewsletter.com/p/a-grounding-conversation-on-what" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Anthropic项目中约5个月的数据权限等待，给Jeff Patton所说的“更快地做错事”提供了另一种效率错位：即使实现速度提高，业务目标不清或依赖未打通，仍然无法缩短交付周期。两者共同指向一个选型之外的问题——企业需要同时验证任务是否值得做、系统是否允许做，而不是只验证智能体能不能做。上线评估因此不能止于功能产出，还要覆盖数据访问、运行记录和真实业务结果。</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">碰撞预测模型</div><div class="d">Crashtral尝试用仿真数据训练模型，把耗时数小时的整车碰撞形变计算转为数秒内的预测。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">混合芯片训练</div><div class="d">DeepSeek称同一模型训练使用了英伟达和华为芯片，展示了不依赖单一芯片供应商的训练路径。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">形式化验证</div><div class="d">Lean用程序检查数学证明的正确性，但OpenAI公布的解法仍需数学家核实。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Crashtral是否按计划于2027年1月开放权重，以及新车型迁移和毫米级精度的表现。</li><li>荷兰首相在迈阿密G20峰会的交涉结果，以及ASML销售、维护限制和MATCH条款的后续范围。</li><li>数学家对OpenAI公布解法的核实结果，尤其是Schanuel猜想相关结果。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 2</b><ul><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=pcAHBLaR3jY" target="_blank" rel="noopener">DeepMind&#x27;s AI Is Doing What I Always Hoped AI Would Do</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=-UcrbIE1Mu0" target="_blank" rel="noopener">Reid Hoffman on How AI Will Reach the Rest of the Economy</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月14日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
