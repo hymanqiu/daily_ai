@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "date": "2026-12-15",
+  "edition": "",
+  "headline": "OpenAI推出Skydive，用实时桌面视频驱动电脑操控",
+  "cover_title": "桌面任务从11分钟降至2分钟",
+  "take_approved": true,
+  "source_hash": "72fe2bfcbb4e",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://openai.com/index/meet-skydive/",
+      "title": "OpenAI推出Skydive实时电脑操控",
+      "source": "Blog",
+      "theme": "智能助手争夺日常操作入口",
+      "why": "实时桌面视频改变电脑操控方式，官方披露了任务耗时和响应速度的具体变化。",
+      "extra_urls": [
+        {
+          "url": "https://openai.com/index/meet-skydive/#how-we-built-this",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/OpenAI/status/2132557293476823050",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/OpenAIDevs/status/2132559140262416852",
+          "source": "X"
+        }
+      ],
+      "summary_en": "On December 14, OpenAI launched Skydive in ChatGPT for Mac, allowing users to control their computers through voice or text instructions. It replaces successive screenshots with live desktop video and accepts adjustments from users while carrying out tasks. OpenAI says the default mode is 17 times as responsive, and desktop task tests took 2 minutes instead of about 11, with similar accuracy. Both taking actions and listening count against existing usage allowances."
+    },
+    {
+      "id": "s2",
+      "url": "https://techcrunch.com/2026/12/15/nvidia-reportedly-pauses-ai-chip-shipments-to-china/",
+      "title": "英伟达据报暂停部分AI芯片对华出货",
+      "source": "TechCrunch",
+      "theme": "对华AI芯片交付变数",
+      "why": "暂停交付的报道涉及仍符合美国出口规则的芯片，与英伟达此前的公开立场形成反差。",
+      "extra_urls": [
+        {
+          "url": "https://www.reuters.com/world/china/nvidia-halts-china-shipments-ai-chips-that-comply-with-us-export-rules-sources-2026-12-15/",
+          "source": "Reuters"
+        },
+        {
+          "url": "https://www.scmp.com/tech/tech-war/article/3378176/nvidia-halts-shipments-four-ai-chip-models-china-amid-us-export-scrutiny-sources",
+          "source": "SCMP"
+        }
+      ],
+      "summary_en": "Reuters, citing anonymous sources, reported that Nvidia has paused deliveries to China of some AI chips that still comply with US export rules, including the L20 and RTX Pro 6000D. The move contrasts with its earlier push to expand sales in China: just two weeks earlier, Jensen Huang said limited chip sales to China would help maintain US leadership in AI infrastructure. Nvidia did not immediately respond to a request for comment."
+    },
+    {
+      "id": "s3",
+      "url": "https://research.meta.ai/blog/code-proof-for-everybody",
+      "title": "Meta发布代码证明工具code-proof",
+      "source": "Blog",
+      "theme": "代码安全的形式化证明",
+      "why": "Meta公布代码证明工具及实际验证案例，同时明确了证明不覆盖的安全范围。",
+      "extra_urls": [
+        {
+          "url": "https://github.com/facebookresearch/leanified-hoare-logic/blob/main/docs/lhl-tech-report.pdf",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/AIatMeta/status/2132592826097807736",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Meta released the code-proof agent skill and introduced LHL, a method for embedding program verification logic in the Lean proof assistant. Meta says its team has proved that Apache 2.4.51's path-handling code satisfies specific security properties for all inputs covered by the specification, rather than merely passing a set of test cases. However, the proof guarantees only that constructed path strings contain no dot segments that could escape a directory. It does not cover filesystem behavior such as symbolic links, nor does it establish the correctness of the code as a whole."
+    },
+    {
+      "id": "s4",
+      "url": "https://shopify.engineering/open-model-task-experts",
+      "title": "Shopify六轮后训练将查询成本降九成",
+      "source": "Blog",
+      "theme": "企业智能体的资源分配",
+      "why": "Shopify披露专用查询模型的训练方法、内部评分和任务降本结果，数据具体。",
+      "extra_urls": [
+        {
+          "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Shopify says six rounds of post-training raised its Sidekick GraphQL query model's internal score from 37.7 to 74.5, surpassing frontier models' score of 73, while reducing serving costs by about 90%. It uses Nemotron to handle queries, adding failed conversations to training each night after automated repair or human correction. Frontier models still handle conversations with merchants and planning; the reported savings apply specifically to the query task."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "OpenAI 推出电脑操控功能 Skydive。官方称桌面任务测试耗时从约11分钟降至2分钟。",
+      "number": "2分钟",
+      "label": "桌面任务测试耗时",
+      "id": 1,
+      "tts_text": "“OpenAI” 推出电脑操控功能 “Skydive”。官方称桌面任务测试耗时从约11分钟降至2分钟。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，OpenAI 于12月14日在 Mac 版 ChatGPT 推出 Skydive。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "OpenAI推出电脑操控",
+      "id": 2,
+      "tts_text": "首先，“OpenAI” 于12月14日在 “Mac” 版 “ChatGPT” 推出 “Skydive”。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "OpenAI 介绍，Skydive 用实时桌面视频取代逐次截图，执行过程中也能接收用户调整。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "“OpenAI” 介绍，“Skydive” 用实时桌面视频取代逐次截图，执行过程中也能接收用户调整。"
+    },
+    {
+      "kind": "number",
+      "narration": "官方称，默认模式的响应速度提升17倍，桌面任务测试的准确率与此前相近。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "17倍",
+      "label": "默认模式响应速度提升幅度",
+      "id": 4,
+      "tts_text": "官方称，默认模式的响应速度提升17倍，桌面任务测试的准确率与此前相近。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "用户可通过语音或文字下达指令。Skydive 的操作和监听都消耗现有使用额度。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "用户可通过语音或文字下达指令。“Skydive” 的操作和监听都消耗现有使用额度。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，据 TechCrunch 转述路透社报道，英伟达暂停向中国交付部分人工智能芯片。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "英伟达据报暂停对华交付",
+      "id": 6,
+      "tts_text": "接下来，据 “TechCrunch” 转述路透社报道，英伟达暂停向中国交付部分人工智能芯片。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这篇报道援引匿名消息人士称，涉及的产品包括 L20 和 RTX Pro 6000D，仍符合美国出口规则。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 7,
+      "tts_text": "这篇报道援引匿名消息人士称，涉及的产品包括 L20 和 “R T X Pro 6000D”，仍符合美国出口规则。"
+    },
+    {
+      "kind": "quote",
+      "narration": "报道同时提到，就在两周前，黄仁勋还表示，有限度地对华售芯，有助于维持美国在人工智能基础设施领域的主导地位。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "有限度地对华售芯有助于维持美国在AI基础设施领域的主导地位。",
+      "id": 8,
+      "tts_text": "报道同时提到，就在两周前，黄仁勋还表示，有限度地对华售芯，有助于维持美国在人工智能基础设施领域的主导地位。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "对于暂停部分芯片对华交付的报道，英伟达未立即回应置评请求。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 9,
+      "tts_text": "对于暂停部分芯片对华交付的报道，英伟达未立即回应置评请求。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看代码安全，Meta 发布 code-proof 智能体技能，用于程序验证。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "Meta发布代码证明工具",
+      "id": 10,
+      "tts_text": "再来看代码安全，“Meta” 发布 “code-proof” 智能体技能，用于程序验证。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Meta 称，团队已证明 Apache 2.4.51 的路径处理代码，对规范覆盖的所有输入满足特定安全性质，而不只是通过若干测试。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 11,
+      "tts_text": "“Meta” 称，团队已证明 “Apache 2.4.51” 的路径处理代码，对规范覆盖的所有输入满足特定安全性质，而不只是通过若干测试。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这套方法将程序验证逻辑嵌入 Lean 证明助手。证明助手像检查数学推导一样，检查代码性质的证明过程。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中，白色几何链条逐节闭合，少量蓝光标记通过的节点",
+      "story": "s3",
+      "quote": "将程序验证逻辑嵌入 Lean 证明助手的方法。",
+      "id": 12,
+      "tts_text": "这套方法将程序验证逻辑嵌入 “Lean” 证明助手。证明助手像检查数学推导一样，检查代码性质的证明过程。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "不过，该证明只保证构造的路径字符串不含可越出目录的点号片段，不涵盖符号链接等文件系统行为，也不代表代码整体正确。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 13,
+      "tts_text": "不过，该证明只保证构造的路径字符串不含可越出目录的点号片段，不涵盖符号链接等文件系统行为，也不代表代码整体正确。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，Shopify 披露，通过6轮后训练，提升了 Sidekick 查询模型的内部评分。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "Shopify训练专用查询模型",
+      "id": 14,
+      "tts_text": "最后，“Shopify” 披露，通过6轮后训练，提升了 “Sidekick” 查询模型的内部评分。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Shopify 表示，Sidekick 的 GraphQL 查询模型内部评分从37.7升至74.5，超过前沿模型的73。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 15,
+      "tts_text": "“Shopify” 表示，“Sidekick” 的 “GraphQL” 查询模型内部评分从37.7升至74.5，超过前沿模型的73。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "与此同时，Shopify 披露，这项 GraphQL 查询任务的服务成本降低约九成。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 16,
+      "tts_text": "与此同时，“Shopify” 披露，这项 “GraphQL” 查询任务的服务成本降低约九成。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "在模型分工上，Shopify 用 Nemotron 承接查询任务。GraphQL 查询用于向系统请求所需的数据。",
+      "broll": "概念画面",
+      "visual_prompt": "黑白网格中，一束细光连接多个数据方块，只点亮其中少数方块",
+      "story": "s4",
+      "id": 17,
+      "tts_text": "在模型分工上，“Shopify” 用 “Nemotron” 承接查询任务。“GraphQL” 查询用于向系统请求所需的数据。"
+    },
+    {
+      "kind": "quote",
+      "narration": "为了继续训练这个模型，Shopify 每晚收集失败对话，经自动修复或人工纠正后，再加入训练。",
+      "broll": "保留",
+      "story": "s4",
+      "quote": "每晚将失败对话经自动修复或人工纠正后加入训练。",
+      "id": 18,
+      "tts_text": "为了继续训练这个模型，“Shopify” 每晚收集失败对话，经自动修复或人工纠正后，再加入训练。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "前沿模型仍负责与商家对话和规划工作，Shopify 没有把这些任务一并交给专用查询模型。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 19,
+      "tts_text": "前沿模型仍负责与商家对话和规划工作，“Shopify” 没有把这些任务一并交给专用查询模型。"
+    },
+    {
+      "kind": "outro",
+      "narration": "接下来关注英伟达是否回应暂停对华交付的报道，以及涉及的具体交付范围。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 20,
+      "tts_text": "接下来关注英伟达是否回应暂停对华交付的报道，以及涉及的具体交付范围。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 672,
+  "warnings": [
+    "number 卡的 '约九成' 没有阿拉伯数字 → 降级为截图",
+    "缩写 RTX（第 7 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
+  ],
+  "generated_at": "2026-12-15T16:07:26+00:00"
+}

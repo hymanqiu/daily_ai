@@ -1,0 +1,753 @@
+{
+  "date": "2026-12-15",
+  "edition": "",
+  "headline": "OpenAI推出Skydive，用实时桌面视频驱动电脑操控",
+  "subhead": "官方称桌面任务耗时从约11分钟降至2分钟；企业端则通过专用模型、自动路由和多智能体协作重新分配算力。",
+  "tldr": "OpenAI在Mac版ChatGPT推出Skydive，改用实时桌面视频执行操作，官方称桌面任务测试耗时从约11分钟降至2分钟，准确率相近。Meta发布code-proof，将程序验证逻辑嵌入Lean，但<span class='hl-d'>对Apache 2.4.51的证明不覆盖符号链接等文件系统行为</span>。Shopify通过六轮后训练，让Sidekick的GraphQL查询模型内部评分从37.7升至74.5，<span class='hl'>该查询任务服务成本降低约九成</span>。",
+  "sources_note": "Blog · TechCrunch",
+  "themes": [
+    {
+      "emoji": "🤖",
+      "title": "智能助手争夺日常操作入口",
+      "lead": "助手开始常驻桌面、手机主屏和持续对话，能否触达用户、何时交还控制权，成为产品落地的共同问题。",
+      "items": [
+        {
+          "title": "OpenAI推出Skydive实时电脑操控",
+          "summary": "12月14日，OpenAI 在 Mac 版 ChatGPT 推出 <span class='term'>Skydive</span>，可按语音或文字指令操控电脑。它用桌面实时视频取代逐次截图，执行中也能接收用户调整。官方称，默认模式响应速度提升17倍，桌面任务测试耗时从约11分钟降至<span class='term'>2分钟</span>，准确率相近。操作和监听均消耗现有使用额度。",
+          "source": "Blog",
+          "url": "https://openai.com/index/meet-skydive/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://openai.com/index/meet-skydive/#how-we-built-this",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/OpenAI/status/2132557293476823050",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/OpenAIDevs/status/2132559140262416852",
+              "source": "X"
+            }
+          ],
+          "title_en": "OpenAI launches Skydive for real-time computer control",
+          "summary_en": "On December 14, OpenAI launched <span class='term'>Skydive</span> in ChatGPT for Mac, allowing users to control their computers through voice or text instructions. It replaces successive screenshots with live desktop video and accepts adjustments from users while carrying out tasks. OpenAI says the default mode is 17 times as responsive, and desktop task tests took <span class='term'>2 minutes</span> instead of about 11, with similar accuracy. Both taking actions and listening count against existing usage allowances.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "谷歌免费推出Gemini智能体，首批覆盖四国",
+          "summary": "谷歌推出免费的 <span class='term'>Gemini agent</span>，首批在美国、加拿大、澳大利亚和韩国上线，可从 Gemini 应用的 Agent 标签页进入。谷歌称，它把提问、计划和后台事务放进<span class='term'>同一条持续对话</span>，无需每次重新开始，还能主动提醒日程冲突、紧急邮件和未付账单。发送消息、完成购买等重要操作仍需用户确认，用户也可查看进度或接管屏幕。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://gemini.google/overview/agent/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/joshwoodward/status/2132521071551402326",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/GeminiApp/status/2132521556450701476",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google launches free Gemini agent in four initial markets",
+          "summary_en": "Google has launched the free <span class='term'>Gemini agent</span>, initially available in the United States, Canada, Australia and South Korea through the Agent tab in the Gemini app. Google says it brings questions, planning and background tasks into <span class='term'>a single ongoing conversation</span>, eliminating the need to start over each time. It can also proactively flag scheduling conflicts, urgent emails and unpaid bills. Important actions such as sending messages and completing purchases still require user confirmation, and users can check progress or take over the screen.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Claude公测自然语言生成手机主屏组件",
+          "summary": "Claude 在 iOS 和 Android 公测自定义主屏组件，用户可用自然语言描述内容和外观，再添加到手机主屏。组件可读取已连接应用的数据，关闭 Claude 后仍会更新，通常每 <span class='term'>15～60 分钟</span>刷新一次。Android 版还支持滚动列表和直接输入文字。创建组件及组件调用 Claude 都计入套餐用量，目前不支持分享，多数健康和金融连接器也不受支持。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/make-widgets",
+          "tag": "公测",
+          "extra_urls": [
+            {
+              "url": "https://x.com/claudeai/status/2132534213522149429",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2132534216324006208",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2132534218920202273",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude opens public beta for phone home-screen widgets created with natural language",
+          "summary_en": "Claude has opened a public beta for custom home-screen widgets on iOS and Android. Users can describe the content and appearance in natural language, then add the widgets to their phone's home screen. Widgets can read data from connected apps and continue updating after Claude is closed, typically refreshing every <span class='term'>15–60 minutes</span>. The Android version also supports scrolling lists and direct text input. Both creating widgets and widget calls to Claude count toward plan usage. Sharing is not currently supported, nor are most health and financial connectors.",
+          "tag_en": "Public beta"
+        },
+        {
+          "title": "英国要求Meta允许竞品智能体留在WhatsApp",
+          "summary": "英国竞争与市场管理局要求 Meta 在反垄断调查期间，允许竞争对手的 AI 智能体继续在 <span class='term'>WhatsApp</span> 运营。此前，Meta 禁止企业通过其商业接口提供通用聊天机器人，Instinct 等产品受到影响。监管方担心此举减少用户选择、削弱竞争；Meta 则反驳，用户仍可从应用商店等渠道使用 AI 助手。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/15/uks-cma-orders-whatsapp-to-allow-other-ai-agents-after-it-blocked-instinct/",
+          "tag": "监管",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/technology/uks-competition-watchdog-orders-meta-allow-rival-ai-agents-operate-whatsapp-2026-12-14/",
+              "source": "Reuters"
+            }
+          ],
+          "title_en": "UK requires Meta to let rival agents remain on WhatsApp",
+          "summary_en": "The UK's Competition and Markets Authority has required Meta to allow rival AI agents to continue operating on <span class='term'>WhatsApp</span> during its antitrust investigation. Meta had previously barred businesses from offering general-purpose chatbots through its business API, affecting products including Instinct. The regulator is concerned that the move reduces user choice and weakens competition; Meta counters that users can still access AI assistants through channels such as app stores.",
+          "tag_en": "Regulation"
+        }
+      ],
+      "analysis": "🔍 深度解读：Skydive允许用户在执行中调整指令，Gemini agent则为发送消息、购买等操作保留确认，两者都把人的介入嵌进执行过程，而非只在任务开始时接收要求。Claude组件每15～60分钟刷新一次，提供的是周期性信息入口，不能与实时电脑操控按同一响应标准衡量。WhatsApp争议进一步说明，助手即使能完成任务，也不等于能留在用户已有的平台中；对产品团队而言，交互控制和入口准入是两道独立门槛。",
+      "title_en": "AI assistants compete for a place in everyday workflows",
+      "lead_en": "Assistants are becoming persistent fixtures on desktops, phone home screens and in ongoing conversations. Reaching users—and knowing when to hand back control—are shared challenges in bringing these products into everyday use.",
+      "analysis_en": "🔍 Analysis: Skydive lets users adjust instructions during execution, while Gemini agent requires confirmation for actions such as sending messages and making purchases. Both build human intervention into execution rather than taking instructions only at the start. Claude widgets refresh every 15–60 minutes, providing periodic access to information; they cannot be judged by the same responsiveness standards as real-time computer control. The WhatsApp dispute further illustrates that an assistant's ability to complete tasks does not guarantee it can remain on platforms users already use. For product teams, interaction control and platform access are two separate hurdles."
+    },
+    {
+      "emoji": "🔬",
+      "title": "代码安全的形式化证明",
+      "lead": "",
+      "items": [
+        {
+          "title": "Meta发布代码证明工具code-proof",
+          "summary": "Meta 发布 <span class='term'>code-proof</span> 智能体技能，并介绍 LHL：将程序验证逻辑嵌入 Lean 证明助手的方法。Meta 称，团队已证明 Apache 2.4.51 的路径处理代码对规范覆盖的所有输入满足特定安全性质，而不只是通过若干测试用例。但该证明只保证构造出的路径字符串不含可越出目录的点号片段，不涵盖符号链接等文件系统行为，也不代表代码整体正确。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/code-proof-for-everybody",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://github.com/facebookresearch/leanified-hoare-logic/blob/main/docs/lhl-tech-report.pdf",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/AIatMeta/status/2132592826097807736",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta releases code-proof for proving properties of code",
+          "summary_en": "Meta released the <span class='term'>code-proof</span> agent skill and introduced LHL, a method for embedding program verification logic in the Lean proof assistant. Meta says its team has proved that Apache 2.4.51's path-handling code satisfies specific security properties for all inputs covered by the specification, rather than merely passing a set of test cases. However, the proof guarantees only that constructed path strings contain no dot segments that could escape a directory. It does not cover filesystem behavior such as symbolic links, nor does it establish the correctness of the code as a whole.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Formal proofs of code security"
+    },
+    {
+      "emoji": "⚙️",
+      "title": "企业智能体的资源分配",
+      "lead": "专用模型、任务路由和团队规模提供了不同的调节手段，但降成本与缩短完成时间并不是同一个目标。",
+      "items": [
+        {
+          "title": "Shopify六轮后训练将查询成本降九成",
+          "summary": "Shopify 称，Sidekick 的 GraphQL 查询模型经六轮后训练，内部评分从 37.7 升至 74.5，超过前沿模型的 73，服务成本降低<span class='term'>约九成</span>。它用 Nemotron 承接查询任务，每晚将失败对话经自动修复或人工纠正后加入训练。前沿模型仍负责与商家对话和规划工作，上述降本结果针对该查询任务。",
+          "source": "Blog",
+          "url": "https://shopify.engineering/open-model-task-experts",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Shopify cuts query costs by 90% through six rounds of post-training",
+          "summary_en": "Shopify says six rounds of post-training raised its Sidekick GraphQL query model's internal score from 37.7 to 74.5, surpassing frontier models' score of 73, while reducing serving costs by <span class='term'>about 90%</span>. It uses Nemotron to handle queries, adding failed conversations to training each night after automated repair or human correction. Frontier models still handle conversations with merchants and planning; the reported savings apply specifically to the query task.",
+          "tag_en": "Deployment"
+        },
+        {
+          "title": "Claude企业版公测Auto自动选模型",
+          "summary": "Claude 企业版推出 <span class='term'>Auto</span> 自动路由公测，管理员启用后，按新对话首个任务的复杂度选择模型和思考力度。选定后通常不再切换，以复用对话缓存，减少重复处理费用。Anthropic 称，测试中总体成本<span class='term'>大致持平</span>；路由不额外收费，但原先默认使用较小模型的组织，启用后费用往往略高。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/auto-model-router",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://support.claude.com/en/articles/18415222-model-router-in-unified-claude-beta",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude Enterprise opens public beta for Auto model selection",
+          "summary_en": "Claude Enterprise has launched a public beta of <span class='term'>Auto</span> routing. Once enabled by an administrator, it selects a model and reasoning effort based on the complexity of the first task in a new conversation. It usually keeps that selection unchanged to reuse the conversation cache and reduce repeat-processing costs. Anthropic says overall costs were <span class='term'>roughly unchanged</span> in testing. Routing carries no additional charge, but organizations that previously defaulted to smaller models often see slightly higher costs after enabling it.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Anthropic披露内部智能体规模与协作方式",
+          "summary": "Anthropic 披露，截至2026年10月，其最常用的内部智能体平台约有<span class='term'>4.3万个智能体</span>同时运行，对应约5300名员工。至少10个智能体组队协作的比例从3月的1%升至<span class='term'>72%</span>，任务包括构建研发训练环境和优化产品。公司称，大团队能以略多的算力更快达到相同性能，但给足时间，小团队最终也能追平。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/institute/scaling-agents",
+          "tag": "落地",
+          "title_en": "Anthropic details the scale and collaboration patterns of its internal agents",
+          "summary_en": "Anthropic disclosed that, as of October 2026, its most-used internal agent platform had about <span class='term'>43,000 agents</span> running concurrently for roughly 5,300 employees. The share working in teams of at least 10 agents rose from 1% in March to <span class='term'>72%</span>, with tasks including building training environments for R&D and improving products. The company says larger teams can reach the same performance faster with slightly more compute, but smaller teams can eventually catch up if given enough time.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：Shopify把GraphQL查询交给Nemotron，降本约九成依赖的是明确的任务边界和每晚回流的失败样本；Claude Auto按首个任务选模型并通常保持不变，优先兼顾任务匹配与缓存复用，因此自动路由并不保证账单下降。Anthropic内部至少10个智能体组队的比例从1%升至72%，但小团队给足时间仍能追平，说明扩大团队主要购买的是完成速度，而非更高的最终性能。企业评估这些方案时，需要分开核算单次任务成本、完成时间和质量，不能把自动化程度当作降本幅度。",
+      "title_en": "Resource allocation for enterprise agents",
+      "lead_en": "Specialized models, task routing and team size offer different ways to allocate resources, but reducing costs and shortening completion times are not the same goal.",
+      "analysis_en": "🔍 Analysis: Shopify assigns GraphQL queries to Nemotron, with its roughly 90% cost reduction depending on a clearly bounded task and nightly feedback of failed examples. Claude Auto chooses a model based on the first task and usually keeps it unchanged, prioritizing both task fit and cache reuse, so automatic routing does not guarantee a lower bill. Within Anthropic, the share of agents working in teams of at least 10 rose from 1% to 72%, but smaller teams can still catch up given enough time. This suggests that larger teams primarily buy faster completion, not higher ultimate performance. When evaluating these approaches, enterprises need to account separately for per-task cost, completion time and quality rather than treating the degree of automation as a measure of cost savings."
+    },
+    {
+      "emoji": "💰",
+      "title": "对华AI芯片交付变数",
+      "lead": "",
+      "items": [
+        {
+          "title": "英伟达据报暂停部分AI芯片对华出货",
+          "summary": "据路透社援引匿名消息人士报道，英伟达暂停向中国交付部分仍符合美国出口规则的AI芯片，包括 <span class='term'>L20</span> 和 RTX Pro 6000D。这与此前争取扩大中国销售的立场形成反差：就在两周前，黄仁勋还称，有限度地对华售芯有助于维持美国在AI基础设施领域的主导地位。英伟达未立即回应置评请求。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/15/nvidia-reportedly-pauses-ai-chip-shipments-to-china/",
+          "tag": "出口",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/world/china/nvidia-halts-china-shipments-ai-chips-that-comply-with-us-export-rules-sources-2026-12-15/",
+              "source": "Reuters"
+            },
+            {
+              "url": "https://www.scmp.com/tech/tech-war/article/3378176/nvidia-halts-shipments-four-ai-chip-models-china-amid-us-export-scrutiny-sources",
+              "source": "SCMP"
+            }
+          ],
+          "title_en": "Nvidia reportedly pauses some AI chip shipments to China",
+          "summary_en": "Reuters, citing anonymous sources, reported that Nvidia has paused deliveries to China of some AI chips that still comply with US export rules, including the <span class='term'>L20</span> and RTX Pro 6000D. The move contrasts with its earlier push to expand sales in China: just two weeks earlier, Jensen Huang said limited chip sales to China would help maintain US leadership in AI infrastructure. Nvidia did not immediately respond to a request for comment.",
+          "tag_en": "Exports"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Uncertainty over AI chip deliveries to China"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "实时电脑操控",
+      "desc": "Skydive以连续桌面视频替代逐次截图，并允许用户在执行过程中调整指令。",
+      "term_en": "Real-time computer control",
+      "desc_en": "Skydive replaces successive screenshots with continuous desktop video and lets users adjust instructions during execution."
+    },
+    {
+      "term": "形式化证明",
+      "desc": "用程序逻辑证明规范覆盖范围内的性质，保证范围取决于规范本身，不等于代码整体正确。",
+      "term_en": "Formal proof",
+      "desc_en": "Uses program logic to prove properties within the scope of a specification. Its guarantees depend on the specification itself and do not establish the correctness of the code as a whole."
+    },
+    {
+      "term": "模型路由",
+      "desc": "根据任务选择模型和思考力度，但实际费用还取决于原有模型配置与缓存复用方式。",
+      "term_en": "Model routing",
+      "desc_en": "Selects a model and reasoning effort based on the task, but actual costs also depend on the previous model configuration and how caches are reused."
+    }
+  ],
+  "watchlist": [
+    "Skydive在更长桌面任务中的完成耗时、准确率，以及操作和监听对现有额度的实际消耗。",
+    "英国竞争与市场管理局调查期间，Meta如何落实竞品智能体继续在WhatsApp运营的要求。",
+    "英伟达是否回应L20和RTX Pro 6000D暂停对华交付的报道，以及涉及的具体交付范围。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "OpenAI推出Skydive实时电脑操控",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Meta发布代码证明工具code-proof",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "谷歌免费推出Gemini智能体，首批覆盖四国",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "英伟达据报暂停部分AI芯片对华出货",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Shopify六轮后训练将查询成本降九成",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Claude企业版公测Auto自动选模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Claude公测自然语言生成手机主屏组件",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Anthropic披露内部智能体规模与协作方式",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "英国要求Meta允许竞品智能体留在WhatsApp",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 16,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "速读",
+          "numbers": [
+            "90"
+          ]
+        },
+        {
+          "where": "Shopify六轮后训练将查询成本降九成",
+          "numbers": [
+            "90",
+            "90"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Rachmaninoff – Andante from the Cello Sonata, Op. 19 | Jonah Kim & Christine McLeavey",
+      "url": "https://www.youtube.com/watch?v=kqCv05HrLrU",
+      "published": "2026-12-15T00:13:44+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Steve Way + Danny Kurtzman React to Skydive in ChatGPT",
+      "url": "https://www.youtube.com/watch?v=HyCI00V-rDA",
+      "published": "2026-12-14T22:52:47+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Behind the scenes of Dear Upstairs Neighbors",
+      "url": "https://www.youtube.com/watch?v=PG61RxSb-Sk",
+      "published": "2026-12-14T21:03:59+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Two Minute Papers",
+      "title": "OpenAI’s GPT 6.3 Astra Is Getting Harder To Control",
+      "url": "https://www.youtube.com/watch?v=OvlxQGTuwow",
+      "published": "2026-12-15T12:39:27+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Alan Waxman on Power, Chips, and the Capital Behind the AI Boom",
+      "url": "https://www.youtube.com/watch?v=1VSE7szTivg",
+      "published": "2026-12-15T15:30:30+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Y Combinator",
+      "title": "AI Startups Need To Find Product Market Fit Every Quarter",
+      "url": "https://www.youtube.com/watch?v=cg-hhrSNXtg",
+      "published": "2026-12-15T15:00:13+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "OpenAI launches Skydive, using live desktop video to control computers",
+  "subhead_en": "OpenAI says desktop task times fell from about 11 minutes to 2; enterprises are reallocating compute through specialized models, automatic routing and multi-agent collaboration.",
+  "tldr_en": "OpenAI has launched Skydive in ChatGPT for Mac, using live desktop video to carry out actions. The company says desktop task tests took 2 minutes instead of about 11, with similar accuracy. Meta released code-proof, embedding program verification logic in Lean, but <span class='hl-d'>its proof for Apache 2.4.51 does not cover filesystem behavior such as symbolic links</span>. Through six rounds of post-training, Shopify raised its Sidekick GraphQL query model's internal score from 37.7 to 74.5, while <span class='hl'>cutting serving costs for that query task by about 90%</span>.",
+  "sources_note_en": "Blog · TechCrunch",
+  "watchlist_en": [
+    "Skydive's completion times and accuracy on longer desktop tasks, and how much taking actions and listening actually consume existing usage allowances.",
+    "How Meta implements the requirement to let rival agents continue operating on WhatsApp during the UK Competition and Markets Authority's investigation.",
+    "Whether Nvidia responds to reports that it has paused L20 and RTX Pro 6000D deliveries to China, and the specific scope of the affected deliveries."
+  ],
+  "my_take": {
+    "zh": "我更看重Shopify报告的查询任务降本约九成，而不是自动选模型这个功能本身。Claude Auto测试中总体成本大致持平，在我看来，降本的关键是任务怎么拆、模型怎么配，不是自动化的名头。",
+    "en": "I find Shopify’s reported 90% cost cut for query tasks more compelling than automatic model selection itself. Claude Auto’s roughly flat costs in testing reinforce my view: the savings come from how tasks are carved up and matched to models, not from the automation label.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 558,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 1,
+        "chars": 463,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 468,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 671,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 1,
+        "chars": 106,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Google Labs",
+        "entries": 1,
+        "chars": 409,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 415,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Alex Albert",
+        "entries": 1,
+        "chars": 342,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 2,
+        "chars": 566,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 2,
+        "chars": 533,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 344,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 292,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 1,
+        "chars": 311,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 409,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 2,
+        "chars": 472,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 3,
+        "chars": 458,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 3,
+        "chars": 872,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "Unsupervised Learning",
+        "entries": 1,
+        "chars": 8191,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40155,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 2,
+        "chars": 574,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 15412,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 288,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 7697,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 2714,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 7954,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 14787,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1870,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4339,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Meta AI",
+        "entries": 1,
+        "chars": 12090,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 555,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 7964,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 2,
+        "chars": 12712,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 3375,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1542,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Google DeepMind",
+        "entries": 1,
+        "chars": 692,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 1306,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 1,
+        "chars": 2693,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 1974,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Two Minute Papers: 1/1 个视频的字幕被 YouT"
+    ],
+    "totals": {
+      "X": {
+        "sources": 18,
+        "entries": 41,
+        "selected": 2
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 16,
+        "entries": 52,
+        "selected": 19
+      },
+      "YouTube": {
+        "sources": 5,
+        "entries": 6,
+        "selected": 1
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-15/wechat_2026-12-15.html",
+    "cover_wide": "wechat/2026-12-15/cover_wide.png",
+    "cover_square": "wechat/2026-12-15/cover_square.png"
+  }
+}

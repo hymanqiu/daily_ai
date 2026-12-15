@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="OpenAI has launched Skydive in ChatGPT for Mac, using live desktop video to carry out actions. The company says desktop task tests took 2 minutes instead of about 11, with similar accuracy. Meta relea">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-15.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-15.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-15.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="OpenAI launches Skydive, using live desktop video to control computers">
+<meta property="og:description" content="OpenAI has launched Skydive in ChatGPT for Mac, using live desktop video to carry out actions. The company says desktop task tests took 2 minutes instead of about 11, with similar ">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-15.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-15/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 15, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-15.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">OpenAI launches Skydive, using live desktop video to control computers<span class="sub">OpenAI says desktop task times fell from about 11 minutes to 2; enterprises are reallocating compute through specialized models, automatic routing and multi-agent collaboration.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 15, 2026</b> Tuesday</span>
+      <span>Sources · Blog · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>OpenAI has launched Skydive in ChatGPT for Mac, using live desktop video to carry out actions. The company says desktop task tests took 2 minutes instead of about 11, with similar accuracy. Meta released code-proof, embedding program verification logic in Lean, but <span class="hl-d">its proof for Apache 2.4.51 does not cover filesystem behavior such as symbolic links</span>. Through six rounds of post-training, Shopify raised its Sidekick GraphQL query model&#x27;s internal score from 37.7 to 74.5, while <span class="hl">cutting serving costs for that query task by about 90%</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🤖</span>AI assistants compete for a place in everyday workflows</h2><div class="sec-rule"></div><p class="sec-lead">Assistants are becoming persistent fixtures on desktops, phone home screens and in ongoing conversations. Reaching users—and knowing when to hand back control—are shared challenges in bringing these products into everyday use.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI launches Skydive for real-time computer control</span><span class="tagchip">Launch</span></div><p>On December 14, OpenAI launched <span class="term">Skydive</span> in ChatGPT for Mac, allowing users to control their computers through voice or text instructions. It replaces successive screenshots with live desktop video and accepts adjustments from users while carrying out tasks. OpenAI says the default mode is 17 times as responsive, and desktop task tests took <span class="term">2 minutes</span> instead of about 11, with similar accuracy. Both taking actions and listening count against existing usage allowances.</p><a class="more" href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google launches free Gemini agent in four initial markets</span><span class="tagchip">Launch</span></div><p>Google has launched the free <span class="term">Gemini agent</span>, initially available in the United States, Canada, Australia and South Korea through the Agent tab in the Gemini app. Google says it brings questions, planning and background tasks into <span class="term">a single ongoing conversation</span>, eliminating the need to start over each time. It can also proactively flag scheduling conflicts, urgent emails and unpaid bills. Important actions such as sending messages and completing purchases still require user confirmation, and users can check progress or take over the screen.</p><a class="more" href="https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude opens public beta for phone home-screen widgets created with natural language</span><span class="tagchip">Public beta</span></div><p>Claude has opened a public beta for custom home-screen widgets on iOS and Android. Users can describe the content and appearance in natural language, then add the widgets to their phone&#x27;s home screen. Widgets can read data from connected apps and continue updating after Claude is closed, typically refreshing every <span class="term">15–60 minutes</span>. The Android version also supports scrolling lists and direct text input. Both creating widgets and widget calls to Claude count toward plan usage. Sharing is not currently supported, nor are most health and financial connectors.</p><a class="more" href="https://claude.com/resources/articles/make-widgets" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">UK requires Meta to let rival agents remain on WhatsApp</span><span class="tagchip">Regulation</span></div><p>The UK&#x27;s Competition and Markets Authority has required Meta to allow rival AI agents to continue operating on <span class="term">WhatsApp</span> during its antitrust investigation. Meta had previously barred businesses from offering general-purpose chatbots through its business API, affecting products including Instinct. The regulator is concerned that the move reduces user choice and weakens competition; Meta counters that users can still access AI assistants through channels such as app stores.</p><a class="more" href="https://techcrunch.com/2026/12/15/uks-cma-orders-whatsapp-to-allow-other-ai-agents-after-it-blocked-instinct/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Skydive lets users adjust instructions during execution, while Gemini agent requires confirmation for actions such as sending messages and making purchases. Both build human intervention into execution rather than taking instructions only at the start. Claude widgets refresh every 15–60 minutes, providing periodic access to information; they cannot be judged by the same responsiveness standards as real-time computer control. The WhatsApp dispute further illustrates that an assistant&#x27;s ability to complete tasks does not guarantee it can remain on platforms users already use. For product teams, interaction control and platform access are two separate hurdles.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Formal proofs of code security</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta releases code-proof for proving properties of code</span><span class="tagchip">Research</span></div><p>Meta released the <span class="term">code-proof</span> agent skill and introduced LHL, a method for embedding program verification logic in the Lean proof assistant. Meta says its team has proved that Apache 2.4.51&#x27;s path-handling code satisfies specific security properties for all inputs covered by the specification, rather than merely passing a set of test cases. However, the proof guarantees only that constructed path strings contain no dot segments that could escape a directory. It does not cover filesystem behavior such as symbolic links, nor does it establish the correctness of the code as a whole.</p><a class="more" href="https://research.meta.ai/blog/code-proof-for-everybody" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">⚙️</span>Resource allocation for enterprise agents</h2><div class="sec-rule"></div><p class="sec-lead">Specialized models, task routing and team size offer different ways to allocate resources, but reducing costs and shortening completion times are not the same goal.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Shopify cuts query costs by 90% through six rounds of post-training</span><span class="tagchip">Deployment</span></div><p>Shopify says six rounds of post-training raised its Sidekick GraphQL query model&#x27;s internal score from 37.7 to 74.5, surpassing frontier models&#x27; score of 73, while reducing serving costs by <span class="term">about 90%</span>. It uses Nemotron to handle queries, adding failed conversations to training each night after automated repair or human correction. Frontier models still handle conversations with merchants and planning; the reported savings apply specifically to the query task.</p><a class="more" href="https://shopify.engineering/open-model-task-experts" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Enterprise opens public beta for Auto model selection</span><span class="tagchip">Launch</span></div><p>Claude Enterprise has launched a public beta of <span class="term">Auto</span> routing. Once enabled by an administrator, it selects a model and reasoning effort based on the complexity of the first task in a new conversation. It usually keeps that selection unchanged to reuse the conversation cache and reduce repeat-processing costs. Anthropic says overall costs were <span class="term">roughly unchanged</span> in testing. Routing carries no additional charge, but organizations that previously defaulted to smaller models often see slightly higher costs after enabling it.</p><a class="more" href="https://claude.com/resources/articles/auto-model-router" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic details the scale and collaboration patterns of its internal agents</span><span class="tagchip">Deployment</span></div><p>Anthropic disclosed that, as of October 2026, its most-used internal agent platform had about <span class="term">43,000 agents</span> running concurrently for roughly 5,300 employees. The share working in teams of at least 10 agents rose from 1% in March to <span class="term">72%</span>, with tasks including building training environments for R&amp;D and improving products. The company says larger teams can reach the same performance faster with slightly more compute, but smaller teams can eventually catch up if given enough time.</p><a class="more" href="https://www.anthropic.com/institute/scaling-agents" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Shopify assigns GraphQL queries to Nemotron, with its roughly 90% cost reduction depending on a clearly bounded task and nightly feedback of failed examples. Claude Auto chooses a model based on the first task and usually keeps it unchanged, prioritizing both task fit and cache reuse, so automatic routing does not guarantee a lower bill. Within Anthropic, the share of agents working in teams of at least 10 rose from 1% to 72%, but smaller teams can still catch up given enough time. This suggests that larger teams primarily buy faster completion, not higher ultimate performance. When evaluating these approaches, enterprises need to account separately for per-task cost, completion time and quality rather than treating the degree of automation as a measure of cost savings.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Uncertainty over AI chip deliveries to China</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Nvidia reportedly pauses some AI chip shipments to China</span><span class="tagchip">Exports</span></div><p>Reuters, citing anonymous sources, reported that Nvidia has paused deliveries to China of some AI chips that still comply with US export rules, including the <span class="term">L20</span> and RTX Pro 6000D. The move contrasts with its earlier push to expand sales in China: just two weeks earlier, Jensen Huang said limited chip sales to China would help maintain US leadership in AI infrastructure. Nvidia did not immediately respond to a request for comment.</p><a class="more" href="https://techcrunch.com/2026/12/15/nvidia-reportedly-pauses-ai-chip-shipments-to-china/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Real-time computer control</div><div class="d">Skydive replaces successive screenshots with continuous desktop video and lets users adjust instructions during execution.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Formal proof</div><div class="d">Uses program logic to prove properties within the scope of a specification. Its guarantees depend on the specification itself and do not establish the correctness of the code as a whole.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Model routing</div><div class="d">Selects a model and reasoning effort based on the task, but actual costs also depend on the previous model configuration and how caches are reused.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Skydive&#x27;s completion times and accuracy on longer desktop tasks, and how much taking actions and listening actually consume existing usage allowances.</li><li>How Meta implements the requirement to let rival agents continue operating on WhatsApp during the UK Competition and Markets Authority&#x27;s investigation.</li><li>Whether Nvidia responds to reports that it has paused L20 and RTX Pro 6000D deliveries to China, and the specific scope of the affected deliveries.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 6</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=kqCv05HrLrU" target="_blank" rel="noopener">Rachmaninoff – Andante from the Cello Sonata, Op. 19 | Jonah Kim &amp; Christine McLeavey</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=HyCI00V-rDA" target="_blank" rel="noopener">Steve Way + Danny Kurtzman React to Skydive in ChatGPT</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=PG61RxSb-Sk" target="_blank" rel="noopener">Behind the scenes of Dear Upstairs Neighbors</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=OvlxQGTuwow" target="_blank" rel="noopener">OpenAI’s GPT 6.3 Astra Is Getting Harder To Control</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=1VSE7szTivg" target="_blank" rel="noopener">Alan Waxman on Power, Chips, and the Capital Behind the AI Boom</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=cg-hhrSNXtg" target="_blank" rel="noopener">AI Startups Need To Find Product Market Fit Every Quarter</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 15, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
