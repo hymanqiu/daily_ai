@@ -1,0 +1,749 @@
+{
+  "date": "2026-12-17",
+  "edition": "",
+  "headline": "谷歌发布Gemini Titanium，称在Chromium中发现140个未知漏洞",
+  "subhead": "安全模型限获批伙伴接入；Epoch AI以32倍推理预算探索数学能力上限",
+  "tldr": "谷歌称，<span class='hl'>Gemini Titanium在Chromium中发现140个未知漏洞</span>，验证确认的漏洞数量达同类竞品的5倍，目前仅向获批合作伙伴开放。Databricks宣布40亿美元战略融资，估值达2360亿美元，收入年化运行率超过80亿美元。Epoch AI将推理预算提高至常规的32倍，在FrontierMath Erdős上解出六道此前未解的问题，但<span class='hl-d'>单题最高花费9600美元</span>。",
+  "sources_note": "Blog · X · Forbes · TechCrunch",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "专用模型扩展安全与音视频能力",
+      "lead": "能力之外，审批、试用和按量计费决定了不同模型进入开发流程的路径。",
+      "items": [
+        {
+          "title": "谷歌发布Gemini Titanium安全模型",
+          "summary": "2026年12月16日，谷歌发布网络安全模型 Gemini Titanium，用于漏洞发现、修补和安全测试。谷歌称，Chrome 团队用它发现了 Chromium 中<span class='term'>140个未知漏洞</span>，包括此前模型漏掉的跨组件缺陷，验证确认的漏洞数量达同类竞品的5倍。目前仅通过 Fairwind Beacon 向获批合作伙伴开放，须经过额外审查并遵守更严格的安全控制。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_titanium_model_evaluation.pdf#page=7",
+              "source": "Blog"
+            },
+            {
+              "url": "https://techcrunch.com/2026/12/16/google-launches-titanium-its-first-dedicated-frontier-cyber-model/",
+              "source": "TechCrunch"
+            }
+          ],
+          "title_en": "Google launches Gemini Titanium security model",
+          "summary_en": "On December 16, 2026, Google launched Gemini Titanium, a cybersecurity model for vulnerability discovery, patching, and security testing. Google says the Chrome team used it to find <span class='term'>140 previously unknown vulnerabilities</span> in Chromium, including cross-component flaws that earlier models had missed, with five times as many validated findings as comparable competing models. Access is currently available only to approved partners through Fairwind Beacon, subject to additional review and stricter security controls.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "谷歌发布 Gemini Live 双模型",
+          "summary": "谷歌发布 Gemini Live 1 和 Gemini Live Duplex 1 两款实时音视频对话模型。谷歌称，Duplex 1 能同时看、听、说，不必等用户说完再回应；Live 1 面向生产级语音智能体，支持<span class='term'>70多种语言</span>。两者已在 Google AI Studio 开放试用，但 Duplex 1 主要针对英语优化。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/sundarpichai/status/2133291624889458987",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2133291149771334036",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google launches two Gemini Live models",
+          "summary_en": "Google launched Gemini Live 1 and Gemini Live Duplex 1, two models for real-time audio and video conversations. Google says Duplex 1 can see, hear, and speak simultaneously, without waiting for users to finish speaking before responding. Live 1 is designed for production-grade voice agents and supports <span class='term'>more than 70 languages</span>. Both are available to try in Google AI Studio, though Duplex 1 is primarily optimized for English.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Meta发布Muse第二代图像与视频模型",
+          "summary": "12月16日，Meta发布 Muse Video 2 和 Muse Image 2，分别用于视频与图像生成。视频模型可根据提示生成最长<span class='term'>30秒</span>的片段，也能以图像、视频或音频作参考；官方还提供了面向创作智能体的接入指南。定价方面，视频输入和输出均为<span class='term'>每秒0.08美元</span>，图像为每张0.01美元。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/muse-video2-and-image2",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://dev.meta.ai/docs/muse-video",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2133359406905761985",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta launches second-generation Muse image and video models",
+          "summary_en": "On December 16, Meta launched Muse Video 2 and Muse Image 2 for video and image generation, respectively. The video model can generate clips up to <span class='term'>30 seconds</span> long from prompts and can also use images, video, or audio as references. Meta also provides an integration guide for creative agents. Video input and output each cost <span class='term'>$0.08 per second</span>, while images cost $0.01 each.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Gemini Titanium采取获批伙伴准入，Gemini Live通过Google AI Studio开放试用，Muse则给出了图像、视频的按量价格；三者的发布对应着不同的接入条件。对开发者而言，安全模型首先要跨过授权门槛，实时对话和内容生成模型则可以先验证交互效果与用量成本，不能把“已发布”统一视为“可直接部署”。",
+      "title_en": "Specialized models expand security and audiovisual capabilities",
+      "lead_en": "Beyond capabilities, approval requirements, trials, and usage-based pricing shape how different models enter development workflows.",
+      "analysis_en": "🔍 Analysis: Gemini Titanium requires partner approval, Gemini Live offers trials through Google AI Studio, and Muse has published usage-based prices for images and video. Each launch comes with different access conditions. For developers, the security model first requires authorization, while real-time conversation and content generation models allow initial testing of interaction quality and usage costs. “Launched” should not automatically be read as “ready to deploy.”"
+    },
+    {
+      "emoji": "💰",
+      "title": "资本押注业务上下文与真实世界数据",
+      "lead": "企业AI和机器人面对不同的数据瓶颈，融资用途也随之分化。",
+      "items": [
+        {
+          "title": "Databricks宣布40亿美元战略融资",
+          "summary": "Databricks 宣布进行 <span class='term'>40 亿美元</span>战略融资，估值达 2360 亿美元。公司称，其收入年化运行率已超过 <span class='term'>80 亿美元</span>，同比增长超过 70%。同期推出的 Unity Ontology 被定位为开放、可治理的上下文层，让企业能够拥有自己的业务上下文。",
+          "source": "X",
+          "url": "https://x.com/databricks/status/2133193568877420882",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://x.com/alighodsi/status/2133240089346195600",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-gemini-titanium-frontier-blue-red-team-cybersecurity/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Databricks announces $4 billion in strategic funding",
+          "summary_en": "Databricks announced <span class='term'>$4 billion</span> in strategic funding at a $236 billion valuation. The company says its annualized revenue run rate has exceeded <span class='term'>$8 billion</span>, up more than 70% year over year. Unity Ontology, introduced alongside the announcement, is positioned as an open, governable context layer that lets enterprises own their business context.",
+          "tag_en": "Funding"
+        },
+        {
+          "title": "PI获15亿美元融资，扩大机器人数据采集",
+          "summary": "据《纽约时报》和 Forbes 报道，机器人初创公司 Physical Intelligence 获得<span class='term'>15亿美元</span>融资，估值达206亿美元。资金将用于扩大真实世界数据采集，公司累计融资已超过35亿美元。本轮由 Avenir 和 Lux Capital 领投，估值高于2026年早些时候的115亿美元。",
+          "source": "Forbes",
+          "url": "https://www.forbes.com/sites/annatong/2026/12/16/robot-startup-physical-intelligence-raises-15-billion-at-206-billion-valuation/",
+          "tag": "融资",
+          "extra_urls": [
+            {
+              "url": "https://www.nytimes.com/2026/12/17/science/intelligent-robots-ai.html?unlocked_article_code=1.YlE.KyFK.fxN6_E-RFCyH&smid=url-share",
+              "source": "NYT"
+            }
+          ],
+          "title_en": "PI raises $1.5 billion to expand robotics data collection",
+          "summary_en": "Robotics startup Physical Intelligence has raised <span class='term'>$1.5 billion</span> at a $20.6 billion valuation, according to The New York Times and Forbes. The funds will expand real-world data collection, bringing the company’s total funding to more than $3.5 billion. Avenir and Lux Capital led the round, which values the company above the $11.5 billion valuation it received earlier in 2026.",
+          "tag_en": "Funding"
+        }
+      ],
+      "analysis": "🔍 深度解读：Databricks在40亿美元融资同期推出Unity Ontology，重点是让企业掌握、治理已有业务上下文；Physical Intelligence的15亿美元融资则用于扩大真实世界数据采集，重点是获得更多训练素材。两者对应数据供给的不同瓶颈：企业应用需要把已有数据组织成可用语境，机器人则仍需投入资金扩充现实经验，不能只靠更换模型解决。",
+      "title_en": "Capital backs business context and real-world data",
+      "lead_en": "Enterprise AI and robotics face different data bottlenecks, leading to different uses for new funding.",
+      "analysis_en": "🔍 Analysis: Alongside its $4 billion funding announcement, Databricks introduced Unity Ontology, focusing on helping enterprises own and govern their existing business context. Physical Intelligence’s $1.5 billion funding round will expand real-world data collection, focusing on acquiring more training material. These address different data supply bottlenecks: enterprise applications need existing data organized into usable context, while robotics still requires investment in gathering more real-world experience. Simply switching models cannot solve either problem."
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体进入可检查的工作流",
+      "lead": "运行轨迹、人工确认和企业审计，正在成为智能体交付的一部分。",
+      "items": [
+        {
+          "title": "LangChain发布轨迹评估模型raven-1",
+          "summary": "LangChain 发布 <span class='term'>raven-1</span>，专门评估智能体运行记录，最长可处理500万词元。它先筛出与问题相关的片段，再进行判断并定位证据，避免直接截断长记录而丢失关键信息。LangChain 称，内部测试中其评估准确度达到 Opus 5.5 的约90%，成本约为后者的1/450。",
+          "source": "Blog",
+          "url": "https://www.langchain.com/blog/how-we-built-raven-1-million-token-trajectories",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/LangChain/status/2133256911893983259",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/LangChain/status/2133283321430122945",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/hwchase17/status/2133271014511673653",
+              "source": "X"
+            }
+          ],
+          "title_en": "LangChain launches raven-1 for trace evaluation",
+          "summary_en": "LangChain launched <span class='term'>raven-1</span>, a model dedicated to evaluating agent execution logs, with support for up to 5 million tokens. It first filters for passages relevant to the question, then makes a judgment and locates supporting evidence, avoiding the loss of key information caused by simply truncating long logs. LangChain says internal tests put its evaluation accuracy at roughly 90% of Opus 5.5’s, at about 1/450 of the cost.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Claude正式开放Outlook邮件插件",
+          "summary": "<span class='term'>Claude for Outlook</span> 现已向所有付费方案正式开放，可帮助处理未读邮件、起草回复，并保存用户对邮件文风的反馈。Word 将修订集中展示，供用户接受或拒绝；PowerPoint 可同时制作多页，并沿用首张幻灯片的风格。企业版还支持审计插件会话，并用客户自管密钥加密插件数据。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/claude-for-microsoft-365-enterprise",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/claudeai/status/2133249367868092649",
+              "source": "X"
+            },
+            {
+              "url": "https://marketplace.microsoft.com/en-us/product/WA200010724?tab=Overview",
+              "source": "Blog"
+            },
+            {
+              "url": "https://marketplace.microsoft.com/en-us/product/WA200010725",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude’s Outlook email add-in becomes generally available",
+          "summary_en": "<span class='term'>Claude for Outlook</span> is now generally available across all paid plans. It can help process unread emails, draft replies, and retain users’ feedback on email writing style. In Word, changes are presented together for users to accept or reject. In PowerPoint, it can create multiple slides at once while following the first slide’s style. Enterprise plans also support auditing add-in sessions and encrypting add-in data with customer-managed keys.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：raven-1从运行记录中定位判断证据，Claude办公插件则通过修订确认和会话审计保留人的控制权；两者补的是自动化流程中不同的检查环节。即使轨迹评估成本降至Opus 5.5的约1/450，也不能替代用户对具体修改的接受或拒绝，企业验收需要区分“过程是否可靠”和“结果是否获准采用”。",
+      "title_en": "Agents move into workflows that can be inspected",
+      "lead_en": "Execution traces, human approval, and enterprise auditing are becoming part of agent delivery.",
+      "analysis_en": "🔍 Analysis: raven-1 locates evidence in execution logs to support its judgments, while Claude’s office add-ins preserve human control through change approvals and session auditing. They address different checkpoints in automated workflows. Even if trace evaluation costs fall to roughly 1/450 of Opus 5.5’s, that cannot replace a user’s acceptance or rejection of specific changes. Enterprise acceptance testing needs to distinguish between “Is the process reliable?” and “Is the output approved for use?”"
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "Epoch AI加大推理预算，解出六道数学题",
+          "summary": "Epoch AI 称，将 GPT-6 Astra 和 GPT-6.2 Astra 的推理预算提高至常规的 <span class='term'>32 倍</span>后，在 FrontierMath Erdős 上解出六道此前未解的问题。实验通过增加尝试次数、延长运行时间等方式，测试多花推理算力能否继续提升数学能力。单题最高花费 <span class='term'>9600 美元</span>，三种扩展方式中有两种未出现提升停滞。",
+          "source": "X",
+          "url": "https://x.com/EpochAIResearch/status/2133324137750003761",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-gemini-titanium-frontier-blue-red-team-cybersecurity/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Epoch AI increases inference budgets, solves six math problems",
+          "summary_en": "Epoch AI says it solved six previously unsolved problems on FrontierMath Erdős after increasing the inference budgets for GPT-6 Astra and GPT-6.2 Astra to <span class='term'>32 times</span> the standard level. By increasing the number of attempts, extending runtime, and using other methods, the experiment tested whether spending more inference compute could continue to improve mathematical capabilities. The cost reached <span class='term'>$9,600</span> for a single problem, and two of the three scaling methods showed no plateau in gains.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "卢特尼克就Megaspeed列黑延误作证",
+          "summary": "12月17日，美国商务部长卢特尼克出席参议院听证，议员追问为何迟至11月才将 <span class='term'>Megaspeed</span> 列入出口管制实体清单。卢特尼克称，英伟达已于2025年6月停止向其供货，与政府列黑“没有实质区别”。议员反驳：企业停供只切断直销，实体清单才要求其他中间商出售美国技术时也须获得许可。",
+          "source": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/17/lutnick-testifies-on-megaspeed-delay-as-senators-ask-who-knew-what-and-when/",
+          "tag": "监管",
+          "extra_urls": [
+            {
+              "url": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html",
+              "source": "CNBC"
+            },
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-17/lutnick-defends-record-on-chip-controls-to-start-senate-hearing",
+              "source": "Bloomberg"
+            }
+          ],
+          "title_en": "Lutnick testifies over delay in blacklisting Megaspeed",
+          "summary_en": "At a Senate hearing on December 17, U.S. Commerce Secretary Lutnick faced questions from lawmakers about why <span class='term'>Megaspeed</span> was not added to the export-control Entity List until November. Lutnick said NVIDIA had stopped supplying the company in June 2025, making it “not materially different” from a government blacklisting. Lawmakers countered that a company’s supply cutoff only ends direct sales, whereas an Entity List designation also requires other intermediaries to obtain licenses to sell U.S. technology.",
+          "tag_en": "Regulation"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "推理预算",
+      "desc": "通过增加尝试次数、延长运行时间等方式投入更多计算，检验模型能否解出更难的问题。",
+      "term_en": "Inference budget",
+      "desc_en": "The compute allocated through more attempts, longer runtimes, and other methods to test whether a model can solve harder problems."
+    },
+    {
+      "term": "业务上下文层",
+      "desc": "将企业业务语境组织成可治理、由企业自己掌握的资源，Unity Ontology以此为定位。",
+      "term_en": "Business context layer",
+      "desc_en": "A way to organize an enterprise’s business context into a governable resource that the enterprise itself owns—the role Unity Ontology is positioned to serve."
+    },
+    {
+      "term": "轨迹评估",
+      "desc": "检查智能体的运行记录并定位证据，而不只查看最终答案。",
+      "term_en": "Trace evaluation",
+      "desc_en": "Inspecting an agent’s execution logs and locating evidence, rather than looking only at its final answer."
+    }
+  ],
+  "watchlist": [
+    "Gemini Titanium后续通过Fairwind Beacon开放给哪些合作伙伴，以及漏洞发现成果如何进入修补流程。",
+    "Epoch AI继续扩大推理预算时，解题增益与单题成本如何变化，尚未停滞的两种扩展方式能延伸多远。",
+    "Megaspeed听证后，出口管制执行是否进一步明确企业停供与中间商许可要求之间的边界。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 1,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "谷歌发布Gemini Titanium安全模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Databricks宣布40亿美元战略融资",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Epoch AI加大推理预算，解出六道数学题",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 3,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "PI获15亿美元融资，扩大机器人数据采集",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "谷歌发布 Gemini Live 双模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Meta发布Muse第二代图像与视频模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "LangChain发布轨迹评估模型raven-1",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Claude正式开放Outlook邮件插件",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "卢特尼克就Megaspeed列黑延误作证",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "How PerfectTed is making AI everyone’s advantage with ChatGPT and Codex",
+      "url": "https://www.youtube.com/watch?v=orzfno7-BBo",
+      "published": "2026-12-17T09:09:39+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "How MIXI uses Codex to test games and help employees build software",
+      "url": "https://www.youtube.com/watch?v=UOM938uBhm0",
+      "published": "2026-12-17T04:55:00+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Swap genres & restyle tracks | How to with Lyria 4 (Ep.3)",
+      "url": "https://www.youtube.com/watch?v=aCTQE97erXo",
+      "published": "2026-12-17T12:10:42+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "Edit stems & extend tracks | How to with Lyria 4 (Ep. 2)",
+      "url": "https://www.youtube.com/watch?v=a22ukUDFHgY",
+      "published": "2026-12-16T18:15:50+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Google unveils Gemini Titanium, says it found 140 previously unknown vulnerabilities in Chromium",
+  "subhead_en": "Security model restricted to approved partners; Epoch AI explores the limits of math capabilities with a 32-fold inference budget",
+  "tldr_en": "Google says <span class='hl'>Gemini Titanium found 140 previously unknown vulnerabilities in Chromium</span>, with five times as many validated findings as comparable competing models. Access is currently limited to approved partners. Databricks announced $4 billion in strategic funding at a $236 billion valuation, with an annualized revenue run rate exceeding $8 billion. Epoch AI increased inference budgets to 32 times the standard level and solved six previously unsolved problems on FrontierMath Erdős, but <span class='hl-d'>the cost reached $9,600 for a single problem</span>.",
+  "sources_note_en": "Blog · X · Forbes · TechCrunch",
+  "watchlist_en": [
+    "Which partners gain access to Gemini Titanium through Fairwind Beacon next, and how vulnerability findings feed into the patching process.",
+    "How gains in problem-solving and per-problem costs change as Epoch AI further expands inference budgets, and how far the two scaling methods that have not yet plateaued can go.",
+    "Whether export-control enforcement after the Megaspeed hearing further clarifies the distinction between a company cutting off supplies and licensing requirements for intermediaries."
+  ],
+  "my_take": {
+    "zh": "在我看来，Epoch AI这次更像是在展示多花算力能走多远，而不是常规预算下的能力跃升。32倍推理预算、单题最高9600美元，让我更关心解题增益与成本的关系，而不只是解出六道此前未解题的成绩。",
+    "en": "I see Epoch AI’s result as a demonstration of how far extra compute can go, not a leap in capability at standard budgets. At 32 times the inference budget and up to $9,600 per problem, I care more about the gains relative to cost than the headline of six previously unsolved problems cracked.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 6,
+        "chars": 269,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 6,
+        "chars": 819,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Boris Cherny",
+        "entries": 2,
+        "chars": 563,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 368,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 111,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 1,
+        "chars": 457,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 473,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 784,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 709,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 388,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 285,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 590,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 2,
+        "chars": 746,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Sam Altman",
+        "entries": 3,
+        "chars": 426,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 2,
+        "chars": 653,
+        "selected": 1
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8164,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40157,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 15536,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 267,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Anthropic News",
+        "entries": 1,
+        "chars": 3588,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 9678,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 218,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google DeepMind Blog",
+        "entries": 2,
+        "chars": 329,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 7769,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 10225,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 3235,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 10346,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 14877,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2151,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4264,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Meta AI",
+        "entries": 1,
+        "chars": 1576,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 554,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Y Combinator Blog",
+        "entries": 1,
+        "chars": 2177,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 1706,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 3200,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "The MAD Podcast",
+        "entries": 1,
+        "chars": 2639,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI & I (Every)",
+        "entries": 1,
+        "chars": 1544,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1207,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Google DeepMind",
+        "entries": 2,
+        "chars": 4087,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Anthropic: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤"
+    ],
+    "totals": {
+      "X": {
+        "sources": 15,
+        "entries": 39,
+        "selected": 1
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 22,
+        "entries": 59,
+        "selected": 21
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 4,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-17/wechat_2026-12-17.html",
+    "cover_wide": "wechat/2026-12-17/cover_wide.png",
+    "cover_square": "wechat/2026-12-17/cover_square.png"
+  }
+}

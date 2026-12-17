@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Google says Gemini Titanium found 140 previously unknown vulnerabilities in Chromium, with five times as many validated findings as comparable competing models. Access is currently limited to approved">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-17.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-17.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-17.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Google unveils Gemini Titanium, says it found 140 previously unknown vulnerabilities in Chromium">
+<meta property="og:description" content="Google says Gemini Titanium found 140 previously unknown vulnerabilities in Chromium, with five times as many validated findings as comparable competing models. Access is currently">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-17.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-17/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 17, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-17.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Google unveils Gemini Titanium, says it found 140 previously unknown vulnerabilities in Chromium<span class="sub">Security model restricted to approved partners; Epoch AI explores the limits of math capabilities with a 32-fold inference budget</span></h1>
+    <div class="mast-meta">
+      <span><b>December 17, 2026</b> Thursday</span>
+      <span>Sources · Blog · X · Forbes · TechCrunch</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Google says <span class="hl">Gemini Titanium found 140 previously unknown vulnerabilities in Chromium</span>, with five times as many validated findings as comparable competing models. Access is currently limited to approved partners. Databricks announced $4 billion in strategic funding at a $236 billion valuation, with an annualized revenue run rate exceeding $8 billion. Epoch AI increased inference budgets to 32 times the standard level and solved six previously unsolved problems on FrontierMath Erdős, but <span class="hl-d">the cost reached $9,600 for a single problem</span>.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Specialized models expand security and audiovisual capabilities</h2><div class="sec-rule"></div><p class="sec-lead">Beyond capabilities, approval requirements, trials, and usage-based pricing shape how different models enter development workflows.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google launches Gemini Titanium security model</span><span class="tagchip">Launch</span></div><p>On December 16, 2026, Google launched Gemini Titanium, a cybersecurity model for vulnerability discovery, patching, and security testing. Google says the Chrome team used it to find <span class="term">140 previously unknown vulnerabilities</span> in Chromium, including cross-component flaws that earlier models had missed, with five times as many validated findings as comparable competing models. Access is currently available only to approved partners through Fairwind Beacon, subject to additional review and stricter security controls.</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google launches two Gemini Live models</span><span class="tagchip">Launch</span></div><p>Google launched Gemini Live 1 and Gemini Live Duplex 1, two models for real-time audio and video conversations. Google says Duplex 1 can see, hear, and speak simultaneously, without waiting for users to finish speaking before responding. Live 1 is designed for production-grade voice agents and supports <span class="term">more than 70 languages</span>. Both are available to try in Google AI Studio, though Duplex 1 is primarily optimized for English.</p><a class="more" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta launches second-generation Muse image and video models</span><span class="tagchip">Launch</span></div><p>On December 16, Meta launched Muse Video 2 and Muse Image 2 for video and image generation, respectively. The video model can generate clips up to <span class="term">30 seconds</span> long from prompts and can also use images, video, or audio as references. Meta also provides an integration guide for creative agents. Video input and output each cost <span class="term">$0.08 per second</span>, while images cost $0.01 each.</p><a class="more" href="https://research.meta.ai/blog/muse-video2-and-image2" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Gemini Titanium requires partner approval, Gemini Live offers trials through Google AI Studio, and Muse has published usage-based prices for images and video. Each launch comes with different access conditions. For developers, the security model first requires authorization, while real-time conversation and content generation models allow initial testing of interaction quality and usage costs. “Launched” should not automatically be read as “ready to deploy.”</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>Capital backs business context and real-world data</h2><div class="sec-rule"></div><p class="sec-lead">Enterprise AI and robotics face different data bottlenecks, leading to different uses for new funding.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Databricks announces $4 billion in strategic funding</span><span class="tagchip">Funding</span></div><p>Databricks announced <span class="term">$4 billion</span> in strategic funding at a $236 billion valuation. The company says its annualized revenue run rate has exceeded <span class="term">$8 billion</span>, up more than 70% year over year. Unity Ontology, introduced alongside the announcement, is positioned as an open, governable context layer that lets enterprises own their business context.</p><a class="more" href="https://x.com/databricks/status/2133193568877420882" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">Forbes</span><span class="it">PI raises $1.5 billion to expand robotics data collection</span><span class="tagchip">Funding</span></div><p>Robotics startup Physical Intelligence has raised <span class="term">$1.5 billion</span> at a $20.6 billion valuation, according to The New York Times and Forbes. The funds will expand real-world data collection, bringing the company’s total funding to more than $3.5 billion. Avenir and Lux Capital led the round, which values the company above the $11.5 billion valuation it received earlier in 2026.</p><a class="more" href="https://www.forbes.com/sites/annatong/2026/12/16/robot-startup-physical-intelligence-raises-15-billion-at-206-billion-valuation/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Alongside its $4 billion funding announcement, Databricks introduced Unity Ontology, focusing on helping enterprises own and govern their existing business context. Physical Intelligence’s $1.5 billion funding round will expand real-world data collection, focusing on acquiring more training material. These address different data supply bottlenecks: enterprise applications need existing data organized into usable context, while robotics still requires investment in gathering more real-world experience. Simply switching models cannot solve either problem.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agents move into workflows that can be inspected</h2><div class="sec-rule"></div><p class="sec-lead">Execution traces, human approval, and enterprise auditing are becoming part of agent delivery.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">LangChain launches raven-1 for trace evaluation</span><span class="tagchip">Launch</span></div><p>LangChain launched <span class="term">raven-1</span>, a model dedicated to evaluating agent execution logs, with support for up to 5 million tokens. It first filters for passages relevant to the question, then makes a judgment and locates supporting evidence, avoiding the loss of key information caused by simply truncating long logs. LangChain says internal tests put its evaluation accuracy at roughly 90% of Opus 5.5’s, at about 1/450 of the cost.</p><a class="more" href="https://www.langchain.com/blog/how-we-built-raven-1-million-token-trajectories" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude’s Outlook email add-in becomes generally available</span><span class="tagchip">Launch</span></div><p><span class="term">Claude for Outlook</span> is now generally available across all paid plans. It can help process unread emails, draft replies, and retain users’ feedback on email writing style. In Word, changes are presented together for users to accept or reject. In PowerPoint, it can create multiple slides at once while following the first slide’s style. Enterprise plans also support auditing add-in sessions and encrypting add-in data with customer-managed keys.</p><a class="more" href="https://claude.com/resources/articles/claude-for-microsoft-365-enterprise" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: raven-1 locates evidence in execution logs to support its judgments, while Claude’s office add-ins preserve human control through change approvals and session auditing. They address different checkpoints in automated workflows. Even if trace evaluation costs fall to roughly 1/450 of Opus 5.5’s, that cannot replace a user’s acceptance or rejection of specific changes. Enterprise acceptance testing needs to distinguish between “Is the process reliable?” and “Is the output approved for use?”</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>Also worth a look</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Epoch AI increases inference budgets, solves six math problems</span><span class="tagchip">Research</span></div><p>Epoch AI says it solved six previously unsolved problems on FrontierMath Erdős after increasing the inference budgets for GPT-6 Astra and GPT-6.2 Astra to <span class="term">32 times</span> the standard level. By increasing the number of attempts, extending runtime, and using other methods, the experiment tested whether spending more inference compute could continue to improve mathematical capabilities. The cost reached <span class="term">$9,600</span> for a single problem, and two of the three scaling methods showed no plateau in gains.</p><a class="more" href="https://x.com/EpochAIResearch/status/2133324137750003761" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">TechCrunch</span><span class="it">Lutnick testifies over delay in blacklisting Megaspeed</span><span class="tagchip">Regulation</span></div><p>At a Senate hearing on December 17, U.S. Commerce Secretary Lutnick faced questions from lawmakers about why <span class="term">Megaspeed</span> was not added to the export-control Entity List until November. Lutnick said NVIDIA had stopped supplying the company in June 2025, making it “not materially different” from a government blacklisting. Lawmakers countered that a company’s supply cutoff only ends direct sales, whereas an Entity List designation also requires other intermediaries to obtain licenses to sell U.S. technology.</p><a class="more" href="https://techcrunch.com/2026/12/17/lutnick-testifies-on-megaspeed-delay-as-senators-ask-who-knew-what-and-when/" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Inference budget</div><div class="d">The compute allocated through more attempts, longer runtimes, and other methods to test whether a model can solve harder problems.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Business context layer</div><div class="d">A way to organize an enterprise’s business context into a governable resource that the enterprise itself owns—the role Unity Ontology is positioned to serve.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Trace evaluation</div><div class="d">Inspecting an agent’s execution logs and locating evidence, rather than looking only at its final answer.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Which partners gain access to Gemini Titanium through Fairwind Beacon next, and how vulnerability findings feed into the patching process.</li><li>How gains in problem-solving and per-problem costs change as Epoch AI further expands inference budgets, and how far the two scaling methods that have not yet plateaued can go.</li><li>Whether export-control enforcement after the Megaspeed hearing further clarifies the distinction between a company cutting off supplies and licensing requirements for intermediaries.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=orzfno7-BBo" target="_blank" rel="noopener">How PerfectTed is making AI everyone’s advantage with ChatGPT and Codex</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=UOM938uBhm0" target="_blank" rel="noopener">How MIXI uses Codex to test games and help employees build software</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=aCTQE97erXo" target="_blank" rel="noopener">Swap genres &amp; restyle tracks | How to with Lyria 4 (Ep.3)</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=a22ukUDFHgY" target="_blank" rel="noopener">Edit stems &amp; extend tracks | How to with Lyria 4 (Ep. 2)</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 17, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
