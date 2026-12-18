@@ -1,0 +1,787 @@
+{
+  "date": "2026-12-18",
+  "edition": "",
+  "headline": "Anthropic推出Claude Conjectures，以最高1亿美元资助验证生物学猜想",
+  "subhead": "AI科研的检验转向实验台；实时交互产品开始把持续对话与后台任务并行处理",
+  "tldr": "Anthropic公开数百项Claude生物学猜想，提供<span class='hl'>最高1亿美元实验验证资助</span>；四项已有初步实验证据，但<span class='hl-d'>猜想仍需实验确认</span>。Mistral 5开放权重预览中，Flash在内部200项代码变更测试上的解题率为77%，参数规模不到Mistral Large 4的一半，但免费使用有许可限制。Thinking Machines开放Inkling实时多模态交互预览，支持边对话边执行任务；Meta同期开放Muse实时语音API，提供200多种预设声音。",
+  "sources_note": "Blog · CNBC",
+  "themes": [
+    {
+      "emoji": "🧬",
+      "title": "生物医学AI的检索与实验验证",
+      "lead": "让医学数据可检索，与让机器提出的猜想经得起实验，是不同层次的科研基础设施。",
+      "items": [
+        {
+          "title": "Claude生物猜想获最高1亿美元验证资助",
+          "summary": "Anthropic 发布 <span class='term'>Claude Conjectures</span>，公开数百项生物学猜想，并提供最高<span class='term'>1亿美元</span>资助实验验证。团队让数千个智能体分析公共基因组和蛋白质数据，再由科学家筛选、完善，线索包括天然基因编辑器。公司称，已有四项获得初步实验证据；这些猜想虽有证据支持，仍需实验确认。",
+          "source": "Blog",
+          "url": "https://www.anthropic.com/conjectures",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://assets.claude.com/2f8597c2309bb90e3d0ff585508583bc4a045f3b.pdf#page=3",
+              "source": "Blog"
+            },
+            {
+              "url": "https://conjectures.claude.com/grants-faq",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/AnthropicAI/status/2133613460378243115",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude's biological hypotheses get up to $100 million in validation funding",
+          "summary_en": "Anthropic has launched <span class='term'>Claude Conjectures</span>, publishing hundreds of biological hypotheses and offering up to <span class='term'>$100 million</span> to fund experimental validation. The team had thousands of agents analyze public genomic and protein data, then asked scientists to screen and refine the results, with leads including natural gene editors. The company says four hypotheses already have preliminary experimental evidence. Although supported by evidence, these hypotheses still require experimental confirmation.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "谷歌发布生物医学版EmbeddingGemma",
+          "summary": "12月17日，谷歌发布生物医学版 <span class='term'>EmbeddingGemma</span>，把医学影像、临床文本和单细胞数据转为可统一检索的向量。它针对通用模型难以捕捉的医学术语和影像特征训练，可在医院内网离线运行，患者数据无需外传。压缩后的端侧版本可小于 <span class='term'>200MB</span>，支持在工作站或手机上构建本地检索与分类应用。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/sundarpichai/status/2133608343839400353",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/googlegemma/status/2133608203900662013",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/GoogleDeepMind/status/2133608264688345258",
+              "source": "X"
+            }
+          ],
+          "title_en": "Google releases a biomedical version of EmbeddingGemma",
+          "summary_en": "On December 17, Google released a biomedical version of <span class='term'>EmbeddingGemma</span> that converts medical images, clinical text and single-cell data into vectors for unified retrieval. Trained to capture medical terminology and imaging features that general-purpose models struggle with, it can run offline on hospital intranets without sending patient data outside. A compressed on-device version can be smaller than <span class='term'>200MB</span>, enabling local retrieval and classification applications on workstations or phones.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Claude Conjectures面对的是如何证实新知识，生物医学版EmbeddingGemma面对的是如何利用已有数据；检索能力不能替代实验验证。最高1亿美元的验证资助与小于200MB的端侧版本，分别把投入放在实验环节和本地部署环节。对生物医学团队而言，两者需要不同的验收标准：前者看实验能否支持猜想，后者看检索与分类能否服务本地工作流。",
+      "title_en": "Biomedical AI: retrieval and experimental validation",
+      "lead_en": "Making medical data searchable and testing whether machine-generated hypotheses hold up in experiments are different layers of research infrastructure.",
+      "analysis_en": "🔍 Analysis: Claude Conjectures addresses how to substantiate new knowledge, while the biomedical version of EmbeddingGemma addresses how to use existing data. Retrieval cannot replace experimental validation. The validation funding of up to $100 million and the on-device version under 200MB focus resources on experiments and local deployment, respectively. For biomedical teams, the two require different acceptance criteria: whether experiments support the hypotheses in the first case, and whether retrieval and classification serve local workflows in the second."
+    },
+    {
+      "emoji": "🎙️",
+      "title": "实时交互走出轮流问答",
+      "lead": "语音入口不再只负责把话变成文字，还要处理任务执行期间如何继续与人交互。",
+      "items": [
+        {
+          "title": "Inkling开放实时多模态交互预览",
+          "summary": "Thinking Machines 开放 <span class='term'>Inkling Interaction</span> 试用，可持续感知音视频，在对话中并行执行任务。官方称，模型能根据情境主动插话或保持安静，也能一边交谈，一边生成图表、3D 模型和网页，而非轮流问答。API 已向部分合作伙伴开放并接受候补登记；出于安全考虑，通过 MCP 连接外部工具的能力仅限 API，不在体验平台提供。",
+          "source": "Blog",
+          "url": "https://thinkingmachines.ai/news/inkling-interaction/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thinkymachines/status/2133649998873292857",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/thinkymachines/status/2133650013649785008",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/shaojieb/status/2133651282791698539",
+              "source": "X"
+            }
+          ],
+          "title_en": "Inkling opens a preview of real-time multimodal interaction",
+          "summary_en": "Thinking Machines has opened a trial of <span class='term'>Inkling Interaction</span>, which can continuously process audio and video while executing tasks alongside conversation. The company says the model can decide when to interject or stay quiet based on context, and can generate charts, 3D models and web pages while talking, rather than relying on turn-by-turn exchanges. The API is available to selected partners, with a waitlist open. For safety reasons, connections to external tools through MCP are limited to the API and are not available on the demo platform.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Meta开放Muse实时语音API",
+          "summary": "Meta通过Model API向开发者开放Muse Realtime Voice，提供<span class='term'>200多种预设声音</span>。它可将复杂任务异步交给文本模型或自建智能体，后台处理时继续对话，结果在下一次回应中接入，避免打断用户。模型训练覆盖70多种语言，但官方建议初期使用经过充分验证的11种。",
+          "source": "Blog",
+          "url": "https://research.meta.ai/blog/muse-realtime-voice",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/MetaforDevs/status/2133622631865942501",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/AIatMeta/status/2133626130967965841",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2133633029809876997",
+              "source": "X"
+            }
+          ],
+          "title_en": "Meta opens its Muse real-time voice API",
+          "summary_en": "Meta has made Muse Realtime Voice available to developers through its Model API, offering <span class='term'>more than 200 preset voices</span>. It can asynchronously delegate complex tasks to a text model or custom agent, continue talking while work runs in the background, and incorporate the results into its next response without interrupting the user. The model was trained on more than 70 languages, but Meta recommends starting with the 11 that have been thoroughly validated.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Claude桌面端公测跨应用语音写作",
+          "summary": "Claude 在 Mac、Windows 和 Linux 桌面端公测 quick write，可在多数应用或网站里语音输入、起草和改写文字。按住快捷键说话，文字直接出现在当前输入位置，不必从聊天窗口复制。它只在按键期间收音，不保存录音，但会保存请求及整理后的听写文本；终端和密码框不支持此功能。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/talk-instead-of-type",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/claudeai/status/2133624245741580689",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2133624242889687348",
+              "source": "X"
+            },
+            {
+              "url": "https://support.claude.com/en/articles/18981055",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Claude desktop launches a public beta of cross-app voice writing",
+          "summary_en": "Claude has launched a public beta of quick write on Mac, Windows and Linux desktops, enabling voice input, drafting and rewriting in most apps or websites. Hold down a keyboard shortcut and speak, and the text appears directly at the current cursor position, without copying from a chat window. It captures audio only while the key is held and does not retain recordings, but it does retain requests and cleaned-up dictation text. The feature does not support terminals or password fields.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Inkling与Muse Realtime Voice都在拆开对话节奏和任务执行节奏，Claude quick write则选择按键期间收音、直接写入当前应用的明确边界。对开发者而言，这意味着不能只用回应速度评价交互体验，还要检查后台结果如何回到对话、系统何时应当保持安静。Muse训练覆盖70多种语言，但初期建议使用11种，也说明可接入的语言范围不等于已充分验证的产品范围。",
+      "title_en": "Real-time interaction moves beyond turn-taking",
+      "lead_en": "Voice interfaces no longer just turn speech into text; they also need to keep interacting with people while tasks are running.",
+      "analysis_en": "🔍 Analysis: Both Inkling and Muse Realtime Voice separate the pace of conversation from the pace of task execution. Claude quick write instead sets a clear boundary: capture audio while a key is held down and write directly into the current app. For developers, this means response speed alone cannot measure the interaction experience. They also need to examine how background results feed back into the conversation and when the system should stay quiet. Muse was trained on more than 70 languages, but only 11 are initially recommended, underscoring that language coverage is not the same as a thoroughly validated product offering."
+    },
+    {
+      "emoji": "🤖",
+      "title": "编程智能体的模型选择",
+      "lead": "模型能否替换、上下文能否保留，正在成为编程工具选型的一部分。",
+      "items": [
+        {
+          "title": "Mistral 5双模型开放权重预览",
+          "summary": "Mistral 与英伟达合作推出 Mistral 5 Nano、Flash 开放权重预览，可下载部署或通过 API 使用。官方称，在由内部代码库200项已合并代码变更构成的测试中，Flash 解题率达 <span class='term'>77%</span>，高于 Mistral Large 4 的60%，参数规模却不到后者一半。两款模型采用修改版 MIT 许可，模型托管商和大型企业的免费使用受限。",
+          "source": "Blog",
+          "url": "https://mistral.ai/news/mistral-5/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://mistral.ai/news/mistral-5",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Mistral 5 launches an open-weight preview of two models",
+          "summary_en": "Mistral and NVIDIA have launched an open-weight preview of Mistral 5 Nano and Flash, available for download and deployment or through an API. The company says Flash achieved a <span class='term'>77%</span> solve rate on a test comprising 200 merged code changes from internal codebases, compared with 60% for Mistral Large 4, despite having less than half as many parameters. Both models use a modified MIT license that restricts free use by model hosting providers and large enterprises.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Perplexity推出跨环境编程智能体",
+          "summary": "Perplexity 发布 <span class='term'>Perplexity for Engineering</span>，支持在本地、远程机器和云端运行编程任务。工程师可在任务中途切换不同厂商的模型，保留已有对话和代码库上下文，也可让两个模型分工编写与审查代码。常驻智能体能在笔记本合上后继续工作，但采取重大操作前需获得批准。",
+          "source": "Blog",
+          "url": "https://www.perplexity.ai/hub/blog/introducing-perplexity-for-engineering",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/perplexity_ai/status/2133618005741645871",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/denisyarats/status/2133618391629824236",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/AravSrinivas/status/2133618590335094924",
+              "source": "X"
+            }
+          ],
+          "title_en": "Perplexity launches a coding agent that works across environments",
+          "summary_en": "Perplexity has launched <span class='term'>Perplexity for Engineering</span>, supporting coding tasks on local machines, remote machines and in the cloud. Engineers can switch between models from different providers midway through a task while preserving the existing conversation and codebase context, or assign two models to write and review code separately. A persistent agent can keep working after a laptop is closed, but needs approval before taking major actions.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Mistral 5提供可下载的模型选择，Perplexity for Engineering则把模型替换放进正在执行的任务里，降低更换模型时重建上下文的负担。Flash的77%解题率来自内部200项代码变更测试，不能直接当作跨代码库的选型结论；开放权重也不等于所有企业都能免费使用。对工程团队而言，模型表现、任务迁移能力和许可成本需要一起评估，而不是只比较单次解题率。",
+      "title_en": "Model choice for coding agents",
+      "lead_en": "The ability to switch models and preserve context is becoming part of choosing coding tools.",
+      "analysis_en": "🔍 Analysis: Mistral 5 offers downloadable model options, while Perplexity for Engineering brings model switching into tasks already underway, reducing the burden of rebuilding context when changing models. Flash's 77% solve rate comes from an internal test of 200 code changes and cannot directly determine model choice across codebases. Open weights also do not mean free use for every business. For engineering teams, model performance, task portability and licensing costs need to be assessed together, rather than comparing solve rates alone."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "Claude 零留存方案公测扩至第三方客户",
+          "summary": "Anthropic 将 Claude 的 <span class='term'>EFS 零数据留存</span>方案扩至第三方产品客户，现已公测；此前仅覆盖企业内部使用。官方称，输入输出由开发商或客户存储，交付后 Anthropic 及云提供商不保留副本，同时仍可跨请求自动监测滥用，而非只筛查单次请求。开发商与客户均须符合资格，存储等云服务费用仍照常收取。",
+          "source": "Blog",
+          "url": "https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://platform.claude.com/docs/en/manage-claude/user-profiles/check-eligibility",
+              "source": "Blog"
+            },
+            {
+              "url": "https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/claudeai/status/2133640163351777650",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude's zero-retention public beta expands to customers of third-party products",
+          "summary_en": "Anthropic has expanded Claude's <span class='term'>EFS zero data retention</span> offering to customers of third-party products, now in public beta; it previously covered only internal enterprise use. The company says inputs and outputs are stored by developers or customers, with neither Anthropic nor cloud providers retaining copies after delivery. The system can still automatically monitor for abuse across requests, rather than screening only individual requests. Both developers and customers must meet eligibility requirements, and normal charges for storage and other cloud services still apply.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "英伟达要求云商审查下游算力客户",
+          "summary": "据 CNBC 获得的文件，英伟达要求 AI 云服务商报告已知或疑似违反美国出口管制的行为，并审查直接客户之外的<span class='term'>下游算力使用者</span>。此前审查多在芯片交付前进行，如今云商还需持续核查，并按要求提供记录。两名知情人士预计，额外审查将延误部分芯片交付；英伟达拒绝置评。",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/18/nvidia-ai-cloud-compliance.html",
+          "tag": "合规",
+          "title_en": "NVIDIA requires cloud providers to screen downstream compute users",
+          "summary_en": "According to documents obtained by CNBC, NVIDIA requires AI cloud providers to report known or suspected violations of U.S. export controls and to screen <span class='term'>downstream compute users</span> beyond their direct customers. Reviews previously took place mostly before chips were delivered; cloud providers must now also conduct ongoing checks and provide records on request. Two people familiar with the matter expect the additional checks to delay some chip deliveries. NVIDIA declined to comment.",
+          "tag_en": "Compliance"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "Claude Conjectures",
+      "desc": "由智能体分析公共生物数据、科学家筛选完善，再交给实验验证的一批生物学猜想。",
+      "term_en": "Claude Conjectures",
+      "desc_en": "A collection of biological hypotheses generated through agents' analysis of public biological data, screened and refined by scientists, then submitted for experimental validation."
+    },
+    {
+      "term": "异步交互",
+      "desc": "复杂任务在后台执行时，对话仍可继续，处理结果随后接回交流过程。",
+      "term_en": "Asynchronous interaction",
+      "desc_en": "Conversation can continue while complex tasks run in the background, with results fed back into the exchange afterward."
+    },
+    {
+      "term": "零数据留存",
+      "desc": "Claude的EFS方案让输入输出由开发商或客户存储，交付后Anthropic及云提供商不保留副本。",
+      "term_en": "Zero data retention",
+      "desc_en": "Claude's EFS offering has developers or customers store inputs and outputs, with neither Anthropic nor cloud providers retaining copies after delivery."
+    }
+  ],
+  "watchlist": [
+    "Claude Conjectures已获初步实验证据的四项猜想，后续验证能否进一步支持其结论。",
+    "Inkling的API开放范围，以及仅限API的MCP工具连接如何进入实际应用。",
+    "英伟达要求审查下游算力使用者后，云商持续核查与提供记录的要求是否影响芯片交付。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Claude生物猜想获最高1亿美元验证资助",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Mistral 5双模型开放权重预览",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "Inkling开放实时多模态交互预览",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Perplexity推出跨环境编程智能体",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "谷歌发布生物医学版EmbeddingGemma",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Meta开放Muse实时语音API",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Claude 零留存方案公测扩至第三方客户",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Claude桌面端公测跨应用语音写作",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "英伟达要求云商审查下游算力客户",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Anthropic",
+      "title": "The latest from our biology team",
+      "url": "https://www.youtube.com/watch?v=mY9lemOtqmU",
+      "published": "2026-12-17T17:24:23+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Anthropic",
+      "title": "Introducing Claude Conjectures",
+      "url": "https://www.youtube.com/watch?v=1tyywaRhWck",
+      "published": "2026-12-17T17:12:59+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "Access your dot on Apple Watch",
+      "url": "https://www.youtube.com/watch?v=c0lNaI0BaUM",
+      "published": "2026-12-18T02:54:31+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "OpenAI",
+      "title": "What’s new for ChatGPT plugin developers",
+      "url": "https://www.youtube.com/watch?v=bu_S9DR5cjs",
+      "published": "2026-12-18T01:18:17+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Google DeepMind",
+      "title": "A look back at AI in 2026 with Hannah Fry",
+      "url": "https://www.youtube.com/watch?v=l3FJZzTTXl0",
+      "published": "2026-12-17T18:00:28+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "AI Explained",
+      "title": "Astra-6.3, Model 7, and Hyper-Acceleration",
+      "url": "https://www.youtube.com/watch?v=7GZkLqD6qJg",
+      "published": "2026-12-17T18:39:07+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "How Blue Owl Went From Lending Money to Building Data Centers With Meta",
+      "url": "https://www.youtube.com/watch?v=TBuAG_EuwH4",
+      "published": "2026-12-18T15:30:34+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "a16z",
+      "title": "Why the Biggest Winners in Tech Can Still Be Underestimated",
+      "url": "https://www.youtube.com/watch?v=3lLpaKWWtYQ",
+      "published": "2026-12-17T16:46:29+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Anthropic launches Claude Conjectures, offering up to $100 million to test biological hypotheses",
+  "subhead_en": "AI research faces the test of laboratory experiments; real-time products begin pairing ongoing conversation with background tasks",
+  "tldr_en": "Anthropic has published hundreds of biological hypotheses generated by Claude, offering <span class='hl'>up to $100 million for experimental validation</span>. Four already have preliminary experimental evidence, but <span class='hl-d'>the hypotheses still require experimental confirmation</span>. Mistral 5 is available in an open-weight preview: Flash achieved a 77% solve rate on an internal test of 200 code changes, with less than half the parameters of Mistral Large 4, though free use is subject to license restrictions. Thinking Machines has opened a preview of Inkling's real-time multimodal interaction, allowing tasks to run alongside conversation. Meta has also opened its Muse real-time voice API, offering more than 200 preset voices.",
+  "sources_note_en": "Blog · CNBC",
+  "watchlist_en": [
+    "Whether further validation strengthens support for the four Claude Conjectures hypotheses that already have preliminary experimental evidence.",
+    "The scope of Inkling API access, and how its API-only MCP tool connections make their way into practical applications.",
+    "Whether ongoing checks and record-sharing requirements for cloud providers affect chip deliveries after NVIDIA's move to require screening of downstream compute users."
+  ],
+  "my_take": {
+    "zh": "我认为，Claude Conjectures最值得关注的不是数百项猜想，而是为实验验证提供最高1亿美元资助。四项猜想有初步证据，不等于已经确认；比起AI能提出多少猜想，我更关心有多少经得起实验。",
+    "en": "To me, the real story in Claude Conjectures isn’t the hundreds of hypotheses—it’s the offer of up to $100 million to test them experimentally. Preliminary evidence for four hypotheses isn’t confirmation; I care more about how many hold up in experiments than how many AI can generate.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 682,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 6,
+        "chars": 540,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 2,
+        "chars": 202,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 2,
+        "chars": 612,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Google Labs",
+        "entries": 2,
+        "chars": 585,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 397,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 744,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 2,
+        "chars": 349,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 3,
+        "chars": 1026,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 500,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 617,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Steinberger",
+        "entries": 1,
+        "chars": 130,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 721,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 3,
+        "chars": 756,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Claude",
+        "entries": 3,
+        "chars": 850,
+        "selected": 2
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8179,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40157,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 2,
+        "chars": 16285,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "OpenAI News",
+        "entries": 1,
+        "chars": 240,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Claude Blog",
+        "entries": 2,
+        "chars": 14237,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Hugging Face Blog",
+        "entries": 2,
+        "chars": 332,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 7769,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 11862,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 3804,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 5916,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 14185,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1893,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4302,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Meta AI",
+        "entries": 1,
+        "chars": 11751,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 2,
+        "chars": 24188,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 3,
+        "chars": 846,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "NVIDIA Blog",
+        "entries": 1,
+        "chars": 12169,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "No Priors",
+        "entries": 1,
+        "chars": 1706,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Unsupervised Learning (Redpoint)",
+        "entries": 1,
+        "chars": 3200,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "The MAD Podcast",
+        "entries": 1,
+        "chars": 2710,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Anthropic",
+        "entries": 2,
+        "chars": 1324,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 2,
+        "chars": 1874,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Google DeepMind",
+        "entries": 1,
+        "chars": 2375,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "AI Explained",
+        "entries": 1,
+        "chars": 2722,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "a16z",
+        "entries": 2,
+        "chars": 5585,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Anthropic: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；OpenAI: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Google DeepMind: 2/2 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；AI Explained: 1/1 个视频的字幕"
+    ],
+    "totals": {
+      "X": {
+        "sources": 15,
+        "entries": 45,
+        "selected": 2
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 19,
+        "entries": 57,
+        "selected": 21
+      },
+      "YouTube": {
+        "sources": 5,
+        "entries": 8,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-18/wechat_2026-12-18.html",
+    "cover_wide": "wechat/2026-12-18/cover_wide.png",
+    "cover_square": "wechat/2026-12-18/cover_square.png"
+  }
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Anthropic公开数百项Claude生物学猜想，提供最高1亿美元实验验证资助；四项已有初步实验证据，但猜想仍需实验确认。Mistral 5开放权重预览中，Flash在内部200项代码变更测试上的解题率为77%，参数规模不到Mistral Large 4的一半，但免费使用有许可限制。Thinking Machines开放Inkling实时多模态交互预览，支持边对话边执行任务；Meta同期开放Mu">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-18.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-18.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-18.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Anthropic推出Claude Conjectures，以最高1亿美元资助验证生物学猜想">
+<meta property="og:description" content="Anthropic公开数百项Claude生物学猜想，提供最高1亿美元实验验证资助；四项已有初步实验证据，但猜想仍需实验确认。Mistral 5开放权重预览中，Flash在内部200项代码变更测试上的解题率为77%，参数规模不到Mistral Large 4的一半，但免费使用有许可限制。Thinking Machines开放Inkling实时多模态交互预览，支">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-18.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-18/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月18日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-18.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Anthropic推出Claude Conjectures，以最高1亿美元资助验证生物学猜想<span class="sub">AI科研的检验转向实验台；实时交互产品开始把持续对话与后台任务并行处理</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月18日</b> 周五</span>
+      <span>来源 · Blog · CNBC</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Anthropic公开数百项Claude生物学猜想，提供<span class="hl">最高1亿美元实验验证资助</span>；四项已有初步实验证据，但<span class="hl-d">猜想仍需实验确认</span>。Mistral 5开放权重预览中，Flash在内部200项代码变更测试上的解题率为77%，参数规模不到Mistral Large 4的一半，但免费使用有许可限制。Thinking Machines开放Inkling实时多模态交互预览，支持边对话边执行任务；Meta同期开放Muse实时语音API，提供200多种预设声音。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🧬</span>生物医学AI的检索与实验验证</h2><div class="sec-rule"></div><p class="sec-lead">让医学数据可检索，与让机器提出的猜想经得起实验，是不同层次的科研基础设施。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude生物猜想获最高1亿美元验证资助</span><span class="tagchip">研究</span></div><p>Anthropic 发布 <span class="term">Claude Conjectures</span>，公开数百项生物学猜想，并提供最高<span class="term">1亿美元</span>资助实验验证。团队让数千个智能体分析公共基因组和蛋白质数据，再由科学家筛选、完善，线索包括天然基因编辑器。公司称，已有四项获得初步实验证据；这些猜想虽有证据支持，仍需实验确认。</p><a class="more" href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">谷歌发布生物医学版EmbeddingGemma</span><span class="tagchip">发布</span></div><p>12月17日，谷歌发布生物医学版 <span class="term">EmbeddingGemma</span>，把医学影像、临床文本和单细胞数据转为可统一检索的向量。它针对通用模型难以捕捉的医学术语和影像特征训练，可在医院内网离线运行，患者数据无需外传。压缩后的端侧版本可小于 <span class="term">200MB</span>，支持在工作站或手机上构建本地检索与分类应用。</p><a class="more" href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Claude Conjectures面对的是如何证实新知识，生物医学版EmbeddingGemma面对的是如何利用已有数据；检索能力不能替代实验验证。最高1亿美元的验证资助与小于200MB的端侧版本，分别把投入放在实验环节和本地部署环节。对生物医学团队而言，两者需要不同的验收标准：前者看实验能否支持猜想，后者看检索与分类能否服务本地工作流。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🎙️</span>实时交互走出轮流问答</h2><div class="sec-rule"></div><p class="sec-lead">语音入口不再只负责把话变成文字，还要处理任务执行期间如何继续与人交互。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Inkling开放实时多模态交互预览</span><span class="tagchip">发布</span></div><p>Thinking Machines 开放 <span class="term">Inkling Interaction</span> 试用，可持续感知音视频，在对话中并行执行任务。官方称，模型能根据情境主动插话或保持安静，也能一边交谈，一边生成图表、3D 模型和网页，而非轮流问答。API 已向部分合作伙伴开放并接受候补登记；出于安全考虑，通过 MCP 连接外部工具的能力仅限 API，不在体验平台提供。</p><a class="more" href="https://thinkingmachines.ai/news/inkling-interaction/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta开放Muse实时语音API</span><span class="tagchip">发布</span></div><p>Meta通过Model API向开发者开放Muse Realtime Voice，提供<span class="term">200多种预设声音</span>。它可将复杂任务异步交给文本模型或自建智能体，后台处理时继续对话，结果在下一次回应中接入，避免打断用户。模型训练覆盖70多种语言，但官方建议初期使用经过充分验证的11种。</p><a class="more" href="https://research.meta.ai/blog/muse-realtime-voice" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude桌面端公测跨应用语音写作</span><span class="tagchip">发布</span></div><p>Claude 在 Mac、Windows 和 Linux 桌面端公测 quick write，可在多数应用或网站里语音输入、起草和改写文字。按住快捷键说话，文字直接出现在当前输入位置，不必从聊天窗口复制。它只在按键期间收音，不保存录音，但会保存请求及整理后的听写文本；终端和密码框不支持此功能。</p><a class="more" href="https://claude.com/resources/articles/talk-instead-of-type" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Inkling与Muse Realtime Voice都在拆开对话节奏和任务执行节奏，Claude quick write则选择按键期间收音、直接写入当前应用的明确边界。对开发者而言，这意味着不能只用回应速度评价交互体验，还要检查后台结果如何回到对话、系统何时应当保持安静。Muse训练覆盖70多种语言，但初期建议使用11种，也说明可接入的语言范围不等于已充分验证的产品范围。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>编程智能体的模型选择</h2><div class="sec-rule"></div><p class="sec-lead">模型能否替换、上下文能否保留，正在成为编程工具选型的一部分。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral 5双模型开放权重预览</span><span class="tagchip">发布</span></div><p>Mistral 与英伟达合作推出 Mistral 5 Nano、Flash 开放权重预览，可下载部署或通过 API 使用。官方称，在由内部代码库200项已合并代码变更构成的测试中，Flash 解题率达 <span class="term">77%</span>，高于 Mistral Large 4 的60%，参数规模却不到后者一半。两款模型采用修改版 MIT 许可，模型托管商和大型企业的免费使用受限。</p><a class="more" href="https://mistral.ai/news/mistral-5/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Perplexity推出跨环境编程智能体</span><span class="tagchip">发布</span></div><p>Perplexity 发布 <span class="term">Perplexity for Engineering</span>，支持在本地、远程机器和云端运行编程任务。工程师可在任务中途切换不同厂商的模型，保留已有对话和代码库上下文，也可让两个模型分工编写与审查代码。常驻智能体能在笔记本合上后继续工作，但采取重大操作前需获得批准。</p><a class="more" href="https://www.perplexity.ai/hub/blog/introducing-perplexity-for-engineering" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Mistral 5提供可下载的模型选择，Perplexity for Engineering则把模型替换放进正在执行的任务里，降低更换模型时重建上下文的负担。Flash的77%解题率来自内部200项代码变更测试，不能直接当作跨代码库的选型结论；开放权重也不等于所有企业都能免费使用。对工程团队而言，模型表现、任务迁移能力和许可成本需要一起评估，而不是只比较单次解题率。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">📌</span>其他值得一看</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude 零留存方案公测扩至第三方客户</span><span class="tagchip">发布</span></div><p>Anthropic 将 Claude 的 <span class="term">EFS 零数据留存</span>方案扩至第三方产品客户，现已公测；此前仅覆盖企业内部使用。官方称，输入输出由开发商或客户存储，交付后 Anthropic 及云提供商不保留副本，同时仍可跨请求自动监测滥用，而非只筛查单次请求。开发商与客户均须符合资格，存储等云服务费用仍照常收取。</p><a class="more" href="https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">英伟达要求云商审查下游算力客户</span><span class="tagchip">合规</span></div><p>据 CNBC 获得的文件，英伟达要求 AI 云服务商报告已知或疑似违反美国出口管制的行为，并审查直接客户之外的<span class="term">下游算力使用者</span>。此前审查多在芯片交付前进行，如今云商还需持续核查，并按要求提供记录。两名知情人士预计，额外审查将延误部分芯片交付；英伟达拒绝置评。</p><a class="more" href="https://www.cnbc.com/2026/12/18/nvidia-ai-cloud-compliance.html" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Claude Conjectures</div><div class="d">由智能体分析公共生物数据、科学家筛选完善，再交给实验验证的一批生物学猜想。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">异步交互</div><div class="d">复杂任务在后台执行时，对话仍可继续，处理结果随后接回交流过程。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">零数据留存</div><div class="d">Claude的EFS方案让输入输出由开发商或客户存储，交付后Anthropic及云提供商不保留副本。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>Claude Conjectures已获初步实验证据的四项猜想，后续验证能否进一步支持其结论。</li><li>Inkling的API开放范围，以及仅限API的MCP工具连接如何进入实际应用。</li><li>英伟达要求审查下游算力使用者后，云商持续核查与提供记录的要求是否影响芯片交付。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 8</b><ul><li><span class="ch">Anthropic</span><a href="https://www.youtube.com/watch?v=mY9lemOtqmU" target="_blank" rel="noopener">The latest from our biology team</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Anthropic</span><a href="https://www.youtube.com/watch?v=1tyywaRhWck" target="_blank" rel="noopener">Introducing Claude Conjectures</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=c0lNaI0BaUM" target="_blank" rel="noopener">Access your dot on Apple Watch</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=bu_S9DR5cjs" target="_blank" rel="noopener">What’s new for ChatGPT plugin developers</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Google DeepMind</span><a href="https://www.youtube.com/watch?v=l3FJZzTTXl0" target="_blank" rel="noopener">A look back at AI in 2026 with Hannah Fry</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">AI Explained</span><a href="https://www.youtube.com/watch?v=7GZkLqD6qJg" target="_blank" rel="noopener">Astra-6.3, Model 7, and Hyper-Acceleration</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=TBuAG_EuwH4" target="_blank" rel="noopener">How Blue Owl Went From Lending Money to Building Data Centers With Meta</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=3lLpaKWWtYQ" target="_blank" rel="noopener">Why the Biggest Winners in Tech Can Still Be Underestimated</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月18日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
