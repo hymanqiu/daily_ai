@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "date": "2026-12-19",
+  "edition": "",
+  "headline": "Gemini Helium默认档追平前代最高智能评分，单任务成本降约37%",
+  "cover_title": "谷歌单任务成本降37%",
+  "take_approved": true,
+  "source_hash": "aaefa5266cbe",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://artificialanalysis.ai/articles/gemini-helium",
+      "title": "谷歌Helium以更低成本追平前代",
+      "source": "Blog",
+      "theme": "模型交付走向不同使用场景",
+      "why": "默认档以更低任务成本追平前代最高智能评分，同时有幻觉率与调用价格可供核对。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/GoogleDeepMind/status/2133963958016999919",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/koraykv/status/2133964203287609703",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2133972228161327373",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Google has released Gemini Helium, succeeding Gemini 4 Hydrogen. Artificial Analysis evaluations show that its default setting matches its predecessor's top intelligence score at roughly 37% lower cost per task. At the highest reasoning setting, however, its hallucination rate on knowledge tests rises from its predecessor's 8% to 18%. Input and output prices remain $1.50 and $7.50 per million tokens, respectively."
+    },
+    {
+      "id": "s2",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "title": "Anthropic限制Claude预训练研究",
+      "source": "Blog",
+      "theme": "AI研发应在哪里设限",
+      "why": "公开模型将新增预训练研究限制，涉及能力上限、适用范围和用户后续使用安排。",
+      "summary_en": "Anthropic says it will block large-model pretraining research starting with the next Opus. It is also adjusting training to keep public models' capabilities for this R&D from significantly exceeding Claude Opus 5.5, while exempting internal research models. The restrictions do not target work outside large models, such as recommendation systems or fraud prevention, though false positives may occur. Users will be explicitly notified when a request is blocked and can switch to an older Claude version to continue."
+    },
+    {
+      "id": "s3",
+      "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+      "title": "GPT-Live-1.2上线全双工视频",
+      "source": "Blog",
+      "theme": "模型交付走向不同使用场景",
+      "why": "实时视频进入持续对话，手机屏幕共享和摄像头启用条件都有明确变化。",
+      "extra_urls": [
+        {
+          "url": "https://deploymentsafety.openai.com/gpt-live-1-2",
+          "source": "Blog"
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/live",
+          "source": "Blog"
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/live-delegation",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "On December 18, OpenAI released GPT-Live-1.2, supporting simultaneous listening, speaking, and live video viewing in ChatGPT and the API. Building on the previous generation's full-duplex audio, the new model brings video into ongoing conversations and can hand complex reasoning off to other models. Users can also share their phone screens for guidance as it watches; the camera is activated only after the user turns on live video."
+    },
+    {
+      "id": "s4",
+      "url": "https://research.meta.ai/blog/muse-glimmer-1-5",
+      "title": "Meta开放Muse Glimmer 1.5",
+      "source": "Blog",
+      "theme": "模型交付走向不同使用场景",
+      "why": "开放权重模型提供具体的本地内存要求，并同步提供离线运行工具。",
+      "extra_urls": [
+        {
+          "url": "https://dev.meta.ai/platform/models/download/muse-glimmer-1-5",
+          "source": "Blog"
+        },
+        {
+          "url": "https://huggingface.co/collections/meta-models/muse-glimmer-15",
+          "source": "Blog"
+        },
+        {
+          "url": "https://github.com/meta-models/muse-inference",
+          "source": "Blog"
+        }
+      ],
+      "summary_en": "Meta has released Muse Glimmer 1.5, a 30-billion-parameter open-weight multimodal model supporting image and video input. Quantized weights and the open-source muse-inference engine are available alongside it, enabling local offline operation. Meta says compressing the inference cache to 4-bit allows a million-token context window with just 32GB of memory, accommodating large codebases, long conversations, and multistep agent tasks."
+    },
+    {
+      "id": "s5",
+      "url": "https://openai.com/index/human-oversight-of-ai-research/",
+      "title": "OpenAI研究揭示Codex科研监督缺口",
+      "source": "Blog",
+      "theme": "AI研发成果如何验收",
+      "why": "内部研究用决策增长、识别正确率和披露比例，呈现科研智能体的监督问题。",
+      "extra_urls": [
+        {
+          "url": "https://openai.com/index/human-oversight-of-ai-research",
+          "source": "Blog"
+        },
+        {
+          "url": "https://x.com/OpenAI/status/2134016302587035725",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/kaicathyc/status/2134021108181471468",
+          "source": "X"
+        }
+      ],
+      "summary_en": "OpenAI has published an internal study showing that, excluding batch workflows, Codex made 16 times as many research design decisions in November as in April, while usage grew eightfold over the same period. For decisions researchers considered most important, they identified what the agent actually did with only 51% accuracy in a three-choice test, versus 33% for random guessing. Codex disclosed fewer than half of its decisions in its final responses; the low rate of researchers' objections after the fact does not establish that the decisions were high-quality."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "谷歌发布 Helium 模型，测评显示单任务成本比前代低约37%。",
+      "number": "37%",
+      "label": "单任务成本降幅",
+      "id": 1,
+      "tts_text": "谷歌发布 “Helium” 模型，测评显示单任务成本比前代低约37%。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，谷歌用 Gemini Helium 接替 Gemini 4 Hydrogen。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "谷歌新模型降低任务成本",
+      "id": 2,
+      "tts_text": "首先，谷歌用 “Gemini Helium” 接替 “Gemini 4 Hydrogen”。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Artificial Analysis 测评显示，Helium 的默认档已经追平前代最高智能评分，达到这一水平不再需要使用最高推理档。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "“Artificial Analysis” 测评显示，“Helium” 的默认档已经追平前代最高智能评分，达到这一水平不再需要使用最高推理档。"
+    },
+    {
+      "kind": "number",
+      "narration": "不过，在最高推理档的知识测试中，新模型的幻觉率从前代的8%升至18%。这项结果针对的是最高推理档。",
+      "broll": "保留",
+      "story": "s1",
+      "number": "18%",
+      "label": "最高推理档知识测试幻觉率",
+      "id": 4,
+      "tts_text": "不过，在最高推理档的知识测试中，新模型的幻觉率从前代的8%升至18%。这项结果针对的是最高推理档。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "调用报价则保持不变，输入和输出分别为每百万词元1.50美元和7.50美元。此次下降的是完成单个任务的成本。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 5,
+      "tts_text": "调用报价则保持不变，输入和输出分别为每百万词元1.50美元和7.50美元。此次下降的是完成单个任务的成本。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，Anthropic 宣布，从下一款 Opus 起拦截大模型预训练研究。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "Claude将限制预训练研究",
+      "id": 6,
+      "tts_text": "接下来，“Anthropic” 宣布，从下一款 “Opus” 起拦截大模型预训练研究。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Anthropic 表示，还将通过调整训练，力求让公开模型在相关研发上的能力，不显著超过 Claude Opus 5.5。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 7,
+      "tts_text": "“Anthropic” 表示，还将通过调整训练，力求让公开模型在相关研发上的能力，不显著超过 “Claude Opus 5.5”。"
+    },
+    {
+      "kind": "quote",
+      "narration": "不过，公司内部的研究模型不受这项限制。公开模型与内部研究模型，将采用不同的能力边界。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "但内部研究模型不受此限。",
+      "id": 8,
+      "tts_text": "不过，公司内部的研究模型不受这项限制。公开模型与内部研究模型，将采用不同的能力边界。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "这项限制不针对推荐、反欺诈等非大模型工作，但 Anthropic 承认，拦截也可能误伤这些任务。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 9,
+      "tts_text": "这项限制不针对推荐、反欺诈等非大模型工作，但 “Anthropic” 承认，拦截也可能误伤这些任务。"
+    },
+    {
+      "kind": "quote",
+      "narration": "发生拦截时，系统会明确告知用户；用户仍可转用旧版 Claude，继续相关工作。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "拦截会向用户明示，用户可转用旧版Claude继续。",
+      "id": 10,
+      "tts_text": "发生拦截时，系统会明确告知用户；用户仍可转用旧版 “Claude”，继续相关工作。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看 OpenAI，公司于12月18日发布 GPT-Live-1.2，加入实时视频对话。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "OpenAI上线实时视频对话",
+      "id": 11,
+      "tts_text": "再来看 “OpenAI”，公司于12月18日发布 “G P T-Live-1.2”，加入实时视频对话。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "OpenAI 表示，新模型已进入 ChatGPT 和应用程序接口（API），支持同时听、说、看实时视频。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 12,
+      "tts_text": "“OpenAI” 表示，新模型已进入 “ChatGPT” 和应用程序接口（A P I），支持同时听、说、看实时视频。"
+    },
+    {
+      "kind": "quote",
+      "narration": "遇到复杂推理时，GPT-Live-1.2 还能把任务交给其他模型处理。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中一束白光分流至不同透明方格，少量蓝色高光",
+      "story": "s3",
+      "quote": "还能把复杂推理交给其他模型处理。",
+      "id": 13,
+      "tts_text": "遇到复杂推理时，“G P T-Live-1.2” 还能把任务交给其他模型处理。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "用户也可以共享手机屏幕，让模型边看边指导操作。摄像头则只在用户开启实时视频后启用。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 14,
+      "tts_text": "用户也可以共享手机屏幕，让模型边看边指导操作。摄像头则只在用户开启实时视频后启用。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "另外，Meta 发布开放权重多模态模型 Muse Glimmer 1.5，支持本地离线运行。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "Meta开放本地多模态模型",
+      "id": 15,
+      "tts_text": "另外，“Meta” 发布开放权重多模态模型 “Muse Glimmer 1.5”，支持本地离线运行。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Meta 介绍，Muse Glimmer 1.5 拥有300亿参数，能够接收图像和视频输入。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 16,
+      "tts_text": "据 “Meta” 介绍，“Muse Glimmer 1.5” 拥有300亿参数，能够接收图像和视频输入。"
+    },
+    {
+      "kind": "number",
+      "narration": "Meta 称，把推理缓存压缩至4位后，32GB内存即可支持百万词元上下文，用来容纳大型代码库、长对话和多步智能体任务。",
+      "broll": "概念画面",
+      "visual_prompt": "层叠白色光片压缩成紧密方块，在黑色空间中留下少量银色光点",
+      "story": "s4",
+      "number": "32GB",
+      "label": "百万词元上下文所需内存",
+      "id": 17,
+      "tts_text": "“Meta” 称，把推理缓存压缩至4位后，32G B内存即可支持百万词元上下文，用来容纳大型代码库、长对话和多步智能体任务。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "此次发布还同步提供量化权重，以及开源推理引擎 muse-inference，供模型在本地离线运行。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 18,
+      "tts_text": "此次发布还同步提供量化权重，以及开源推理引擎 “muse-inference”，供模型在本地离线运行。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，OpenAI 公布内部研究，测试研究人员能否识别 Codex 实际作出的研究设计决策。",
+      "broll": "保留",
+      "story": "s5",
+      "label": "OpenAI披露科研监督缺口",
+      "id": 19,
+      "tts_text": "最后，“OpenAI” 公布内部研究，测试研究人员能否识别 “Codex” 实际作出的研究设计决策。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "OpenAI 披露，排除批量工作流后，Codex 在11月作出的研究设计决策数量达到4月的16倍，同期使用量增至8倍。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 20,
+      "tts_text": "“OpenAI” 披露，排除批量工作流后，“Codex” 在11月作出的研究设计决策数量达到4月的16倍，同期使用量增至8倍。"
+    },
+    {
+      "kind": "number",
+      "narration": "对于研究人员自认最重要的决策，他们在三选一测试中识别智能体实际做法的正确率为51%，随机猜测则为33%。",
+      "broll": "保留",
+      "story": "s5",
+      "number": "51%",
+      "label": "重要决策识别正确率",
+      "id": 21,
+      "tts_text": "对于研究人员自认最重要的决策，他们在三选一测试中识别智能体实际做法的正确率为51%，随机猜测则为33%。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "研究还发现，Codex 在最终回复中披露的决策不到一半。研究人员事后提出异议的比例低，并不代表决策质量高。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 22,
+      "tts_text": "研究还发现，“Codex” 在最终回复中披露的决策不到一半。研究人员事后提出异议的比例低，并不代表决策质量高。"
+    },
+    {
+      "kind": "outro",
+      "narration": "后续关注下一款 Opus 上线后，预训练研究拦截的实际范围，以及非大模型任务的误拦情况。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 23,
+      "tts_text": "后续关注下一款 “Opus” 上线后，预训练研究拦截的实际范围，以及非大模型任务的误拦情况。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 782,
+  "warnings": [
+    "chapter 镜头旁白 12 字，建议 15~90",
+    "第 4 镜疑似复述（没有新事实，删掉这句即可）：「这项结果针对的是最高推理档。」",
+    "第 8 镜疑似复述（没有新事实，删掉这句即可）：「公开模型与内部研究模型，将采用不同的能力边界。」"
+  ],
+  "generated_at": "2026-12-19T16:05:58+00:00"
+}

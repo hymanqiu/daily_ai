@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Google&#x27;s Gemini Helium matches its predecessor&#x27;s top intelligence score at its default setting, with roughly 37% lower cost per task, but its hallucination rate on knowledge tests at the highest reaso">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-19.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-19.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-19.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Gemini Helium&#x27;s Default Setting Matches Its Predecessor&#x27;s Top Intelligence Score at About 37% Lower Cost per Task">
+<meta property="og:description" content="Google&#x27;s Gemini Helium matches its predecessor&#x27;s top intelligence score at its default setting, with roughly 37% lower cost per task, but its hallucination rate on knowledge tests ">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-19.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-19/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 19, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-19.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Gemini Helium&#x27;s Default Setting Matches Its Predecessor&#x27;s Top Intelligence Score at About 37% Lower Cost per Task<span class="sub">Token prices remain unchanged, while hallucinations rise at the highest reasoning setting; Anthropic begins restricting public models&#x27; role in large-model pretraining research</span></h1>
+    <div class="mast-meta">
+      <span><b>December 19, 2026</b> Saturday</span>
+      <span>Sources · Blog · X · The Guardian</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Google&#x27;s Gemini Helium matches its predecessor&#x27;s top intelligence score at its default setting, with roughly 37% lower cost per task, but <span class="hl-d">its hallucination rate on knowledge tests at the highest reasoning setting rises from 8% to 18%</span>. Anthropic says it will block large-model pretraining research starting with the next Opus and aims to keep public models&#x27; capabilities for this work from significantly exceeding Claude Opus 5.5, while exempting internal research models. OpenAI launches GPT-Live-1.2, enabling users to <span class="hl">listen, speak, and view live video simultaneously</span> in ChatGPT and the API, with complex reasoning handed off to other models.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Models Target Different Use Cases</h2><div class="sec-rule"></div><p class="sec-lead">Lower task costs, continuous video interaction, and local offline deployment are becoming distinct reasons to choose a model.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Google&#x27;s Helium Matches Its Predecessor at Lower Cost</span><span class="tagchip">Launch</span></div><p>Google has released <span class="term">Gemini Helium</span>, succeeding Gemini 4 Hydrogen. Artificial Analysis evaluations show that its default setting matches its predecessor&#x27;s top intelligence score at roughly <span class="term">37%</span> lower cost per task. At the highest reasoning setting, however, its hallucination rate on knowledge tests rises from its predecessor&#x27;s 8% to 18%. Input and output prices remain $1.50 and $7.50 per million tokens, respectively.</p><a class="more" href="https://artificialanalysis.ai/articles/gemini-helium" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">GPT-Live-1.2 Adds Full-Duplex Video</span><span class="tagchip">Launch</span></div><p>On December 18, OpenAI released <span class="term">GPT-Live-1.2</span>, supporting simultaneous listening, speaking, and live video viewing in ChatGPT and the API. Building on the previous generation&#x27;s full-duplex audio, the new model brings video into ongoing conversations and can hand complex reasoning off to other models. Users can also share their phone screens for guidance as it watches; the camera is activated only after the user turns on live video.</p><a class="more" href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta Releases Muse Glimmer 1.5</span><span class="tagchip">Launch</span></div><p>Meta has released <span class="term">Muse Glimmer 1.5</span>, a 30-billion-parameter open-weight multimodal model supporting image and video input. Quantized weights and the open-source muse-inference engine are available alongside it, enabling local offline operation. Meta says compressing the inference cache to 4-bit allows a million-token context window with just <span class="term">32GB of memory</span>, accommodating large codebases, long conversations, and multistep agent tasks.</p><a class="more" href="https://research.meta.ai/blog/muse-glimmer-1-5" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Gemini Helium cuts cost per task by about 37% without changing token prices, so developers need to distinguish between cheaper task completion and lower usage rates. GPT-Live-1.2 brings video into ongoing conversations, while Muse Glimmer 1.5 pitches a million-token context window with 32GB of memory as a selling point for local deployment. These approaches serve real-time interaction and offline operation, respectively; intelligence scores alone do not make them interchangeable. For businesses, model selection requires checking task costs, input modes, and deployment constraints together.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🛡️</span>Where Should AI R&amp;D Face Limits?</h2><div class="sec-rule"></div><p class="sec-lead">Restricting models&#x27; role in research and moving into independent risk evaluation represent different approaches to controlling the pace of development.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic Restricts Claude&#x27;s Role in Pretraining Research</span><span class="tagchip">Safety</span></div><p>Anthropic says it will block large-model pretraining research starting with the next Opus. It is also adjusting training to keep public models&#x27; capabilities for this R&amp;D from significantly exceeding <span class="term">Claude Opus 5.5</span>, while exempting internal research models. The restrictions do not target work outside large models, such as recommendation systems or fraud prevention, though false positives may occur. Users will be explicitly notified when a request is blocked and can switch to an older Claude version to continue.</p><a class="more" href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">The Guardian</span><span class="it">Neel Nanda Leaves Google for METR</span><span class="tagchip">Safety</span></div><p>According to The Guardian, Neel Nanda has left Google DeepMind to join AI risk evaluation organization <span class="term">METR</span>. Previously responsible for research into understanding how models work, he believes the industry is advancing too quickly for safety mechanisms to keep pace and has called for slower development. He stressed that his departure was not prompted by secret harmful conduct at Google and that he does not support an indefinite pause in AI development.</p><a class="more" href="https://www.theguardian.com/technology/2026/dec/18/google-ai-researcher-resigns-slowdown" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Anthropic is targeting public models&#x27; capabilities for large-model pretraining research, while Neel Nanda advocates slower development and is moving from Google DeepMind to METR. The former restricts tool use; the latter emphasizes the relationship between development speed and safety mechanisms. Anthropic&#x27;s internal research models are exempt, meaning the measure changes the R&amp;D capabilities available to external users rather than imposing the same ceiling on the company&#x27;s own work. For teams relying on Claude for such research, the boundary between public services and internal research capabilities will directly affect tool availability.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>How Should AI R&amp;D Results Be Evaluated?</h2><div class="sec-rule"></div><p class="sec-lead">Performance testing, formal proofs, and decision oversight address different layers of reliability.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI Study Reveals Gaps in Oversight of Codex Research</span><span class="tagchip">Research</span></div><p>OpenAI has published an internal study showing that, excluding batch workflows, Codex made <span class="term">16 times</span> as many research design decisions in November as in April, while usage grew eightfold over the same period. For decisions researchers considered most important, they identified what the agent actually did with only <span class="term">51%</span> accuracy in a three-choice test, versus 33% for random guessing. Codex disclosed fewer than half of its decisions in its final responses; the low rate of researchers&#x27; objections after the fact does not establish that the decisions were high-quality.</p><a class="more" href="https://openai.com/index/human-oversight-of-ai-research/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">OpenAI Optimizes an Etched Inference Kernel in 28 Hours</span><span class="tagchip">Research</span></div><p>OpenAI says its model wrote a Kimi-K3 inference kernel for Etched from scratch, reaching <span class="term">97% of the theoretical performance ceiling</span> in 28 hours. That ceiling was estimated from the hardware&#x27;s compute capacity and memory bandwidth. Etched&#x27;s architecture was absent from the model&#x27;s training data, so development relied on hardware documentation and feedback from actual tests. In a separate effort, the model spent another 30 hours improving a version already optimized by experts and AI, increasing single-chip throughput during input processing by 14.2%.</p><a class="more" href="https://openai.com/index/faster-inference-with-etched/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Anthropic Introduces Experimental Language Rattle</span><span class="tagchip">Launch</span></div><p>According to LuminaBench, Anthropic has introduced <span class="term">Rattle</span>, an experimental programming language designed for AI-written code. It aims to extend formal verification to the final machine-code bytes, using mathematical proofs to check code correctness. The project also targets debug builds that are <span class="term">10 times</span> as fast as Rust&#x27;s. It remains experimental, and that figure is a goal, not an achieved performance result.</p><a class="more" href="https://x.com/LuminaBench/status/2133947048709722115" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The Etched kernel&#x27;s achievement of 97% of its estimated theoretical performance ceiling provides measurable performance evidence. By contrast, researchers&#x27; 51% accuracy in identifying what Codex actually did on important decisions exposes a gap in process visibility. Rattle seeks to extend correctness proofs to machine-code bytes, but proofs of code correctness cannot replace oversight of research design choices. For teams adopting AI R&amp;D tools, performance targets, program correctness, and auditable decisions should be separate acceptance criteria.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏢</span>Knowledge Governance for Enterprise Agents</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Databricks Open-Sources an Enterprise Context Layer</span><span class="tagchip">Open Source</span></div><p>Databricks has open-sourced <span class="term">Unity Ontology</span>, an enterprise context layer that brings business knowledge under Unity Catalog&#x27;s existing permissions and tag governance. Evolving from Genie Ontology, it is no longer limited to Genie: any MCP-compatible agent can read governed knowledge and write back what it learns. The accompanying knowledge management tool, Ontology Manager, is now generally available for teams to inspect, govern, and refine that knowledge.</p><a class="more" href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Cost per Task</div><div class="d">The cost of completing a task is not the same as the token rate: Gemini Helium reduces task costs even with unchanged token prices.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">R&amp;D Capability Boundaries</div><div class="d">Anthropic treats the capabilities public models can provide for large-model pretraining research differently from those of its internal research models.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Decision Visibility</div><div class="d">An AI delivering a result does not mean researchers know which important choices it made along the way.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>How Gemini Helium&#x27;s default-setting cost advantage and its 18% knowledge-test hallucination rate at the highest reasoning setting hold up in subsequent evaluations.</li><li>The practical boundaries of large-model pretraining research blocks after the next Opus launches, including false positives on tasks unrelated to large models.</li><li>Whether Rattle can deliver correctness verification extending to machine-code bytes and meet its goal of debug builds ten times as fast as Rust&#x27;s.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=2Lx_Bgd7ILo" target="_blank" rel="noopener">What’s new with GPT-6.3 Astra?</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=QPYTYjiotXQ" target="_blank" rel="noopener">5 ChatGPT plugins from OpenAI’s one-day hackathon</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 19, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
