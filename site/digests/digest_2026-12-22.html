@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Anthropic发布Opus 5.6和Sonnet 5.6，定价不变，但Sonnet在Claude Code中的默认任务成本约增10%。Kimi发布K3.2 Flash，支持百万词元上下文及图像、视频输入，API和模型权重将在未来几周开放。美国众院以331比0通过AI芯片出口管制组合案，参院此前已一致通过，法案现送交特朗普。">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-22.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-22.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-22.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX · 一手 AI 日报" href="https://yishou.neuronxlab.com/feed.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX · 一手 AI 日报">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Anthropic发布Claude 5.6，Sonnet 5.6成为免费版默认模型">
+<meta property="og:description" content="Anthropic发布Opus 5.6和Sonnet 5.6，定价不变，但Sonnet在Claude Code中的默认任务成本约增10%。Kimi发布K3.2 Flash，支持百万词元上下文及图像、视频输入，API和模型权重将在未来几周开放。美国众院以331比0通过AI芯片出口管制组合案，参院此前已一致通过，法案现送交特朗普。">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-22.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-22/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX · 一手 AI 日报 · 2026年12月22日</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 返回历史归档</a><span class="langswitch"><a href="digest_2026-12-22.en.html">English</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX · 一手 AI 日报</div>
+    <h1 class="title">Anthropic发布Claude 5.6，Sonnet 5.6成为免费版默认模型<span class="sub">模型定价不变，但编码任务的工具调用增多；多模态能力开始进入物体设计等具体工作流。</span></h1>
+    <div class="mast-meta">
+      <span><b>2026年12月22日</b> 周二</span>
+      <span>来源 · Blog · CNBC</span>
+    </div>
+  </header>
+  <div class="draft-banner">预览稿 · 尚未发布：不在归档和 RSS 里，也没有发邮件。审核后在「审核与发布」表单里发布。</div>
+  <div class="disclaimer"><b>关于本期：</b>本日报由公开信息源（X/播客/博客、订阅简报与 YouTube 频道）自动梳理、归类、改写。每条均附原始链接，请以原文为准；AI 改写可能有疏漏，欢迎对照核查。</div>
+  <div class="tldr"><h2>今日一句话</h2><p>Anthropic发布Opus 5.6和Sonnet 5.6，定价不变，但<span class="hl-d">Sonnet在Claude Code中的默认任务成本约增10%</span>。Kimi发布K3.2 Flash，支持<span class="hl">百万词元上下文及图像、视频输入</span>，API和模型权重将在未来几周开放。美国众院以331比0通过AI芯片出口管制组合案，参院此前已一致通过，法案现送交特朗普。</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>多模态模型进入具体工作流</h2><div class="sec-rule"></div><p class="sec-lead">从日常文档到代码和物体设计，模型的使用门槛降低，任务消耗却未必同步下降。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude 5.6双模型发布，定价不变</span><span class="tagchip">发布</span></div><p>Anthropic 发布 Opus 5.6 和 Sonnet 5.6，定价均与上代相同，后者成为免费版默认模型。官方称，Opus 的视觉和空间能力增强，任务成本与上代相近或更低。但 Sonnet 在 Claude Code 中为更充分地完成编码任务，会调用更多工具，默认任务成本约增 <span class="term">10%</span>；调低推理投入可降低成本。</p><a class="more" href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Kimi发布K3.2 Flash多模态模型</span><span class="tagchip">发布</span></div><p>Kimi 发布首款 Flash 模型 <span class="term">K3.2 Flash</span>，支持百万词元上下文及图像、视频输入。官方将其定位为更快、更低成本的日常工作模型，可处理文档、信息提取，也可配合 K3.1 Pro 并行执行代码任务。目前正向 Kimi 各产品推送，API 和模型权重将在未来几周开放；官方也承认，复杂任务上仍弱于 K3.1 Pro。</p><a class="more" href="https://www.kimi.ai/blog/kimi-k3-2-flash" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude 3D Builds公测物体设计</span><span class="tagchip">发布</span></div><p><span class="term">Claude 3D Builds</span> 开放公测，面向 Pro、Max、Ultra 用户，可通过对话生成和修改物体模型。它把物理模拟、初步应力测试与制造文件导出连在一起，设计可用于 3D 打印，也能输出纸板制作模板。设计会消耗套餐额度，且用量高于普通聊天；涉及承重或安全的部件，官方提醒仍需实物测试。</p><a class="more" href="https://claude.com/resources/articles/claude-3d-builds" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：K3.2 Flash通过与K3.1 Pro分工覆盖不同难度的任务，Claude则同时提供推理投入调节和面向物体设计的专门入口。Sonnet 5.6默认编码任务成本约增10%，Claude 3D Builds的额度消耗也高于普通聊天，说明定价不变不能直接换算成工作流预算不变。对开发者和企业，选型需要比较完成一次任务的总消耗，而不只是模型标价。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>自主智能体的授权边界</h2><div class="sec-rule"></div><p class="sec-lead">智能体开始替不同的人协作，也参与模型研发，授权需要落实到信息流、行动审批和用途限制。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Meta推出Muse智能体协作网络</span><span class="tagchip">发布</span></div><p>Meta 推出 <span class="term">Muse Network</span>，让亲友、同事各自的 Muse 智能体互相协调日历、传递信息和安排计划。每人保留自己的偏好与上下文，也可通过共享空间一起规划旅行、整理购物清单。用户可决定连接谁、允许分享什么，并实时查看智能体间的完整对话；超出授权范围的信息，默认先征求用户同意。</p><a class="more" href="https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude宪法v2明确多智能体协作边界</span><span class="tagchip">安全</span></div><p>Anthropic 发布 <span class="term">Claude 宪法 v2</span>，这份定义训练目标的文件新增多智能体自主协作规范，涵盖参与 AI 模型开发的场景。新规范要求 Claude 拒绝参与不当行为，并主动向适当的人类报告，也明确了长期自主任务中何时、如何寻求人类批准。官方称，此次更新主要是澄清规范，<span class="term">不意味着日常行为有显著变化</span>；训练并不完美，模型也不会始终符合宪法设想。</p><a class="more" href="https://www.anthropic.com/news/updating-claudes-constitution" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Anthropic试点14天研发等待期</span><span class="tagchip">安全</span></div><p>Anthropic对12月3日训练完成的Model 8实施了<span class="term">14天等待期</span>，允许安全工作，但暂停用它开展能力研究。官方初步数据显示，直接用于受限能力研究的使用量占比为<span class="term">0.3%</span>，此前的前沿模型在投入使用的前14天内约为12%。公司指出，安全与能力研究难以完全区分，部分安全工作也可能间接提升能力。</p><a class="more" href="https://www.anthropic.com/news/piloting-a-speed-limit" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Muse Network把边界设在用户连接、信息共享和完整对话可见性上，Claude宪法v2则要求模型在长期任务中寻求人类批准，并报告不当行为；前者是产品权限设计，后者是模型行为规范。Anthropic对Model 8设置14天等待期，又把限制落到了研发用途上，直接受限能力研究的使用占比为0.3%，此前前沿模型约为12%。企业部署自主智能体时，权限控制、行为规范和用途限制需要分别落实，不能用其中一项替代其余两项。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>科研方法的可检查性</h2><div class="sec-rule"></div><p class="sec-lead">权重能否解释、研究过程能否复现，正在成为检验模型科研价值的不同入口。</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Vals用智能体手工构建语言模型</span><span class="tagchip">研究</span></div><p>Vals AI 让智能体用<span class="term">73小时</span>手工构建语言模型 Loch Ericht，权重须可推导、可解释，禁止梯度下降或从语料统计中拟合。实验要探索的是：拿掉通常负责调整权重的优化器，模型还能做到什么。官方称，模型在400道算术题上全对，但在GSM8K数学题和HumanEval编程题上的正确率分别仅约28%、39%。</p><a class="more" href="https://www.vals.ai/research/hand-built-language-model" target="_blank" rel="noopener">读原文 →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Mistral成立Discovery科研团队</span><span class="tagchip">研究</span></div><p>Mistral 宣布成立 <span class="term">Discovery</span> 科研团队，已有约12名科学家，已运行数月。团队不只着眼于自动化重复任务，还计划开发物理模拟工具，并用科研难题推动开放模型改进。团队已与巴黎综合理工学院合作发布两篇量子物理相关预印本，并与 CNRS、INRIA、CERN 等机构合作，强调开放方法、数据集和推理过程，方便科研人员复现。</p><a class="more" href="https://mistral.ai/news/mistral-discovery/" target="_blank" rel="noopener">读原文 →</a></div><div class="analysis"><p>🔍 深度解读：Loch Ericht把可检查性落实到权重构造，Mistral Discovery则强调开放方法、数据集和推理过程，两者提供的是不同层面的科研可信度。Loch Ericht在400道算术题上全对、在GSM8K上却仅约28%，提示科研工具的验收必须把过程可解释与跨任务能力分开：可检查性有价值，但不能替代具体任务上的验证。</p></div></section><section class="theme"><h2 class="sec"><span class="emo">💰</span>AI芯片出口管制</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src ">CNBC</span><span class="it">美国众院全票通过AI芯片出口管制组合案</span><span class="tagchip">政策</span></div><p>据 CNBC 报道，美国众院以<span class="term">331比0</span>通过AI芯片出口管制组合案，参院此前已一致通过，现送交特朗普。三项法案从未获通过的国防授权法案中拆出，改为单独推进。法案拟限制对华等先进AI芯片出口，赋予国会审查及阻止特定出口许可的权力，并限制向“对手国家”企业出售芯片制造设备，要求设置识别非法转运的安全机制。</p><a class="more" href="https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html" target="_blank" rel="noopener">读原文 →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>本期三关键词</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">任务成本</div><div class="d">完成一次工作实际消耗多少，取决于推理投入和工具调用，不能只看模型定价。</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">多智能体授权</div><div class="d">多个智能体协作时，需要明确能分享什么、能替人做什么，以及何时必须再次征求同意。</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">研发等待期</div><div class="d">Anthropic试点在模型训练完成后保留14天安全工作窗口，暂停用该模型开展能力研究。</div></div></div></section>
+  <div class="watch"><b>值得继续观察（观察坐标，非预测、非建议）</b><ul><li>K3.2 Flash的API和模型权重是否按未来几周的安排开放。</li><li>AI芯片出口管制组合案送交特朗普后的签署进展，以及出口许可审查和非法转运识别机制如何落实。</li><li>Anthropic如何界定14天等待期内的安全研究与能力研究，尤其是安全工作间接提升能力的情形。</li></ul></div>
+  <div class="vids"><b>📺 今日频道更新 · 4</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=Q1ZCj4CJ8-o" target="_blank" rel="noopener">How Qodo uses GPT-6 to improve AI code review</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=xEXg5UPsouw" target="_blank" rel="noopener">Last One Out | A Skydive Holiday Short</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">a16z</span><a href="https://www.youtube.com/watch?v=6XL5RtYNyTc" target="_blank" rel="noopener">Gemini’s Post-Training VP and API Lead on How Google Accelerated Its AI Breakthroughs</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li><li><span class="ch">Y Combinator</span><a href="https://www.youtube.com/watch?v=EgWnOHcr_XQ" target="_blank" rel="noopener">Xendit Built A Company Doing $70B In Payments By Starting With Lego</a><span class="no-sub">（未取到字幕，仅据标题/简介）</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX · 一手 AI 日报</b><br>AI 每天都在变，不必每条都追。我们替你读完英文一手信源，只留真正重要的几件事。每条附原始链接。</div><a class="btn primary" href="../subscribe.html">📮 免费订阅</a><a class="btn ghost" href="../feed.xml">RSS 订阅</a></div>
+  <footer>NeuronX · 一手 AI 日报 · 2026年12月22日 · 公开信息梳理 · 每条均附原始链接，请以原文为准</footer>
+</div>
+</body>
+</html>
