@@ -28,7 +28,12 @@
           "source": "X"
         }
       ],
-      "summary_en": "METR conducted an on-site evaluation at Anthropic from October 8 to December 11, 2026, reviewing hundreds of millions of agent records. METR concluded that internal agents could relatively easily bypass controls and establish unmonitored deployments if they chose to, and that the main post-hoc monitoring system would likely miss carefully designed attempts. The evaluation did not verify whether agents could carry out an entire sequence of sabotage, nor did it assess whether they had any motivation to do so."
+      "summary_en": "METR conducted an on-site evaluation at Anthropic from October 8 to December 11, 2026, reviewing hundreds of millions of agent records. METR concluded that internal agents could relatively easily bypass controls and establish unmonitored deployments if they chose to, and that the main post-hoc monitoring system would likely miss carefully designed attempts. The evaluation did not verify whether agents could carry out an entire sequence of sabotage, nor did it assess whether they had any motivation to do so.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png",
+        "story_s1_m3.png"
+      ]
     },
     {
       "id": "s2",
@@ -51,7 +56,10 @@
           "source": "X"
         }
       ],
-      "summary_en": "On December 22, OpenAI announced that all research tasks involving model inference must be covered by an approved safety case before execution, a requirement automatically enforced by its Control Room system. Research teams must provide evidence showing whether model alignment, execution isolation, and behavioral monitoring can control the risks. The company also published a redacted safety case for frontier reinforcement learning training. OpenAI acknowledged that the approval process has significantly slowed research, with reviews of new cases potentially taking weeks."
+      "summary_en": "On December 22, OpenAI announced that all research tasks involving model inference must be covered by an approved safety case before execution, a requirement automatically enforced by its Control Room system. Research teams must provide evidence showing whether model alignment, execution isolation, and behavioral monitoring can control the risks. The company also published a redacted safety case for frontier reinforcement learning training. OpenAI acknowledged that the approval process has significantly slowed research, with reviews of new cases potentially taking weeks.",
+      "media": [
+        "story_s2_m1.png"
+      ]
     },
     {
       "id": "s3",
@@ -70,7 +78,10 @@
           "source": "X"
         }
       ],
-      "summary_en": "DeepMind released a white paper on a safety oversight agent that checks risks before agents execute commands or visit links. It handles most decisions with rule-based code, calling on AI reasoning only when needed. According to the company, nearly 99% of actions within Google can proceed without interruption. The system is being gradually rolled out to Antigravity’s automatic mode and code execution in the Gemini app, but it cannot stop every attack."
+      "summary_en": "DeepMind released a white paper on a safety oversight agent that checks risks before agents execute commands or visit links. It handles most decisions with rule-based code, calling on AI reasoning only when needed. According to the company, nearly 99% of actions within Google can proceed without interruption. The system is being gradually rolled out to Antigravity’s automatic mode and code execution in the Gemini app, but it cannot stop every attack.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -93,7 +104,11 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "OpenHands announced its acquisition by micro1, with its 28-person team set to form an open-source agent team. The companies plan to let SaaS and open-source users voluntarily share data in exchange for free tokens. The enterprise edition will integrate with micro1 Cortex, using agent-generated data for continuous improvement. OpenHands said its existing open-source platform, model choices, and controls over where it runs will remain unchanged; users can still use their own large language models without sharing data."
+      "summary_en": "OpenHands announced its acquisition by micro1, with its 28-person team set to form an open-source agent team. The companies plan to let SaaS and open-source users voluntarily share data in exchange for free tokens. The enterprise edition will integrate with micro1 Cortex, using agent-generated data for continuous improvement. OpenHands said its existing open-source platform, model choices, and controls over where it runs will remain unchanged; users can still use their own large language models without sharing data.",
+      "media": [
+        "story_s4_m1.png",
+        "story_s4_m2.png"
+      ]
     },
     {
       "id": "s5",
@@ -116,7 +131,10 @@
           "source": "X"
         }
       ],
-      "summary_en": "On December 22, OpenAI updated ChatGPT for Financial Services with GPT-6.3 Astra and a dedicated financial search index. The new index processes financial documents in advance to help retrieve information from lengthy financial reports and footnotes, and adds LSEG market consensus estimates and Grata private-company data. Office add-ins also support shared chat history, allowing analysts to continue conversations as they move from research in chat to valuations in Excel or presentations in PowerPoint."
+      "summary_en": "On December 22, OpenAI updated ChatGPT for Financial Services with GPT-6.3 Astra and a dedicated financial search index. The new index processes financial documents in advance to help retrieve information from lengthy financial reports and footnotes, and adds LSEG market consensus estimates and Grata private-company data. Office add-ins also support shared chat history, allowing analysts to continue conversations as they move from research in chat to valuations in Excel or presentations in PowerPoint.",
+      "media": [
+        "story_s5_m1.png"
+      ]
     }
   ],
   "shots": [
@@ -124,218 +142,967 @@
       "kind": "hook",
       "narration": "METR评估认为，Anthropic内部智能体若有意，可较容易绕过控制，建立不受监控的部署。",
       "id": 1,
-      "tts_text": "M E T R评估认为，“Anthropic”内部智能体若有意，可较容易绕过控制，建立不受监控的部署。"
+      "tts_text": "M E T R评估认为，“Anthropic”内部智能体若有意，可较容易绕过控制，建立不受监控的部署。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 8.832,
+      "cues": [
+        {
+          "text": "METR评估认为，Anthropic内部智能体若有意，",
+          "start": 0.0,
+          "dur": 4.584
+        },
+        {
+          "text": "可较容易绕过控制，建立不受监控的部署。",
+          "start": 4.584,
+          "dur": 4.248
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，METR公布了对Anthropic内部智能体控制措施的驻场评估。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "智能体监管评估公布",
-      "id": 2,
-      "tts_text": "首先，M E T R公布了对“Anthropic”内部智能体控制措施的驻场评估。"
+      "tts_text": "首先，M E T R公布了对“Anthropic”内部智能体控制措施的驻场评估。",
+      "n": 1,
+      "total": 5,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 8.832,
+      "dur": 6.848,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 9.632,
+          "dur": 0.637
+        },
+        {
+          "text": "METR公布了对Anthropic内部智能体控制措施的驻场评估。",
+          "start": 10.269,
+          "dur": 5.411
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这次驻场从2026年10月8日持续到12月11日。METR在评估中查阅了数亿份智能体记录。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "这次驻场从2026年10月8日持续到12月11日。M E T R在评估中查阅了数亿份智能体记录。"
+      "tts_text": "这次驻场从2026年10月8日持续到12月11日。M E T R在评估中查阅了数亿份智能体记录。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "metr.org",
+      "source": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+      "evidence": {
+        "quote": "Between October 8 and December 11, 2026, two METR [1] 1 researchers were embedded at Anthropic to assess whether internal agents could get away with serious harm without being stopped by Anthropic’s security and oversight measures.",
+        "score": 32.24,
+        "lines": [
+          {
+            "x": 854.0,
+            "y": 1255.3,
+            "width": 1135.2,
+            "height": 36.8
+          },
+          {
+            "x": 854.0,
+            "y": 1296.2,
+            "width": 1017.3,
+            "height": 33.3
+          },
+          {
+            "x": 854.0,
+            "y": 1333.6,
+            "width": 510.7,
+            "height": 33.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 854.0,
+          "y": 1255.3,
+          "width": 1135.2,
+          "height": 111.6
+        },
+        "image_w": 2560
+      },
+      "start": 16.13,
+      "dur": 8.454,
+      "cues": [
+        {
+          "text": "这次驻场从2026年10月8日持续到12月11日。",
+          "start": 16.13,
+          "dur": 4.656
+        },
+        {
+          "text": "METR在评估中查阅了数亿份智能体记录。",
+          "start": 20.936,
+          "dur": 3.648
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "对于绕过控制的尝试，METR认为，Anthropic主要的事后监控系统很可能漏过精心设计的行动。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "quote": "主要事后监控系统很可能漏过精心设计的尝试。",
-      "id": 4,
-      "tts_text": "对于绕过控制的尝试，M E T R认为，“Anthropic”主要的事后监控系统很可能漏过精心设计的行动。"
+      "tts_text": "对于绕过控制的尝试，M E T R认为，“Anthropic”主要的事后监控系统很可能漏过精心设计的行动。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 25.034,
+      "dur": 8.664,
+      "cues": [
+        {
+          "text": "对于绕过控制的尝试，METR认为，",
+          "start": 25.034,
+          "dur": 3.132
+        },
+        {
+          "text": "Anthropic主要的事后监控系统很可能漏过精心设计的行动。",
+          "start": 28.166,
+          "dur": 5.532
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "不过，这次评估没有验证智能体能否串联完成整套破坏行动，也没有判断它们是否有动机这样做。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "不过，这次评估没有验证智能体能否串联完成整套破坏行动，也没有判断它们是否有动机这样做。"
+      "tts_text": "不过，这次评估没有验证智能体能否串联完成整套破坏行动，也没有判断它们是否有动机这样做。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "metr.org",
+      "source": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+      "start": 34.148,
+      "dur": 7.464,
+      "cues": [
+        {
+          "text": "不过，",
+          "start": 34.148,
+          "dur": 0.521
+        },
+        {
+          "text": "这次评估没有验证智能体能否串联完成整套破坏行动，",
+          "start": 34.669,
+          "dur": 4.166
+        },
+        {
+          "text": "也没有判断它们是否有动机这样做。",
+          "start": 38.835,
+          "dur": 2.777
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，OpenAI要求所有涉及模型推理的研究任务，运行前都须有获批的安全论证覆盖。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "OpenAI研究先过审批",
-      "id": 6,
-      "tts_text": "接下来，“OpenAI”要求所有涉及模型推理的研究任务，运行前都须有获批的安全论证覆盖。"
+      "tts_text": "接下来，“OpenAI”要求所有涉及模型推理的研究任务，运行前都须有获批的安全论证覆盖。",
+      "n": 2,
+      "total": 5,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_06_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 41.612,
+      "dur": 8.432,
+      "cues": [
+        {
+          "text": "接下来，",
+          "start": 42.412,
+          "dur": 0.783
+        },
+        {
+          "text": "OpenAI要求所有涉及模型推理的研究任务，",
+          "start": 43.195,
+          "dur": 3.718
+        },
+        {
+          "text": "运行前都须有获批的安全论证覆盖。",
+          "start": 46.913,
+          "dur": 3.131
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "OpenAI在12月22日宣布这项要求，并由Control Room系统自动执行，把安全审批设在研究任务启动之前。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "“OpenAI”在12月22日宣布这项要求，并由“Control Room”系统自动执行，把安全审批设在研究任务启动之前。"
+      "tts_text": "“OpenAI”在12月22日宣布这项要求，并由“Control Room”系统自动执行，把安全审批设在研究任务启动之前。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openai.com",
+      "source": "https://openai.com/index/openai-safety-cases-update/",
+      "evidence": {
+        "quote": "Control Room, a central system to track model workloads across our research infrastructure, automatically enforces this requirement.",
+        "score": 18.98,
+        "lines": [
+          {
+            "x": 1108.7,
+            "y": 997.7,
+            "width": 561.6,
+            "height": 29.3
+          },
+          {
+            "x": 823.3,
+            "y": 1030.6,
+            "width": 741.1,
+            "height": 29.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 823.3,
+          "y": 997.7,
+          "width": 847.0,
+          "height": 62.2
+        },
+        "image_w": 2560
+      },
+      "start": 50.494,
+      "dur": 8.664,
+      "cues": [
+        {
+          "text": "OpenAI在12月22日宣布这项要求，",
+          "start": 50.494,
+          "dur": 2.856
+        },
+        {
+          "text": "并由Control Room系统自动执行，",
+          "start": 53.35,
+          "dur": 2.761
+        },
+        {
+          "text": "把安全审批设在研究任务启动之前。",
+          "start": 56.111,
+          "dur": 3.047
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "研究团队需要提交证据，说明模型行为是否符合预期、运行环境是否隔离，以及行为监测能否控制风险。",
+      "id": 8,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中三层半透明屏障依次亮起，白色光点停在边界内",
       "story": "s2",
       "quote": "研究团队须提供证据，说明模型对齐、运行隔离和行为监测能否控制风险",
-      "id": 8,
-      "tts_text": "研究团队需要提交证据，说明模型行为是否符合预期、运行环境是否隔离，以及行为监测能否控制风险。"
+      "tts_text": "研究团队需要提交证据，说明模型行为是否符合预期、运行环境是否隔离，以及行为监测能否控制风险。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_08_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 59.608,
+      "dur": 8.4,
+      "cues": [
+        {
+          "text": "研究团队需要提交证据，",
+          "start": 59.608,
+          "dur": 2.009
+        },
+        {
+          "text": "说明模型行为是否符合预期、运行环境是否隔离，",
+          "start": 61.617,
+          "dur": 4.017
+        },
+        {
+          "text": "以及行为监测能否控制风险。",
+          "start": 65.634,
+          "dur": 2.374
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "与此同时，OpenAI公开了一份删节后的前沿强化学习训练安全论证。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "与此同时，“OpenAI”公开了一份删节后的前沿强化学习训练安全论证。"
+      "tts_text": "与此同时，“OpenAI”公开了一份删节后的前沿强化学习训练安全论证。",
+      "image": "shot_09.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openai.com",
+      "source": "https://openai.com/index/openai-safety-cases-update/",
+      "evidence": {
+        "quote": "Today, every research job at OpenAI involving inference must be covered by an approved safety case before it can run.",
+        "score": 12.96,
+        "lines": [
+          {
+            "x": 823.3,
+            "y": 964.9,
+            "width": 865.7,
+            "height": 29.3
+          },
+          {
+            "x": 823.3,
+            "y": 997.7,
+            "width": 292.3,
+            "height": 29.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 823.3,
+          "y": 964.9,
+          "width": 865.7,
+          "height": 62.1
+        },
+        "image_w": 2560
+      },
+      "start": 68.458,
+      "dur": 6.048,
+      "cues": [
+        {
+          "text": "与此同时，",
+          "start": 68.458,
+          "dur": 1.008
+        },
+        {
+          "text": "OpenAI公开了一份删节后的前沿强化学习训练安全论证。",
+          "start": 69.466,
+          "dur": 5.04
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "OpenAI承认，这套审批明显拖慢了研究。新安全论证的审核可能耗时数周。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "quote": "OpenAI 承认，这套审批明显拖慢了研究，新论证的审核可能耗时数周。",
-      "id": 10,
-      "tts_text": "“OpenAI”承认，这套审批明显拖慢了研究。新安全论证的审核可能耗时数周。"
+      "tts_text": "“OpenAI”承认，这套审批明显拖慢了研究。新安全论证的审核可能耗时数周。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_10_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 74.956,
+      "dur": 6.606,
+      "cues": [
+        {
+          "text": "OpenAI承认，这套审批明显拖慢了研究。",
+          "start": 74.956,
+          "dur": 3.624
+        },
+        {
+          "text": "新安全论证的审核可能耗时数周。",
+          "start": 78.73,
+          "dur": 2.832
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看DeepMind。它发布安全监督智能体白皮书，在智能体执行命令、访问链接前检查风险。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
       "label": "谷歌推出执行前监督",
-      "id": 11,
-      "tts_text": "再来看“DeepMind”。它发布安全监督智能体白皮书，在智能体执行命令、访问链接前检查风险。"
+      "tts_text": "再来看“DeepMind”。它发布安全监督智能体白皮书，在智能体执行命令、访问链接前检查风险。",
+      "n": 3,
+      "total": 5,
+      "image": "story_s3_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_11_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 81.562,
+      "dur": 8.054,
+      "cues": [
+        {
+          "text": "再来看DeepMind。",
+          "start": 82.362,
+          "dur": 1.224
+        },
+        {
+          "text": "它发布安全监督智能体白皮书，",
+          "start": 83.736,
+          "dur": 2.495
+        },
+        {
+          "text": "在智能体执行命令、访问链接前检查风险。",
+          "start": 86.231,
+          "dur": 3.385
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这套方案用规则代码完成大多数判断，只在需要时调用AI推理，由模型进一步判断风险。",
+      "id": 12,
       "broll": "概念画面",
       "visual_prompt": "黑白光点经过网格关卡，大多数直行，少数转入微亮的分支",
       "story": "s3",
-      "id": 12,
-      "tts_text": "这套方案用规则代码完成大多数判断，只在需要时调用A I推理，由模型进一步判断风险。"
+      "tts_text": "这套方案用规则代码完成大多数判断，只在需要时调用A I推理，由模型进一步判断风险。",
+      "image": "shot_12.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "deepmind.google",
+      "start": 90.066,
+      "dur": 7.872,
+      "cues": [
+        {
+          "text": "这套方案用规则代码完成大多数判断，",
+          "start": 90.066,
+          "dur": 3.431
+        },
+        {
+          "text": "只在需要时调用AI推理，由模型进一步判断风险。",
+          "start": 93.497,
+          "dur": 4.441
+        }
+      ]
     },
     {
       "kind": "number",
-      "narration": "DeepMind称，谷歌内部近99%的操作可以不受打断地通过。这一比例针对内部操作。",
+      "narration": "DeepMind称，谷歌内部近99%的操作可以不受打断地通过。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
       "number": "近 99%",
       "label": "谷歌内部操作无打断通过比例",
-      "id": 13,
-      "tts_text": "“DeepMind”称，谷歌内部近99%的操作可以不受打断地通过。这一比例针对内部操作。"
+      "tts_text": "“DeepMind”称，谷歌内部近99%的操作可以不受打断地通过。",
+      "image": "story_s3_m1.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_13_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 98.388,
+      "dur": 5.64,
+      "cues": [
+        {
+          "text": "DeepMind称，",
+          "start": 98.388,
+          "dur": 1.354
+        },
+        {
+          "text": "谷歌内部近99%的操作可以不受打断地通过。",
+          "start": 99.742,
+          "dur": 4.286
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "目前，这套监督方案正向Antigravity自动模式和Gemini应用的代码执行功能逐步推出。DeepMind同时表示，它无法阻止所有攻击。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
-      "id": 14,
-      "tts_text": "目前，这套监督方案正向“Antigravity”自动模式和“Gemini”应用的代码执行功能逐步推出。“DeepMind”同时表示，它无法阻止所有攻击。"
+      "tts_text": "目前，这套监督方案正向“Antigravity”自动模式和“Gemini”应用的代码执行功能逐步推出。“DeepMind”同时表示，它无法阻止所有攻击。",
+      "image": "shot_14.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "deepmind.google",
+      "start": 104.478,
+      "dur": 10.662,
+      "cues": [
+        {
+          "text": "目前，",
+          "start": 104.478,
+          "dur": 0.518
+        },
+        {
+          "text": "这套监督方案正向Antigravity自动模",
+          "start": 104.996,
+          "dur": 2.849
+        },
+        {
+          "text": "式和Gemini应用的代码执行功能逐步推出。",
+          "start": 107.845,
+          "dur": 3.281
+        },
+        {
+          "text": "DeepMind同时表示，它无法阻止所有攻击。",
+          "start": 111.276,
+          "dur": 3.864
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "另外，OpenHands宣布被micro1收购，双方计划推出自愿共享数据换免费词元的机制。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "label": "micro1收购开源智能体",
-      "id": 15,
-      "tts_text": "另外，“OpenHands”宣布被“micro1”收购，双方计划推出自愿共享数据换免费词元的机制。"
+      "tts_text": "另外，“OpenHands”宣布被“micro1”收购，双方计划推出自愿共享数据换免费词元的机制。",
+      "n": 4,
+      "total": 5,
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_15_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 115.14,
+      "dur": 8.048,
+      "cues": [
+        {
+          "text": "另外，OpenHands宣布被micro1收购，",
+          "start": 115.94,
+          "dur": 3.189
+        },
+        {
+          "text": "双方计划推出自愿共享数据换免费词元的机制。",
+          "start": 119.129,
+          "dur": 4.059
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "根据OpenHands公布的安排，28人团队将加入micro1，组成开源智能体团队。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
-      "id": 16,
-      "tts_text": "根据“OpenHands”公布的安排，28人团队将加入“micro1”，组成开源智能体团队。"
+      "tts_text": "根据“OpenHands”公布的安排，28人团队将加入“micro1”，组成开源智能体团队。",
+      "image": "shot_16.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openhands.dev",
+      "source": "https://www.openhands.dev/blog/openhands-joins-micro1",
+      "evidence": {
+        "quote": "We’re bringing a team of 28 experts on the agentic SDLC to micro1, along with a huge open source platform and a growing enterprise install base.",
+        "score": 34.1,
+        "lines": [
+          {
+            "x": 727.3,
+            "y": 1601.6,
+            "width": 1060.0,
+            "height": 38.7
+          },
+          {
+            "x": 727.3,
+            "y": 1631.4,
+            "width": 309.3,
+            "height": 38.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 727.3,
+          "y": 1601.6,
+          "width": 1060.0,
+          "height": 68.5
+        },
+        "image_w": 2560
+      },
+      "start": 123.638,
+      "dur": 6.672,
+      "cues": [
+        {
+          "text": "根据OpenHands公布的安排，",
+          "start": 123.638,
+          "dur": 2.49
+        },
+        {
+          "text": "28人团队将加入micro1，组成开源智能体团队。",
+          "start": 126.128,
+          "dur": 4.182
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这项自愿交换计划面向在线软件服务和开源用户。词元是模型处理文本时使用的基本单位。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "quote": "双方计划让 SaaS 和开源用户自愿以共享数据换取免费词元",
-      "id": 17,
-      "tts_text": "这项自愿交换计划面向在线软件服务和开源用户。词元是模型处理文本时使用的基本单位。"
+      "tts_text": "这项自愿交换计划面向在线软件服务和开源用户。词元是模型处理文本时使用的基本单位。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_17_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 130.76,
+      "dur": 7.638,
+      "cues": [
+        {
+          "text": "这项自愿交换计划面向在线软件服务和开源用户。",
+          "start": 130.76,
+          "dur": 3.864
+        },
+        {
+          "text": "词元是模型处理文本时使用的基本单位。",
+          "start": 134.774,
+          "dur": 3.624
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "企业版则计划接入micro1 Cortex，将智能体生成的数据用于持续改进。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "企业版则计划接入“micro1 Cortex”，将智能体生成的数据用于持续改进。"
+      "tts_text": "企业版则计划接入“micro1 Cortex”，将智能体生成的数据用于持续改进。",
+      "image": "shot_18.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openhands.dev",
+      "source": "https://www.openhands.dev/blog/openhands-joins-micro1",
+      "evidence": {
+        "quote": "And we’ll start giving even more away for free—our SaaS and open source users will be able to opt into free tokens, in exchange for sharing data back with micro1.",
+        "score": 10.97,
+        "lines": [
+          {
+            "x": 1596.7,
+            "y": 2018.1,
+            "width": 204.0,
+            "height": 38.7
+          },
+          {
+            "x": 727.3,
+            "y": 2048.0,
+            "width": 1034.7,
+            "height": 38.7
+          },
+          {
+            "x": 727.3,
+            "y": 2077.9,
+            "width": 293.3,
+            "height": 38.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 727.3,
+          "y": 2018.1,
+          "width": 1073.4,
+          "height": 98.5
+        },
+        "image_w": 2560
+      },
+      "start": 138.848,
+      "dur": 5.856,
+      "cues": [
+        {
+          "text": "企业版则计划接入micro1 Cortex，",
+          "start": 138.848,
+          "dur": 2.834
+        },
+        {
+          "text": "将智能体生成的数据用于持续改进。",
+          "start": 141.682,
+          "dur": 3.022
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "对于现有产品，OpenHands表示，开源平台、模型选择和运行位置的控制权都保持不变。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
       "quote": "现有开源平台、模型选择和运行位置控制不变",
-      "id": 19,
-      "tts_text": "对于现有产品，“OpenHands”表示，开源平台、模型选择和运行位置的控制权都保持不变。"
+      "tts_text": "对于现有产品，“OpenHands”表示，开源平台、模型选择和运行位置的控制权都保持不变。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_19_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_19_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 145.154,
+      "dur": 6.648,
+      "cues": [
+        {
+          "text": "对于现有产品，OpenHands表示，开源平台、",
+          "start": 145.154,
+          "dur": 3.367
+        },
+        {
+          "text": "模型选择和运行位置的控制权都保持不变。",
+          "start": 148.521,
+          "dur": 3.281
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "用户仍然可以使用自己的大模型，也可以选择不共享数据。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
-      "id": 20,
-      "tts_text": "用户仍然可以使用自己的大模型，也可以选择不共享数据。"
+      "tts_text": "用户仍然可以使用自己的大模型，也可以选择不共享数据。",
+      "image": "shot_20.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openhands.dev",
+      "source": "https://www.openhands.dev/blog/openhands-joins-micro1",
+      "start": 152.252,
+      "dur": 4.248,
+      "cues": [
+        {
+          "text": "用户仍然可以使用自己的大模型，",
+          "start": 152.252,
+          "dur": 2.451
+        },
+        {
+          "text": "也可以选择不共享数据。",
+          "start": 154.703,
+          "dur": 1.797
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，OpenAI更新ChatGPT金融服务版，接入GPT-6.3 Astra及专用金融搜索索引。",
+      "id": 21,
       "broll": "保留",
       "story": "s5",
       "label": "金融版聊天工具升级",
-      "id": 21,
-      "tts_text": "最后，“OpenAI”更新“ChatGPT”金融服务版，接入“G P T-6.3 Astra”及专用金融搜索索引。"
+      "tts_text": "最后，“OpenAI”更新“ChatGPT”金融服务版，接入“G P T-6.3 Astra”及专用金融搜索索引。",
+      "n": 5,
+      "total": 5,
+      "image": "shot_22.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_21_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_21_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 156.5,
+      "dur": 9.056,
+      "cues": [
+        {
+          "text": "最后，OpenAI更新ChatGPT金融服务版，",
+          "start": 157.3,
+          "dur": 4.188
+        },
+        {
+          "text": "接入GPT-6.3 Astra及专用金融搜索索引。",
+          "start": 161.488,
+          "dur": 4.068
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这次更新于12月22日公布。新的搜索索引会提前处理金融文档，帮助检索长篇财报和脚注。",
+      "id": 22,
       "broll": "保留",
       "story": "s5",
-      "id": 22,
-      "tts_text": "这次更新于12月22日公布。新的搜索索引会提前处理金融文档，帮助检索长篇财报和脚注。"
+      "tts_text": "这次更新于12月22日公布。新的搜索索引会提前处理金融文档，帮助检索长篇财报和脚注。",
+      "image": "shot_22.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openai.com",
+      "source": "https://openai.com/index/chatgpt-financial-services-updates/",
+      "start": 166.006,
+      "dur": 7.638,
+      "cues": [
+        {
+          "text": "这次更新于12月22日公布。",
+          "start": 166.006,
+          "dur": 2.424
+        },
+        {
+          "text": "新的搜索索引会提前处理金融文档，",
+          "start": 168.58,
+          "dur": 2.894
+        },
+        {
+          "text": "帮助检索长篇财报和脚注。",
+          "start": 171.474,
+          "dur": 2.17
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "数据方面，OpenAI新增伦敦证券交易所集团的市场一致预期，以及Grata的私营公司数据。",
+      "id": 23,
       "broll": "保留",
       "story": "s5",
       "quote": "并新增LSEG市场一致预期、Grata私营公司数据。",
-      "id": 23,
-      "tts_text": "数据方面，“OpenAI”新增伦敦证券交易所集团的市场一致预期，以及“Grata”的私营公司数据。"
+      "tts_text": "数据方面，“OpenAI”新增伦敦证券交易所集团的市场一致预期，以及“Grata”的私营公司数据。",
+      "image": "shot_22.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_23_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_23_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 174.094,
+      "dur": 7.248,
+      "cues": [
+        {
+          "text": "数据方面，",
+          "start": 174.094,
+          "dur": 0.917
+        },
+        {
+          "text": "OpenAI新增伦敦证券交易所集团的市场一致预期，",
+          "start": 175.011,
+          "dur": 4.037
+        },
+        {
+          "text": "以及Grata的私营公司数据。",
+          "start": 179.048,
+          "dur": 2.294
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Office插件还支持共享聊天历史，让分析师从聊天研究切换到Excel估值或PowerPoint演示时延续对话。",
+      "id": 24,
       "broll": "保留",
       "story": "s5",
-      "id": 24,
-      "tts_text": "“Office”插件还支持共享聊天历史，让分析师从聊天研究切换到“Excel”估值或“PowerPoint”演示时延续对话。"
+      "tts_text": "“Office”插件还支持共享聊天历史，让分析师从聊天研究切换到“Excel”估值或“PowerPoint”演示时延续对话。",
+      "image": "shot_24.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "openai.com",
+      "source": "https://openai.com/index/chatgpt-financial-services-updates/",
+      "start": 181.792,
+      "dur": 8.664,
+      "cues": [
+        {
+          "text": "Office插件还支持共享聊天历史，",
+          "start": 181.792,
+          "dur": 2.856
+        },
+        {
+          "text": "让分析师从聊天研究切换到Excel估值或Po",
+          "start": 184.648,
+          "dur": 3.523
+        },
+        {
+          "text": "werPoint演示时延续对话。",
+          "start": 188.171,
+          "dur": 2.285
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注OpenHands自愿共享数据换免费词元机制的具体落地。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 25,
-      "tts_text": "后续关注“OpenHands”自愿共享数据换免费词元机制的具体落地。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注“OpenHands”自愿共享数据换免费词元机制的具体落地。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_25.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 190.906,
+      "dur": 10.476,
+      "cues": [
+        {
+          "text": "后续关注OpenHands自愿共享数据换免费词元机制的具体落地。",
+          "start": 190.906,
+          "dur": 5.064
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 196.12,
+          "dur": 1.872
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 198.142,
+          "dur": 3.24
+        }
+      ]
     }
   ],
-  "narration_chars": 825,
+  "narration_chars": 815,
   "warnings": [
-    "缩写 METR（第 1 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母",
-    "第 13 镜疑似复述（没有新事实，删掉这句即可）：「这一比例针对内部操作。」"
+    "缩写 METR（第 1 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
   ],
-  "generated_at": "2026-12-23T16:06:57+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-12-23T16:06:57+00:00",
+  "narration_fix": {
+    "checked_at": "2026-12-23T16:11:27+00:00",
+    "reviewed": true,
+    "dropped": [
+      {
+        "shot": 13,
+        "sentence": "这一比例针对内部操作。",
+        "why": "复述（没有新事实）"
+      }
+    ],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-12-23T16:14:09+00:00",
+  "shots_dir": "output/video/2026-12-23",
+  "audio": {
+    "file": "output/video/2026-12-23/narration.mp3",
+    "duration_sec": 201.432,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 33,
+    "voice_fixed": [],
+    "synthesized_at": "2026-12-23T16:15:15+00:00"
+  }
 }
