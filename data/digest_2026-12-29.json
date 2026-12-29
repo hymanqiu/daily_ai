@@ -1,0 +1,635 @@
+{
+  "date": "2026-12-29",
+  "edition": "",
+  "headline": "SandAI开放MAGI-2权重，企业内部评估仍须商业许可",
+  "subhead": "特朗普称将让针对中国开放权重AI模型的法案不经签署生效，模型获取与使用面临不同层面的限制。",
+  "tldr": "SandAI开放<span class='hl'>4820亿参数的MAGI-2音视频模型权重</span>，但免费使用仅限非商业用途，企业内部评估也须另获商业许可。谷歌披露Gemini 4 Hydrogen和Carbon两款模型的代码副本失窃，入口涉及员工凭据漏洞，目前未发现下一代模型或用户数据被访问。Codex Cloud支持在浏览器中交互预览iPhone、iPad应用，但<span class='hl-d'>原生应用的构建、签名和安装仍需Mac与Xcode</span>。",
+  "sources_note": "Blog · SCMP",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "开放权重的使用边界",
+      "lead": "权重能否获取、企业能否使用，正在受到许可条款与监管规则的双重约束。",
+      "items": [
+        {
+          "title": "SandAI开放MAGI-2音视频模型权重",
+          "summary": "SandAI 开放 <span class='term'>MAGI-2</span> 音视频生成模型权重，总参数4820亿，每个词元约激活270亿参数。官方介绍，它可根据文字、首帧图片或多种参考素材，一次生成同步的视频与声音，支持540p或720p视频及立体声音频。权重仅限<span class='term'>非商业用途免费</span>，企业内部评估也须另获商业许可；未经书面许可，不得用模型及其输出训练其他模型。",
+          "source": "Blog",
+          "url": "https://huggingface.co/sand-ai/MAGI-2",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/SandAI_HQ/status/2137579376325886436",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/vllm_project/status/2137601749573919142",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/vllm_project/status/2137601795891622154",
+              "source": "X"
+            }
+          ],
+          "title_en": "SandAI releases weights for its MAGI-2 audio-video model",
+          "summary_en": "SandAI has released the weights for <span class='term'>MAGI-2</span>, an audio-video generation model with 482 billion total parameters and roughly 27 billion active parameters per token. According to the company, it can generate synchronized video and sound in a single pass from text, a first-frame image, or multiple reference materials, supporting 540p or 720p video and stereo audio. The weights are <span class='term'>free for noncommercial use only</span>; even internal corporate evaluation requires a separate commercial license. Using the model or its outputs to train other models is prohibited without written permission.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "特朗普改口：让芯片管制法案不签署生效",
+          "summary": "据《南华早报》报道，特朗普周日表示，将让<span class='term'>《2026年出口管制现代化法案》</span>不经其签署成为法律，距他承诺签署仅三天。该法案上周已获国会通过，针对中国开放权重AI模型，预计周六生效。特朗普称法案“荒谬”，担忧其影响对华关系，但表示既不签署也不否决。报道同时指出，分析人士质疑美国能在多大范围内落实这些限制。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-war/article/3379673/us-chip-bill-targets-chinas-open-weight-ai-models-can-washington-curb-their-rise",
+          "tag": "政策",
+          "extra_urls": [
+            {
+              "url": "https://x.com/kimmonismus/status/2137314751441203656",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/thdxr/status/2137428144738988251",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-declaude/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Trump reverses course, will let chip-control bill become law unsigned",
+          "summary_en": "According to the South China Morning Post, Trump said on Sunday that he would let the <span class='term'>Export Control Modernization Act of 2026</span> become law without his signature, just three days after pledging to sign it. The bill, which targets Chinese open-weight AI models, passed Congress last week and is expected to take effect on Saturday. Trump called the bill “ridiculous” and expressed concern about its impact on relations with China, but said he would neither sign nor veto it. The report also noted that analysts question how broadly the U.S. can enforce the restrictions.",
+          "tag_en": "Policy"
+        }
+      ],
+      "analysis": "🔍 深度解读：MAGI-2的许可条款与《2026年出口管制现代化法案》涉及不同层面的限制：前者直接规定评估、商业使用及训练其他模型的权限，后者针对中国开放权重AI模型。对企业而言，“开放权重”不能直接作为可用性结论，下载权限、内部评估许可和适用的监管限制需要分别核对。",
+      "title_en": "The limits of open-weight access and use",
+      "lead_en": "Access to model weights and permission for corporate use are increasingly constrained by both licensing terms and regulatory rules.",
+      "analysis_en": "🔍 Analysis: MAGI-2's license terms and the Export Control Modernization Act of 2026 impose restrictions at different levels: the former directly governs evaluation, commercial use, and permission to train other models, while the latter targets Chinese open-weight AI models. For companies, the label “open-weight” alone does not establish whether a model can be used. Download access, permission for internal evaluation, and applicable regulatory restrictions each need to be checked separately."
+    },
+    {
+      "emoji": "🔒",
+      "title": "AI产品的安全边界",
+      "lead": "测试范围有限，不代表数据采集和访问权限可以放宽。",
+      "items": [
+        {
+          "title": "Anthropic撤回桌面设备指纹测试",
+          "summary": "Anthropic 已停用 Claude Desktop 设备指纹测试：12月15日至27日覆盖不足10%的个人账户，采集设备标识、VPN 使用情况等信息。公司称测试旨在防欺诈，但承认代码范围超出测试所需。官方称未读取聊天、文档或输入内容，正在删除所采集的数据，依法须保留的部分除外。",
+          "source": "Blog",
+          "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+          "tag": "隐私",
+          "extra_urls": [
+            {
+              "url": "https://x.com/addyosmani/status/2137782466043654191",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/addyosmani/status/2137276318526148657",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/WildVariable01/status/2137028909870858703",
+              "source": "X"
+            }
+          ],
+          "title_en": "Anthropic ends desktop device-fingerprinting test",
+          "summary_en": "Anthropic has disabled a Claude Desktop device-fingerprinting test that ran from December 15 to 27, covered fewer than 10% of personal accounts, and collected information including device identifiers and VPN use. The company said the test was intended to prevent fraud, but acknowledged that the code went beyond what the test required. It said it did not read chats, documents, or typed content and is deleting the collected data, except for information it is legally required to retain.",
+          "tag_en": "Privacy"
+        },
+        {
+          "title": "谷歌披露两款Gemini模型代码失窃",
+          "summary": "谷歌披露，2026年12月24日至25日，攻击者利用涉及员工凭据的漏洞，入侵独立云端测试环境，窃取了 <span class='term'>Gemini 4 Hydrogen 和 Carbon</span> 两款模型的代码副本。两款模型均已广泛开放，谷歌称未发现攻击者访问未发布的下一代模型。谷歌已阻断攻击者访问，称目前没有模型遭篡改或客户、用户、训练数据被越权访问的迹象，正配合执法部门调查。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/technology/google-says-attacker-stole-code-two-gemini-ai-models-testing-environment-breach-2026-12-29/",
+              "source": "Reuters"
+            },
+            {
+              "url": "https://www.theguardian.com/technology/2026/dec/29/google-says-hackers-stole-code-linked-to-gemini-ai-models-over-christmas",
+              "source": "The Guardian"
+            },
+            {
+              "url": "https://www.nytimes.com/2026/12/29/technology/google-attacker-stole-code-ai-models.html",
+              "source": "NYT"
+            }
+          ],
+          "title_en": "Google discloses code theft involving two Gemini models",
+          "summary_en": "Google disclosed that on December 24–25, 2026, attackers exploited a vulnerability involving employee credentials to breach a separate cloud testing environment and steal code copies for <span class='term'>Gemini 4 Hydrogen and Carbon</span>. Both models are already widely available, and Google said it found no evidence that attackers accessed unreleased next-generation models. Google has blocked the attackers' access and said there are currently no signs of model tampering or unauthorized access to customer, user, or training data. It is cooperating with law enforcement on the investigation.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：Anthropic覆盖不足10%个人账户的测试与谷歌的独立云端测试环境，暴露了两种不同的边界问题：采集代码超出测试所需，以及员工凭据相关漏洞让攻击者进入测试环境。对企业而言，测试环境也需要把采集范围和凭据权限作为验收条件，不能只验证功能是否跑通。",
+      "title_en": "Security boundaries for AI products",
+      "lead_en": "A limited test scope does not justify looser controls on data collection or access permissions.",
+      "analysis_en": "🔍 Analysis: Anthropic's test covering fewer than 10% of personal accounts and Google's separate cloud testing environment highlight two different boundary failures: collection code that went beyond what the test required, and a vulnerability involving employee credentials that let attackers enter a testing environment. For companies, testing environments also need acceptance criteria covering data collection scope and credential permissions—not just checks that the features work."
+    },
+    {
+      "emoji": "🤖",
+      "title": "围绕实际工作改造AI流程",
+      "lead": "从应用原型到企业助手，真实操作与具体任务正在成为迭代依据。",
+      "items": [
+        {
+          "title": "Codex云端支持苹果应用交互预览",
+          "summary": "OpenAI 的 <span class='term'>Codex Cloud</span> 支持在浏览器中交互预览 iPhone、iPad 应用，面向已有云端访问权限的 Plus、Pro 和 Business 用户。描述需求后即可操作预览、要求修改，无需先配置 Xcode。预览不等于安装：构建、签名和安装原生应用，仍需 <span class='term'>Mac 与 Xcode</span>。",
+          "source": "Blog",
+          "url": "https://help.openai.com/en/articles/20001545-using-codex-cloud",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/OpenAIDevs/status/2137619257206976604",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/OpenAIDevs/status/2137619269257191865",
+              "source": "X"
+            },
+            {
+              "url": "https://9to5mac.com/2026/12/28/codex-cloud-iphone-ipad-app-previews/",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Codex Cloud adds interactive previews for Apple apps",
+          "summary_en": "OpenAI's <span class='term'>Codex Cloud</span> supports interactive previews of iPhone and iPad apps in the browser for Plus, Pro, and Business users who already have cloud access. Users can describe what they want, interact with a preview, and request changes without first setting up Xcode. A preview is not an installation: building, signing, and installing native apps still requires a <span class='term'>Mac and Xcode</span>.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Loom三人团队用AI六周重建Mac原型",
+          "summary": "Loom 团队在 How I AI 访谈中介绍，三人用 AI 重建原生 Mac 应用，约<span class='term'>六天</span>做出可录屏版本，六周完成原型。设计师不再先画完界面再交付，而是直接参与代码修改，团队围绕可运行应用反复试用、调整。六周成果用于争取后续投入，并非可直接上线的替代品；生成代码虽快，大规模代码变更仍需人工审查。",
+          "source": "Blog",
+          "url": "https://www.chatprd.ai/how-i-ai/how-loom-rebuilt-native-mac-app-ai-native-team",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/8-PWQD1OAfk",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://www.chatprd.ai/how-i-ai/workflows/design-ui-in-code-cursor-figma-reference",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.chatprd.ai/how-i-ai/workflows/ai-debug-panel-live-ui-tuning-claude",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Three-person Loom team rebuilds a Mac app prototype with AI in six weeks",
+          "summary_en": "In an interview on How I AI, the Loom team described how three people used AI to rebuild a native Mac app, producing a version capable of screen recording in about <span class='term'>six days</span> and completing a prototype in six weeks. Rather than finishing interface designs before handing them off, designers participated directly in code changes, with the team repeatedly testing and refining a working app. The six-week result was used to secure further investment in the project, not as a replacement ready to ship. Although code generation is fast, large-scale code changes still require human review.",
+          "tag_en": "In Practice"
+        },
+        {
+          "title": "微软详解Copilot上下文与评估改造",
+          "summary": "微软的 Jacob Andreou 在访谈中介绍了 Copilot 的改进路径：先评估基础质量与性能，再检查客户实际用法，最后细化到财务、销售等部门任务。他举例称，沃尔玛的使用情况促使微软调整了模型升级优先级。他认为，通用模型能力强不等于适合具体工作，<span class='term'>Work IQ</span> 要补的是对公司工作内容的语义理解。",
+          "source": "Blog",
+          "url": "https://www.chatprd.ai/how-i-ai/how-microsoft-fixed-copilot-work-iq-enterprise-ai-evals",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://youtu.be/uXWFncEexBQ",
+              "source": "YouTube"
+            },
+            {
+              "url": "https://www.chatprd.ai/how-i-ai/workflows/enterprise-ai-eval-ladder-microsoft-copilot",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.chatprd.ai/how-i-ai/workflows/microsoft-copilot-power-bi-live-dashboard",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Microsoft details changes to Copilot's context and evaluation",
+          "summary_en": "In an interview, Microsoft's Jacob Andreou outlined the approach to improving Copilot: first evaluate baseline quality and performance, then examine how customers actually use it, and finally drill down into tasks for departments such as finance and sales. He cited Walmart's usage as a factor that led Microsoft to adjust its model-upgrade priorities. In his view, strong general model capabilities do not necessarily make a model well suited to specific work; <span class='term'>Work IQ</span> is intended to fill the gap in semantic understanding of a company's work.",
+          "tag_en": "Perspective"
+        }
+      ],
+      "analysis": "🔍 深度解读：Codex Cloud与Loom把反馈前移到可操作的应用，Copilot则把评估细化到财务、销售等部门任务；三者共同强调的是让实际使用决定下一步改什么，而非只看通用模型能力。Loom的六周成果仍是原型，Codex的预览也未替代Mac与Xcode，说明试错周期缩短并不等于交付环节消失。",
+      "title_en": "Reshaping AI workflows around real work",
+      "lead_en": "From app prototypes to enterprise assistants, hands-on use and specific tasks are increasingly guiding iteration.",
+      "analysis_en": "🔍 Analysis: Codex Cloud and Loom bring feedback earlier in the process through working apps, while Copilot breaks evaluation down into tasks for departments such as finance and sales. All three emphasize letting actual use determine what to change next, rather than focusing only on general model capabilities. Loom's six-week result remains a prototype, and Codex previews do not replace a Mac and Xcode—shorter experimentation cycles do not eliminate the steps needed to ship."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "摩尔线程发布新芯片与256芯片系统",
+          "summary": "摩尔线程在北京年度开发者大会上发布 <span class='term'>MTT S6000</span> 芯片及256芯片“超节点”系统，后者面向十万亿参数模型训练。创始人兼首席执行官张建中称，新芯片的AI算力是前代S5000的三倍。配套的MTT S6000H服务器采用双芯片模块，公司称其大模型训练性能达到前代的<span class='term'>五倍</span>。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-war/article/3379696/moore-threads-targets-us-china-computing-gap-new-256-chip-ai-system",
+          "tag": "发布",
+          "title_en": "Moore Threads unveils new chip and 256-chip system",
+          "summary_en": "At its annual developer conference in Beijing, Moore Threads unveiled the <span class='term'>MTT S6000</span> chip and a 256-chip “supernode” system designed to train models with 10 trillion parameters. Founder and CEO Zhang Jianzhong said the new chip delivers three times the AI compute performance of the previous-generation S5000. The accompanying MTT S6000H server uses dual-chip modules, and the company says its large-model training performance is <span class='term'>five times</span> that of the previous generation.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "MOBIUS-1 Flash推出概率决策接口",
+          "summary": "<span class='term'>MOBIUS-1 Flash</span> 已上线，可处理文本、图像、视频和 PDF，返回判断及置信度。它将选择、是非判断和评分做成直接返回概率的接口，而非生成一段回答。官方称，读取约2000词元的文本后，可在<span class='term'>222毫秒</span>内回答64个问题，单次请求最多支持4096个问题。",
+          "source": "Blog",
+          "url": "https://huggingface.co/vllm-sr/mobius-1-flash",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/XunzhuoLiu/status/2137520806909673636",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/vllm_project/status/2137540469546754534",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/getsuperintel/status/2137560555380515305",
+              "source": "X"
+            }
+          ],
+          "title_en": "MOBIUS-1 Flash launches a probability-based decision API",
+          "summary_en": "<span class='term'>MOBIUS-1 Flash</span> is now available, processing text, images, video, and PDFs to return judgments and confidence scores. It offers an API for selection, yes-or-no judgments, and scoring that returns probabilities directly rather than generating a written response. According to the company, after reading roughly 2,000 tokens of text, it can answer 64 questions in <span class='term'>222 milliseconds</span>, with support for up to 4,096 questions per request.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also worth a look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "开放权重",
+      "desc": "提供模型权重不等于授予任意使用权限，MAGI-2连企业内部评估也要求另获商业许可。",
+      "term_en": "Open weights",
+      "desc_en": "Providing model weights does not grant unrestricted usage rights. MAGI-2 requires a separate commercial license even for internal corporate evaluation."
+    },
+    {
+      "term": "交互预览",
+      "desc": "Codex Cloud允许直接在浏览器里操作苹果应用预览，但不替代原生应用的构建、签名和安装。",
+      "term_en": "Interactive previews",
+      "desc_en": "Codex Cloud lets users interact with Apple app previews directly in the browser, but does not replace building, signing, and installing native apps."
+    },
+    {
+      "term": "概率决策接口",
+      "desc": "MOBIUS-1 Flash把选择、是非判断和评分做成直接返回概率的接口，而不是生成一段回答。",
+      "term_en": "Probability-based decision API",
+      "desc_en": "MOBIUS-1 Flash offers an API for selection, yes-or-no judgments, and scoring that returns probabilities directly rather than generating a written response."
+    }
+  ],
+  "watchlist": [
+    "《2026年出口管制现代化法案》是否按预计于周六生效，以及针对中国开放权重AI模型的限制如何落实。",
+    "Anthropic所采集设备数据的删除进展，以及依法保留部分的处理情况。",
+    "谷歌对模型代码失窃事件的调查，是否更新受影响范围及员工凭据相关漏洞的处置情况。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 9,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Anthropic撤回桌面设备指纹测试",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "谷歌披露两款Gemini模型代码失窃",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "SandAI开放MAGI-2音视频模型权重",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Codex云端支持苹果应用交互预览",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "摩尔线程发布新芯片与256芯片系统",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 2,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "MOBIUS-1 Flash推出概率决策接口",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Loom三人团队用AI六周重建Mac原型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 4,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "微软详解Copilot上下文与评估改造",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "特朗普改口：让芯片管制法案不签署生效",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "reassembled",
+        "sentences": 18,
+        "problems": [
+          {
+            "ref": "A2.1",
+            "verdict": "unsupported",
+            "sentence": "🔍 深度解读：Anthropic的问题是合法防欺诈目标下，采集代码超出测试所需；谷歌的问题则是攻击者借员工凭据漏洞进入独立测试环境，取走两款Gemini模型代码。",
+            "problem": "条目仅称公司表示测试旨在防欺诈，没有认定该目标或相关测试“合法”。",
+            "fix": "🔍 深度解读：Anthropic称测试旨在防欺诈，但承认代码范围超出测试所需；谷歌的问题则是攻击者利用涉及员工凭据的漏洞进入独立云端测试环境，取走两款Gemini模型代码副本。"
+          }
+        ]
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "速读",
+          "numbers": [
+            "482"
+          ]
+        },
+        {
+          "where": "摩尔线程发布新芯片与256芯片系统",
+          "numbers": [
+            "10 trillion"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Y Combinator",
+      "title": "3 Founder Journeys From Taipei To Silicon Valley",
+      "url": "https://www.youtube.com/watch?v=I0FtrWmzwQg",
+      "published": "2026-12-29T15:00:08+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "SandAI releases MAGI-2 weights, but internal corporate evaluation still requires a commercial license",
+  "subhead_en": "Trump says he will let a bill targeting Chinese open-weight AI models become law without his signature, as model access and use face different layers of restrictions.",
+  "tldr_en": "SandAI has released the <span class='hl'>weights for MAGI-2, a 482-billion-parameter audio-video model</span>, but free use is limited to noncommercial purposes, and even internal corporate evaluation requires a separate commercial license. Google disclosed the theft of code copies for two models, Gemini 4 Hydrogen and Carbon, through a vulnerability involving employee credentials. It has found no evidence that next-generation models or user data were accessed. Codex Cloud now supports interactive previews of iPhone and iPad apps in the browser, but <span class='hl-d'>building, signing, and installing native apps still requires a Mac and Xcode</span>.",
+  "sources_note_en": "Blog · SCMP",
+  "watchlist_en": [
+    "Whether the Export Control Modernization Act of 2026 takes effect on Saturday as expected, and how restrictions targeting Chinese open-weight AI models are implemented.",
+    "Anthropic's progress in deleting the device data it collected, and how it handles the portion it is legally required to retain.",
+    "Whether Google's investigation into the model code theft produces updates on the scope of the incident and its handling of the vulnerability involving employee credentials."
+  ],
+  "my_take": {
+    "zh": "比起MAGI-2的参数规模，我更在意它连企业内部评估都要求商业许可。在我看来，“开放权重”最容易被高估的，就是把能下载当成能用：权重开放了，使用权限并没有一起放开。",
+    "en": "I care more about MAGI-2 requiring a commercial license even for internal corporate evaluation than about its parameter count. To me, the most overrated part of “open weights” is the assumption that downloadable means usable: access to the weights doesn’t mean permission to use them.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 699,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 1,
+        "chars": 183,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 1074,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 3,
+        "chars": 473,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 3,
+        "chars": 508,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 1,
+        "chars": 294,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 203,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 536,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 91,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 317,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40153,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 6652,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 12125,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 7942,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 5835,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 2114,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4293,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 3,
+        "chars": 733,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 1,
+        "chars": 9790,
+        "selected": 2
+      },
+      {
+        "group": "YouTube",
+        "name": "Y Combinator",
+        "entries": 1,
+        "chars": 1533,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；a16z: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 11,
+        "entries": 29,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 11,
+        "entries": 42,
+        "selected": 16
+      },
+      "YouTube": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-29/wechat_2026-12-29.html",
+    "cover_wide": "wechat/2026-12-29/cover_wide.png",
+    "cover_square": "wechat/2026-12-29/cover_square.png"
+  }
+}
