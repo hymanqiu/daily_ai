@@ -31,6 +31,11 @@ on:
         type: boolean
         required: false
         default: false
+      replay_run:
+        description: '补某一天：填那天失败的运行编号（网址 runs/ 后面的数字），用它存下的素材生成那天的日报（素材只留 3 天）；平时留空'
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: write   # 需要把当天产物 commit 回仓库，让归档站天天累积
@@ -53,14 +58,34 @@ jobs:
           # 用 github.ref（定时 / 外部触发时就是 main）而不是写死 main：在别的分支上手动试跑时仍然跑那个分支的代码。
           ref: ${{ github.ref }}
 
+      # 补某一天（2026-12-28 整期没出：OpenAI key 过期，过了当天就没法重跑）：下载那次运行存下的素材，日期以素材里写的为准。
+      # 表单输入只经 env 进脚本，绝不插进 run 的文本里。
+      - name: 取回旧素材（只在填了 replay_run 时）
+        if: github.event_name == 'workflow_dispatch' && inputs.replay_run != ''
+        id: replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPLAY_RUN: ${{ inputs.replay_run }}
+        run: |
+          case "$REPLAY_RUN" in *[!0-9]*) echo "::error::replay_run 只能填运行编号（纯数字）"; exit 1;; esac
+          dir="$RUNNER_TEMP/replay"; mkdir -p "$dir"
+          gh run download "$REPLAY_RUN" -R "$GITHUB_REPOSITORY" --pattern 'material-*' --dir "$dir"
+          file=$(find "$dir" -name 'material_*.json' | head -n 1)
+          if [ -z "$file" ]; then echo "::error::运行 $REPLAY_RUN 里没有素材存档"; exit 1; fi
+          day=$(python3 -I -c 'import datetime,json,sys; print(datetime.date.fromisoformat(json.load(open(sys.argv[1], encoding="utf-8"))["date"]))' "$file")
+          echo "补 $day 这期，素材来自运行 $REPLAY_RUN"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "date=$day" >> "$GITHUB_OUTPUT"
+
       # 当天已有日报（外部定时器已经跑过，或你手动跑过）→ 整期跳过。只有手动触发并勾选 force 才重新生成。
       - name: 今天这期已存在？（存在就跳过，别覆盖草稿）
         id: guard
         env:
           FORCE: ${{ inputs.force }}
           EVENT: ${{ github.event_name }}
+          REPLAY_DATE: ${{ steps.replay.outputs.date }}
         run: |
-          today=$(TZ=Europe/Amsterdam date +%F)
+          today=${REPLAY_DATE:-$(TZ=Europe/Amsterdam date +%F)}      # 补某一天时查的是那一天
           hour=$(TZ=Europe/Amsterdam date +%H)
           # GitHub 的 schedule 常常延迟数小时。兜底定时器本该在 20:17（阿姆斯特丹）前后跑；
           # 若拖过午夜、本地时间早于 17:00 才触发，说明是昨晚那次迟到，不能当「今天」抢跑第二天那期。
@@ -112,6 +137,7 @@ jobs:
           # 内容流水线：v2 = 选题 → 读原文 → 逐条写作 → 汇编（scripts/pipeline_v2.py）；任何一段失败自动回落 v1。
           # 想退回一次调用的老流水线，把这里改成 v1。
           DAILY_AI_PIPELINE: v2
+          DAILY_AI_REPLAY: ${{ steps.replay.outputs.file }}   # 平时为空 = 现抓素材
           # 发布前事实核对（scripts/fact_check.py）：on = 按判定重写 / 删句 / 拿掉、拿掉太多停在草稿（默认）；shadow = 只核对、只记录；off = 跳过。
           # 10-26～10-30 shadow 跑了 5 期：只标了 2 处，都是真问题（没依据的人名身份、给读者的建议），没有误报 → 之后默认 on。
           # 仓库变量 FACT_CHECK 可改（想退回只记录：gh variable set FACT_CHECK --body shadow）；FACT_CHECK_MODEL 可换一个核对模型（默认同写作模型）。
