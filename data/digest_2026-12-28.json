@@ -1,0 +1,530 @@
+{
+  "date": "2026-12-28",
+  "edition": "",
+  "headline": "谷歌开始为Gemini Carbon和Neon部署密码学安全防护",
+  "subhead": "模型侧限制高风险用途，银行侧收紧支付控制；视觉模型竞争转向编辑能力、输出形态和成本",
+  "tldr": "谷歌开始为Gemini Carbon和Neon部署专门防护，阻止模型协助破解广泛使用的密码体系；中国大型国有银行据报计划将2027年网络安全预算最多提高15%。GPT Image 2.6 Sunburst领跑文生图榜，但<span class='hl'>单张价格约为排名第五的Nano Banana 3的六倍</span>，后者已支持对象级编辑和图层拆分。燧原科技前11个月向腾讯关联方销售芯片及服务21.6亿元，<span class='hl-d'>占同期营收86%</span>，大客户采购同时带来订单支撑和收入集中。",
+  "sources_note": "Blog · SCMP · Reuters",
+  "themes": [
+    {
+      "emoji": "🛡️",
+      "title": "AI滥用的防护边界",
+      "lead": "模型限制能提供什么帮助，业务控制决定攻击能否变成资金损失。",
+      "items": [
+        {
+          "title": "谷歌为Gemini增设密码学安全防护",
+          "summary": "谷歌12月27日宣布，已开始为 <span class='term'>Gemini Carbon 和 Neon</span> 部署专门防护，阻止模型协助破解广泛使用的密码体系。谷歌还将更新使用政策，明确禁止削弱此类密码安全性的用途。官方称，后量子密码迁移、密码库集成及教学仍受支持，预计仅影响少量特定请求。但这类防护可能误拒正常请求，谷歌表示正持续改进。",
+          "source": "Blog",
+          "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
+              "source": "TechCrunch"
+            }
+          ],
+          "title_en": "Google Adds Cryptographic Safeguards to Gemini",
+          "summary_en": "Google announced on December 27 that it had begun deploying dedicated safeguards for <span class='term'>Gemini Carbon and Neon</span> to prevent the models from helping break widely used cryptographic systems. Google will also update its usage policies to explicitly prohibit uses that weaken the security of those systems. The company says post-quantum cryptography migration, cryptographic library integration, and education remain supported, and expects the safeguards to affect only a small set of specific requests. However, these safeguards may incorrectly reject legitimate requests, and Google says it is continuing to improve them.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "中国银行业收紧支付控制，拟增安全预算",
+          "summary": "据彭博报道，一波 AI 辅助网络攻击后，中国银行及企业正收紧支付控制，包括增加<span class='term'>夜间交易限制</span>。攻击者利用企业与银行间的直接支付连接入侵企业账户、窃取资金，一些企业已召回会计断开电脑网络。另据路透社援引消息人士报道，中国大型国有银行计划将<span class='term'>2027 年网络安全预算最多提高 15%</span>，以应对 AI 辅助攻击并改造加密系统。",
+          "source": "Reuters",
+          "url": "https://www.reuters.com/world/chinese-banks-raise-cybersecurity-spending-2027-ai-hacking-fears-mount-sources-2026-12-28/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.bloomberg.com/news/articles/2026-12-28/china-tightens-corporate-payment-controls-following-cyberattacks",
+              "source": "Bloomberg"
+            },
+            {
+              "url": "https://www.scmp.com/economy/policy/article/3379536/unplug-internet-chinese-firms-scramble-halt-cyberattacks-bank-payment-links",
+              "source": "SCMP"
+            }
+          ],
+          "title_en": "Chinese Banks Tighten Payment Controls, Plan Higher Security Budgets",
+          "summary_en": "Bloomberg reports that Chinese banks and companies are tightening payment controls, including adding <span class='term'>nighttime transaction limits</span>, following a wave of AI-assisted cyberattacks. Attackers exploited direct payment connections between companies and banks to compromise corporate accounts and steal funds; some companies have called accountants back to disconnect computers from their networks. Separately, Reuters, citing sources, reports that China's large state-owned banks plan to <span class='term'>increase their 2027 cybersecurity budgets by up to 15%</span> to counter AI-assisted attacks and overhaul encryption systems.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：谷歌对Gemini Carbon和Neon的限制作用于模型提供能力的环节，银行增加夜间交易限制则作用于资金流转环节，两者是不同位置的防线，不能相互替代。银行据报拟将2027年网络安全预算最多提高15%，说明企业侧的投入并不会因模型增加拒答机制而失去必要性。对接入模型的企业而言，业务系统的权限和交易控制仍是独立的安全边界。",
+      "title_en": "The Boundaries of Safeguards Against AI Misuse",
+      "lead_en": "Model restrictions govern what assistance AI can provide; operational controls determine whether attacks turn into financial losses.",
+      "analysis_en": "🔍 Analysis: Google's restrictions on Gemini Carbon and Neon target the capabilities models provide, while banks' additional nighttime transaction limits target the movement of funds. These are defenses at different points and cannot replace one another. Banks reportedly plan to raise their 2027 cybersecurity budgets by up to 15%, underscoring that corporate security spending remains necessary even as models gain refusal mechanisms. For businesses integrating models, system permissions and transaction controls remain independent security boundaries."
+    },
+    {
+      "emoji": "🎨",
+      "title": "视觉模型的输出形态",
+      "lead": "从成图到图层、动图和三维世界，下游制作流程正在成为模型选型的分界。",
+      "items": [
+        {
+          "title": "谷歌Nano Banana 3支持分层编辑",
+          "summary": "2026年12月8日，谷歌发布 <span class='term'>Nano Banana 3</span>，支持对象级编辑、图层拆分和透明背景。谷歌称，模型能将图片拆成背景、物体和文字，并补全被遮挡的部分，方便逐层修改而不影响其他内容。该模型开始在 Gemini、Google AI Studio 等产品推出，具体功能和可用范围因产品而异。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://clipia.ai/en/blog/nano-banana-3-vs-pro-vs-2",
+              "source": "Blog"
+            },
+            {
+              "url": "https://latent.space/p/ai-media-2026/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Google's Nano Banana 3 Supports Layered Editing",
+          "summary_en": "On December 8, 2026, Google released <span class='term'>Nano Banana 3</span>, with support for object-level editing, layer separation, and transparent backgrounds. Google says the model can separate an image into its background, objects, and text, and fill in occluded areas, making it easier to edit individual layers without affecting other content. The model has begun rolling out in products including Gemini and Google AI Studio, with specific features and availability varying by product.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "GPT Image 2.6领跑文生图榜",
+          "summary": "Artificial Analysis 榜单显示，2026 年 12 月 GPT Image 2.6 Sunburst 领跑文生图榜，Nano Banana 3 排第五。OpenAI 称，11 月发布的 Images 2.6 新增 GIF 生成，并改善连续编辑时的细节一致性。但榜单所列 Sunburst 单张价格约为 Nano Banana 3 的六倍。",
+          "source": "Blog",
+          "url": "https://openai.com/index/introducing-images-2-6/",
+          "tag": "评测",
+          "extra_urls": [
+            {
+              "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+              "source": "Blog"
+            },
+            {
+              "url": "https://latent.space/p/ai-media-2026/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "GPT Image 2.6 Leads Text-to-Image Rankings",
+          "summary_en": "Artificial Analysis rankings show GPT Image 2.6 Sunburst leading the text-to-image category in December 2026, with Nano Banana 3 in fifth place. OpenAI says Images 2.6, released in November, added GIF generation and improved detail consistency across successive edits. However, the rankings list Sunburst's per-image price at about six times that of Nano Banana 3.",
+          "tag_en": "Evaluation"
+        },
+        {
+          "title": "World Labs发布Atlas三维研究报告",
+          "summary": "2026年12月8日，World Labs 发布 <span class='term'>Atlas</span> 技术报告，介绍如何用同一模型生成和重建三维世界。它通过逐帧预测不同视角的画面，将此前分开研究的两项任务统一起来。公司称，大规模二维图像与视频预训练，再配合较小规模的深度数据后训练，能改善显式三维预测。代码与模型权重计划于 <span class='term'>2027年初</span>开放。",
+          "source": "Blog",
+          "url": "https://worldlabs.ai/blog/atlas-paper",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://worldlabs.ai/blog/atlas",
+              "source": "Blog"
+            },
+            {
+              "url": "https://latent.space/p/ai-media-2026/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "World Labs Publishes Atlas 3D Research Report",
+          "summary_en": "On December 8, 2026, World Labs published a technical report on <span class='term'>Atlas</span>, describing how a single model can generate and reconstruct 3D worlds. By predicting frames from different viewpoints one at a time, it unifies two tasks previously studied separately. The company says large-scale pretraining on 2D images and video, followed by post-training on a smaller amount of depth data, can improve explicit 3D prediction. Code and model weights are scheduled for release in <span class='term'>early 2027</span>.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：Nano Banana 3的图层拆分与Atlas的三维生成、重建，都把视觉模型的输出从一张成图推进到可供后续处理的内容结构。GPT Image 2.6 Sunburst虽然领跑文生图榜，单张价格却约为Nano Banana 3的六倍，榜单优势不能直接等同于编辑工作流中的性价比。对开发者而言，选型需要同时看输出能否接入制作流程、修改时能否保持一致，以及为这些能力支付多少成本。",
+      "title_en": "Visual Models Move Beyond Finished Images",
+      "lead_en": "From finished images to layers, animations, and 3D worlds, downstream production workflows are becoming a dividing line in model selection.",
+      "analysis_en": "🔍 Analysis: Nano Banana 3's layer separation and Atlas's 3D generation and reconstruction both move visual model outputs beyond a single finished image toward structured content that can be processed further. Although GPT Image 2.6 Sunburst leads the text-to-image rankings, its per-image price is about six times that of Nano Banana 3. A higher ranking does not automatically mean better value in an editing workflow. Developers need to weigh whether outputs fit into production pipelines, whether edits preserve consistency, and how much those capabilities cost."
+    },
+    {
+      "emoji": "💰",
+      "title": "芯片供应链的订单与政策边界",
+      "lead": "采购承诺、出口法案和清单调整，需要分开判断其对供货的实际含义。",
+      "items": [
+        {
+          "title": "腾讯前十一月采购燧原产品服务21.6亿元",
+          "summary": "燧原科技披露，2026年前11个月向腾讯关联方销售芯片及服务<span class='term'>21.6亿元</span>，占同期营收的<span class='term'>86%</span>。公司预计2027年订单继续增长，这笔采购也显示腾讯已成为其主要收入来源。更新后的协议约定，燧原将在2027年底前供应一定数量的AI加速器及模块，2028年底前完成全部交付，并向腾讯提供比国内竞争对手更具性价比的价格。",
+          "source": "SCMP",
+          "url": "https://www.scmp.com/tech/tech-trends/article/3379566/tencent-buys-us322m-enflame-chips-and-services-eyes-more-through-2028-amid-us-curbs",
+          "tag": "商业",
+          "title_en": "Tencent Buys RMB 2.16 Billion in Enflame Products and Services in First 11 Months",
+          "summary_en": "Enflame disclosed that it sold <span class='term'>RMB 2.16 billion</span> in chips and services to Tencent affiliates in the first 11 months of 2026, accounting for <span class='term'>86%</span> of revenue over that period. The company expects orders to keep growing in 2027, and the purchases also show that Tencent has become its main source of revenue. Under the updated agreement, Enflame will supply a specified quantity of AI accelerators and modules by the end of 2027, complete all deliveries by the end of 2028, and offer Tencent better value for money than domestic competitors.",
+          "tag_en": "Business"
+        },
+        {
+          "title": "特朗普改口不签署芯片出口管制法案",
+          "summary": "据《南华早报》报道，特朗普在承诺签署对华芯片出口管制法案三天后改口，称既不签署也不否决，让法案于<span class='term'>一月初无签名成法</span>。CNN 报道，他认为法案会“严重损害”美中关系。另据 Axios 援引知情人士消息，一条以特朗普名义发给共和党议员的信息警告，该法案会让中国攻击台湾变得“不可避免”。",
+          "source": "Blog",
+          "url": "https://cnn.com/2026/12/27/politics/trump-ai-chip-smuggling-bill-sign",
+          "tag": "政策",
+          "extra_urls": [
+            {
+              "url": "https://www.axios.com/2026/12/27/trump-china-taiwan-invasion",
+              "source": "Axios"
+            },
+            {
+              "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/",
+              "source": "TechCrunch"
+            },
+            {
+              "url": "https://www.scmp.com/tech/tech-war/article/3379576/inside-new-us-chip-bill-what-it-targets-how-china-might-retaliate-and-whats-next",
+              "source": "SCMP"
+            }
+          ],
+          "title_en": "Trump Reverses Course on Signing Chip Export Control Bill",
+          "summary_en": "The South China Morning Post reports that Trump reversed course three days after promising to sign a bill imposing chip export controls on China, saying he would neither sign nor veto it, allowing it to <span class='term'>become law without his signature in early January</span>. CNN reports that he believes the bill would “severely damage” U.S.-China relations. Separately, Axios, citing people familiar with the matter, reports that a message sent to Republican lawmakers in Trump's name warned that the bill would make a Chinese attack on Taiwan “inevitable.”",
+          "tag_en": "Policy"
+        },
+        {
+          "title": "美国将长鑫存储移出中国军事企业清单",
+          "summary": "据路透社报道，美国将<span class='term'>长鑫存储（CXMT）</span>移出五角大楼的“中国军事企业”清单。长鑫曾于今年提起诉讼。此次移除援引了八月的一项上诉法院裁决。",
+          "source": "Reuters",
+          "url": "https://www.reuters.com/technology/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows-2026-12-28/",
+          "tag": "政策",
+          "title_en": "U.S. Removes CXMT from Chinese Military Companies List",
+          "summary_en": "Reuters reports that the United States has removed <span class='term'>ChangXin Memory Technologies (CXMT)</span> from the Pentagon's list of “Chinese military companies.” CXMT filed a lawsuit earlier this year. The removal cited an appeals court ruling from August.",
+          "tag_en": "Policy"
+        }
+      ],
+      "analysis": "🔍 深度解读：特朗普选择不签署也不否决，按报道仍会让法案于一月初成法，不能把这一表态当成出口限制被撤回；长鑫存储移出五角大楼清单，也不能据此推导出相关芯片限制整体解除。相比政策表态，燧原与腾讯约定的2027年底前阶段供货、2028年底前全部交付，给出了更具体的供应时间表。但腾讯关联方贡献86%营收，意味着燧原的订单兑现也高度依赖单一大客户关系。",
+      "title_en": "Orders and Policy Boundaries in the Chip Supply Chain",
+      "lead_en": "Purchase commitments, export legislation, and list changes need to be assessed separately for their actual implications for supply.",
+      "analysis_en": "🔍 Analysis: According to the reports, Trump's decision to neither sign nor veto the bill would still allow it to become law in early January; his statement should not be read as a withdrawal of export restrictions. Nor does CXMT's removal from the Pentagon's list imply that related chip restrictions have been lifted across the board. Compared with policy statements, Enflame's agreement with Tencent provides a more concrete supply timeline: phased deliveries by the end of 2027 and full delivery by the end of 2028. But with Tencent affiliates accounting for 86% of revenue, Enflame's ability to fulfill its orders also depends heavily on its relationship with a single major customer."
+    },
+    {
+      "emoji": "🛠️",
+      "title": "Loom的AI辅助应用重建",
+      "lead": "",
+      "items": [
+        {
+          "title": "Loom两人借助AI六周重建Mac应用",
+          "summary": "据 Lenny's Newsletter 报道，Loom 一名工程师与一名设计师借助 AI，用 <span class='term'>六周</span>从零重建 Mac 应用。两人分享了用调试面板组织提示、让设计师参与代码变更，以及用自定义 AI 技能排查录制失败的做法。Loom 官方称，新版改用苹果原生技术，应用体积缩小约 <span class='term'>80%</span>。",
+          "source": "Blog",
+          "url": "https://www.atlassian.com/blog/loom/all-new-loom-for-mac",
+          "tag": "落地",
+          "extra_urls": [
+            {
+              "url": "https://www.lennysnewsletter.com/p/inside-looms-ai-playbook-codex-cursor",
+              "source": "Blog"
+            },
+            {
+              "url": "https://youtu.be/8-PWQD1OAfk",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Two-Person Loom Team Rebuilds Mac App with AI in Six Weeks",
+          "summary_en": "According to Lenny's Newsletter, a Loom engineer and designer used AI to rebuild the Mac app from scratch in <span class='term'>six weeks</span>. The pair shared how they used a debug panel to organize prompts, involved the designer in code changes, and used custom AI skills to troubleshoot recording failures. Loom says the new version uses native Apple technologies and is about <span class='term'>80%</span> smaller.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Loom's AI-Assisted App Rebuild"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "密码学安全防护",
+      "desc": "限制模型协助削弱广泛使用的密码体系，同时保留后量子迁移、密码库集成和教学等正常用途。",
+      "term_en": "Cryptographic Safeguards",
+      "desc_en": "Restrictions that prevent models from helping weaken widely used cryptographic systems while preserving legitimate uses such as post-quantum migration, cryptographic library integration, and education."
+    },
+    {
+      "term": "分层编辑",
+      "desc": "把图片拆成背景、物体和文字等部分，让修改集中在目标内容上，而不是整张图重新生成。",
+      "term_en": "Layered Editing",
+      "desc_en": "Separating an image into components such as backgrounds, objects, and text so edits target specific content rather than regenerate the entire image."
+    },
+    {
+      "term": "客户集中度",
+      "desc": "看收入有多依赖少数买家，燧原来自腾讯关联方的营收占比已达86%。",
+      "term_en": "Customer Concentration",
+      "desc_en": "A measure of how heavily revenue depends on a small number of buyers; Tencent affiliates now account for 86% of Enflame's revenue."
+    }
+  ],
+  "watchlist": [
+    "谷歌对Gemini密码学安全防护的后续调整，尤其是正常请求误拒问题的改善情况。",
+    "Atlas计划于2027年初开放的代码与模型权重是否落地，以及开放范围。",
+    "芯片出口管制法案是否如报道于一月初无签名成法，以及最终执行安排。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 1,
+    "items": 9,
+    "with_primary_text": 6,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 2,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Loom两人借助AI六周重建Mac应用",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "谷歌为Gemini增设密码学安全防护",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "谷歌Nano Banana 3支持分层编辑",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "GPT Image 2.6领跑文生图榜",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 3,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "World Labs发布Atlas三维研究报告",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "腾讯前十一月采购燧原产品服务21.6亿元",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "中国银行业收紧支付控制，拟增安全预算",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "特朗普改口不签署芯片出口管制法案",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "美国将长鑫存储移出中国军事企业清单",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 20,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "Yannic Kilcher",
+      "title": "Traditional X-Mas Stream",
+      "url": "https://www.youtube.com/watch?v=lLYHbagSFko",
+      "published": "2026-12-28T07:37:41+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Google Begins Rolling Out Cryptographic Safeguards for Gemini Carbon and Neon",
+  "subhead_en": "Models restrict high-risk uses as banks tighten payment controls; competition among visual models shifts toward editing, output formats, and cost",
+  "tldr_en": "Google has begun deploying dedicated safeguards for Gemini Carbon and Neon to prevent the models from helping break widely used cryptographic systems; China's large state-owned banks reportedly plan to increase their 2027 cybersecurity budgets by up to 15%. GPT Image 2.6 Sunburst leads the text-to-image rankings, but <span class='hl'>its per-image price is about six times that of fifth-ranked Nano Banana 3</span>, which already supports object-level editing and layer separation. Enflame sold RMB 2.16 billion in chips and services to Tencent affiliates in the first 11 months, <span class='hl-d'>accounting for 86% of revenue over that period</span>. Purchases by a major customer provide orders while also concentrating revenue.",
+  "sources_note_en": "Blog · SCMP · Reuters",
+  "watchlist_en": [
+    "Further adjustments to Google's cryptographic safeguards for Gemini, particularly improvements in preventing incorrect refusals of legitimate requests.",
+    "Whether Atlas's planned release of code and model weights in early 2027 takes place, and the scope of that release.",
+    "Whether the chip export control bill becomes law without a signature in early January as reported, and the final implementation arrangements."
+  ],
+  "my_take": {
+    "zh": "我认为，文生图榜首不等于制作流程里的最优解。Sunburst单张价格约为Nano Banana 3的六倍，后者已有对象级编辑和图层拆分；比起名次，我更关心图片改起来是否顺手、成本是否合算。",
+    "en": "I don’t think topping an image-generation leaderboard makes a model the best fit for production. Sunburst costs roughly six times as much per image as Nano Banana 3, which already supports object-level editing and layer separation; I care more about ease of revision and value for money than rank.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 743,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 1,
+        "chars": 149,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 635,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 1,
+        "chars": 119,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 339,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 454,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 3629,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 3875,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 8643,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 8511,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 3,
+        "chars": 1027,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4219,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Lenny's Newsletter",
+        "entries": 1,
+        "chars": 3611,
+        "selected": 1
+      },
+      {
+        "group": "YouTube",
+        "name": "Yannic Kilcher",
+        "entries": 1,
+        "chars": 686,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Yannic Kilcher: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 7,
+        "entries": 19,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 9,
+        "entries": 37,
+        "selected": 13
+      },
+      "YouTube": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-28/wechat_2026-12-28.html",
+    "cover_wide": "wechat/2026-12-28/cover_wide.png",
+    "cover_square": "wechat/2026-12-28/cover_square.png"
+  }
+}
