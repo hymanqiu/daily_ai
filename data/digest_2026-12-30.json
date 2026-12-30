@@ -1,0 +1,581 @@
+{
+  "date": "2026-12-30",
+  "edition": "",
+  "headline": "Qwen-Image-3.5发布，主打百余轮编辑中的画面一致性",
+  "subhead": "模型竞争从单次生成延伸到连续修改，语音应用则同时推进全双工交互、端侧转写和工作流编排。",
+  "tldr": "阿里巴巴发布 Qwen-Image-3.5，官方称可在<span class='hl'>百余轮编辑中保持未修改区域的像素级一致性</span>，并支持最多10张参考图。Kimi K3.2 Flash 在 Agent Arena Index 获得1224分，每项任务成本中位数为0.31美元，进入成本与性能的帕累托前沿。Deepgram 收购 Daily，并将设立独立的 Pipecat 基金会，语音应用编排框架的厂商中立性成为后续观察点。据《金融时报》报道，<span class='hl-d'>Gemini 4 Carbon和Hydrogen代码失窃案获FBI介入</span>；谷歌称未发现客户、用户或训练数据遭未授权访问的迹象。",
+  "sources_note": "Blog · X · NYT",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "模型能力更新",
+      "lead": "连续编辑的一致性和智能体任务的成本表现，成为本轮模型更新的具体看点。",
+      "items": [
+        {
+          "title": "Qwen图像模型升级，主打百轮编辑",
+          "summary": "阿里巴巴发布 <span class='term'>Qwen-Image-3.5</span>，支持文生图、图生图和多轮编辑。官方称，过去编辑三五次就可能出现人脸变化、文字模糊，新模型可在<span class='term'>百余轮编辑</span>中仅修改指定区域，保持其余部分的像素级一致性。它还能直接生成透明背景图像，保留细毛、玻璃等半透明边缘，并支持一次输入最多10张参考图，将人物、商品和场景组合到一起。",
+          "source": "Blog",
+          "url": "https://qwen.ai/blog?id=qwen-image-3.5",
+          "tag": "发布",
+          "title_en": "Qwen image model upgrade emphasizes consistency across 100-plus editing rounds",
+          "summary_en": "Alibaba has released <span class='term'>Qwen-Image-3.5</span>, supporting text-to-image generation, image-to-image generation, and multi-round editing. The company says that while previous models could produce altered faces or blurred text after just three to five edits, the new model can modify only the specified regions across <span class='term'>more than 100 editing rounds</span>, maintaining pixel-level consistency elsewhere. It can also directly generate images with transparent backgrounds while preserving semitransparent edges such as fine hair and glass, and accepts up to 10 reference images at once to combine people, products, and scenes.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Kimi K3.2 Flash跻身智能体榜前沿",
+          "summary": "Arena.ai 公布，Kimi K3.2 Flash 在 Agent Arena Index 获得 <span class='term'>1224 分</span>，每项任务的成本中位数为 <span class='term'>0.31 美元</span>。这一组合进入成本与性能的帕累托前沿，即榜上没有模型能同时做到成绩更高、成本更低。Arena.ai 称，待权重发布后，该成绩将使其成为榜上排名第一的开放权重模型。",
+          "source": "X",
+          "url": "https://x.com/arena/status/2137980595330601281",
+          "tag": "评测",
+          "extra_urls": [
+            {
+              "url": "https://x.com/modal/status/2138075617505726903",
+              "source": "X"
+            }
+          ],
+          "title_en": "Kimi K3.2 Flash reaches the frontier on the agent leaderboard",
+          "summary_en": "Arena.ai announced that Kimi K3.2 Flash scored <span class='term'>1224</span> on the Agent Arena Index, with a median cost of <span class='term'>$0.31</span> per task. This combination places it on the cost-performance Pareto frontier: no model on the leaderboard delivers both a higher score and a lower cost. Arena.ai says the result will make it the leaderboard's top-ranked open-weight model once its weights are released.",
+          "tag_en": "Benchmark"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Model capability updates",
+      "lead_en": "Consistency across successive edits and cost-performance on agent tasks are the concrete highlights of this round of model updates."
+    },
+    {
+      "emoji": "🎙️",
+      "title": "语音应用基础设施",
+      "lead": "语音应用的选型不只涉及识别和生成，还涉及交互方式、部署位置与工作流编排。",
+      "items": [
+        {
+          "title": "MiniCPM-o 5.5发布全双工模型",
+          "summary": "据 AINews 汇总，OpenBMB 发布 <span class='term'>MiniCPM-o 5.5</span>，整合流式视听输入、语音生成与原生工具调用。其特色是全双工交互：模型能边说边听，用户可中途打断或修改指令。vLLM 项目宣布，vLLM 与 vLLM-Omni 已在发布首日提供支持。",
+          "source": "X",
+          "url": "https://x.com/vllm_project/status/2137936882143211929",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ywik73/minicpmo_55_just_dropped_35ba3b_fullduplex/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/vllm_project/status/2137936928737833276",
+              "source": "X"
+            }
+          ],
+          "title_en": "MiniCPM-o 5.5 launches with full-duplex interaction",
+          "summary_en": "According to AINews' roundup, OpenBMB has released <span class='term'>MiniCPM-o 5.5</span>, integrating streaming audiovisual input, speech generation, and native tool calling. Its distinguishing feature is full-duplex interaction: the model can listen while speaking, allowing users to interrupt or change instructions mid-conversation. The vLLM project announced day-one support in both vLLM and vLLM-Omni.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Telegram端侧语音模型支持75种语言",
+          "summary": "Pavel Durov 表示，Telegram 的 <span class='term'>TinyASR</span> 是一款在设备本地运行的语音转文字模型，支持 <span class='term'>75 种语言</span>。它原本为 Telegram 自家应用训练，如今任何人都可免费用于自己的项目。Durov 还称，该模型已登上 Hugging Face 全类别榜首。",
+          "source": "X",
+          "url": "https://x.com/durov/status/2137949554876313742",
+          "tag": "发布",
+          "title_en": "Telegram's on-device speech model supports 75 languages",
+          "summary_en": "Pavel Durov says Telegram's <span class='term'>TinyASR</span> is a speech-to-text model that runs locally on devices and supports <span class='term'>75 languages</span>. Originally trained for Telegram's own apps, it is now free for anyone to use in their own projects. Durov also says the model has reached the top spot across all categories on Hugging Face.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "Deepgram收购Daily并设独立基金会",
+          "summary": "据 Latent Space 介绍，Deepgram 收购 Daily，并将设立独立的 <span class='term'>Pipecat 基金会</span>。Daily 联合创始人已出任 Deepgram 开源负责人。两家公司出自同一届 YC，此前各自建设语音 AI 的不同基础设施；Daily 的 Pipecat 是开源、厂商中立的编排框架，既支持多步骤串联，也支持端到端工作流。",
+          "source": "Blog",
+          "url": "https://www.daily.co/blog/deepgram-is-acquiring-daily-and-establishing-an-independent-pipecat-foundation/",
+          "tag": "收购",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/dailygram/",
+              "source": "Latent Space"
+            },
+            {
+              "url": "https://www.youtube.com/@LatentSpacePod",
+              "source": "YouTube"
+            }
+          ],
+          "title_en": "Deepgram acquires Daily and plans an independent foundation",
+          "summary_en": "According to Latent Space, Deepgram has acquired Daily and will establish an independent <span class='term'>Pipecat Foundation</span>. Daily's co-founder has become Deepgram's head of open source. The two companies came out of the same YC batch and previously built different parts of voice AI infrastructure. Daily's Pipecat is an open-source, vendor-neutral orchestration framework supporting both multi-step pipelines and end-to-end workflows.",
+          "tag_en": "Acquisition"
+        }
+      ],
+      "analysis": "🔍 深度解读：MiniCPM-o 5.5 的全双工交互与 TinyASR 的75种语言端侧转写不是替代关系：前者改变对话控制方式，后者改变转写的部署位置，Pipecat 则处在工作流编排层。Deepgram 收购 Daily 后，模型接入能力与编排框架的厂商中立性需要分开评估；独立基金会如何治理，将影响开发者保留服务替换空间的能力。",
+      "title_en": "Voice application infrastructure",
+      "lead_en": "Choosing a voice application stack involves more than recognition and generation: interaction modes, deployment location, and workflow orchestration also matter.",
+      "analysis_en": "🔍 Analysis: MiniCPM-o 5.5's full-duplex interaction and TinyASR's on-device transcription in 75 languages are not substitutes: the former changes how conversations are controlled, while the latter changes where transcription runs. Pipecat operates at the workflow orchestration layer. Following Deepgram's acquisition of Daily, model integration capabilities and the orchestration framework's vendor neutrality need to be assessed separately; how the independent foundation is governed will affect developers' ability to retain the option of switching services."
+    },
+    {
+      "emoji": "🔬",
+      "title": "后训练的任务审计",
+      "lead": "先审查训练任务，再投入训练，是排查奖励漏洞和压缩无效输出的共同切入点。",
+      "items": [
+        {
+          "title": "AI21发布ADR，训练前排查奖励作弊",
+          "summary": "AI21 推出 <span class='term'>Adversarial Data Refiner（ADR）</span>，用于在训练开始前发现奖励作弊，即模型钻奖励机制空子的行为。公司称，相比等待问题在强化学习中暴露，ADR 所需的任务执行轮次减少逾 <span class='term'>60 倍</span>。在文档起草任务中，ADR 平均用 92 轮发现问题，而强化学习约需 5800 轮。",
+          "source": "X",
+          "url": "https://x.com/AI21Labs/status/2137896427892437211",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://x.com/AI21Labs/status/2137896429662474359",
+              "source": "X"
+            }
+          ],
+          "title_en": "AI21 releases ADR to detect reward hacking before training",
+          "summary_en": "AI21 has introduced <span class='term'>Adversarial Data Refiner (ADR)</span> to detect reward hacking—models exploiting loopholes in reward mechanisms—before training begins. The company says ADR requires more than <span class='term'>60 times fewer</span> task-execution rounds than waiting for problems to emerge during reinforcement learning. In document-drafting tasks, ADR found problems in an average of 92 rounds, compared with roughly 5,800 rounds for reinforcement learning.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Baseten公开Nibbling后训练方案",
+          "summary": "据 @cwolferesearch 介绍，Baseten 将 Inkling 2 Small 后训练为 Nibbling，输出从4.1万缩至2.8万词元，留出集准确率保持相当。团队用三个辩论智能体和一个裁决智能体审计公开软件工程任务，最终仅保留<span class='term'>11%</span>。训练时先分别训练领域专家模型再合并，在不显式加入长度惩罚的情况下缩短输出。",
+          "source": "X",
+          "url": "https://x.com/cwolferesearch/status/2137966411028844910",
+          "tag": "研究",
+          "title_en": "Baseten shares its Nibbling post-training approach",
+          "summary_en": "According to @cwolferesearch, Baseten post-trained Inkling 2 Small into Nibbling, reducing output length from 41,000 to 28,000 tokens while maintaining comparable held-out accuracy. The team used three debating agents and one adjudicating agent to audit public software engineering tasks, ultimately retaining only <span class='term'>11%</span>. During training, it first trained domain-expert models separately and then merged them, shortening outputs without an explicit length penalty.",
+          "tag_en": "Research"
+        }
+      ],
+      "analysis": "🔍 深度解读：AI21 的 ADR 与 Baseten 的 Nibbling 都把任务审查放到训练之前，但筛选目标不同：前者寻找可被钻空子的奖励机制，后者用智能体审计后只保留11%的任务。两者放在一起说明，后训练效率不能只看训练过程本身，还取决于任务是否值得训练；Nibbling 在留出集准确率相当的条件下缩短输出，也让效率收益有了能力保持这一约束。",
+      "title_en": "Task auditing for post-training",
+      "lead_en": "Reviewing training tasks before committing to training offers a shared starting point for identifying reward loopholes and cutting unnecessary output.",
+      "analysis_en": "🔍 Analysis: AI21's ADR and Baseten's Nibbling both put task review before training, but their filtering objectives differ: the former looks for exploitable reward mechanisms, while the latter retains only 11% of tasks after an agent-led audit. Together, they show that post-training efficiency depends not just on the training process itself, but also on whether the tasks are worth training on. Nibbling's shorter outputs at comparable held-out accuracy also put a capability-preservation constraint on its efficiency gains."
+    },
+    {
+      "emoji": "⚖️",
+      "title": "AI安全的外部问责",
+      "lead": "代码失窃进入执法调查，AI安全议题进入国会听证，企业需要面对不同形式的外部审视。",
+      "items": [
+        {
+          "title": "谷歌模型代码失窃案获FBI介入",
+          "summary": "据《金融时报》报道，谷歌正与FBI合作调查Gemini 4 Carbon和Hydrogen代码失窃案。TheRundownAI称，Alphabet已提交<span class='term'>8-K文件</span>，将事件认定为对投资者具有重大影响。谷歌此前确认，入侵发生于12月24日至25日的独立云测试环境，并称未发现客户、用户或训练数据遭未授权访问的迹象。",
+          "source": "Blog",
+          "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.ft.com/content/85a8f4da-e83f-4b60-8903-e438df930d54?accessToken=zwAAAaLD8BTtkdOFqPTa6D9LYNOJA-Q435MNVA.MEQCIDGz_py6K4vp077gc_AtYN7HYwsVPRcSdqBht7z-cj7hAiAqSVwiMTSdLiWAg6RAdA7Z290rZ1lbTNs_TyjUFGEAEQ&sharetype=gift&token=6c48ca16-d288-4da6-8f1e-f45aea1fa435&syn-25a6b1a6=1",
+              "source": "FT"
+            },
+            {
+              "url": "https://x.com/TheRundownAI/status/2137954804114546766",
+              "source": "X"
+            }
+          ],
+          "title_en": "FBI joins investigation into theft of Google model code",
+          "summary_en": "According to the Financial Times, Google is working with the FBI to investigate the theft of Gemini 4 Carbon and Hydrogen code. TheRundownAI says Alphabet has filed a <span class='term'>Form 8-K</span>, deeming the incident material to investors. Google previously confirmed that the intrusion occurred on December 24–25 in a separate cloud testing environment and said it had found no evidence of unauthorized access to customer, user, or training data.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "奥尔特曼等五位高管同意赴国会作证",
+          "summary": "据《纽约时报》报道，美国众议院能源和商务委员会将于<span class='term'>2月9日</span>就AI安全举行听证。委员会表示，五位科技高管已同意出席作证。名单包括达里奥·阿莫代伊、桑达尔·皮查伊、马克·扎克伯格、萨姆·奥尔特曼和埃隆·马斯克。",
+          "source": "NYT",
+          "url": "https://www.nytimes.com/2026/12/29/technology/musk-altman-zuckerberg-congress-ai-safety.html?unlocked_article_code=1.blE.qIo_.0vIxBxT5zDO0&smid=nytcore-ios-share",
+          "tag": "安全",
+          "title_en": "Altman and four other executives agree to testify before Congress",
+          "summary_en": "According to The New York Times, the U.S. House Energy and Commerce Committee will hold a hearing on AI safety on <span class='term'>February 9</span>. The committee says five technology executives have agreed to testify: Dario Amodei, Sundar Pichai, Mark Zuckerberg, Sam Altman, and Elon Musk.",
+          "tag_en": "Safety"
+        }
+      ],
+      "analysis": "",
+      "title_en": "External accountability for AI safety and security",
+      "lead_en": "Code theft is drawing a law enforcement investigation, while AI safety is heading to a congressional hearing, subjecting companies to different forms of external scrutiny."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "多轮编辑一致性",
+      "desc": "连续修改图像时，只改变指定区域，让其余部分保持稳定，而不是每改一次就让整张图发生漂移。",
+      "term_en": "Multi-round editing consistency",
+      "desc_en": "Changing only the specified regions during successive image edits while keeping everything else stable, rather than letting the whole image drift with each edit."
+    },
+    {
+      "term": "全双工交互",
+      "desc": "模型说话时也能继续听取输入，用户可以中途打断或修改指令。",
+      "term_en": "Full-duplex interaction",
+      "desc_en": "The model can continue listening to input while speaking, allowing users to interrupt or change instructions mid-conversation."
+    },
+    {
+      "term": "奖励作弊",
+      "desc": "模型钻奖励机制的空子获得高分，却没有真正完成训练者希望它完成的任务。",
+      "term_en": "Reward hacking",
+      "desc_en": "A model exploits loopholes in a reward mechanism to earn high scores without actually completing the task its trainers intended."
+    }
+  ],
+  "watchlist": [
+    "Kimi K3.2 Flash 的权重何时发布，以及 Arena.ai 所称开放权重模型排名第一的条件何时兑现。",
+    "Pipecat 独立基金会的治理安排，如何承接框架现有的厂商中立定位。",
+    "2月9日美国众议院能源和商务委员会听证中，五位高管将就哪些具体AI安全问题作出回应。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 2,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 2,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Qwen图像模型升级，主打百轮编辑",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "谷歌模型代码失窃案获FBI介入",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "MiniCPM-o 5.5发布全双工模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Kimi K3.2 Flash跻身智能体榜前沿",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Telegram端侧语音模型支持75种语言",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "AI21发布ADR，训练前排查奖励作弊",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Baseten公开Nibbling后训练方案",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "据 Cameron R.",
+              "problem": "依据未提供作者姓名中的“Cameron R.”。",
+              "fix": "",
+              "evidence": ""
+            },
+            {
+              "ref": "S2",
+              "verdict": "unsupported",
+              "sentence": "Wolfe 介绍，Baseten 将 Inkling 2 Small 后训练为 Nibbling，输出从4.1万缩至2.8万词元，留出集准确率保持相当。",
+              "problem": "后训练、词元数量及准确率表述均有依据，但依据未明确介绍者姓氏为 Wolfe。",
+              "fix": "Baseten 将 Inkling 2 Small 后训练为 Nibbling，输出从4.1万缩至2.8万词元，留出集准确率保持相当。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c8",
+          "title": "Deepgram收购Daily并设独立基金会",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "奥尔特曼等五位高管同意赴国会作证",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 2,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "头条",
+          "numbers": [
+            "100"
+          ]
+        },
+        {
+          "where": "速读",
+          "numbers": [
+            "100"
+          ]
+        },
+        {
+          "where": "Qwen图像模型升级，主打百轮编辑",
+          "numbers": [
+            "100",
+            "100"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "Qwen-Image-3.5 launches, emphasizing image consistency across more than 100 editing rounds",
+  "subhead_en": "Model competition is expanding from one-shot generation to iterative editing, while voice applications advance full-duplex interaction, on-device transcription, and workflow orchestration.",
+  "tldr_en": "Alibaba has released Qwen-Image-3.5, which it says can maintain <span class='hl'>pixel-level consistency in unedited regions across more than 100 editing rounds</span> and supports up to 10 reference images. Kimi K3.2 Flash scored 1224 on the Agent Arena Index with a median cost of $0.31 per task, placing it on the cost-performance Pareto frontier. Deepgram has acquired Daily and will establish an independent Pipecat Foundation, making the voice application orchestration framework's vendor neutrality a point to watch. According to the Financial Times, <span class='hl-d'>the FBI is involved in investigating the theft of Gemini 4 Carbon and Hydrogen code</span>; Google says it has found no evidence of unauthorized access to customer, user, or training data.",
+  "sources_note_en": "Blog · X · NYT",
+  "watchlist_en": [
+    "When Kimi K3.2 Flash's weights will be released, fulfilling Arena.ai's stated condition for it to become the top-ranked open-weight model.",
+    "How the independent Pipecat Foundation's governance arrangements will carry forward the framework's existing vendor-neutral positioning.",
+    "Which specific AI safety issues the five executives will address at the U.S. House Energy and Commerce Committee hearing on February 9."
+  ],
+  "my_take": {
+    "zh": "比起 Deepgram 收购 Daily，我更关心 Pipecat 基金会怎么治理。在我看来，挂上独立基金会的牌子不等于守住厂商中立，关键是开发者是否还保有更换服务的空间。",
+    "en": "I care more about how the Pipecat foundation will be governed than about Deepgram buying Daily. To me, an independent foundation doesn’t automatically mean vendor neutrality—the real test is whether developers retain the freedom to switch providers.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 919,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 464,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 252,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nan Yu",
+        "entries": 2,
+        "chars": 361,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 188,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 2,
+        "chars": 915,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 2,
+        "chars": 821,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 342,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 368,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 88,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 1,
+        "chars": 83,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8171,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40111,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 2417,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 6619,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI Valley",
+        "entries": 1,
+        "chars": 6652,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 4,
+        "chars": 14405,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 5836,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 11529,
+        "selected": 3
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 6,
+        "chars": 1970,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4319,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Google AI Blog",
+        "entries": 2,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI & I (Every)",
+        "entries": 1,
+        "chars": 1763,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Y Combinator: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 11,
+        "entries": 26,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 1
+      },
+      "简报": {
+        "sources": 12,
+        "entries": 45,
+        "selected": 11
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-30/wechat_2026-12-30.html",
+    "cover_wide": "wechat/2026-12-30/cover_wide.png",
+    "cover_square": "wechat/2026-12-30/cover_square.png"
+  }
+}

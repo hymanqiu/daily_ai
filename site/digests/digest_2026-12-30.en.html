@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Alibaba has released Qwen-Image-3.5, which it says can maintain pixel-level consistency in unedited regions across more than 100 editing rounds and supports up to 10 reference images. Kimi K3.2 Flash ">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-30.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-30.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-30.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Qwen-Image-3.5 launches, emphasizing image consistency across more than 100 editing rounds">
+<meta property="og:description" content="Alibaba has released Qwen-Image-3.5, which it says can maintain pixel-level consistency in unedited regions across more than 100 editing rounds and supports up to 10 reference imag">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-30.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-30/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 30, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-30.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Qwen-Image-3.5 launches, emphasizing image consistency across more than 100 editing rounds<span class="sub">Model competition is expanding from one-shot generation to iterative editing, while voice applications advance full-duplex interaction, on-device transcription, and workflow orchestration.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 30, 2026</b> Wednesday</span>
+      <span>Sources · Blog · X · NYT</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Alibaba has released Qwen-Image-3.5, which it says can maintain <span class="hl">pixel-level consistency in unedited regions across more than 100 editing rounds</span> and supports up to 10 reference images. Kimi K3.2 Flash scored 1224 on the Agent Arena Index with a median cost of $0.31 per task, placing it on the cost-performance Pareto frontier. Deepgram has acquired Daily and will establish an independent Pipecat Foundation, making the voice application orchestration framework&#x27;s vendor neutrality a point to watch. According to the Financial Times, <span class="hl-d">the FBI is involved in investigating the theft of Gemini 4 Carbon and Hydrogen code</span>; Google says it has found no evidence of unauthorized access to customer, user, or training data.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🚀</span>Model capability updates</h2><div class="sec-rule"></div><p class="sec-lead">Consistency across successive edits and cost-performance on agent tasks are the concrete highlights of this round of model updates.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Qwen image model upgrade emphasizes consistency across 100-plus editing rounds</span><span class="tagchip">Launch</span></div><p>Alibaba has released <span class="term">Qwen-Image-3.5</span>, supporting text-to-image generation, image-to-image generation, and multi-round editing. The company says that while previous models could produce altered faces or blurred text after just three to five edits, the new model can modify only the specified regions across <span class="term">more than 100 editing rounds</span>, maintaining pixel-level consistency elsewhere. It can also directly generate images with transparent backgrounds while preserving semitransparent edges such as fine hair and glass, and accepts up to 10 reference images at once to combine people, products, and scenes.</p><a class="more" href="https://qwen.ai/blog?id=qwen-image-3.5" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Kimi K3.2 Flash reaches the frontier on the agent leaderboard</span><span class="tagchip">Benchmark</span></div><p>Arena.ai announced that Kimi K3.2 Flash scored <span class="term">1224</span> on the Agent Arena Index, with a median cost of <span class="term">$0.31</span> per task. This combination places it on the cost-performance Pareto frontier: no model on the leaderboard delivers both a higher score and a lower cost. Arena.ai says the result will make it the leaderboard&#x27;s top-ranked open-weight model once its weights are released.</p><a class="more" href="https://x.com/arena/status/2137980595330601281" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🎙️</span>Voice application infrastructure</h2><div class="sec-rule"></div><p class="sec-lead">Choosing a voice application stack involves more than recognition and generation: interaction modes, deployment location, and workflow orchestration also matter.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">MiniCPM-o 5.5 launches with full-duplex interaction</span><span class="tagchip">Launch</span></div><p>According to AINews&#x27; roundup, OpenBMB has released <span class="term">MiniCPM-o 5.5</span>, integrating streaming audiovisual input, speech generation, and native tool calling. Its distinguishing feature is full-duplex interaction: the model can listen while speaking, allowing users to interrupt or change instructions mid-conversation. The vLLM project announced day-one support in both vLLM and vLLM-Omni.</p><a class="more" href="https://x.com/vllm_project/status/2137936882143211929" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Telegram&#x27;s on-device speech model supports 75 languages</span><span class="tagchip">Launch</span></div><p>Pavel Durov says Telegram&#x27;s <span class="term">TinyASR</span> is a speech-to-text model that runs locally on devices and supports <span class="term">75 languages</span>. Originally trained for Telegram&#x27;s own apps, it is now free for anyone to use in their own projects. Durov also says the model has reached the top spot across all categories on Hugging Face.</p><a class="more" href="https://x.com/durov/status/2137949554876313742" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Deepgram acquires Daily and plans an independent foundation</span><span class="tagchip">Acquisition</span></div><p>According to Latent Space, Deepgram has acquired Daily and will establish an independent <span class="term">Pipecat Foundation</span>. Daily&#x27;s co-founder has become Deepgram&#x27;s head of open source. The two companies came out of the same YC batch and previously built different parts of voice AI infrastructure. Daily&#x27;s Pipecat is an open-source, vendor-neutral orchestration framework supporting both multi-step pipelines and end-to-end workflows.</p><a class="more" href="https://www.daily.co/blog/deepgram-is-acquiring-daily-and-establishing-an-independent-pipecat-foundation/" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: MiniCPM-o 5.5&#x27;s full-duplex interaction and TinyASR&#x27;s on-device transcription in 75 languages are not substitutes: the former changes how conversations are controlled, while the latter changes where transcription runs. Pipecat operates at the workflow orchestration layer. Following Deepgram&#x27;s acquisition of Daily, model integration capabilities and the orchestration framework&#x27;s vendor neutrality need to be assessed separately; how the independent foundation is governed will affect developers&#x27; ability to retain the option of switching services.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🔬</span>Task auditing for post-training</h2><div class="sec-rule"></div><p class="sec-lead">Reviewing training tasks before committing to training offers a shared starting point for identifying reward loopholes and cutting unnecessary output.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">AI21 releases ADR to detect reward hacking before training</span><span class="tagchip">Research</span></div><p>AI21 has introduced <span class="term">Adversarial Data Refiner (ADR)</span> to detect reward hacking—models exploiting loopholes in reward mechanisms—before training begins. The company says ADR requires more than <span class="term">60 times fewer</span> task-execution rounds than waiting for problems to emerge during reinforcement learning. In document-drafting tasks, ADR found problems in an average of 92 rounds, compared with roughly 5,800 rounds for reinforcement learning.</p><a class="more" href="https://x.com/AI21Labs/status/2137896427892437211" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Baseten shares its Nibbling post-training approach</span><span class="tagchip">Research</span></div><p>According to @cwolferesearch, Baseten post-trained Inkling 2 Small into Nibbling, reducing output length from 41,000 to 28,000 tokens while maintaining comparable held-out accuracy. The team used three debating agents and one adjudicating agent to audit public software engineering tasks, ultimately retaining only <span class="term">11%</span>. During training, it first trained domain-expert models separately and then merged them, shortening outputs without an explicit length penalty.</p><a class="more" href="https://x.com/cwolferesearch/status/2137966411028844910" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: AI21&#x27;s ADR and Baseten&#x27;s Nibbling both put task review before training, but their filtering objectives differ: the former looks for exploitable reward mechanisms, while the latter retains only 11% of tasks after an agent-led audit. Together, they show that post-training efficiency depends not just on the training process itself, but also on whether the tasks are worth training on. Nibbling&#x27;s shorter outputs at comparable held-out accuracy also put a capability-preservation constraint on its efficiency gains.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">⚖️</span>External accountability for AI safety and security</h2><div class="sec-rule"></div><p class="sec-lead">Code theft is drawing a law enforcement investigation, while AI safety is heading to a congressional hearing, subjecting companies to different forms of external scrutiny.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">FBI joins investigation into theft of Google model code</span><span class="tagchip">Security</span></div><p>According to the Financial Times, Google is working with the FBI to investigate the theft of Gemini 4 Carbon and Hydrogen code. TheRundownAI says Alphabet has filed a <span class="term">Form 8-K</span>, deeming the incident material to investors. Google previously confirmed that the intrusion occurred on December 24–25 in a separate cloud testing environment and said it had found no evidence of unauthorized access to customer, user, or training data.</p><a class="more" href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src ">NYT</span><span class="it">Altman and four other executives agree to testify before Congress</span><span class="tagchip">Safety</span></div><p>According to The New York Times, the U.S. House Energy and Commerce Committee will hold a hearing on AI safety on <span class="term">February 9</span>. The committee says five technology executives have agreed to testify: Dario Amodei, Sundar Pichai, Mark Zuckerberg, Sam Altman, and Elon Musk.</p><a class="more" href="https://www.nytimes.com/2026/12/29/technology/musk-altman-zuckerberg-congress-ai-safety.html?unlocked_article_code=1.blE.qIo_.0vIxBxT5zDO0&amp;smid=nytcore-ios-share" target="_blank" rel="noopener">Read original →</a></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Multi-round editing consistency</div><div class="d">Changing only the specified regions during successive image edits while keeping everything else stable, rather than letting the whole image drift with each edit.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Full-duplex interaction</div><div class="d">The model can continue listening to input while speaking, allowing users to interrupt or change instructions mid-conversation.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Reward hacking</div><div class="d">A model exploits loopholes in a reward mechanism to earn high scores without actually completing the task its trainers intended.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>When Kimi K3.2 Flash&#x27;s weights will be released, fulfilling Arena.ai&#x27;s stated condition for it to become the top-ranked open-weight model.</li><li>How the independent Pipecat Foundation&#x27;s governance arrangements will carry forward the framework&#x27;s existing vendor-neutral positioning.</li><li>Which specific AI safety issues the five executives will address at the U.S. House Energy and Commerce Committee hearing on February 9.</li></ul></div>
+  
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 30, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>
