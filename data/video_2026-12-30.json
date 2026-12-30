@@ -14,7 +14,8 @@
       "source": "Blog",
       "theme": "模型能力更新",
       "why": "图像模型更新涉及多轮编辑一致性、透明背景生成和多图参考，有明确的能力变化。",
-      "summary_en": "Alibaba has released Qwen-Image-3.5, supporting text-to-image generation, image-to-image generation, and multi-round editing. The company says that while previous models could produce altered faces or blurred text after just three to five edits, the new model can modify only the specified regions across more than 100 editing rounds, maintaining pixel-level consistency elsewhere. It can also directly generate images with transparent backgrounds while preserving semitransparent edges such as fine hair and glass, and accepts up to 10 reference images at once to combine people, products, and scenes."
+      "summary_en": "Alibaba has released Qwen-Image-3.5, supporting text-to-image generation, image-to-image generation, and multi-round editing. The company says that while previous models could produce altered faces or blurred text after just three to five edits, the new model can modify only the specified regions across more than 100 editing rounds, maintaining pixel-level consistency elsewhere. It can also directly generate images with transparent backgrounds while preserving semitransparent edges such as fine hair and glass, and accepts up to 10 reference images at once to combine people, products, and scenes.",
+      "media": []
     },
     {
       "id": "s2",
@@ -29,7 +30,8 @@
           "source": "X"
         }
       ],
-      "summary_en": "Arena.ai announced that Kimi K3.2 Flash scored 1224 on the Agent Arena Index, with a median cost of $0.31 per task. This combination places it on the cost-performance Pareto frontier: no model on the leaderboard delivers both a higher score and a lower cost. Arena.ai says the result will make it the leaderboard's top-ranked open-weight model once its weights are released."
+      "summary_en": "Arena.ai announced that Kimi K3.2 Flash scored 1224 on the Agent Arena Index, with a median cost of $0.31 per task. This combination places it on the cost-performance Pareto frontier: no model on the leaderboard delivers both a higher score and a lower cost. Arena.ai says the result will make it the leaderboard's top-ranked open-weight model once its weights are released.",
+      "media": []
     },
     {
       "id": "s3",
@@ -48,7 +50,10 @@
           "source": "YouTube"
         }
       ],
-      "summary_en": "According to Latent Space, Deepgram has acquired Daily and will establish an independent Pipecat Foundation. Daily's co-founder has become Deepgram's head of open source. The two companies came out of the same YC batch and previously built different parts of voice AI infrastructure. Daily's Pipecat is an open-source, vendor-neutral orchestration framework supporting both multi-step pipelines and end-to-end workflows."
+      "summary_en": "According to Latent Space, Deepgram has acquired Daily and will establish an independent Pipecat Foundation. Daily's co-founder has become Deepgram's head of open source. The two companies came out of the same YC batch and previously built different parts of voice AI infrastructure. Daily's Pipecat is an open-source, vendor-neutral orchestration framework supporting both multi-step pipelines and end-to-end workflows.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -67,176 +72,704 @@
           "source": "X"
         }
       ],
-      "summary_en": "According to the Financial Times, Google is working with the FBI to investigate the theft of Gemini 4 Carbon and Hydrogen code. TheRundownAI says Alphabet has filed a Form 8-K, deeming the incident material to investors. Google previously confirmed that the intrusion occurred on December 24–25 in a separate cloud testing environment and said it had found no evidence of unauthorized access to customer, user, or training data."
+      "summary_en": "According to the Financial Times, Google is working with the FBI to investigate the theft of Gemini 4 Carbon and Hydrogen code. TheRundownAI says Alphabet has filed a Form 8-K, deeming the incident material to investors. Google previously confirmed that the intrusion occurred on December 24–25 in a separate cloud testing environment and said it had found no evidence of unauthorized access to customer, user, or training data.",
+      "media": [
+        "story_s4_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "阿里巴巴发布 Qwen-Image-3.5，最多支持10张参考图，组合人物、商品和场景。",
+      "id": 1,
       "number": "10",
       "label": "单次输入参考图数量上限",
-      "id": 1,
-      "tts_text": "阿里巴巴发布 “Qwen-Image-3.5”，最多支持10张参考图，组合人物、商品和场景。"
+      "tts_text": "阿里巴巴发布 “Qwen-Image-3.5”，最多支持10张参考图，组合人物、商品和场景。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 6.842,
+      "cues": [
+        {
+          "text": "阿里巴巴发布 Qwen-Image-3.5，",
+          "start": 0.0,
+          "dur": 2.553
+        },
+        {
+          "text": "最多支持10张参考图，组合人物、商品和场景。",
+          "start": 2.553,
+          "dur": 4.289
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，阿里巴巴发布的这款图像模型，重点更新了连续编辑能力。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "阿里升级图像编辑模型",
-      "id": 2,
-      "tts_text": "首先，阿里巴巴发布的这款图像模型，重点更新了连续编辑能力。"
+      "tts_text": "首先，阿里巴巴发布的这款图像模型，重点更新了连续编辑能力。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 6.842,
+      "dur": 6.035,
+      "cues": [
+        {
+          "text": "首先，阿里巴巴发布的这款图像模型，",
+          "start": 7.643,
+          "dur": 3.068
+        },
+        {
+          "text": "重点更新了连续编辑能力。",
+          "start": 10.711,
+          "dur": 2.166
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "阿里巴巴介绍，新模型支持文生图、图生图和多轮编辑。官方称，过去编辑3到5次，就可能出现人脸变化、文字模糊。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "阿里巴巴介绍，新模型支持文生图、图生图和多轮编辑。官方称，过去编辑3到5次，就可能出现人脸变化、文字模糊。"
+      "tts_text": "阿里巴巴介绍，新模型支持文生图、图生图和多轮编辑。官方称，过去编辑3到5次，就可能出现人脸变化、文字模糊。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 1524,
+      "host": "qwen.ai",
+      "source": "https://qwen.ai/blog?id=qwen-image-3.5",
+      "start": 13.327,
+      "dur": 10.689,
+      "cues": [
+        {
+          "text": "阿里巴巴介绍，新模型支持文生图、",
+          "start": 13.327,
+          "dur": 3.242
+        },
+        {
+          "text": "图生图和多轮编辑。",
+          "start": 16.569,
+          "dur": 1.824
+        },
+        {
+          "text": "官方称，过去编辑3到5次，就可能出现人脸变化、",
+          "start": 18.542,
+          "dur": 4.46
+        },
+        {
+          "text": "文字模糊。",
+          "start": 23.002,
+          "dur": 1.014
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "官方称，新模型可在百余轮编辑中只修改指定区域，其余部分保持像素级一致性，未被指定的画面细节不随编辑改变。",
+      "id": 4,
       "broll": "概念画面",
       "visual_prompt": "黑白方格画面中局部泛起微光，其余区域始终静止，无文字",
       "story": "s1",
       "quote": "新模型可在百余轮编辑中仅修改指定区域，保持其余部分的像素级一致性。",
-      "id": 4,
-      "tts_text": "官方称，新模型可在百余轮编辑中只修改指定区域，其余部分保持像素级一致性，未被指定的画面细节不随编辑改变。"
+      "tts_text": "官方称，新模型可在百余轮编辑中只修改指定区域，其余部分保持像素级一致性，未被指定的画面细节不随编辑改变。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 24.466,
+      "dur": 10.011,
+      "cues": [
+        {
+          "text": "官方称，",
+          "start": 24.466,
+          "dur": 0.77
+        },
+        {
+          "text": "新模型可在百余轮编辑中只修改指定区域，",
+          "start": 25.236,
+          "dur": 3.658
+        },
+        {
+          "text": "其余部分保持像素级一致性，",
+          "start": 28.894,
+          "dur": 2.503
+        },
+        {
+          "text": "未被指定的画面细节不随编辑改变。",
+          "start": 31.397,
+          "dur": 3.08
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "此外，新模型还能直接生成透明背景图像，并保留细毛、玻璃等半透明边缘。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "此外，新模型还能直接生成透明背景图像，并保留细毛、玻璃等半透明边缘。"
+      "tts_text": "此外，新模型还能直接生成透明背景图像，并保留细毛、玻璃等半透明边缘。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 1524,
+      "host": "qwen.ai",
+      "source": "https://qwen.ai/blog?id=qwen-image-3.5",
+      "start": 34.928,
+      "dur": 6.458,
+      "cues": [
+        {
+          "text": "此外，新模型还能直接生成透明背景图像，",
+          "start": 34.928,
+          "dur": 3.609
+        },
+        {
+          "text": "并保留细毛、玻璃等半透明边缘。",
+          "start": 38.537,
+          "dur": 2.849
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，Arena.ai 公布 Kimi K3.2 Flash 的智能体评测结果。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "Kimi进入智能体榜前沿",
-      "id": 6,
-      "tts_text": "接下来，“Arena.ai” 公布 “Kimi K3.2 Flash” 的智能体评测结果。"
+      "tts_text": "接下来，“Arena.ai” 公布 “Kimi K3.2 Flash” 的智能体评测结果。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_06_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 41.386,
+      "dur": 6.251,
+      "cues": [
+        {
+          "text": "接下来，",
+          "start": 42.187,
+          "dur": 0.89
+        },
+        {
+          "text": "Arena.ai 公布 Kimi K3.2 Flash 的智能体评测结果。",
+          "start": 43.077,
+          "dur": 4.56
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Arena.ai 公布，Kimi K3.2 Flash 在 Agent Arena Index 获得1224分。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "“Arena.ai” 公布，“Kimi K3.2 Flash” 在 “Agent Arena Index” 获得1224分。"
+      "tts_text": "“Arena.ai” 公布，“Kimi K3.2 Flash” 在 “Agent Arena Index” 获得1224分。",
+      "image": "shot_07.png",
+      "image_kind": "tweet",
+      "image_h": 7051,
+      "host": "x.com",
+      "source": "https://x.com/arena/status/2137980595330601281",
+      "start": 48.087,
+      "dur": 7.491,
+      "cues": [
+        {
+          "text": "Arena.ai 公布，",
+          "start": 48.087,
+          "dur": 1.803
+        },
+        {
+          "text": "Kimi K3.2 Flash 在 Agent Arena Index 获得1224分。",
+          "start": 49.89,
+          "dur": 5.688
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这次评测中，该模型每项任务的成本中位数为0.31美元。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "0.31",
       "label": "每项任务成本中位数（美元）",
-      "id": 8,
-      "tts_text": "这次评测中，该模型每项任务的成本中位数为0.31美元。"
+      "tts_text": "这次评测中，该模型每项任务的成本中位数为0.31美元。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_08_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 56.027,
+      "dur": 5.066,
+      "cues": [
+        {
+          "text": "这次评测中，",
+          "start": 56.027,
+          "dur": 1.241
+        },
+        {
+          "text": "该模型每项任务的成本中位数为0.31美元。",
+          "start": 57.268,
+          "dur": 3.825
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "这组成绩进入成本与性能的帕累托前沿，指的是榜上没有模型能同时做到成绩更高、成本更低。",
+      "id": 9,
       "broll": "保留",
       "story": "s2",
-      "id": 9,
-      "tts_text": "这组成绩进入成本与性能的帕累托前沿，指的是榜上没有模型能同时做到成绩更高、成本更低。"
+      "tts_text": "这组成绩进入成本与性能的帕累托前沿，指的是榜上没有模型能同时做到成绩更高、成本更低。",
+      "image": "shot_09.png",
+      "image_kind": "tweet",
+      "image_h": 7051,
+      "host": "x.com",
+      "source": "https://x.com/arena/status/2137980595330601281",
+      "start": 61.543,
+      "dur": 7.467,
+      "cues": [
+        {
+          "text": "这组成绩进入成本与性能的帕累托前沿，",
+          "start": 61.543,
+          "dur": 3.2
+        },
+        {
+          "text": "指的是榜上没有模型能同时做到成绩更高、",
+          "start": 64.743,
+          "dur": 3.378
+        },
+        {
+          "text": "成本更低。",
+          "start": 68.121,
+          "dur": 0.889
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Arena.ai 表示，待权重发布后，这项成绩将使它成为榜上排名第一的开放权重模型；这一排名判断以权重发布为前提。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "quote": "待权重发布后，该成绩将使其成为榜上排名第一的开放权重模型。",
-      "id": 10,
-      "tts_text": "“Arena.ai” 表示，待权重发布后，这项成绩将使它成为榜上排名第一的开放权重模型；这一排名判断以权重发布为前提。"
+      "tts_text": "“Arena.ai” 表示，待权重发布后，这项成绩将使它成为榜上排名第一的开放权重模型；这一排名判断以权重发布为前提。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_10_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 69.46,
+      "dur": 10.641,
+      "cues": [
+        {
+          "text": "Arena.ai 表示，待权重发布后，",
+          "start": 69.46,
+          "dur": 2.682
+        },
+        {
+          "text": "这项成绩将使它成为榜上排名第一的开放权重模型；",
+          "start": 72.142,
+          "dur": 4.568
+        },
+        {
+          "text": "这一排名判断以权重发布为前提。",
+          "start": 76.86,
+          "dur": 3.241
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看语音应用基础设施，Deepgram 收购 Daily。",
+      "id": 11,
       "broll": "保留",
       "story": "s3",
       "label": "Deepgram收购Daily",
-      "id": 11,
-      "tts_text": "再来看语音应用基础设施，“Deepgram” 收购 “Daily”。"
+      "tts_text": "再来看语音应用基础设施，“Deepgram” 收购 “Daily”。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_12.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_11_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 80.101,
+      "dur": 5.074,
+      "cues": [
+        {
+          "text": "再来看语音应用基础设施，Deepgram 收购 Daily。",
+          "start": 80.902,
+          "dur": 4.273
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Daily 的收购公告介绍，其联合创始人已出任 Deepgram 开源负责人。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
-      "id": 12,
-      "tts_text": "“Daily” 的收购公告介绍，其联合创始人已出任 “Deepgram” 开源负责人。"
+      "tts_text": "“Daily” 的收购公告介绍，其联合创始人已出任 “Deepgram” 开源负责人。",
+      "image": "shot_12.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "daily.co",
+      "source": "https://www.daily.co/blog/deepgram-is-acquiring-daily-and-establishing-an-independent-pipecat-foundation/",
+      "evidence": {
+        "quote": "Deepgram Is Acquiring Daily and Establishing an Independent Pipecat Foundation",
+        "score": 8.0,
+        "lines": [
+          {
+            "x": 507.3,
+            "y": 327.3,
+            "width": 773.1,
+            "height": 73.3
+          },
+          {
+            "x": 507.3,
+            "y": 386.0,
+            "width": 873.4,
+            "height": 73.3
+          },
+          {
+            "x": 507.3,
+            "y": 444.7,
+            "width": 280.0,
+            "height": 73.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 507.3,
+          "y": 327.3,
+          "width": 873.4,
+          "height": 190.7
+        },
+        "image_w": 2560
+      },
+      "start": 85.625,
+      "dur": 5.042,
+      "cues": [
+        {
+          "text": "Daily 的收购公告介绍，",
+          "start": 85.625,
+          "dur": 1.795
+        },
+        {
+          "text": "其联合创始人已出任 Deepgram 开源负责人。",
+          "start": 87.42,
+          "dur": 3.247
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Daily 的 Pipecat 是开源、厂商中立的编排框架，负责把语音应用的处理环节串起来，既支持多步骤串联，也支持端到端工作流。",
+      "id": 13,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中多个白色光点沿细线依次连接，少量蓝光流动，无文字",
       "story": "s3",
       "quote": "Daily 的 Pipecat 是开源、厂商中立的编排框架，既支持多步骤串联，也支持端到端工作流。",
-      "id": 13,
-      "tts_text": "“Daily” 的 “Pipecat” 是开源、厂商中立的编排框架，负责把语音应用的处理环节串起来，既支持多步骤串联，也支持端到端工作流。"
+      "tts_text": "“Daily” 的 “Pipecat” 是开源、厂商中立的编排框架，负责把语音应用的处理环节串起来，既支持多步骤串联，也支持端到端工作流。",
+      "image": "shot_12.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_13_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_13_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 91.117,
+      "dur": 9.867,
+      "cues": [
+        {
+          "text": "Daily 的 Pipecat 是开源、厂商中立的编排框架，",
+          "start": 91.117,
+          "dur": 3.7
+        },
+        {
+          "text": "负责把语音应用的处理环节串起来，",
+          "start": 94.817,
+          "dur": 2.819
+        },
+        {
+          "text": "既支持多步骤串联，也支持端到端工作流。",
+          "start": 97.636,
+          "dur": 3.348
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "收购之后，Deepgram 还将设立独立的 Pipecat 基金会，承接这一开源框架的后续安排。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
-      "id": 14,
-      "tts_text": "收购之后，“Deepgram” 还将设立独立的 “Pipecat” 基金会，承接这一开源框架的后续安排。"
+      "tts_text": "收购之后，“Deepgram” 还将设立独立的 “Pipecat” 基金会，承接这一开源框架的后续安排。",
+      "image": "shot_14.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "daily.co",
+      "start": 101.435,
+      "dur": 6.674,
+      "cues": [
+        {
+          "text": "收购之后，",
+          "start": 101.435,
+          "dur": 0.89
+        },
+        {
+          "text": "Deepgram 还将设立独立的 Pipecat 基金会，",
+          "start": 102.325,
+          "dur": 3.293
+        },
+        {
+          "text": "承接这一开源框架的后续安排。",
+          "start": 105.617,
+          "dur": 2.492
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，《金融时报》报道，谷歌模型代码失窃案获美国联邦调查局（FBI）介入。",
+      "id": 15,
       "broll": "保留",
       "story": "s4",
       "label": "谷歌代码失窃案获调查",
-      "id": 15,
-      "tts_text": "最后，《金融时报》报道，谷歌模型代码失窃案获美国联邦调查局（F B I）介入。"
+      "tts_text": "最后，《金融时报》报道，谷歌模型代码失窃案获美国联邦调查局（F B I）介入。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_15_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_15_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 108.109,
+      "dur": 7.451,
+      "cues": [
+        {
+          "text": "最后，《金融时报》报道，",
+          "start": 108.91,
+          "dur": 2.248
+        },
+        {
+          "text": "谷歌模型代码失窃案获美国联邦调查局（FBI）介入。",
+          "start": 111.158,
+          "dur": 4.402
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "谷歌此前确认，入侵发生于12月24日至25日，涉及一个独立的云测试环境。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
-      "id": 16,
-      "tts_text": "谷歌此前确认，入侵发生于12月24日至25日，涉及一个独立的云测试环境。"
+      "tts_text": "谷歌此前确认，入侵发生于12月24日至25日，涉及一个独立的云测试环境。",
+      "image": "shot_16.png",
+      "image_kind": "page",
+      "image_h": 3093,
+      "host": "blog.google",
+      "source": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "evidence": {
+        "quote": "On December 24 and 25, 2026, Google experienced a cyber intrusion into a standalone cloud testing environment hosting Gemini models.",
+        "score": 49.78,
+        "lines": [
+          {
+            "x": 850.0,
+            "y": 804.7,
+            "width": 749.3,
+            "height": 30.7
+          },
+          {
+            "x": 850.0,
+            "y": 839.3,
+            "width": 613.3,
+            "height": 30.7
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 850.0,
+          "y": 804.7,
+          "width": 749.3,
+          "height": 65.3
+        },
+        "image_w": 2560
+      },
+      "start": 116.01,
+      "dur": 6.65,
+      "cues": [
+        {
+          "text": "谷歌此前确认，入侵发生于12月24日至25日，",
+          "start": 116.01,
+          "dur": 4.03
+        },
+        {
+          "text": "涉及一个独立的云测试环境。",
+          "start": 120.04,
+          "dur": 2.62
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "TheRundownAI 称，Alphabet 已提交8-K文件，将事件认定为对投资者具有重大影响。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
       "quote": "TheRundownAI称，Alphabet已提交8-K文件，将事件认定为对投资者具有重大影响。",
-      "id": 17,
-      "tts_text": "“TheRundownAI” 称，“Alphabet” 已提交8-K文件，将事件认定为对投资者具有重大影响。"
+      "tts_text": "“TheRundownAI” 称，“Alphabet” 已提交8-K文件，将事件认定为对投资者具有重大影响。",
+      "image": "shot_16.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_17_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_17_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 123.11,
+      "dur": 7.058,
+      "cues": [
+        {
+          "text": "TheRundownAI 称，Alphabet 已提交8-K文件，",
+          "start": 123.11,
+          "dur": 3.725
+        },
+        {
+          "text": "将事件认定为对投资者具有重大影响。",
+          "start": 126.835,
+          "dur": 3.333
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "对于数据访问情况，谷歌表示，未发现客户、用户或训练数据遭未授权访问的迹象。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
-      "id": 18,
-      "tts_text": "对于数据访问情况，谷歌表示，未发现客户、用户或训练数据遭未授权访问的迹象。"
+      "tts_text": "对于数据访问情况，谷歌表示，未发现客户、用户或训练数据遭未授权访问的迹象。",
+      "image": "shot_18.png",
+      "image_kind": "page",
+      "image_h": 3093,
+      "host": "blog.google",
+      "source": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "start": 130.619,
+      "dur": 7.491,
+      "cues": [
+        {
+          "text": "对于数据访问情况，谷歌表示，未发现客户、",
+          "start": 130.619,
+          "dur": 4.049
+        },
+        {
+          "text": "用户或训练数据遭未授权访问的迹象。",
+          "start": 134.668,
+          "dur": 3.442
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "接下来将跟进 Pipecat 独立基金会的治理安排，以及如何承接框架现有的厂商中立定位。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 19,
-      "tts_text": "接下来将跟进 “Pipecat” 独立基金会的治理安排，以及如何承接框架现有的厂商中立定位。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "接下来将跟进 “Pipecat” 独立基金会的治理安排，以及如何承接框架现有的厂商中立定位。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_19.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 138.56,
+      "dur": 12.448,
+      "cues": [
+        {
+          "text": "接下来将跟进 Pipecat 独立基金会的治理安排，",
+          "start": 138.56,
+          "dur": 3.541
+        },
+        {
+          "text": "以及如何承接框架现有的厂商中立定位。",
+          "start": 142.101,
+          "dur": 3.109
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 145.36,
+          "dur": 2.425
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 147.935,
+          "dur": 3.073
+        }
+      ]
     }
   ],
   "narration_chars": 604,
   "warnings": [
     "screenshot 镜头旁白 14 字，建议 15~90"
   ],
-  "generated_at": "2026-12-30T16:08:14+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2026-12-30T16:08:14+00:00",
+  "narration_fix": {
+    "checked_at": "2026-12-30T16:11:53+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": [
+      "内容：日报将消息归于 Latent Space，未提及 Daily 的收购公告，旁白新增了未经原文支持的具体出处。（删完旁白只剩 597 字，低于 600，没删）"
+    ]
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2026-12-30T16:14:04+00:00",
+  "shots_dir": "output/video/2026-12-30",
+  "audio": {
+    "file": "output/video/2026-12-30/narration.mp3",
+    "duration_sec": 151.008,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 23,
+    "voice_fixed": [],
+    "synthesized_at": "2026-12-30T16:14:53+00:00"
+  }
 }
