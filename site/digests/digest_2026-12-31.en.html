@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Claude Opus 5.6 reportedly requires existing zero data retention customers to obtain a separate exemption or accept 30-day retention of prompts and outputs. Separately, cached evidence allegedly shows">
+<link rel="canonical" href="https://yishou.neuronxlab.com/digests/digest_2026-12-31.en.html">
+<link rel="alternate" hreflang="zh" href="https://yishou.neuronxlab.com/digests/digest_2026-12-31.html">
+<link rel="alternate" hreflang="en" href="https://yishou.neuronxlab.com/digests/digest_2026-12-31.en.html">
+<link rel="alternate" type="application/rss+xml" title="NeuronX AI Daily" href="https://yishou.neuronxlab.com/feed.en.xml">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NeuronX AI Daily">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Opus 5.6 Reportedly Tightens Zero Data Retention Terms; Claude Chat Title Sharing Sparks Controversy">
+<meta property="og:description" content="Claude Opus 5.6 reportedly requires existing zero data retention customers to obtain a separate exemption or accept 30-day retention of prompts and outputs. Separately, cached evid">
+<meta property="og:url" content="https://yishou.neuronxlab.com/digests/digest_2026-12-31.en.html">
+<meta property="og:image" content="https://yishou.neuronxlab.com/wechat/2026-12-31/cover_wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>NeuronX AI Daily · December 31, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Spline+Sans+Mono:wght@500;700&display=swap');
+  :root{
+    --ink:#14110f; --paper:#f7f4ee; --paper-deep:#efe9df;
+    --accent:#3b5bdb; --accent-soft:#e6ebfb; --good:#1f7a4d; --good-soft:#e2f0e7;
+    --warn:#c0392b; --warn-soft:#f6e3e0; --gold:#b8862f; --rule:#d8d0c2;
+    --muted:#6f675c; --navy:#1c2b3a;
+    --tldr-label:"今日速读";
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans SC',sans-serif; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 26px 90px;}
+
+  header.mast{ border-bottom:3px double var(--ink); padding:34px 0 18px; margin-bottom:8px; }
+  .kicker{ font-family:'Spline Sans Mono',monospace; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1.title{ font-family:'Noto Serif SC',serif; font-weight:900; font-size:clamp(32px,5.4vw,50px); line-height:1.08; margin:8px 0 6px; letter-spacing:-.5px; }
+  h1.title .sub{ display:block; font-size:.62em; color:var(--muted); font-weight:700; margin-top:6px; }
+  .mast-meta{ display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--muted); border-top:1px solid var(--rule); padding-top:12px; margin-top:14px; }
+  .mast-meta b{color:var(--ink);}
+
+  .disclaimer{ background:var(--paper-deep); border-left:4px solid var(--gold); padding:12px 16px; margin:22px 0 6px; font-size:13px; color:#5a5247; border-radius:0 6px 6px 0; }
+  .draft-banner{ background:#fff3cd; border:1.5px dashed #b8862f; color:#5a4a1a; padding:10px 16px; margin:18px 0 0; font-size:13.5px; border-radius:8px; font-family:'Spline Sans Mono',monospace; }
+
+  .tldr{ background:var(--navy); color:#f3eee4; border-radius:12px; padding:26px 28px; margin:28px 0 8px; position:relative; overflow:hidden; }
+  .tldr::before{ content:var(--tldr-label); position:absolute; top:14px; right:18px; font-family:'Noto Serif SC',serif; font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.32); font-weight:600; }
+  .tldr h2{margin:0 0 10px; font-family:'Noto Serif SC',serif; font-size:21px; color:#fff;}
+  .tldr p{margin:0; font-size:15.5px; line-height:1.85; color:#e6ddca;}
+  .tldr .hl{color:#7fd1a3; font-weight:700;} .tldr .hl-d{color:#ef9a8e; font-weight:700;}
+
+  /* 音频播放器 */
+  .player{ display:flex; align-items:center; gap:14px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--accent); border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .player .pico{ font-size:22px; }
+  .player .pmeta{ flex:1; }
+  .player .pmeta .pt{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .player .pmeta .pd{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--muted); }
+  .player audio{ width:300px; max-width:42vw; height:36px; }
+  @media(max-width:600px){ .player{flex-wrap:wrap;} .player audio{width:100%; max-width:100%;} }
+
+  /* 日播视频（YouTube 嵌入，16:9 响应式） */
+  .yt{ background:#fff; border:1.5px solid var(--rule); border-left:5px solid #ff0000; border-radius:12px; padding:14px 18px; margin:20px 0; }
+  .yt .yhead{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .yt .yt-title{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:16px; }
+  .yt .yt-link{ font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .yt .yt-link:hover{ text-decoration:underline; }
+  .yt .yframe{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .yt .yframe iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* 专题 */
+  section.theme{margin:42px 0 0;}
+  h2.sec{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+  h2.sec .emo{ font-size:24px; flex:none; }
+  .sec-rule{height:2px; background:var(--ink); margin:10px 0 18px;}
+  .sec-lead{ font-size:15px; color:#4a463f; margin:0 0 16px; }
+
+  .item{ background:#fff; border:1.5px solid var(--rule); border-radius:12px; padding:18px 20px; margin:12px 0; transition:border-color .15s,transform .15s; }
+  .item:hover{ border-left:5px solid var(--accent); transform:translateX(2px); }
+  .item .ihead{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .item .it{ font-family:'Noto Serif SC',serif; font-weight:700; font-size:17.5px; line-height:1.4; }
+  .item .src{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--accent); padding:2px 8px; border-radius:20px; flex:none; }
+  .item .src.x{background:#111;} .item .src.podcast{background:#7048e8;} .item .src.blog{background:var(--good);}
+  .item .src.ainews{background:#d6336c;} .item .src.latent{background:#1098ad;} .item .src.valley{background:#e8590c;}
+  .item .src.youtube{background:#ff0000;}
+  .item .tagchip{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; color:var(--gold); border:1px solid var(--gold); border-radius:20px; padding:1px 8px; flex:none; }
+  .item p{ margin:0; font-size:15px; color:#33302b; }
+  .item a.more{ display:inline-block; margin-top:8px; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); text-decoration:none; }
+  .item a.more:hover{ text-decoration:underline; }
+
+  .analysis{ border:1.5px dashed var(--gold); border-radius:12px; padding:18px 20px; margin:18px 0 4px; background:#fbf7ee; }
+  .analysis p{margin:0; font-size:14.5px; color:#403b33; line-height:1.8;}
+  .term{ background:linear-gradient(transparent 62%, #f3e6c4 62%); font-weight:700; padding:0 1px; }
+
+  /* 关键词 + 观察清单 */
+  .keyword-strip{display:flex; flex-wrap:wrap; gap:10px; margin:18px 0;}
+  .kw{flex:1 1 200px; background:#fff; border:1.5px solid var(--rule); border-left:5px solid var(--navy); border-radius:8px; padding:14px 16px;}
+  .kw .n{font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--gold); font-weight:700;}
+  .kw .t{font-family:'Noto Serif SC',serif; font-size:17px; font-weight:700; margin:2px 0 4px;}
+  .kw .d{font-size:13px; color:#55504a; line-height:1.6;}
+  .watch{ background:var(--accent-soft); border-radius:8px; padding:14px 18px; font-size:14px; margin:16px 0; border-left:4px solid var(--accent); }
+  .vids{ margin-top:22px; padding:16px 18px; border:1px solid var(--rule); border-radius:10px; }
+  .vids>b{ display:block; font-size:13px; letter-spacing:.04em; margin-bottom:10px; }
+  .vids ul{ margin:0; padding:0; list-style:none; }
+  .vids li{ padding:7px 0; border-top:1px dashed var(--rule); font-size:14px; line-height:1.5; }
+  .vids li:first-child{ border-top:none; }
+  .vids .ch{ font-family:'Spline Sans Mono',monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+             color:#fff; background:#ff0000; padding:2px 7px; border-radius:20px; margin-right:8px; white-space:nowrap; }
+  .vids a{ color:inherit; }
+  .vids .no-sub{ font-size:11.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .watch b{color:var(--accent);} .watch ul{margin:8px 0 0; padding-left:20px;} .watch li{margin:4px 0;}
+
+  /* 我的判断（作者署名观点；仅审核通过后才渲染）+ 订阅入口 */
+  .take{ border-left:5px solid var(--gold); background:#fff; border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0 6px; box-shadow:0 0 0 1.5px var(--rule) inset; }
+  .take .tk{ font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 6px; }
+  .take p.tb{ margin:0; font-family:'Noto Serif SC',serif; font-size:16.5px; line-height:1.85; color:#2b2722; }
+  .subscribe{ margin:34px 0 0; padding:18px 20px; background:var(--paper-deep); border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+  .subscribe .st{ flex:1 1 240px; font-size:14px; color:#4a463f; }
+  .subscribe .st b{ font-family:'Noto Serif SC',serif; font-size:16px; color:var(--ink); }
+  .subscribe a.btn{ display:inline-block; font-family:'Spline Sans Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; padding:9px 18px; border-radius:8px; }
+  .subscribe a.primary{ background:var(--navy); color:#fff; }
+  .subscribe a.ghost{ border:1.5px solid var(--navy); color:var(--navy); }
+
+  /* 顶部导航条：返回归档 + 语言切换 */
+  .topbar{ max-width:1080px; margin:0 auto; padding:16px 26px 0; font-family:'Spline Sans Mono',monospace; font-size:12.5px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .topbar a{ color:var(--gold); text-decoration:none; }
+  .topbar a:hover{ text-decoration:underline; }
+  .topbar .langswitch a{ color:var(--accent); }
+
+  footer{margin-top:54px; padding-top:18px; border-top:3px double var(--ink); font-size:12px; color:var(--muted); font-family:'Spline Sans Mono',monospace; line-height:1.7;}
+  details.transcript{ margin:18px 0; }
+  details.transcript summary{ cursor:pointer; font-family:'Spline Sans Mono',monospace; font-size:12.5px; color:var(--accent); }
+  details.transcript .body{ white-space:pre-wrap; font-size:14px; color:#444; background:#fff; border:1px solid var(--rule); border-radius:8px; padding:16px 18px; margin-top:10px; line-height:1.85; }
+</style>
+<style>:root{--tldr-label:"TODAY IN BRIEF";}</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.en.html">← Back to archive</a><span class="langswitch"><a href="digest_2026-12-31.html">中文</a></span></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">NeuronX AI Daily</div>
+    <h1 class="title">Opus 5.6 Reportedly Tightens Zero Data Retention Terms; Claude Chat Title Sharing Sparks Controversy<span class="sub">Anthropic emphasizes safety first, but enterprise users still need to review data flows, retention terms, and access requirements separately.</span></h1>
+    <div class="mast-meta">
+      <span><b>December 31, 2026</b> Thursday</span>
+      <span>Sources · Blog · X</span>
+    </div>
+  </header>
+  <div class="draft-banner">Preview draft · not published yet: not listed in the archive or RSS, no email sent.</div>
+  <div class="disclaimer"><b>About this issue:</b> This brief is automatically compiled, grouped and rewritten from public sources (X / podcasts / blogs and newsletters). Every item links to its original source — please defer to the original; AI rewriting may contain errors, and corrections against the source are welcome.</div>
+  <div class="tldr"><h2>In one paragraph</h2><p>Claude Opus 5.6 reportedly requires existing zero data retention customers to obtain a separate exemption or accept 30-day retention of prompts and outputs. Separately, cached evidence allegedly shows Claude sending Sift <span class="hl-d">plaintext chat titles and roughly 75 device fingerprinting parameters</span>, though the request contained no chat body text. Qwen-Audio-4 launched with three specialized models, with its <span class="hl">speech synthesis model ranking first in Artificial Analysis evaluations</span>. A study covering 15 coding agent frameworks found that preserving calls already initiated and reporting an “unknown outcome” reduced runs with duplicate actions from 203 out of 315 to 11 out of 314.</p></div>
+  
+  
+  
+  
+  <section class="theme"><h2 class="sec"><span class="emo">🔐</span>Safety Governance Becomes Part of Access Requirements</h2><div class="sec-rule"></div><p class="sec-lead">Putting safety first does not necessarily mean collecting less data. Enterprises need to review privacy commitments, retention terms, and cryptographic compliance separately.</p><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">Claude Accused of Sending Private Chat Titles to Sift</span><span class="tagchip">Privacy</span></div><p>David Bellamy published cached evidence from Claude for macOS, alleging that anti-fraud service Sift received <span class="term">plaintext private chat titles</span> linked to account identifiers and roughly 75 device fingerprinting parameters. The requests used an Anthropic subdomain, and sample titles included health consultations. Anthropic lists Sift as a fraud and abuse detection provider; the request in question contained no chat body text.</p><a class="more" href="https://github.com/DavidBellamy/claude-sift-beacon-evidence" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Opus 5.6 Reportedly Tightens Zero Data Retention Guarantees</span><span class="tagchip">Privacy</span></div><p>According to Choblin, Anthropic has tightened its <span class="term">zero data retention</span> guarantee for Claude Opus 5.6. Enterprises that previously negotiated agreements not to store their data now encounter API 400 errors when calling the model. To retain access, customers must obtain a separate exemption or accept having prompts and outputs logged and retained for <span class="term">30 days</span>.</p><a class="more" href="https://x.com/choblin29/status/2138186642624331930" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Anthropic Makes Safety Its Top Priority for the New Year</span><span class="tagchip">Security</span></div><p>Dario Amodei said Anthropic would make safety its top priority for the new year. He also supported legislation <span class="term">tying AI labs’ R&amp;D compute to safety milestones</span>. Reuters, citing sources, reported that Anthropic had detected and thwarted attempts to break into its systems, with no indication so far that anything had been stolen.</p><a class="more" href="https://x.com/darioamodei/status/2138418069097906601" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src blog">Blog</span><span class="it">NIST Accelerates Post-Quantum Cryptography Migration Timeline</span><span class="tagchip">Security</span></div><p>NIST updated its cryptographic algorithm transition timeline, listing <span class="term">P-256 and Ed25519</span> as deprecated and recommending immediate migration. The new timeline supersedes earlier guidance and accelerates the shift from traditional public-key algorithms, including RSA and elliptic-curve algorithms, to post-quantum cryptography standards. <span class="term">After December 31, 2027</span>, the two curves will be disallowed, with exceptions limited to legacy uses such as verifying existing signatures and recomputing keys for information already protected.</p><a class="more" href="https://csrc.nist.gov/projects/crypto-transitions" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: The Sift controversy concerns the transfer of chat metadata to a third party, while Opus 5.6’s 30-day requirement concerns prompt and output retention. Saying a request “contains no chat body text” is no substitute for a full review of data boundaries. Dario’s prioritization of safety also does not automatically give customers stronger data minimization guarantees; safety objectives and customer privacy requirements need to be evaluated separately. NIST’s December 31, 2027 milestone adds a firm deadline for cryptographic migration. Enterprise access reviews therefore need to assess not just model capabilities, but also data processing terms and cryptographic algorithm lifecycles.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🎙️</span>Qwen Launches New Speech Models</h2><div class="sec-rule"></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Qwen Launches Fourth-Generation Audio Models; Speech Synthesis Model Tops Evaluation Rankings</span><span class="tagchip">Launch</span></div><p>Alibaba released the <span class="term">Qwen-Audio-4</span> series, comprising three specialized models for real-time voice interaction, speech recognition, and speech synthesis. Artificial Analysis evaluations rank its speech synthesis model first, ahead of Mistral Voxtral, Fish Audio, and ElevenLabs v4. The series’ Live model supports <span class="term">full-duplex interaction</span>—listening and speaking at the same time—for real-time voice interaction and agent collaboration.</p><a class="more" href="https://x.com/Alibaba_Qwen/status/2138470285439598687" target="_blank" rel="noopener">Read original →</a></div></section><section class="theme"><h2 class="sec"><span class="emo">🤖</span>Agent Runtime Infrastructure</h2><div class="sec-rule"></div><p class="sec-lead">The runtime layer determines both the cost of large-scale workloads and whether a failure causes the same action to be performed again.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Study Reveals Recovery Flaws in 15 Agent Frameworks</span><span class="tagchip">Research</span></div><p>According to DAIR.AI, a study subjected 15 coding agent frameworks to crashes and timeouts during tool calls and found that they misreported execution status in 144 of 226 scenarios. Such errors can cause duplicate deployments or duplicate API calls. Preserving calls already initiated and reporting an “unknown outcome” reduced runs with duplicate actions from 203 out of 315 to 11 out of 314.</p><a class="more" href="https://x.com/dair_ai/status/2138356970478571847" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Maor Shlomo Cuts Costs by 65% with In-House Sandbox Infrastructure</span><span class="tagchip">Deployment</span></div><p>Maor Shlomo said his team built its entire sandbox infrastructure from scratch, improving speed by <span class="term">38%</span> and reducing costs by roughly <span class="term">65%</span>. The system now runs more than 10,000 sandboxes every 10 minutes. He said the business had reached a scale where taking control of more infrastructure components had become more economical.</p><a class="more" href="https://x.com/MaorShlomo/status/2138280297166680385" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: Maor Shlomo’s scale of more than 10,000 sandboxes every 10 minutes makes speed and cost reasons to build infrastructure in-house. Meanwhile, the recovery study covering 15 frameworks shows that, beyond runtime efficiency, duplicate execution carries a correctness cost. Reporting an “unknown outcome” rather than retrying prematurely reduced runs with duplicate actions from 203/315 to 11/314, showing that recovery semantics are themselves an infrastructure capability. For agent platforms, cutting costs by 65% and avoiding duplicate deployments are separate metrics; the former cannot substitute for the latter.</p></div></section><section class="theme"><h2 class="sec"><span class="emo">🏗️</span>The Training Resources Behind Grok</h2><div class="sec-rule"></div><p class="sec-lead">Expanding in-house compute and securing rights to use external models are two distinct aspects of training resources; neither substitutes for the other.</p><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Musk Says xAI Has More Than a Million GPUs in Operation</span><span class="tagchip">Update</span></div><p>Musk posted an update on xAI’s compute capacity on X, saying the hardware was already operational. More than <span class="term">1.2 million Blackwell GPUs</span> are currently running. Of those, <span class="term">1 million are GB300s</span>; the one-million figure refers to that model, not the total number of Blackwell GPUs.</p><a class="more" href="https://x.com/elonmusk/status/2138304895585329153" target="_blank" rel="noopener">Read original →</a></div><div class="item"><div class="ihead"><span class="src x">X</span><span class="it">Musk Denies Distilling Claude, Says a New Agreement Has Been Signed</span><span class="tagchip">Controversy</span></div><p>The New York Times reported that SpaceX secretly used Claude to train Grok for more than a year, prompting complaints from Anthropic. Musk denied the report, saying a brief suspension of Anthropic services stemmed from a dispute over intellectual property ownership and that access was restored within days. He also said Tesla had reached a new long-term agreement with Anthropic.</p><a class="more" href="https://x.com/synthwavedd/status/2138305556473319664" target="_blank" rel="noopener">Read original →</a></div><div class="analysis"><p>🔍 Analysis: More than 1.2 million Blackwell GPUs describes xAI’s hardware scale, while the Claude controversy concerns model use and intellectual property boundaries. Hardware scale can neither prove nor disprove the distillation allegations. The long-term Tesla agreement Musk mentioned also does not directly address The New York Times’ reporting on SpaceX training Grok. Assessing the implications of these partnerships and disputes requires distinguishing xAI, SpaceX, and Tesla as separate entities and identifying the specific uses permitted by their agreements.</p></div></section>
+  <section class="theme"><h2 class="sec"><span class="emo">🔑</span>Key terms this issue</h2><div class="sec-rule"></div><div class="keyword-strip"><div class="kw"><div class="n">KEYWORD 01</div><div class="t">Zero Data Retention</div><div class="d">An enterprise agreement not to store API usage data; reportedly, a separate exemption is now required for it to continue applying to Opus 5.6.</div></div><div class="kw"><div class="n">KEYWORD 02</div><div class="t">Full-Duplex Voice</div><div class="d">The ability for a model to listen and speak at the same time, which Qwen-Audio-4’s Live model uses to support real-time interaction.</div></div><div class="kw"><div class="n">KEYWORD 03</div><div class="t">Unknown Outcome</div><div class="d">Treating an interrupted tool call as having an unknown outcome rather than immediately marking it as failed, reducing duplicate actions caused by retries.</div></div></div></section>
+  <div class="watch"><b>Worth watching (reference points, not predictions or advice)</b><ul><li>Anthropic’s response to the transmission of chat titles to Sift, and the scope of zero data retention exemptions for Opus 5.6.</li><li>How the 15 coding agent frameworks handle calls that have started but have not returned a result, and whether they adopt an explicit “unknown outcome” status.</li><li>Whether further clarification emerges on the parties to the relevant agreements and their permitted uses in the dispute over using Claude to train Grok.</li></ul></div>
+  <div class="vids"><b>📺 Channel updates today · 2</b><ul><li><span class="ch">OpenAI</span><a href="https://www.youtube.com/watch?v=jL8TOX4IxLQ" target="_blank" rel="noopener">Preview iOS apps in Codex Cloud</a><span class="no-sub">(no transcript; title and description only)</span></li><li><span class="ch">Two Minute Papers</span><a href="https://www.youtube.com/watch?v=wcggb08BiX4" target="_blank" rel="noopener">What Anthropic Slipped Onto Your Computer</a><span class="no-sub">(no transcript; title and description only)</span></li></ul></div>
+  <div class="subscribe"><div class="st"><b>NeuronX AI Daily</b><br>AI moves fast; you don&#x27;t have to chase all of it. We read the primary sources and keep the few things that matter.</div><a class="btn primary" href="../subscribe.en.html">📮 Subscribe free</a><a class="btn ghost" href="../feed.en.xml">RSS</a></div>
+  <footer>NeuronX AI Daily · December 31, 2026 · Compiled from public sources · every item links to its original — please defer to the source</footer>
+</div>
+</body>
+</html>

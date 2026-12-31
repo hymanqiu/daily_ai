@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "date": "2026-12-31",
+  "edition": "",
+  "headline": "Opus 5.6据报收紧零数据留存，Claude聊天标题外发引争议",
+  "cover_title": "Claude新增30天留存条件",
+  "take_approved": true,
+  "source_hash": "c90726a92124",
+  "stories": [
+    {
+      "id": "s1",
+      "url": "https://x.com/choblin29/status/2138186642624331930",
+      "title": "Opus 5.6据报收紧零数据留存保证",
+      "source": "X",
+      "theme": "安全治理进入接入条件",
+      "why": "企业接入条件据报发生变化，涉及零数据留存承诺和30天保留期限。",
+      "summary_en": "According to Choblin, Anthropic has tightened its zero data retention guarantee for Claude Opus 5.6. Enterprises that previously negotiated agreements not to store their data now encounter API 400 errors when calling the model. To retain access, customers must obtain a separate exemption or accept having prompts and outputs logged and retained for 30 days."
+    },
+    {
+      "id": "s2",
+      "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+      "title": "Claude被指向Sift发送私人聊天标题",
+      "source": "Blog",
+      "theme": "安全治理进入接入条件",
+      "why": "公开缓存证据涉及私人聊天标题、设备指纹和第三方数据传输。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/davidrbellamy/status/2138458339247833340",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/gocacheme/status/2138095993614954539",
+          "source": "X"
+        },
+        {
+          "url": "https://x.com/WildVariable01/status/2138131813012762733",
+          "source": "X"
+        }
+      ],
+      "summary_en": "David Bellamy published cached evidence from Claude for macOS, alleging that anti-fraud service Sift received plaintext private chat titles linked to account identifiers and roughly 75 device fingerprinting parameters. The requests used an Anthropic subdomain, and sample titles included health consultations. Anthropic lists Sift as a fraud and abuse detection provider; the request in question contained no chat body text."
+    },
+    {
+      "id": "s3",
+      "url": "https://x.com/Alibaba_Qwen/status/2138470285439598687",
+      "title": "Qwen发布语音四代，合成模型登顶评测榜",
+      "source": "X",
+      "theme": "Qwen语音模型发布",
+      "why": "语音系列发布三款专用模型，并披露合成评测排名及实时交互能力。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/ArtificialAnlys/status/2138152552936124831",
+          "source": "X"
+        }
+      ],
+      "summary_en": "Alibaba released the Qwen-Audio-4 series, comprising three specialized models for real-time voice interaction, speech recognition, and speech synthesis. Artificial Analysis evaluations rank its speech synthesis model first, ahead of Mistral Voxtral, Fish Audio, and ElevenLabs v4. The series’ Live model supports full-duplex interaction—listening and speaking at the same time—for real-time voice interaction and agent collaboration."
+    },
+    {
+      "id": "s4",
+      "url": "https://x.com/dair_ai/status/2138356970478571847",
+      "title": "研究揭示15种智能体框架恢复缺陷",
+      "source": "X",
+      "theme": "智能体运行基础设施",
+      "why": "研究给出了智能体故障恢复错误及减少重复操作的具体实验结果。",
+      "summary_en": "According to DAIR.AI, a study subjected 15 coding agent frameworks to crashes and timeouts during tool calls and found that they misreported execution status in 144 of 226 scenarios. Such errors can cause duplicate deployments or duplicate API calls. Preserving calls already initiated and reporting an “unknown outcome” reduced runs with duplicate actions from 203 out of 315 to 11 out of 314."
+    },
+    {
+      "id": "s5",
+      "url": "https://x.com/synthwavedd/status/2138305556473319664",
+      "title": "马斯克否认蒸馏Claude，称已签新协议",
+      "source": "X",
+      "theme": "Grok背后的训练资源",
+      "why": "围绕Claude训练Grok的报道出现否认回应，并涉及不同公司的协议主体。",
+      "extra_urls": [
+        {
+          "url": "https://x.com/elonmusk/status/2138338069463912780",
+          "source": "X"
+        },
+        {
+          "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html?unlocked_article_code=1.b1E.JE3-.y7QxCHAL5E0I&smid=url-share",
+          "source": "NYT"
+        },
+        {
+          "url": "https://x.com/kimmonismus/status/2138305950477881835",
+          "source": "X"
+        }
+      ],
+      "summary_en": "The New York Times reported that SpaceX secretly used Claude to train Grok for more than a year, prompting complaints from Anthropic. Musk denied the report, saying a brief suspension of Anthropic services stemmed from a dispute over intellectual property ownership and that access was restored within days. He also said Tesla had reached a new long-term agreement with Anthropic."
+    }
+  ],
+  "shots": [
+    {
+      "kind": "hook",
+      "narration": "据报，Claude Opus 5.6 收紧零数据留存保证，新增30天数据保留条件。",
+      "number": "30天",
+      "label": "据报新增的数据保留期限",
+      "id": 1,
+      "tts_text": "据报，“Claude Opus 5.6” 收紧零数据留存保证，新增30天数据保留条件。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "首先，Choblin 称，Anthropic 调整了企业调用 Opus 5.6 的条件。",
+      "broll": "保留",
+      "story": "s1",
+      "label": "Claude调整留存条件",
+      "id": 2,
+      "tts_text": "首先，“Choblin” 称，“Anthropic” 调整了企业调用 “Opus 5.6” 的条件。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Choblin 披露，此前已谈妥不存储数据的企业，如今调用该模型会遇到应用程序接口（API）返回的400错误。",
+      "broll": "保留",
+      "story": "s1",
+      "id": 3,
+      "tts_text": "据 “Choblin” 披露，此前已谈妥不存储数据的企业，如今调用该模型会遇到应用程序接口（A P I）返回的400错误。"
+    },
+    {
+      "kind": "quote",
+      "narration": "要继续接入，客户可以申请单独豁免；另一种选择是接受提示词与输出被记录，并按新条件保留。",
+      "broll": "保留",
+      "story": "s1",
+      "quote": "客户须取得单独豁免，或接受提示词与输出被记录并保留30天，才能继续接入。",
+      "id": 4,
+      "tts_text": "要继续接入，客户可以申请单独豁免；另一种选择是接受提示词与输出被记录，并按新条件保留。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "接下来，David Bellamy 公开缓存证据，指称 Claude 向 Sift 发送私人聊天标题。",
+      "broll": "保留",
+      "story": "s2",
+      "label": "Claude标题外发争议",
+      "id": 5,
+      "tts_text": "接下来，“David Bellamy” 公开缓存证据，指称 “Claude” 向 “Sift” 发送私人聊天标题。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "Bellamy 在代码仓库中公布的是 macOS 版 Claude 的缓存证据。他称，发送的标题为明文，样本包含健康咨询。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 6,
+      "tts_text": "“Bellamy” 在代码仓库中公布的是 “macOS” 版 “Claude” 的缓存证据。他称，发送的标题为明文，样本包含健康咨询。"
+    },
+    {
+      "kind": "number",
+      "narration": "据这份证据描述，聊天标题还关联了账号标识及约75项设备指纹参数。设备指纹是一组用于识别设备的特征。",
+      "broll": "保留",
+      "story": "s2",
+      "number": "约75项",
+      "label": "关联的设备指纹参数",
+      "id": 7,
+      "tts_text": "据这份证据描述，聊天标题还关联了账号标识及约75项设备指纹参数。设备指纹是一组用于识别设备的特征。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "相关请求使用 Anthropic 子域名。Anthropic 则将接收数据的 Sift 列为欺诈与滥用检测服务商。",
+      "broll": "保留",
+      "story": "s2",
+      "id": 8,
+      "tts_text": "相关请求使用 “Anthropic” 子域名。“Anthropic” 则将接收数据的 “Sift” 列为欺诈与滥用检测服务商。"
+    },
+    {
+      "kind": "quote",
+      "narration": "这份证据同时注明，该次请求不含聊天正文。",
+      "broll": "保留",
+      "story": "s2",
+      "quote": "该次请求不含聊天正文。",
+      "id": 9,
+      "tts_text": "这份证据同时注明，该次请求不含聊天正文。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "再来看语音模型，阿里发布了 Qwen-Audio-4 系列。",
+      "broll": "保留",
+      "story": "s3",
+      "label": "阿里发布新语音模型",
+      "id": 10,
+      "tts_text": "再来看语音模型，阿里发布了 “Qwen-Audio-4” 系列。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "据 Qwen 发布消息，这个系列包含3款专用模型，分别面向实时语音交互、语音识别和语音合成。",
+      "broll": "保留",
+      "story": "s3",
+      "id": 11,
+      "tts_text": "据 “Qwen” 发布消息，这个系列包含3款专用模型，分别面向实时语音交互、语音识别和语音合成。"
+    },
+    {
+      "kind": "quote",
+      "narration": "发布消息援引 Artificial Analysis 的评测称，语音合成模型排名第一，领先 Mistral Voxtral、Fish Audio 和 ElevenLabs v4。",
+      "broll": "保留",
+      "story": "s3",
+      "quote": "其语音合成模型排名第一",
+      "id": 12,
+      "tts_text": "发布消息援引 “Artificial Analysis” 的评测称，语音合成模型排名第一，领先 “Mistral Voxtral”、“Fish Audio” 和 “ElevenLabs v4”。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "系列中的 Live 模型支持全双工交互，可以同时听和说，面向实时语音互动与智能体协作。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景上两束白色波纹相向流动并交汇，少量银蓝高光，无文字",
+      "story": "s3",
+      "id": 13,
+      "tts_text": "系列中的 “Live” 模型支持全双工交互，可以同时听和说，面向实时语音互动与智能体协作。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "另外，DAIR.AI 介绍的一项研究，检验了15种编程智能体框架的故障恢复表现。",
+      "broll": "保留",
+      "story": "s4",
+      "label": "研究检验智能体恢复",
+      "id": 14,
+      "tts_text": "另外，D A I R.A I 介绍的一项研究，检验了15种编程智能体框架的故障恢复表现。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "研究让框架遭遇工具调用中途崩溃和超时，发现226个场景中有144个误报执行状态，可能造成重复部署或重复接口调用。",
+      "broll": "保留",
+      "story": "s4",
+      "id": 15,
+      "tts_text": "研究让框架遭遇工具调用中途崩溃和超时，发现226个场景中有144个误报执行状态，可能造成重复部署或重复接口调用。"
+    },
+    {
+      "kind": "number",
+      "narration": "在研究的原方案中，315次运行里有203次出现了重复操作。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "203",
+      "label": "原方案出现重复操作的运行数",
+      "id": 16,
+      "tts_text": "在研究的原方案中，315次运行里有203次出现了重复操作。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "研究采用的改进方法，是保留已经启动的调用，并将尚未确认的执行结果报告为“结果未知”。",
+      "broll": "概念画面",
+      "visual_prompt": "黑色背景中白色光点沿单一路径前行，在半透明节点内持续微亮，无文字",
+      "story": "s4",
+      "id": 17,
+      "tts_text": "研究采用的改进方法，是保留已经启动的调用，并将尚未确认的执行结果报告为“结果未知”。"
+    },
+    {
+      "kind": "number",
+      "narration": "采用这种处理方式后，314次运行中，出现重复操作的运行降至11次。",
+      "broll": "保留",
+      "story": "s4",
+      "number": "11",
+      "label": "改进后出现重复操作的运行数",
+      "id": 18,
+      "tts_text": "采用这种处理方式后，314次运行中，出现重复操作的运行降至11次。"
+    },
+    {
+      "kind": "chapter",
+      "narration": "最后，马斯克否认使用 Claude 训练 Grok 的报道，并称特斯拉已签订新协议。",
+      "broll": "保留",
+      "story": "s5",
+      "label": "马斯克回应训练争议",
+      "id": 19,
+      "tts_text": "最后，马斯克否认使用 “Claude” 训练 “Grok” 的报道，并称特斯拉已签订新协议。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "账号 synthwavedd 转述《纽约时报》报道，称 SpaceX 秘密使用 Claude 训练 Grok 超过1年，引发 Anthropic 投诉。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 20,
+      "tts_text": "账号 “synthwavedd” 转述《纽约时报》报道，称 “SpaceX” 秘密使用 “Claude” 训练 “Grok” 超过1年，引发 “Anthropic” 投诉。"
+    },
+    {
+      "kind": "quote",
+      "narration": "该账号同时转述马斯克的回应。他称，服务短暂停用源于知识产权归属争议，访问已在数日内恢复。",
+      "broll": "保留",
+      "story": "s5",
+      "quote": "马斯克否认报道，称短暂停用Anthropic服务源于知识产权归属争议，数日内便恢复访问。",
+      "id": 21,
+      "tts_text": "该账号同时转述马斯克的回应。他称，服务短暂停用源于知识产权归属争议，访问已在数日内恢复。"
+    },
+    {
+      "kind": "screenshot",
+      "narration": "马斯克还称，特斯拉与 Anthropic 达成的是新的长期协议。他提到的签约主体是特斯拉，报道涉及的则是 SpaceX。",
+      "broll": "保留",
+      "story": "s5",
+      "id": 22,
+      "tts_text": "马斯克还称，特斯拉与 “Anthropic” 达成的是新的长期协议。他提到的签约主体是特斯拉，报道涉及的则是 “SpaceX”。"
+    },
+    {
+      "kind": "outro",
+      "narration": "后续关注 Anthropic 对 Sift 聊天标题传输的回应，以及零数据留存豁免的适用范围。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
+      "id": 23,
+      "tts_text": "后续关注 “Anthropic” 对 “Sift” 聊天标题传输的回应，以及零数据留存豁免的适用范围。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+    }
+  ],
+  "narration_chars": 753,
+  "warnings": [
+    "缩写 DAIR（第 14 镜首次出现）全片没给全称，digest 里也找不到；TTS 会念成字母"
+  ],
+  "generated_at": "2026-12-31T16:07:13+00:00"
+}

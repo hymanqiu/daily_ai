@@ -1,0 +1,572 @@
+{
+  "date": "2026-12-31",
+  "edition": "",
+  "headline": "Opus 5.6据报收紧零数据留存，Claude聊天标题外发引争议",
+  "subhead": "Anthropic强调安全优先，企业用户面临的数据流向、留存条款和接入条件却需要分别核对。",
+  "tldr": "据报，Claude Opus 5.6要求既有零数据留存客户取得单独豁免，否则须接受提示词与输出保留30天。另一份缓存证据指称，Claude向Sift发送了<span class='hl-d'>明文聊天标题及约75项设备指纹参数</span>，但请求不含聊天正文。Qwen-Audio-4发布三款专用模型，其中<span class='hl'>语音合成模型在Artificial Analysis评测中排名第一</span>。一项覆盖15种编程智能体框架的研究发现，保留已启动调用并报告“结果未知”，可将重复操作从315次运行中的203次降至314次中的11次。",
+  "sources_note": "Blog · X",
+  "themes": [
+    {
+      "emoji": "🔐",
+      "title": "安全治理进入接入条件",
+      "lead": "安全优先不等于数据收集更少，企业需要把隐私承诺、留存条款和算法合规分开核对。",
+      "items": [
+        {
+          "title": "Claude被指向Sift发送私人聊天标题",
+          "summary": "David Bellamy 公开 macOS 版 Claude 的缓存证据，称反欺诈服务 Sift 收到了<span class='term'>明文私人聊天标题</span>，并关联账号标识及约75项设备指纹参数。相关请求使用 Anthropic 子域名，标题样本包含健康咨询。Anthropic 将 Sift 列为欺诈与滥用检测服务商；该次请求不含聊天正文。",
+          "source": "Blog",
+          "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+          "tag": "隐私",
+          "extra_urls": [
+            {
+              "url": "https://x.com/davidrbellamy/status/2138458339247833340",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/gocacheme/status/2138095993614954539",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/WildVariable01/status/2138131813012762733",
+              "source": "X"
+            }
+          ],
+          "title_en": "Claude Accused of Sending Private Chat Titles to Sift",
+          "summary_en": "David Bellamy published cached evidence from Claude for macOS, alleging that anti-fraud service Sift received <span class='term'>plaintext private chat titles</span> linked to account identifiers and roughly 75 device fingerprinting parameters. The requests used an Anthropic subdomain, and sample titles included health consultations. Anthropic lists Sift as a fraud and abuse detection provider; the request in question contained no chat body text.",
+          "tag_en": "Privacy"
+        },
+        {
+          "title": "Opus 5.6据报收紧零数据留存保证",
+          "summary": "据 Choblin 称，Anthropic 已收紧 Claude Opus 5.6 的<span class='term'>零数据留存</span>保证。此前谈妥不存储数据的企业，如今调用该模型会遇到 API 400 错误。客户须取得单独豁免，或接受提示词与输出被记录并保留<span class='term'>30天</span>，才能继续接入。",
+          "source": "X",
+          "url": "https://x.com/choblin29/status/2138186642624331930",
+          "tag": "隐私",
+          "title_en": "Opus 5.6 Reportedly Tightens Zero Data Retention Guarantees",
+          "summary_en": "According to Choblin, Anthropic has tightened its <span class='term'>zero data retention</span> guarantee for Claude Opus 5.6. Enterprises that previously negotiated agreements not to store their data now encounter API 400 errors when calling the model. To retain access, customers must obtain a separate exemption or accept having prompts and outputs logged and retained for <span class='term'>30 days</span>.",
+          "tag_en": "Privacy"
+        },
+        {
+          "title": "Anthropic将安全列为新年首要任务",
+          "summary": "Dario Amodei 表示，Anthropic 将把安全列为新年的首要任务。他还支持通过立法，将 AI 实验室的<span class='term'>研发算力与安全里程碑挂钩</span>。据路透社援引消息人士报道，Anthropic 曾发现并挫败入侵其系统的尝试，目前没有迹象表明有任何东西被窃取。",
+          "source": "X",
+          "url": "https://x.com/darioamodei/status/2138418069097906601",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-2026-12-30/",
+              "source": "Reuters"
+            }
+          ],
+          "title_en": "Anthropic Makes Safety Its Top Priority for the New Year",
+          "summary_en": "Dario Amodei said Anthropic would make safety its top priority for the new year. He also supported legislation <span class='term'>tying AI labs’ R&D compute to safety milestones</span>. Reuters, citing sources, reported that Anthropic had detected and thwarted attempts to break into its systems, with no indication so far that anything had been stolen.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "NIST加速后量子密码迁移时间表",
+          "summary": "NIST更新密码算法迁移时间表，将 <span class='term'>P-256和Ed25519</span> 列为弃用，建议立即迁移。新时间表取代此前指引，加快从RSA、椭圆曲线等传统公钥算法转向后量子密码标准。<span class='term'>2027年12月31日后</span>，上述两种曲线将被禁用，例外仅限验证既有签名、为已受保护的信息重新计算密钥等遗留用途。",
+          "source": "Blog",
+          "url": "https://csrc.nist.gov/projects/crypto-transitions",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://www.reuters.com/business/finance/after-weeks-speculation-nsa-identifies-vulnerable-cryptographic-algorithms-2026-12-30/",
+              "source": "Reuters"
+            },
+            {
+              "url": "https://x.com/kimmonismus/status/2138406322781487180",
+              "source": "X"
+            }
+          ],
+          "title_en": "NIST Accelerates Post-Quantum Cryptography Migration Timeline",
+          "summary_en": "NIST updated its cryptographic algorithm transition timeline, listing <span class='term'>P-256 and Ed25519</span> as deprecated and recommending immediate migration. The new timeline supersedes earlier guidance and accelerates the shift from traditional public-key algorithms, including RSA and elliptic-curve algorithms, to post-quantum cryptography standards. <span class='term'>After December 31, 2027</span>, the two curves will be disallowed, with exceptions limited to legacy uses such as verifying existing signatures and recomputing keys for information already protected.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：Sift争议涉及聊天元数据向第三方流转，Opus 5.6的30天条件涉及提示词与输出留存，“请求不含正文”不能替代完整的数据边界审查。Dario将安全列为首要任务，也不意味着客户自动获得更严格的数据最小化保证；安全目标与客户隐私要求需要分别检验。NIST给出的2027年12月31日节点则增加了明确的算法迁移期限，企业接入评审不能只看模型能力，还要核对数据处理条款和密码算法生命周期。",
+      "title_en": "Safety Governance Becomes Part of Access Requirements",
+      "lead_en": "Putting safety first does not necessarily mean collecting less data. Enterprises need to review privacy commitments, retention terms, and cryptographic compliance separately.",
+      "analysis_en": "🔍 Analysis: The Sift controversy concerns the transfer of chat metadata to a third party, while Opus 5.6’s 30-day requirement concerns prompt and output retention. Saying a request “contains no chat body text” is no substitute for a full review of data boundaries. Dario’s prioritization of safety also does not automatically give customers stronger data minimization guarantees; safety objectives and customer privacy requirements need to be evaluated separately. NIST’s December 31, 2027 milestone adds a firm deadline for cryptographic migration. Enterprise access reviews therefore need to assess not just model capabilities, but also data processing terms and cryptographic algorithm lifecycles."
+    },
+    {
+      "emoji": "🎙️",
+      "title": "Qwen语音模型发布",
+      "lead": "",
+      "items": [
+        {
+          "title": "Qwen发布语音四代，合成模型登顶评测榜",
+          "summary": "阿里发布 <span class='term'>Qwen-Audio-4</span> 系列，包含面向实时语音交互、识别和合成的三款专用模型。Artificial Analysis 的评测显示，其语音合成模型排名第一，领先 Mistral Voxtral、Fish Audio 和 ElevenLabs v4。系列中的 Live 模型支持<span class='term'>全双工交互</span>，即同时听和说，面向实时语音互动与智能体协作。",
+          "source": "X",
+          "url": "https://x.com/Alibaba_Qwen/status/2138470285439598687",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/ArtificialAnlys/status/2138152552936124831",
+              "source": "X"
+            }
+          ],
+          "title_en": "Qwen Launches Fourth-Generation Audio Models; Speech Synthesis Model Tops Evaluation Rankings",
+          "summary_en": "Alibaba released the <span class='term'>Qwen-Audio-4</span> series, comprising three specialized models for real-time voice interaction, speech recognition, and speech synthesis. Artificial Analysis evaluations rank its speech synthesis model first, ahead of Mistral Voxtral, Fish Audio, and ElevenLabs v4. The series’ Live model supports <span class='term'>full-duplex interaction</span>—listening and speaking at the same time—for real-time voice interaction and agent collaboration.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Qwen Launches New Speech Models"
+    },
+    {
+      "emoji": "🤖",
+      "title": "智能体运行基础设施",
+      "lead": "运行层既决定大规模调用的成本，也决定故障后会不会把同一件事再做一遍。",
+      "items": [
+        {
+          "title": "研究揭示15种智能体框架恢复缺陷",
+          "summary": "据 DAIR.AI 介绍，一项研究让15种编程智能体框架遭遇工具调用中途崩溃和超时，发现226个场景中有144个误报执行状态。这类错误会造成重复部署或重复 API 调用。通过保留已启动的调用并报告「结果未知」，出现重复操作的运行从315次中的203次降至314次中的11次。",
+          "source": "X",
+          "url": "https://x.com/dair_ai/status/2138356970478571847",
+          "tag": "研究",
+          "title_en": "Study Reveals Recovery Flaws in 15 Agent Frameworks",
+          "summary_en": "According to DAIR.AI, a study subjected 15 coding agent frameworks to crashes and timeouts during tool calls and found that they misreported execution status in 144 of 226 scenarios. Such errors can cause duplicate deployments or duplicate API calls. Preserving calls already initiated and reporting an “unknown outcome” reduced runs with duplicate actions from 203 out of 315 to 11 out of 314.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Maor Shlomo自建沙箱降本65%",
+          "summary": "Maor Shlomo 称，团队从零搭建了整套沙箱基础设施，速度提升 <span class='term'>38%</span>，成本降低约 <span class='term'>65%</span>。这套系统目前每10分钟运行超过1万个沙箱。他表示，业务已达到一定规模，自行掌握更多基础设施环节变得更划算。",
+          "source": "X",
+          "url": "https://x.com/MaorShlomo/status/2138280297166680385",
+          "tag": "落地",
+          "title_en": "Maor Shlomo Cuts Costs by 65% with In-House Sandbox Infrastructure",
+          "summary_en": "Maor Shlomo said his team built its entire sandbox infrastructure from scratch, improving speed by <span class='term'>38%</span> and reducing costs by roughly <span class='term'>65%</span>. The system now runs more than 10,000 sandboxes every 10 minutes. He said the business had reached a scale where taking control of more infrastructure components had become more economical.",
+          "tag_en": "Deployment"
+        }
+      ],
+      "analysis": "🔍 深度解读：Maor Shlomo每10分钟运行超过1万个沙箱的规模，让速度和成本成为自建基础设施的理由；15种框架的恢复研究则说明，运行效率之外还存在重复执行的正确性成本。报告“结果未知”而非贸然重试后，重复操作从203/315降至11/314，表明恢复语义本身就是基础设施能力。对智能体平台而言，降本65%和避免重复部署是两项独立指标，不能用前者代替后者。",
+      "title_en": "Agent Runtime Infrastructure",
+      "lead_en": "The runtime layer determines both the cost of large-scale workloads and whether a failure causes the same action to be performed again.",
+      "analysis_en": "🔍 Analysis: Maor Shlomo’s scale of more than 10,000 sandboxes every 10 minutes makes speed and cost reasons to build infrastructure in-house. Meanwhile, the recovery study covering 15 frameworks shows that, beyond runtime efficiency, duplicate execution carries a correctness cost. Reporting an “unknown outcome” rather than retrying prematurely reduced runs with duplicate actions from 203/315 to 11/314, showing that recovery semantics are themselves an infrastructure capability. For agent platforms, cutting costs by 65% and avoiding duplicate deployments are separate metrics; the former cannot substitute for the latter."
+    },
+    {
+      "emoji": "🏗️",
+      "title": "Grok背后的训练资源",
+      "lead": "自有算力扩张与外部模型使用权，是训练资源问题中不能相互替代的两部分。",
+      "items": [
+        {
+          "title": "马斯克称xAI已运行逾百万块GPU",
+          "summary": "马斯克在 X 上更新了 xAI 的算力规模，称相关设备已经投入运行。目前运行中的 <span class='term'>Blackwell GPU 超过 120 万块</span>。其中，<span class='term'>GB300 为 100 万块</span>；这一百万块的数字对应的是该型号，而非全部 Blackwell 设备。",
+          "source": "X",
+          "url": "https://x.com/elonmusk/status/2138304895585329153",
+          "tag": "动态",
+          "title_en": "Musk Says xAI Has More Than a Million GPUs in Operation",
+          "summary_en": "Musk posted an update on xAI’s compute capacity on X, saying the hardware was already operational. More than <span class='term'>1.2 million Blackwell GPUs</span> are currently running. Of those, <span class='term'>1 million are GB300s</span>; the one-million figure refers to that model, not the total number of Blackwell GPUs.",
+          "tag_en": "Update"
+        },
+        {
+          "title": "马斯克否认蒸馏Claude，称已签新协议",
+          "summary": "据《纽约时报》报道，SpaceX秘密使用Claude训练Grok超过一年，引发Anthropic投诉。马斯克否认报道，称短暂停用Anthropic服务源于知识产权归属争议，数日内便恢复访问。他还称，特斯拉已与Anthropic达成新的长期协议。",
+          "source": "X",
+          "url": "https://x.com/synthwavedd/status/2138305556473319664",
+          "tag": "争议",
+          "extra_urls": [
+            {
+              "url": "https://x.com/elonmusk/status/2138338069463912780",
+              "source": "X"
+            },
+            {
+              "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html?unlocked_article_code=1.b1E.JE3-.y7QxCHAL5E0I&smid=url-share",
+              "source": "NYT"
+            },
+            {
+              "url": "https://x.com/kimmonismus/status/2138305950477881835",
+              "source": "X"
+            }
+          ],
+          "title_en": "Musk Denies Distilling Claude, Says a New Agreement Has Been Signed",
+          "summary_en": "The New York Times reported that SpaceX secretly used Claude to train Grok for more than a year, prompting complaints from Anthropic. Musk denied the report, saying a brief suspension of Anthropic services stemmed from a dispute over intellectual property ownership and that access was restored within days. He also said Tesla had reached a new long-term agreement with Anthropic.",
+          "tag_en": "Controversy"
+        }
+      ],
+      "analysis": "🔍 深度解读：超过120万块Blackwell描述的是xAI的硬件规模，围绕Claude的争议涉及模型使用和知识产权边界，硬件规模不能证明或否定蒸馏指控。马斯克提到的特斯拉长期协议，也不能直接回答《纽约时报》关于SpaceX训练Grok的报道。判断这些合作与争议的影响，关键是区分xAI、SpaceX和特斯拉各自的主体身份，以及协议允许的具体用途。",
+      "title_en": "The Training Resources Behind Grok",
+      "lead_en": "Expanding in-house compute and securing rights to use external models are two distinct aspects of training resources; neither substitutes for the other.",
+      "analysis_en": "🔍 Analysis: More than 1.2 million Blackwell GPUs describes xAI’s hardware scale, while the Claude controversy concerns model use and intellectual property boundaries. Hardware scale can neither prove nor disprove the distillation allegations. The long-term Tesla agreement Musk mentioned also does not directly address The New York Times’ reporting on SpaceX training Grok. Assessing the implications of these partnerships and disputes requires distinguishing xAI, SpaceX, and Tesla as separate entities and identifying the specific uses permitted by their agreements."
+    }
+  ],
+  "keywords": [
+    {
+      "term": "零数据留存",
+      "desc": "企业约定不存储调用数据的条件，据报在Opus 5.6上需要单独豁免才能继续适用。",
+      "term_en": "Zero Data Retention",
+      "desc_en": "An enterprise agreement not to store API usage data; reportedly, a separate exemption is now required for it to continue applying to Opus 5.6."
+    },
+    {
+      "term": "全双工语音",
+      "desc": "模型可以同时听和说，Qwen-Audio-4的Live模型以此支持实时互动。",
+      "term_en": "Full-Duplex Voice",
+      "desc_en": "The ability for a model to listen and speak at the same time, which Qwen-Audio-4’s Live model uses to support real-time interaction."
+    },
+    {
+      "term": "结果未知",
+      "desc": "工具调用中断后不把它直接判为失败，以减少重试造成的重复操作。",
+      "term_en": "Unknown Outcome",
+      "desc_en": "Treating an interrupted tool call as having an unknown outcome rather than immediately marking it as failed, reducing duplicate actions caused by retries."
+    }
+  ],
+  "watchlist": [
+    "Anthropic对Sift聊天标题传输的回应，以及Opus 5.6零数据留存豁免的适用范围。",
+    "15种编程智能体框架如何处理已启动但未返回结果的调用，是否采用明确的“结果未知”状态。",
+    "围绕Claude训练Grok的争议中，相关协议的签约主体和允许用途是否得到进一步澄清。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 5,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [
+      {
+        "title": "Anthropic将安全列为新年首要任务",
+        "url": "https://x.com/darioamodei/status/2138418069097906601",
+        "coverage": 0.33
+      },
+      {
+        "title": "研究揭示15种智能体框架恢复缺陷",
+        "url": "https://x.com/dair_ai/status/2138356970478571847",
+        "coverage": 0.11
+      }
+    ],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "NIST加速后量子密码迁移时间表",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Claude被指向Sift发送私人聊天标题",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "马斯克称xAI已运行逾百万块GPU",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "马斯克否认蒸馏Claude，称已签新协议",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "Qwen发布语音四代，合成模型登顶评测榜",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "Opus 5.6据报收紧零数据留存保证",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "Anthropic将安全列为新年首要任务",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "研究揭示15种智能体框架恢复缺陷",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Maor Shlomo自建沙箱降本65%",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 21,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [
+    {
+      "channel": "OpenAI",
+      "title": "Preview iOS apps in Codex Cloud",
+      "url": "https://www.youtube.com/watch?v=jL8TOX4IxLQ",
+      "published": "2026-12-30T22:48:47+00:00",
+      "has_transcript": false
+    },
+    {
+      "channel": "Two Minute Papers",
+      "title": "What Anthropic Slipped Onto Your Computer",
+      "url": "https://www.youtube.com/watch?v=wcggb08BiX4",
+      "published": "2026-12-31T10:15:08+00:00",
+      "has_transcript": false
+    }
+  ],
+  "headline_en": "Opus 5.6 Reportedly Tightens Zero Data Retention Terms; Claude Chat Title Sharing Sparks Controversy",
+  "subhead_en": "Anthropic emphasizes safety first, but enterprise users still need to review data flows, retention terms, and access requirements separately.",
+  "tldr_en": "Claude Opus 5.6 reportedly requires existing zero data retention customers to obtain a separate exemption or accept 30-day retention of prompts and outputs. Separately, cached evidence allegedly shows Claude sending Sift <span class='hl-d'>plaintext chat titles and roughly 75 device fingerprinting parameters</span>, though the request contained no chat body text. Qwen-Audio-4 launched with three specialized models, with its <span class='hl'>speech synthesis model ranking first in Artificial Analysis evaluations</span>. A study covering 15 coding agent frameworks found that preserving calls already initiated and reporting an “unknown outcome” reduced runs with duplicate actions from 203 out of 315 to 11 out of 314.",
+  "sources_note_en": "Blog · X",
+  "watchlist_en": [
+    "Anthropic’s response to the transmission of chat titles to Sift, and the scope of zero data retention exemptions for Opus 5.6.",
+    "How the 15 coding agent frameworks handle calls that have started but have not returned a result, and whether they adopt an explicit “unknown outcome” status.",
+    "Whether further clarification emerges on the parties to the relevant agreements and their permitted uses in the dispute over using Claude to train Grok."
+  ],
+  "my_take": {
+    "zh": "我认为，今天比模型榜单更值得关注的是数据边界：Claude聊天标题被指外发，Opus 5.6的零数据留存据报也需单独豁免。在我看来，把安全列为首要任务，不等于给客户更强的隐私保证，这是两回事。",
+    "en": "I think data boundaries matter more today than model rankings: Claude chat titles were allegedly shared externally, and zero data retention for Opus 5.6 reportedly requires a separate exemption. To me, making safety the top priority isn't the same as giving customers stronger privacy guarantees.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 1159,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 1,
+        "chars": 461,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 783,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Madhu Guru",
+        "entries": 1,
+        "chars": 464,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 436,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 339,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 398,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 1,
+        "chars": 175,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 462,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8167,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 2,
+        "chars": 80366,
+        "selected": 8
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 12177,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Peter Yang",
+        "entries": 1,
+        "chars": 6619,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 1,
+        "chars": 945,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6506,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 7673,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 1,
+        "chars": 226,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4299,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12118,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AI & I (Every)",
+        "entries": 1,
+        "chars": 1763,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "OpenAI",
+        "entries": 1,
+        "chars": 593,
+        "selected": 0
+      },
+      {
+        "group": "YouTube",
+        "name": "Two Minute Papers",
+        "entries": 1,
+        "chars": 1614,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): OpenAI: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 9,
+        "entries": 22,
+        "selected": 0
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 10,
+        "entries": 35,
+        "selected": 14
+      },
+      "YouTube": {
+        "sources": 2,
+        "entries": 2,
+        "selected": 0
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2026-12-31/wechat_2026-12-31.html",
+    "cover_wide": "wechat/2026-12-31/cover_wide.png",
+    "cover_square": "wechat/2026-12-31/cover_square.png"
+  }
+}
