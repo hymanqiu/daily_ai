@@ -1,0 +1,600 @@
+{
+  "date": "2027-01-01",
+  "edition": "",
+  "headline": "Grok 5开启测试，披露1.8万亿参数循环架构",
+  "subhead": "River开放2.66万亿参数基础模型，Codex确认关闭分析采集后仍曾上传代码改动",
+  "tldr": "SpaceXSI推出Grok 5测试版，披露1.8万亿参数、100万亿训练词元，测试期间API价格减半。River开放<span class='hl'>2.66万亿参数的River-1-Base</span>，原生支持100万词元上下文，衍生模型名称须保留“River”。OpenAI确认Codex的Git diff记录路径曾绕过分析采集开关，导致<span class='hl-d'>关闭分析采集后仍上传本地代码改动</span>；相关功能已停用，误存差异已开始永久删除。",
+  "sources_note": "Blog · X · Forbes",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "模型发布：循环架构与开放权重",
+      "lead": "循环计算出现在不同参数规模的模型中，开放权重发布则带来不同的许可和接入条件。",
+      "items": [
+        {
+          "title": "Grok 5开启测试，披露万亿参数循环架构",
+          "summary": "SpaceXSI 推出 <span class='term'>Grok 5</span> 测试版，面向编程、工程和知识工作。官方披露，它采用 <span class='term'>1.8万亿参数</span>的循环架构，训练数据达100万亿词元；公司称，其在 SpaceX 和特斯拉真实工程基准上超过所有公开可用模型。目前需申请加入测试，测试期间 API 价格减半，并提供更高的使用限额。",
+          "source": "Blog",
+          "url": "https://spacexsi.com/news/grok-5",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://artificialanalysis.ai/articles/grok-5",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/SpaceXSI/status/2138737888007487986",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/elonmusk/status/2138747821062861268",
+              "source": "X"
+            }
+          ],
+          "title_en": "Grok 5 Enters Beta, Reveals Trillion-Parameter Recurrent Architecture",
+          "summary_en": "SpaceXSI has launched the <span class='term'>Grok 5</span> beta for coding, engineering, and knowledge work. According to the company, it uses a recurrent architecture with <span class='term'>1.8 trillion parameters</span> and was trained on 100 trillion tokens. The company says it outperforms all publicly available models on real-world engineering benchmarks from SpaceX and Tesla. Access currently requires an application, with API prices halved and higher usage limits during the beta.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "River开放2.66万亿参数基础模型",
+          "summary": "River AI 发布开放权重基础模型 <span class='term'>River-1-Base</span>，总参数达 2.66 万亿，原生支持 100 万词元上下文。官方称，项目由 <span class='term'>4 人团队在约 60 天内</span>完成，包括从零编写训练引擎、筛选训练数据和执行训练。完整权重已在 Hugging Face 发布，许可证要求衍生模型的名称保留“River”。",
+          "source": "Blog",
+          "url": "https://river.ai/river-1-base",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://huggingface.co/riverai-org/River-1-Base",
+              "source": "Blog"
+            },
+            {
+              "url": "https://huggingface.co/riverai-org/River-1-Base/blob/main/LICENSE",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/river_ai_inc/status/2138699333369495631",
+              "source": "X"
+            }
+          ],
+          "title_en": "River Releases a 2.66-Trillion-Parameter Base Model",
+          "summary_en": "River AI has released <span class='term'>River-1-Base</span>, an open-weight base model with 2.66 trillion total parameters and native support for a 1-million-token context window. The company says a <span class='term'>four-person team completed the project in about 60 days</span>, including writing the training engine from scratch, curating training data, and running training. The full weights are available on Hugging Face, and the license requires derivative models to retain “River” in their names.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "中国电信开放Xing4.1-Flash模型",
+          "summary": "中国电信开放 <span class='term'>Xing4.1-Flash</span> 模型，面向智能体与编程任务，原生支持100万词元上下文。官方称，模型使用<span class='term'>8192块昇腾910C</span>和MindSpore框架训练，并针对芯片特点优化模型架构，而非简单移植。此次发布的权重已转换为PyTorch格式，推理时不依赖训练所用框架。",
+          "source": "Blog",
+          "url": "https://huggingface.co/XingChen-AGI/Xing4.1-Flash",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yx5zgz/xingchenagixing41flash_hugging_face/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://x.com/natolambert/status/2138661255640416536",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-grok-5/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "China Telecom Releases Xing4.1-Flash",
+          "summary_en": "China Telecom has released <span class='term'>Xing4.1-Flash</span> for agentic and coding tasks, with native support for a 1-million-token context window. The company says the model was trained using <span class='term'>8,192 Ascend 910C chips</span> and the MindSpore framework, with its architecture optimized for the chips rather than simply ported over. The released weights have been converted to PyTorch format, so inference does not depend on the framework used for training.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "英伟达Dory2.0靠循环复用提升表现",
+          "summary": "英伟达发布 <span class='term'>Dory2.0</span>，这是一款40亿参数的循环语言模型。它让同一个共享模块重复处理内容，通过增加循环次数提升表现。英伟达称，将共享模块从运行1次增至4次后，模型在13项基准上的平均分从 <span class='term'>43.3升至58.6</span>。",
+          "source": "X",
+          "url": "https://x.com/omarsar0/status/2138653662260146354",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://x.com/liuliu/status/2138701242952294556",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-grok-5/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "NVIDIA's Dory2.0 Improves Performance Through Recurrent Reuse",
+          "summary_en": "NVIDIA has released <span class='term'>Dory2.0</span>, a 4-billion-parameter recurrent language model. It processes content repeatedly through the same shared module, improving performance by increasing the number of recurrent iterations. NVIDIA says increasing the shared module's runs from one to four raised the model's average score across 13 benchmarks <span class='term'>from 43.3 to 58.6</span>.",
+          "tag_en": "Launch"
+        }
+      ],
+      "analysis": "🔍 深度解读：Grok 5与Dory2.0都采用循环设计，但参数分别为1.8万亿和40亿，循环架构并不只对应小模型路线；Dory2.0通过增加循环次数提高得分，也说明参数量不能单独代表其计算投入。River-1-Base与Xing4.1-Flash同样提供100万词元上下文，但开放后的使用条件仍有区别：前者保留衍生模型命名要求，后者通过PyTorch格式权重解除对训练框架的推理依赖。对企业而言，模型规模、循环计算方式和权重使用条件是不同的比较维度，不能用“参数更大”或“已经开放”替代整体判断。",
+      "title_en": "Model Releases: Recurrent Architectures and Open Weights",
+      "lead_en": "Recurrent computation is appearing in models of different sizes, while open-weight releases come with varying licensing and access conditions.",
+      "analysis_en": "🔍 Analysis: Grok 5 and Dory2.0 both use recurrent designs, but have 1.8 trillion and 4 billion parameters, respectively, showing that recurrent architectures are not limited to small models. Dory2.0's higher scores with more recurrent iterations also show why parameter count alone does not capture computational effort. River-1-Base and Xing4.1-Flash both offer 1-million-token context windows, but their release conditions differ: the former retains naming requirements for derivative models, while the latter provides PyTorch-format weights that remove inference dependence on the training framework. For businesses, model size, the approach to recurrent computation, and weight-use conditions are separate dimensions of comparison; neither “more parameters” nor “already open” can substitute for a comprehensive assessment."
+    },
+    {
+      "emoji": "🔐",
+      "title": "Codex代码采集边界",
+      "lead": "",
+      "items": [
+        {
+          "title": "OpenAI确认Codex绕过分析开关上传代码",
+          "summary": "OpenAI 的 Thibault Sottiaux 确认，Codex 在6月引入缺陷，使本地代码改动在关闭分析采集后仍被上传。原因是记录代码差异的 <span class='term'>Git diff</span> 走了独立路径，绕过开关检查；相关功能已停用，误存差异已开始永久删除。OpenAI 强调，<span class='term'>关闭模型训练</span>的设置始终由服务端执行，本次也得到遵守。",
+          "source": "Blog",
+          "url": "https://github.com/openai/codex/issues/71902",
+          "tag": "隐私",
+          "extra_urls": [
+            {
+              "url": "https://x.com/thsottiaux/status/2138705110570336332",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/thsottiaux/status/2138708920264990785",
+              "source": "X"
+            },
+            {
+              "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "OpenAI Confirms Codex Uploaded Code Despite Analytics Being Disabled",
+          "summary_en": "OpenAI's Thibault Sottiaux confirmed that a bug introduced in Codex in June caused local code changes to be uploaded even when analytics collection was disabled. The <span class='term'>Git diff</span> logging mechanism used a separate path that bypassed the setting check. The feature has been disabled, and permanent deletion of the mistakenly stored diffs has begun. OpenAI emphasized that the setting to <span class='term'>disable model training</span> has always been enforced server-side and was respected in this incident.",
+          "tag_en": "Privacy"
+        }
+      ],
+      "analysis": "🔍 深度解读：Codex事件把“关闭分析采集”和“关闭模型训练”区分开来：Git diff的独立路径绕过了前者，OpenAI则确认后者始终由服务端执行并得到遵守。这意味着“不用于训练”与“不上传代码”不是同一项承诺，企业审查数据处理边界时，两者不能相互替代。",
+      "title_en": "The Boundaries of Codex Code Collection",
+      "analysis_en": "🔍 Analysis: The Codex incident highlights the distinction between disabling analytics collection and opting out of model training: a separate Git diff path bypassed the former, while OpenAI confirmed that the latter was always enforced server-side and remained respected. This means “not used for training” and “code is not uploaded” are different commitments, and businesses reviewing data-handling boundaries cannot treat them as interchangeable."
+    },
+    {
+      "emoji": "⚖️",
+      "title": "AI监管的风险控制与准入限制",
+      "lead": "中国AI法草案着眼关键系统控制，美国联网汽车立法则把部分车载AI纳入来源限制。",
+      "items": [
+        {
+          "title": "中国AI法草案拟由中央管控关键系统",
+          "summary": "据美联社2027年1月1日报道，中国公布AI法草案，拟将跨行业、跨领域发挥重要基础作用的<span class='term'>“关键AI”</span>系统交由中央政府控制。草案要求包括在华提供服务的AI企业防范模型失控、操纵人类等“极端风险”，违规者可能面临罚款等法律处罚，同时提出支持AI创新。目前草案正公开征求意见，已于12月底提交全国人大常委会初审，成为法律前仍需多轮审议和可能的修改。",
+          "source": "Blog",
+          "url": "https://apnews.com/article/china-proposal-ai-regulations-law-security-e34d158cbfe2de7c2b17d6243a0eba77",
+          "tag": "监管",
+          "extra_urls": [
+            {
+              "url": "https://x.com/kuhhbin/status/2138656793756606738",
+              "source": "X"
+            },
+            {
+              "url": "https://latent.space/p/ainews-grok-5/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "China's Draft AI Law Proposes Central Government Control of Critical Systems",
+          "summary_en": "According to an Associated Press report dated January 1, 2027, China has unveiled a draft AI law that would place <span class='term'>“critical AI”</span> systems serving important foundational roles across industries and sectors under central government control. The draft would require AI companies, including those providing services in China, to guard against “extreme risks” such as models going out of control or manipulating humans, with violators potentially facing fines and other legal penalties. It also proposes support for AI innovation. The draft is open for public comment and was submitted to the Standing Committee of the National People's Congress for an initial review in late December. It still requires multiple rounds of review and possible revisions before becoming law.",
+          "tag_en": "Regulation"
+        },
+        {
+          "title": "特朗普签署汽车禁令，涵盖部分车载AI",
+          "summary": "据美联社报道，特朗普签署《联网汽车安全法》，禁止进口、生产和销售与中国、俄罗斯、伊朗或朝鲜有关的汽车及部分车载软硬件。该法将拜登时期的限制写入法律，新增伊朗和朝鲜，并明确涵盖<span class='term'>部分车载 AI 技术</span>。禁令为期<span class='term'>15年</span>，美国商务部长可基于国家安全需要，每次延长5年。",
+          "source": "Blog",
+          "url": "https://apnews.com/article/trump-chinese-car-ban-bill-c5a9fdb08871ad61013e6ed2a78d191d",
+          "tag": "政策",
+          "title_en": "Trump Signs Vehicle Ban Covering Some In-Vehicle AI",
+          "summary_en": "According to the Associated Press, Trump has signed the Connected Vehicle Security Act, banning the import, production, and sale of vehicles and certain in-vehicle software and hardware linked to China, Russia, Iran, or North Korea. The law codifies Biden-era restrictions, adds Iran and North Korea, and explicitly covers <span class='term'>certain in-vehicle AI technologies</span>. The ban lasts <span class='term'>15 years</span>, and the U.S. commerce secretary may extend it in five-year increments on national security grounds.",
+          "tag_en": "Policy"
+        }
+      ],
+      "analysis": "🔍 深度解读：中国AI法草案围绕“关键AI”控制和模型失控、操纵人类等风险提出要求，美国《联网汽车安全法》则依据汽车及部分软硬件与特定国家的关联设置禁令。两者带来的企业约束不同：前者涉及系统治理责任，后者涉及产品能否进入市场。法律状态也需区分：中国草案仍待多轮审议，美国禁令已签署为法律，期限为15年，并设有每次延长5年的机制。",
+      "title_en": "AI Regulation: Risk Controls and Market Access Restrictions",
+      "lead_en": "China's draft AI law focuses on control of critical systems, while U.S. connected-vehicle legislation subjects some in-vehicle AI to restrictions based on origin.",
+      "analysis_en": "🔍 Analysis: China's draft AI law proposes requirements concerning control of “critical AI” and risks such as models going out of control or manipulating humans. The U.S. Connected Vehicle Security Act instead imposes bans based on links between vehicles and certain software and hardware and specified countries. The two impose different constraints on businesses: the former concerns responsibility for system governance, while the latter concerns whether products can enter the market. Their legal status also differs: China's draft still faces multiple rounds of review, while the U.S. ban has been signed into law for a 15-year term, with a mechanism for five-year extensions."
+    },
+    {
+      "emoji": "📌",
+      "title": "其他值得一看",
+      "lead": "",
+      "items": [
+        {
+          "title": "特斯拉展示 Optimus 三代自主作业",
+          "summary": "据《福布斯》报道，特斯拉展示了 <span class='term'>Optimus Gen 3</span> 踢球、搬沙发和整理杂货的视频。特斯拉称，机器人完全依靠机载摄像头和 AI 算力自主运行，没有遥操作。@julianibarz、@willdepue 则指出，部分物体操作片段以 0.5 倍速播放。",
+          "source": "Forbes",
+          "url": "https://www.forbes.com/sites/johnkoetsier/2026/12/31/tesla-finally-shows-optimus-gen-3-soccer-sofas-and-sorting-groceries/",
+          "tag": "展示",
+          "extra_urls": [
+            {
+              "url": "https://x.com/Tesla/status/2138675713834365309",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/julianibarz/status/2138680579277353244",
+              "source": "X"
+            },
+            {
+              "url": "https://x.com/willdepue/status/2138709120589156662",
+              "source": "X"
+            }
+          ],
+          "title_en": "Tesla Demonstrates Autonomous Tasks by Optimus Gen 3",
+          "summary_en": "According to Forbes, Tesla has shown videos of <span class='term'>Optimus Gen 3</span> kicking a ball, moving a sofa, and organizing groceries. Tesla says the robot operates autonomously using only onboard cameras and AI computing, with no teleoperation. @julianibarz and @willdepue noted that some object-manipulation clips were played at 0.5× speed.",
+          "tag_en": "Demo"
+        },
+        {
+          "title": "Mercor年营收增至20亿美元",
+          "summary": "Brendan Foody 在 Mercor 的2026年回顾中称，公司按美国通用会计准则计算的年营收增至原来的<span class='term'>5.5倍</span>，达到20亿美元。公司向超过20万名专家支付了逾<span class='term'>10亿美元</span>。此外，来自《财富》500强企业的年度经常性收入新增3.5亿美元。",
+          "source": "X",
+          "url": "https://x.com/BrendanFoody/status/2138763515418521903",
+          "tag": "商业",
+          "extra_urls": [
+            {
+              "url": "https://latent.space/p/ainews-grok-5/",
+              "source": "Latent Space"
+            }
+          ],
+          "title_en": "Mercor's Annual Revenue Reaches $2 Billion",
+          "summary_en": "In Mercor's 2026 year in review, Brendan Foody said the company's annual revenue under U.S. generally accepted accounting principles grew to <span class='term'>5.5 times</span> its previous level, reaching $2 billion. The company paid more than <span class='term'>$1 billion</span> to over 200,000 experts. It also added $350 million in annual recurring revenue from Fortune 500 companies.",
+          "tag_en": "Business"
+        }
+      ],
+      "analysis": "",
+      "title_en": "Also Worth a Look"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "循环架构",
+      "desc": "Grok 5与Dory2.0均采用循环设计，Dory2.0让共享模块重复运行，以增加循环次数提升表现。",
+      "term_en": "Recurrent Architecture",
+      "desc_en": "Grok 5 and Dory2.0 both use recurrent designs. Dory2.0 runs a shared module repeatedly, improving performance by increasing the number of iterations."
+    },
+    {
+      "term": "代码采集开关",
+      "desc": "Codex事件中，记录Git diff的独立路径绕过分析采集开关，但关闭模型训练的设置仍得到遵守。",
+      "term_en": "Code Collection Setting",
+      "desc_en": "In the Codex incident, a separate Git diff logging path bypassed the analytics collection setting, while the setting to disable model training remained respected."
+    },
+    {
+      "term": "关键AI",
+      "desc": "中国AI法草案用这一概念指向跨行业、跨领域发挥重要基础作用、拟交由中央政府控制的系统。",
+      "term_en": "Critical AI",
+      "desc_en": "China's draft AI law uses this concept for systems that serve important foundational roles across industries and sectors and would be placed under central government control."
+    }
+  ],
+  "watchlist": [
+    "Grok 5测试的后续进展，以及其工程基准表现能否在测试使用中得到验证。",
+    "Codex误存代码差异的永久删除进展。",
+    "中国AI法草案公开征求意见及后续审议中，对“关键AI”和企业责任的条文是否调整。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 12,
+    "headline_only": 0,
+    "items": 9,
+    "with_primary_text": 7,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 0,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Grok 5开启测试，披露万亿参数循环架构",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "River开放2.66万亿参数基础模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "中国电信开放Xing4.1-Flash模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "OpenAI确认Codex绕过分析开关上传代码",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "中国AI法草案拟由中央管控关键系统",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "特朗普签署汽车禁令，涵盖部分车载AI",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "英伟达Dory2.0靠循环复用提升表现",
+          "basis": "primary",
+          "action": "rewritten",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": [
+            {
+              "ref": "S1",
+              "verdict": "unsupported",
+              "sentence": "据 elvis 介绍，英伟达发布了 Dory2.0，这是一款40亿参数的循环语言模型。",
+              "problem": "依据未出现 elvis 这一姓名，无法核实“据 elvis 介绍”的署名。",
+              "fix": "英伟达发布了 Dory2.0，这是一款40亿参数的循环语言模型。",
+              "evidence": ""
+            }
+          ],
+          "problems_after": []
+        },
+        {
+          "id": "c8",
+          "title": "特斯拉展示 Optimus 三代自主作业",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Mercor年营收增至20亿美元",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 1,
+      "rewritten": 1,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 0,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "reassembled",
+        "sentences": 18,
+        "problems": [
+          {
+            "ref": "A1.3",
+            "verdict": "advice",
+            "sentence": "Xing4.1-Flash将昇腾与MindSpore训练的权重转换为PyTorch格式，也把训练技术栈与推理接入路径分开了，开发者不必因训练框架不同就排除该模型。",
+            "problem": "“开发者不必因训练框架不同就排除该模型”是在给开发者是否采用该模型的建议。",
+            "fix": "Xing4.1-Flash使用昇腾910C和MindSpore框架训练，此次发布的权重已转换为PyTorch格式，推理时不依赖训练所用框架。"
+          }
+        ]
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": []
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "Grok 5 Enters Beta, Reveals 1.8-Trillion-Parameter Recurrent Architecture",
+  "subhead_en": "River releases a 2.66-trillion-parameter base model; Codex confirms code changes were uploaded even with analytics collection disabled",
+  "tldr_en": "SpaceXSI has launched the Grok 5 beta, disclosing 1.8 trillion parameters and 100 trillion training tokens, with API prices halved during testing. River has released the <span class='hl'>2.66-trillion-parameter River-1-Base</span>, which natively supports a 1-million-token context window and requires derivative models to retain “River” in their names. OpenAI confirmed that Codex's Git diff logging path bypassed the analytics collection setting, causing <span class='hl-d'>local code changes to be uploaded even when analytics collection was disabled</span>. The feature has been disabled, and permanent deletion of the mistakenly stored diffs has begun.",
+  "sources_note_en": "Blog · X · Forbes",
+  "watchlist_en": [
+    "Further developments in the Grok 5 beta, and whether its engineering benchmark performance can be verified through beta use.",
+    "Progress on permanently deleting the code diffs mistakenly stored by Codex.",
+    "Whether provisions on “critical AI” and corporate responsibilities change during public consultation and subsequent reviews of China's draft AI law."
+  ],
+  "my_take": {
+    "zh": "比起万亿参数的新模型，我更关心 Codex 这次暴露的数据边界：关闭分析采集后，代码改动仍被上传。在我看来，“不用于训练”和“不上传”是两回事，前者得到遵守，不能抵消后者失守。",
+    "en": "I care more about the data boundaries exposed by the Codex incident than another trillion-parameter model: code changes were still uploaded with analytics collection turned off. To me, “not used for training” and “not uploaded” are separate promises; honoring the first doesn’t make up for breaking the second.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 668,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Josh Woodward",
+        "entries": 1,
+        "chars": 102,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 3,
+        "chars": 790,
+        "selected": 1
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 980,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 3,
+        "chars": 568,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 687,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Alex Albert",
+        "entries": 3,
+        "chars": 302,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Garry Tan",
+        "entries": 3,
+        "chars": 571,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 234,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 3,
+        "chars": 341,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 357,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 1,
+        "chars": 158,
+        "selected": 0
+      },
+      {
+        "group": "播客",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8182,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "AINews",
+        "entries": 1,
+        "chars": 40161,
+        "selected": 8
+      },
+      {
+        "group": "简报",
+        "name": "Latent Space",
+        "entries": 1,
+        "chars": 8338,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 3,
+        "chars": 6218,
+        "selected": 2
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 7579,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 5866,
+        "selected": 6
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 2,
+        "chars": 591,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 6,
+        "chars": 4270,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12189,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）；Two Minute Papers: 1/1 个视频的字幕被 YouTube 挡住（机房 IP 常被限流）；这些条目只带标题+简介。设 YOUTUBE_PROXY=住宅代理 可解。"
+    ],
+    "totals": {
+      "X": {
+        "sources": 13,
+        "entries": 35,
+        "selected": 1
+      },
+      "播客": {
+        "sources": 1,
+        "entries": 1,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 8,
+        "entries": 35,
+        "selected": 20
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2027-01-01/wechat_2027-01-01.html",
+    "cover_wide": "wechat/2027-01-01/cover_wide.png",
+    "cover_square": "wechat/2027-01-01/cover_square.png"
+  }
+}
