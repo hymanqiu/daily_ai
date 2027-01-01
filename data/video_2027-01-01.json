@@ -28,7 +28,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "SpaceXSI has launched the Grok 5 beta for coding, engineering, and knowledge work. According to the company, it uses a recurrent architecture with 1.8 trillion parameters and was trained on 100 trillion tokens. The company says it outperforms all publicly available models on real-world engineering benchmarks from SpaceX and Tesla. Access currently requires an application, with API prices halved and higher usage limits during the beta."
+      "summary_en": "SpaceXSI has launched the Grok 5 beta for coding, engineering, and knowledge work. According to the company, it uses a recurrent architecture with 1.8 trillion parameters and was trained on 100 trillion tokens. The company says it outperforms all publicly available models on real-world engineering benchmarks from SpaceX and Tesla. Access currently requires an application, with API prices halved and higher usage limits during the beta.",
+      "media": [
+        "story_s1_m1.png",
+        "story_s1_m2.png"
+      ]
     },
     {
       "id": "s2",
@@ -51,7 +55,11 @@
           "source": "Blog"
         }
       ],
-      "summary_en": "OpenAI's Thibault Sottiaux confirmed that a bug introduced in Codex in June caused local code changes to be uploaded even when analytics collection was disabled. The Git diff logging mechanism used a separate path that bypassed the setting check. The feature has been disabled, and permanent deletion of the mistakenly stored diffs has begun. OpenAI emphasized that the setting to disable model training has always been enforced server-side and was respected in this incident."
+      "summary_en": "OpenAI's Thibault Sottiaux confirmed that a bug introduced in Codex in June caused local code changes to be uploaded even when analytics collection was disabled. The Git diff logging mechanism used a separate path that bypassed the setting check. The feature has been disabled, and permanent deletion of the mistakenly stored diffs has begun. OpenAI emphasized that the setting to disable model training has always been enforced server-side and was respected in this incident.",
+      "media": [
+        "story_s2_m1.png",
+        "story_s2_m2.png"
+      ]
     },
     {
       "id": "s3",
@@ -74,7 +82,11 @@
           "source": "X"
         }
       ],
-      "summary_en": "River AI has released River-1-Base, an open-weight base model with 2.66 trillion total parameters and native support for a 1-million-token context window. The company says a four-person team completed the project in about 60 days, including writing the training engine from scratch, curating training data, and running training. The full weights are available on Hugging Face, and the license requires derivative models to retain “River” in their names."
+      "summary_en": "River AI has released River-1-Base, an open-weight base model with 2.66 trillion total parameters and native support for a 1-million-token context window. The company says a four-person team completed the project in about 60 days, including writing the training engine from scratch, curating training data, and running training. The full weights are available on Hugging Face, and the license requires derivative models to retain “River” in their names.",
+      "media": [
+        "story_s3_m1.png",
+        "story_s3_m2.png"
+      ]
     },
     {
       "id": "s4",
@@ -93,213 +105,941 @@
           "source": "Latent Space"
         }
       ],
-      "summary_en": "According to an Associated Press report dated January 1, 2027, China has unveiled a draft AI law that would place “critical AI” systems serving important foundational roles across industries and sectors under central government control. The draft would require AI companies, including those providing services in China, to guard against “extreme risks” such as models going out of control or manipulating humans, with violators potentially facing fines and other legal penalties. It also proposes support for AI innovation. The draft is open for public comment and was submitted to the Standing Committee of the National People's Congress for an initial review in late December. It still requires multiple rounds of review and possible revisions before becoming law."
+      "summary_en": "According to an Associated Press report dated January 1, 2027, China has unveiled a draft AI law that would place “critical AI” systems serving important foundational roles across industries and sectors under central government control. The draft would require AI companies, including those providing services in China, to guard against “extreme risks” such as models going out of control or manipulating humans, with violators potentially facing fines and other legal penalties. It also proposes support for AI innovation. The draft is open for public comment and was submitted to the Standing Committee of the National People's Congress for an initial review in late December. It still requires multiple rounds of review and possible revisions before becoming law.",
+      "media": [
+        "story_s4_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "SpaceXSI 推出 Grok 5 测试版，采用1.8万亿参数的循环架构，面向编程、工程和知识工作。",
+      "id": 1,
       "number": "1.8万亿",
       "label": "Grok 5参数量",
-      "id": 1,
-      "tts_text": "“SpaceXSI” 推出 “Grok 5” 测试版，采用1.8万亿参数的循环架构，面向编程、工程和知识工作。"
+      "tts_text": "“SpaceXSI” 推出 “Grok 5” 测试版，采用1.8万亿参数的循环架构，面向编程、工程和知识工作。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 8.667,
+      "cues": [
+        {
+          "text": "SpaceXSI 推出 Grok 5 测试版，",
+          "start": 0.0,
+          "dur": 2.814
+        },
+        {
+          "text": "采用1.8万亿参数的循环架构，面向编程、",
+          "start": 2.814,
+          "dur": 4.052
+        },
+        {
+          "text": "工程和知识工作。",
+          "start": 6.866,
+          "dur": 1.801
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，SpaceXSI 公布了 Grok 5 的工程基准表现和测试安排。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "Grok5开启测试",
-      "id": 2,
-      "tts_text": "首先，“SpaceXSI” 公布了 “Grok 5” 的工程基准表现和测试安排。"
+      "tts_text": "首先，“SpaceXSI” 公布了 “Grok 5” 的工程基准表现和测试安排。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 8.667,
+      "dur": 6.443,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 9.468,
+          "dur": 0.664
+        },
+        {
+          "text": "SpaceXSI 公布了 Grok 5 的工程基准表现和测试安排。",
+          "start": 10.132,
+          "dur": 4.978
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "SpaceXSI 称，Grok 5 在 SpaceX 和特斯拉的真实工程基准上，超过了所有公开可用模型。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "“SpaceXSI” 称，“Grok 5” 在 “SpaceX” 和特斯拉的真实工程基准上，超过了所有公开可用模型。"
+      "tts_text": "“SpaceXSI” 称，“Grok 5” 在 “SpaceX” 和特斯拉的真实工程基准上，超过了所有公开可用模型。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "spacexsi.com",
+      "source": "https://spacexsi.com/news/grok-5",
+      "evidence": {
+        "quote": "On real world SpaceX and Tesla engineering benchmarks, Grok 5 exceeds all publicly available models.",
+        "score": 13.26,
+        "lines": [
+          {
+            "x": 452.7,
+            "y": 1417.1,
+            "width": 854.7,
+            "height": 29.3
+          },
+          {
+            "x": 452.7,
+            "y": 1454.4,
+            "width": 182.7,
+            "height": 29.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 452.7,
+          "y": 1417.1,
+          "width": 854.7,
+          "height": 66.6
+        },
+        "image_w": 2560
+      },
+      "start": 15.56,
+      "dur": 8.019,
+      "cues": [
+        {
+          "text": "SpaceXSI 称，",
+          "start": 15.56,
+          "dur": 1.283
+        },
+        {
+          "text": "Grok 5 在 SpaceX 和特斯拉的真实工程基准上，",
+          "start": 16.843,
+          "dur": 4.17
+        },
+        {
+          "text": "超过了所有公开可用模型。",
+          "start": 21.013,
+          "dur": 2.566
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "官方披露，Grok 5 的训练数据达到100万亿词元。词元是模型处理文本时使用的基本单位。",
+      "id": 4,
       "broll": "概念画面",
       "visual_prompt": "黑色空间中密集白色光点流入层叠网格，少量银蓝色高光",
       "story": "s1",
       "number": "100万亿",
       "label": "Grok 5训练词元数量",
-      "id": 4,
-      "tts_text": "官方披露，“Grok 5” 的训练数据达到100万亿词元。词元是模型处理文本时使用的基本单位。"
+      "tts_text": "官方披露，“Grok 5” 的训练数据达到100万亿词元。词元是模型处理文本时使用的基本单位。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 24.029,
+      "dur": 7.833,
+      "cues": [
+        {
+          "text": "官方披露，Grok 5 的训练数据达到100万亿词元。",
+          "start": 24.029,
+          "dur": 4.442
+        },
+        {
+          "text": "词元是模型处理文本时使用的基本单位。",
+          "start": 28.621,
+          "dur": 3.241
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "目前，使用 Grok 5 需要申请加入测试。测试期间，接口价格减半，并提供更高的使用限额。",
+      "id": 5,
       "broll": "保留",
       "story": "s1",
-      "id": 5,
-      "tts_text": "目前，使用 “Grok 5” 需要申请加入测试。测试期间，接口价格减半，并提供更高的使用限额。"
+      "tts_text": "目前，使用 “Grok 5” 需要申请加入测试。测试期间，接口价格减半，并提供更高的使用限额。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "spacexsi.com",
+      "source": "https://spacexsi.com/news/grok-5",
+      "evidence": {
+        "quote": "We’re launching Grok 5 in beta, our new frontier model for coding, engineering, and knowledge work.",
+        "score": 6.38,
+        "lines": [
+          {
+            "x": 452.7,
+            "y": 462.0,
+            "width": 838.7,
+            "height": 29.3
+          },
+          {
+            "x": 452.7,
+            "y": 499.3,
+            "width": 184.0,
+            "height": 29.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 452.7,
+          "y": 462.0,
+          "width": 838.7,
+          "height": 66.6
+        },
+        "image_w": 2560
+      },
+      "start": 32.312,
+      "dur": 8.842,
+      "cues": [
+        {
+          "text": "目前，使用 Grok 5 需要申请加入测试。",
+          "start": 32.312,
+          "dur": 4.25
+        },
+        {
+          "text": "测试期间，接口价格减半，",
+          "start": 36.712,
+          "dur": 2.318
+        },
+        {
+          "text": "并提供更高的使用限额。",
+          "start": 39.03,
+          "dur": 2.124
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，OpenAI 确认 Codex 存在绕过分析采集开关、上传本地代码改动的缺陷。",
+      "id": 6,
       "broll": "保留",
       "story": "s2",
       "label": "Codex代码采集缺陷",
-      "id": 6,
-      "tts_text": "接下来，“OpenAI” 确认 “Codex” 存在绕过分析采集开关、上传本地代码改动的缺陷。"
+      "tts_text": "接下来，“OpenAI” 确认 “Codex” 存在绕过分析采集开关、上传本地代码改动的缺陷。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_06_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 41.154,
+      "dur": 7.474,
+      "cues": [
+        {
+          "text": "接下来，",
+          "start": 41.954,
+          "dur": 0.774
+        },
+        {
+          "text": "OpenAI 确认 Codex 存在绕过分析采集开关、",
+          "start": 42.728,
+          "dur": 3.579
+        },
+        {
+          "text": "上传本地代码改动的缺陷。",
+          "start": 46.307,
+          "dur": 2.321
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "OpenAI 的 Thibault Sottiaux 在 Codex 项目问题页确认，即使关闭分析采集，本地代码改动仍会被上传。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
-      "id": 7,
-      "tts_text": "“OpenAI” 的 “Thibault Sottiaux” 在 “Codex” 项目问题页确认，即使关闭分析采集，本地代码改动仍会被上传。"
+      "tts_text": "“OpenAI” 的 “Thibault Sottiaux” 在 “Codex” 项目问题页确认，即使关闭分析采集，本地代码改动仍会被上传。",
+      "image": "shot_07.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "github.com",
+      "source": "https://github.com/openai/codex/issues/71902",
+      "evidence": {
+        "quote": "Is it intended that codex_turn_diff_event continues to transmit raw Git diffs when analytics.enabled = false and the native runtime reports analytics disabled?",
+        "score": 7.86,
+        "lines": [
+          {
+            "x": 512.7,
+            "y": 3940.2,
+            "width": 1080.7,
+            "height": 29.8
+          },
+          {
+            "x": 512.7,
+            "y": 3969.4,
+            "width": 300.5,
+            "height": 25.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 512.7,
+          "y": 3940.2,
+          "width": 1080.7,
+          "height": 54.5
+        },
+        "image_w": 2560
+      },
+      "start": 49.078,
+      "dur": 8.667,
+      "cues": [
+        {
+          "text": "OpenAI 的 Thibault Sottiaux 在 Codex 项目问题页确认，",
+          "start": 49.078,
+          "dur": 4.577
+        },
+        {
+          "text": "即使关闭分析采集，本地代码改动仍会被上传。",
+          "start": 53.655,
+          "dur": 4.09
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "OpenAI 确认，这个导致本地代码改动被上传的缺陷是在6月引入的。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
       "number": "6月",
       "label": "Codex缺陷引入时间",
-      "id": 8,
-      "tts_text": "“OpenAI” 确认，这个导致本地代码改动被上传的缺陷是在6月引入的。"
+      "tts_text": "“OpenAI” 确认，这个导致本地代码改动被上传的缺陷是在6月引入的。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_08_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_08_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 58.196,
+      "dur": 6.026,
+      "cues": [
+        {
+          "text": "OpenAI 确认，",
+          "start": 58.196,
+          "dur": 1.226
+        },
+        {
+          "text": "这个导致本地代码改动被上传的缺陷是在6月引入的。",
+          "start": 59.422,
+          "dur": 4.8
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "原因出在记录代码差异的 Git diff。它用于记录代码修改前后的变化，这部分记录走了独立路径，绕过了开关检查。",
+      "id": 9,
       "broll": "概念画面",
       "visual_prompt": "黑底白色光流分成两路，一路经过闸门，另一路绕过后汇入光点",
       "story": "s2",
-      "id": 9,
-      "tts_text": "原因出在记录代码差异的 “Git diff”。它用于记录代码修改前后的变化，这部分记录走了独立路径，绕过了开关检查。"
+      "tts_text": "原因出在记录代码差异的 “Git diff”。它用于记录代码修改前后的变化，这部分记录走了独立路径，绕过了开关检查。",
+      "image": "shot_09.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "github.com",
+      "source": "https://github.com/openai/codex/issues/71902",
+      "evidence": {
+        "quote": "The native analytics queue therefore reported disabled for the same turns that produced the successful raw Git diff analytics requests.",
+        "score": 8.61,
+        "lines": [
+          {
+            "x": 688.3,
+            "y": 2607.8,
+            "width": 955.9,
+            "height": 25.3
+          },
+          {
+            "x": 475.3,
+            "y": 2636.9,
+            "width": 166.6,
+            "height": 25.3
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 475.3,
+          "y": 2607.8,
+          "width": 1168.9,
+          "height": 54.4
+        },
+        "image_w": 2560
+      },
+      "start": 64.672,
+      "dur": 9.633,
+      "cues": [
+        {
+          "text": "原因出在记录代码差异的 Git diff。",
+          "start": 64.672,
+          "dur": 3.049
+        },
+        {
+          "text": "它用于记录代码修改前后的变化，",
+          "start": 67.871,
+          "dur": 2.757
+        },
+        {
+          "text": "这部分记录走了独立路径，绕过了开关检查。",
+          "start": 70.628,
+          "dur": 3.677
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "对于模型训练，OpenAI 强调，关闭训练的设置始终由服务端执行，这次也得到了遵守。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
       "quote": "OpenAI 强调，关闭模型训练的设置始终由服务端执行，本次也得到遵守。",
-      "id": 10,
-      "tts_text": "对于模型训练，“OpenAI” 强调，关闭训练的设置始终由服务端执行，这次也得到了遵守。"
+      "tts_text": "对于模型训练，“OpenAI” 强调，关闭训练的设置始终由服务端执行，这次也得到了遵守。",
+      "image": "shot_07.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_10_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_10_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 74.756,
+      "dur": 6.843,
+      "cues": [
+        {
+          "text": "对于模型训练，OpenAI 强调，",
+          "start": 74.756,
+          "dur": 2.341
+        },
+        {
+          "text": "关闭训练的设置始终由服务端执行，",
+          "start": 77.097,
+          "dur": 2.881
+        },
+        {
+          "text": "这次也得到了遵守。",
+          "start": 79.978,
+          "dur": 1.621
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "针对这次代码上传问题，OpenAI 已停用相关功能，并开始永久删除误存的代码差异。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
-      "id": 11,
-      "tts_text": "针对这次代码上传问题，“OpenAI” 已停用相关功能，并开始永久删除误存的代码差异。"
+      "tts_text": "针对这次代码上传问题，“OpenAI” 已停用相关功能，并开始永久删除误存的代码差异。",
+      "image": "shot_11.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "github.com",
+      "source": "https://github.com/openai/codex/issues/71902",
+      "start": 82.048,
+      "dur": 6.867,
+      "cues": [
+        {
+          "text": "针对这次代码上传问题，OpenAI 已停用相关功能，",
+          "start": 82.048,
+          "dur": 4.083
+        },
+        {
+          "text": "并开始永久删除误存的代码差异。",
+          "start": 86.131,
+          "dur": 2.784
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看模型开放，River AI 发布了开放权重基础模型 River-1-Base。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "label": "River开放模型权重",
-      "id": 12,
-      "tts_text": "再来看模型开放，“River A I” 发布了开放权重基础模型 “River-1-Base”。"
+      "tts_text": "再来看模型开放，“River A I” 发布了开放权重基础模型 “River-1-Base”。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_12_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 88.915,
+      "dur": 6.682,
+      "cues": [
+        {
+          "text": "再来看模型开放，",
+          "start": 89.715,
+          "dur": 1.651
+        },
+        {
+          "text": "River AI 发布了开放权重基础模型 River-1-Base。",
+          "start": 91.366,
+          "dur": 4.231
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "River AI 表示，River-1-Base 的完整权重已经在 Hugging Face 发布。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "“River A I” 表示，“River-1-Base” 的完整权重已经在 “Hugging Face” 发布。"
+      "tts_text": "“River A I” 表示，“River-1-Base” 的完整权重已经在 “Hugging Face” 发布。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "river.ai",
+      "source": "https://river.ai/river-1-base",
+      "evidence": {
+        "quote": "Today we are releasing River-1-Base, a 2.66-trillion-parameter open-weight foundation model that activates 52.8B parameters per token (50× sparsity) with a native 1M-token context.",
+        "score": 21.06,
+        "lines": [
+          {
+            "x": 740.7,
+            "y": 412.9,
+            "width": 1046.7,
+            "height": 34.7
+          },
+          {
+            "x": 740.7,
+            "y": 455.5,
+            "width": 912.0,
+            "height": 34.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 740.7,
+          "y": 412.9,
+          "width": 1046.7,
+          "height": 77.3
+        },
+        "image_w": 2560
+      },
+      "start": 96.048,
+      "dur": 6.05,
+      "cues": [
+        {
+          "text": "River AI 表示，",
+          "start": 96.048,
+          "dur": 1.404
+        },
+        {
+          "text": "River-1-Base 的完整权重已经在 Hugging Face 发布。",
+          "start": 97.452,
+          "dur": 4.646
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "这款基础模型的总参数达到2.66万亿。参数是模型在训练中调整的内部数值。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "number": "2.66 万亿",
       "label": "River-1-Base总参数量",
-      "id": 14,
-      "tts_text": "这款基础模型的总参数达到2.66万亿。参数是模型在训练中调整的内部数值。"
+      "tts_text": "这款基础模型的总参数达到2.66万亿。参数是模型在训练中调整的内部数值。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_14_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 102.548,
+      "dur": 7.041,
+      "cues": [
+        {
+          "text": "这款基础模型的总参数达到2.66万亿。",
+          "start": 102.548,
+          "dur": 3.841
+        },
+        {
+          "text": "参数是模型在训练中调整的内部数值。",
+          "start": 106.54,
+          "dur": 3.049
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "官方称，项目由4人团队在约60天内完成，工作包括从零编写训练引擎、筛选训练数据和执行训练。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "官方称，项目由4人团队在约60天内完成，工作包括从零编写训练引擎、筛选训练数据和执行训练。"
+      "tts_text": "官方称，项目由4人团队在约60天内完成，工作包括从零编写训练引擎、筛选训练数据和执行训练。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "river.ai",
+      "source": "https://river.ai/river-1-base",
+      "evidence": {
+        "quote": "Built end-to-end by a team of 4 in ~60 days on NVIDIA GB300 GPUs at unprecedented training efficiency (57% MFU), River-1-Base outperforms base and post-trained models built with 2× to 10× more pretraining compute.",
+        "score": 23.74,
+        "lines": [
+          {
+            "x": 1644.7,
+            "y": 455.5,
+            "width": 118.7,
+            "height": 34.7
+          },
+          {
+            "x": 740.7,
+            "y": 498.2,
+            "width": 1034.7,
+            "height": 34.7
+          },
+          {
+            "x": 740.7,
+            "y": 540.9,
+            "width": 992.0,
+            "height": 34.7
+          },
+          {
+            "x": 740.7,
+            "y": 583.5,
+            "width": 238.7,
+            "height": 34.7
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 740.7,
+          "y": 455.5,
+          "width": 1034.7,
+          "height": 162.7
+        },
+        "image_w": 2560
+      },
+      "start": 110.039,
+      "dur": 8.667,
+      "cues": [
+        {
+          "text": "官方称，项目由4人团队在约60天内完成，",
+          "start": 110.039,
+          "dur": 3.686
+        },
+        {
+          "text": "工作包括从零编写训练引擎、",
+          "start": 113.725,
+          "dur": 2.59
+        },
+        {
+          "text": "筛选训练数据和执行训练。",
+          "start": 116.315,
+          "dur": 2.391
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "River-1-Base 原生支持100万词元上下文。上下文像模型处理任务时的工作台，决定一次能容纳多少内容。",
+      "id": 16,
       "broll": "保留",
       "story": "s3",
       "number": "100 万",
       "label": "原生上下文词元数量",
-      "id": 16,
-      "tts_text": "“River-1-Base” 原生支持100万词元上下文。上下文像模型处理任务时的工作台，决定一次能容纳多少内容。"
+      "tts_text": "“River-1-Base” 原生支持100万词元上下文。上下文像模型处理任务时的工作台，决定一次能容纳多少内容。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_16_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 119.156,
+      "dur": 9.466,
+      "cues": [
+        {
+          "text": "River-1-Base 原生支持100万词元上下文。",
+          "start": 119.156,
+          "dur": 4.658
+        },
+        {
+          "text": "上下文像模型处理任务时的工作台，",
+          "start": 123.964,
+          "dur": 2.662
+        },
+        {
+          "text": "决定一次能容纳多少内容。",
+          "start": 126.626,
+          "dur": 1.996
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "在权重使用条件上，River AI 的许可证要求，衍生模型的名称必须保留 River。",
+      "id": 17,
       "broll": "保留",
       "story": "s3",
-      "id": 17,
-      "tts_text": "在权重使用条件上，“River A I” 的许可证要求，衍生模型的名称必须保留 “River”。"
+      "tts_text": "在权重使用条件上，“River A I” 的许可证要求，衍生模型的名称必须保留 “River”。",
+      "image": "shot_17.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "river.ai",
+      "source": "https://river.ai/river-1-base",
+      "start": 129.072,
+      "dur": 6.266,
+      "cues": [
+        {
+          "text": "在权重使用条件上，River AI 的许可证要求，",
+          "start": 129.072,
+          "dur": 3.594
+        },
+        {
+          "text": "衍生模型的名称必须保留 River。",
+          "start": 132.666,
+          "dur": 2.672
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，据美联社报道，中国公布人工智能法草案，拟由中央政府控制关键人工智能系统。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
       "label": "中国公布人工智能法草案",
-      "id": 18,
-      "tts_text": "最后，据美联社报道，中国公布人工智能法草案，拟由中央政府控制关键人工智能系统。"
+      "tts_text": "最后，据美联社报道，中国公布人工智能法草案，拟由中央政府控制关键人工智能系统。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_18_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 135.338,
+      "dur": 8.676,
+      "cues": [
+        {
+          "text": "最后，据美联社报道，中国公布人工智能法草案，",
+          "start": 136.139,
+          "dur": 4.442
+        },
+        {
+          "text": "拟由中央政府控制关键人工智能系统。",
+          "start": 140.581,
+          "dur": 3.433
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "美联社报道，草案所指的关键人工智能，是跨行业、跨领域发挥重要基础作用的系统。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
-      "id": 19,
-      "tts_text": "美联社报道，草案所指的关键人工智能，是跨行业、跨领域发挥重要基础作用的系统。"
+      "tts_text": "美联社报道，草案所指的关键人工智能，是跨行业、跨领域发挥重要基础作用的系统。",
+      "image": "shot_19.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "host": "apnews.com",
+      "start": 144.464,
+      "dur": 7.083,
+      "cues": [
+        {
+          "text": "美联社报道，草案所指的关键人工智能，",
+          "start": 144.464,
+          "dur": 3.355
+        },
+        {
+          "text": "是跨行业、跨领域发挥重要基础作用的系统。",
+          "start": 147.819,
+          "dur": 3.728
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "草案要求企业防范模型失控、操纵人类等极端风险，相关要求也涵盖在中国提供服务的人工智能企业。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
       "quote": "草案要求包括在华提供服务的AI企业防范模型失控、操纵人类等“极端风险",
-      "id": 20,
-      "tts_text": "草案要求企业防范模型失控、操纵人类等极端风险，相关要求也涵盖在中国提供服务的人工智能企业。"
+      "tts_text": "草案要求企业防范模型失控、操纵人类等极端风险，相关要求也涵盖在中国提供服务的人工智能企业。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_20_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 151.996,
+      "dur": 7.851,
+      "cues": [
+        {
+          "text": "草案要求企业防范模型失控、",
+          "start": 151.996,
+          "dur": 2.268
+        },
+        {
+          "text": "操纵人类等极端风险，",
+          "start": 154.264,
+          "dur": 1.745
+        },
+        {
+          "text": "相关要求也涵盖在中国提供服务的人工智能企业。",
+          "start": 156.009,
+          "dur": 3.838
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "按照草案，违规者可能面临罚款等法律处罚。同时，草案也提出支持人工智能创新。",
+      "id": 21,
       "broll": "保留",
       "story": "s4",
-      "id": 21,
-      "tts_text": "按照草案，违规者可能面临罚款等法律处罚。同时，草案也提出支持人工智能创新。"
+      "tts_text": "按照草案，违规者可能面临罚款等法律处罚。同时，草案也提出支持人工智能创新。",
+      "image": "shot_21.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "apnews.com",
+      "source": "https://apnews.com/article/china-proposal-ai-regulations-law-security-e34d158cbfe2de7c2b17d6243a0eba77",
+      "start": 160.298,
+      "dur": 7.064,
+      "cues": [
+        {
+          "text": "按照草案，违规者可能面临罚款等法律处罚。",
+          "start": 160.298,
+          "dur": 3.457
+        },
+        {
+          "text": "同时，草案也提出支持人工智能创新。",
+          "start": 163.905,
+          "dur": 3.457
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "草案已于12月底提交全国人大常委会初审，目前正公开征求意见。成为法律前，还需多轮审议，也可能修改。",
+      "id": 22,
       "broll": "保留",
       "story": "s4",
       "quote": "目前草案正公开征求意见，已于12月底提交全国人大常委会初审，成为法律前仍需多轮审议和可能的修改。",
-      "id": 22,
-      "tts_text": "草案已于12月底提交全国人大常委会初审，目前正公开征求意见。成为法律前，还需多轮审议，也可能修改。"
+      "tts_text": "草案已于12月底提交全国人大常委会初审，目前正公开征求意见。成为法律前，还需多轮审议，也可能修改。",
+      "image": "shot_21.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_22_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_22_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 167.812,
+      "dur": 9.825,
+      "cues": [
+        {
+          "text": "草案已于12月底提交全国人大常委会初审，",
+          "start": 167.812,
+          "dur": 3.696
+        },
+        {
+          "text": "目前正公开征求意见。",
+          "start": 171.508,
+          "dur": 1.946
+        },
+        {
+          "text": "成为法律前，还需多轮审议，也可能修改。",
+          "start": 173.604,
+          "dur": 4.033
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续继续跟进 Codex 误存代码差异的永久删除进展。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 23,
-      "tts_text": "后续继续跟进 “Codex” 误存代码差异的永久删除进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续继续跟进 “Codex” 误存代码差异的永久删除进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_23.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 178.088,
+      "dur": 10.384,
+      "cues": [
+        {
+          "text": "后续继续跟进 Codex 误存代码差异的永久删除进展。",
+          "start": 178.088,
+          "dur": 4.033
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 182.272,
+          "dur": 2.425
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 184.847,
+          "dur": 3.625
+        }
+      ]
     }
   ],
   "narration_chars": 754,
-  "warnings": [
-    "第 9 镜疑似复述（没有新事实，删掉这句即可）：「它用于记录代码修改前后的变化，这部分记录走了独立路径，绕过了开关检查。」"
-  ],
-  "generated_at": "2027-01-01T16:07:59+00:00"
+  "warnings": [],
+  "reused": true,
+  "edited": false,
+  "generated_at": "2027-01-01T16:07:59+00:00",
+  "narration_fix": {
+    "checked_at": "2027-01-01T16:11:28+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": []
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2027-01-01T16:14:09+00:00",
+  "shots_dir": "output/video/2027-01-01",
+  "audio": {
+    "file": "output/video/2027-01-01/narration.mp3",
+    "duration_sec": 188.472,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 32,
+    "voice_fixed": [],
+    "synthesized_at": "2027-01-01T16:15:22+00:00"
+  }
 }
