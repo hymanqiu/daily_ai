@@ -1,0 +1,499 @@
+{
+  "date": "2027-01-02",
+  "edition": "",
+  "headline": "Arcee发布Neo开放权重基础模型，最大参数量4260亿",
+  "subhead": "从层循环到运行框架，模型能力的增量需要拆开来看。",
+  "tldr": "Arcee发布Neo-Flash-Base和Neo-Lite-Base，参数量分别为4260亿和2060亿，前者据称用约19天完成18万亿词元训练。<span class='hl-d'>Anthropic确认误传Claude聊天等标题，Plaud则披露录音、转写和AI摘要遭未授权访问</span>，两起事件涉及不同的数据流转环节。PitchBook初步统计显示，2026年美国初创企业融资达<span class='hl'>6185亿美元，AI公司占80%</span>。即将出任美国众议院议长的哈基姆·杰弗里斯呼吁暂停先进AI模型开发，直至安全考量能够被置于中心。",
+  "sources_note": "Blog · GeekWire · FT",
+  "themes": [
+    {
+      "emoji": "🚀",
+      "title": "能力提升不只靠参数规模",
+      "lead": "从增加有效深度到改进运行框架，能力增量的来源正在变得更值得拆解。",
+      "items": [
+        {
+          "title": "Arcee发布Neo系列开放权重基础模型",
+          "summary": "Arcee 发布开放权重基础模型 <span class='term'>Neo-Flash-Base</span> 和 Neo-Lite-Base，参数量分别为4260亿和2060亿。官方披露，前者用约19天完成18万亿词元训练，后者训练量达<span class='term'>65万亿词元</span>。Flash 引入层循环，让中间部分网络重复计算，将有效深度翻倍；Arcee 称，在五种模型规模的测试中，这一设计均改善了评测表现，数学与推理提升尤其明显。",
+          "source": "Blog",
+          "url": "https://www.arcee.ai/blog/introducing-neo-flash-base-and-neo-lite-base",
+          "tag": "发布",
+          "title_en": "Arcee releases Neo open-weight base models",
+          "summary_en": "Arcee has released the open-weight base models <span class='term'>Neo-Flash-Base</span> and Neo-Lite-Base, with 426 billion and 206 billion parameters, respectively. According to the company, the former completed training on 18 trillion tokens in about 19 days, while the latter was trained on <span class='term'>65 trillion tokens</span>. Flash introduces layer looping, repeatedly running the middle portion of the network to double its effective depth. Arcee says this design improved benchmark performance across all five model sizes tested, with particularly notable gains in mathematics and reasoning.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "PewDiePie推出本地模型Ajax",
+          "summary": "PewDiePie 推出 <span class='term'>Ajax</span>，基于 Qwen 3.5 9B 微调，可在自有硬件上运行，单张 GPU 即可部署。官方称，它借助 Odysseus 工具运行框架，增强了网页搜索、页面与文件读取及工具调用能力。官方数据显示，GAIA 得分从 <span class='term'>26.2% 升至 54.7%</span>，其中更换运行框架贡献了13.5个百分点，模型训练再贡献15个百分点。",
+          "source": "Blog",
+          "url": "https://data.pewdiepie.com/",
+          "tag": "发布",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=51159124",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "PewDiePie launches Ajax, a model that runs locally",
+          "summary_en": "PewDiePie has launched <span class='term'>Ajax</span>, fine-tuned from Qwen 3.5 9B and capable of running on users' own hardware with a single GPU. According to its developers, the Odysseus tool execution framework improves its web search, page and file reading, and tool-calling capabilities. Reported figures show its GAIA score rising from <span class='term'>26.2% to 54.7%</span>, with the framework change contributing 13.5 percentage points and model training adding another 15 percentage points.",
+          "tag_en": "Launch"
+        },
+        {
+          "title": "code-vad用纯C代码检测语音",
+          "summary": "研究者提出 <span class='term'>code-vad</span>，用纯 C99 代码实时判断音频中是否有人声，库体积仅 17.9 KiB，不依赖神经网络或外部运行时。作者称，其开发集检测表现可与 Silero v5 竞争，代码可直接检查，便于解释判定过程。不过，评测存在开发集选择暴露，封存测试集结果尚待完成；真实场景和多人嘈杂语音测试仍落后于神经模型。",
+          "source": "Blog",
+          "url": "https://arxiv.org/abs/2612.49265",
+          "tag": "研究",
+          "extra_urls": [
+            {
+              "url": "https://news.ycombinator.com/item?id=51152038",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "code-vad detects speech using pure C code",
+          "summary_en": "Researchers have introduced <span class='term'>code-vad</span>, which uses pure C99 code to detect speech in audio in real time. The library is just 17.9 KiB and requires neither a neural network nor an external runtime. Its authors say its development-set detection performance is competitive with Silero v5, and its directly inspectable code makes the decision process easier to explain. However, the evaluation involves exposure to the development set during selection, and results on a held-out test set are still pending. It also continues to trail neural models in real-world settings and tests involving noisy speech from multiple speakers.",
+          "tag_en": "Research"
+        },
+        {
+          "title": "Simon年度回顾提出想象力级模型",
+          "summary": "Simon Willison 在2026年回顾中提出<span class='term'>“想象力级模型”</span>，指能把可实现的软件构想做出来的模型。他用 GPT-6.3 Astra 经多轮提示搭建三维工具，查看威尔士布雷肯比肯斯山脉能否放进大峡谷。他认为，新变化不只是完成明确目标，而是能从模糊需求中推导目标、自主作出设计决策。",
+          "source": "Blog",
+          "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+          "tag": "观点",
+          "extra_urls": [
+            {
+              "url": "https://simonwillison.net/2027/Jan/2/trivial/",
+              "source": "Blog"
+            },
+            {
+              "url": "https://gist.github.com/simonw/7cd2e54464e50136138be3ea6b39b4a6",
+              "source": "Blog"
+            },
+            {
+              "url": "https://tools.simonwillison.net/fits-in-grand-canyon",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Simon's annual review introduces “imagination-level models”",
+          "summary_en": "In his 2026 review, Simon Willison introduced the idea of <span class='term'>“imagination-level models”</span>: models that can build feasible software ideas. Through multiple rounds of prompting, he used GPT-6.3 Astra to build a 3D tool to see whether the Brecon Beacons mountain range in Wales could fit inside the Grand Canyon. He argues that the shift is not merely about completing clearly defined objectives, but about deriving objectives from vague requirements and making design decisions independently.",
+          "tag_en": "Opinion"
+        }
+      ],
+      "analysis": "🔍 深度解读：Arcee的层循环与Ajax的Odysseus框架把能力增量放在不同位置：前者增加模型内部计算，后者改善模型调用工具的方式，参数量无法单独解释两者的收益。Ajax披露框架贡献13.5个百分点、训练贡献15个百分点，意味着开发者比较模型时，运行环境也必须成为比较对象。code-vad的开发集选择暴露，与Simon Willison用GPT-6.3 Astra完成模糊构想的案例，则提示了另一条评测边界：开发集成绩和成功演示，都不能直接等同于真实任务中的稳定交付。",
+      "title_en": "Capability gains are about more than parameter counts",
+      "lead_en": "From increasing effective depth to improving execution frameworks, the sources of capability gains warrant closer examination.",
+      "analysis_en": "🔍 Analysis: Arcee's layer looping and Ajax's Odysseus framework put capability gains in different places: the former increases computation within the model, while the latter improves how the model uses tools. Parameter counts alone cannot explain the benefits of either. Ajax attributes 13.5 percentage points of improvement to its framework and 15 percentage points to training, meaning developers comparing models also need to compare their execution environments. Exposure to the development set during code-vad's selection process, alongside Simon Willison's use of GPT-6.3 Astra to realize a loosely defined idea, highlights another limit of evaluation: neither development-set scores nor successful demonstrations directly establish reliable delivery on real-world tasks."
+    },
+    {
+      "emoji": "🔐",
+      "title": "用户数据的控制边界",
+      "lead": "数据被传给谁、谁能访问、服务商获准如何使用，是三种不同的控制问题。",
+      "items": [
+        {
+          "title": "Anthropic确认误传Claude聊天标题",
+          "summary": "Anthropic 确认，2024 年 6 月至 2026 年 12 月，Claude 网页版和桌面端曾误向反欺诈服务商 <span class='term'>Sift</span> 发送聊天、项目及生成产物的标题。标题可能逐字包含用户提示，但完整对话未被分享。部分已获定位授权的移动应用还可能分享了设备位置。公司正修复问题，并与 Sift 合作删除相关数据。",
+          "source": "Blog",
+          "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+          "tag": "隐私",
+          "title_en": "Anthropic confirms it mistakenly sent Claude chat titles to a third party",
+          "summary_en": "Anthropic confirmed that from June 2024 through December 2026, Claude's web and desktop apps mistakenly sent chat, project, and artifact titles to the fraud-prevention provider <span class='term'>Sift</span>. Titles may have contained user prompts verbatim, but full conversations were not shared. Some mobile apps with location permission may also have shared device locations. The company is fixing the issue and working with Sift to delete the affected data.",
+          "tag_en": "Privacy"
+        },
+        {
+          "title": "Plaud披露录音与AI摘要遭未授权访问",
+          "summary": "据 Engadget 报道，Plaud 披露，12月15日发现的安全事件涉及部分客户的<span class='term'>录音、转写文本和AI摘要</span>。公司称，事件影响其云存储的有限部分，未授权访问已被修复，受影响用户已获邮件通知。Plaud 表示，目前没有证据表明相关数据被滥用，并向受影响的个人及团队工作区用户提供<span class='term'>90天免费会员</span>。",
+          "source": "Blog",
+          "url": "https://www.engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident/",
+          "tag": "安全",
+          "title_en": "Plaud discloses unauthorized access to recordings and AI summaries",
+          "summary_en": "According to Engadget, Plaud disclosed that a security incident discovered on December 15 involved some customers' <span class='term'>recordings, transcripts, and AI summaries</span>. The company said the incident affected a limited portion of its cloud storage, the unauthorized access had been addressed, and affected users had been notified by email. Plaud said it currently has no evidence that the data was misused and is offering <span class='term'>90 days of free membership</span> to affected individual and team workspace users.",
+          "tag_en": "Security"
+        },
+        {
+          "title": "Grok个人版条款被指索取不可撤销授权",
+          "summary": "Hacker News 上的条目称，Grok 服务条款主张对用户作品享有<span class='term'>不可撤销的使用、复制及再分发权</span>。官网这份条款适用于 Grok 等个人服务，标注更新日期为 2026 年 10 月 27 日。开发者和企业使用的 API、PromptIDE 则由另一套企业服务条款约束，不能混为一谈。",
+          "source": "Blog",
+          "url": "https://spacexsi.com/legal/terms-of-service",
+          "tag": "安全",
+          "extra_urls": [
+            {
+              "url": "https://twitter.com/Senerman/status/2138786177440219534",
+              "source": "X"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=51152617",
+              "source": "Blog"
+            },
+            {
+              "url": "https://news.ycombinator.com/item?id=51149357",
+              "source": "Blog"
+            }
+          ],
+          "title_en": "Grok's consumer terms criticized for seeking irrevocable rights",
+          "summary_en": "A Hacker News entry says Grok's terms of service claim <span class='term'>irrevocable rights to use, copy, and redistribute</span> users' work. These terms on the official website apply to consumer services such as Grok and carry an update date of October 27, 2026. The API and PromptIDE used by developers and businesses are governed by separate enterprise terms of service and should not be conflated with the consumer offerings.",
+          "tag_en": "Security"
+        }
+      ],
+      "analysis": "🔍 深度解读：Claude事件说明，即使完整对话未被分享，可能逐字包含提示的标题也不能被当作低敏感度信息；Plaud事件则把风险推进到录音、转写和摘要等内容本身。Grok争议属于合同授权范围，不能与前两起事件一概称为“泄露”，其个人服务条款也不能直接套用于API和PromptIDE。对企业而言，数据治理需要同时覆盖内容及标题的流转、云端访问控制和适用合同，仅确认“不分享完整对话”并不足够。",
+      "title_en": "The boundaries of control over user data",
+      "lead_en": "Who receives data, who can access it, and how a provider is authorized to use it are three distinct questions of control.",
+      "analysis_en": "🔍 Analysis: The Claude incident shows that even when full conversations are not shared, titles that may contain prompts verbatim cannot be treated as low-sensitivity information. The Plaud incident extends the risk to the recordings, transcripts, and summaries themselves. The Grok dispute concerns the scope of contractual permissions and should not be grouped with the other two incidents under the label “data leak”; its consumer terms also cannot be applied directly to the API and PromptIDE. For businesses, data governance needs to cover the flow of both content and titles, cloud access controls, and the applicable contracts. Merely confirming that “full conversations are not shared” is not enough."
+    },
+    {
+      "emoji": "💰",
+      "title": "美国创投资金向AI集中",
+      "lead": "",
+      "items": [
+        {
+          "title": "2026年美国创投创新高，AI占八成",
+          "summary": "据 GeekWire 报道，PitchBook 数据显示，2026年美国初创企业融资达创纪录的<span class='term'>6185亿美元</span>，接近2025年的两倍，其中AI公司占<span class='term'>80%</span>。全年逾四成资金集中在第一季度，当季 OpenAI、Anthropic 等公司完成了巨额融资。这些数字仍属初步统计，完整报告将于报道发布后的下一周公布。",
+          "source": "GeekWire",
+          "url": "https://www.geekwire.com/2027/blue-origins-10b-round-drove-more-than-half-the-growth-in-u-s-venture-funding-in-q4/",
+          "tag": "融资",
+          "title_en": "US venture funding hits a record in 2026, with AI taking 80%",
+          "summary_en": "According to GeekWire, PitchBook data shows that US startups raised a record <span class='term'>$618.5 billion</span> in 2026, nearly twice the 2025 total, with AI companies accounting for <span class='term'>80%</span>. More than 40% of the year's funding was concentrated in the first quarter, when companies including OpenAI and Anthropic completed major funding rounds. These figures remain preliminary; the full report is due the week after the article's publication.",
+          "tag_en": "Funding"
+        }
+      ],
+      "analysis": "",
+      "title_en": "US venture funding concentrates in AI"
+    },
+    {
+      "emoji": "🏛️",
+      "title": "暂停先进模型开发的政治呼声",
+      "lead": "",
+      "items": [
+        {
+          "title": "杰弗里斯呼吁暂停先进AI模型开发",
+          "summary": "据《金融时报》报道，即将出任美国众议院议长的哈基姆·杰弗里斯提出暂停开发先进AI模型。他将<span class='term'>美国民众与全人类的安全</span>列为这一呼吁的核心。他主张，暂停应持续到能够将这些安全考量置于中心为止。",
+          "source": "FT",
+          "url": "https://www.ft.com/content/9d9681ef-65b3-48aa-8d2e-a9081c545b38",
+          "tag": "监管",
+          "title_en": "Jeffries calls for a pause in advanced AI model development",
+          "summary_en": "According to the Financial Times, incoming US House Speaker Hakeem Jeffries has proposed pausing the development of advanced AI models. He placed <span class='term'>the safety of Americans and all humanity</span> at the heart of his call. He argues that the pause should remain in place until these safety considerations can be put at the center.",
+          "tag_en": "Regulation"
+        }
+      ],
+      "analysis": "",
+      "title_en": "A political call to pause advanced model development"
+    }
+  ],
+  "keywords": [
+    {
+      "term": "层循环",
+      "desc": "让中间部分网络重复计算，Neo-Flash借此将有效深度翻倍。",
+      "term_en": "Layer looping",
+      "desc_en": "Repeatedly running the middle portion of a network; Neo-Flash uses this to double its effective depth."
+    },
+    {
+      "term": "运行框架",
+      "desc": "负责组织模型工具调用等执行过程，Ajax披露的成绩提升中有13.5个百分点来自框架更换。",
+      "term_en": "Execution framework",
+      "desc_en": "Organizes execution processes such as model tool calls. Ajax attributes 13.5 percentage points of its reported improvement to a framework change."
+    },
+    {
+      "term": "数据控制边界",
+      "desc": "既要区分标题与完整内容，也要区分误传、未授权访问和条款许可使用。",
+      "term_en": "Data control boundaries",
+      "desc_en": "Distinguishing titles from full content, as well as mistaken transmission, unauthorized access, and use permitted under contractual terms."
+    }
+  ],
+  "watchlist": [
+    "Anthropic对误传问题的修复，以及与Sift合作删除相关数据的进展。",
+    "code-vad封存测试集的结果，及其在真实场景、多人嘈杂语音中的表现。",
+    "PitchBook完整报告公布后，6185亿美元融资总额及AI占80%的初步统计是否调整。"
+  ],
+  "podcast": {
+    "script": "",
+    "audio": "",
+    "duration_hms": ""
+  },
+  "pipeline": {
+    "version": "v2",
+    "candidates": 9,
+    "pool": 10,
+    "headline_only": 1,
+    "items": 9,
+    "with_primary_text": 8,
+    "primary_links": 9,
+    "process_sentences_removed": 0,
+    "followups": 1,
+    "check_numbers": [],
+    "weak_links": [],
+    "fact_check": {
+      "mode": "on",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Arcee发布Neo系列开放权重基础模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        },
+        {
+          "id": "c2",
+          "title": "Anthropic确认误传Claude聊天标题",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 5,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c3",
+          "title": "2026年美国创投创新高，AI占八成",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c4",
+          "title": "Plaud披露录音与AI摘要遭未授权访问",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c5",
+          "title": "杰弗里斯呼吁暂停先进AI模型开发",
+          "basis": "material",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c6",
+          "title": "code-vad用纯C代码检测语音",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c7",
+          "title": "PewDiePie推出本地模型Ajax",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c8",
+          "title": "Grok个人版条款被指索取不可撤销授权",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 0,
+          "problems": []
+        },
+        {
+          "id": "c9",
+          "title": "Simon年度回顾提出想象力级模型",
+          "basis": "primary",
+          "action": "ok",
+          "sentences": 4,
+          "ok_without_evidence": 1,
+          "problems": []
+        }
+      ],
+      "checked": 9,
+      "flagged": 0,
+      "rewritten": 0,
+      "trimmed": 0,
+      "dropped": 0,
+      "errors": 0,
+      "basis_material": 1,
+      "block": false,
+      "block_reason": "",
+      "digest": {
+        "action": "ok",
+        "sentences": 17,
+        "problems": []
+      },
+      "model": "gpt-6.1-sol",
+      "en_numbers": [
+        {
+          "where": "2026年美国创投创新高，AI占八成",
+          "numbers": [
+            "40"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "draft",
+  "video_updates": [],
+  "headline_en": "Arcee releases Neo open-weight base models with up to 426 billion parameters",
+  "subhead_en": "From layer looping to execution frameworks, gains in model capabilities need to be examined separately.",
+  "tldr_en": "Arcee has released Neo-Flash-Base and Neo-Lite-Base, with 426 billion and 206 billion parameters, respectively. The former reportedly completed training on 18 trillion tokens in about 19 days. <span class='hl-d'>Anthropic confirmed it mistakenly sent Claude chat titles and other titles to a third party, while Plaud disclosed unauthorized access to recordings, transcripts, and AI summaries</span>—two incidents involving different stages of data handling. Preliminary PitchBook figures show that US startups raised <span class='hl'>$618.5 billion in 2026, with AI companies accounting for 80%</span>. Incoming US House Speaker Hakeem Jeffries called for a pause in advanced AI model development until safety considerations can be placed at the center.",
+  "sources_note_en": "Blog · GeekWire · FT",
+  "watchlist_en": [
+    "Anthropic's progress in fixing the mistaken transmissions and working with Sift to delete the affected data.",
+    "code-vad's held-out test-set results and its performance in real-world settings and noisy speech involving multiple speakers.",
+    "Whether the preliminary figures of $618.5 billion in total funding and an 80% AI share are revised when PitchBook publishes its full report."
+  ],
+  "my_take": {
+    "zh": "比起模型又有多少参数，我更关心用户数据到底流向哪里。Claude误传的标题可能包含原始提示，Plaud遭未授权访问的则包括录音；在我看来，“没分享完整对话”远不足以说明数据边界守住了。",
+    "en": "I care more about where user data goes than another model’s parameter count. Claude’s mistakenly shared titles could contain verbatim prompts, while Plaud’s unauthorized access involved recordings among other content. To me, “we didn’t share full conversations” falls well short of showing that data boundaries held.",
+    "approved": false
+  },
+  "source_stats": {
+    "sources": [
+      {
+        "group": "X",
+        "name": "Swyx",
+        "entries": 8,
+        "chars": 482,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thibault Sottiaux",
+        "entries": 1,
+        "chars": 170,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Peter Yang",
+        "entries": 3,
+        "chars": 929,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Thariq",
+        "entries": 1,
+        "chars": 140,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Amjad Masad",
+        "entries": 2,
+        "chars": 592,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Guillermo Rauch",
+        "entries": 3,
+        "chars": 1076,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aaron Levie",
+        "entries": 1,
+        "chars": 456,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Matt Turck",
+        "entries": 1,
+        "chars": 360,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Zara Zhang",
+        "entries": 4,
+        "chars": 370,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Nikunj Kothari",
+        "entries": 2,
+        "chars": 366,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Dan Shipper",
+        "entries": 3,
+        "chars": 338,
+        "selected": 0
+      },
+      {
+        "group": "X",
+        "name": "Aditya Agarwal",
+        "entries": 2,
+        "chars": 381,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Simon Willison",
+        "entries": 2,
+        "chars": 12684,
+        "selected": 1
+      },
+      {
+        "group": "简报",
+        "name": "Hacker News",
+        "entries": 20,
+        "chars": 6278,
+        "selected": 4
+      },
+      {
+        "group": "简报",
+        "name": "Techmeme",
+        "entries": 1,
+        "chars": 4785,
+        "selected": 5
+      },
+      {
+        "group": "简报",
+        "name": "TechCrunch AI",
+        "entries": 1,
+        "chars": 380,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "SCMP Tech",
+        "entries": 3,
+        "chars": 2145,
+        "selected": 0
+      },
+      {
+        "group": "简报",
+        "name": "Mistral News",
+        "entries": 1,
+        "chars": 12189,
+        "selected": 0
+      }
+    ],
+    "errors": [
+      "source2 部分源失败(忽略): DeepSeek: HTTPError: HTTP Error 404: Not Found",
+      "source3 部分频道无更新/失败(忽略): Dwarkesh Patel: 窗口内只有 1 条 Shorts，已按默认设置滤掉（要收 Shorts 加 --include-shorts）"
+    ],
+    "totals": {
+      "X": {
+        "sources": 12,
+        "entries": 31,
+        "selected": 0
+      },
+      "简报": {
+        "sources": 6,
+        "entries": 28,
+        "selected": 10
+      }
+    }
+  },
+  "wechat": {
+    "html": "wechat/2027-01-02/wechat_2027-01-02.html",
+    "cover_wide": "wechat/2027-01-02/cover_wide.png",
+    "cover_square": "wechat/2027-01-02/cover_square.png"
+  }
+}
