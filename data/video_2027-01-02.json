@@ -14,7 +14,10 @@
       "source": "Blog",
       "theme": "能力提升不只靠参数规模",
       "why": "开放权重模型发布了具体参数规模、训练量和网络设计变化。",
-      "summary_en": "Arcee has released the open-weight base models Neo-Flash-Base and Neo-Lite-Base, with 426 billion and 206 billion parameters, respectively. According to the company, the former completed training on 18 trillion tokens in about 19 days, while the latter was trained on 65 trillion tokens. Flash introduces layer looping, repeatedly running the middle portion of the network to double its effective depth. Arcee says this design improved benchmark performance across all five model sizes tested, with particularly notable gains in mathematics and reasoning."
+      "summary_en": "Arcee has released the open-weight base models Neo-Flash-Base and Neo-Lite-Base, with 426 billion and 206 billion parameters, respectively. According to the company, the former completed training on 18 trillion tokens in about 19 days, while the latter was trained on 65 trillion tokens. Flash introduces layer looping, repeatedly running the middle portion of the network to double its effective depth. Arcee says this design improved benchmark performance across all five model sizes tested, with particularly notable gains in mathematics and reasoning.",
+      "media": [
+        "story_s1_m1.png"
+      ]
     },
     {
       "id": "s2",
@@ -23,7 +26,10 @@
       "source": "Blog",
       "theme": "用户数据的控制边界",
       "why": "Anthropic确认误传用户数据，并披露了涉及的信息类型和处理安排。",
-      "summary_en": "Anthropic confirmed that from June 2024 through December 2026, Claude's web and desktop apps mistakenly sent chat, project, and artifact titles to the fraud-prevention provider Sift. Titles may have contained user prompts verbatim, but full conversations were not shared. Some mobile apps with location permission may also have shared device locations. The company is fixing the issue and working with Sift to delete the affected data."
+      "summary_en": "Anthropic confirmed that from June 2024 through December 2026, Claude's web and desktop apps mistakenly sent chat, project, and artifact titles to the fraud-prevention provider Sift. Titles may have contained user prompts verbatim, but full conversations were not shared. Some mobile apps with location permission may also have shared device locations. The company is fixing the issue and working with Sift to delete the affected data.",
+      "media": [
+        "story_s2_m1.png"
+      ]
     },
     {
       "id": "s3",
@@ -32,7 +38,10 @@
       "source": "Blog",
       "theme": "用户数据的控制边界",
       "why": "安全事件涉及录音、转写和摘要内容，公司已公布修复与用户通知情况。",
-      "summary_en": "According to Engadget, Plaud disclosed that a security incident discovered on December 15 involved some customers' recordings, transcripts, and AI summaries. The company said the incident affected a limited portion of its cloud storage, the unauthorized access had been addressed, and affected users had been notified by email. Plaud said it currently has no evidence that the data was misused and is offering 90 days of free membership to affected individual and team workspace users."
+      "summary_en": "According to Engadget, Plaud disclosed that a security incident discovered on December 15 involved some customers' recordings, transcripts, and AI summaries. The company said the incident affected a limited portion of its cloud storage, the unauthorized access had been addressed, and affected users had been notified by email. Plaud said it currently has no evidence that the data was misused and is offering 90 days of free membership to affected individual and team workspace users.",
+      "media": [
+        "story_s3_m1.png"
+      ]
     },
     {
       "id": "s4",
@@ -41,193 +50,866 @@
       "source": "GeekWire",
       "theme": "美国创投资金向AI集中",
       "why": "年度融资初步统计显示，美国创投资金高度集中于人工智能公司。",
-      "summary_en": "According to GeekWire, PitchBook data shows that US startups raised a record $618.5 billion in 2026, nearly twice the 2025 total, with AI companies accounting for 80%. More than 40% of the year's funding was concentrated in the first quarter, when companies including OpenAI and Anthropic completed major funding rounds. These figures remain preliminary; the full report is due the week after the article's publication."
+      "summary_en": "According to GeekWire, PitchBook data shows that US startups raised a record $618.5 billion in 2026, nearly twice the 2025 total, with AI companies accounting for 80%. More than 40% of the year's funding was concentrated in the first quarter, when companies including OpenAI and Anthropic completed major funding rounds. These figures remain preliminary; the full report is due the week after the article's publication.",
+      "media": [
+        "story_s4_m1.png"
+      ]
     }
   ],
   "shots": [
     {
       "kind": "hook",
       "narration": "Arcee 发布 Neo 系列开放权重基础模型。规模最大的版本参数量达到 4260 亿。",
+      "id": 1,
       "number": "4260亿",
       "label": "Neo最大版本参数量",
-      "id": 1,
-      "tts_text": "“Arcee” 发布 “Neo” 系列开放权重基础模型。规模最大的版本参数量达到 4260 亿。"
+      "tts_text": "“Arcee” 发布 “Neo” 系列开放权重基础模型。规模最大的版本参数量达到 4260 亿。",
+      "image": "shot_01.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 0.0,
+      "dur": 7.881,
+      "cues": [
+        {
+          "text": "Arcee 发布 Neo 系列开放权重基础模型。",
+          "start": 0.0,
+          "dur": 4.274
+        },
+        {
+          "text": "规模最大的版本参数量达到 4260 亿。",
+          "start": 4.424,
+          "dur": 3.457
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "首先，Arcee 这次推出了 Flash 和 Lite 两款基础模型，均开放权重。",
+      "id": 2,
       "broll": "保留",
       "story": "s1",
       "label": "Arcee发布开放模型",
-      "id": 2,
-      "tts_text": "首先，“Arcee” 这次推出了 “Flash” 和 “Lite” 两款基础模型，均开放权重。"
+      "tts_text": "首先，“Arcee” 这次推出了 “Flash” 和 “Lite” 两款基础模型，均开放权重。",
+      "n": 1,
+      "total": 4,
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_02_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_02_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 7.881,
+      "dur": 6.442,
+      "cues": [
+        {
+          "text": "首先，",
+          "start": 8.681,
+          "dur": 0.584
+        },
+        {
+          "text": "Arcee 这次推出了 Flash 和 Lite 两款基础模型，",
+          "start": 9.265,
+          "dur": 3.891
+        },
+        {
+          "text": "均开放权重。",
+          "start": 13.156,
+          "dur": 1.167
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Arcee 披露，Neo-Flash-Base 用约 19 天完成了 18 万亿词元的训练。词元是模型处理文本时使用的小片段。",
+      "id": 3,
       "broll": "保留",
       "story": "s1",
-      "id": 3,
-      "tts_text": "“Arcee” 披露，“Neo-Flash-Base” 用约 19 天完成了 18 万亿词元的训练。词元是模型处理文本时使用的小片段。"
+      "tts_text": "“Arcee” 披露，“Neo-Flash-Base” 用约 19 天完成了 18 万亿词元的训练。词元是模型处理文本时使用的小片段。",
+      "image": "shot_03.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "arcee.ai",
+      "source": "https://www.arcee.ai/blog/introducing-neo-flash-base-and-neo-lite-base",
+      "evidence": {
+        "quote": "The model was trained in approximately 19 days on 18 trillion tokens with layer looping enabled for the final 7.5 trillion tokens.",
+        "score": 48.9,
+        "lines": [
+          {
+            "x": 1635.3,
+            "y": 1746.0,
+            "width": 53.3,
+            "height": 32.0
+          },
+          {
+            "x": 815.3,
+            "y": 1786.0,
+            "width": 901.3,
+            "height": 32.0
+          },
+          {
+            "x": 815.3,
+            "y": 1826.0,
+            "width": 424.0,
+            "height": 32.0
+          }
+        ],
+        "theme": "dark",
+        "rect": {
+          "x": 815.3,
+          "y": 1746.0,
+          "width": 901.3,
+          "height": 112.0
+        },
+        "image_w": 2560
+      },
+      "start": 14.774,
+      "dur": 10.21,
+      "cues": [
+        {
+          "text": "Arcee 披露，",
+          "start": 14.774,
+          "dur": 1.205
+        },
+        {
+          "text": "Neo-Flash-Base 用约 19 天完成了 18 万亿词元的训练。",
+          "start": 15.979,
+          "dur": 4.821
+        },
+        {
+          "text": "词元是模型处理文本时使用的小片段。",
+          "start": 20.95,
+          "dur": 4.034
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "另一款 Neo-Lite-Base 的参数量为 2060 亿，训练量则达到 65 万亿词元。",
+      "id": 4,
       "broll": "保留",
       "story": "s1",
       "number": "2060亿",
       "label": "Neo-Lite-Base参数量",
-      "id": 4,
-      "tts_text": "另一款 “Neo-Lite-Base” 的参数量为 2060 亿，训练量则达到 65 万亿词元。"
+      "tts_text": "另一款 “Neo-Lite-Base” 的参数量为 2060 亿，训练量则达到 65 万亿词元。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_04_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_04_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 25.434,
+      "dur": 6.434,
+      "cues": [
+        {
+          "text": "另一款 Neo-Lite-Base 的参数量为 2060 亿，",
+          "start": 25.434,
+          "dur": 3.817
+        },
+        {
+          "text": "训练量则达到 65 万亿词元。",
+          "start": 29.251,
+          "dur": 2.617
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Flash 还引入了层循环，让中间部分网络重复计算，相当于让同一段处理流程再走一遍，有效深度因此翻倍。",
+      "id": 5,
       "broll": "概念画面",
       "visual_prompt": "黑色背景中白色光点穿过半透明网格，回转后再次穿行",
       "story": "s1",
-      "id": 5,
-      "tts_text": "“Flash” 还引入了层循环，让中间部分网络重复计算，相当于让同一段处理流程再走一遍，有效深度因此翻倍。"
+      "tts_text": "“Flash” 还引入了层循环，让中间部分网络重复计算，相当于让同一段处理流程再走一遍，有效深度因此翻倍。",
+      "image": "shot_05.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "arcee.ai",
+      "source": "https://www.arcee.ai/blog/introducing-neo-flash-base-and-neo-lite-base",
+      "start": 32.318,
+      "dur": 9.051,
+      "cues": [
+        {
+          "text": "Flash 还引入了层循环，",
+          "start": 32.318,
+          "dur": 2.001
+        },
+        {
+          "text": "让中间部分网络重复计算，",
+          "start": 34.319,
+          "dur": 2.287
+        },
+        {
+          "text": "相当于让同一段处理流程再走一遍，",
+          "start": 36.605,
+          "dur": 3.049
+        },
+        {
+          "text": "有效深度因此翻倍。",
+          "start": 39.654,
+          "dur": 1.715
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Arcee 表示，层循环在 5 种模型规模的测试中都改善了评测表现，其中数学与推理的提升尤其明显。",
+      "id": 6,
       "broll": "保留",
       "story": "s1",
       "quote": "Arcee 称，在五种模型规模的测试中，这一设计均改善了评测表现，数学与推理提升尤其明显。",
-      "id": 6,
-      "tts_text": "“Arcee” 表示，层循环在 5 种模型规模的测试中都改善了评测表现，其中数学与推理的提升尤其明显。"
+      "tts_text": "“Arcee” 表示，层循环在 5 种模型规模的测试中都改善了评测表现，其中数学与推理的提升尤其明显。",
+      "image": "shot_03.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_06_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_06_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 41.82,
+      "dur": 7.443,
+      "cues": [
+        {
+          "text": "Arcee 表示，",
+          "start": 41.82,
+          "dur": 0.952
+        },
+        {
+          "text": "层循环在 5 种模型规模的测试中都改善了评测表现，",
+          "start": 42.772,
+          "dur": 3.895
+        },
+        {
+          "text": "其中数学与推理的提升尤其明显。",
+          "start": 46.667,
+          "dur": 2.596
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "接下来，Anthropic 确认，Claude 曾向反欺诈服务商误传聊天等标题。",
+      "id": 7,
       "broll": "保留",
       "story": "s2",
       "label": "Anthropic误传标题",
-      "id": 7,
-      "tts_text": "接下来，“Anthropic” 确认，“Claude” 曾向反欺诈服务商误传聊天等标题。"
+      "tts_text": "接下来，“Anthropic” 确认，“Claude” 曾向反欺诈服务商误传聊天等标题。",
+      "n": 2,
+      "total": 4,
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_07_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_07_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 49.263,
+      "dur": 7.234,
+      "cues": [
+        {
+          "text": "接下来，Anthropic 确认，",
+          "start": 50.063,
+          "dur": 2.426
+        },
+        {
+          "text": "Claude 曾向反欺诈服务商误传聊天等标题。",
+          "start": 52.489,
+          "dur": 4.008
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "Anthropic 披露，误传发生在 2024 年 6 月至 2026 年 12 月，涉及网页版和桌面端，接收方是 Sift，发送内容包括聊天、项目及生成产物的标题。",
+      "id": 8,
       "broll": "保留",
       "story": "s2",
-      "id": 8,
-      "tts_text": "“Anthropic” 披露，误传发生在 2024 年 6 月至 2026 年 12 月，涉及网页版和桌面端，接收方是 “Sift”，发送内容包括聊天、项目及生成产物的标题。"
+      "tts_text": "“Anthropic” 披露，误传发生在 2024 年 6 月至 2026 年 12 月，涉及网页版和桌面端，接收方是 “Sift”，发送内容包括聊天、项目及生成产物的标题。",
+      "image": "shot_08.png",
+      "image_kind": "page",
+      "image_h": 2519,
+      "host": "support.claude.com",
+      "source": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+      "evidence": {
+        "quote": "We're fixing the issue for all users, and Sift is working with us to promptly delete the relevant data from their systems.",
+        "score": 9.12,
+        "lines": [
+          {
+            "x": 934.0,
+            "y": 486.4,
+            "width": 904.0,
+            "height": 29.3
+          },
+          {
+            "x": 734.0,
+            "y": 517.4,
+            "width": 190.7,
+            "height": 29.3
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 734.0,
+          "y": 486.4,
+          "width": 1104.0,
+          "height": 60.3
+        },
+        "image_w": 2560
+      },
+      "start": 56.947,
+      "dur": 12.269,
+      "cues": [
+        {
+          "text": "Anthropic 披露，",
+          "start": 56.947,
+          "dur": 1.508
+        },
+        {
+          "text": "误传发生在 2024 年 6 月至 2026 年 12 月，",
+          "start": 58.455,
+          "dur": 3.319
+        },
+        {
+          "text": "涉及网页版和桌面端，接收方是 Sift，",
+          "start": 61.774,
+          "dur": 3.419
+        },
+        {
+          "text": "发送内容包括聊天、项目及生成产物的标题。",
+          "start": 65.193,
+          "dur": 4.023
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这些标题可能逐字包含用户输入的提示，因此传出的信息可能包含提示原文。Anthropic 同时表示，完整对话没有被分享。",
+      "id": 9,
       "broll": "概念画面",
       "visual_prompt": "黑白几何容器间流出少量发光碎片，主体内容留在原处",
       "story": "s2",
       "quote": "标题可能逐字包含用户提示，但完整对话未被分享。",
-      "id": 9,
-      "tts_text": "这些标题可能逐字包含用户输入的提示，因此传出的信息可能包含提示原文。“Anthropic” 同时表示，完整对话没有被分享。"
+      "tts_text": "这些标题可能逐字包含用户输入的提示，因此传出的信息可能包含提示原文。“Anthropic” 同时表示，完整对话没有被分享。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_09_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_09_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 69.666,
+      "dur": 10.451,
+      "cues": [
+        {
+          "text": "这些标题可能逐字包含用户输入的提示，",
+          "start": 69.666,
+          "dur": 3.317
+        },
+        {
+          "text": "因此传出的信息可能包含提示原文。",
+          "start": 72.983,
+          "dur": 2.949
+        },
+        {
+          "text": "Anthropic 同时表示，完整对话没有被分享。",
+          "start": 76.083,
+          "dur": 4.034
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "此外，部分已经获得定位授权的移动应用，还可能分享了设备位置，涉及的信息不只限于标题。",
+      "id": 10,
       "broll": "保留",
       "story": "s2",
-      "id": 10,
-      "tts_text": "此外，部分已经获得定位授权的移动应用，还可能分享了设备位置，涉及的信息不只限于标题。"
+      "tts_text": "此外，部分已经获得定位授权的移动应用，还可能分享了设备位置，涉及的信息不只限于标题。",
+      "image": "shot_10.png",
+      "image_kind": "page",
+      "image_h": 2519,
+      "host": "support.claude.com",
+      "source": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+      "start": 80.566,
+      "dur": 7.059,
+      "cues": [
+        {
+          "text": "此外，部分已经获得定位授权的移动应用，",
+          "start": 80.566,
+          "dur": 3.193
+        },
+        {
+          "text": "还可能分享了设备位置，",
+          "start": 83.759,
+          "dur": 1.849
+        },
+        {
+          "text": "涉及的信息不只限于标题。",
+          "start": 85.608,
+          "dur": 2.017
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "针对误传问题，Anthropic 正在进行修复，并与 Sift 合作，删除已经发送的相关数据。",
+      "id": 11,
       "broll": "保留",
       "story": "s2",
       "quote": "公司正修复问题，并与 Sift 合作删除相关数据。",
-      "id": 11,
-      "tts_text": "针对误传问题，“Anthropic” 正在进行修复，并与 “Sift” 合作，删除已经发送的相关数据。"
+      "tts_text": "针对误传问题，“Anthropic” 正在进行修复，并与 “Sift” 合作，删除已经发送的相关数据。",
+      "image": "shot_08.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_11_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_11_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 88.075,
+      "dur": 6.819,
+      "cues": [
+        {
+          "text": "针对误传问题，Anthropic 正在进行修复，",
+          "start": 88.075,
+          "dur": 3.364
+        },
+        {
+          "text": "并与 Sift 合作，删除已经发送的相关数据。",
+          "start": 91.439,
+          "dur": 3.455
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "再来看 Plaud。公司披露，部分客户的录音、转写文本和人工智能摘要遭到未授权访问。",
+      "id": 12,
       "broll": "保留",
       "story": "s3",
       "label": "Plaud录音遭访问",
-      "id": 12,
-      "tts_text": "再来看 “Plaud”。公司披露，部分客户的录音、转写文本和人工智能摘要遭到未授权访问。"
+      "tts_text": "再来看 “Plaud”。公司披露，部分客户的录音、转写文本和人工智能摘要遭到未授权访问。",
+      "n": 3,
+      "total": 4,
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_12_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_12_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 94.894,
+      "dur": 8.273,
+      "cues": [
+        {
+          "text": "再来看 Plaud。",
+          "start": 95.694,
+          "dur": 1.056
+        },
+        {
+          "text": "公司披露，部分客户的录音、",
+          "start": 96.901,
+          "dur": 2.546
+        },
+        {
+          "text": "转写文本和人工智能摘要遭到未授权访问。",
+          "start": 99.447,
+          "dur": 3.72
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 Engadget 报道，Plaud 在 12 月 15 日发现这起安全事件。公司称，事件影响了其云存储的有限部分。",
+      "id": 13,
       "broll": "保留",
       "story": "s3",
-      "id": 13,
-      "tts_text": "据 “Engadget” 报道，“Plaud” 在 12 月 15 日发现这起安全事件。公司称，事件影响了其云存储的有限部分。"
+      "tts_text": "据 “Engadget” 报道，“Plaud” 在 12 月 15 日发现这起安全事件。公司称，事件影响了其云存储的有限部分。",
+      "image": "shot_13.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "engadget.com",
+      "source": "https://www.engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident/",
+      "evidence": {
+        "quote": "The incident was discovered on December 15 and affected \"a limited portion\" of Plaud's AWS cloud storage, according to a security notice published on its website.",
+        "score": 30.37,
+        "lines": [
+          {
+            "x": 918.0,
+            "y": 1377.9,
+            "width": 537.3,
+            "height": 28.0
+          },
+          {
+            "x": 475.3,
+            "y": 1416.3,
+            "width": 948.0,
+            "height": 28.0
+          },
+          {
+            "x": 475.3,
+            "y": 1454.7,
+            "width": 277.3,
+            "height": 28.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 475.3,
+          "y": 1377.9,
+          "width": 980.0,
+          "height": 104.8
+        },
+        "image_w": 2560
+      },
+      "start": 103.617,
+      "dur": 9.49,
+      "cues": [
+        {
+          "text": "据 Engadget 报道，",
+          "start": 103.617,
+          "dur": 1.654
+        },
+        {
+          "text": "Plaud 在 12 月 15 日发现这起安全事件。",
+          "start": 105.271,
+          "dur": 3.412
+        },
+        {
+          "text": "公司称，事件影响了其云存储的有限部分。",
+          "start": 108.833,
+          "dur": 4.274
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "Plaud 表示，目前没有证据表明相关数据被滥用，并向受影响的个人及团队工作区用户提供 90 天免费会员。",
+      "id": 14,
       "broll": "保留",
       "story": "s3",
       "quote": "目前没有证据表明相关数据被滥用",
-      "id": 14,
-      "tts_text": "“Plaud” 表示，目前没有证据表明相关数据被滥用，并向受影响的个人及团队工作区用户提供 90 天免费会员。"
+      "tts_text": "“Plaud” 表示，目前没有证据表明相关数据被滥用，并向受影响的个人及团队工作区用户提供 90 天免费会员。",
+      "image": "shot_13.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_14_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_14_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 113.557,
+      "dur": 9.051,
+      "cues": [
+        {
+          "text": "Plaud 表示，目前没有证据表明相关数据被滥用，",
+          "start": 113.557,
+          "dur": 4.185
+        },
+        {
+          "text": "并向受影响的个人及团队工作区用户提供 90 天免费会员。",
+          "start": 117.742,
+          "dur": 4.866
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "对于事件处理进展，Plaud 称，未授权访问已经修复，受影响用户也已经收到邮件通知。",
+      "id": 15,
       "broll": "保留",
       "story": "s3",
-      "id": 15,
-      "tts_text": "对于事件处理进展，“Plaud” 称，未授权访问已经修复，受影响用户也已经收到邮件通知。"
+      "tts_text": "对于事件处理进展，“Plaud” 称，未授权访问已经修复，受影响用户也已经收到邮件通知。",
+      "image": "shot_15.png",
+      "image_kind": "page",
+      "image_h": 4320,
+      "host": "engadget.com",
+      "source": "https://www.engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident/",
+      "evidence": {
+        "quote": "For affected personal and team workspaces, Plaud says it is giving those users 90 days of membership for free \"as a gesture of goodwill.\"",
+        "score": 14.67,
+        "lines": [
+          {
+            "x": 475.3,
+            "y": 1848.2,
+            "width": 969.3,
+            "height": 28.0
+          },
+          {
+            "x": 475.3,
+            "y": 1886.6,
+            "width": 524.0,
+            "height": 28.0
+          }
+        ],
+        "theme": "light",
+        "rect": {
+          "x": 475.3,
+          "y": 1848.2,
+          "width": 969.3,
+          "height": 66.4
+        },
+        "image_w": 2560
+      },
+      "start": 123.058,
+      "dur": 7.059,
+      "cues": [
+        {
+          "text": "对于事件处理进展，Plaud 称，",
+          "start": 123.058,
+          "dur": 2.475
+        },
+        {
+          "text": "未授权访问已经修复，",
+          "start": 125.533,
+          "dur": 1.834
+        },
+        {
+          "text": "受影响用户也已经收到邮件通知。",
+          "start": 127.367,
+          "dur": 2.75
+        }
+      ]
     },
     {
       "kind": "chapter",
       "narration": "最后，PitchBook 初步统计显示，2026 年美国初创企业融资创下纪录，人工智能公司占据主要份额。",
+      "id": 16,
       "broll": "保留",
       "story": "s4",
       "label": "美国创投融资创新高",
-      "id": 16,
-      "tts_text": "最后，“PitchBook” 初步统计显示，2026 年美国初创企业融资创下纪录，人工智能公司占据主要份额。"
+      "tts_text": "最后，“PitchBook” 初步统计显示，2026 年美国初创企业融资创下纪录，人工智能公司占据主要份额。",
+      "n": 4,
+      "total": 4,
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_16_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_16_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 130.117,
+      "dur": 9.611,
+      "cues": [
+        {
+          "text": "最后，PitchBook 初步统计显示，",
+          "start": 130.917,
+          "dur": 2.937
+        },
+        {
+          "text": "2026 年美国初创企业融资创下纪录，",
+          "start": 133.854,
+          "dur": 3.241
+        },
+        {
+          "text": "人工智能公司占据主要份额。",
+          "start": 137.095,
+          "dur": 2.633
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "据 GeekWire 报道，PitchBook 数据显示，2026 年美国初创企业融资总额达到 6185 亿美元，接近 2025 年的 2 倍。",
+      "id": 17,
       "broll": "保留",
       "story": "s4",
-      "id": 17,
-      "tts_text": "据 “GeekWire” 报道，“PitchBook” 数据显示，2026 年美国初创企业融资总额达到 6185 亿美元，接近 2025 年的 2 倍。"
+      "tts_text": "据 “GeekWire” 报道，“PitchBook” 数据显示，2026 年美国初创企业融资总额达到 6185 亿美元，接近 2025 年的 2 倍。",
+      "image": "shot_17.png",
+      "image_kind": "og",
+      "image_h": 675,
+      "host": "geekwire.com",
+      "source": "https://www.geekwire.com/2027/blue-origins-10b-round-drove-more-than-half-the-growth-in-u-s-venture-funding-in-q4/",
+      "start": 140.179,
+      "dur": 10.828,
+      "cues": [
+        {
+          "text": "据 GeekWire 报道，PitchBook 数据显示，",
+          "start": 140.179,
+          "dur": 4.032
+        },
+        {
+          "text": "2026 年美国初创企业融资总额达到 6185 亿美元，",
+          "start": 144.211,
+          "dur": 4.838
+        },
+        {
+          "text": "接近 2025 年的 2 倍。",
+          "start": 149.049,
+          "dur": 1.958
+        }
+      ]
     },
     {
       "kind": "number",
       "narration": "在这笔年度融资中，人工智能公司占到 80%，获得了美国初创企业融资的大部分资金。",
+      "id": 18,
       "broll": "保留",
       "story": "s4",
       "number": "80%",
       "label": "人工智能公司融资占比",
-      "id": 18,
-      "tts_text": "在这笔年度融资中，人工智能公司占到 80%，获得了美国初创企业融资的大部分资金。"
+      "tts_text": "在这笔年度融资中，人工智能公司占到 80%，获得了美国初创企业融资的大部分资金。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_18_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_18_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 151.457,
+      "dur": 7.467,
+      "cues": [
+        {
+          "text": "在这笔年度融资中，人工智能公司占到 80%，",
+          "start": 151.457,
+          "dur": 3.834
+        },
+        {
+          "text": "获得了美国初创企业融资的大部分资金。",
+          "start": 155.291,
+          "dur": 3.633
+        }
+      ]
     },
     {
       "kind": "screenshot",
       "narration": "从时间分布看，全年超过 4 成的资金集中在第一季度，当季 OpenAI、Anthropic 等公司完成了巨额融资。",
+      "id": 19,
       "broll": "保留",
       "story": "s4",
-      "id": 19,
-      "tts_text": "从时间分布看，全年超过 4 成的资金集中在第一季度，当季 “OpenAI”、“Anthropic” 等公司完成了巨额融资。"
+      "tts_text": "从时间分布看，全年超过 4 成的资金集中在第一季度，当季 “OpenAI”、“Anthropic” 等公司完成了巨额融资。",
+      "image": "shot_19.png",
+      "image_kind": "og",
+      "image_h": 675,
+      "host": "geekwire.com",
+      "source": "https://www.geekwire.com/2027/blue-origins-10b-round-drove-more-than-half-the-growth-in-u-s-venture-funding-in-q4/",
+      "start": 159.374,
+      "dur": 8.451,
+      "cues": [
+        {
+          "text": "从时间分布看，",
+          "start": 159.374,
+          "dur": 1.315
+        },
+        {
+          "text": "全年超过 4 成的资金集中在第一季度，",
+          "start": 160.689,
+          "dur": 3.099
+        },
+        {
+          "text": "当季 OpenAI、Anthropic 等公司完成了巨额融资。",
+          "start": 163.787,
+          "dur": 4.038
+        }
+      ]
     },
     {
       "kind": "quote",
       "narration": "这些数字仍是初步统计，完整报告将在 GeekWire 这篇报道发布后的下一周公布。",
+      "id": 20,
       "broll": "保留",
       "story": "s4",
       "quote": "这些数字仍属初步统计，完整报告将于报道发布后的下一周公布。",
-      "id": 20,
-      "tts_text": "这些数字仍是初步统计，完整报告将在 “GeekWire” 这篇报道发布后的下一周公布。"
+      "tts_text": "这些数字仍是初步统计，完整报告将在 “GeekWire” 这篇报道发布后的下一周公布。",
+      "image": "shot_17.png",
+      "image_kind": "bg",
+      "image_h": 1440,
+      "overlay": "shot_20_overlay.png",
+      "overlay_anim": {
+        "pattern": "anim_20_%03d.png",
+        "frames": 30,
+        "fps": 30
+      },
+      "start": 168.275,
+      "dur": 5.642,
+      "cues": [
+        {
+          "text": "这些数字仍是初步统计，",
+          "start": 168.275,
+          "dur": 1.773
+        },
+        {
+          "text": "完整报告将在 GeekWire 这篇报道发布后的下一周公布。",
+          "start": 170.048,
+          "dur": 3.869
+        }
+      ]
     },
     {
       "kind": "outro",
       "narration": "后续关注 Anthropic 修复误传问题，以及与 Sift 合作删除相关数据的进展。全文和订阅入口在简介里。以上就是今天的一手 AI 日报，我们明天见。",
       "id": 21,
-      "tts_text": "后续关注 “Anthropic” 修复误传问题，以及与 “Sift” 合作删除相关数据的进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。"
+      "tts_text": "后续关注 “Anthropic” 修复误传问题，以及与 “Sift” 合作删除相关数据的进展。全文和订阅入口在简介里。以上就是今天的一手 A I 日报，我们明天见。",
+      "image": "shot_21.png",
+      "image_kind": "card",
+      "image_h": 1440,
+      "start": 174.368,
+      "dur": 11.248,
+      "cues": [
+        {
+          "text": "后续关注 Anthropic 修复误传问题，",
+          "start": 174.368,
+          "dur": 2.874
+        },
+        {
+          "text": "以及与 Sift 合作删除相关数据的进展。",
+          "start": 177.242,
+          "dur": 3.152
+        },
+        {
+          "text": "全文和订阅入口在简介里。",
+          "start": 180.544,
+          "dur": 2.257
+        },
+        {
+          "text": "以上就是今天的一手 AI 日报，我们明天见。",
+          "start": 182.951,
+          "dur": 2.665
+        }
+      ]
     }
   ],
   "narration_chars": 738,
   "warnings": [],
-  "generated_at": "2027-01-02T16:06:36+00:00"
+  "reused": true,
+  "edited": false,
+  "generated_at": "2027-01-02T16:06:36+00:00",
+  "narration_fix": {
+    "checked_at": "2027-01-02T16:09:19+00:00",
+    "reviewed": true,
+    "dropped": [],
+    "kept": [
+      "内容 开场 / 收尾：日报原文未提供全文和订阅入口位于简介里的信息。——「全文和订阅入口在简介里。」（结束语不动）"
+    ]
+  },
+  "cover_image": "intro.png",
+  "captured_at": "2027-01-02T16:11:23+00:00",
+  "shots_dir": "output/video/2027-01-02",
+  "audio": {
+    "file": "output/video/2027-01-02/narration.mp3",
+    "duration_sec": 185.616,
+    "provider": "doubao2",
+    "voice": "zh_male_liufei_uranus_bigtts",
+    "units": 28,
+    "voice_fixed": [],
+    "synthesized_at": "2027-01-02T16:12:22+00:00"
+  }
 }
